@@ -37,7 +37,6 @@ function _SWineChip({f,onClick}){ const T=useTheme(); return <span role="button"
     <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{SellerCatalogue.short(f.item)}{SellerCatalogue.format(f.item)?' '+SellerCatalogue.format(f.item):''}</span>{!f.out&&<span style={{color:_sFit(f.score),fontWeight:600}}>{f.score}</span>}</span>; }
 function _SPill({on,onClick,children,testid}){ const T=useTheme(), acc=_sAcc(); return <span role="button" data-pill data-testid={testid} aria-pressed={on} onClick={onClick} style={{..._sCaps,padding:'6px 11px',border:`1px solid ${on?acc:'rgba(255,255,255,0.22)'}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{children}</span>; }
 function _SLogo({height=30}){ const T=useTheme(), name=(TeamData.get().venue||{}).name||''; return <span data-testid="seller-prospect-name" style={{fontSize:Math.round(height*0.7),fontWeight:300,fontFamily:C.P,color:T.ink2,letterSpacing:'0.02em'}}>{name}</span>; }
-  return b&&b.logo&&!bad?<img src={'/team/'+b.logo} alt={name} onError={()=>setBad(true)} style={{height,maxWidth:180,objectFit:'contain',display:'block'}}/>:<span style={{fontSize:20,fontWeight:500,fontFamily:C.P}}>{name}</span>; }
 /* Vinterest Seller's logo, made the way Teams' is (TeamLogo in team-console.jsx, whose measurements of logo.png it
    shares): the Vinterest mark cropped to its drawing, with SELLER spread under it from the V's point to the foot of
    the final T, in Seller's gold. `size` is the mark's height. */
