@@ -87,7 +87,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   team_buyer: 6000,        // team-buyer.js TeamBuyer.review — the list read as a buyer: shop prices, dishes the menu lacks, wines the list lacks (prompts/team-buyer.txt)
   team_plan: 6000,         // team-plans.js TeamPlans.write — a bespoke training plan for one person, written by Vinny from the manager's request (prompts/team-plan.txt)
   team_special: 4096,      // team-shift.js TeamShift.read — tonight's specials from a photo of the chef's board or a typed note, each paired from the list (prompts/team-special.txt)
-  // Vinterest Seller (seller-*.js, docs/seller.md), open while it's a prototype like the team purposes:
+  // Vinterest Agency (seller-*.js, docs/seller.md), open while it's a prototype like the team purposes:
   seller_ask: 900,         // seller-ask.js SellerAsk.ask — Ask Vinny in Seller: a quick answer for a rep mid-visit, from what we hold (prompts/seller-ask.txt)
   seller_prospect: 8192,   // seller-prospect.js SellerProspect.analyse — Seller's own reading of a prospect's printed list and menu: a style and shop price per wine, the list's pours for each dish (prompts/seller-prospect-*.txt)
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)

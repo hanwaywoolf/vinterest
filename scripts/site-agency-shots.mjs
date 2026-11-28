@@ -7,8 +7,8 @@
 // (<name>-1x.jpg), and its size goes into img/sizes.json, which the build writes into the page;
 // tests/agency-site.spec.js fails if a picture and its size disagree.
 //
-// The pictures leave out the app's header, which still carries the product's earlier name, and the line that says
-// who wrote the brief. One picture needs an answer from Vinny (Ask Vinny): its words are written below, never
+// The pictures are parts of a screen, without the app's header, and leave out the line that says who wrote the
+// brief (the site's was written by hand: docs/agency-site-setup.md). One picture needs an answer from Vinny (Ask Vinny): its words are written below, never
 // fetched, as the Teams site's Vinny pictures are, so taking pictures costs nothing and makes no call.
 //
 //   node scripts/site-agency-shots.mjs [name …]     retake only the named pictures

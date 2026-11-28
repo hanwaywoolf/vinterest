@@ -14,8 +14,8 @@ test('a message sent by hand carries its words and its link', () => {
 });
 
 test('a push to main is named by what was merged, and a link that is not https falls back to the internal page', () => {
-  const m = JSON.parse(run({ NOTIFY_TO: 'a@example.com', NOTIFY_COMMIT: 'Merge pull request #96 from hanwaywoolf/claude/x\n\nVinterest Seller on the internal page [notify]', NOTIFY_LINK: 'javascript:alert(1)' }));
-  expect(m.subject).toBe('Vinterest: Vinterest Seller on the internal page');
+  const m = JSON.parse(run({ NOTIFY_TO: 'a@example.com', NOTIFY_COMMIT: 'Merge pull request #96 from hanwaywoolf/claude/x\n\nVinterest Agency on the internal page [notify]', NOTIFY_LINK: 'javascript:alert(1)' }));
+  expect(m.subject).toBe('Vinterest: Vinterest Agency on the internal page');
   expect(m.text).toContain('See it here: https://internal.vinterest.team/');
   expect(m.html).not.toContain('javascript:');
 });

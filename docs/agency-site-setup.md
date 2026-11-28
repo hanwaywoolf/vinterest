@@ -1,6 +1,6 @@
 # The Vinterest Agency website: setup
 
-The site for Vinterest Agency (the product the code and `docs/seller.md` still call Seller) lives in `site/agency/`
+The site for Vinterest Agency (whose code keeps its first name, Seller: `docs/seller.md`) lives in `site/agency/`
 and is built to `site-agency-dist/` by `npm run site:agency:build`. It is its own Cloudflare Pages project, for
 **vinterest.agency**, separate from the app (`dist/`), the consumer site and the Teams site.
 
@@ -88,8 +88,8 @@ words back, and the test "holds only the invented restaurant and portfolio" name
    pictures leave out the line on the Brief that says who wrote it.
 2. **The Ask Vinny answer was written by hand too**, in `scripts/site-agency-shots.mjs` (`ASK`), as the Teams
    site's Vinny pictures are. The page's caption says so.
-3. **The app still says Seller.** Its header carries the earlier name, so the pictures leave the header out. Once
-   the app is renamed, a picture of a whole screen can go in the hero.
+3. **The pictures are parts of screens.** They were first taken while the app's header still said Seller, so they
+   leave the header out. Now that it says Agency, a picture of a whole screen could go in the hero.
 4. **Legal.** The form links to vinterest.app's privacy page. Check that it covers a business enquiry form.
 5. **A share picture.** There is no `og.png` yet.
 6. **The migration number.** `0012` was free on this branch; check `main` hasn't taken it before merging.

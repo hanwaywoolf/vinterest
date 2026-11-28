@@ -1,4 +1,4 @@
-// Vinterest Seller: an agency's catalogue as the app reads it (npm run seller:catalogue).
+// Vinterest Agency: an agency's catalogue as the app reads it (npm run seller:catalogue).
 //
 // intake/awsm/catalogue-on.json is Authentic Wines & Spirits' Ontario catalogue as its public site
 // gives it (one record per listing, the product sheet's fields and the stock counts). This cuts each

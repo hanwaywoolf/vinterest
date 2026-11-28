@@ -1,10 +1,10 @@
-# Vinterest Seller: product brief
+# Vinterest Agency: product brief
 
 Written 28 Nov 2026 for the Seller website session and any later one. `docs/seller.md` is the engineering record; this is what the product is, who it is for and how far along each part is. Where the two disagree, read the code.
 
 ## What it is
 
-Vinterest Seller prepares a wine sales rep for a visit to a customer or prospect. The rep gives it the prospect's wine list, cocktail list and menu. Seller reads them against the portfolio the rep sells from and comes back with:
+Vinterest Agency prepares a wine sales rep for a visit to a customer or prospect. The rep gives it the prospect's wine list, cocktail list and menu. Seller reads them against the portfolio the rep sells from and comes back with:
 
 - what the prospect's list and menu leave open (a gap in a price ladder, a wine guests ask for by name that isn't there, nothing local by the glass, desserts with nothing to pour beside them);
 - which bottles from the rep's own portfolio answer each opening, with a fit score built from counted reasons;
@@ -22,10 +22,10 @@ The first agency is Authentic Wines & Spirits (Ontario). Martin, Carey's partner
 
 ## Name, domain, pricing
 
-- **Name:** Vinterest Seller. Decided.
-- **Domain:** not decided. Teams is at vinterest.team and the consumer app at vinterest.app. Ask Carey before assuming one.
+- **Name:** Vinterest Agency. Decided 28 Nov 2026; it was Vinterest Seller before, and the code still says Seller (files `seller-*`, modules `Seller*`, the path `/seller/`), since "agency" in the code means the customer. Everything a customer sees says Vinterest Agency.
+- **Domain:** vinterest.agency, registered by Carey on 28 Nov 2026 for the product and its website. Teams is at vinterest.team and the consumer app at vinterest.app.
 - **Pricing:** per seat, and much higher than Teams. No figure is decided. Do not print a price.
-- **Logo:** the Vinterest mark with SELLER spread under it, in gold (`SellerLogo` in `seller-screens.jsx`, built as `TeamLogo` is).
+- **Logo:** the Vinterest mark with AGENCY spread under it, in gold (`SellerLogo` in `seller-screens.jsx`, built as `TeamLogo` is).
 
 ## The rules the product is built on
 
@@ -92,7 +92,7 @@ Seller is on branch `claude/wonderful-knuth-rwxzit` (pull request hanwaywoolf/vi
 | The prospect | `seller-prospect.js`, `data/seller-prospect-eloise.json`; `npm run seller:prospect` |
 | The brief | `data/seller-brief-eloise-vinny.json`; `npm run seller:brief` |
 | Tests | `tests/seller.spec.js` |
-| Engineering record | `docs/seller.md`, and the Vinterest Seller section of `CLAUDE.md` |
+| Engineering record | `docs/seller.md`, and the Vinterest Agency section of `CLAUDE.md` |
 | Preview | `https://claude-wonderful-knuth-rwxzi.vinterest.pages.dev/seller/` (`?words=vinny` for Vinny's brief) |
 
 The prototype's prospect is Eloise, a real Toronto restaurant, and its portfolio is Authentic's real catalogue with real prices.
@@ -107,6 +107,5 @@ The prototype's prospect is Eloise, a real Toronto restaurant, and its portfolio
 ### Decide with Carey before anything public
 
 - **Whose data the public site shows.** Eloise is a real restaurant and Authentic a real agency, and the screens carry Authentic's prices and stock. Neither has agreed to appear on a public page. Ask Carey whether to show them, or to build the pictures on an invented prospect and portfolio.
-- **The domain.**
 - **What to say about price.**
 - **Which claims are safe.** Say what Seller does. Don't claim results (more sales, higher close rates): there are no outcomes yet.

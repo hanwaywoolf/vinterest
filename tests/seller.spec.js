@@ -1,4 +1,4 @@
-// Vinterest Seller (docs/seller.md): the visit brief for Eloise against Authentic Wines & Spirits' Ontario catalogue.
+// Vinterest Agency (docs/seller.md): the visit brief for Eloise against Authentic Wines & Spirits' Ontario catalogue.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, vp) {
@@ -13,8 +13,8 @@ async function open(page, vp) {
 
 test('the brief opens on Eloise with openings, a shortlist and no errors', async ({ page }) => {
   const errors = await open(page, { width: 1440, height: 900 });
-  // Seller's own logo top left (the Vinterest mark with SELLER under it), then whose visit this is.
-  await expect(page.getByTestId('seller-logo')).toHaveAttribute('aria-label', 'Vinterest Seller'); await expect(page.getByTestId('seller-logo')).toContainText('SELLER');
+  // Seller's own logo top left (the Vinterest mark with AGENCY under it), then whose visit this is.
+  await expect(page.getByTestId('seller-logo')).toHaveAttribute('aria-label', 'Vinterest Agency'); await expect(page.getByTestId('seller-logo')).toContainText('AGENCY');
   const box = (id) => page.getByTestId(id).boundingBox(), logo = await box('seller-logo'), agency = await box('seller-agency');
   expect(logo.x).toBeLessThan(60); expect(agency.x).toBeGreaterThan(1000);
   await expect(page.getByTestId('seller-venue')).toContainText('Visit brief'); await expect(page.getByTestId('seller-venue')).toContainText('Eloise');
@@ -280,7 +280,7 @@ test('Ask Vinny answers from what we hold: the consumer guides, the restaurant\'
   expect(r.cached).toBe(true); expect(r.sold).toBe(false); expect(r.list).toBe(true);
   // On the page: bottom right, a suggestion sends, the answer shows with where it came from.
   await page.evaluate(() => { window.__asked = []; window.claude = { complete: async ({ purpose, messages }) => { window.__asked.push({ purpose, text: messages[0].content });
-    const n = window.__asked.length; return JSON.stringify(n === 1 ? { answer: 'Reserva is aged at least three years with one in oak. Gran Reserva is five with two in oak.', note: 'Check the vintage on the bottle.' }
+    const n = window.__asked.length; return JSON.stringify(n === 1 ? { answer: 'Reserva is aged at least three years with one in oak. Gran Reserva is five with two in oak.', note: 'Check the vintage on the bottle.', wines: ['a-93062', 'not-ours', 'a-93062'] }
       : n === 2 ? { answer: 'It would sell at $4321 on your list.', note: '' } : { answer: 'You sold 60 glasses of it last month.', note: '' }); } }; });
   const btn = page.getByTestId('seller-ask-open'); await expect(btn).toBeVisible();
   const box = await btn.boundingBox(); expect(box.x).toBeGreaterThan(1100); expect(box.y).toBeGreaterThan(780);
@@ -288,6 +288,11 @@ test('Ask Vinny answers from what we hold: the consumer guides, the restaurant\'
   await page.getByTestId('seller-ask-suggest').nth(1).click();
   await expect(page.getByTestId('seller-ask-a')).toContainText('Gran Reserva is five');
   await expect(page.getByTestId('seller-ask-note')).toContainText('Check the vintage'); await expect(page.getByTestId('seller-ask-used')).toContainText('Region guide: Rioja');
+  // The bottles of ours an answer is about are pills under it (only ids the catalogue has, once each); one opens its card.
+  await expect(page.getByTestId('seller-ask-wine')).toHaveCount(1); await expect(page.getByTestId('seller-ask-wine')).toContainText('3L');
+  await page.getByTestId('seller-ask-wine').click(); await expect(page.getByTestId('seller-card')).toContainText('Cristal');
+  await page.getByTestId('seller-card-close').click();
+  expect(await page.evaluate(() => SellerAsk.wines({}, 'The ' + SellerCatalogue.short(SellerCatalogue.item('a-157586')) + ' would do it.'))).toEqual(expect.arrayContaining(['a-157586']));
   // A made-up price and a sales claim are never shown, and a follow-up carries the turn before.
   await page.getByTestId('seller-ask-box').fill('What would it sell for?'); await page.getByTestId('seller-ask-send').click();
   await expect(page.getByTestId('seller-ask-a').nth(1)).toContainText("don't have that figure");

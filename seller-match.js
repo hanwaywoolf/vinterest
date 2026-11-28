@@ -1,4 +1,4 @@
-/* Vinterest Seller: the agency's catalogue, and which of its bottles fit a prospect restaurant (docs/seller.md).
+/* Vinterest Agency: the agency's catalogue, and which of its bottles fit a prospect restaurant (docs/seller.md).
 
    SellerCatalogue is the agency's listings as data/seller-awsm.json holds them (scripts/seller-catalogue.mjs).
    SellerMatch reads the prospect through the Teams modules (TeamData: its list, menu, cards and pairings; TeamBuyer:

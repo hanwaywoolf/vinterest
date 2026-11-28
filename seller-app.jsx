@@ -1,4 +1,4 @@
-/* Vinterest Seller's shell (docs/seller.md): one prospect restaurant against one agency's catalogue. The prospect is
+/* Vinterest Agency's shell (docs/seller.md): one prospect restaurant against one agency's catalogue. The prospect is
    Seller's own (seller-prospect.js: the list, cocktails and menu a seller gave us, and Seller's reading of them); it is
    read through the Teams modules' code, never a restaurant's Teams data. The prototype opens on Eloise and Authentic
    Wines & Spirits' Ontario catalogue (data/seller-awsm.json), whose logo sits top right (seller/brand/awsm.svg), with
@@ -37,7 +37,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
         {tab==='brief'?<SellerBrief B={B} go={go} open={setCard}/>:tab==='shortlist'?<SellerShortlist key={focus||'all'} B={B} focus={focus} open={setCard}/>:tab==='bring'?<SellerBring B={B} open={setCard}/>:tab==='catalogue'?<SellerCatalogueTab B={B} open={setCard}/>:<SellerSheet B={B}/>}
       </ScreenErrorBoundary></div></div>
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
-      <ScreenErrorBoundary><SellerAskVinny tab={tab} card={card}/></ScreenErrorBoundary>
+      <ScreenErrorBoundary><SellerAskVinny tab={tab} card={card} show={setCard}/></ScreenErrorBoundary>
     </div>
   </DeckTheme.Provider>; }
 // The prospect: Seller's own file for it (seller-prospect.js), built from the list, cocktails and menu the seller gave

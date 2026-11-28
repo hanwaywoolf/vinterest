@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // the restaurant's own address when it has one, and its logo in img/for/. PREVIEW_BRANCH is the branch whose Cloudflare
 // previews the page's Preview buttons open: the one Teams is being worked on.
 const PREVIEW_BRANCH = 'claude/teams-site';
-// Vinterest Seller (docs/seller.md) on the internal page: the branch its preview is on, until it is on main.
+// Vinterest Agency (docs/seller.md) on the internal page: the branch its preview is on, until it is on main.
 const SELLER_BRANCH = 'claude/wonderful-knuth-rwxzit';
 // A branch's Cloudflare Pages preview name: slashes become dashes, and Cloudflare cuts it at 28 characters.
 const previewName = (branch) => branch.replace(/\//g, '-').slice(0, 28).replace(/-+$/, '');
@@ -213,14 +213,14 @@ export async function build() {
       <div><h3>Staff app</h3><p>What their team would train on: the drill, the cards and Vinny.</p><div class="row">${live2('phone')}${btn(app('phone'), 'Preview')}</div></div>
     </div>
   </section>`; };
-    // Vinterest Seller, the prototype for wine agencies: counted from its catalogue file at build time.
+    // Vinterest Agency, the prototype for wine agencies: counted from its catalogue file at build time.
     const sellerFile = path.join(ROOT, 'data/seller-awsm.json'); let seller = '', sellerJump = '';
     if (fs.existsSync(sellerFile)) { const cat = JSON.parse(fs.readFileSync(sellerFile, 'utf8')), it = cat.items, wines = it.filter((i) => i.kind === 'wine'), eloise = stats.venues.eloise || {};
       const stat = (b, label, small) => `<div><b>${b}</b><span>${label}</span>${small ? `<small>${small}</small>` : ''}</div>`, spv = previewName(SELLER_BRANCH);
       const asOf = new Date(cat.agency.fetched + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-      sellerJump = '<a class="btn small" href="#seller">Vinterest Seller</a>';
+      sellerJump = '<a class="btn small" href="#seller">Vinterest Agency</a>';
       seller = `<section class="in-v" id="seller" data-product="seller">
-    <div class="in-head"><div><h2>Vinterest Seller</h2><p>Prototype · for agencies that sell wine to restaurants · ${esc(cat.agency.name)}, ${esc(cat.agency.market)}</p></div><span class="in-tag">In the works</span></div>
+    <div class="in-head"><div><h2>Vinterest Agency</h2><p>Prototype · for agencies that sell wine to restaurants · ${esc(cat.agency.name)}, ${esc(cat.agency.market)}</p></div><span class="in-tag">In the works</span></div>
     <div class="in-stats">${stat(n(it.length), 'Listings', `${n(wines.length)} wines, ${n(it.length - wines.length)} spirits`)}${stat(n(it.filter((i) => i.stock.warehouse > 0).length), 'In the warehouse', 'with cases to deliver')}${stat(n(wines.filter((i) => i.basis.grapes === 'sheet').length), 'Grapes on the sheet', `${n(wines.filter((i) => i.basis.grapes === 'estimate').length)} estimated`)}${stat(n(wines.filter((i) => i.vintage).length), 'With a vintage', 'the sheet rarely gives one')}${stat('Eloise', 'First prospect', eloise.wines ? `${n(eloise.wines)} wines, ${n(eloise.dishes)} dishes` : 'Toronto')}${stat(esc(asOf), 'Catalogue read', 'from the public site')}</div>
     <div class="in-links">
       <div><h3>Visit brief</h3><p>What Eloise's list leaves open, the bottles to lead with, and a cheat sheet for the meeting.</p><div class="row">${btn('https://vinterest.pages.dev/seller/', 'Live', true)}${btn(`https://${spv}.vinterest.pages.dev/seller/`, 'Preview')}</div></div>
