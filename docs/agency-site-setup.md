@@ -1,0 +1,101 @@
+# The Vinterest Agency website: setup
+
+The site for Vinterest Agency (the product the code and `docs/seller.md` still call Seller) lives in `site/agency/`
+and is built to `site-agency-dist/` by `npm run site:agency:build`. It is its own Cloudflare Pages project, for
+**vinterest.agency**, separate from the app (`dist/`), the consumer site and the Teams site.
+
+Until the project below exists, every push to a branch also puts the site on the app's own preview at
+`https://<branch>.vinterest.pages.dev/agency-site/` (`scripts/build.mjs`, never on `main`). The form doesn't send
+there; everything else is the real page.
+
+## What Carey does once
+
+### 1. Create the Pages project
+
+Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → `hanwaywoolf/vinterest`.
+
+| Setting | Value |
+|---|---|
+| Project name | `vinterest-agency` |
+| Production branch | `main` |
+| Build command | `npm ci && npm run site:agency:build` |
+| Build output directory | `site-agency-dist` |
+
+The project name matters: the Worker allows the form from `*.vinterest-agency.pages.dev`.
+
+Until the site is merged to `main`, a production build has nothing to build and will fail. That's expected. The
+preview for `claude/seller-site` builds, and its address is on the project's Deployments page.
+
+### 2. Add the domain
+
+Project → Custom domains → add `vinterest.agency`, then `www.vinterest.agency`. Both are already on Cloudflare, so
+the DNS records are made for you. The Worker sends `www` to the bare domain.
+
+### 3. Make the form work
+
+The form saves to Supabase and, if Resend is set, sends two emails (a confirmation to the person, the request to us).
+
+1. Run `supabase/migrations/0012_agency_requests.sql` on the Vinterest Supabase project (SQL editor, or
+   `supabase db push`). It creates `agency_requests`, which only the server key can read or write.
+2. Project → Settings → Variables and secrets, for **Production and Preview**:
+
+| Name | Value |
+|---|---|
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` (the same project as the app) |
+| `SUPABASE_SECRET_KEY` | secret: the server key |
+| `RESEND_API_KEY` | secret, optional: without it nothing is emailed |
+| `RESEND_FROM` | optional, default `Vinterest Agency <hello@vinterest.app>` |
+| `TALK_NOTIFY` | optional: where requests are sent, default `hello@vinterest.app` |
+| `CF_ANALYTICS_TOKEN` | optional: Cloudflare Web Analytics |
+
+Without the Supabase pair the form says it isn't open yet and gives the email address. Nothing else breaks.
+
+## How the site follows the product
+
+The page's pictures are parts of the app's real screens. `npm run site:agency:shots` builds the site, opens the app in
+a browser and retakes all nine (`site/agency/img/*.jpg`, with a half-size copy of each and `sizes.json`). Run it
+after the app's screens change, and commit the pictures. `tests/agency-site.spec.js` fails if a picture and its
+recorded size disagree.
+
+### The invented restaurant and portfolio
+
+The public site never shows the prototype's real prospect or the real agency's prices and stock (Carey, 28 Nov 2026).
+The pictures are taken on **Thistle & Rye**, a Toronto restaurant that doesn't exist, and **Copperline Wine Agency**,
+an Ontario agency that doesn't exist, with made-up producers throughout.
+
+| File | What it is |
+|---|---|
+| `scripts/site-agency-data.mjs` | The source: the list, menu, cocktails and portfolio as rows. `npm run site:agency:data` writes the two files below |
+| `site/agency/demo/prospect.json` | The restaurant, in the shape of `data/seller-prospect-<seed>.json` |
+| `site/agency/demo/portfolio.json` | The portfolio, in the shape of `data/seller-awsm.json` |
+| `site/agency/demo/brief.json` | The written brief, in the shape of `data/seller-brief-<seed>-vinny.json` |
+| `site/agency/demo/brand/copperline.svg` | The invented agency's logo |
+
+`scripts/site-agency.mjs` bundles the app's sources unchanged (`SELLER_ALL`) and puts those three files where the
+app's own three go, then renames what's left of the real names. The build fails if "Authentic Wines", "awsm" or
+"Eloise" is anywhere in the result, and it fails loudly if the app stops reading one of the three files, so a rename
+in the app is noticed here. That bundle is served at `/app/` for the shots script; it's kept out of search and
+linked from nowhere.
+
+After changing the rows, the matching may land a bottle at a different price. The app then holds that bottle's
+words back, and the test "holds only the invented restaurant and portfolio" names the bottles to rewrite.
+
+## Before it goes public
+
+1. **The brief was written by hand.** `demo/brief.json` was written in the website session to the rules of
+   `prompts/seller-brief.txt`, because that session couldn't make the billed call. The product has Vinny write it.
+   Before launch, have Vinny write it for Thistle & Rye and replace the file, so the pictures show his words. The
+   pictures leave out the line on the Brief that says who wrote it.
+2. **The Ask Vinny answer was written by hand too**, in `scripts/site-agency-shots.mjs` (`ASK`), as the Teams
+   site's Vinny pictures are. The page's caption says so.
+3. **The app still says Seller.** Its header carries the earlier name, so the pictures leave the header out. Once
+   the app is renamed, a picture of a whole screen can go in the hero.
+4. **Legal.** The form links to vinterest.app's privacy page. Check that it covers a business enquiry form.
+5. **A share picture.** There is no `og.png` yet.
+6. **The migration number.** `0012` was free on this branch; check `main` hasn't taken it before merging.
+
+## Copy rules the page keeps
+
+`tests/agency-site.spec.js` ("the page keeps the product's rules") fails on any of these: the fit score called a
+chance, likelihood or propensity; a claim of more sales or a close rate; a price for the product, a running cost, a
+token count or a model's name; the old product name; the real prospect or agency.

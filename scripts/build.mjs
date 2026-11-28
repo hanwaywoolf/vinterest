@@ -243,6 +243,14 @@ async function build() {
   const team = await buildTeam(version, vendor);
   const seller = await buildSeller(version, vendor);
 
+  // A branch's Cloudflare preview also carries the Vinterest Agency website at /agency-site/, so it can be looked at
+  // before (or without) its own Pages project's preview: never on main, where the site has its own address.
+  const branch = process.env.CF_PAGES_BRANCH;
+  if (branch && branch !== 'main' && fs.existsSync(path.join(ROOT, 'site/agency/index.html'))) {
+    try { const agency = await import('./site-agency.mjs'); await agency.build(); fs.cpSync(agency.OUT, path.join(OUT, 'agency-site'), { recursive: true }); fs.rmSync(path.join(OUT, 'agency-site/_worker.js'), { force: true }); }
+    catch (err) { console.warn(`The Agency website's preview wasn't built: ${err.message || err}`); }
+  }
+
   console.log(`Built dist/ — Vinterest ${version}`);
   console.log(`  app.js ${(app.length / 1024).toFixed(0)} KB, ${APP_SOURCES.length} sources, inlined: ${Object.keys(assets).join(', ')}`);
   console.log(`  team/team.js ${(team.length / 1024).toFixed(0)} KB, ${TEAM_ALL.length} sources`);

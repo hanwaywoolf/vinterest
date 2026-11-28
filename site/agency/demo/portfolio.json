@@ -1,0 +1,3176 @@
+{
+ "agency": {
+  "name": "Copperline Wine Agency",
+  "short": "Copperline",
+  "market": "Ontario",
+  "currency": {
+   "sym": "$",
+   "code": "CAD"
+  },
+  "source": "An invented portfolio, written for the Vinterest Agency website",
+  "fetched": "2026-11-28"
+ },
+ "items": [
+  {
+   "id": "c-41827",
+   "cspc": "41827",
+   "producer": "Quinta do Seixal",
+   "name": "Reserve Tawny Port",
+   "supplier": "Quinta do Seixal",
+   "vintage": null,
+   "kind": "wine",
+   "type": "fortified",
+   "family": "Fortified wine",
+   "country": "Portugal",
+   "region": "Douro",
+   "sub": "Cima Corgo",
+   "appellation": "Porto",
+   "designation": "",
+   "grapes": [
+    "Touriga Nacional",
+    "Touriga Franca",
+    "Tinta Roriz"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "dried fig",
+    "walnut",
+    "toffee",
+    "orange peel"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 2,
+    "sweet": 5
+   },
+   "price": 22.95,
+   "net": 20.13,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 64,
+    "store": 120
+   },
+   "upc": null,
+   "abv": 20,
+   "sugar": 110,
+   "acidity": 4.1,
+   "ph": null,
+   "temp": 14,
+   "ageing": "Ready to drink; holds for two months once opened",
+   "certs": [],
+   "notes": {
+    "taste": "Amber with a tawny rim. Dried fig, walnut and toffee on the nose, with orange peel and a little cinnamon. Sweet and silky on the palate, the nuttiness of long wood ageing balanced by fresh acidity, and a long, warm finish.",
+    "food": "Chocolate and caramel desserts, sticky toffee pudding, pecan tart, blue cheese, or on its own after dinner.",
+    "made": "A blend of wines aged an average of seven years in seasoned 550-litre oak pipes in the cool lodges at Vila Nova de Gaia, then bottled ready to drink.",
+    "vines": "Grade A vineyards on schist terraces in the Cima Corgo, picked by hand."
+   },
+   "house": "A family quinta on the north bank of the Douro above Pinhão, farming 38 hectares of schist terraces. The family has shipped Port under its own name since 1952 and still treads part of each harvest by foot.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-41829",
+   "cspc": "41829",
+   "producer": "Quinta do Seixal",
+   "name": "Late Bottled Vintage Port",
+   "supplier": "Quinta do Seixal",
+   "vintage": 2020,
+   "kind": "wine",
+   "type": "fortified",
+   "family": "Fortified wine",
+   "country": "Portugal",
+   "region": "Douro",
+   "sub": "Cima Corgo",
+   "appellation": "Porto",
+   "designation": "",
+   "grapes": [
+    "Touriga Nacional",
+    "Touriga Franca",
+    "Tinta Barroca"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "blackberry",
+    "dark chocolate",
+    "black pepper"
+   ],
+   "style": {
+    "body": 5,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 5
+   },
+   "price": 26.95,
+   "net": 23.67,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "store-only",
+   "stock": {
+    "warehouse": 0,
+    "store": 340
+   },
+   "upc": null,
+   "abv": 20,
+   "sugar": 98,
+   "acidity": null,
+   "ph": null,
+   "temp": 16,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Deep ruby. Blackberry and black cherry with dark chocolate and a peppery lift. Sweet, full and firm, with ripe tannin.",
+    "food": "Dark chocolate, hard cheeses.",
+    "made": "From a single year, aged four years in large oak vats before bottling.",
+    "vines": ""
+   },
+   "house": "A family quinta on the north bank of the Douro above Pinhão, farming 38 hectares of schist terraces. The family has shipped Port under its own name since 1952 and still treads part of each harvest by foot.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-41833",
+   "cspc": "41833",
+   "producer": "Quinta do Seixal",
+   "name": "Douro Tinto",
+   "supplier": "Quinta do Seixal",
+   "vintage": 2022,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Portugal",
+   "region": "Douro",
+   "sub": "",
+   "appellation": "Douro",
+   "designation": "",
+   "grapes": [
+    "Touriga Nacional",
+    "Tinta Roriz",
+    "Touriga Franca"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "black plum",
+    "violet",
+    "spice"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 19.95,
+   "net": 17.48,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 75,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Black plum and violet with a touch of spice. Full and smooth, with ripe tannin and a savoury finish.",
+    "food": "Grilled lamb, roast pork.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "A family quinta on the north bank of the Douro above Pinhão, farming 38 hectares of schist terraces. The family has shipped Port under its own name since 1952 and still treads part of each harvest by foot.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-28340",
+   "cspc": "28340",
+   "producer": "Stonebridge Estate",
+   "name": "Chardonnay, Beamsville Bench",
+   "supplier": "Stonebridge Estate",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "Canada",
+   "region": "Niagara Peninsula",
+   "sub": "Beamsville Bench",
+   "appellation": "Beamsville Bench VQA",
+   "designation": "",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "yellow apple",
+    "lemon curd",
+    "toasted hazelnut"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 23.95,
+   "net": 21.02,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "CONS",
+   "listingLabel": "Consignment",
+   "status": "warehouse-only",
+   "stock": {
+    "warehouse": 142,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 2,
+   "acidity": 6.4,
+   "ph": null,
+   "temp": 11,
+   "ageing": "2026 to 2030",
+   "certs": [
+    "Sustainable Winegrowing Ontario"
+   ],
+   "notes": {
+    "taste": "Pale gold. Yellow apple, lemon curd and a little toasted hazelnut. Medium-bodied and fresh, with a creamy middle from lees ageing and a clean, stony finish.",
+    "food": "Roast chicken, freshwater fish in butter sauce, squash, soft cheeses.",
+    "made": "Whole-bunch pressed and fermented with wild yeast, half in older French oak and half in steel, then kept on its lees for ten months. No new oak.",
+    "vines": "Estate vines planted in 1998 on limestone and clay under the Niagara Escarpment, hand picked."
+   },
+   "house": "Stonebridge farms 22 hectares on the Beamsville Bench, where limestone and clay sit under the Niagara Escarpment. Everything is estate grown, hand picked and bottled on the property.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-28344",
+   "cspc": "28344",
+   "producer": "Stonebridge Estate",
+   "name": "Cuvée Brut, Traditional Method",
+   "supplier": "Stonebridge Estate",
+   "vintage": null,
+   "kind": "wine",
+   "type": "sparkling",
+   "family": "Sparkling wine",
+   "country": "Canada",
+   "region": "Niagara Peninsula",
+   "sub": "Beamsville Bench",
+   "appellation": "Niagara Peninsula VQA",
+   "designation": "",
+   "grapes": [
+    "Chardonnay",
+    "Pinot Noir"
+   ],
+   "shares": {
+    "Chardonnay": 65,
+    "Pinot Noir": 35
+   },
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "green apple",
+    "lemon zest",
+    "brioche"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 5,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 29.95,
+   "net": 26.33,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "CONS",
+   "listingLabel": "Consignment",
+   "status": "warehouse-only",
+   "stock": {
+    "warehouse": 88,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 12,
+   "sugar": 7,
+   "acidity": 7.8,
+   "ph": null,
+   "temp": 7,
+   "ageing": "",
+   "certs": [
+    "Sustainable Winegrowing Ontario"
+   ],
+   "notes": {
+    "taste": "Fine, steady bubbles. Green apple and lemon zest with a note of brioche from time on the lees. Dry, crisp and long.",
+    "food": "Oysters, fried food, salty snacks, or as an aperitif.",
+    "made": "Made by the traditional method, with the second fermentation in the bottle and 24 months on the lees before disgorging. Dosage 7 g/L.",
+    "vines": "Estate Chardonnay and Pinot Noir, picked early by hand to keep acidity."
+   },
+   "house": "Stonebridge farms 22 hectares on the Beamsville Bench, where limestone and clay sit under the Niagara Escarpment. Everything is estate grown, hand picked and bottled on the property.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-28347",
+   "cspc": "28347",
+   "producer": "Stonebridge Estate",
+   "name": "Gamay Noir",
+   "supplier": "Stonebridge Estate",
+   "vintage": 2024,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Canada",
+   "region": "Niagara Peninsula",
+   "sub": "Beamsville Bench",
+   "appellation": "Niagara Peninsula VQA",
+   "designation": "",
+   "grapes": [
+    "Gamay"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "red cherry",
+    "raspberry",
+    "white pepper"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "price": 21.95,
+   "net": 19.25,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "CONS",
+   "listingLabel": "Consignment",
+   "status": "warehouse-only",
+   "stock": {
+    "warehouse": 110,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 12.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": 14,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Bright red cherry and raspberry with a twist of white pepper. Light, juicy and best served a little cool.",
+    "food": "Charcuterie, roast chicken, salmon.",
+    "made": "Partly whole-bunch fermented, aged in steel and old oak.",
+    "vines": ""
+   },
+   "house": "Stonebridge farms 22 hectares on the Beamsville Bench, where limestone and clay sit under the Niagara Escarpment. Everything is estate grown, hand picked and bottled on the property.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-28351",
+   "cspc": "28351",
+   "producer": "Stonebridge Estate",
+   "name": "Riesling, Beamsville Bench",
+   "supplier": "Stonebridge Estate",
+   "vintage": 2024,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "Canada",
+   "region": "Niagara Peninsula",
+   "sub": "Beamsville Bench",
+   "appellation": "Beamsville Bench VQA",
+   "designation": "",
+   "grapes": [
+    "Riesling"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "lime",
+    "green apple",
+    "wet stone"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 5,
+    "tannin": 0,
+    "sweet": 2
+   },
+   "price": 19.95,
+   "net": 17.48,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 60,
+    "store": 210
+   },
+   "upc": null,
+   "abv": 11,
+   "sugar": 14,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Lime and green apple over wet stone. Off-dry, with racy acidity.",
+    "food": "Spiced dishes, pork, smoked fish.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "Stonebridge farms 22 hectares on the Beamsville Bench, where limestone and clay sit under the Niagara Escarpment. Everything is estate grown, hand picked and bottled on the property.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-51203",
+   "cspc": "51203",
+   "producer": "Harlow Ridge",
+   "name": "Cabernet Sauvignon, Alexander Valley",
+   "supplier": "Harlow Ridge",
+   "vintage": 2021,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "United States",
+   "region": "California",
+   "sub": "Sonoma County",
+   "appellation": "Alexander Valley",
+   "designation": "",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ],
+   "shares": {
+    "Cabernet Sauvignon": 88,
+    "Merlot": 12
+   },
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "blackcurrant",
+    "cedar",
+    "dark chocolate"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "price": 46.95,
+   "net": 41.37,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 37,
+    "store": 60
+   },
+   "upc": null,
+   "abv": 14.5,
+   "sugar": 2,
+   "acidity": 5.9,
+   "ph": null,
+   "temp": 17,
+   "ageing": "2026 to 2034",
+   "certs": [],
+   "notes": {
+    "taste": "Deep purple. Blackcurrant and black cherry with cedar, dark chocolate and a little dried herb. Full-bodied, with firm, fine tannin and a long finish.",
+    "food": "Grilled and dry-aged beef, braised short rib, hard cheeses.",
+    "made": "Fermented in small open-top tanks and aged 18 months in French oak, a third of it new.",
+    "vines": "Hillside blocks on gravelly loam on the eastern side of Alexander Valley, farmed by the family since 1984."
+   },
+   "house": "Harlow Ridge is a second-generation family winery in northern Sonoma County, with hillside Cabernet in Alexander Valley and Chardonnay on the cool Sonoma Coast.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-51204",
+   "cspc": "51204",
+   "producer": "Harlow Ridge",
+   "name": "Cabernet Sauvignon, Alexander Valley",
+   "supplier": "Harlow Ridge",
+   "vintage": 2021,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "United States",
+   "region": "California",
+   "sub": "Sonoma County",
+   "appellation": "Alexander Valley",
+   "designation": "",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ],
+   "shares": {
+    "Cabernet Sauvignon": 88,
+    "Merlot": 12
+   },
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "blackcurrant",
+    "cedar",
+    "dark chocolate"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "price": 25.95,
+   "net": 22.79,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 375,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 9,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 14.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "The half bottle of the Alexander Valley Cabernet.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "Harlow Ridge is a second-generation family winery in northern Sonoma County, with hillside Cabernet in Alexander Valley and Chardonnay on the cool Sonoma Coast.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-51207",
+   "cspc": "51207",
+   "producer": "Harlow Ridge",
+   "name": "Chardonnay, Sonoma Coast",
+   "supplier": "Harlow Ridge",
+   "vintage": 2022,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "United States",
+   "region": "California",
+   "sub": "Sonoma County",
+   "appellation": "Sonoma Coast",
+   "designation": "",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "ripe pear",
+    "baked apple",
+    "vanilla",
+    "toast"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 61.95,
+   "net": 54.65,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 18,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 14,
+   "sugar": 2,
+   "acidity": 6.1,
+   "ph": null,
+   "temp": 12,
+   "ageing": "2026 to 2031",
+   "certs": [],
+   "notes": {
+    "taste": "Bright gold. Ripe pear and baked apple with vanilla, toast and a squeeze of lemon. Full-bodied and creamy, held together by cool-coast acidity.",
+    "food": "Roast chicken, lobster, pasta in butter or cream, mushrooms.",
+    "made": "Barrel fermented in French oak, 30% new, with full malolactic fermentation and eleven months on the lees, stirred monthly.",
+    "vines": "Two vineyards within ten kilometres of the Pacific, where morning fog slows ripening."
+   },
+   "house": "Harlow Ridge is a second-generation family winery in northern Sonoma County, with hillside Cabernet in Alexander Valley and Chardonnay on the cool Sonoma Coast.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-33915",
+   "cspc": "33915",
+   "producer": "Domaine de la Sarrière",
+   "name": "Côtes de Provence Rosé",
+   "supplier": "Domaine de la Sarrière",
+   "vintage": 2025,
+   "kind": "wine",
+   "type": "rosé",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Provence",
+   "sub": "",
+   "appellation": "Côtes de Provence",
+   "designation": "",
+   "grapes": [
+    "Grenache",
+    "Cinsault",
+    "Syrah"
+   ],
+   "shares": {
+    "Grenache": 50,
+    "Cinsault": 30,
+    "Syrah": 20
+   },
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "white peach",
+    "wild strawberry",
+    "grapefruit"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 24.95,
+   "net": 21.9,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 210,
+    "store": 480
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 1,
+   "acidity": 5.4,
+   "ph": null,
+   "temp": 9,
+   "ageing": "",
+   "certs": [
+    "Organic (Ecocert)"
+   ],
+   "notes": {
+    "taste": "Very pale salmon pink. White peach, wild strawberry and grapefruit, with a hint of garrigue herbs. Dry, light and silky, with a clean, faintly salty finish.",
+    "food": "Grilled fish and seafood, salads, tartare, anything off the grill in summer.",
+    "made": "Picked at night, pressed directly and fermented cool in steel to keep the colour pale and the fruit fresh.",
+    "vines": "Organic vines on limestone and clay at 300 metres in the hills behind Brignoles."
+   },
+   "house": "A 40-hectare estate in the hills behind Brignoles, in the heart of Provence, farmed organically since 2015. Rosé is nine bottles in ten of what it makes.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-33916",
+   "cspc": "33916",
+   "producer": "Domaine de la Sarrière",
+   "name": "Côtes de Provence Rosé",
+   "supplier": "Domaine de la Sarrière",
+   "vintage": 2025,
+   "kind": "wine",
+   "type": "rosé",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Provence",
+   "sub": "",
+   "appellation": "Côtes de Provence",
+   "designation": "",
+   "grapes": [
+    "Grenache",
+    "Cinsault",
+    "Syrah"
+   ],
+   "shares": {
+    "Grenache": 50,
+    "Cinsault": 30,
+    "Syrah": 20
+   },
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "white peach",
+    "wild strawberry",
+    "grapefruit"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 52.95,
+   "net": 46.68,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 1500,
+   "listing": "CONS",
+   "listingLabel": "Consignment",
+   "status": "warehouse-only",
+   "stock": {
+    "warehouse": 12,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 1,
+   "acidity": null,
+   "ph": null,
+   "temp": 9,
+   "ageing": "",
+   "certs": [
+    "Organic (Ecocert)"
+   ],
+   "notes": {
+    "taste": "The magnum of the Côtes de Provence Rosé.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "A 40-hectare estate in the hills behind Brignoles, in the heart of Provence, farmed organically since 2015. Rosé is nine bottles in ten of what it makes.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-60412",
+   "cspc": "60412",
+   "producer": "Finca Altamora",
+   "name": "Malbec, Valle de Uco",
+   "supplier": "Finca Altamora",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Argentina",
+   "region": "Mendoza",
+   "sub": "Valle de Uco",
+   "appellation": "Valle de Uco",
+   "designation": "",
+   "grapes": [
+    "Malbec"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "black plum",
+    "violet",
+    "cocoa"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 21.95,
+   "net": 19.25,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 320,
+    "store": 610
+   },
+   "upc": null,
+   "abv": 14,
+   "sugar": 2,
+   "acidity": 5.6,
+   "ph": null,
+   "temp": 17,
+   "ageing": "2026 to 2030",
+   "certs": [],
+   "notes": {
+    "taste": "Deep violet. Black plum and blackberry with violet and a dusting of cocoa. Full-bodied and smooth, with ripe, rounded tannin.",
+    "food": "Steak, braised beef, lamb ragù, grilled vegetables.",
+    "made": "Fermented in concrete and aged ten months, half in used French oak.",
+    "vines": "High-altitude vineyards at 1,100 metres on stony alluvial soils."
+   },
+   "house": "Finca Altamora grows Malbec at 1,100 metres in the Valle de Uco, at the foot of the Andes, where cold nights keep the fruit fresh.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-60415",
+   "cspc": "60415",
+   "producer": "Finca Altamora",
+   "name": "Malbec Reserva",
+   "supplier": "Finca Altamora",
+   "vintage": 2021,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Argentina",
+   "region": "Mendoza",
+   "sub": "Valle de Uco",
+   "appellation": "Valle de Uco",
+   "designation": "",
+   "grapes": [
+    "Malbec"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "blackberry",
+    "vanilla",
+    "graphite"
+   ],
+   "style": {
+    "body": 5,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "price": 34.95,
+   "net": 30.75,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 22,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 14.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Dense blackberry with vanilla and graphite. Rich and structured.",
+    "food": "Red meat.",
+    "made": "Sixteen months in French oak.",
+    "vines": ""
+   },
+   "house": "Finca Altamora grows Malbec at 1,100 metres in the Valle de Uco, at the foot of the Andes, where cold nights keep the fruit fresh.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-60418",
+   "cspc": "60418",
+   "producer": "Finca Altamora",
+   "name": "Torrontés",
+   "supplier": "Finca Altamora",
+   "vintage": 2024,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "Argentina",
+   "region": "Salta",
+   "sub": "",
+   "appellation": "Salta",
+   "designation": "",
+   "grapes": [
+    "Torrontés"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "lychee",
+    "rose",
+    "lime"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 17.95,
+   "net": 15.71,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 48,
+    "store": 90
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Lychee, rose petal and lime. Aromatic and dry.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "Finca Altamora grows Malbec at 1,100 metres in the Valle de Uco, at the foot of the Andes, where cold nights keep the fruit fresh.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-47720",
+   "cspc": "47720",
+   "producer": "Terrazze Nere",
+   "name": "Etna Rosso",
+   "supplier": "Terrazze Nere",
+   "vintage": 2022,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Italy",
+   "region": "Sicily",
+   "sub": "Etna",
+   "appellation": "Etna",
+   "designation": "",
+   "grapes": [
+    "Nerello Mascalese",
+    "Nerello Cappuccio"
+   ],
+   "shares": {
+    "Nerello Mascalese": 90,
+    "Nerello Cappuccio": 10
+   },
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "sour cherry",
+    "dried herbs",
+    "smoke"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 33.95,
+   "net": 29.87,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 41,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 1,
+   "acidity": 6,
+   "ph": null,
+   "temp": 16,
+   "ageing": "2026 to 2032",
+   "certs": [],
+   "notes": {
+    "taste": "Pale ruby. Sour cherry and wild strawberry with dried herbs and a trace of smoke. Medium-bodied, fresh and firm, closer to Pinot Noir or Nebbiolo than to anything else from Sicily.",
+    "food": "Duck, pork, mushrooms, tomato-based pasta.",
+    "made": "Fermented in steel and aged twelve months in large old oak casks.",
+    "vines": "Bush vines of 40 to 80 years on black volcanic sand at 700 metres on the north slope of Etna."
+   },
+   "house": "A small estate on the north slope of Etna, working old bush vines on black volcanic terraces between 650 and 800 metres.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-19075",
+   "cspc": "19075",
+   "producer": "Cantina Roccabruna",
+   "name": "Montepulciano d'Abruzzo",
+   "supplier": "Cantina Roccabruna",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Italy",
+   "region": "Abruzzo",
+   "sub": "",
+   "appellation": "Montepulciano d'Abruzzo",
+   "designation": "",
+   "grapes": [
+    "Montepulciano"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "black cherry",
+    "plum",
+    "liquorice"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 17.95,
+   "net": 15.71,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 380,
+    "store": 520
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 3,
+   "acidity": null,
+   "ph": null,
+   "temp": 16,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Black cherry and plum with a little liquorice. Medium-bodied and soft, with gentle tannin.",
+    "food": "Pasta with meat sauce, pizza, grilled sausages.",
+    "made": "Fermented and aged in steel.",
+    "vines": "Hillside vineyards near Chieti."
+   },
+   "house": "Roccabruna is a family cantina in the Chieti hills of Abruzzo, between the Maiella mountains and the Adriatic, working with Montepulciano, Pecorino and Trebbiano.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-19078",
+   "cspc": "19078",
+   "producer": "Cantina Roccabruna",
+   "name": "Pecorino, Terre di Chieti",
+   "supplier": "Cantina Roccabruna",
+   "vintage": 2024,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "Italy",
+   "region": "Abruzzo",
+   "sub": "",
+   "appellation": "Terre di Chieti",
+   "designation": "",
+   "grapes": [
+    "Pecorino"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "pear",
+    "sage",
+    "lemon peel"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 18.95,
+   "net": 16.59,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "CONS",
+   "listingLabel": "Consignment",
+   "status": "warehouse-only",
+   "stock": {
+    "warehouse": 96,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 2,
+   "acidity": 6.3,
+   "ph": null,
+   "temp": 10,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Pear and lemon peel with a savoury note of sage. Medium-bodied, with bright acidity and a pleasantly bitter, almond finish.",
+    "food": "Grilled seafood, soft cheeses, squash, herb-led pasta.",
+    "made": "Fermented cool in steel and kept on its fine lees for four months.",
+    "vines": "Hillside vines at 350 metres, between the Maiella and the Adriatic."
+   },
+   "house": "Roccabruna is a family cantina in the Chieti hills of Abruzzo, between the Maiella mountains and the Adriatic, working with Montepulciano, Pecorino and Trebbiano.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-72551",
+   "cspc": "72551",
+   "producer": "Caves Montrodó",
+   "name": "Cava Brut Reserva",
+   "supplier": "Caves Montrodó",
+   "vintage": null,
+   "kind": "wine",
+   "type": "sparkling",
+   "family": "Sparkling wine",
+   "country": "Spain",
+   "region": "Penedès",
+   "sub": "",
+   "appellation": "Cava",
+   "designation": "",
+   "grapes": [
+    "Xarel·lo",
+    "Macabeo",
+    "Parellada"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "green apple",
+    "almond",
+    "lemon"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 18.95,
+   "net": 16.59,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 4,
+    "store": 700
+   },
+   "upc": null,
+   "abv": 11.5,
+   "sugar": 8,
+   "acidity": null,
+   "ph": null,
+   "temp": 7,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Green apple and lemon with a note of almond. Dry and crisp, with a fine mousse.",
+    "food": "Fried food, oysters, cured ham.",
+    "made": "Traditional method, 18 months on the lees.",
+    "vines": ""
+   },
+   "house": "Three generations of the same family have made traditional-method Cava at Montrodó, in the Alt Penedès west of Barcelona.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-55190",
+   "cspc": "55190",
+   "producer": "Vigneti Serralba",
+   "name": "Moscato d'Asti",
+   "supplier": "Vigneti Serralba",
+   "vintage": 2025,
+   "kind": "wine",
+   "type": "sweet",
+   "family": "Still wine",
+   "country": "Italy",
+   "region": "Piedmont",
+   "sub": "Canelli",
+   "appellation": "Moscato d'Asti",
+   "designation": "",
+   "grapes": [
+    "Moscato Bianco"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "peach",
+    "orange blossom",
+    "sage"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 5
+   },
+   "price": 19.95,
+   "net": 17.48,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 54,
+    "store": 150
+   },
+   "upc": null,
+   "abv": 5.5,
+   "sugar": 120,
+   "acidity": null,
+   "ph": null,
+   "temp": 7,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Peach, orange blossom and a little sage. Sweet, lightly sparkling and only 5.5% alcohol, so it finishes fresh.",
+    "food": "Fruit desserts, lemon tart, shortbread.",
+    "made": "Fermentation is stopped by chilling to keep the natural sweetness and a gentle fizz.",
+    "vines": "Steep slopes around Canelli."
+   },
+   "house": "Serralba is a family estate in the Langhe and Monferrato hills of Piedmont, with Nebbiolo in Serralunga, Barbera around Asti and Moscato on the steep slopes of Canelli.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-55193",
+   "cspc": "55193",
+   "producer": "Vigneti Serralba",
+   "name": "Barbera d'Asti",
+   "supplier": "Vigneti Serralba",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Italy",
+   "region": "Piedmont",
+   "sub": "Asti",
+   "appellation": "Barbera d'Asti",
+   "designation": "",
+   "grapes": [
+    "Barbera"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "red plum",
+    "cherry",
+    "spice"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "price": 20.95,
+   "net": 18.36,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 70,
+    "store": 130
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Red plum and cherry. Juicy, with high acidity and little tannin.",
+    "food": "Tomato pasta, salumi.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "Serralba is a family estate in the Langhe and Monferrato hills of Piedmont, with Nebbiolo in Serralunga, Barbera around Asti and Moscato on the steep slopes of Canelli.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-55197",
+   "cspc": "55197",
+   "producer": "Vigneti Serralba",
+   "name": "Barolo",
+   "supplier": "Vigneti Serralba",
+   "vintage": 2020,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Italy",
+   "region": "Piedmont",
+   "sub": "Serralunga d'Alba",
+   "appellation": "Barolo",
+   "designation": "",
+   "grapes": [
+    "Nebbiolo"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "rose",
+    "tar",
+    "dried cherry"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 5,
+    "sweet": 1
+   },
+   "price": 59.95,
+   "net": 52.88,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 15,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 14,
+   "sugar": 1,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "2027 to 2040",
+   "certs": [],
+   "notes": {
+    "taste": "Rose, tar and dried cherry. Firm, grippy tannin and a long finish.",
+    "food": "Braised beef, truffle, aged cheese.",
+    "made": "Thirty months in large Slavonian oak.",
+    "vines": "Serralunga d'Alba."
+   },
+   "house": "Serralba is a family estate in the Langhe and Monferrato hills of Piedmont, with Nebbiolo in Serralunga, Barbera around Asti and Moscato on the steep slopes of Canelli.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-38862",
+   "cspc": "38862",
+   "producer": "Domaine des Hauts Perrays",
+   "name": "Sancerre",
+   "supplier": "Domaine des Hauts Perrays",
+   "vintage": 2024,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Loire Valley",
+   "sub": "Bué",
+   "appellation": "Sancerre",
+   "designation": "",
+   "grapes": [
+    "Sauvignon Blanc"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "grapefruit",
+    "gooseberry",
+    "flint"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 5,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 36.95,
+   "net": 32.52,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 29,
+    "store": 80
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 2,
+   "acidity": 7,
+   "ph": null,
+   "temp": 9,
+   "ageing": "2026 to 2029",
+   "certs": [],
+   "notes": {
+    "taste": "Grapefruit and gooseberry with cut herbs and a flinty edge. Dry, crisp and precise.",
+    "food": "Goat cheese, oysters, grilled fish.",
+    "made": "Fermented and aged on fine lees in steel.",
+    "vines": "Chalk and flint slopes around Bué."
+   },
+   "house": "A fourth-generation domaine in Bué, one of the best villages of Sancerre, with vines on chalky caillottes and flinty silex.",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-24418",
+   "cspc": "24418",
+   "producer": "Bodegas Arenal",
+   "name": "Rioja Crianza",
+   "supplier": "Bodegas Arenal",
+   "vintage": 2021,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Spain",
+   "region": "Rioja",
+   "sub": "Rioja Alta",
+   "appellation": "Rioja",
+   "designation": "",
+   "grapes": [
+    "Tempranillo",
+    "Garnacha"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "red cherry",
+    "vanilla",
+    "leather"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 19.95,
+   "net": 17.48,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 180,
+    "store": 400
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Red cherry with vanilla and a little leather. Medium-bodied and mellow.",
+    "food": "Roast lamb, chorizo.",
+    "made": "Twelve months in American oak.",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-24421",
+   "cspc": "24421",
+   "producer": "Bodegas Arenal",
+   "name": "Rioja Blanco",
+   "supplier": "Bodegas Arenal",
+   "vintage": 2024,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "Spain",
+   "region": "Rioja",
+   "sub": "",
+   "appellation": "Rioja",
+   "designation": "",
+   "grapes": [
+    "Viura"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "estimate"
+   },
+   "flavours": [
+    "apple",
+    "fennel"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 17.95,
+   "net": 15.71,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 35,
+    "store": 60
+   },
+   "upc": null,
+   "abv": 12.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-15502",
+   "cspc": "15502",
+   "producer": "Villa Brentella",
+   "name": "Pinot Grigio delle Venezie",
+   "supplier": "Villa Brentella",
+   "vintage": 2025,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "Italy",
+   "region": "Veneto",
+   "sub": "",
+   "appellation": "delle Venezie",
+   "designation": "",
+   "grapes": [
+    "Pinot Grigio"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "pear",
+    "lemon"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 11.95,
+   "net": 10.4,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 540,
+    "store": 1900
+   },
+   "upc": null,
+   "abv": 12,
+   "sugar": 4,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Pear and lemon. Light and easy.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-15506",
+   "cspc": "15506",
+   "producer": "Villa Brentella",
+   "name": "Prosecco Extra Dry",
+   "supplier": "Villa Brentella",
+   "vintage": null,
+   "kind": "wine",
+   "type": "sparkling",
+   "family": "Sparkling wine",
+   "country": "Italy",
+   "region": "Veneto",
+   "sub": "",
+   "appellation": "Prosecco",
+   "designation": "",
+   "grapes": [
+    "Glera"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "pear",
+    "white flowers"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 2
+   },
+   "price": 15.95,
+   "net": 13.94,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 410,
+    "store": 1500
+   },
+   "upc": null,
+   "abv": 11,
+   "sugar": 14,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Pear and white flowers. Soft and lightly sweet.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-80233",
+   "cspc": "80233",
+   "producer": "Red Gum Flat",
+   "name": "Shiraz",
+   "supplier": "Red Gum Flat",
+   "vintage": null,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "Australia",
+   "region": "South Eastern Australia",
+   "sub": "",
+   "appellation": "",
+   "designation": "",
+   "grapes": [
+    "Shiraz"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "estimate"
+   },
+   "flavours": [
+    "blackberry",
+    "vanilla"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 12.95,
+   "net": 11.28,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 600,
+    "store": 2400
+   },
+   "upc": null,
+   "abv": 14,
+   "sugar": 6,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-36640",
+   "cspc": "36640",
+   "producer": "Maison Delorme",
+   "name": "Bourgogne Chardonnay",
+   "supplier": "Maison Delorme",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Burgundy",
+   "sub": "",
+   "appellation": "Bourgogne",
+   "designation": "",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "apple",
+    "citrus",
+    "cream"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 27.95,
+   "net": 24.56,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 44,
+    "store": 120
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Apple and citrus with a creamy middle.",
+    "food": "Poultry, fish.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-36643",
+   "cspc": "36643",
+   "producer": "Maison Delorme",
+   "name": "Bourgogne Pinot Noir",
+   "supplier": "Maison Delorme",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Burgundy",
+   "sub": "",
+   "appellation": "Bourgogne",
+   "designation": "",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "red cherry",
+    "earth"
+   ],
+   "style": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "price": 31.95,
+   "net": 28.1,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 31,
+    "store": 90
+   },
+   "upc": null,
+   "abv": 13,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Red cherry and a little earth. Light and silky.",
+    "food": "Duck, mushrooms.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-36648",
+   "cspc": "36648",
+   "producer": "Maison Delorme",
+   "name": "Crémant de Bourgogne Brut",
+   "supplier": "Maison Delorme",
+   "vintage": null,
+   "kind": "wine",
+   "type": "sparkling",
+   "family": "Sparkling wine",
+   "country": "France",
+   "region": "Burgundy",
+   "sub": "",
+   "appellation": "Crémant de Bourgogne",
+   "designation": "",
+   "grapes": [
+    "Chardonnay",
+    "Pinot Noir"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "apple",
+    "toast",
+    "lemon"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 25.95,
+   "net": 22.79,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 58,
+    "store": 160
+   },
+   "upc": null,
+   "abv": 12,
+   "sugar": 9,
+   "acidity": null,
+   "ph": null,
+   "temp": 7,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Apple, lemon and toast. Dry, with a creamy mousse.",
+    "food": "Aperitif, fried food.",
+    "made": "Traditional method, 15 months on the lees.",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-29910",
+   "cspc": "29910",
+   "producer": "Domaine Rochecolombe",
+   "name": "Côtes du Rhône Villages",
+   "supplier": "Domaine Rochecolombe",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Rhône Valley",
+   "sub": "",
+   "appellation": "Côtes du Rhône Villages",
+   "designation": "",
+   "grapes": [
+    "Grenache",
+    "Syrah"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "raspberry",
+    "pepper",
+    "garrigue"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 18.95,
+   "net": 16.59,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Core",
+   "listingLabel": "LCBO general list",
+   "status": "available",
+   "stock": {
+    "warehouse": 150,
+    "store": 380
+   },
+   "upc": null,
+   "abv": 14,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Raspberry, pepper and herbs. Warm and supple.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-44172",
+   "cspc": "44172",
+   "producer": "Josef Altenberg",
+   "name": "Riesling Kabinett",
+   "supplier": "Josef Altenberg",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "Germany",
+   "region": "Mosel",
+   "sub": "",
+   "appellation": "Mosel",
+   "designation": "",
+   "grapes": [
+    "Riesling"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "green apple",
+    "slate",
+    "honey"
+   ],
+   "style": {
+    "body": 1,
+    "acid": 5,
+    "tannin": 0,
+    "sweet": 3
+   },
+   "price": 22.95,
+   "net": 20.13,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 26,
+    "store": 70
+   },
+   "upc": null,
+   "abv": 8.5,
+   "sugar": 45,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Green apple and slate, lightly sweet and very fresh.",
+    "food": "Spicy food.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-31205",
+   "cspc": "31205",
+   "producer": "Château Peyrolle",
+   "name": "Bordeaux Supérieur",
+   "supplier": "Château Peyrolle",
+   "vintage": 2020,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Bordeaux",
+   "sub": "",
+   "appellation": "Bordeaux Supérieur",
+   "designation": "",
+   "grapes": [
+    "Merlot",
+    "Cabernet Sauvignon"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "plum",
+    "cedar"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 22.95,
+   "net": 20.13,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 66,
+    "store": 140
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Plum and cedar. Medium-bodied.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-31209",
+   "cspc": "31209",
+   "producer": "Château Peyrolle",
+   "name": "Haut-Médoc Cru Bourgeois",
+   "supplier": "Château Peyrolle",
+   "vintage": 2019,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Bordeaux",
+   "sub": "Haut-Médoc",
+   "appellation": "Haut-Médoc",
+   "designation": "",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "blackcurrant",
+    "graphite",
+    "tobacco"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "price": 44.95,
+   "net": 39.6,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 20,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "2026 to 2035",
+   "certs": [],
+   "notes": {
+    "taste": "Blackcurrant, graphite and tobacco. Firm and classic.",
+    "food": "Beef, lamb.",
+    "made": "Fourteen months in French oak.",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-33402",
+   "cspc": "33402",
+   "producer": "Mas de l'Olivette",
+   "name": "Pic Saint-Loup",
+   "supplier": "Mas de l'Olivette",
+   "vintage": 2022,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Languedoc",
+   "sub": "Pic Saint-Loup",
+   "appellation": "Pic Saint-Loup",
+   "designation": "",
+   "grapes": [
+    "Syrah",
+    "Grenache"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "black olive",
+    "blackberry",
+    "thyme"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "price": 24.95,
+   "net": 21.9,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 33,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 14,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Blackberry, black olive and thyme. Full and savoury.",
+    "food": "Lamb, stews.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-40077",
+   "cspc": "40077",
+   "producer": "Domaine Zinkhof",
+   "name": "Pinot Gris",
+   "supplier": "Domaine Zinkhof",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "France",
+   "region": "Alsace",
+   "sub": "",
+   "appellation": "Alsace",
+   "designation": "",
+   "grapes": [
+    "Pinot Gris"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "pear",
+    "honey",
+    "smoke"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 2
+   },
+   "price": 26.95,
+   "net": 23.67,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 24,
+    "store": 50
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 9,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Pear, honey and a smoky note. Round and off-dry.",
+    "food": "Pork, washed-rind cheese.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-66310",
+   "cspc": "66310",
+   "producer": "Ktima Voria",
+   "name": "Assyrtiko",
+   "supplier": "Ktima Voria",
+   "vintage": 2024,
+   "kind": "wine",
+   "type": "white",
+   "family": "Still wine",
+   "country": "Greece",
+   "region": "Santorini",
+   "sub": "",
+   "appellation": "Santorini",
+   "designation": "",
+   "grapes": [
+    "Assyrtiko"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "lemon",
+    "sea salt",
+    "flint"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 5,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 34.95,
+   "net": 30.75,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "on-order",
+   "stock": {
+    "warehouse": 0,
+    "store": 0,
+    "transit": [
+     {
+      "qty": 30,
+      "eta": "2026-12-15"
+     }
+    ]
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Lemon, sea salt and flint. Dry and intense.",
+    "food": "Grilled fish, octopus.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-70145",
+   "cspc": "70145",
+   "producer": "Southern Light",
+   "name": "Pinot Noir, Central Otago",
+   "supplier": "Southern Light",
+   "vintage": 2023,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "New Zealand",
+   "region": "Central Otago",
+   "sub": "",
+   "appellation": "Central Otago",
+   "designation": "",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "dark cherry",
+    "thyme"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "price": 39.95,
+   "net": 35.18,
+   "reduced": null,
+   "ucs": 12,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 19,
+    "store": 40
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Dark cherry and thyme. Silky and bright.",
+    "food": "Duck, salmon.",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-52660",
+   "cspc": "52660",
+   "producer": "Cedar Hollow",
+   "name": "Pinot Noir, Willamette Valley",
+   "supplier": "Cedar Hollow",
+   "vintage": 2022,
+   "kind": "wine",
+   "type": "red",
+   "family": "Still wine",
+   "country": "United States",
+   "region": "Oregon",
+   "sub": "Willamette Valley",
+   "appellation": "Willamette Valley",
+   "designation": "",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "raspberry",
+    "forest floor",
+    "spice"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "price": 54.95,
+   "net": 48.45,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "store-only",
+   "stock": {
+    "warehouse": 0,
+    "store": 36
+   },
+   "upc": null,
+   "abv": 13.5,
+   "sugar": 2,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Raspberry, forest floor and spice.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-90518",
+   "cspc": "90518",
+   "producer": "Barthélemy-Roux",
+   "name": "Brut Tradition",
+   "supplier": "Barthélemy-Roux",
+   "vintage": null,
+   "kind": "wine",
+   "type": "sparkling",
+   "family": "Sparkling wine",
+   "country": "France",
+   "region": "Champagne",
+   "sub": "Vallée de la Marne",
+   "appellation": "Champagne",
+   "designation": "",
+   "grapes": [
+    "Pinot Meunier",
+    "Pinot Noir",
+    "Chardonnay"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "brioche",
+    "apple",
+    "lemon"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 64.95,
+   "net": 57.3,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "Vint",
+   "listingLabel": "Vintages",
+   "status": "available",
+   "stock": {
+    "warehouse": 28,
+    "store": 60
+   },
+   "upc": null,
+   "abv": 12,
+   "sugar": 8,
+   "acidity": null,
+   "ph": null,
+   "temp": 8,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Brioche, baked apple and lemon. Dry and generous.",
+    "food": "Aperitif, shellfish.",
+    "made": "Three years on the lees.",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-90521",
+   "cspc": "90521",
+   "producer": "Barthélemy-Roux",
+   "name": "Cuvée Prestige Millésime",
+   "supplier": "Barthélemy-Roux",
+   "vintage": 2015,
+   "kind": "wine",
+   "type": "sparkling",
+   "family": "Sparkling wine",
+   "country": "France",
+   "region": "Champagne",
+   "sub": "Vallée de la Marne",
+   "appellation": "Champagne",
+   "designation": "",
+   "grapes": [
+    "Chardonnay",
+    "Pinot Noir"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "hazelnut",
+    "honey",
+    "citrus"
+   ],
+   "style": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 189.95,
+   "net": 167.92,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "SPCHS",
+   "listingLabel": "Specialty",
+   "status": "available",
+   "stock": {
+    "warehouse": 4,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 12.5,
+   "sugar": 5,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Hazelnut, honey and citrus. Deep and long.",
+    "food": "",
+    "made": "Eight years on the lees.",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-90525",
+   "cspc": "90525",
+   "producer": "Barthélemy-Roux",
+   "name": "Brut Tradition",
+   "supplier": "Barthélemy-Roux",
+   "vintage": null,
+   "kind": "wine",
+   "type": "sparkling",
+   "family": "Sparkling wine",
+   "country": "France",
+   "region": "Champagne",
+   "sub": "Vallée de la Marne",
+   "appellation": "Champagne",
+   "designation": "",
+   "grapes": [
+    "Pinot Meunier",
+    "Pinot Noir",
+    "Chardonnay"
+   ],
+   "shares": null,
+   "basis": {
+    "grapes": "sheet",
+    "region": "sheet",
+    "style": "estimate",
+    "flavours": "sheet"
+   },
+   "flavours": [
+    "brioche",
+    "apple",
+    "lemon"
+   ],
+   "style": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "price": 329,
+   "net": 290.97,
+   "reduced": null,
+   "ucs": 1,
+   "ml": 3000,
+   "listing": "SPCHS",
+   "listingLabel": "Specialty",
+   "status": "available",
+   "stock": {
+    "warehouse": 2,
+    "store": 0
+   },
+   "upc": null,
+   "abv": 12,
+   "sugar": 8,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "The jeroboam of the Brut Tradition.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-12077",
+   "cspc": "12077",
+   "producer": "Old Corduroy",
+   "name": "Kentucky Straight Bourbon",
+   "supplier": "Old Corduroy",
+   "vintage": null,
+   "kind": "spirit",
+   "type": "spirit",
+   "family": "Bourbon",
+   "country": "United States",
+   "region": "Kentucky",
+   "sub": "",
+   "appellation": "",
+   "designation": "",
+   "grapes": [],
+   "shares": null,
+   "basis": {
+    "grapes": null,
+    "region": null,
+    "style": null,
+    "flavours": null
+   },
+   "flavours": [],
+   "style": null,
+   "price": 44.95,
+   "net": 39.6,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "SLQ",
+   "listingLabel": "Specialty spirits",
+   "status": "available",
+   "stock": {
+    "warehouse": 40,
+    "store": 110
+   },
+   "upc": null,
+   "abv": 45,
+   "sugar": null,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Caramel, vanilla and baking spice, with a warm, dry finish.",
+    "food": "",
+    "made": "Aged four years in new charred American oak.",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-12081",
+   "cspc": "12081",
+   "producer": "Blackstrap Cay",
+   "name": "Aged Rum 5 Year",
+   "supplier": "Blackstrap Cay",
+   "vintage": null,
+   "kind": "spirit",
+   "type": "spirit",
+   "family": "Rum",
+   "country": "Barbados",
+   "region": "",
+   "sub": "",
+   "appellation": "",
+   "designation": "",
+   "grapes": [],
+   "shares": null,
+   "basis": {
+    "grapes": null,
+    "region": null,
+    "style": null,
+    "flavours": null
+   },
+   "flavours": [],
+   "style": null,
+   "price": 36.95,
+   "net": 32.52,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "SLQ",
+   "listingLabel": "Specialty spirits",
+   "status": "available",
+   "stock": {
+    "warehouse": 25,
+    "store": 80
+   },
+   "upc": null,
+   "abv": 40,
+   "sugar": null,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Molasses, banana and toasted coconut.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-12086",
+   "cspc": "12086",
+   "producer": "Glen Carrow",
+   "name": "12 Year Old Single Malt Scotch",
+   "supplier": "Glen Carrow",
+   "vintage": null,
+   "kind": "spirit",
+   "type": "spirit",
+   "family": "Single Malt Scotch",
+   "country": "United Kingdom",
+   "region": "Speyside",
+   "sub": "",
+   "appellation": "",
+   "designation": "",
+   "grapes": [],
+   "shares": null,
+   "basis": {
+    "grapes": null,
+    "region": null,
+    "style": null,
+    "flavours": null
+   },
+   "flavours": [],
+   "style": null,
+   "price": 74.95,
+   "net": 66.15,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "SLQ",
+   "listingLabel": "Specialty spirits",
+   "status": "available",
+   "stock": {
+    "warehouse": 14,
+    "store": 30
+   },
+   "upc": null,
+   "abv": 43,
+   "sugar": null,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Honey, orchard fruit and a little oak spice.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  },
+  {
+   "id": "c-12090",
+   "cspc": "12090",
+   "producer": "Maison Thibaudeau",
+   "name": "Cognac VSOP",
+   "supplier": "Maison Thibaudeau",
+   "vintage": null,
+   "kind": "spirit",
+   "type": "spirit",
+   "family": "Cognac",
+   "country": "France",
+   "region": "Cognac",
+   "sub": "",
+   "appellation": "",
+   "designation": "",
+   "grapes": [],
+   "shares": null,
+   "basis": {
+    "grapes": null,
+    "region": null,
+    "style": null,
+    "flavours": null
+   },
+   "flavours": [],
+   "style": null,
+   "price": 89.95,
+   "net": 79.42,
+   "reduced": null,
+   "ucs": 6,
+   "ml": 750,
+   "listing": "SLQ",
+   "listingLabel": "Specialty spirits",
+   "status": "available",
+   "stock": {
+    "warehouse": 10,
+    "store": 20
+   },
+   "upc": null,
+   "abv": 40,
+   "sugar": null,
+   "acidity": null,
+   "ph": null,
+   "temp": null,
+   "ageing": "",
+   "certs": [],
+   "notes": {
+    "taste": "Dried apricot, vanilla and toasted almond.",
+    "food": "",
+    "made": "",
+    "vines": ""
+   },
+   "house": "",
+   "img": "",
+   "houseLogo": "",
+   "lcbo": null
+  }
+ ]
+}
