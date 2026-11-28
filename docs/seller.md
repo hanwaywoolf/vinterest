@@ -1,13 +1,13 @@
 # Vinterest Agency
 
-The product was Vinterest Seller until 28 Nov 2026, when Carey registered vinterest.agency and renamed it. The name people see is Vinterest Agency (the logo's word, the page title, the internal page, anything written for a customer); the code keeps its first name, since "agency" in the code already means the customer: files `seller-*`, modules `Seller*`, purposes `seller_*`, the path `/seller/`, and "Seller" as shorthand for the product in this file and in `CLAUDE.md`.
+The product was Vinterest Seller until 28 Nov 2026, when Carey registered vinterest.agency and renamed it. The name people see is Vinterest Agency (the logo's word, the page title, the internal page, anything written for a customer); the code keeps its first name, since "agency" in the code already means the customer: files `seller-*`, modules `Seller*`, purposes `seller_*`, and "Seller" as shorthand for the product in this file and in `CLAUDE.md`.
 Its address is vinterest.agency (registered, not yet pointed at anything).
 
 A third Vinterest product, for agencies that sell wine to restaurants. It prepares a rep for a visit: what the
 restaurant's list and menu leave room for, which of the agency's bottles answer that, where each would sit on
 the list, and what to say. Priced per seat, well above Teams.
 
-This is a prototype of the first piece, the visit brief. It opens at `/seller/` on one prospect (Eloise,
+This is a prototype of the first piece, the visit brief. It opens at `/agency/` on one prospect (Eloise,
 Toronto, the Teams install) and one agency (Authentic Wines & Spirits, Ontario).
 
 ## What's built
@@ -73,7 +73,7 @@ hand and judged by reading the brief. An agency's sales history is what would le
 
 ## Decided, and why
 
-- The prospect lives in memory (`seller-store.js`). `/seller/` shares an origin with `/team/`, and an agency's
+- The prospect lives in memory (`seller-store.js`). `/agency/` shares an origin with `/team/`, and an agency's
   prices, stock and customers belong on a server behind a sign-in, never on a device.
 - A bottle is priced onto their list at their own multiple for a bottle of that cost, since lists mark up
   cheap bottles more than dear ones. One wine of AWSM's is already on Eloise's list, which gives one exact
@@ -94,7 +94,7 @@ What to bring (`SellerMatch.bring(min)`, `SellerBring`) is the bottles to carry 
 
 ## Vinny writes the brief
 
-Vinny writes the brief (`SellerVinny` in `seller-vinny.js`, purpose `seller_brief`, `prompts/seller-brief.txt`, `SELLER_MODEL` else `TEAM_MODEL` in `_worker.js`): the same words in the same shape for whichever restaurant is open (`/seller/?venue=<Teams seed>`, Eloise by default), from the engine's facts alone (their list and menu, each opening with its facts, each shortlisted bottle's sheet, landing, neighbours on their list and the dishes it suits, a field that is our estimate said to be one). It is a few calls, never one: the restaurant and its openings sit above `[[cache-above]]` and each call writes `PER_CALL` (2) bottles, the first alone so the rest read its cache (one call for all eight ran Opus to its 24,576-token cap twice and returned nothing). `clean` never trusts the answer: only the openings, bottles and dishes asked about are kept, `against` is stamped from the engine, a piece stating an amount of money the facts never gave is dropped, and so is one repeating six words of phrasing from an earlier piece (runs holding a figure or mostly a wine's or dish's name don't count, nor does the price paragraph); a bottle whose one thing to say was dropped stays unwritten. The answer may hold no double quotation marks inside a string (the first run came back as broken JSON), so an objection's quotes are added here. The brief written in a visit is kept in memory only; `npm run seller:brief -- <seed>` (`scripts/seller-brief.mjs`, billed, `--prompt` to print the prompt with no call, `SELLER_RAW=file` to keep the raw answer and `--check file` to put one through the checks again for nothing) writes it to `data/seller-brief-<seed>-vinny.json` and prints the tokens and cost. Eloise has both (`SellerMatch.briefs()`, `writer()`, `pick()`): the hand-written one shows first and `SellerWriter` on the Brief page switches between By hand and Vinny and has Vinny write it again; nothing a customer can open says what a call costs. Measured on Eloise, 28 Nov 2026, Opus 5.5: four calls, about 60,000 tokens in (49,000 of them read from the cache) and 28,000 out, two and a half minutes, about $0.62 to $0.85.
+Vinny writes the brief (`SellerVinny` in `seller-vinny.js`, purpose `seller_brief`, `prompts/seller-brief.txt`, `SELLER_MODEL` else `TEAM_MODEL` in `_worker.js`): the same words in the same shape for whichever restaurant is open (`/agency/?venue=<Teams seed>`, Eloise by default), from the engine's facts alone (their list and menu, each opening with its facts, each shortlisted bottle's sheet, landing, neighbours on their list and the dishes it suits, a field that is our estimate said to be one). It is a few calls, never one: the restaurant and its openings sit above `[[cache-above]]` and each call writes `PER_CALL` (2) bottles, the first alone so the rest read its cache (one call for all eight ran Opus to its 24,576-token cap twice and returned nothing). `clean` never trusts the answer: only the openings, bottles and dishes asked about are kept, `against` is stamped from the engine, a piece stating an amount of money the facts never gave is dropped, and so is one repeating six words of phrasing from an earlier piece (runs holding a figure or mostly a wine's or dish's name don't count, nor does the price paragraph); a bottle whose one thing to say was dropped stays unwritten. The answer may hold no double quotation marks inside a string (the first run came back as broken JSON), so an objection's quotes are added here. The brief written in a visit is kept in memory only; `npm run seller:brief -- <seed>` (`scripts/seller-brief.mjs`, billed, `--prompt` to print the prompt with no call, `SELLER_RAW=file` to keep the raw answer and `--check file` to put one through the checks again for nothing) writes it to `data/seller-brief-<seed>-vinny.json` and prints the tokens and cost. Eloise has both (`SellerMatch.briefs()`, `writer()`, `pick()`): the hand-written one shows first and `SellerWriter` on the Brief page switches between By hand and Vinny and has Vinny write it again; nothing a customer can open says what a call costs. Measured on Eloise, 28 Nov 2026, Opus 5.5: four calls, about 60,000 tokens in (49,000 of them read from the cache) and 28,000 out, two and a half minutes, about $0.62 to $0.85.
 
 ## What the brief may use
 

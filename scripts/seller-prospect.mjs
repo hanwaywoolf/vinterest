@@ -51,7 +51,7 @@ try {
       await route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: res.slice(0, i) });
     } catch (e) { await route.fulfill({ status: 502, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: e.message }) }); }
   });
-  await page.goto(`http://localhost:${port}/seller/?venue=${seed}`);
+  await page.goto(`http://localhost:${port}/agency/?venue=${seed}`);
   await page.waitForFunction(() => typeof SellerProspect !== 'undefined' && TeamData.wines().length > 0);
   const t0 = Date.now(), r = await page.evaluate(() => SellerProspect.analyse());
   const t = { in: 0, read: 0, write: 0, out: 0, cost: 0, model: null };

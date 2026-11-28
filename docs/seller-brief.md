@@ -22,10 +22,11 @@ The first agency is Authentic Wines & Spirits (Ontario). Martin, Carey's partner
 
 ## Name, domain, pricing
 
-- **Name:** Vinterest Agency. Decided 28 Nov 2026; it was Vinterest Seller before, and the code still says Seller (files `seller-*`, modules `Seller*`, the path `/seller/`), since "agency" in the code means the customer. Everything a customer sees says Vinterest Agency.
+- **Name:** Vinterest Agency. Decided 28 Nov 2026; it was Vinterest Seller before, and the code still says Seller (files `seller-*`, modules `Seller*`), since "agency" in the code means the customer. Everything a customer sees says Vinterest Agency.
 - **Domain:** vinterest.agency, registered by Carey on 28 Nov 2026 for the product and its website. Teams is at vinterest.team and the consumer app at vinterest.app.
 - **Pricing:** per seat, and much higher than Teams. No figure is decided. Do not print a price.
-- **Logo:** the Vinterest mark with AGENCY spread under it, in gold (`SellerLogo` in `seller-screens.jsx`, built as `TeamLogo` is).
+- **Logo:** the Vinterest mark with AGENCY spread under it, in gold (`SellerLogo` in `seller-screens.jsx`, built as `TeamLogo` is). As files: `seller/brand/vinterest-agency-on-dark.png` and `-on-light.png` (2400px, `@1x` at 600px, `.svg` wrappers), made by `npm run agency:logo`.
+- **Wording:** never set the product beside the customer's own word. "Your team's catalogue in Agency", never "your agency's catalogue in Agency".
 
 ## The rules the product is built on
 
@@ -87,13 +88,13 @@ Seller is on branch `claude/wonderful-knuth-rwxzit` (pull request hanwaywoolf/vi
 | Vinny writes the brief | `seller-vinny.js`, `prompts/seller-brief.txt` |
 | Ask Vinny | `seller-ask.js`, `prompts/seller-ask.txt` |
 | In-memory storage | `seller-store.js` |
-| Build | `buildSeller` in `scripts/build.mjs`; sources in `SELLER_ALL`, `scripts/app-sources.mjs`; output `dist/seller/` |
+| Build | `buildSeller` in `scripts/build.mjs`; sources in `SELLER_ALL`, `scripts/app-sources.mjs`; output `dist/agency/` |
 | Portfolio data | `intake/awsm/`, `npm run seller:catalogue` → `data/seller-awsm.json` |
 | The prospect | `seller-prospect.js`, `data/seller-prospect-eloise.json`; `npm run seller:prospect` |
 | The brief | `data/seller-brief-eloise-vinny.json`; `npm run seller:brief` |
 | Tests | `tests/seller.spec.js` |
 | Engineering record | `docs/seller.md`, and the Vinterest Agency section of `CLAUDE.md` |
-| Preview | `https://claude-wonderful-knuth-rwxzi.vinterest.pages.dev/seller/` (`?words=vinny` for Vinny's brief) |
+| Preview | `https://claude-wonderful-knuth-rwxzi.vinterest.pages.dev/agency/` (`?words=vinny` for Vinny's brief) |
 
 The prototype's prospect is Eloise, a real Toronto restaurant, and its portfolio is Authentic's real catalogue with real prices.
 

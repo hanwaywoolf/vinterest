@@ -6,7 +6,7 @@ async function open(page, vp) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   if (vp) await page.setViewportSize(vp);
-  await page.goto('http://localhost:4173/seller/');
+  await page.goto('http://localhost:4173/agency/');
   await page.waitForSelector('[data-testid=seller-brief]');
   return errors;
 }

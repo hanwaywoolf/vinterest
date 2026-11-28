@@ -248,6 +248,8 @@ export default {
     if (VENUE_HOSTS[url.hostname] && (url.pathname === "/" || url.pathname === "/index.html")) {
       return Response.redirect(new URL("/team/" + url.search, url).toString(), 302);
     }
+    // Vinterest Agency was Vinterest Seller, at /seller/, until 28 Nov 2026: an old link is sent on.
+    if (url.pathname === "/seller" || url.pathname.startsWith("/seller/")) return Response.redirect(`${url.origin}/agency/${url.pathname.slice(8)}${url.search}`, 302);
     if (url.pathname === "/me") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "GET") return json(405, { error: "Method not allowed" });
