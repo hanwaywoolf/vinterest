@@ -105,8 +105,22 @@ of this built?" lists which is which. Keep those two true as the product moves.
 The steps are named for what a rep gets, in this order: Know (openings), Fit (the shortlist and its scores, then
 what's ruled out), Price, Pitch (pairings and objections), Prepared, Confident; then Connected and Train.
 
+## The voice
+
+The page is written by someone who has carried the bag for twenty years and has also stood on the buyer's side of
+the table (Carey, 28 Nov 2026). Its argument is under "Why we built it": a rep who has read the list, priced onto
+it and thought about the menu gets the placement, sells more wine and keeps the account, and almost nobody prepares
+that way for every call because it takes hours. Every section is evidence for that. It uses the trade's words (the
+book, the bag, placement, glass pour, pour cost, the ladder, wine director, account) and speaks to the rep as "you".
+
+"Sells more wine" is said there as a belief about selling, about the prepared rep. It is never a result of the
+product: no figure, no percentage, no "agencies using Agency sell…". Nothing has been measured yet.
+
+The logo in the header and footer is the app's own, from `seller/brand/vinterest-agency-on-dark.png` and `@1x.png`
+(`npm run agency:logo` on the app's branch draws them from `SellerLogo`); the build copies them to `brand/`.
+
 ## Copy rules the page keeps
 
 `tests/agency-site.spec.js` ("the page keeps the product's rules") fails on any of these: the fit score called a
-chance, likelihood or propensity; a claim of more sales or a close rate; a price for the product, a running cost, a
+chance, likelihood or propensity; a figure for results (a percentage, a multiple, a close or win rate) or "more sales" claimed for the product; a price for the product, a running cost, a
 token count or a model's name; the old product name; the real prospect or agency.

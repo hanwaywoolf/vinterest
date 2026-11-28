@@ -111,7 +111,9 @@ export async function build(opt = {}) {
   }
   fs.writeFileSync(path.join(OUT, 'site.css'), css);
   fs.writeFileSync(path.join(OUT, 'site.js'), js);
-  fs.copyFileSync(path.join(ROOT, 'logo.png'), path.join(OUT, 'logo.png')); // the Vinterest mark, for the page's logo
+  // The page's logo is the app's own, as the files `npm run agency:logo` draws from it: one source.
+  fs.mkdirSync(path.join(OUT, 'brand'), { recursive: true });
+  for (const f of ['vinterest-agency-on-dark.png', 'vinterest-agency-on-dark@1x.png']) fs.copyFileSync(path.join(ROOT, 'seller/brand', f), path.join(OUT, 'brand', f));
   for (const f of ['img', 'og.png', 'favicon.svg', '_worker.js']) if (fs.existsSync(path.join(SRC, f))) fs.cpSync(path.join(SRC, f), path.join(OUT, f), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /app/\nSitemap: ${origin}/sitemap.xml\n`);
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n</urlset>\n`);

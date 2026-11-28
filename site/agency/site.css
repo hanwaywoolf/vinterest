@@ -13,8 +13,8 @@ a { color: inherit; }
 p { margin: 0 0 1em; }
 h1, h2, h3 { font-weight: 300; line-height: 1.12; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
 h1 b, h2 b, h3 b { font-weight: 500; color: var(--gold); }
-h1 { font-size: clamp(40px, 6.6vw, 84px); }
-h2 { font-size: clamp(30px, 4.2vw, 52px); max-width: 20ch; }
+h1 { font-size: clamp(38px, 5.6vw, 72px); }
+h2 { font-size: clamp(30px, 4.2vw, 52px); max-width: 22ch; }
 h3 { font-size: clamp(22px, 2.3vw, 30px); line-height: 1.2; }
 .cap { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; color: var(--mid); margin: 0 0 14px; }
 .cap.gold { color: var(--gold); }
@@ -37,17 +37,14 @@ h3 { font-size: clamp(22px, 2.3vw, 30px); line-height: 1.2; }
 .top nav { display: flex; gap: 26px; margin-left: auto; }
 .top nav a { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; text-decoration: none; color: var(--ink2); }
 .top nav a:hover { color: var(--ink); }
-.brand { --s: 19px; display: inline-block; text-decoration: none; line-height: 1; width: calc(var(--s) * 998 / 142); flex-shrink: 0; }
-/* The app's own logo (SellerLogo in seller-screens.jsx): the Vinterest mark cut from logo.png by the same
-   measurements, in white, with AGENCY spread under the word in gold. */
-.brand .mark { display: block; position: relative; overflow: hidden; height: var(--s); }
-.brand .mark img { position: absolute; left: calc(var(--s) * -41 / 142); top: calc(var(--s) * -41 / 142); width: calc(var(--s) * 1086 / 142); height: calc(var(--s) * 224 / 142); max-width: none; filter: invert(1); }
-.brand .word { display: flex; justify-content: space-between; margin: 4px 0 0 calc(var(--s) * 58 / 142); width: calc(var(--s) * 904 / 142); font-size: calc(var(--s) * 0.55); font-weight: 700; color: var(--gold); }
-.brand .word i { font-style: normal; }
+/* The logo is the app's own, from the files `npm run agency:logo` draws (seller/brand/), so there is one source. */
+.brand { display: inline-block; line-height: 0; flex-shrink: 0; }
+.brand img { width: 150px; height: auto; }
 
 section { padding: clamp(64px, 9vw, 128px) var(--pad) 0; max-width: calc(var(--page) + 2 * var(--pad)); margin: 0 auto; }
 .hero { padding-top: clamp(48px, 7vw, 96px); }
-.hero h1 { max-width: 14ch; }
+.hero h1 { max-width: 19ch; }
+.hero h1 b { display: block; }
 
 /* A picture of the app: its own black, held in a hairline. */
 .shot { margin: 0; }
@@ -79,6 +76,9 @@ section { padding: clamp(64px, 9vw, 128px) var(--pad) 0; max-width: calc(var(--p
 .two { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 680px); gap: clamp(18px, 3vw, 44px); align-items: start; justify-content: start; }
 .two .shot + .shot { margin-top: 0; }
 
+.why h2 { max-width: 24ch; }
+.cols p { color: var(--ink2); }
+.cols p b { color: var(--ink); font-weight: 500; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); margin-top: 40px; }
 .ticks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .ticks li { position: relative; padding: 14px 0 14px 30px; border-bottom: 1px solid var(--line); color: var(--ink2); font-size: 16px; }

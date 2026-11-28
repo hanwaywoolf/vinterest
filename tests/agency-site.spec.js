@@ -68,12 +68,15 @@ test('the app the pictures come from holds only the invented restaurant and port
 test("the page keeps the product's rules", () => {
   const html = fs.readFileSync(path.join(ROOT, 'site-agency-dist/index.html'), 'utf8'), text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
   // The fit score is never a chance of a sale, and nothing claims results.
-  for (const bad of [/propensity/i, /likel(y|ihood) to (buy|order|sell)/i, /chance of (a )?sale/i, /\d+% (chance|more)/i, /(more|increase|boost|grow) (your )?sales/i, /close rate/i, /win rate/i]) expect(text).not.toMatch(bad);
+  for (const bad of [/propensity/i, /likel(y|ihood) to (buy|order|sell)/i, /chance of (a )?sale/i, /\d+\s?% (chance|more|higher|lift|increase)/i, /\d+x (more|the) /i, /(more|increase|boost|grow) (your )?sales/i, /close rate/i, /win rate/i]) expect(text).not.toMatch(bad);
   expect(text).toMatch(/not a forecast of a sale/);
   // No price for the product, no running costs, no model names.
   for (const bad of [/per seat (a|per) month/i, /[$£€]\s?\d+\s*(\/|per|a)\s*(seat|month|rep|user)/i, /\btokens?\b/i, /\b(opus|sonnet|haiku|gpt|claude|anthropic)\b/i]) expect(text).not.toMatch(bad);
   // The old name, the real prospect and the real agency are nowhere on it.
   for (const bad of [/vinterest seller/i, /eloise/i, /authentic wines/i, /awsm/i]) expect(html).not.toMatch(bad);
+  // The logo is the app's own, from the files `npm run agency:logo` draws: one source.
+  expect(html).toMatch(/brand\/vinterest-agency-on-dark@1x\.png/);
+  for (const f of ['vinterest-agency-on-dark.png', 'vinterest-agency-on-dark@1x.png']) expect(fs.readFileSync(path.join(ROOT, 'site-agency-dist/brand', f)).equals(fs.readFileSync(path.join(ROOT, 'seller/brand', f)))).toBe(true);
   // It says the example is invented.
   expect(text).toMatch(/Thistle &amp; Rye and Copperline Wine Agency are invented/);
 });
