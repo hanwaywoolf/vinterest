@@ -42,5 +42,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
 // (shop prices, `npm run team:buyer -- <seed>`) is matched on thinner evidence.
 const SELLER_SEED=(()=>{ try{ const q=new URLSearchParams(location.search).get('venue'), k=q&&(TeamSample.ALIAS[q]||q); return k&&TeamSample.SEEDS[k]&&k!=='sample'?k:'eloise'; }catch(e){ return 'eloise'; } })();
 TeamSample.load(SELLER_SEED);
+// ?words=vinny (or draft, hand) opens on that writer's brief, for a link that shows one of them.
+try{ const w=new URLSearchParams(location.search).get('words'); if(['vinny','draft','hand'].includes(w)) SellerMatch._pick=w; }catch(e){}
 TeamBrand.apply(true);
 ReactDOM.createRoot(document.getElementById('root')).render(<SellerApp/>);
