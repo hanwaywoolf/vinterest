@@ -53,7 +53,7 @@ Without the Supabase pair the form says it isn't open yet and gives the email ad
 ## How the site follows the product
 
 The page's pictures are parts of the app's real screens. `npm run site:agency:shots` builds the site, opens the app in
-a browser and retakes all nine (`site/agency/img/*.jpg`, with a half-size copy of each and `sizes.json`). Run it
+a browser and retakes all ten (`site/agency/img/*.jpg`, with a half-size copy of each and `sizes.json`). Run it
 after the app's screens change, and commit the pictures. `tests/agency-site.spec.js` fails if a picture and its
 recorded size disagree.
 
@@ -93,6 +93,17 @@ words back, and the test "holds only the invented restaurant and portfolio" name
 4. **Legal.** The form links to vinterest.app's privacy page. Check that it covers a business enquiry form.
 5. **A share picture.** There is no `og.png` yet.
 6. **The migration number.** `0012` was free on this branch; check `main` hasn't taken it before merging.
+
+## What the page pitches
+
+The page sells where the product is going, not only what runs today (Carey, 28 Nov 2026): the live connection to an
+agency's inventory (their API, a nightly sync or an upload), practice against Vinny as the buyer, objection drills and
+visit outcomes are written as part of the product. It stays straight in two places: a line under "For whoever runs
+the sales team" says Agency is in early access and some of the page is still being built, and the question "Is all
+of this built?" lists which is which. Keep those two true as the product moves.
+
+The steps are named for what a rep gets, in this order: Know (openings), Fit (the shortlist and its scores, then
+what's ruled out), Price, Pitch (pairings and objections), Prepared, Confident; then Connected and Train.
 
 ## Copy rules the page keeps
 

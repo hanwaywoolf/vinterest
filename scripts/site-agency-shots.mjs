@@ -47,6 +47,7 @@ function serve() {
 const SHOTS = [
   { name: 'brief', tab: 'brief', fold: 'seller-how', of: ['seller-kpi-open:parent', 'seller-lead', 'seller-ours', 'seller-how'] },
   { name: 'openings', tab: 'brief', of: ['seller-openings'], max: 930 },
+  { name: 'shortlist', tab: 'shortlist', click: 'seller-all-summary', of: ['seller-shortlist'], max: 1046 },
   { name: 'pitch', tab: 'shortlist', of: ['seller-bottle'], to: 'seller-pairing', lift: 58 },
   { name: 'dishes', tab: 'shortlist', nth: 1, full: true, of: ['seller-bottle'], from: 'seller-pairing', lift: 50, max: 960 },
   { name: 'bring', tab: 'bring', of: ['seller-bring'], max: 660 },

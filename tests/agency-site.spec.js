@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const BASE = 'http://localhost:4177';
 const ROOT = path.join(__dirname, '..');
-const SHOTS = ['brief', 'openings', 'ruled', 'pitch', 'dishes', 'bring', 'sheet', 'ask', 'card'];
+const SHOTS = ['brief', 'openings', 'shortlist', 'ruled', 'pitch', 'dishes', 'bring', 'sheet', 'ask', 'card'];
 
 for (const width of [390, 1024, 1440]) {
   test(`the page renders cleanly at ${width}px`, async ({ browser }) => {

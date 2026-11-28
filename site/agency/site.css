@@ -37,9 +37,13 @@ h3 { font-size: clamp(22px, 2.3vw, 30px); line-height: 1.2; }
 .top nav { display: flex; gap: 26px; margin-left: auto; }
 .top nav a { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; text-decoration: none; color: var(--ink2); }
 .top nav a:hover { color: var(--ink); }
-.brand { display: inline-flex; flex-direction: column; text-decoration: none; line-height: 1; }
-.brand-v { font-size: 21px; font-weight: 500; letter-spacing: -0.01em; }
-.brand-a { font-size: 10px; letter-spacing: 0.52em; text-transform: uppercase; font-weight: 500; color: var(--gold); margin-top: 5px; padding-left: 1px; }
+.brand { --s: 19px; display: inline-block; text-decoration: none; line-height: 1; width: calc(var(--s) * 998 / 142); flex-shrink: 0; }
+/* The app's own logo (SellerLogo in seller-screens.jsx): the Vinterest mark cut from logo.png by the same
+   measurements, in white, with AGENCY spread under the word in gold. */
+.brand .mark { display: block; position: relative; overflow: hidden; height: var(--s); }
+.brand .mark img { position: absolute; left: calc(var(--s) * -41 / 142); top: calc(var(--s) * -41 / 142); width: calc(var(--s) * 1086 / 142); height: calc(var(--s) * 224 / 142); max-width: none; filter: invert(1); }
+.brand .word { display: flex; justify-content: space-between; margin: 4px 0 0 calc(var(--s) * 58 / 142); width: calc(var(--s) * 904 / 142); font-size: calc(var(--s) * 0.55); font-weight: 700; color: var(--gold); }
+.brand .word i { font-style: normal; }
 
 section { padding: clamp(64px, 9vw, 128px) var(--pad) 0; max-width: calc(var(--page) + 2 * var(--pad)); margin: 0 auto; }
 .hero { padding-top: clamp(48px, 7vw, 96px); }
@@ -68,7 +72,9 @@ section { padding: clamp(64px, 9vw, 128px) var(--pad) 0; max-width: calc(var(--p
 .step .copy p:not(.num) { grid-column: 2; color: var(--ink2); }
 .step .copy .words { grid-column: 2; grid-row: 1 / span 2; }
 .step .copy .words p { color: var(--ink2); }
-.num { font-size: 13px; letter-spacing: 0.16em; font-weight: 500; color: var(--gold); margin: 0 0 14px; }
+.num span { color: var(--ink2); margin-left: 10px; }
+.ticks.wide { margin-top: 36px; max-width: 860px; }
+.num { text-transform: uppercase; font-size: 13px; letter-spacing: 0.16em; font-weight: 500; color: var(--gold); margin: 0 0 14px; }
 .step .shot + .shot { margin-top: clamp(26px, 3.5vw, 44px); }
 .two { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 680px); gap: clamp(18px, 3vw, 44px); align-items: start; justify-content: start; }
 .two .shot + .shot { margin-top: 0; }
@@ -106,7 +112,7 @@ input::placeholder { color: #6d6a63; }
 form a { color: var(--ink2); }
 
 .foot { max-width: calc(var(--page) + 2 * var(--pad)); margin: clamp(80px, 10vw, 140px) auto 0; padding: 36px var(--pad) 48px; border-top: 1px solid var(--line); color: var(--mid); font-size: 14px; }
-.foot .brand { margin-bottom: 18px; color: var(--ink); }
+.foot .brand { margin-bottom: 18px; }
 .foot p { max-width: 70ch; }
 .foot .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .foot .links a { color: var(--ink2); }

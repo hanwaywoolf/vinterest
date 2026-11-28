@@ -111,6 +111,7 @@ export async function build(opt = {}) {
   }
   fs.writeFileSync(path.join(OUT, 'site.css'), css);
   fs.writeFileSync(path.join(OUT, 'site.js'), js);
+  fs.copyFileSync(path.join(ROOT, 'logo.png'), path.join(OUT, 'logo.png')); // the Vinterest mark, for the page's logo
   for (const f of ['img', 'og.png', 'favicon.svg', '_worker.js']) if (fs.existsSync(path.join(SRC, f))) fs.cpSync(path.join(SRC, f), path.join(OUT, f), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /app/\nSitemap: ${origin}/sitemap.xml\n`);
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n</urlset>\n`);
