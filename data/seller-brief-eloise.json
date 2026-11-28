@@ -42,7 +42,7 @@
    "against": {"bottle": 110, "glass": 21},
    "say": "Between your $75 Prosecco and your $125 Champagne there is nothing. This is a Niagara sparkling made the Champagne way that lands at about $110, and at $21 it's a glass you can pour.",
    "story": [
-    {"h": "The wine", "t": "Château des Charmes Brut, estate grown in Niagara-on-the-Lake and fermented a second time in the bottle. Dry and crisp: green apple, citrus, a little brioche. The grapes aren't on the sheet; Chardonnay and Pinot Noir would be usual.", "basis": "estimate"},
+    {"h": "The wine", "t": "Château des Charmes Brut, estate grown in Niagara-on-the-Lake and fermented a second time in the bottle. Dry and crisp: green apple, citrus, a little brioche. Chardonnay and Pinot Noir, the pairing the method was built on.", "basis": "estimate"},
     {"h": "Why it sells", "t": "It answers three gaps with one bottle: a rung in the sparkling prices, an Ontario wine by the glass, and a traditional-method pour for the guest who wants better than Prosecco but not a whole bottle of Champagne.", "basis": "list"},
     {"h": "At the table", "t": "It belongs with the first half of the menu. High acidity and fine bubbles clear cream, salt and oil off the palate, which is most of what their appetizers are.", "basis": "estimate"},
     {"h": "The price", "t": "It costs them $32.95. At about $110 that is their usual 3.3 times, $77 a bottle. Poured at $21, a six-bottle case is thirty glasses and about $630 against $197.70.", "basis": "estimate"}
@@ -87,7 +87,7 @@
    "against": {"bottle": 75},
    "say": "Your Spanish reds start at $153 and none of them is Rioja. A Reserva at about $75 gives the table that wants Spain a bottle they recognise.",
    "story": [
-    {"h": "The wine", "t": "Bodegas Olarra's Clásico Reserva. The sheet gives no grapes or tasting note; a Rioja Reserva is mostly Tempranillo and tastes of red cherry, vanilla and leather.", "basis": "estimate"},
+    {"h": "The wine", "t": "Bodegas Olarra's Clásico Reserva. Tempranillo in the traditional Rioja mould: red cherry, vanilla and worn leather.", "basis": "estimate"},
     {"h": "Why it sells", "t": "Reserva is a legal term in Rioja: three years of ageing before release, at least one in oak. The winery has done the cellaring, so it drinks soft and ready the day it arrives.", "basis": "guide"},
     {"h": "At the table", "t": "Medium weight with gentle tannin, so it goes where their big Bordeaux would be too much: braises, roast chicken, anything with rosemary or smoke.", "basis": "estimate"},
     {"h": "The price", "t": "They pay $21.95. Their normal 3.4 times makes it roughly $75, level with their cheapest reds and a long way under the Mencías.", "basis": "estimate"}
@@ -123,7 +123,7 @@
    "against": {"bottle": 70},
    "say": "The only California Cabernet on your list costs $460. Bishop Pine would be about $70, which makes it the one a guest ordering the steak frites can say yes to.",
    "story": [
-    {"h": "The wine", "t": "A California Cabernet Sauvignon from ASV Wines. The sheet carries no notes; expect the ripe, full style, blackcurrant and black cherry with a mocha edge from oak.", "basis": "estimate"},
+    {"h": "The wine", "t": "A California Cabernet Sauvignon from ASV Wines. The ripe, full style: blackcurrant and black cherry with a mocha edge from oak.", "basis": "estimate"},
     {"h": "Why it sells", "t": "A guest who asks for Cabernet at a grill usually pictures California: riper fruit and softer tannin than Bordeaux. Here that request currently ends at a trophy bottle or a different wine.", "basis": "list"},
     {"h": "At the table", "t": "Full enough for beef, and softer than the Haut-Médoc they pour by the glass, so it suits the guest who wants a big red without the grip.", "basis": "estimate"},
     {"h": "The price", "t": "$20.21 a bottle. Marked up 3.5 times it comes out near $70, the bottom rung of their reds, which is where an easy steak wine should be.", "basis": "estimate"}
@@ -135,7 +135,7 @@
    },
    "objections": [
     {"q": "\"We cover that with Bordeaux.\"", "a": "Same grape, different drink. The Haut-Médoc is drier and firmer; the guest asking for Napa-style fruit notices."},
-    {"q": "\"We've never heard of it.\"", "a": "Fair. Leave a bottle to taste, because there are no notes on the sheet to lean on."}
+    {"q": "\"We've never heard of it.\"", "a": "Fair. Leave a bottle to taste and let the glass make the case; an unfamiliar label won't."}
    ]
   },
   "a-490896": {

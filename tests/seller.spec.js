@@ -247,3 +247,15 @@ test('the brief is written from the list, cocktail list and menu alone: no sales
   const texts = await page.evaluate(() => ['vinny', 'draft'].flatMap((k) => { const b = SellerMatch.briefs()[k]; return [...Object.values(b.openings), ...Object.values(b.bottles).flatMap((x) => [x.say, ...x.story.map((p) => p.t), ...Object.values(x.dishes), ...x.objections.map((o) => o.q + ' ' + o.a)])]; }).filter((t) => SellerVinny.SALES.test(t)));
   expect(texts).toEqual([]);
 });
+
+test('a pitch never says where a fact came from: no sheet, no missing notes', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => { const c = SellerVinny.ctx(), prompt = SellerVinny.prompt(c), id = c.short[0].item.id, facts = prompt.split('[[cache-above]]').pop().split('Return ONLY valid JSON')[0];
+    const j = { openings: {}, bottles: { [id]: { say: 'One plain thing to say about this bottle here.', story: [
+      { h: 'The wine', t: 'The sheet gives no tasting note, so this is a guess at cherry and spice.', basis: 'estimate' },
+      { h: 'At the table', t: 'Tempranillo with red cherry, vanilla and leather, at medium weight.', basis: 'estimate' }], dishes: {}, objections: [] } } };
+    const out = SellerVinny.clean(j, c, prompt), hand = SellerMatch.briefs().hand;
+    return { facts: /\bsheet\b|nothing given|our estimate/i.test(facts), kept: out.doc.bottles[id].story.map((p) => p.h), why: out.report.dropped.map((d) => d.why).join('|'),
+      hand: [...Object.values(hand.openings), ...Object.values(hand.bottles).flatMap((x) => [x.say, ...x.story.map((p) => p.t), ...Object.values(x.dishes), ...x.objections.map((o) => o.q + ' ' + o.a)])].filter((t) => SellerVinny.SOURCE.test(t)) }; });
+  expect(r.facts).toBe(false); expect(r.kept).toEqual(['At the table']); expect(r.why).toContain('where a fact came from'); expect(r.hand).toEqual([]);
+});

@@ -25,12 +25,12 @@ const SellerVinny={
   /* ---- what Vinny is told ---- */
   _opening(o){ const names=o.wines.slice(0,3).map(f=>SellerCatalogue.label(f.item)).join('; ');
     return `${o.k} | ${o.kind} | ${o.title} | ${o.engineFact||o.fact||''} | ${(o.facts||[]).map(x=>`${x.label}: ${x.text}`).join(' · ')}${names?` · Our bottles: ${names}`:''}`; },
-  _bottle(f){ const i=f.item, L=f.landing, m=SellerMatch.maths(f), M=n=>TeamData.money(Math.round(n)), M2=n=>SellerCatalogue.money(n,2), n=i.notes||{}, b=i.basis||{}, est=k=>b[k]&&b[k]!=='sheet'?' (our estimate, not on the sheet)':'';
+  _bottle(f){ const i=f.item, L=f.landing, m=SellerMatch.maths(f), M=n=>TeamData.money(Math.round(n)), M2=n=>SellerCatalogue.money(n,2), n=i.notes||{}, b=i.basis||{}, est=k=>b[k]&&b[k]!=='sheet'?' (inferred)':'';
     const lines=[`BOTTLE ${i.id}: ${SellerCatalogue.label(i)}${i.vintage&&!SellerCatalogue.label(i).includes(String(i.vintage))?' '+i.vintage:''}, ${SellerCatalogue.format(i)||'750ml'}`,
-      `What it is: ${SellerMatch.about(i)}${b.flavours&&b.flavours!=='sheet'?' (these flavours are our estimate of what such a wine tastes of, not the sheet\'s)':''}`,
+      `What it is: ${SellerMatch.about(i)}${b.flavours&&b.flavours!=='sheet'?' (flavours inferred from the grape and style)':''}`,
       `From: ${SellerMatch.placeLine(i)}${est('region')}. Grapes: ${SellerMatch.grapeLine(i)||'not given'}${est('grapes')}. Style: ${SellerMatch.styleWords(i)}${est('style')}.${i.abv?` ${i.abv}% alcohol.`:''}${i.sugar!=null?` Sugar ${i.sugar} g/L.`:''}${i.ageing?` Ageing: ${i.ageing}.`:''}${(i.certs||[]).length?` ${i.certs.join(', ')}.`:''}`,
-      n.taste?`Sheet, tasting: ${SellerMatch.sentences(n.taste,3)}`:'Sheet, tasting: nothing given',
-      n.food?`Sheet, food: ${SellerMatch.sentences(n.food,2)}`:null, n.made?`Sheet, how it's made: ${SellerMatch.sentences(n.made,3)}`:null, n.vines?`Sheet, the vineyard: ${SellerMatch.sentences(n.vines,2)}`:null,
+      n.taste?`Producer's tasting note: ${SellerMatch.sentences(n.taste,3)}`:null,
+      n.food?`Producer on food: ${SellerMatch.sentences(n.food,2)}`:null, n.made?`How it's made: ${SellerMatch.sentences(n.made,3)}`:null, n.vines?`The vineyard: ${SellerMatch.sentences(n.vines,2)}`:null,
       `They pay ${M2(i.price)} a bottle, ${M2(m.cost)} for a case of ${i.ucs}. Supply: ${SellerCatalogue.supply(i).line}. ${i.listingLabel||''}`.trim(),
       `On their list it lands at ${M(L.bottle)} a bottle${L.glass?` and ${M(L.glass)} a glass`:''}, ${L.x.toFixed(1)} times cost${L.lifted?` (their usual ${L.usualX.toFixed(1)} times would put it under their cheapest, so it goes on at their entry price)`:''}.${L.beside?` Level with it: ${TeamData.short(L.beside.w)} at ${M(L.beside.p)}.`:''}${L.below?` Just below it: ${TeamData.short(L.below.w)} at ${M(L.below.p)}.`:''}${L.above?` Just above it: ${TeamData.short(L.above.w)} at ${M(L.above.p)}.`:''}`,
       m.sweet?`Poured by the 2oz glass: ${m.pours} pours a bottle at ${M2(m.pourCost)} cost each.`:m.pourCost&&L.glass?`By the glass: ${SellerMatch.POURS} pours a bottle, ${M2(m.pourCost)} cost a pour.`:null,
@@ -43,6 +43,9 @@ const SellerVinny={
      (Teams' demo restaurants carry invented sales, and TeamBuyer's own list lines include them), and never what is
      poured with which dish, which is our pairing. */
   _list(){ return TeamBuyer.wines().map(w=>`${w.id} | ${TeamData.label(w)} | ${w.type} | ${(w.grapes||[]).join(', ')||'?'} | ${[w.region,w.country].filter(Boolean).join(', ')} | ${[w.glass&&'glass '+w.glass,w.bottle&&'bottle '+w.bottle].filter(Boolean).join(', ')||'no price printed'}`).join('\n'); },
+  /* A line that says where a fact came from, or that one is missing (Carey, 28 Nov 2026: the sheet has been read and
+     worked out already; a rep states what the wine is, and a grape tells you what it tastes of). */
+  SOURCE:/\b(product |sell |spec |tech )?sheets?\b|\b(tasting )?notes? (are|were|is|was)(n't| not) (given|provided|listed|supplied)\b|\b(gives?|lists?|has|carries|offers?) no (tasting )?notes?\b/i,
   /* A line that claims to know what they sell or pour: nothing the rep was given says so. */
   SALES:/\b(sell-?through|best-?sell\w*|top-?sell\w*|sales (figures|data|numbers))\b|\b(sold|sells?|mov(?:e|es|ed)|pour(?:s|ed)?) (about |around |some |only )?\d+ (glasses|bottles|cases|covers)\b|\b\d+ (glasses|bottles|covers) (of (it|this|that|the \w+) )?(sold|lately|a week|a month|a night|last (week|month))\b|\b(pour(?:s|ed)?|suggest(?:s|ed)?) (it |this |that )?(here|there) (now|today)\b|\b(does|covers) (this|that) (job|plate|dish) (now|today)\b/i,
   ctx(){ const opens=SellerMatch.answered({plain:true}).filter(o=>o.wines.length), short=SellerMatch.shortlist(); return {opens,short}; },
@@ -69,6 +72,7 @@ const SellerVinny={
     TeamBuyer.wines().forEach(w=>nw(TeamData.label(w))); TeamData.dishes().forEach(x=>{ nw(x.name); nw(x.desc); }); c.short.forEach(f=>{ const i=f.item; nw(SellerCatalogue.label(i)); nw([i.region,i.sub,i.appellation,i.country].filter(Boolean).join(' ')); });
     const ok=(text,max,where,figures)=>{ const t=s(text); if(!t) return null;
       if(this._words(t)>max*1.5){ dropped.push({where,why:'too long'}); return null; }
+      if(this.SOURCE.test(t)){ dropped.push({where,why:'says where a fact came from or that one is missing'}); return null; }
       if(this.SALES.test(t)){ dropped.push({where,why:'says what they sell or pour, which nobody told us'}); return null; }
       const bad=this._amounts(t).find(n=>!known.has(n)); if(bad!=null){ dropped.push({where,why:`an amount the facts never gave (${bad})`}); return null; }
       const sh=this._shingles(t).filter(k=>!k.includes('#')&&k.split(' ').filter(w=>names.has(w)).length<2), rep=figures?null:sh.find(k=>seen.has(k)); if(rep){ dropped.push({where,why:`repeats "${rep}"`}); return null; }
