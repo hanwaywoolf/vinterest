@@ -1538,5 +1538,859 @@
    "price": "$15"
   }
  ],
- "analysis": null
+ "analysis": {
+  "at": 1795903363700,
+  "styles": {
+   "w-tarlant-brut-reserve": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-andre-chemin-brut-premier-cru": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-bollinger-special-cuvee": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-andre-chemin-brut-rose": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-serenissima-prosecco-millesimato": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 2
+   },
+   "w-ca-del-bosco-franciacorta-cuvee-prestige-brut": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-domaine-montirius-la-muse-papilles-cotes-du-rhone-rose": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-st-john-beausoleil-rose-cotes-de-thau-igp": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-feudi-di-san-gregorio-ros-aura": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-two-sisters-margo-rose": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-antonutti-pinot-grigio-ramato": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 1,
+    "sweet": 1
+   },
+   "w-domaine-huet-vouvray-le-haut-lieu-sec": {
+    "body": 3,
+    "acid": 5,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-pascal-jolivet-sancerre": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-domaine-des-hates-chablis": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-olivier-leflaive-bourgogne-les-setilles": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-jean-luc-colombo-la-belle-de-mai-saint-peray": {
+    "body": 4,
+    "acid": 2,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-tiefenbrunner-pinot-grigio": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-manni-nossing-gruner-veltliner": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-antonutti-sauvignon-blanc": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-lis-neris-jurosa-chardonnay": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-ottella-lugana-le-creete": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-tessari-grisela-soave-classico": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-tenuta-santome-tai-bianco-parcel-368": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-maria-donata-bianchi-pigato": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-tiberio-trebbiano-d-abruzzo": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-feudi-di-san-gregorio-greco-di-tufo": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-antonella-corda-vermentino-di-sardegna": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-vietti-roero-arneis": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-pardevalles-albarin-blanco": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-serra-barcelo-aucala-terra-alta": {
+    "body": 4,
+    "acid": 2,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-pardas-rupestris-xarel-lo": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-two-sisters-riesling": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 2
+   },
+   "w-nautilus-sauvignon-blanc": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-pewsey-vale-riesling": {
+    "body": 2,
+    "acid": 5,
+    "tannin": 0,
+    "sweet": 1
+   },
+   "w-violot-guillemard-pommard": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-olivier-leflaive-volnay-premier-cru-clos-des-angles": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-domaine-m-c-lapierre-chateau-cambon": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-chateau-camino-salva-haut-medoc": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-chateau-tour-sieujean-pauillac": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-chateau-la-haye-fief-de-la-haye": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-chateau-le-crock-saint-estephe": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-chateau-grand-puy-ducasse-pauillac": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-chateau-la-fleur-pourret-saint-emilion-grand-cru": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-jean-luc-colombo-cornas-terres-brulees": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-domaine-roger-perrin-chateauneuf-du-pape": {
+    "body": 5,
+    "acid": 2,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-paul-jaboulet-aine-hermitage-la-chapelle": {
+    "body": 5,
+    "acid": 3,
+    "tannin": 5,
+    "sweet": 1
+   },
+   "w-fontodi-flaccianello-della-pieve": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-frecciarossa-giorgio-odero-pinot-nero": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-giorgi-buttafuoco-storico": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-dissegna-pinot-nero": {
+    "body": 2,
+    "acid": 3,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-scarpetta-barbera-del-monferrato": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-produttori-del-barbaresco-barbaresco": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 5,
+    "sweet": 1
+   },
+   "w-borgogno-no-name": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-pio-cesare-barolo": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 5,
+    "sweet": 1
+   },
+   "w-serradenari-barolo": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 5,
+    "sweet": 1
+   },
+   "w-vietti-barolo-monvigliero": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 5,
+    "sweet": 1
+   },
+   "w-travignoli-chianti-rufina": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-fontodi-chianti-classico": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-cordella-rosso-di-montalcino": {
+    "body": 3,
+    "acid": 4,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-cordella-brunello-di-montalcino": {
+    "body": 4,
+    "acid": 4,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-valdicava-brunello-di-montalcino-riserva-madonna-del-piano": {
+    "body": 5,
+    "acid": 4,
+    "tannin": 5,
+    "sweet": 1
+   },
+   "w-sette-ponti-rosso-di-orma": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-cocci-grifoni-rosso-piceno": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-masciarelli-marina-cvetic-montepulciano-d-abruzzo": {
+    "body": 5,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-antonella-corda-cannonau-di-sardegna": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-fedellos-do-couto-as-xaras": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-envinate-lousas-vina-de-aldea": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-envinate-la-santa-de-ursula": {
+    "body": 2,
+    "acid": 4,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-sokol-blosser-orchard-block-pinot-noir": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 2,
+    "sweet": 1
+   },
+   "w-crown-point-cabernet-sauvignon": {
+    "body": 5,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-staglin-family-cabernet-sauvignon": {
+    "body": 5,
+    "acid": 3,
+    "tannin": 4,
+    "sweet": 1
+   },
+   "w-two-sisters-eleventh-post": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-two-sisters-cabernet-franc": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-stratus-syrah": {
+    "body": 3,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-piattelli-vineyards-alto-molino-malbec": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 3,
+    "sweet": 1
+   },
+   "w-chateau-nairac-esquisse-de-nairac-sauternes": {
+    "body": 4,
+    "acid": 3,
+    "tannin": 0,
+    "sweet": 4
+   }
+  },
+  "retail": {
+   "w-tarlant-brut-reserve": 75,
+   "w-bollinger-special-cuvee": 105,
+   "w-ca-del-bosco-franciacorta-cuvee-prestige-brut": 52,
+   "w-domaine-huet-vouvray-le-haut-lieu-sec": 58,
+   "w-pascal-jolivet-sancerre": 39,
+   "w-olivier-leflaive-bourgogne-les-setilles": 36,
+   "w-tiefenbrunner-pinot-grigio": 20,
+   "w-feudi-di-san-gregorio-greco-di-tufo": 25,
+   "w-vietti-roero-arneis": 30,
+   "w-nautilus-sauvignon-blanc": 25,
+   "w-pewsey-vale-riesling": 24,
+   "w-chateau-le-crock-saint-estephe": 55,
+   "w-chateau-grand-puy-ducasse-pauillac": 80,
+   "w-jean-luc-colombo-cornas-terres-brulees": 75,
+   "w-domaine-roger-perrin-chateauneuf-du-pape": 50,
+   "w-paul-jaboulet-aine-hermitage-la-chapelle": 320,
+   "w-fontodi-flaccianello-della-pieve": 230,
+   "w-scarpetta-barbera-del-monferrato": 25,
+   "w-produttori-del-barbaresco-barbaresco": 58,
+   "w-borgogno-no-name": 58,
+   "w-pio-cesare-barolo": 100,
+   "w-vietti-barolo-monvigliero": 270,
+   "w-travignoli-chianti-rufina": 18,
+   "w-fontodi-chianti-classico": 48,
+   "w-masciarelli-marina-cvetic-montepulciano-d-abruzzo": 42,
+   "w-two-sisters-eleventh-post": 40,
+   "w-two-sisters-cabernet-franc": 55,
+   "w-stratus-syrah": 48
+  },
+  "pairings": {
+   "d-seared-scallop": {
+    "best": [
+     {
+      "id": "w-domaine-huet-vouvray-le-haut-lieu-sec",
+      "why": "Dry Chenin has the bright acidity and honeyed texture to meet sweet seared scallop and cut through the salty crisp pancetta and creamy beans."
+     },
+     {
+      "id": "w-olivier-leflaive-bourgogne-les-setilles",
+      "why": "Lightly oaked white Burgundy echoes the caramelized sear and buttery beans while staying fresh enough for the scallop."
+     },
+     {
+      "id": "w-domaine-des-hates-chablis",
+      "why": "Lean, mineral Chablis keeps the sweet scallop bright and trims the richness of the pancetta."
+     }
+    ],
+    "glass": {
+     "id": "w-domaine-des-hates-chablis"
+    },
+    "avoid": {
+     "id": "w-chateau-grand-puy-ducasse-pauillac"
+    }
+   },
+   "d-mushroom-parfait": {
+    "best": [
+     {
+      "id": "w-violot-guillemard-pommard",
+      "why": "Earthy, red-fruited Pinot Noir mirrors the savory depth of the mushrooms and stays light enough for a rich spread on toast."
+     },
+     {
+      "id": "w-produttori-del-barbaresco-barbaresco",
+      "why": "Nebbiolo's forest-floor and rose notes love mushrooms, and its acidity cuts the parfait's richness."
+     },
+     {
+      "id": "w-bollinger-special-cuvee",
+      "why": "Toasty, Pinot-led Champagne matches the umami of the parfait and its bubbles scrub the palate between bites."
+     }
+    ],
+    "glass": {
+     "id": "w-domaine-m-c-lapierre-chateau-cambon"
+    },
+    "avoid": {
+     "id": "w-nautilus-sauvignon-blanc"
+    }
+   },
+   "d-tuna-carpaccio": {
+    "best": [
+     {
+      "id": "w-andre-chemin-brut-rose",
+      "why": "Crisp, red-berried rosé Champagne suits raw tuna and stands up to the salty-citrus ponzu and capers."
+     },
+     {
+      "id": "w-pewsey-vale-riesling",
+      "why": "Bone-dry, limey Riesling echoes the ponzu's citrus and handles the soy and miso umami without clashing."
+     },
+     {
+      "id": "w-st-john-beausoleil-rose-cotes-de-thau-igp",
+      "why": "A fresh, dry Mediterranean rosé is delicate enough for raw tuna and bright enough for the tangy dressing."
+     }
+    ],
+    "glass": {
+     "id": "w-st-john-beausoleil-rose-cotes-de-thau-igp"
+    },
+    "avoid": {
+     "id": "w-chateau-le-crock-saint-estephe"
+    }
+   },
+   "d-burrata-tomato": {
+    "best": [
+     {
+      "id": "w-antonella-corda-vermentino-di-sardegna",
+      "why": "Saline, herbal Vermentino brightens the tomato and cuts through the creamy burrata."
+     },
+     {
+      "id": "w-domaine-montirius-la-muse-papilles-cotes-du-rhone-rose",
+      "why": "A dry Grenache-Syrah rosé with red fruit suits ripe tomato and won't be thrown by the chili oil."
+     },
+     {
+      "id": "w-tessari-grisela-soave-classico",
+      "why": "Almond-tinged, fresh Garganega matches the pistachio and keeps the cream and tomato lively."
+     }
+    ],
+    "glass": {
+     "id": "w-tessari-grisela-soave-classico"
+    },
+    "avoid": {
+     "id": "w-cordella-brunello-di-montalcino"
+    }
+   },
+   "d-eloise-wedge-salad": {
+    "best": [
+     {
+      "id": "w-pascal-jolivet-sancerre",
+      "why": "Crisp, flinty Sauvignon Blanc cuts the creamy gorgonzola and matches the crunchy lettuce and roasted pepper."
+     },
+     {
+      "id": "w-feudi-di-san-gregorio-ros-aura",
+      "why": "A firm, savory Aglianico rosé has the body and acidity for salty olives, sweet pepper and blue cheese."
+     },
+     {
+      "id": "w-vietti-roero-arneis",
+      "why": "Fresh, pear-scented Arneis with gentle weight sits nicely beside the tangy blue cheese dressing."
+     }
+    ],
+    "glass": {
+     "id": "w-nautilus-sauvignon-blanc"
+    },
+    "avoid": {
+     "id": "w-chateau-la-fleur-pourret-saint-emilion-grand-cru"
+    }
+   },
+   "d-caesar-salad": {
+    "best": [
+     {
+      "id": "w-tarlant-brut-reserve",
+      "why": "Dry, toasty Champagne cuts the creamy, garlicky dressing and loves the salty parmigiano."
+     },
+     {
+      "id": "w-ca-del-bosco-franciacorta-cuvee-prestige-brut",
+      "why": "Fine-bubbled Franciacorta has the freshness and brioche notes to match croutons and aged cheese."
+     },
+     {
+      "id": "w-domaine-des-hates-chablis",
+      "why": "Steely Chablis keeps the rich, salty dressing in check without overpowering the lettuce."
+     }
+    ],
+    "glass": {
+     "id": "w-domaine-des-hates-chablis"
+    },
+    "avoid": {
+     "id": "w-chateau-tour-sieujean-pauillac"
+    }
+   },
+   "d-shrimp-linguine": {
+    "best": [
+     {
+      "id": "w-maria-donata-bianchi-pigato",
+      "why": "Savory, salty Ligurian Pigato has the texture to handle the spicy 'nduja and suits shrimp, capers and lemon."
+     },
+     {
+      "id": "w-feudi-di-san-gregorio-greco-di-tufo",
+      "why": "Mineral, citrusy Greco has the acidity for tomato and lemon and the grip to stand up to the pork chili heat."
+     },
+     {
+      "id": "w-st-john-beausoleil-rose-cotes-de-thau-igp",
+      "why": "A crisp, dry rosé bridges tomato and shellfish and softens the 'nduja's spice."
+     }
+    ],
+    "glass": {
+     "id": "w-st-john-beausoleil-rose-cotes-de-thau-igp"
+    },
+    "avoid": {
+     "id": "w-crown-point-cabernet-sauvignon"
+    }
+   },
+   "d-beef-cheek-pappardelle": {
+    "best": [
+     {
+      "id": "w-pio-cesare-barolo",
+      "why": "Firm-tannined, rose-and-tar Nebbiolo cuts through slow-braised beef cheek and loves rosemary and parmigiano."
+     },
+     {
+      "id": "w-cordella-brunello-di-montalcino",
+      "why": "Savory, cherry-scented Sangiovese with good acidity matches the rich braise and the herbs."
+     },
+     {
+      "id": "w-giorgi-buttafuoco-storico",
+      "why": "Dark-fruited, juicy Barbera blend has the acidity and depth for a hearty meat ragù."
+     }
+    ],
+    "glass": {
+     "id": "w-scarpetta-barbera-del-monferrato"
+    },
+    "avoid": {
+     "id": "w-tiefenbrunner-pinot-grigio"
+    }
+   },
+   "d-squash-ravioli": {
+    "best": [
+     {
+      "id": "w-jean-luc-colombo-la-belle-de-mai-saint-peray",
+      "why": "Round, nutty Roussanne matches the brown butter and sweet squash while staying fresh."
+     },
+     {
+      "id": "w-lis-neris-jurosa-chardonnay",
+      "why": "Rich, lightly oaked Friulian Chardonnay echoes the brown butter and toasted pumpkin seeds."
+     },
+     {
+      "id": "w-serra-barcelo-aucala-terra-alta",
+      "why": "Textured, herbal Garnacha Blanca suits sweet squash and crispy sage."
+     }
+    ],
+    "glass": {
+     "id": "w-pardevalles-albarin-blanco"
+    },
+    "avoid": {
+     "id": "w-nautilus-sauvignon-blanc"
+    }
+   },
+   "d-10oz-steak-frites": {
+    "best": [
+     {
+      "id": "w-chateau-le-crock-saint-estephe",
+      "why": "Firm Saint-Estèphe Cabernet with cassis and grip stands up to the seared beef and its creamy peppercorn sauce."
+     },
+     {
+      "id": "w-stratus-syrah",
+      "why": "Peppery, dark-fruited Syrah echoes the cracked peppercorns in the sauce."
+     },
+     {
+      "id": "w-jean-luc-colombo-cornas-terres-brulees",
+      "why": "Dense, smoky Cornas Syrah has the weight and spice for rich steak and pepper sauce."
+     }
+    ],
+    "glass": {
+     "id": "w-chateau-camino-salva-haut-medoc"
+    },
+    "avoid": {
+     "id": "w-dissegna-pinot-nero"
+    }
+   },
+   "d-roasted-cauliflower": {
+    "best": [
+     {
+      "id": "w-st-john-beausoleil-rose-cotes-de-thau-igp",
+      "why": "A fresh, red-fruited dry rosé cools the chili oil and matches the tart pomegranate."
+     },
+     {
+      "id": "w-manni-nossing-gruner-veltliner",
+      "why": "Crisp, white-peppery Grüner cuts the tangy labneh and suits roasted cauliflower and chickpea."
+     },
+     {
+      "id": "w-pardevalles-albarin-blanco",
+      "why": "A bright, herbal Spanish white with good acidity keeps the spiced, crunchy dish lively."
+     }
+    ],
+    "glass": {
+     "id": "w-st-john-beausoleil-rose-cotes-de-thau-igp"
+    },
+    "avoid": {
+     "id": "w-chateau-grand-puy-ducasse-pauillac"
+    }
+   },
+   "d-charcoal-roasted-chicken": {
+    "best": [
+     {
+      "id": "w-domaine-m-c-lapierre-chateau-cambon",
+      "why": "Juicy, earthy Gamay with soft tannins loves charred chicken, mushrooms and mild guajillo heat."
+     },
+     {
+      "id": "w-fedellos-do-couto-as-xaras",
+      "why": "Light, peppery Mencía picks up the smoky chili and earthy kale."
+     },
+     {
+      "id": "w-olivier-leflaive-bourgogne-les-setilles",
+      "why": "A supple white Burgundy has the round body for roast chicken and oyster mushrooms."
+     }
+    ],
+    "glass": {
+     "id": "w-domaine-m-c-lapierre-chateau-cambon"
+    },
+    "avoid": {
+     "id": "w-staglin-family-cabernet-sauvignon"
+    }
+   },
+   "d-42oz-cote-de-boeuf": {
+    "best": [
+     {
+      "id": "w-pio-cesare-barolo",
+      "why": "Structured Nebbiolo with tar, rose and firm tannin cuts through a big, fatty rib of beef."
+     },
+     {
+      "id": "w-chateau-grand-puy-ducasse-pauillac",
+      "why": "Classic Pauillac Cabernet with cedar and blackcurrant suits the beef and red wine jus."
+     },
+     {
+      "id": "w-cordella-brunello-di-montalcino",
+      "why": "Savory, mature Sangiovese has the acidity to meet the mustard in the jus and the richness of the meat."
+     }
+    ],
+    "glass": {
+     "id": "w-chateau-camino-salva-haut-medoc"
+    },
+    "avoid": {
+     "id": "w-dissegna-pinot-nero"
+    }
+   },
+   "d-seared-rainbow-trout": {
+    "best": [
+     {
+      "id": "w-maria-donata-bianchi-pigato",
+      "why": "Ligurian Pigato, herbal and saline, is made for basil, olives and delicate fish."
+     },
+     {
+      "id": "w-antonella-corda-vermentino-di-sardegna",
+      "why": "Zesty, briny Vermentino lifts the trout and handles the salty kalamata olives."
+     },
+     {
+      "id": "w-domaine-montirius-la-muse-papilles-cotes-du-rhone-rose",
+      "why": "A dry Rhône rosé has enough fruit for the sweet piquillo peppers without covering the fish."
+     }
+    ],
+    "glass": {
+     "id": "w-st-john-beausoleil-rose-cotes-de-thau-igp"
+    },
+    "avoid": {
+     "id": "w-chateau-le-crock-saint-estephe"
+    }
+   },
+   "d-citrus-parfait": {
+    "best": [
+     {
+      "id": "w-chateau-nairac-esquisse-de-nairac-sauternes",
+      "why": "Honeyed Sauternes with candied citrus notes is sweeter than the orange and meringue, so it does not taste sour against them."
+     },
+     {
+      "id": "w-serenissima-prosecco-millesimato",
+      "why": "Soft, fruity Prosecco with gentle bubbles is a light match for the airy meringue and orange."
+     }
+    ],
+    "glass": {
+     "id": "w-chateau-nairac-esquisse-de-nairac-sauternes"
+    },
+    "avoid": {
+     "id": "w-tarlant-brut-reserve"
+    }
+   },
+   "d-chocolate-tart": {
+    "best": [
+     {
+      "id": "w-chateau-nairac-esquisse-de-nairac-sauternes",
+      "why": "Sweet, caramel-toned Sauternes holds up to the rich chocolate and plays well with the salt and custard."
+     },
+     {
+      "id": "w-antonella-corda-cannonau-di-sardegna",
+      "why": "Ripe, soft Grenache with red berry fruit is the best red on the list for dark chocolate."
+     }
+    ],
+    "glass": {
+     "id": "w-chateau-nairac-esquisse-de-nairac-sauternes"
+    },
+    "avoid": {
+     "id": "w-bollinger-special-cuvee"
+    }
+   },
+   "d-sticky-coffee-pudding": {
+    "best": [
+     {
+      "id": "w-chateau-nairac-esquisse-de-nairac-sauternes",
+      "why": "Aged Sauternes with toffee and marmalade flavors matches the coffee caramel, walnuts and vanilla ice cream."
+     },
+     {
+      "id": "w-domaine-roger-perrin-chateauneuf-du-pape",
+      "why": "Warm, ripe Grenache with spice and kirsch is a fallback red that can sit beside the sticky caramel and nuts."
+     }
+    ],
+    "glass": {
+     "id": "w-chateau-nairac-esquisse-de-nairac-sauternes"
+    },
+    "avoid": {
+     "id": "w-serenissima-prosecco-millesimato"
+    }
+   }
+  }
+ }
 }

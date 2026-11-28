@@ -58,7 +58,7 @@ test('the matching holds its rules', async ({ page }) => {
   // The list has no fortified wine and two desserts that want one; the Niagara traditional-method sparkling fits the
   // gap in their sparkling prices.
   expect(r.port.out).toBeNull(); expect(r.port.fills.some((o) => o.kind === 'dish')).toBe(true);
-  expect(r.brut.fills.some((o) => o.kind === 'ladder')).toBe(true);
+  expect(r.brut.fills.some((o) => o.k === 'glass:fizz')).toBe(true); // a traditional-method glass beside the Prosecco
   expect(r.sorted).toBe(true);
   // Seller keeps the prospect in memory: nothing of Teams' on this device is written.
   expect(r.touched).toBe(0);
@@ -106,11 +106,11 @@ test('a bottle anywhere opens its wine card: the sheet, a taste profile, how to 
   const errors = await open(page, { width: 1440, height: 900 });
   await page.route('**chgwebmedia**', (r) => r.abort()); // the catalogue's pictures are the agency's own host
   await page.getByTestId('seller-tab-catalogue').click();
-  await page.getByTestId('seller-row').and(page.locator('[data-id="a-224766"]')).click(); // Château des Charmes Brut
+  await page.getByTestId('seller-row').and(page.locator('[data-id="a-81653"]')).click(); // Château des Charmes Barrel Fermented Chardonnay
   const card = page.getByTestId('seller-card');
-  await expect(card).toContainText('Brut Méthode Traditionnelle');
+  await expect(card).toContainText('Barrel Fermented Chardonnay');
   await expect(card).toContainText('Taste profile'); await expect(card).toContainText('How to talk about it'); await expect(card).toContainText('From the product sheet');
-  await expect(card).toContainText('CSPC'); await expect(card).toContainText('224766');
+  await expect(card).toContainText('CSPC'); await expect(card).toContainText('81653');
   expect(await card.getByTestId('seller-talk').count()).toBeGreaterThanOrEqual(3);
   // Here: what it sells for by the bottle and the glass, each dish with why, and what they'll say back.
   await expect(card.getByTestId('seller-price-bottle')).toContainText('× cost'); await expect(card.getByTestId('seller-price-glass')).toContainText('a pour costs them');
@@ -147,10 +147,9 @@ test('the shortlist says one thing per bottle, prices the bottle and the glass, 
   expect(r.story).toBe(true);
   // Nothing is said twice. The words are written, never a phrase with another wine's name dropped in: no run of
   // six words (figures aside) appears in two places anywhere in the brief.
-  const seen = new Map(), repeats = [];
-  r.texts.forEach((t, n) => { const ws = String(t).toLowerCase().replace(/[$\d.,×%]+/g, '#').replace(/[^a-zà-ÿ#' ]+/g, ' ').split(/\s+/).filter(Boolean);
-    for (let i = 0; i + 6 <= ws.length; i++) { const k = ws.slice(i, i + 6).join(' '); if (seen.has(k) && seen.get(k) !== n) repeats.push(k); else seen.set(k, n); } });
-  expect([...new Set(repeats)]).toEqual([]);
+  // The saved brief passes the product's own checks whole: put through them again, nothing is left out.
+  const dropped = await page.evaluate(() => { const b = SellerMatch.briefs().vinny; return SellerVinny.clean({ openings: b.openings, bottles: b.bottles }).report.dropped; });
+  expect(dropped).toEqual([]);
   // "In a sentence" is something to say out loud: no percentages, no doubled commas, one sentence.
   for (const a of r.abouts) { expect(a, a).not.toMatch(/%|,,|\d{2}/); expect(a.split('. ').length, a).toBe(1); expect(a.length, a).toBeLessThan(190); }
   // Fit runs from bright red at 0 through yellow to brilliant green at 100.
@@ -193,16 +192,12 @@ test('What to bring lists the bottles to taste, marked by fit, and the fit filte
   await rows.first().getByTestId('seller-bring-pack').click(); await expect(rows.first().getByTestId('seller-bring-pack')).toHaveAttribute('aria-checked', 'true');
 });
 
-test('Vinny writes the brief: a few calls, checked before it is shown, beside the hand-written one', async ({ page }) => {
+test('Vinny writes the brief: a few calls, checked before it is shown', async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
-  // Eloise has both: the hand-written brief shows first, and Vinny's saved one is a pill away, whole.
-  await expect(page.getByTestId('seller-writer-who')).toContainText('by hand');
-  const hand = await page.evaluate(() => SellerMatch.brief().shortlist.map((f) => f.pitch.say));
-  await page.getByTestId('seller-writer-vinny').click();
+  // The saved brief is Vinny's, written for every bottle on the shortlist against today's figures.
   await expect(page.getByTestId('seller-writer-who')).toContainText('Vinny');
   const saved = await page.evaluate(() => SellerMatch.brief().shortlist.map((f) => ({ say: f.pitch.say, written: f.pitch.written, story: f.pitch.story.length, dishes: f.pitch.pairings.every((p) => p.why) })));
   expect(saved.every((b) => b.written && b.story === 4 && b.dishes)).toBe(true);
-  expect(saved.map((b) => b.say)).not.toEqual(hand);
   // Writing it again: the model is stubbed to answer each call with its own bottles, one of them carrying a price
   // the facts never gave, one a sentence lifted from another bottle, and figures of its own for `against`.
   const r = await page.evaluate(async () => {
@@ -213,21 +208,20 @@ test('Vinny writes the brief: a few calls, checked before it is shown, beside th
       if (/Openings to write: yes/.test(text)) SellerVinny.ctx().opens.forEach((o, n) => { out.openings[o.k] = w('opening on their list said plainly', 9000 + n); });
       ids.forEach((id) => { const f = SellerMatch.shortlist().find((x) => x.item.id === id), n = id.slice(2);
         out.bottles[id] = { against: { bottle: 1 }, say: id === 'a-353184' ? 'This one lands at $4321 on your list.' : w('answers a gap only this code names', n),
-          story: [{ h: 'The wine', t: id === 'a-317057' ? 'Shared words that every single bottle would say again.' : id === 'a-677046' ? 'Shared words that every single bottle would say again.' : w('story told once for this wine alone', n), basis: 'sheet' }],
+          story: [{ h: 'The wine', t: id === 'a-317057' ? 'Shared words that every single bottle would say again.' : id === 'a-616276' ? 'Shared words that every single bottle would say again.' : w('story told once for this wine alone', n), basis: 'sheet' }],
           dishes: Object.fromEntries(f.suits.map((s) => [s.dish.id, w('reason given for this dish only', n + s.dish.id.length)]).concat([['d-not-a-dish', 'Never kept.']])),
           objections: [{ q: `Why ${n}?`, a: w('because it is what you asked for', n) }] }; });
       return JSON.stringify(out); } };
     const res = await SellerVinny.write(), d = res.doc;
     return { calls, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
       against: d.bottles['a-157586'].against.bottle === SellerMatch.shortlist().find((f) => f.item.id === 'a-157586').landing.bottle,
-      stories: [d.bottles['a-317057'], d.bottles['a-677046']].map((b) => b.story.length), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
+      stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
   expect(r.calls).toBe(4); expect(r.cached).toBe(true); // two bottles a call, the same cached head on each
   expect(r.rioja).toBe(false); expect(r.report.missing).toEqual(['a-353184']); // a made-up price leaves the bottle unwritten
   expect(r.against).toBe(true); // the figures are the engine's, never the answer's
   expect(r.stories.sort()).toEqual([0, 1]); // the second use of a sentence is left out
   expect(r.stray).toBe(false); expect(r.quoted).toBe('"Why 157586?"'); expect(r.stored).toEqual([]);
   // The page now shows Vinny's, and says what the checks left out. The unwritten bottle shows its figures alone.
-  await page.getByTestId('seller-writer-vinny').click();
   await page.getByTestId('seller-tab-shortlist').click();
   await expect(page.getByTestId('seller-shortlist')).toContainText('answers 157586 a 157586 gap');
   expect(await page.evaluate(() => SellerMatch.brief().shortlist.find((f) => f.item.id === 'a-353184').pitch.written)).toBe(false);
@@ -244,7 +238,7 @@ test('the brief is written from the list, cocktail list and menu alone: no sales
   expect(r.sold).toBe(false); expect(r.cocktails).toBe(true);
   expect(r.kept).toEqual(['At the table']); expect(r.why).toContain('sell or pour');
   // Neither saved brief says what Eloise sells.
-  const texts = await page.evaluate(() => ['vinny', 'draft'].flatMap((k) => { const b = SellerMatch.briefs()[k]; return [...Object.values(b.openings), ...Object.values(b.bottles).flatMap((x) => [x.say, ...x.story.map((p) => p.t), ...Object.values(x.dishes), ...x.objections.map((o) => o.q + ' ' + o.a)])]; }).filter((t) => SellerVinny.SALES.test(t)));
+  const texts = await page.evaluate(() => ['vinny'].flatMap((k) => { const b = SellerMatch.briefs()[k]; return [...Object.values(b.openings), ...Object.values(b.bottles).flatMap((x) => [x.say, ...x.story.map((p) => p.t), ...Object.values(x.dishes), ...x.objections.map((o) => o.q + ' ' + o.a)])]; }).filter((t) => SellerVinny.SALES.test(t)));
   expect(texts).toEqual([]);
 });
 
@@ -254,7 +248,7 @@ test('a pitch never says where a fact came from: no sheet, no missing notes', as
     const j = { openings: {}, bottles: { [id]: { say: 'One plain thing to say about this bottle here.', story: [
       { h: 'The wine', t: 'The sheet gives no tasting note, so this is a guess at cherry and spice.', basis: 'estimate' },
       { h: 'At the table', t: 'Tempranillo with red cherry, vanilla and leather, at medium weight.', basis: 'estimate' }], dishes: {}, objections: [] } } };
-    const out = SellerVinny.clean(j, c, prompt), hand = SellerMatch.briefs().hand;
+    const out = SellerVinny.clean(j, c, prompt), hand = SellerMatch.briefs().vinny;
     return { facts: /\bsheet\b|nothing given|our estimate/i.test(facts), kept: out.doc.bottles[id].story.map((p) => p.h), why: out.report.dropped.map((d) => d.why).join('|'),
       hand: [...Object.values(hand.openings), ...Object.values(hand.bottles).flatMap((x) => [x.say, ...x.story.map((p) => p.t), ...Object.values(x.dishes), ...x.objections.map((o) => o.q + ' ' + o.a)])].filter((t) => SellerVinny.SOURCE.test(t)) }; });
   expect(r.facts).toBe(false); expect(r.kept).toEqual(['At the table']); expect(r.why).toContain('where a fact came from'); expect(r.hand).toEqual([]);
@@ -265,9 +259,9 @@ test('what a rep says is said to the buyer: your list, you pay, never their list
   const r = await page.evaluate(() => { const lines = (b) => [...Object.values(b.openings), ...Object.values(b.bottles).flatMap((x) => [x.say, ...x.story.map((p) => p.t), ...Object.values(x.dishes), ...x.objections.map((o) => o.a)])];
     const B = SellerMatch.briefs(), c = SellerVinny.ctx(), prompt = SellerVinny.prompt(c), id = c.short[0].item.id;
     const out = SellerVinny.clean({ openings: {}, bottles: { [id]: { say: 'Your list has a plain gap right here today.', story: [{ h: 'The price', t: 'They pay $21.10 a bottle and their usual multiple applies.', basis: 'list' }, { h: 'At the table', t: 'Softer than the Chablis you pour by the glass.', basis: 'list' }], dishes: {}, objections: [] } } }, c, prompt);
-    return { hand: lines(B.hand).filter((t) => SellerVinny.voice(t)), vinny: lines(B.vinny).filter((t) => SellerVinny.voice(t)), engine: SellerMatch.answered({ plain: true }).map((o) => o.engineFact).filter((t) => SellerVinny.voice(t)),
+    return { vinny: lines(B.vinny).filter((t) => SellerVinny.voice(t)), engine: SellerMatch.answered({ plain: true }).map((o) => o.engineFact).filter((t) => SellerVinny.voice(t)),
       kept: out.doc.bottles[id].story.map((p) => p.h), why: out.report.dropped.map((d) => d.why).join('|'), guests: SellerVinny.voice('Guests know the name, and they order it without opening the list.') }; });
-  expect(r.hand).toEqual([]); expect(r.vinny).toEqual([]); expect(r.engine).toEqual([]);
+  expect(r.vinny).toEqual([]); expect(r.engine).toEqual([]);
   expect(r.kept).toEqual(['At the table']); expect(r.why).toContain('talks about the buyer'); expect(r.guests).toBe(false);
 });
 
@@ -306,4 +300,17 @@ test('Ask Vinny answers from what we hold: the consumer guides, the restaurant\'
   await page.getByTestId('seller-row').and(page.locator('[data-id="a-157586"]')).click();
   await page.getByTestId('seller-ask-open').click(); await expect(page.getByTestId('seller-ask')).toContainText('About');
   await page.getByTestId('seller-ask-clear').click(); await expect(page.getByTestId('seller-ask-suggest').first()).toContainText('keep once opened');
+});
+
+test('a prospect is the seller\'s own: nothing from a restaurant\'s Teams data reaches Seller', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => { const d = TeamData.get(); return { venue: Object.keys(d.venue).sort(), cards: Object.values(d.cards).map((c) => Object.keys(c).filter((k) => !['id', 'style', 'at'].includes(k))).flat(),
+    styled: Object.keys(d.cards).length, wines: Object.keys(d.wines).length, paired: Object.keys(d.pairings).length, dishes: Object.keys(d.dishes).length, people: TeamLearn.people().length, sales: (TeamSales.get().rows || []).length,
+    extra: ['dishCards', 'cocktailCards'].map((k) => Object.keys(d[k] || {}).length), buyer: Object.keys(TeamBuyer.get()).sort(), reviewed: !!d.venue.reviewed, brand: !!d.venue.brand }; });
+  expect(r.venue).toEqual(['about', 'city', 'country', 'created', 'currency', 'name', 'sample', 'style']); expect(r.brand).toBe(false); expect(r.reviewed).toBe(false);
+  expect(r.cards).toEqual([]); expect(r.styled).toBe(r.wines); expect(r.paired).toBe(r.dishes); // Seller's own reading: a style per wine, a pairing per dish
+  expect(r.people).toBe(0); expect(r.sales).toBe(0); expect(r.extra).toEqual([0, 0]); expect(r.buyer).toEqual(['at', 'retail']);
+  // Nothing in Seller's sources loads a restaurant's Teams files.
+  const fs = require('fs'), src = ['seller-app.jsx', 'seller-prospect.js', 'seller-match.js', 'seller-vinny.js', 'seller-ask.js', 'seller-screens.jsx'].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  expect(src).not.toMatch(/TeamSample\.load|data\/team-/);
 });

@@ -304,13 +304,11 @@ const SellerMatch = {
      for every dish it suits and what the buyer will say back. This module supplies only facts and figures. A written
      bottle carries the figures it was written `against`; if matching now lands it somewhere else, its words are
      held back rather than shown beside different numbers. A bottle nobody has written about shows its facts alone. */
-  /* Who wrote the words: by hand (the file, for Eloise) or Vinny (seller-vinny.js: written this visit, or a brief
-     the script saved). `pick` chooses when both exist; otherwise whichever there is. */
+  /* The words are Vinny's (seller-vinny.js): written this visit, or the brief the script saved for this prospect. */
   _pick:null,
-  briefs(){ const v=this.venue().name, hand=_loadJSON('data/seller-brief-eloise.json'), held=typeof SellerVinny!=='undefined'?SellerVinny.held():null, saved=_loadJSON('data/seller-brief-eloise-vinny.json'); const quick=_loadJSON('data/seller-brief-eloise-draft.json'); return {hand:hand&&hand.venue===v?hand:null,vinny:held||(saved&&saved.venue===v?saved:null),draft:quick&&quick.venue===v?quick:null}; },
-  /* `draft` is the same brief written by the Worker's cheaper draft model (npm run seller:brief -- eloise --draft), kept beside the others to compare. */
+  briefs(){ const v=this.venue().name, held=typeof SellerVinny!=='undefined'?SellerVinny.held():null, saved=_loadJSON('data/seller-brief-eloise-vinny.json'); return {vinny:held||(saved&&saved.venue===v?saved:null)}; },
   pick(k){ this._pick=k||null; try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
-  writer(){ const b=this.briefs(); return this._pick&&b[this._pick]?this._pick:b.hand?'hand':b.vinny?'vinny':null; },
+  writer(){ const b=this.briefs(); return this._pick&&b[this._pick]?this._pick:b.vinny?'vinny':null; },
   written(){ const k=this.writer(); return k?this.briefs()[k]:null; },
   writtenFor(f){ const w=this.written(), b=w&&w.bottles[f.item.id]; if(!b) return null; const a=b.against||{}, L=f.landing, m=this.maths(f);
     if(a.bottle!=null&&a.bottle!==L.bottle) return null; if(a.glass!=null&&a.glass!==L.glass) return null; if(a.pourCost!=null&&Math.abs(a.pourCost-(m.pourCost||0))>0.005) return null; return b; },

@@ -48,6 +48,7 @@ These are Carey's decisions. The website must not contradict them.
 |---|---|
 | Portfolio ingest | The agency's catalogue with each listing's product details, price, case size and supply |
 | Openings | What the prospect's list and menu leave room for, each with the facts behind it |
+| Seller's own reading of a prospect | A style and shop price for each wine and the list's pours for each dish, worked out from the upload alone |
 | Fit score | Each portfolio bottle scored for this prospect, with every reason and what it rests on |
 | Price landing | Where a bottle would sit on the prospect's list, by bottle and glass, at their own multiple |
 | Shortlist | The best eight bottles, no more than two from one producer, one per opening |
@@ -63,7 +64,6 @@ These are Carey's decisions. The website must not contradict them.
 | Feature | Notes |
 |---|---|
 | Prospect intake | The rep uploads a list and menu (PDF or a web address) and gets a brief. Today the one prospect is loaded from files |
-| Seller's own analysis of a prospect | Style, pairings and shop prices worked out by Seller from the upload alone. In progress; see rule 2 |
 | Buyer role-play | The rep practises the pitch against Vinny playing the buyer, as Teams' guest at the table does |
 | Objection drills and quizzes | Short practice on the portfolio and on the brief |
 | Visit outcomes | What was tasted, what the buyer said, what was ordered. The route to a real propensity score |
@@ -89,7 +89,8 @@ Seller is on branch `claude/wonderful-knuth-rwxzit` (pull request hanwaywoolf/vi
 | In-memory storage | `seller-store.js` |
 | Build | `buildSeller` in `scripts/build.mjs`; sources in `SELLER_ALL`, `scripts/app-sources.mjs`; output `dist/seller/` |
 | Portfolio data | `intake/awsm/`, `npm run seller:catalogue` → `data/seller-awsm.json` |
-| Briefs | `data/seller-brief-eloise*.json`; `npm run seller:brief` |
+| The prospect | `seller-prospect.js`, `data/seller-prospect-eloise.json`; `npm run seller:prospect` |
+| The brief | `data/seller-brief-eloise-vinny.json`; `npm run seller:brief` |
 | Tests | `tests/seller.spec.js` |
 | Engineering record | `docs/seller.md`, and the Vinterest Seller section of `CLAUDE.md` |
 | Preview | `https://claude-wonderful-knuth-rwxzi.vinterest.pages.dev/seller/` (`?words=vinny` for Vinny's brief) |

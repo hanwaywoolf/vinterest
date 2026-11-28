@@ -1,8 +1,9 @@
-/* Vinterest Seller's shell (docs/seller.md): one prospect restaurant, read through the Teams modules, against one
-   agency's catalogue. The prototype opens on Eloise (the Teams install, data/team-eloise*.json) and Authentic Wines &
-   Spirits' Ontario catalogue (data/seller-awsm.json), whose logo sits top right (seller/brand/awsm.svg), with Seller's own (SellerLogo) top left. Booted
-   instead of team-app.jsx (SELLER_ALL in scripts/app-sources.mjs); seller-store.js keeps everything in memory, so
-   nothing here touches a device's Teams data. A bottle tapped anywhere opens its wine card over the page. */
+/* Vinterest Seller's shell (docs/seller.md): one prospect restaurant against one agency's catalogue. The prospect is
+   Seller's own (seller-prospect.js: the list, cocktails and menu a seller gave us, and Seller's reading of them); it is
+   read through the Teams modules' code, never a restaurant's Teams data. The prototype opens on Eloise and Authentic
+   Wines & Spirits' Ontario catalogue (data/seller-awsm.json), whose logo sits top right (seller/brand/awsm.svg), with
+   Seller's own (SellerLogo) top left. Booted instead of the Teams shell (SELLER_ALL in scripts/app-sources.mjs);
+   seller-store.js keeps everything in memory. A bottle tapped anywhere opens its wine card over the page. */
 const SELLER_TABS=[{k:'brief',label:'Brief'},{k:'shortlist',label:'Shortlist'},{k:'bring',label:'What to bring'},{k:'catalogue',label:'Catalogue'},{k:'sheet',label:'Cheat sheet'}];
 function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.useState('brief'), [focus,setFocus]=React.useState(null), [card,setCard]=React.useState(null), scrollRef=React.useRef(null), [badLogo,setBadLogo]=React.useState(false);
   // The brief is drawn again when its words change hands (Vinny wrote it, or the other writer was picked).
