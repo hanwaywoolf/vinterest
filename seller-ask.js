@@ -75,16 +75,24 @@ const SellerAsk={
     if(!answer) return null;
     const known=new Set(); SellerVinny._amounts(promptText).forEach(n=>{ known.add(n); known.add(Math.round(n)); });
     const bad=t=>SellerVinny._amounts(t).some(n=>!known.has(n));
-    if(SellerVinny.SALES.test(answer)) return {answer:this.NO_SALES,note:'',held:'sales'};
-    if(bad(answer)) return {answer:this.NO_FIGURE,note:'',held:'figure'};
+    if(SellerVinny.SALES.test(answer)) return {answer:this.NO_SALES,note:'',wines:[],held:'sales'};
+    if(bad(answer)) return {answer:this.NO_FIGURE,note:'',wines:[],held:'figure'};
     if(note&&(bad(note)||SellerVinny.SALES.test(note))) note='';
-    return {answer,note}; },
+    return {answer,note,wines:this.wines(j,answer)}; },
+  /* The catalogue bottles an answer is about, shown under it as pills that open each one's card: the ids Vinny gave, kept
+     only where the catalogue has them; when he gave none, any bottle the answer names in full. WINES_MAX at most. */
+  WINES_MAX:12,
+  wines(j,answer){ const out=[], add=id=>{ if(typeof id==='string'&&!out.includes(id)&&SellerCatalogue.item(id)) out.push(id); };
+    (Array.isArray(j&&j.wines)?j.wines:[]).forEach(add);
+    if(out.length) return out.slice(0,this.WINES_MAX); // his own list stands: a name alone can't tell a magnum from its 750ml
+    const a=' '+this._norm(answer)+' '; SellerCatalogue.items().forEach(i=>{ const n=this._norm(SellerCatalogue.short(i)); if(n.split(' ').length>=2&&a.includes(' '+n+' ')) add(i.id); });
+    return out.slice(0,this.WINES_MAX); },
   ask(q,opt={}){ q=String(q||'').trim(); if(!q) return Promise.reject(new Error('Ask a question first.'));
     const p=this.prompt(q,opt.focus); let usage=null; const hear=e=>{ if(e.detail&&e.detail.purpose===this.PURPOSE) usage={model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}; };
     window.addEventListener('vinterest:claude-usage',hear);
     return window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:p.text}]}).then(raw=>{ let j=null; try{ j=TeamData._json(raw); }catch(e){}
       const r=this.clean(j,raw,p.text); if(!r) throw new Error("Vinny couldn't answer that just now. Try again.");
-      const out={q,answer:r.answer,note:r.note,held:r.held||null,used:r.held?[]:p.used.slice(0,4),usage}; this.history.push({q,a:r.answer}); this.history=this.history.slice(-6); this.last=out; return out;
+      const out={q,answer:r.answer,note:r.note,wines:r.wines||[],held:r.held||null,used:r.held?[]:p.used.slice(0,4),usage}; this.history.push({q,a:r.answer}); this.history=this.history.slice(-6); this.last=out; return out;
     }).finally(()=>window.removeEventListener('vinterest:claude-usage',hear)); },
   reset(){ this.history=[]; this.last=null; },
   /* Three questions worth asking from where the rep is: about the open bottle, else about the visit. */

@@ -1,4 +1,4 @@
-/* Vinterest Seller's screens (docs/seller.md): the visit brief for one prospect restaurant, in the Teams console's
+/* Vinterest Agency's screens (docs/seller.md): the visit brief for one prospect restaurant, in the Teams console's
    new look (flat black, hairline squares, Poppins 300 headlines, small spaced capitals, gold for the accent).
    Every figure and every sentence is SellerMatch's; the screens only draw it. Any bottle, anywhere, opens its wine
    card (SellerWineCard) through `open(id)`. */
@@ -37,13 +37,13 @@ function _SWineChip({f,onClick}){ const T=useTheme(); return <span role="button"
     <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{SellerCatalogue.short(f.item)}{SellerCatalogue.format(f.item)?' '+SellerCatalogue.format(f.item):''}</span>{!f.out&&<span style={{color:_sFit(f.score),fontWeight:600}}>{f.score}</span>}</span>; }
 function _SPill({on,onClick,children,testid}){ const T=useTheme(), acc=_sAcc(); return <span role="button" data-pill data-testid={testid} aria-pressed={on} onClick={onClick} style={{..._sCaps,padding:'6px 11px',border:`1px solid ${on?acc:'rgba(255,255,255,0.22)'}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{children}</span>; }
 function _SLogo({height=30}){ const T=useTheme(), name=(TeamData.get().venue||{}).name||''; return <span data-testid="seller-prospect-name" style={{fontSize:Math.round(height*0.7),fontWeight:300,fontFamily:C.P,color:T.ink2,letterSpacing:'0.02em'}}>{name}</span>; }
-/* Vinterest Seller's logo, made the way Teams' is (TeamLogo in team-console.jsx, whose measurements of logo.png it
-   shares): the Vinterest mark cropped to its drawing, with SELLER spread under it from the V's point to the foot of
+/* Vinterest Agency's logo, made the way Teams' is (TeamLogo in team-console.jsx, whose measurements of logo.png it
+   shares): the Vinterest mark cropped to its drawing, with AGENCY spread under it from the V's point to the foot of
    the final T, in Seller's gold. `size` is the mark's height. */
 function SellerLogo({size=20}){ const T=useTheme(), imgH=size/(_LOGO.b-_LOGO.t), imgW=imgH*_LOGO.ar, w=imgW*(_LOGO.r-_LOGO.l);
-  return <div data-testid="seller-logo" role="img" aria-label="Vinterest Seller" style={{display:'inline-block',width:w,flexShrink:0}}>
+  return <div data-testid="seller-logo" role="img" aria-label="Vinterest Agency" style={{display:'inline-block',width:w,flexShrink:0}}>
     <div style={{width:w,height:size,overflow:'hidden',position:'relative'}}><img src="/logo.png" alt="" style={{position:'absolute',left:-imgW*_LOGO.l,top:-imgH*_LOGO.t,width:imgW,height:imgH,maxWidth:'none',display:'block',filter:T.dark?'invert(1)':'none'}} onError={e=>{ e.target.style.display='none'; }}/></div>
-    <div aria-hidden="true" style={{marginLeft:w*_LOGO.wordL,width:w*(_LOGO.wordR-_LOGO.wordL),display:'flex',justifyContent:'space-between',fontSize:Math.round(size*0.55)+'px',fontWeight:700,color:_sAcc(),fontFamily:C.P,lineHeight:1,marginTop:4}}>{'SELLER'.split('').map((ch,i)=><span key={i}>{ch}</span>)}</div>
+    <div aria-hidden="true" style={{marginLeft:w*_LOGO.wordL,width:w*(_LOGO.wordR-_LOGO.wordL),display:'flex',justifyContent:'space-between',fontSize:Math.round(size*0.55)+'px',fontWeight:700,color:_sAcc(),fontFamily:C.P,lineHeight:1,marginTop:4}}>{'AGENCY'.split('').map((ch,i)=><span key={i}>{ch}</span>)}</div>
   </div>; }
 const _sSweet=f=>['sweet','fortified'].includes(f.shape.kind);
 
@@ -349,7 +349,12 @@ function SellerBring({B,open}){ const T=useTheme(), acc=_sAcc(), [min,setMin]=Re
 /* ---- Ask Vinny: a quick answer, bottom right on every page ---- */
 /* The rep types a question (about this restaurant, a bottle, or wine at large) and gets two or three sentences to say,
    from what Vinterest holds (SellerAsk). It sits over the wine card too, and knows which bottle is open. */
-function SellerAskVinny({tab,card}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [log,setLog]=React.useState([]), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false), [err,setErr]=React.useState(null), boxRef=React.useRef(null), endRef=React.useRef(null), phone=useLayoutSize()==='phone';
+/* A bottle Vinny's answer is about: its name, its size when it isn't a 750ml, and its price to the buyer, outlined in the
+   wine's colour. A tap opens its card. */
+function _SAskWine({item,onClick}){ const T=useTheme(), f=SellerCatalogue.format(item); return <span role="button" tabIndex={0} data-pill data-testid="seller-ask-wine" data-id={item.id} onClick={onClick} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onClick(); } }}
+  style={{display:'inline-flex',alignItems:'center',gap:8,padding:'6px 10px',border:`1px solid ${_alpha(_sTypeCol(T,item.type),0.75)}`,fontSize:13,fontFamily:C.P,color:T.ink,cursor:'pointer',maxWidth:'100%'}}>
+    <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{SellerCatalogue.label(item)}{f?' · '+f:''}</span><span style={{color:T.mid,flexShrink:0}}>{SellerCatalogue.money(item.price,2)}</span></span>; }
+function SellerAskVinny({tab,card,show}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [log,setLog]=React.useState([]), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false), [err,setErr]=React.useState(null), boxRef=React.useRef(null), endRef=React.useRef(null), phone=useLayoutSize()==='phone';
   const send=text=>{ const ask=String(text||q).trim(); if(!ask||busy) return; setQ(''); setErr(null); setBusy(true); setLog(l=>[...l,{q:ask}]);
     SellerAsk.ask(ask,{focus:card||null}).then(r=>{ setLog(l=>l.map((x,i)=>i===l.length-1?{...x,...r}:x)); }).catch(e=>{ setLog(l=>l.slice(0,-1)); setErr((e&&e.message)||"Vinny couldn't answer that just now."); setQ(ask); }).finally(()=>setBusy(false)); };
   React.useEffect(()=>{ if(open&&boxRef.current) boxRef.current.focus(); },[open]);
@@ -372,6 +377,7 @@ function SellerAskVinny({tab,card}){ const T=useTheme(), acc=_sAcc(), [open,setO
       {log.map((m,i)=><div key={i} style={{marginBottom:16}}>
         <div data-testid="seller-ask-q" style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>{m.q}</div>
         {m.answer&&<div data-testid="seller-ask-a" style={{marginTop:8,padding:'12px 14px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:15,fontFamily:C.P,lineHeight:1.55}}>{m.answer}</div>}
+        {m.wines&&m.wines.length>0&&<div data-testid="seller-ask-wines" style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:8}}>{m.wines.map(id=>{ const it=SellerCatalogue.item(id); return it?<_SAskWine key={id} item={it} onClick={()=>{ if(show) show(id); if(phone) setOpen(false); }}/>:null; })}</div>}
         {m.note&&<div data-testid="seller-ask-note" style={{marginTop:6,fontSize:13,fontFamily:C.P,color:'#F2B84B',lineHeight:1.45}}>For you: {m.note}</div>}
         {m.used&&m.used.length>0&&<div data-testid="seller-ask-used" style={{marginTop:6,fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>From {[...new Set(m.used.map(u=>u.title?`${u.src}: ${u.title}`:u.src))].join(' · ')}</div>}
       </div>)}

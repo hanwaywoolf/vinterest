@@ -1,4 +1,4 @@
-/* Vinterest Seller: where the prototype keeps its data.
+/* Vinterest Agency: where the prototype keeps its data.
 
    Seller runs the Teams code over a prospect restaurant (its list, menu, cards and pairings, read through TeamData),
    and Teams keeps one restaurant per device in localStorage (`vbiz_*`). Seller is served from the same origin as
