@@ -52,7 +52,7 @@ const SellerAsk={
     const focus=focusId?SellerCatalogue.item(focusId):null, fl=focus?SellerCatalogue.label(focus):null, fw=focus?this._words([(focus.grapes||[]).join(' '),focus.region,focus.appellation].join(' ')):[];
     return us.map(u=>{ let s=0; ws.forEach(w=>{ if(u.tw.has(w)) s+=3; else if(u.xw.has(w)) s+=1; });
         if(fl&&u.src==='Our catalogue'&&u.title===fl) s+=50; else if(fw.length&&(u.src==='Grape guide'||u.src==='Region guide')) fw.forEach(w=>{ if(u.tw.has(w)) s+=2; });
-        return {u,s}; }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.u); },
+        return {u,s}; }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>{ x.u.hit=x.s; return x.u; }); },
 
   /* ---- the prompt ---- */
   _catalogue(){ return SellerCatalogue.items().map(i=>`${i.id} | ${SellerCatalogue.label(i)} | ${i.type} | ${(i.grapes||[]).join(', ')||'?'} | ${[i.appellation||i.sub||i.region,i.country].filter(Boolean).join(', ')} | ${SellerCatalogue.money(i.price,2)} | ${SellerCatalogue.format(i)||'750ml'} | ${SellerCatalogue.supply(i).line}`).join('\n'); },
@@ -65,7 +65,8 @@ const SellerAsk={
       .replace('{{catalogue}}',this._catalogue()).replace('{{visit}}',this._visit())
       .replace('{{knowledge}}',got.length?got.map(u=>`[${u.src}${u.title?': '+u.title:''}] ${u.text}`).join('\n'):'(nothing we hold matches; answer from general wine knowledge)')
       .replace('{{focus}}',focus?`The rep has this bottle open: ${SellerCatalogue.label(focus)}.\n\n`:'').replace('{{history}}',hist?hist+'\n\n':'').replace('{{question}}',String(q).slice(0,this.MAX_Q));
-    return {text,used:got.map(u=>({src:u.src,title:u.title}))}; },
+    // "From …" under an answer names only what the question really touched (a word of it in the unit's title), three at most.
+    return {text,used:got.filter(u=>u.hit>=3).slice(0,3).map(u=>({src:u.src,title:u.title}))}; },
 
   /* ---- the answer ---- */
   NO_FIGURE:"I don't have that figure in your list or our catalogue, so I won't guess it.", NO_SALES:"I can't say what sells here: all I have is the list, the cocktails and the menu.",
