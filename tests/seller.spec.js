@@ -270,3 +270,40 @@ test('what a rep says is said to the buyer: your list, you pay, never their list
   expect(r.hand).toEqual([]); expect(r.vinny).toEqual([]); expect(r.engine).toEqual([]);
   expect(r.kept).toEqual(['At the table']); expect(r.why).toContain('talks about the buyer'); expect(r.guests).toBe(false);
 });
+
+test('Ask Vinny answers from what we hold: the consumer guides, the restaurant\'s Teams training and the catalogue', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => { const src = (q, f) => SellerAsk.retrieve(q, f).map((u) => u.src + ': ' + u.title), all = SellerAsk.units(), by = {};
+    all.forEach((u) => { by[u.src] = (by[u.src] || 0) + 1; });
+    const p = SellerAsk.prompt('What is the difference between Reserva and Gran Reserva in Rioja?');
+    return { by, rioja: src('What is the difference between Reserva and Gran Reserva in Rioja?'), dish: src('What suits the tuna carpaccio?'), focus: src('How long does it keep once opened?', 'a-157586')[0],
+      cached: p.text.split('[[cache-above]]')[0] === SellerAsk.prompt('Something else entirely?').text.split('[[cache-above]]')[0], sold: /sold lately|\d+ glasses, \d+ bottles/.test(p.text), list: p.text.includes('Domaine des H') && p.text.includes('a-157586') }; });
+  for (const k of ['Grape guide', 'Region guide', 'Wine Skills', 'Wine Basics', 'Styles', 'Wine facts', 'Your list', 'Your menu', 'Our catalogue']) expect(r.by[k], k).toBeGreaterThan(0);
+  expect(r.by['Grape guide']).toBe(50); expect(r.by['Our catalogue']).toBe(110);
+  expect(r.rioja.some((x) => x === 'Region guide: Rioja')).toBe(true); expect(r.rioja.some((x) => /^Our catalogue: .*Rioja/.test(x))).toBe(true);
+  expect(r.dish.some((x) => /^Your menu: Tuna Carpaccio/.test(x))).toBe(true);
+  expect(r.focus).toMatch(/^Our catalogue: Ferreira/); // the open bottle always comes first
+  expect(r.cached).toBe(true); expect(r.sold).toBe(false); expect(r.list).toBe(true);
+  // On the page: bottom right, a suggestion sends, the answer shows with where it came from.
+  await page.evaluate(() => { window.__asked = []; window.claude = { complete: async ({ purpose, messages }) => { window.__asked.push({ purpose, text: messages[0].content });
+    const n = window.__asked.length; return JSON.stringify(n === 1 ? { answer: 'Reserva is aged at least three years with one in oak. Gran Reserva is five with two in oak.', note: 'Check the vintage on the bottle.' }
+      : n === 2 ? { answer: 'It would sell at $4321 on your list.', note: '' } : { answer: 'You sold 60 glasses of it last month.', note: '' }); } }; });
+  const btn = page.getByTestId('seller-ask-open'); await expect(btn).toBeVisible();
+  const box = await btn.boundingBox(); expect(box.x).toBeGreaterThan(1100); expect(box.y).toBeGreaterThan(780);
+  await btn.click(); await expect(page.getByTestId('seller-ask-suggest')).toHaveCount(3);
+  await page.getByTestId('seller-ask-suggest').nth(1).click();
+  await expect(page.getByTestId('seller-ask-a')).toContainText('Gran Reserva is five');
+  await expect(page.getByTestId('seller-ask-note')).toContainText('Check the vintage'); await expect(page.getByTestId('seller-ask-used')).toContainText('Region guide: Rioja');
+  // A made-up price and a sales claim are never shown, and a follow-up carries the turn before.
+  await page.getByTestId('seller-ask-box').fill('What would it sell for?'); await page.getByTestId('seller-ask-send').click();
+  await expect(page.getByTestId('seller-ask-a').nth(1)).toContainText("don't have that figure");
+  await page.getByTestId('seller-ask-box').fill('Does it sell well?'); await page.keyboard.press('Enter');
+  await expect(page.getByTestId('seller-ask-a').nth(2)).toContainText("can't say what sells");
+  const sent = await page.evaluate(() => ({ purposes: [...new Set(window.__asked.map((a) => a.purpose))], follow: window.__asked[1].text.includes('Earlier the rep asked'), stored: Object.keys(localStorage).filter((k) => /seller|ask/i.test(k)) }));
+  expect(sent.purposes).toEqual(['seller_ask']); expect(sent.follow).toBe(true); expect(sent.stored).toEqual([]);
+  // It stays available over a wine card, and knows which bottle is open.
+  await page.getByTestId('seller-ask-close').click(); await page.getByTestId('seller-tab-catalogue').click();
+  await page.getByTestId('seller-row').and(page.locator('[data-id="a-157586"]')).click();
+  await page.getByTestId('seller-ask-open').click(); await expect(page.getByTestId('seller-ask')).toContainText('About');
+  await page.getByTestId('seller-ask-clear').click(); await expect(page.getByTestId('seller-ask-suggest').first()).toContainText('keep once opened');
+});

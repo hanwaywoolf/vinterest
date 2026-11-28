@@ -36,6 +36,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
         {tab==='brief'?<SellerBrief B={B} go={go} open={setCard}/>:tab==='shortlist'?<SellerShortlist key={focus||'all'} B={B} focus={focus} open={setCard}/>:tab==='bring'?<SellerBring B={B} open={setCard}/>:tab==='catalogue'?<SellerCatalogueTab B={B} open={setCard}/>:<SellerSheet B={B}/>}
       </ScreenErrorBoundary></div></div>
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
+      <ScreenErrorBoundary><SellerAskVinny tab={tab} card={card}/></ScreenErrorBoundary>
     </div>
   </DeckTheme.Provider>; }
 // The prospect: Eloise unless the address names another Teams restaurant (?venue=social). One without a buyer review

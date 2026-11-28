@@ -347,4 +347,43 @@ function SellerBring({B,open}){ const T=useTheme(), acc=_sAcc(), [min,setMin]=Re
     </div>
     <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:12}}>Fit is the reasons added up, not a forecast. Serving temperatures are from the product sheet where it gives one.</div>
   </div>; }
-Object.assign(window,{SellerBring,SellerLogo,SellerBrief,SellerShortlist,SellerCatalogueTab,SellerSheet,SellerWineCard,_S_FLAT,_sFit});
+/* ---- Ask Vinny: a quick answer, bottom right on every page ---- */
+/* The rep types a question (about this restaurant, a bottle, or wine at large) and gets two or three sentences to say,
+   from what Vinterest holds (SellerAsk). It sits over the wine card too, and knows which bottle is open. */
+function SellerAskVinny({tab,card}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [log,setLog]=React.useState([]), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false), [err,setErr]=React.useState(null), boxRef=React.useRef(null), endRef=React.useRef(null), phone=useLayoutSize()==='phone';
+  const send=text=>{ const ask=String(text||q).trim(); if(!ask||busy) return; setQ(''); setErr(null); setBusy(true); setLog(l=>[...l,{q:ask}]);
+    SellerAsk.ask(ask,{focus:card||null}).then(r=>{ setLog(l=>l.map((x,i)=>i===l.length-1?{...x,...r}:x)); }).catch(e=>{ setLog(l=>l.slice(0,-1)); setErr((e&&e.message)||"Vinny couldn't answer that just now."); setQ(ask); }).finally(()=>setBusy(false)); };
+  React.useEffect(()=>{ if(open&&boxRef.current) boxRef.current.focus(); },[open]);
+  React.useEffect(()=>{ if(endRef.current&&endRef.current.scrollIntoView) endRef.current.scrollIntoView({block:'end'}); },[log,busy]);
+  const sugs=SellerAsk.suggest(tab,card), cap={..._sCaps,fontSize:'10px',color:T.mid};
+  if(!open) return <div role="button" tabIndex={0} data-testid="seller-ask-open" aria-label="Ask Vinny" onClick={()=>setOpen(true)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setOpen(true); } }}
+    style={{position:'absolute',right:'calc(env(safe-area-inset-right) + 20px)',bottom:'calc(env(safe-area-inset-bottom) + 20px)',zIndex:60,..._sCaps,padding:'13px 18px',background:acc,color:inkOn(acc),cursor:'pointer',boxShadow:'0 6px 24px rgba(0,0,0,0.55)'}}>Ask Vinny</div>;
+  return <div data-testid="seller-ask" role="dialog" aria-label="Ask Vinny" style={{position:'absolute',right:phone?0:'calc(env(safe-area-inset-right) + 20px)',bottom:phone?0:'calc(env(safe-area-inset-bottom) + 20px)',left:phone?0:'auto',zIndex:60,width:phone?'auto':400,maxHeight:phone?'82%':'min(640px, 80%)',display:'flex',flexDirection:'column',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)',color:T.ink}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,padding:'12px 16px',borderBottom:`1px solid ${_sLine}`}}>
+      <div style={{minWidth:0}}><div style={{..._sCaps,color:acc}}>Ask Vinny</div>
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{card&&SellerCatalogue.item(card)?`About ${SellerCatalogue.short(SellerCatalogue.item(card))}, or anything else`:`About ${SellerMatch.venue().name}, our wines, or wine at large`}</div></div>
+      <div style={{display:'flex',gap:14,alignItems:'center',flexShrink:0}}>
+        {log.length>0&&<span role="button" data-testid="seller-ask-clear" onClick={()=>{ SellerAsk.reset(); setLog([]); setErr(null); }} style={{...cap,cursor:'pointer'}}>Clear</span>}
+        <span role="button" aria-label="Close" data-testid="seller-ask-close" onClick={()=>setOpen(false)} style={{fontSize:'22px',lineHeight:1,color:T.ink2,cursor:'pointer',fontFamily:C.P}}>×</span></div>
+    </div>
+    <div style={{flex:1,minHeight:0,overflowY:'auto',padding:'14px 16px'}}>
+      {!log.length&&<div><div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:12}}>A quick answer you can say out loud, from what we hold on this list, our catalogue and wine itself.</div>
+        <div style={cap}>Try</div>
+        <div style={{display:'flex',flexDirection:'column',gap:8,marginTop:8}}>{sugs.map((x,i)=><div key={i} role="button" data-testid="seller-ask-suggest" onClick={()=>send(x)} style={{fontSize:14,fontFamily:C.P,color:T.ink,padding:'10px 12px',border:`1px solid ${_sLine}`,cursor:'pointer',lineHeight:1.4}}>{x}</div>)}</div></div>}
+      {log.map((m,i)=><div key={i} style={{marginBottom:16}}>
+        <div data-testid="seller-ask-q" style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>{m.q}</div>
+        {m.answer&&<div data-testid="seller-ask-a" style={{marginTop:8,padding:'12px 14px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:15,fontFamily:C.P,lineHeight:1.55}}>{m.answer}</div>}
+        {m.note&&<div data-testid="seller-ask-note" style={{marginTop:6,fontSize:13,fontFamily:C.P,color:'#F2B84B',lineHeight:1.45}}>For you: {m.note}</div>}
+        {m.used&&m.used.length>0&&<div data-testid="seller-ask-used" style={{marginTop:6,fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>From {[...new Set(m.used.map(u=>u.title?`${u.src}: ${u.title}`:u.src))].join(' · ')}</div>}
+      </div>)}
+      {busy&&<div data-testid="seller-ask-busy" style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is looking…</div>}
+      {err&&<div data-testid="seller-ask-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.45}}>{err}</div>}
+      <div ref={endRef}/>
+    </div>
+    <form onSubmit={e=>{ e.preventDefault(); send(); }} style={{display:'flex',gap:8,padding:'12px 16px calc(env(safe-area-inset-bottom) + 12px)',borderTop:`1px solid ${_sLine}`}}>
+      <input ref={boxRef} id="seller-ask-box" data-testid="seller-ask-box" value={q} onChange={e=>setQ(e.target.value)} maxLength={SellerAsk.MAX_Q} placeholder="Ask anything about the wine or the list" aria-label="Your question" autoComplete="off"
+        style={{flex:1,minWidth:0,background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,padding:'10px 12px',fontSize:'16px',fontFamily:C.P,outline:'none'}}/>
+      <TeamBtn primary onClick={()=>send()} testid="seller-ask-send">Ask</TeamBtn>
+    </form>
+  </div>; }
+Object.assign(window,{SellerAskVinny,SellerBring,SellerLogo,SellerBrief,SellerShortlist,SellerCatalogueTab,SellerSheet,SellerWineCard,_S_FLAT,_sFit});
