@@ -26,45 +26,45 @@
     "glass": 13,
     "pourCost": 1.76
    },
-   "say": "Your three desserts have one sweet glass behind them, the Nairac at $16, and nothing fortified. Doña Antonia would pour at $13 for 2oz, a Port for the tart and the coffee pudding.",
+   "say": "Right now the Nairac Sauternes is your only after-dinner wine, and nothing stands up to the Chocolate Tart or the Sticky Coffee Pudding. Ferreira Doña Antonia is a tawny Port that would pour at $13 for 2oz.",
    "story": [
     {
      "h": "The wine",
-     "t": "Doña Antonia is a reserve Porto from Ferreira, made from Tinta Amarela, Tinta Barroca and Tinta Roriz. The sheet describes a red colour with tawny shades from slow ageing in wood, very ripe plum, apricot and marmalade, and nutty, spicy notes from oxidation in oak. It carries 20% alcohol and 104 g/L of sugar.",
+     "t": "Ferreira Doña Antonia is a reserve tawny Port from the Douro, made from Tinta Amarela, Tinta Barroca and Tinta Roriz. It's red with tawny edges from slow ageing in wood, and smells of very ripe plum, apricot and marmalade with nutty, spicy notes. Sweet and full, with soft tannin, at 20% alcohol.",
      "basis": "sheet"
     },
     {
      "h": "Why it sells",
-     "t": "Port is the word a guest already knows for an after-dinner glass, and Ferreira is one of the old houses of the Douro. The label honours Dona Antónia Adelaide Ferreira, who led the company in the 19th century, which gives the floor a one-line story. Fortified means grape spirit is added to stop fermentation early, which is why the wine stays sweet.",
+     "t": "It's named for Dona Antónia Adelaide Ferreira, who led the house in the 19th century, and the floor can tell that in one line. Port is a word every guest knows, and 'tawny' tells them it has aged in wood and tastes of nuts and dried fruit rather than fresh berries.",
      "basis": "guide"
     },
     {
      "h": "At the table",
-     "t": "Next to the Nairac, a Sauternes built on honeyed Sémillon, this is darker, heavier and warmer, with soft tannin under the sweetness. It wants chocolate, coffee, nuts and caramel, and the sheet adds cheese to that.",
+     "t": "Next to the Nairac it's darker, heavier and nuttier, with 104 g/L of sugar and the warmth of a fortified wine. Where Sauternes leans to citrus and honey, this suits chocolate, coffee, caramel, nuts and hard cheese.",
      "basis": "estimate"
     },
     {
      "h": "The price",
-     "t": "Eloise would pay $21.10 a bottle, or $253.20 for a case of 12, and at 3.3 times cost it lands at $70 a bottle and $13 a 2oz glass. That glass sits under the Nairac at $16, with each pour costing $1.76 and 12 to a bottle. Stock is deep, with 111 cases in the warehouse.",
+     "t": "They pay $21.10 a bottle, or $253.20 for a case of 12. At 3.3 times cost it lists at $70, with a 2oz pour at $13, just under the Nairac's $16 glass. Each bottle gives 12 pours at $1.76 cost apiece.",
      "basis": "list"
     }
    ],
    "dishes": {
-    "d-chocolate-tart": "Chocolate and fleur de sel meet the Port's dried plum and toffee; its sweetness matches the tart's, and the crème anglaise rounds off the warmth of the alcohol.",
-    "d-sticky-coffee-pudding": "Coffee caramel and walnut line up with the nutty, oak-aged side of this Port, while its apricot and marmalade notes stand up to the vanilla ice cream."
+    "d-chocolate-tart": "Chocolate and fleur de sel want something sweeter and heavier than Sauternes. The plum and toffee meet the chocolate, and the salt brings out the Port's nutty side.",
+    "d-sticky-coffee-pudding": "Coffee caramel, walnut and vanilla ice cream are flavours tawny Port picks up from its time in oak, so glass and pudding taste of the same things."
    },
    "objections": [
     {
-     "q": "\"We already have the Nairac for dessert. Why add a second sweet wine?\"",
-     "a": "The Nairac is a Sauternes and makes sense with the Citrus Parfait's orange. Chocolate and coffee caramel want something darker and fortified. This sits beside the Nairac, it doesn't replace it."
+     "q": "\"We've got the Nairac for dessert. Why would I add a second sweet wine?\"",
+     "a": "Keep the Nairac for the Citrus Parfait. The Port is for the chocolate and coffee desserts, which the Sauternes doesn't reach."
     },
     {
-     "q": "\"An open bottle of Port behind the bar, how long before it turns?\"",
-     "a": "A wood-aged Port is oxidized by design, so it keeps for weeks once open, far longer than a table wine. If it sits untouched that's still money on a shelf, though at $21.10 a bottle it's a small bet."
+     "q": "\"An open bottle of Port is going to sit behind the bar forever.\"",
+     "a": "Tawny has already aged with air in wood, so it holds for weeks once opened. At $1.76 cost a pour, a slow bottle costs you very little."
     },
     {
-     "q": "\"Does the Ferreira name mean anything to our guests?\"",
-     "a": "I can't tell you what your guests know. What I can say is that Port needs no explaining on a dessert list, and the story of the woman the bottle is named for is one sentence long."
+     "q": "\"Ferreira is a big brand. Is it right for this list?\"",
+     "a": "It is a large house, that's fair. Doña Antonia is their reserve tawny, and a name guests recognize can make a dessert glass easier to offer."
     }
    ]
   },
@@ -73,48 +73,48 @@
     "bottle": 110,
     "glass": 21
    },
-   "say": "Your sparkling list jumps from the Serenissima at $75 to the Tarlant at $125, and Prosecco is your one sparkling glass. This Niagara traditional-method brut would sit at $110 a bottle and $21 a glass.",
+   "say": "Your sparkling bottles go from the Prosecco at $75 to Tarlant at $125, and the only sparkling glass is Prosecco. Château des Charmes Brut sits at $110 and gives you a local traditional-method glass at $21.",
    "story": [
     {
      "h": "The wine",
-     "t": "Château des Charmes Brut is a Niagara-on-the-Lake sparkling wine made by the traditional method, with its second fermentation in the bottle. The sheet gives no tasting note; a wine like this is usually Chardonnay and Pinot Noir, crisp and dry, with green apple, citrus and some brioche from time on the lees. It is 13.3% alcohol with 12 g/L of sugar, still within brut.",
+     "t": "A dry sparkling wine from Château des Charmes in Niagara-on-the-Lake, made from Chardonnay and Pinot Noir. It's crisp and light, with green apple, citrus and a brioche note. 13.3% alcohol and 12 g/L of sugar, which keeps it within brut.",
      "basis": "estimate"
     },
     {
      "h": "Why it sells",
-     "t": "'Méthode Traditionnelle' on the label means the same process used in Champagne, so the floor can call it Niagara's version of Champagne without stretching anything. Château des Charmes is a long-established Niagara-on-the-Lake estate, and the wine is a Vintages Essentials listing, a line the LCBO keeps on its shelves year round.",
+     "t": "'Méthode Traditionnelle' on the label means the second fermentation happens in the bottle, as in Champagne. It's Ontario wine made the Champagne way, so servers have a local glass for someone who wants Champagne but not a whole bottle.",
      "basis": "guide"
     },
     {
      "h": "At the table",
-     "t": "Against the Serenissima, a Prosecco made in tank, this should be drier and finer, with more bread and less pear. It is lighter than the Bollinger or the Tarlant, which makes it a glass for raw fish, salty starters and anything with cheese or crunch.",
+     "t": "It's drier and leaner than the Serenissima, with less fruit and more bready depth, and lighter than the Bollinger or the André Chemin. Its acidity cuts salt, fat and crunch, which makes it a starter wine for cured pork, cheese and raw fish.",
      "basis": "estimate"
     },
     {
      "h": "The price",
-     "t": "Eloise would pay $32.95 a bottle, $197.70 for a case of 6, and marked up 3.3 times that becomes $110 on the list. That puts it between the Serenissima Prosecco at $75 and the Tarlant Brut Réserve at $125. By the glass it would be $21, from 5 pours a bottle at $6.59 cost each, under the $23 Chablis and Lapierre glasses.",
+     "t": "They pay $32.95 a bottle, $197.70 for a case of 6. At 3.3 times cost it lands at $110, above the Serenissima's $75 with Tarlant's Brut Réserve a step up at $125. By the glass it's five pours at $6.59 cost each, listed at $21.",
      "basis": "list"
     }
    ],
    "dishes": {
-    "d-tuna-carpaccio": "Ponzu and caper need acidity, and this has it without the Tarlant's weight; fine bubbles lift raw tuna rather than covering it.",
-    "d-seared-scallop": "Salty pancetta and a sweet seared scallop both want bubbles. The Bollinger answers with more richness; this answers with lift, at a far lower bottle price.",
-    "d-mushroom-parfait": "Sparkling acidity cuts through the parfait and the toasty side meets the mushroom. The Chemin Premier Cru brings more Champagne depth to the same idea, for more money.",
-    "d-burrata-tomato": "Chili oil and tomato sit well with a dry white sparkler. Where the Chemin Rosé adds red fruit, this keeps the cream and pistachio in front.",
-    "d-caesar-salad": "Parmigiano and garlic croutons are salty and crunchy, and bubbles clean the palate between bites, the same job the Ca' del Bosco Franciacorta does as a bottle."
+    "d-tuna-carpaccio": "Ponzu and caper bring citrus and salt, and the wine's apple and lemon run alongside them. It's lighter than the Tarlant, so the raw tuna isn't covered.",
+    "d-seared-scallop": "Crispy pancetta and butter bean give fat and salt that the bubbles scrub clean. The Bollinger adds richness, but this one keeps the sweet scallop in front.",
+    "d-mushroom-parfait": "The brioche note picks up the earthy parfait and sourdough, and the acidity matches the pickled shallot. A crisper, lighter take than the André Chemin Premier Cru.",
+    "d-burrata-tomato": "Fresh acidity runs through the creamy burrata and tomato, and cold bubbles calm the chili oil. The André Chemin Rosé brings red fruit, this stays on citrus.",
+    "d-caesar-salad": "Garlic, parmigiano and crouton want acid to cut the salt and a little bread in the glass. Bottle-fermented like the Ca' del Bosco, but lighter and from Niagara."
    },
    "objections": [
     {
-     "q": "\"At $110 it's barely under the Tarlant at $125. Why wouldn't a table just go to Champagne?\"",
-     "a": "Some will, and that's fine. It's aimed at the table that would otherwise stop at the Prosecco. It is close to the Tarlant, I'll grant you that."
+     "q": "\"$110 for Ontario bubbles, right next to Ca' del Bosco at $126 and Tarlant at $125. Who picks it?\"",
+     "a": "It is close to them, I'll give you that. The real case is the glass: at $21 it would be your only traditional-method pour."
     },
     {
-     "q": "\"Sparkling by the glass means bottles going flat at the end of the night.\"",
-     "a": "That's the honest risk, with 5 pours a bottle. A proper stopper holds it a day or two, and at $6.59 a pour a lost glass is small, but it is a cost."
+     "q": "\"We already have Prosecco by the glass.\"",
+     "a": "Keep it. The Serenissima at $16 is the easy glass. This is drier and bready at $21, for someone who wants something nearer Champagne."
     },
     {
-     "q": "\"We already pour Prosecco by the glass and it's in the French 75.\"",
-     "a": "Keep it, at $16 it does a different job. This is the drier, bottle-fermented glass for the scallop or the carpaccio, and it would be your only Ontario pour."
+     "q": "\"It's a Vintages Essentials wine. Guests can buy it at the LCBO.\"",
+     "a": "True, and some will know the shelf price. The trade is steady supply: 307 cases are in the warehouse, so it won't run out on you."
     }
    ]
   },
@@ -123,49 +123,49 @@
     "bottle": 75,
     "glass": 15
    },
-   "say": "Your three Chardonnays are all French or Italian and start at $110, and none of your five Ontario wines is poured by the glass. This Niagara Chardonnay covers both at $75 a bottle and $15 a glass.",
+   "say": "Your three Chardonnays are French and Italian, starting at $110, and all five of your Ontario wines are bottle only. This Niagara Chardonnay goes on at $75, or $15 a glass.",
    "story": [
     {
      "h": "The wine",
-     "t": "A Chardonnay from Niagara-on-the-Lake, fermented in barrel, at 12% alcohol with 2 g/L of sugar, so it is dry. The sheet gives no tasting notes. Our guess is baked apple, butter and some toast from the oak, at medium body.",
+     "t": "Château des Charmes Barrel Fermented Chardonnay comes from Niagara-on-the-Lake. It tastes of baked apple, butter and toasty oak, medium-bodied, balanced and dry. It's 12% alcohol with 2 g/L of sugar.",
      "basis": "estimate"
     },
     {
      "h": "Why it sells",
-     "t": "'Barrel Fermented' on the label means the juice turned to wine inside oak, which usually gives a rounder, creamier white. Château des Charmes is a Niagara-on-the-Lake estate and this bottle is on the LCBO general list. The floor can call it the local Chardonnay in one line.",
+     "t": "'Barrel fermented' on the label means the juice fermented in oak, and that is where the toast and the rounder texture come from. It is the answer when a guest wants a Chardonnay from somewhere other than Burgundy or Friuli, or a glass of something made in Ontario. Château des Charmes is on the LCBO general list, so the name is not a stranger in this province.",
      "basis": "guide"
     },
     {
      "h": "At the table",
-     "t": "Your Domaine des Hâtes Chablis at $23 a glass is the lean, unoaked side of Chardonnay. This would be the softer, buttery side, with less bite. It wants richer plates: brown butter, pancetta, roast fish, cheese dressings.",
+     "t": "Chablis, like your Domaine des Hâtes, is usually the lean, unoaked side of Chardonnay. This one is softer and fuller, with oak where the Chablis is all mineral and lemon. It wants butter, roasted fish and richer salads more than raw fish or sharp citrus.",
      "basis": "estimate"
     },
     {
      "h": "The price",
-     "t": "You'd pay $17.95 a bottle, or $215.40 for a case of 12. Your usual 3.4 times would drop it below your cheapest bottle, so it goes on at $75, level with Tiefenbrunner Pinot Grigio and just under Two Sisters Riesling at $79, earning 4.2 times. By the glass it's $15, five pours a bottle at $3.59 cost each.",
+     "t": "It costs $17.95 a bottle, or $215.40 for a case of 12. Your usual 3.4 times would land it under your cheapest bottle, so it goes on at your $75 entry price and earns 4.2 times. That puts it level with Tiefenbrunner Pinot Grigio at $75, just under Two Sisters Riesling at $79, and at $15 a glass it gets five pours a bottle at $3.59 each.",
      "basis": "list"
     }
    ],
    "dishes": {
-    "d-seared-scallop": "Pancetta and butter bean bring fat and salt, and a barrel-fermented Chardonnay meets them with its own roundness. Les Sétilles does the same at $150.",
-    "d-squash-ravioli": "Brown butter and toasted pumpkin seed echo the toasty, buttery notes oak gives Chardonnay. The crispy sage stops the pairing from feeling heavy.",
-    "d-seared-rainbow-trout": "Piquillo and kalamata give the trout a savoury edge. The Pigato at $157 leans herbal; this one puts soft apple fruit under the basil instead.",
-    "d-eloise-wedge-salad": "Gorgonzola needs some body in the glass. Antonutti Sauvignon Blanc at $80 cuts through it with acid, while this Chardonnay matches the creaminess.",
-    "d-caesar-salad": "Parmigiano and garlic crouton suit a rounder white. The Antonella Corda Vermentino is salty and lean; this gives the dressing something softer to sit against.",
-    "d-shrimp-linguine": "'Nduja brings heat and lemon brings sharpness. At 12% alcohol this won't make the chili burn, though the Vermentino is the crisper call for this plate."
+    "d-seared-scallop": "Pancetta and butter beans make the scallop salty and rich. Oak and buttery fruit take that on directly, for far less than the Leflaive Sétilles at $150.",
+    "d-squash-ravioli": "Brown butter and toasted pumpkin seed match the toasty barrel character here. The Sétilles does the same job in a Burgundian accent at twice the money.",
+    "d-seared-rainbow-trout": "Trout is mild enough for a rounder white. The Pigato at $157 leans herbal toward the olive and basil; this one leans on fruit, against the sweetness of the piquillo.",
+    "d-eloise-wedge-salad": "Gorgonzola and roasted pepper are rich and sweet. The Antonutti Sauvignon at $80 cuts through them; this Chardonnay meets the blue cheese with weight instead.",
+    "d-caesar-salad": "Garlic croutons and parmigiano carry a fuller white. The Vermentino at $98 is brighter and saltier; this is the softer option for the same plate.",
+    "d-shrimp-linguine": "At 12% alcohol it won't fan the 'nduja heat. That said, lemon and caper favour the sharper Vermentino at $98, so call this the second choice here."
    },
    "objections": [
     {
-     "q": "\"I already have Chardonnay by the glass with the Chablis.\"",
-     "a": "You do, at $23, and it's unoaked. This is the other style at $15, and it's from Ontario, which nothing you pour by the glass is today."
+     "q": "\"It's on the LCBO shelf. People will know what it costs at retail.\"",
+     "a": "That's true, and some guests will. Your usual 3.4 times would actually put it below your floor, so it sits at your $75 entry price like any bottle you'd start with."
     },
     {
-     "q": "\"It's on the LCBO shelf. People know what it costs retail.\"",
-     "a": "That's true, and some guests will. Putting it in at your entry price, not above it, keeps it in line with your other bottles at that level."
+     "q": "\"I already have a $75 white by the glass with the Tiefenbrunner.\"",
+     "a": "Same price, different job. The Pinot Grigio is light and crisp. Right now the only Chardonnay you pour is the Chablis at $23 a glass, and nothing from Ontario is poured at all."
     },
     {
-     "q": "\"Isn't $75 a lot to charge for this one?\"",
-     "a": "It's 4.2 times cost, above your normal multiple. At 3.4 times it would sit under everything else on your list, so $75 is your floor here, not a stretch."
+     "q": "\"Oaky Chardonnay isn't really what this list is about.\"",
+     "a": "Fair. Your list is built on Burgundy and northern Italy. This gives the guest who wants a fuller, toastier Chardonnay something to order without stepping up to $150 for the Sétilles."
     }
    ]
   },
@@ -174,45 +174,45 @@
     "bottle": 75,
     "glass": 14
    },
-   "say": "Your Spanish reds are all Ribeira Sacra or Canary Islands, from $153 up, and there's no Rioja. This Olarra Riserva gives a guest asking for Rioja an answer at $75, or $14 a glass.",
+   "say": "Your Spanish reds are Mencía and Canary Island wines between $153 and $196, with no Rioja among them. This Rioja Riserva would go on at $75 a bottle.",
    "story": [
     {
      "h": "The wine",
-     "t": "A Rioja from Bodegas Olarra at 13.5% alcohol. The sheet doesn't give the grape or tasting notes, but Rioja reds are built mainly on Tempranillo. Our estimate is red cherry, vanilla and leather, medium body and moderate tannin.",
+     "t": "Bodegas Olarra Rioja Classico Riserva is Tempranillo from Rioja. Red cherry, vanilla and leather, medium-bodied and fresh, with medium tannin. Dry, at 13.5% alcohol.",
      "basis": "estimate"
     },
     {
      "h": "Why it sells",
-     "t": "Rioja is the best-known name in Spanish red wine. Reserva is a legal ageing tier there: at least three years before release, at least one of them in oak, which is where vanilla and leather notes come from. That is a story a server can tell in a sentence.",
+     "t": "Rioja is one of the few Spanish wine names most diners already recognize. Riserva on this label is Rioja's Reserva step: by law at least three years of ageing before release, with a year or more of that in oak barrel. That's a story a server can tell in one breath, and the vanilla in the glass backs it up.",
      "basis": "guide"
     },
     {
      "h": "At the table",
-     "t": "It sits lighter and fresher than the Envínate and Fedellos Mencías, with softer tannin than the Château Camino Salva. That suits braised meat, roast poultry and earthy sauces more than a big steak.",
+     "t": "It carries more grip than the Dissegna Pinot Nero but less than the Camino Salva Haut-Médoc, so it fills the middle of your red pours. The acidity keeps it lively next to herbs and fat. Slow-cooked meat, roast poultry and earthy mushrooms suit it best, not the big steaks.",
      "basis": "estimate"
     },
     {
      "h": "The price",
-     "t": "You'd pay $21.95 a bottle, $263.40 for a case of 12, and it goes on at your usual 3.4 times: $75. That shares the $75 line with Dissegna Pinot Nero and sits below Château Camino Salva Haut-Médoc at $84. A glass would be $14, five pours a bottle at $4.39 cost each, under every glass you pour now.",
+     "t": "It costs $21.95 a bottle, or $263.40 for a case of 12. At your usual 3.4 times it lands at $75, level with Dissegna Pinot Nero and below Château Camino Salva at $84. At $14 a glass, with five pours a bottle at $4.39 each, it would sit just under your cheapest glasses at $15.",
      "basis": "list"
     }
    ],
    "dishes": {
-    "d-beef-cheek-pappardelle": "Braised beef cheek and rosemary want a red with some age, and the Reserva's leather fills that role. Against the Travignoli Chianti Rùfina at $70 it's softer, less sharp.",
-    "d-charcoal-roasted-chicken": "Guajillo is a mild, fruity chili and oyster mushroom is earthy, both easy with Tempranillo's cherry. Envínate Lousas covers that earthy side, but at $173."
+    "d-beef-cheek-pappardelle": "Braised beef cheek and rosemary like Tempranillo's leather and cherry. Next to the Travignoli Chianti Rùfina at $70, this is rounder and has more vanilla from the oak.",
+    "d-charcoal-roasted-chicken": "Oyster mushroom and guajillo bring smoke and earth that medium tannin can handle. The Envínate Lousas at $173 suits it too; this one costs much less."
    },
    "objections": [
     {
-     "q": "\"I've never heard of Olarra.\"",
-     "a": "Most people haven't. The word Rioja does the work, and Reserva on the label tells the server it has spent real time in barrel."
+     "q": "\"There are only 22 cases, and it's consignment.\"",
+     "a": "That's right, and I won't pretend it's a deep supply. If you pour it by the glass, let's agree on how you'd reorder before it goes on the list."
     },
     {
-     "q": "\"Only 22 cases, and it's consignment. What happens when it runs out?\"",
-     "a": "Fair point. Stock is limited and consignment means there's no promise of more. If you pour it by the glass, we should talk about holding cases for you."
+     "q": "\"I've already got Spain covered with Envínate and Fedellos.\"",
+     "a": "You have Spain at $153 and up, all Mencía and Canary Island grapes. There's no Rioja on your list, and no Spanish red at a price where most tables would start."
     },
     {
-     "q": "\"My Spanish reds are serious bottles over $150. A $75 Rioja looks out of place.\"",
-     "a": "It does a different job. Those are for guests ready to spend; this is a Spanish red for someone reading your $70 to $84 bottles, where there's none today."
+     "q": "\"$75 is getting crowded. Dissegna's there and the Chianti's at $70.\"",
+     "a": "It is a busy spot. Those are Pinot Nero and Sangiovese, though. This gives a guest who asks for Rioja a yes at the same price, rather than a pointer to something over $150."
     }
    ]
   },
@@ -221,45 +221,45 @@
     "bottle": 165,
     "glass": 32
    },
-   "say": "You list 19 Italian reds and not one Amarone, so a guest who asks for it by name has nothing to order. Masi Costasera would sit at $165, between your Frecciarossa Pinot Nero and the Envínate Lousas.",
+   "say": "Your Italian reds run from Piedmont to Sardinia, but there is no Amarone, and the nearest in weight is the Marina Cvetic at $160. Masi Costasera would sit at $165, right beside the Frecciarossa Pinot Nero.",
    "story": [
     {
      "h": "The wine",
-     "t": "Masi Costasera is an Amarone della Valpolicella from Masi's hillside vineyards in the Valpolicella Classico communes, made from Corvina 70%, Rondinella 25% and Molinara 5%. The sheet describes cherry and plum jam with cinnamon and cloves. It also notes a firm structure, velvety tannins and a marked acidity that keeps 15% alcohol in balance.",
+     "t": "Masi Costasera is Amarone della Valpolicella: Corvina, Rondinella and Molinara from hillside vineyards in the Classico communes, on red limestone and marl. Masi describes cherry and plum jam with cinnamon and cloves. The structure is firm but soft in the mouth, with velvety tannins and enough acidity to carry 15% alcohol.",
      "basis": "sheet"
     },
     {
      "h": "Why it sells",
-     "t": "Masi is one of the names guests already know from Amarone, and Amarone is a word people order without looking at the producer. The floor has a one-line story: the grapes are picked in early autumn and dried on bamboo racks into the winter before pressing, which is the old appassimento method. The sheet also calls it a meditation wine, so it can be offered after the meal as well as with it.",
+     "t": "Amarone is a word guests already ask for, and Masi is one of the houses most tied to it. The floor gets a one-line story: after harvest the grapes are laid on bamboo racks and dried into winter, which is where the concentration comes from. It is on the LCBO general list, so the label is widely seen.",
      "basis": "guide"
     },
     {
      "h": "At the table",
-     "t": "We read it as very full and dry with firm tannin, which puts it at the heavy end of your reds next to the Bordeaux and Barolo. The sheet gives 6.5 g/L of sugar, so expect a touch of ripe roundness that a Saint-Estèphe won't have. It wants grilled or roasted red meat and hard, salty cheese like parmigiano.",
+     "t": "It is bigger than any red you pour by the glass and fuller than the Montepulciano d'Abruzzo, yet it finishes dry at 6.5 g/L of sugar. That weight wants fat and char: grilled or roasted red meat, or hard cheese like parmigiano. Masi also frames it as an after-dinner wine, so it can close a meal as easily as it sits with beef.",
      "basis": "estimate"
     },
     {
      "h": "The price",
-     "t": "You pay $56.50 a bottle, or $678.00 for a case of 12. At 2.9 times cost it lands at $165, just above the Frecciarossa Giorgio Odero Pinot Nero at $163 and just under the Envínate Lousas Viña de Aldea at $173. By the glass it would be $32, with 5 pours a bottle at $11.30 cost each.",
+     "t": "You pay $56.50 a bottle, and at 2.9 times cost it lands at $165. That puts it just above the Frecciarossa Giorgio Odero Pinot Nero at $163 and below the Envínate Lousas Viña de Aldea at $173. By the glass it would be $32, five pours a bottle at $11.30 cost each, well above your top glasses at $23.",
      "basis": "list"
     }
    ],
    "dishes": {
-    "d-10oz-steak-frites": "Clove and cinnamon in the wine pick up the peppercorn sauce, and the firm tannin holds against seared steak. Riper and more dried-fruit than the Le Crock, and it costs less.",
-    "d-42oz-cote-de-boeuf": "A 42oz cut shared across the table can carry this much weight. The plum jam fruit sits well with a red wine and mustard jus, and one bottle covers the whole roast."
+    "d-10oz-steak-frites": "Peppercorn sauce brings heat and cream, and the dried plum and cinnamon in this wine meet both. Riper and softer than the Saint-Estèphe from Le Crock, which leans on Cabernet grip.",
+    "d-42oz-cote-de-boeuf": "A 42oz cut shared at the table, with a red wine and mustard jus, needs a bottle of real weight. Jammy cherry and firm structure hold up to the char, at less than the Le Crock."
    },
    "objections": [
     {
-     "q": "\"Masi is on the shelf at the LCBO. My guests will know exactly what I'm charging for it.\"",
-     "a": "That's true, it's on the LCBO general list, so the markup is visible. The flip side is that the name is familiar, which is why a guest asks for it. If that exposure bothers you, it's a fair reason to pass."
+     "q": "\"Masi is on the LCBO shelf. My guests will know exactly what I'm charging.\"",
+     "a": "That's true, it's on the general list. The same fact means the name is recognized. If you'd rather carry a label nobody can price-check, that's a fair reason to pass."
     },
     {
-     "q": "\"$32 for a glass is more than anything I pour by the glass now.\"",
-     "a": "It is. Your glasses top out at $23, so this would stand alone. Keep it bottle only, or pour it as an after-dinner glass where the higher price sits more easily."
+     "q": "\"$32 a glass is way past anything else I pour by the glass.\"",
+     "a": "It is. Your top glass is $23. List it as a bottle at $165 first, and only add a glass if you want an after-dinner pour, which is how Masi itself pitches Amarone."
     },
     {
-     "q": "\"I've already got big Italian reds around that price, the Masciarelli at $160 and the Frecciarossa.\"",
-     "a": "You do, but neither of them is Amarone, and that's the word a guest uses when ordering. With 787 cases in the warehouse there is no risk of it disappearing off your list."
+     "q": "\"I already have the Marina Cvetic at $160 for a big Italian red.\"",
+     "a": "Close in price, different wine: Montepulciano from Abruzzo against dried-grape Corvina from Valpolicella. A guest who asks for Amarone by name still has nothing to order today."
     }
    ]
   },
@@ -268,46 +268,46 @@
     "bottle": 70,
     "glass": 13
    },
-   "say": "Your only California Cabernets are Crown Point at $460 and Staglin at $930, so anyone wanting one for less has no option. Bishop Pine would come in at $70, level with the Piattelli Malbec.",
+   "say": "Your only New World Cabernets start at $460 with the Crown Point. Bishop Pine from California lands at $70, under even the Camino Salva Haut-Médoc at $84, so California Cab finally has an entry point.",
    "story": [
     {
      "h": "The wine",
-     "t": "The producer's sheet gives only California and 13% alcohol, with no tasting note. We take it to be Cabernet Sauvignon, full-bodied with blackcurrant, black cherry and mocha. That description is our read of the style, not a claim from ASV.",
+     "t": "ASV Wines Bishop Pine is a California Cabernet Sauvignon at 13% alcohol. It is full-bodied and dry with medium tannin, showing blackcurrant, black cherry and a touch of mocha.",
      "basis": "estimate"
     },
     {
      "h": "Why it sells",
-     "t": "California Cabernet is something guests request by name, and on this list the request currently ends at $460. A server can answer it with a bottle at the bottom of the red section. The pitch is the grape and the state, not the label.",
+     "t": "Guests know the words California and Cabernet Sauvignon even when the winery means nothing to them. Your list can't give them that pairing of grape and state under $460. Servers can sell it on those two words alone.",
      "basis": "guide"
     },
     {
      "h": "At the table",
-     "t": "We expect it to be full and dry with medium tannin, so softer in the grip than the Haut-Médoc you pour by the glass and riper in fruit. At 13% it is lighter on alcohol than many California Cabernets. It suits beef in any form, braised, grilled or roasted.",
+     "t": "Medium tannin and modest alcohol make it softer and easier than your Pauillacs and Saint-Estèphes, nearer in weight to the Camino Salva you pour by the glass. Ripe dark fruit suits grilled or braised beef without the grip a young Bordeaux brings.",
      "basis": "estimate"
     },
     {
      "h": "The price",
-     "t": "You pay $20.21 a bottle, $242.52 for a case of 12. At 3.5 times cost it lands at $70, the same price as the Piattelli Vineyards Alto Molino Malbec and a step under the Dissegna Pinot Nero at $75. A $13 glass, 5 pours a bottle at $4.04 cost each, would come in under your cheapest glass today.",
+     "t": "You pay $20.21 a bottle, and at 3.5 times cost it lands at $70, level with the Piattelli Alto Molino Malbec and just under the Dissegna Pinot Nero at $75. By the glass it would be $13, at $4.04 cost a pour, below your cheapest glass today at $15.",
      "basis": "list"
     }
    ],
    "dishes": {
-    "d-beef-cheek-pappardelle": "Blackcurrant fruit and soft tannin suit slow-braised cheek, and the rosemary meets the wine's darker notes. A far cheaper bottle than the Cordella Brunello for this pasta.",
-    "d-10oz-steak-frites": "Black cherry and mocha stand up to a peppercorn sauce without the firmness of a Saint-Estèphe. A guest who wants Cabernet with steak pays a fraction of the Le Crock.",
-    "d-42oz-cote-de-boeuf": "For a table splitting the big rib, this is the low-cost way into Cabernet. Ripe fruit sits under the mustard in the jus, though the Le Crock brings more structure."
+    "d-beef-cheek-pappardelle": "Braised beef cheek and rosemary sit well with cassis and mocha. Lighter and fruitier than the Cordella Brunello at $181, so the parmigiano and pangrattato still come through.",
+    "d-10oz-steak-frites": "Black cherry fruit rounds off the bite of the peppercorn sauce, and medium tannin is plenty for a 10oz steak. Steak and Cab for well under $180.",
+    "d-42oz-cote-de-boeuf": "For a table splitting the big cut, plush fruit works against the red wine and mustard jus, and at $70 a second bottle is an easy yes."
    },
    "objections": [
     {
-     "q": "\"I don't know Bishop Pine at all.\"",
-     "a": "Fair enough, and the sheet gives no tasting notes to lean on. Taste it before you list it. The floor would be selling 'California Cabernet' more than the producer."
+     "q": "\"I've never heard of Bishop Pine.\"",
+     "a": "Most guests won't have either. It sells on 'California Cabernet', not the winery, and right now your list only covers that category from $460 up."
     },
     {
-     "q": "\"Only 22 cases, and it's consignment. What happens when it runs out?\"",
-     "a": "I can't promise a replacement vintage. Treat it as a run rather than a permanent listing, and we'll talk about what follows when stock gets low."
+     "q": "\"Only 22 cases, and it's on consignment.\"",
+     "a": "Right, it isn't deep. It's enough to try as a glass or a bottle line. Before you print it as a permanent listing, we should talk about supply."
     },
     {
-     "q": "\"The Camino Salva already covers Cabernet by the glass at $16.\"",
-     "a": "It does, as a Bordeaux blend. This one adds a California Cabernet below $460, and its glass would sit under your current lowest price rather than competing with the Camino."
+     "q": "\"$70 already has the Malbec, the Chianti Rùfina and the Rosso Piceno.\"",
+     "a": "It does, and 3.5 times cost is a full markup to sit there. None of those is a Cabernet, though, and with that margin you could list it lower if $70 feels crowded."
     }
    ]
   },
@@ -316,47 +316,47 @@
     "bottle": 115,
     "glass": 22
    },
-   "say": "Your four rosés run $70 to $84, and none is from Provence. Domaines Ott is the Provence name people recognize, and it lands at $115 a bottle or $22 a glass.",
+   "say": "Your four rosés run $70 to $84, and none of them is from Provence. By OTT gives the list a Côtes de Provence rosé with a name guests recognise, at $115 a bottle and $22 a glass.",
    "story": [
     {
      "h": "The wine",
-     "t": "This is By Ott, a Côtes de Provence rosé of Grenache, Cinsault, Syrah and Mourvèdre at 12% alcohol. The sheet describes a pale pink with orange glints, white peach, apricot, passion fruit and mango on the nose, then citrus zest with cinnamon and cardamom in the mouth. The vines grow on inland limestone hills in pebbly soil that keeps yields low.",
+     "t": "A pale pink Côtes de Provence rosé, mostly Grenache with Cinsault and small amounts of Syrah and Mourvèdre, at 12% alcohol. White peach, apricot and passion fruit on the nose, then citrus zest with a touch of cinnamon and cardamom on a fresh, crunchy palate. The vines grow on dry, pebbly limestone hills inland, which keeps yields low.",
      "basis": "sheet"
     },
     {
      "h": "Why it sells",
-     "t": "Ott is one of the best-known houses in Provence, and By Ott sits under its estate bottlings in the range. Côtes de Provence on the label tells a guest the style before they taste it: pale, dry, made for the table. The floor can say it in one line: the Ott family's own blend from the hills above the coast.",
+     "t": "Domaines Ott is among the most recognised houses in Provence rosé. Côtes de Provence is the region's main appellation, known for pale, dry pink wine. The floor's one line: the Ott family's own cuvée, grown on stony limestone hills behind the coast.",
      "basis": "guide"
     },
     {
      "h": "At the table",
-     "t": "We read it as light, balanced and dry; that's our estimate, not Ott's words. Next to the Ros'Aura, an Aglianico rosé, expect paler colour and less grip. It belongs with raw and seared fish, shellfish and plates carrying chili or citrus.",
+     "t": "Light and dry, it runs paler and leaner than the Aglianico in Ros'Aura, and it shares grapes with the St. John but brings more citrus lift. It belongs with raw fish, shellfish and vegetables carrying some heat or acid, not with red meat.",
      "basis": "estimate"
     },
     {
      "h": "The price",
-     "t": "You'd pay $34.95 a bottle, $209.70 for a case of 6. At 3.3 times cost it lands at $115, the top rosé on your list, with St. John Beausoleil the next one down at $84. By the glass it's $22, five pours to a bottle at $6.99 cost a pour.",
+     "t": "It costs $34.95 a bottle, $209.70 for a case of 6, and at 3.3 times cost it lands at $115. That is well above St. John Beausoleil at $84, the highest rosé you list today. By the glass it's $22, on five pours a bottle at $6.99 cost per pour.",
      "basis": "list"
     }
    ],
    "dishes": {
-    "d-tuna-carpaccio": "Ponzu and caper want acid, not weight. Citrus zest and stone fruit sit under raw tuna without the colour and grip of the Feudi di San Gregorio Ros'Aura at $70.",
-    "d-shrimp-linguine": "'Nduja brings heat and fat, lemon brings sharpness. A dry pink at 12% keeps the chili in check, where an Aglianico rosé leans fuller against the tomato.",
-    "d-roasted-cauliflower": "Pomegranate and labneh meet the peach and mango, and the cardamom note suits crispy chickpea. The nearest thing on your list for this plate is the St. John, at a lower price.",
-    "d-seared-rainbow-trout": "Piquillo, olive and basil are already Provençal flavours. A wine from those hills gives the trout a lighter partner than Feudi's Aglianico rosé would."
+    "d-tuna-carpaccio": "Ponzu and caper bring salt and sour. The citrus zest in this rosé picks those up, and it is lighter than the Ros'Aura, so the raw tuna stays in front.",
+    "d-shrimp-linguine": "'Nduja adds heat and fat to the shrimp. A dry rosé at 12% with stone fruit cools that down, and the lemon in the sauce meets the wine's citrus edge.",
+    "d-roasted-cauliflower": "Pomegranate, chili oil and labneh pull sweet, hot and tangy at once. The cardamom and cinnamon notes suit that spice, with more fruit than the St. John offers.",
+    "d-seared-rainbow-trout": "Piquillo pepper, olive and basil are southern French flavours, so a Provence pink is the regional match, with enough freshness to cut through crisp seared skin."
    },
    "objections": [
     {
-     "q": "\"I've got the Montirius at $75. Why do I need another Grenache rosé at $115?\"",
-     "a": "Same grape, different place. The Montirius is Côtes du Rhône; a guest who wants Provence by name has nothing to order on your list today, and this puts Provence and a house they know on the page."
+     "q": "\"A 2020 rosé? That's an old vintage for pink wine.\"",
+     "a": "Fair. Most rosé is sold young, and a 2020 won't taste like a fresh release. Open one with us before you commit to a case."
     },
     {
-     "q": "\"A 2020 rosé is getting old.\"",
-     "a": "It is older than your other rosés, which are 2023 and 2024, and the sheet gives no drinking window. Taste it before you list it; I'll get you a bottle."
+     "q": "\"$115 is a big step over anything in my rosé section.\"",
+     "a": "It is, well above the $84 St. John. You'd be paying for Provence and the Ott family on the label, which is what fills the gap. It sits above your $70 to $84 bottles rather than replacing them."
     },
     {
-     "q": "\"Can you deliver it to me?\"",
-     "a": "No. It's LCBO Vintages stock only and we hold none in our warehouse, so you'd buy it through LCBO stores and quantity depends on what they carry."
+     "q": "\"Can you keep me supplied on this one?\"",
+     "a": "Not from our warehouse. It comes through LCBO stores only, so what you can get depends on what the stores hold at the time."
     }
    ]
   },
@@ -364,48 +364,56 @@
    "against": {
     "bottle": 160
    },
-   "say": "The Hermitage La Chapelle and the Flaccianello are your large-format reds, and neither has a printed price. Campofiorin in 1.5L would sit at $160, a magnum for the côte de boeuf priced level with a 750 of Masciarelli.",
+   "say": "Your two large-format bottles, the Hermitage La Chapelle and the Flaccianello, have no price printed. A magnum of Masi Campofiorin at $160 gives a table sharing the Côte de Boeuf something big to order at a known price.",
    "story": [
     {
      "h": "The wine",
-     "t": "Campofiorin is Corvina, Rondinella and Molinara from the Veronese hills, 13.5% alcohol, here in a 1.5L bottle. Masi's sheet calls it intense ruby, with ripe cherry, sweet spice and berry fruit over soft tannins. The wine from fresh grapes is fermented a second time with 25% whole semi-dried grapes, dried for about six weeks.",
+     "t": "A dry Veneto red, 70% Corvina with Rondinella and a little Molinara, at 13.5% alcohol. Ripe cherry and sweet spice on the nose, then rich berry fruit, soft tannins and a long finish. Masi referments the young wine with 25% whole grapes dried for about six weeks, which adds dried-fruit depth.",
      "basis": "sheet"
     },
     {
      "h": "Why it sells",
-     "t": "Masi is a Valpolicella name most wine drinkers have seen, and Campofiorin is the wine the house built its ripasso-style method around. The floor's line is short: part of the Amarone technique, used lightly, so the wine is rich without Amarone's weight or cost. A magnum set down for a big table also does some of the selling itself.",
+     "t": "Masi is best known as an Amarone house, and Campofiorin uses the classic Valpolicella grapes with a version of that same drying method. The floor can put it in one line: a red from the Verona hills given extra weight by half-dried grapes. A 1.5L bottle set down at the table starts its own conversation.",
      "basis": "guide"
     },
     {
      "h": "At the table",
-     "t": "Our estimate puts it full-bodied and dry with medium tannin; Masi's own word for the tannin is soft. Against your Bordeaux and Nebbiolo it brings more fruit and less grip. It suits braised beef, rich pasta sauces and grilled red meat more than delicate plates.",
+     "t": "It is fuller and softer than the Barbera and Pinot Nero you offer by the glass, with less tannic grip than your Barolos or the Saint-Estèphes. That makes it a red for braised meat, rich pasta and grilled beef, where ripe fruit meets char and sauce.",
      "basis": "estimate"
     },
     {
      "h": "The price",
-     "t": "You'd pay $47.00 a bottle, $282.00 for a case of 6. At 3.4 times cost it lands at $160, the same figure as the Masciarelli Marina Cvetic and just under Domaine Roger Perrin's Châteauneuf-du-Pape at $163. There are 309 cases in our warehouse.",
+     "t": "It costs $47.00 a bottle, $282.00 for a case of 6, and at 3.4 times cost it lands at $160. That sits level with the Masciarelli Marina Cvetic at $160 and just under the Roger Perrin Châteauneuf-du-Pape at $163. We hold 309 cases, so reorders are covered.",
      "basis": "list"
     }
    ],
    "dishes": {
-    "d-beef-cheek-pappardelle": "Masi points it at pasta in rich meat sauces. Braised cheek, rosemary and parmigiano get cherry depth with softer tannin than the Cordella Brunello at $181.",
-    "d-10oz-steak-frites": "Peppercorn sauce likes sweet spice and ripe fruit. Château Le Crock Saint-Estèphe at $180 answers with Cabernet structure; this answers the pepper with cherry and a softer finish.",
-    "d-42oz-cote-de-boeuf": "A 42oz cut is shared, and so is a 1.5L bottle. The red wine and mustard jus picks up the dried-fruit edge; the Saint-Estèphe is the Bordeaux route here."
+    "d-beef-cheek-pappardelle": "Masi itself matches this with pasta in rich meat sauce. Braised beef cheek and rosemary meet its cherry and spice, and it comes in under the Cordella Brunello at $181.",
+    "d-10oz-steak-frites": "Peppercorn sauce needs fruit that holds up to pepper. Campofiorin's soft tannin is gentler on the steak than the Le Crock Saint-Estèphe, with riper, rounder cherry.",
+    "d-42oz-cote-de-boeuf": "A 42oz cut is ordered to share, and a 1.5L bottle lasts a group through the whole thing. Its dried-fruit depth suits the red wine and mustard jus."
    },
    "objections": [
     {
-     "q": "\"Guests asking for Amarone won't take this instead.\"",
-     "a": "Fair. It isn't Amarone and shouldn't be sold as one. It borrows some of that method, and it gives a table a taste of the style at a far lower number."
+     "q": "\"I already have the Masciarelli at $160. Why two Italian reds at the same price?\"",
+     "a": "Fair on price. The difference is format and style: this is a magnum, made softer and riper with half-dried grapes. If you only want one at $160, this is the one for a group ordering the big steak."
     },
     {
-     "q": "\"I already have the Masciarelli at $160.\"",
-     "a": "You do, as a 750 of Montepulciano from Abruzzo. This is Corvina from Veneto in a magnum at the same figure, so it does a different job for a big table rather than doubling up."
+     "q": "\"My large bottles are Hermitage La Chapelle and Flaccianello. Campofiorin doesn't sit with those.\"",
+     "a": "True, it's not in their class and isn't priced like them. It gives the format a bottle at $160 that a table can agree on quickly."
     },
     {
-     "q": "\"A magnum is a lot of wine if the table doesn't finish it.\"",
-     "a": "True of any 1.5L. It's for the côte de boeuf and tables of four or more, not a two-top, and with 309 cases on hand you can buy a few at a time."
+     "q": "\"Once a magnum is open it has to be finished.\"",
+     "a": "It does, so it's a bottle for a group, not for the glass list. That's why we matched it to the shared cut and not to a single pour."
     }
    ]
   }
+ },
+ "model": "claude-opus-5-5",
+ "usage": {
+  "in": 10613,
+  "cache_write": 11478,
+  "cache_read": 34434,
+  "out": 27077,
+  "calls": 4
  }
 }
