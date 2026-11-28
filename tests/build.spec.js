@@ -25,8 +25,8 @@ test('dist/app.js has no synchronous XHR and inlines every loader path', async (
   // The team app (dist/team/team.js) carries everything the consumer app does plus its own sample.
   const team = fs.readFileSync(path.join(ROOT, 'dist/team/team.js'), 'utf8');
   expect(team).not.toContain('XMLHttpRequest');
-  // Vinterest Agency (dist/seller/seller.js) carries the Teams files plus the agency's catalogue.
-  const seller = fs.readFileSync(path.join(ROOT, 'dist/seller/seller.js'), 'utf8');
+  // Vinterest Agency (dist/agency/seller.js) carries the Teams files plus the agency's catalogue.
+  const seller = fs.readFileSync(path.join(ROOT, 'dist/agency/seller.js'), 'utf8');
   expect(seller).not.toContain('XMLHttpRequest');
   const inlined = assets(app), teamInlined = assets(team), sellerInlined = assets(seller);
   for (const file of fs.readdirSync(path.join(ROOT, 'data'))) {

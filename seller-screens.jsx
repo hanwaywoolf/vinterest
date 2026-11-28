@@ -54,7 +54,7 @@ function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f)
     {sweet?<_STile testid="seller-price-pour" label="By the 2oz glass" value={`${A(m.pourCost)} a pour`} note={`${m.pours} pours to a ${i.ml}ml bottle; their dessert pour sells at $16`}/>
       :<_STile testid="seller-price-bottle" label="Bottle on their list" value={`About ${M(L.bottle)}`} note={`${L.x.toFixed(1)}× cost${L.lifted?`, their entry price (they usually take ${L.usualX.toFixed(1)}×)`:', their usual at this price'} · ${M(m.perBottle)} a bottle to them`}/>}
     {!sweet&&(L.glass?<_STile testid="seller-price-glass" label={glassy?'By the glass':'If poured by the glass'} value={`About ${M(L.glass)}`} note={`${(L.glass/m.pourCost).toFixed(1)}× cost · a pour costs them ${A(m.pourCost)}; ${m.pours} glasses to a case`}/>:<_STile label="Format" value={SellerCatalogue.format(i)} note="sold by the bottle only"/>)}
-    <_STile label="Supply" value={sup.k==='now'?`${sup.n} cases`:sup.k==='store'?'LCBO only':sup.k==='transit'?`${sup.n} on the way`:sup.line} note={sup.k==='now'?'in the agency warehouse':sup.k==='store'?'nothing in the agency warehouse':'check before the meeting'}/>
+    <_STile label="Supply" value={sup.k==='now'?`${sup.n} cases`:sup.k==='store'?'LCBO only':sup.k==='transit'?`${sup.n} on the way`:sup.line} note={sup.k==='now'?'in our warehouse':sup.k==='store'?'nothing in our warehouse':'check before the meeting'}/>
   </div>; }
 /* The pitch for one bottle at this restaurant: the one thing to say, the story, every dish with why, the counted
    reasons, and what they'll say back. Shared by the shortlist and the wine card. */
@@ -326,7 +326,7 @@ function SellerBring({B,open}){ const T=useTheme(), acc=_sAcc(), [min,setMin]=Re
       <_STile label="To carry" value={K.rows.length} note={`${done} packed`}/>
       <_STile label="To chill" value={K.cold} note="sparkling, white, rosé and sweet, before you leave"/>
       <_STile label="Sample cost" value={SellerCatalogue.money(K.cost,2)} note="one bottle of each at list price"/>
-      <_STile label="Not to hand" value={K.missing.length} note={K.missing.length?'not in the agency warehouse: source these first':'everything is in the warehouse'} col={K.missing.length?'#F2B84B':undefined}/>
+      <_STile label="Not to hand" value={K.missing.length} note={K.missing.length?'not in our warehouse: source these first':'everything is in the warehouse'} col={K.missing.length?'#F2B84B':undefined}/>
     </div>
     <div style={{border:`1px solid ${_sLine}`}}>
       {K.rows.map((r,k)=>{ const i=r.item, on=!!packed[i.id]; return <div key={i.id} data-testid="seller-bring-row" data-id={i.id} data-score={r.score} style={{display:'flex',gap:14,alignItems:'center',padding:'12px 16px',borderTop:k?`1px solid ${_sLine}`:'none',..._sRule(T,i.type),opacity:on?0.55:1}}>

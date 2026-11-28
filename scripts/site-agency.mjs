@@ -9,7 +9,7 @@
 //   site/agency/demo/           the invented restaurant and portfolio the pictures are taken on, and its brief
 //   site/agency/_worker.js      the form's route
 //
-// The product is the app at /seller/ (docs/seller.md; SELLER_ALL in scripts/app-sources.mjs). The site never shows
+// The product is the app at /agency/ (docs/seller.md; SELLER_ALL in scripts/app-sources.mjs). The site never shows
 // that app's own prospect or portfolio, which are a real restaurant and a real agency's prices (Carey, 28 Nov
 // 2026). Instead `buildApp` bundles the app's sources unchanged and puts three invented files where its three data
 // files go: the portfolio (site/agency/demo/portfolio.json for data/seller-awsm.json), the prospect
@@ -64,8 +64,8 @@ export async function buildApp() {
   for (const file of SELLER_ALL) parts.push(`/* ---- ${file} ---- */\n${await transformSource(file, version)}`);
   let js = parts.join('\n');
   // The agency's logo is at an address the app writes itself; the site's is beside the page.
-  if (!js.includes('/seller/brand/awsm.svg')) throw new Error('site-agency: the app no longer draws the agency logo from /seller/brand/awsm.svg; update scripts/site-agency.mjs');
-  js = js.replaceAll('/seller/brand/awsm.svg', 'brand/copperline.svg').replaceAll('"/logo.png"', '"logo.png"');
+  if (!js.includes('/agency/brand/awsm.svg')) throw new Error('site-agency: the app no longer draws the agency logo from /agency/brand/awsm.svg; update scripts/site-agency.mjs');
+  js = js.replaceAll('/agency/brand/awsm.svg', 'brand/copperline.svg').replaceAll('"/logo.png"', '"logo.png"');
   // What is left of the real names is keys and seed ids (the files above are already swapped): renamed throughout,
   // keys and the code that reads them alike, so nothing real is in what the site serves.
   js = js.replace(/eloise/g, 'thistle').replace(/Eloise/g, 'Thistle').replace(/seller-awsm/g, 'seller-portfolio');

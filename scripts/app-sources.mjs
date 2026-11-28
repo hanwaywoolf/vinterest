@@ -86,7 +86,7 @@ export const TEAM_SOURCES = [
 ];
 export const TEAM_ALL = [...APP_SOURCES.filter((f) => f !== 'pwa-app.jsx'), ...TEAM_SOURCES];
 
-// Vinterest Agency (dist/seller/, docs/seller.md): the Teams code without its shell, reading a prospect restaurant,
+// Vinterest Agency (dist/agency/, docs/seller.md): the Teams code without its shell, reading a prospect restaurant,
 // plus the agency's catalogue, the matching and Seller's own screens. seller-store.js goes straight after
 // pwa-store.js: it keeps everything in memory, so Seller never touches the restaurant a browser trains on at /team/.
 export const SELLER_SOURCES = ['seller-prospect.js', 'seller-match.js', 'seller-vinny.js', 'seller-ask.js', 'seller-screens.jsx', 'seller-app.jsx'];

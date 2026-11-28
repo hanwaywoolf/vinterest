@@ -28,7 +28,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
             {!phone&&<div style={{paddingLeft:22,borderLeft:'1px solid rgba(255,255,255,0.18)',minWidth:0}}>{venue}</div>}
           </div>
           {/* The agency's own logo, in white on the dark page. */}
-          <div data-testid="seller-agency" aria-label={`${B.agency.name}, ${B.agency.market}`} style={{flexShrink:0}}>{badLogo?<span style={{fontSize:15,fontFamily:C.P,color:T.ink2}}>{B.agency.name}</span>:<img src="/seller/brand/awsm.svg" alt={B.agency.name} onError={()=>setBadLogo(true)} style={{height:phone?22:30,maxWidth:200,display:'block',filter:'brightness(0) invert(1)'}}/>}</div>
+          <div data-testid="seller-agency" aria-label={`${B.agency.name}, ${B.agency.market}`} style={{flexShrink:0}}>{badLogo?<span style={{fontSize:15,fontFamily:C.P,color:T.ink2}}>{B.agency.name}</span>:<img src="/agency/brand/awsm.svg" alt={B.agency.name} onError={()=>setBadLogo(true)} style={{height:phone?22:30,maxWidth:200,display:'block',filter:'brightness(0) invert(1)'}}/>}</div>
         </div>
         {phone&&<div style={{marginTop:14}}>{venue}</div>}
         <div role="tablist" style={{display:'flex',gap:4,marginTop:14,overflowX:'auto'}}>{SELLER_TABS.map(t=><div key={t.k} role="tab" aria-selected={tab===t.k} data-testid={'seller-tab-'+t.k} onClick={()=>go(t.k)} style={{padding:'9px 14px 11px',fontSize:'12px',letterSpacing:'0.12em',textTransform:'uppercase',fontWeight:500,fontFamily:C.P,color:tab===t.k?T.ink:T.mid,borderBottom:`2px solid ${tab===t.k?acc:'transparent'}`,cursor:'pointer',whiteSpace:'nowrap'}}>{t.label}{t.k==='shortlist'&&<span data-testid="seller-tab-count"> ({B.shortlist.length})</span>}</div>)}</div>

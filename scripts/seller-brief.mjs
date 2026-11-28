@@ -29,7 +29,7 @@ try {
       await route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: res.slice(0, i) });
     } catch (e) { await route.fulfill({ status: 502, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: e.message }) }); }
   });
-  await page.goto(`http://localhost:${port}/seller/?venue=${seed}`);
+  await page.goto(`http://localhost:${port}/agency/?venue=${seed}`);
   await page.waitForFunction(() => typeof SellerVinny !== 'undefined' && TeamData.wines().length > 0);
   if (only) { console.log(await page.evaluate(() => SellerVinny.prompt())); }
   // --check raw.json: put a saved answer through the checks again, with no call.
