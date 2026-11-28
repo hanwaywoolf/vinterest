@@ -4,17 +4,17 @@
  "written": "2026-11-28",
  "by": "Vinny",
  "openings": {
-  "call:chard": "Their three Chardonnays are Burgundy's Olivier Leflaive Bourgogne Les Sétilles at $150, Lis Neris Jurosa at $169 and Domaine des Hâtes Chablis at $110. A guest who wants a New World Chardonnay has nothing to order.",
-  "call:provrose": "Their four rosés are Montirius at $75, St. John Beausoleil at $84, Feudi di San Gregorio Ros'Aura at $70 and Two Sisters Margo at $75. None is from Provence, so a guest asking for Provence rosé has nothing to order.",
-  "call:rioja": "Their Spanish reds are Fedellos do Couto As Xaras at $153, Envínate Lousas at $173 and Envínate La Santa de Úrsula at $196. None is a Rioja, so a guest asking for Rioja has nothing to order.",
-  "call:amarone": "Their Italian reds run from Travignoli Chianti Rùfina at $70 up to Valdicava Brunello Riserva at $820. None is an Amarone, so a guest wanting that dried-grape style can't get it.",
-  "call:icewine": "Their only sweet wine is Château Nairac Esquisse de Nairac at $16 a glass. There is no Icewine, so a guest looking for a Canadian dessert wine has nothing to order.",
+  "call:chard": "Your three Chardonnays are Burgundy's Olivier Leflaive Bourgogne Les Sétilles at $150, Lis Neris Jurosa at $169 and Domaine des Hâtes Chablis at $110. A guest who wants a New World Chardonnay has nothing to order.",
+  "call:provrose": "Your four rosés are Montirius at $75, St. John Beausoleil at $84, Feudi di San Gregorio Ros'Aura at $70 and Two Sisters Margo at $75. None is from Provence, so a guest asking for Provence rosé has nothing to order.",
+  "call:rioja": "Your Spanish reds are Fedellos do Couto As Xaras at $153, Envínate Lousas at $173 and Envínate La Santa de Úrsula at $196. None is a Rioja, so a guest asking for Rioja has nothing to order.",
+  "call:amarone": "Your Italian reds run from Travignoli Chianti Rùfina at $70 up to Valdicava Brunello Riserva at $820. None is an Amarone, so a guest wanting that dried-grape style can't get it.",
+  "call:icewine": "Your only sweet wine is Château Nairac Esquisse de Nairac at $16 a glass. There is no Icewine, so a guest looking for a Canadian dessert wine has nothing to order.",
   "dish:dark": "The Chocolate Tart and the Sticky Coffee Pudding are $14 each and serve two. The only sweet wine to go with them is Château Nairac at $16 a glass, and there is no fortified wine.",
-  "ladder:Sparkling:75": "Their sparkling list goes from Serenissima Prosecco at $75 to Tarlant Brut Réserve at $125. A guest who wants real sparkling wine but won't spend $125 has nowhere to land.",
-  "glass:local": "All five Ontario wines on the list are bottle only. Their eleven glasses run from $15 to $23, so a guest can't order a local glass.",
+  "ladder:Sparkling:75": "Your sparkling list goes from Serenissima Prosecco at $75 to Tarlant Brut Réserve at $125. A guest who wants real sparkling wine but won't spend $125 has nowhere to land.",
+  "glass:local": "All five Ontario wines on the list are bottle only. Your eleven glasses run from $15 to $23, so a guest can't order a local glass.",
   "glass:fizz": "The only sparkling wine by the glass is Serenissima Prosecco Millesimato at $16. Every Champagne and the Franciacorta is bottle only, so a guest can't have a glass of either.",
   "glass:sweet": "Eloise has three desserts and one sweet wine by the glass, Château Nairac at $16. After dinner a guest has no second sweet pour to choose.",
-  "call:cab": "The two New World Cabernets are Crown Point at $460 and Staglin Family at $930. Their Bordeaux Cabernets start at $84, so nothing in between represents the grape from outside France.",
+  "call:cab": "The two New World Cabernets are Crown Point at $460 and Staglin Family at $930. Your Bordeaux Cabernets start at $84, so nothing in between represents the grape from outside France.",
   "mix:Sicily|White": "Thirty-five of their 76 wines are Italian, from 11 regions. None is a white from Sicily, so the nearest island white is Antonella Corda's Sardinian Vermentino at $98.",
   "format": "The two large-format bottles on the list are Paul Jaboulet Aîné Hermitage La Chapelle and Fontodi Flaccianello della Pieve, neither with a price printed. A table that wants a big bottle has two choices, both red."
  },
@@ -44,7 +44,7 @@
     },
     {
      "h": "The price",
-     "t": "They pay $21.10 a bottle, $253.20 for a case of 12. On their list it lands at $70 a bottle and $13 a glass, 3.3 times cost. A 2oz glass would sit under Nairac's $16. A bottle gives 12 pours at $1.76 cost each.",
+     "t": "You pay $21.10 a bottle, $253.20 for a case of 12. On your list it lands at $70 a bottle and $13 a glass, 3.3 times cost. A 2oz glass would sit under Nairac's $16. A bottle gives 12 pours at $1.76 cost each.",
      "basis": "list"
     }
    ],
@@ -91,7 +91,7 @@
     },
     {
      "h": "The price",
-     "t": "They pay $32.95 a bottle, $197.70 for a case of 6. On their list it lands at $110 a bottle and $21 a glass, 3.3 times cost. It sits between Serenissima at $75 and Tarlant at $125. The $21 glass is above the Prosecco's $16. A bottle gives 5 glasses at $6.59 cost each.",
+     "t": "You pay $32.95 a bottle, $197.70 for a case of 6. On your list it lands at $110 a bottle and $21 a glass, 3.3 times cost. It sits between Serenissima at $75 and Tarlant at $125. The $21 glass is above the Prosecco's $16. A bottle gives 5 glasses at $6.59 cost each.",
      "basis": "list"
     }
    ],
@@ -141,7 +141,7 @@
     },
     {
      "h": "The price",
-     "t": "They pay $17.95 a bottle, or $215.40 for a case of 12. At their usual 3.4 times it would land under their cheapest bottle, so it goes on at their entry price of $75, which is 4.2 times cost. That puts it level with Tiefenbrunner Pinot Grigio at $75 and just under Two Sisters Riesling at $79. By the glass it is $15, five pours to the bottle.",
+     "t": "You pay $17.95 a bottle, or $215.40 for a case of 12. At your usual 3.4 times it would land under your cheapest bottle, so it goes on at their entry price of $75, which is 4.2 times cost. That puts it level with Tiefenbrunner Pinot Grigio at $75 and just under Two Sisters Riesling at $79. By the glass it is $15, five pours to the bottle.",
      "basis": "list"
     }
    ],
@@ -160,7 +160,7 @@
     },
     {
      "q": "\"$75 is the floor of my list. Why would I put a Chardonnay there?\"",
-     "a": "Fair. At their usual multiple it would land under your cheapest bottle, so we lifted it to $75. It sits level with the Tiefenbrunner Pinot Grigio, which is the same entry point."
+     "a": "Fair. At your usual multiple it would land under your cheapest bottle, so we lifted it to $75. It sits level with the Tiefenbrunner Pinot Grigio, which is the same entry point."
     },
     {
      "q": "\"Will a guest pay $15 a glass for an Ontario Chardonnay?\"",
@@ -192,7 +192,7 @@
     },
     {
      "h": "The price",
-     "t": "They pay $21.95 a bottle, or $263.40 a case of 12. At their usual 3.4 times it lands at $75, with a glass at $14. That sits level with Dissegna Pinot Nero at $75 and just under Château Camino Salva Haut-Médoc at $84. Stock is only 22 cases, on consignment.",
+     "t": "You pay $21.95 a bottle, or $263.40 a case of 12. At your usual 3.4 times it lands at $75, with a glass at $14. That sits level with Dissegna Pinot Nero at $75 and just under Château Camino Salva Haut-Médoc at $84. Stock is only 22 cases, on consignment.",
      "basis": "list"
     }
    ],
@@ -234,7 +234,7 @@
     },
     {
      "h": "The price",
-     "t": "They pay $56.50 a bottle, and it would land at $165 on your list, 2.9 times cost. That is about level with the Frecciarossa Giorgio Odero Pinot Nero at $163, just under the Envínate Lousas Viña de Aldea at $173. A glass would be $32, five pours to the bottle.",
+     "t": "You pay $56.50 a bottle, and it would land at $165 on your list, 2.9 times cost. That is about level with the Frecciarossa Giorgio Odero Pinot Nero at $163, just under the Envínate Lousas Viña de Aldea at $173. A glass would be $32, five pours to the bottle.",
      "basis": "list"
     }
    ],
@@ -281,7 +281,7 @@
     },
     {
      "h": "The price",
-     "t": "They pay $20.21 a bottle, and it would land at $70 on your list, 3.5 times cost. That is level with Piattelli Alto Molino Malbec at $70 and just under Dissegna Pinot Nero at $75. A glass would be $13, five pours to the bottle.",
+     "t": "You pay $20.21 a bottle, and it would land at $70 on your list, 3.5 times cost. That is level with Piattelli Alto Molino Malbec at $70 and just under Dissegna Pinot Nero at $75. A glass would be $13, five pours to the bottle.",
      "basis": "list"
     }
    ],
@@ -329,7 +329,7 @@
     },
     {
      "h": "The price",
-     "t": "They pay $34.95 a bottle, or $209.70 for a case of 6. On your list it lands at $115 a bottle and $22 a glass, 3.3 times cost, which is well above your other rosés. The nearest one below is St. John Beausoleil at $84. Five glasses come out of a bottle at $6.99 a pour. It is sold through LCBO stores only, so there is no agency warehouse stock.",
+     "t": "You pay $34.95 a bottle, or $209.70 for a case of 6. On your list it lands at $115 a bottle and $22 a glass, 3.3 times cost, which is well above your other rosés. The nearest one below is St. John Beausoleil at $84. Five glasses come out of a bottle at $6.99 a pour. It is sold through LCBO stores only, so there is no agency warehouse stock.",
      "basis": "list"
     }
    ],
@@ -368,7 +368,7 @@
     },
     {
      "h": "The price",
-     "t": "They pay $47.00 a bottle, or $282.00 for a case of 6, with 309 cases in the warehouse. At $160 it is 3.4 times cost. It lands level with Masciarelli Marina Cvetic Montepulciano d'Abruzzo at $160, and just under Domaine Roger Perrin Châteauneuf-du-Pape at $163. There is no glass price, as this is a magnum.",
+     "t": "You pay $47.00 a bottle, or $282.00 for a case of 6, with 309 cases in the warehouse. At $160 it is 3.4 times cost. It lands level with Masciarelli Marina Cvetic Montepulciano d'Abruzzo at $160, and just under Domaine Roger Perrin Châteauneuf-du-Pape at $163. There is no glass price, as this is a magnum.",
      "basis": "list"
     }
    ],

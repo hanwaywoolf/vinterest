@@ -100,3 +100,7 @@ The brief is written from what a rep actually has, the prospect's wine list, coc
 ## No sourcing in a pitch
 
 A pitch never says where a fact came from or that one is missing (Carey, 28 Nov 2026): no "the sheet", "the producer doesn't say", "our estimate"; the sheet has been read and worked out, a grape tells you what a wine tastes of, and the rep states it plainly. The prompt says so, its facts call inferred fields "inferred" and leave out what's missing, `SellerVinny.SOURCE` drops a piece that names the sheet or a missing note, and the hand-written brief follows it; `basis` stays as a tag for the screens only.
+
+## Said to the buyer
+
+Everything a rep would say is said to the buyer, in the second person (Carey, 28 Nov 2026: "your list", "your three Chardonnays", "you pay"; never "their list" or "they pay"): the openings' lines, the one thing to say, the pitch paragraphs, dish lines and answers to objections, by hand or by Vinny, and the engine's own opening lines. The prompt says so, `SellerVinny.voice` drops a piece that talks about the buyer, and the screens' own labels for the rep ("What their list leaves open", "on their list") stay in the third person, since those are said to the rep.

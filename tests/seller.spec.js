@@ -259,3 +259,14 @@ test('a pitch never says where a fact came from: no sheet, no missing notes', as
       hand: [...Object.values(hand.openings), ...Object.values(hand.bottles).flatMap((x) => [x.say, ...x.story.map((p) => p.t), ...Object.values(x.dishes), ...x.objections.map((o) => o.q + ' ' + o.a)])].filter((t) => SellerVinny.SOURCE.test(t)) }; });
   expect(r.facts).toBe(false); expect(r.kept).toEqual(['At the table']); expect(r.why).toContain('where a fact came from'); expect(r.hand).toEqual([]);
 });
+
+test('what a rep says is said to the buyer: your list, you pay, never their list or they pay', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => { const lines = (b) => [...Object.values(b.openings), ...Object.values(b.bottles).flatMap((x) => [x.say, ...x.story.map((p) => p.t), ...Object.values(x.dishes), ...x.objections.map((o) => o.a)])];
+    const B = SellerMatch.briefs(), c = SellerVinny.ctx(), prompt = SellerVinny.prompt(c), id = c.short[0].item.id;
+    const out = SellerVinny.clean({ openings: {}, bottles: { [id]: { say: 'Your list has a plain gap right here today.', story: [{ h: 'The price', t: 'They pay $21.10 a bottle and their usual multiple applies.', basis: 'list' }, { h: 'At the table', t: 'Softer than the Chablis you pour by the glass.', basis: 'list' }], dishes: {}, objections: [] } } }, c, prompt);
+    return { hand: lines(B.hand).filter((t) => SellerVinny.voice(t)), vinny: lines(B.vinny).filter((t) => SellerVinny.voice(t)), engine: SellerMatch.answered({ plain: true }).map((o) => o.engineFact).filter((t) => SellerVinny.voice(t)),
+      kept: out.doc.bottles[id].story.map((p) => p.h), why: out.report.dropped.map((d) => d.why).join('|'), guests: SellerVinny.voice('Guests know the name, and they order it without opening the list.') }; });
+  expect(r.hand).toEqual([]); expect(r.vinny).toEqual([]); expect(r.engine).toEqual([]);
+  expect(r.kept).toEqual(['At the table']); expect(r.why).toContain('talks about the buyer'); expect(r.guests).toBe(false);
+});
