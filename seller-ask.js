@@ -5,8 +5,8 @@
    with where it came from, a title and its text:
    - the consumer app's knowledge base (data/knowledge.json: 50 grapes and about 60 regions, checked), its Wine Skills
      guides, the facts behind its quiz questions, the Explore Next styles and the wine tidbits;
-   - Teams' training for the restaurant being visited: each wine's card (the line to say, the taste, serving) and each
-     dish's pairing with its reasons;
+   - the prospect, as the seller gave it to us: its list and menu as printed, with Seller's own read of each wine's
+     style and of the wines on the list we would pour with each dish (never a restaurant's Teams data);
    - Seller's catalogue for the agency: every listing with what is known about it.
    A question pulls the few units that bear on it (`retrieve`: the words it shares with a unit, its title counting
    most, plus the bottle whose card is open), and those go to the model after the part of the prompt that never
@@ -38,9 +38,10 @@ const SellerAsk={
     (typeof QUIZ_TOPICS!=='undefined'&&Array.isArray(QUIZ_TOPICS)?QUIZ_TOPICS:[]).forEach(t=>Object.values(t.questions||{}).forEach(qs=>(qs||[]).forEach(q=>{ if(q&&q.fact) add(this._unit('Wine Basics',t.label,`${q.q} ${(q.opts||[])[q.a]||''}. ${q.fact}`)); })));
     (typeof EXPLORE_STYLES!=='undefined'&&Array.isArray(EXPLORE_STYLES)?EXPLORE_STYLES:[]).forEach(s=>add(this._unit('Styles',s.name,`${s.name}, ${s.type} from ${[s.region,s.country].filter(Boolean).join(', ')}, made from ${(s.grapes||[]).join(', ')}. ${s.adds?'It adds '+s.adds+'. ':''}${typeof s.learn==='string'?s.learn:''}`,(s.grapes||[]).join(' ')+' '+(s.region||''))));
     ((typeof WineDeep!=='undefined'&&WineDeep.GENERAL)||[]).forEach(t=>add(this._unit('Wine facts','',t)));
-    // Teams, for this restaurant: the wines' cards and the dishes' pairings (ours, never something they told us).
-    TeamBuyer.wines().forEach(w=>{ const c=TeamData.card(w.id); if(!c) return; const st=c.style||{};
-      add(this._unit('Your list',TeamData.label(w),`${TeamData.label(w)}: ${[w.type,(w.grapes||[]).join(', '),[w.region,w.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}. ${[w.glass&&'Glass '+w.glass,w.bottle&&'bottle '+w.bottle].filter(Boolean).join(', ')}. ${c.say||c.hook||''} ${c.taste?'Tastes of '+(Array.isArray(c.taste)?c.taste.join(', '):c.taste)+'.':''}${st.body?` Body ${st.body}/5, acidity ${st.acid||st.acidity||'?'}/5, tannin ${st.tannin||0}/5.`:''}${c.serve?` Serve: ${typeof c.serve==='string'?c.serve:JSON.stringify(c.serve)}.`:''}`,[w.producer,(w.grapes||[]).join(' '),w.region].join(' '))); });
+    // The prospect: its list as printed with Seller's own read of each wine's style, and the wines on the list we would
+    // pour with each dish (SellerProspect: ours, worked out from the upload alone; never a restaurant's Teams data).
+    TeamBuyer.wines().forEach(w=>{ const st=(TeamData.card(w.id)||{}).style, sh=SellerMatch.shape(w);
+      add(this._unit('Your list',TeamData.label(w),`${TeamData.label(w)}: ${[w.type,(w.grapes||[]).join(', '),[w.region,w.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}. ${[w.glass&&'Glass '+w.glass,w.bottle&&'bottle '+w.bottle].filter(Boolean).join(', ')||'No price printed'}.${st?` ${SellerMatch.styleWords({style:st,type:sh.kind==='fortified'?'fortified':w.type})}.`:''}`,[w.producer,(w.grapes||[]).join(' '),w.region].join(' '))); });
     TeamData.dishes().forEach(d=>{ const p=TeamData.pairing(d.id); if(!p||!(p.best||[]).length) return; const nm=id=>{ const w=TeamData.wine(id); return w?TeamData.short(w):''; };
       add(this._unit('Your menu',d.name,`${d.name}${d.desc?` (${d.desc})`:''}. On your list we would pour: ${p.best.map(b=>`${nm(b.id)}${b.why?' because '+String(b.why).replace(/\.$/,''):''}`).filter(Boolean).join('; ')}.${p.avoid&&nm(p.avoid.id)?` Steer away from ${nm(p.avoid.id)}.`:''}`,d.desc||'')); });
     // Seller: the agency's catalogue.

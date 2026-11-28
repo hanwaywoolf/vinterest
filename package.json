@@ -38,6 +38,7 @@
     "team:cost": "node scripts/team-cost.mjs",
     "team:intake": "node scripts/team-intake.mjs",
     "seller:brief": "node scripts/seller-brief.mjs",
+    "seller:prospect": "node scripts/seller-prospect.mjs",
     "seller:catalogue": "node scripts/seller-catalogue.mjs"
   },
   "keywords": [

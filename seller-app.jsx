@@ -39,10 +39,10 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
       <ScreenErrorBoundary><SellerAskVinny tab={tab} card={card}/></ScreenErrorBoundary>
     </div>
   </DeckTheme.Provider>; }
-// The prospect: Eloise unless the address names another Teams restaurant (?venue=social). One without a buyer review
-// (shop prices, `npm run team:buyer -- <seed>`) is matched on thinner evidence.
-const SELLER_SEED=(()=>{ try{ const q=new URLSearchParams(location.search).get('venue'), k=q&&(TeamSample.ALIAS[q]||q); return k&&TeamSample.SEEDS[k]&&k!=='sample'?k:'eloise'; }catch(e){ return 'eloise'; } })();
-TeamSample.load(SELLER_SEED);
+// The prospect: Seller's own file for it (seller-prospect.js), built from the list, cocktails and menu the seller gave
+// us and Seller's own reading of them. Never a Teams restaurant's training, team or sales.
+const SELLER_SEED=(()=>{ try{ const q=new URLSearchParams(location.search).get('venue'); return q&&SellerProspect.seeds().includes(q)?q:'eloise'; }catch(e){ return 'eloise'; } })();
+SellerProspect.load(SELLER_SEED);
 // ?words=vinny (or draft, hand) opens on that writer's brief, for a link that shows one of them.
 try{ const w=new URLSearchParams(location.search).get('words'); if(['vinny','draft','hand'].includes(w)) SellerMatch._pick=w; }catch(e){}
 TeamBrand.apply(true);
