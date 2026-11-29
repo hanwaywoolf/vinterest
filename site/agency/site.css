@@ -193,8 +193,9 @@ section { padding: clamp(90px, 11vw, 170px) 0 0; position: relative; }
 .ticker { overflow: hidden; }
 .ticker > div { display: flex; width: max-content; animation: run 60s linear infinite; }
 .ticker.said { margin-top: clamp(36px, 5vw, 64px); }
-.ticker.said span { font-size: clamp(28px, 4.4vw, 68px); font-weight: 300; letter-spacing: -0.02em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(244, 241, 234, 0.34); padding: 0 34px; }
-.ticker.said span:nth-child(3n + 1) { color: var(--ink); -webkit-text-stroke: 0; }
+.ticker.said span { font-size: clamp(28px, 4.4vw, 68px); font-weight: 300; letter-spacing: -0.02em; white-space: nowrap; color: rgba(244, 241, 234, 0.5); padding: 0 34px; }
+.ticker.said span:nth-child(odd) { color: var(--ink); }
+.ticker.said span:nth-child(3n) { color: var(--gold); }
 @keyframes run { to { transform: translateX(-50%); } }
 
 /* Why: the two calls side by side. */
