@@ -411,6 +411,10 @@ function _SFiles({label,need,hint,files,add,drop,testid}){ const T=useTheme(), a
   </div>; }
 function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc(), I=SellerIntake, phone=useLayoutSize()==='phone';
   const [form,setForm]=React.useState({name:(start&&start.name)||'',city:(start&&start.city)||'',region:'',currency:SellerMarket.get().currency}), [files,setFiles]=React.useState({list:[],menu:[],drinks:[]}), [step,setStep]=React.useState('form'), [prog,setProg]=React.useState({}), [res,setRes]=React.useState(null), [err,setErr]=React.useState(null);
+  const [site,setSite]=React.useState(''), [web,setWeb]=React.useState({busy:false,step:'',err:null,got:null});
+  const fromWeb=()=>{ const a=site.trim(); if(!a||web.busy) return; setWeb({busy:true,step:'Opening their website',err:null,got:null});
+    I.web(a,t=>setWeb(w=>({...w,step:t}))).then(r=>{ setFiles(s=>({list:[...s.list,...r.found.list],menu:[...s.menu,...r.found.menu],drinks:[...s.drinks,...r.found.drinks]})); setForm(f=>({...f,name:f.name||r.name})); setWeb({busy:false,step:'',err:null,got:r}); })
+      .catch(e=>setWeb({busy:false,step:'',err:(e&&e.message)||"The website couldn't be read.",got:null})); };
   const add=k=>picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>I.prepare({...x,name:f.name})).catch(()=>null))).then(xs=>setFiles(s=>({...s,[k]:[...s[k],...xs.filter(Boolean)]})));
   const drop=k=>i=>setFiles(s=>({...s,[k]:s[k].filter((_,j)=>j!==i)}));
   const usable=k=>files[k].filter(f=>!f.big), ready=form.name.trim()&&usable('list').length>0;
@@ -431,8 +435,21 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
     <div style={{maxWidth:980,margin:'0 auto'}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:26}}><SellerLogo size={16}/>{step!=='building'&&<TeamBtn onClick={close} testid="seller-intake-close">Cancel</TeamBtn>}</div>
       {step==='form'&&<div>
-        {head('New prospect','Upload their wine list and menu, and get a visit brief.')}
-        <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'2fr 1.3fr auto',gap:14,alignItems:'end',marginBottom:18}}>
+        {head('New prospect','Give us their website, or their wine list and menu, and get a visit brief.')}
+        <div data-testid="seller-intake-web" style={{border:`1px solid ${_alpha(acc,0.45)}`,background:_alpha(acc,0.05),padding:'16px 18px',marginBottom:18}}>
+          <label style={{...lab,color:acc}} htmlFor="si-site">Their website</label>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
+            <input id="si-site" data-testid="seller-intake-site" style={{...inp,flex:1,minWidth:220,width:'auto'}} value={site} onChange={e=>setSite(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') fromWeb(); }} placeholder="restaurant.com" autoComplete="off" inputMode="url"/>
+            <TeamBtn primary disabled={web.busy||!site.trim()} onClick={fromWeb} testid="seller-intake-find">{web.busy?'Looking…':'Find their lists'}</TeamBtn></div>
+          {web.busy&&<div data-testid="seller-intake-web-step" style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:10}}>{web.step}…</div>}
+          {web.err&&<div data-testid="seller-intake-web-error" style={{fontSize:14,fontFamily:C.P,color:'#F58B7C',marginTop:10,lineHeight:1.5}}>{web.err} You can still add the files below.</div>}
+          {web.got&&<div data-testid="seller-intake-web-found" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.55}}>
+            {['list','menu','drinks'].filter(k=>!web.got.missing.includes(k)).length?<>Found on {web.got.host}: {['list','menu','drinks'].filter(k=>!web.got.missing.includes(k)).map(k=>I.KINDS[k].label.toLowerCase()).join(', ')}. They're added below; take out anything that isn't right.</>:<>Nothing we could read was found on {web.got.host}.</>}
+            {web.got.missing.length>0&&<div data-testid="seller-intake-web-missing" style={{color:'#F2B84B'}}>Not found: {web.got.missing.map(k=>I.KINDS[k].label.toLowerCase()).join(', ')}. {web.got.missing.includes('list')?'Add the wine list below to go on.':'Add it below if they have one.'}</div>}
+            {web.got.notes.map((n,k)=><div key={k} style={{color:T.mid}}>{n}</div>)}</div>}
+          {!web.busy&&!web.err&&!web.got&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>We look for their wine list, menu and cocktail list and read them as they're published. Or add the files yourself below.</div>}
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'2fr 1.2fr 1.1fr auto',gap:14,alignItems:'end',marginBottom:18}}>
           <div><label style={lab} htmlFor="si-name">Restaurant</label><input id="si-name" data-testid="seller-intake-name" style={inp} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Its name as you'd say it" autoComplete="off"/></div>
           <div><label style={lab} htmlFor="si-city">City</label><input id="si-city" data-testid="seller-intake-city" style={inp} value={form.city} onChange={e=>setForm({...form,city:e.target.value})} autoComplete="off"/></div>
           <div><label style={lab} htmlFor="si-region">State or province</label><input id="si-region" data-testid="seller-intake-region" style={inp} value={form.region} onChange={e=>setForm({...form,region:e.target.value})} placeholder="Says what local wine means" autoComplete="off"/></div>

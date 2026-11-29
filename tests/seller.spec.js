@@ -696,3 +696,94 @@ test('practise: any wine in the catalogue has a lesson and questions with honest
   await page.getByTestId('seller-learn-f-done').click();
   await expect(page.getByTestId('seller-learn-row')).toHaveCount(1);
 });
+
+test('the Worker reads one public page or file for Agency, and nothing it shouldn\'t', async () => {
+  const path = require('path'), fs = require('fs');
+  const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-fetch-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
+  const realFetch = global.fetch, asked = [];
+  const html = '<html><head><title>Chez Test | Toronto</title><style>.x{}</style></head><body><script>var a="<a href=/nope>x</a>"</script><nav><a href="/menus">Menus</a><a href="/files/wine-list.pdf">Wine List</a><a href="https://cdn.other.example.org/x.pdf">Cocktails</a><a href="http://10.0.0.5/admin">Admin</a><a href="mailto:a@b.co">Mail</a></nav><h1>Dinner</h1><p>Steak frites &amp; b&eacute;arnaise $42</p><div>Tart<br>$14</div><iframe src="/embed/menu"></iframe></body></html>';
+  global.fetch = async (u, init = {}) => { asked.push(String(u) + ' ' + ((init.headers || {})['user-agent'] || '').slice(0, 15));
+    const p = new URL(u);
+    if (p.pathname === '/robots.txt') return new Response(p.hostname === 'closed.example.org' ? 'User-agent: *\nDisallow: /' : 'User-agent: *\nDisallow: /private\nAllow: /', { status: 200, headers: { 'content-type': 'text/plain' } });
+    if (p.pathname === '/old') return new Response('', { status: 302, headers: { location: 'https://www.cheztest.example.org/' } });
+    if (p.pathname === '/inside') return new Response('', { status: 302, headers: { location: 'http://192.168.1.1/' } });
+    if (p.pathname.endsWith('.pdf')) return new Response(new Uint8Array([37, 80, 68, 70, 45]), { status: 200, headers: { 'content-type': 'application/pdf' } });
+    if (p.pathname === '/gone') return new Response('no', { status: 404, headers: { 'content-type': 'text/html' } });
+    return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }); };
+  const call = async (body, origin = 'https://vinterest.pages.dev') => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-fetch', { method: 'POST', headers: { origin, 'content-type': 'application/json', 'cf-connecting-ip': '9.9.9.' + Math.floor(Math.random() * 250) }, body: JSON.stringify(body) }), {}, { waitUntil() {} }); return { status: r.status, j: await r.json() }; };
+  try {
+    // Only a named public host on the default port: never an IP, localhost, an internal name, a port or a file scheme.
+    for (const bad of ['http://127.0.0.1/', 'localhost', 'http://10.0.0.5/x', 'https://intranet/', 'https://site.internal/', 'https://ok.example.org:8443/', 'file:///etc/passwd', 'https://user:pw@ok.example.org/', '']) expect((await call({ url: bad })).status, bad).toBe(400);
+    expect(asked).toEqual([]);
+    expect((await call({ url: 'cheztest.example.org' }, 'https://evil.example.com')).status).toBe(403);
+    // A page: its title, its visible text line by line, and where its links go (public ones only).
+    const page = await call({ url: 'cheztest.example.org/old' });
+    expect(page.status).toBe(200); expect(page.j.kind).toBe('page'); expect(page.j.host).toBe('cheztest.example.org'); expect(page.j.title).toBe('Chez Test | Toronto');
+    expect(page.j.text).toContain('Steak frites & béarnaise $42'); expect(page.j.text).toContain('Tart\n$14'); expect(page.j.text).not.toMatch(/var a|\.x\{/);
+    const hrefs = page.j.links.map((l) => l.href);
+    expect(hrefs).toEqual(expect.arrayContaining(['https://www.cheztest.example.org/menus', 'https://www.cheztest.example.org/files/wine-list.pdf', 'https://cdn.other.example.org/x.pdf', 'https://www.cheztest.example.org/embed/menu']));
+    expect(hrefs.some((h) => /10\.0\.0\.5|mailto|nope/.test(h))).toBe(false);
+    expect(asked.every((a) => a.endsWith('VinterestAgency'))).toBe(true); // it says who it is
+    // A file comes back as the file.
+    const pdf = await call({ url: 'https://www.cheztest.example.org/files/wine-list.pdf', file: true });
+    expect(pdf.j.kind).toBe('pdf'); expect(pdf.j.name).toBe('wine-list.pdf'); expect(Buffer.from(pdf.j.data, 'base64').toString()).toBe('%PDF-');
+    // A redirect to somewhere private is not followed, a site that says no is left alone, and a missing page says so.
+    expect((await call({ url: 'https://www.cheztest.example.org/inside' })).j.code).toBe('redirect');
+    expect((await call({ url: 'https://closed.example.org/menu' })).j.code).toBe('robots');
+    expect((await call({ url: 'https://www.cheztest.example.org/private/x' })).j.code).toBe('robots');
+    expect((await call({ url: 'https://www.cheztest.example.org/gone' })).j.code).toBe('status_404');
+  } finally { global.fetch = realFetch; }
+});
+
+test('a prospect is loaded from its website: the wine list PDF, the menu page and the cocktails are found and read', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const menuText = ['Dinner', 'Seared scallop $24', 'Steak frites $42', 'Roast chicken $34', 'Burrata $19', 'Tart $14', 'Linguine $28', 'Caesar $17'].join('\n');
+  const pages = {
+    'https://cheztest.example.org/': { kind: 'page', url: 'https://www.cheztest.example.org/', host: 'cheztest.example.org', title: 'Chez Test | Modern bistro', text: 'Welcome to Chez Test. Open Tuesday to Sunday.', links: [
+      { href: 'https://www.cheztest.example.org/menus', text: 'Menus' }, { href: 'https://www.cheztest.example.org/reservations', text: 'Reservations' }, { href: 'https://www.cheztest.example.org/private-dining', text: 'Private dining menu' }, { href: 'https://www.instagram.com/cheztest', text: 'Instagram' }] },
+    'https://www.cheztest.example.org/menus': { kind: 'page', url: 'https://www.cheztest.example.org/menus', host: 'cheztest.example.org', title: 'Menus', text: 'Our menus', links: [
+      { href: 'https://www.cheztest.example.org/menus/dinner', text: 'Dinner' }, { href: 'https://www.cheztest.example.org/menus/brunch', text: 'Brunch' }, { href: 'https://cdn.files.example.net/a/wine-list-nov.pdf', text: 'Wine List' }, { href: 'https://www.cheztest.example.org/menus/cocktails', text: 'Cocktails' }] },
+    'https://www.cheztest.example.org/menus/dinner': { kind: 'page', url: 'https://www.cheztest.example.org/menus/dinner', host: 'cheztest.example.org', title: 'Dinner', text: menuText, links: [] },
+    'https://www.cheztest.example.org/menus/cocktails': { kind: 'page', url: 'https://www.cheztest.example.org/menus/cocktails', host: 'cheztest.example.org', title: 'Cocktails', text: ['Cocktails', 'Negroni $17', 'Martini $19', 'Paloma $16', 'Spritz $15', 'Old Fashioned $18', 'Sour $17'].join('\n'), links: [] },
+    'https://cdn.files.example.net/a/wine-list-nov.pdf': { kind: 'pdf', url: 'https://cdn.files.example.net/a/wine-list-nov.pdf', name: 'wine-list-nov.pdf', type: 'application/pdf', data: Buffer.from('%PDF-1.4 not a real pdf').toString('base64'), size: 22 },
+  };
+  const asked = [];
+  await page.route('**/agency-fetch', async (route) => { const b = route.request().postDataJSON(), u = /^https?:/.test(b.url) ? b.url : 'https://' + b.url + '/', hit = pages[u]; asked.push(u);
+    await route.fulfill(hit ? { status: 200, contentType: 'application/json', body: JSON.stringify(hit) } : { status: 502, contentType: 'application/json', body: JSON.stringify({ error: "There's no page at that address.", code: 'status_404' }) }); });
+  await page.evaluate(() => { window.__calls = []; window.claude = { complete: async ({ purpose, messages }) => { const c = messages[0].content, text = c.filter((b) => b.type === 'text').map((b) => b.text).join('\n'), doc = c.find((b) => b.type !== 'text');
+      window.__calls.push({ purpose, doc: doc ? doc.type : 'text', page: /as the restaurant's website shows it/.test(text), scallop: /Seared scallop \$24/.test(text), negroni: /Negroni \$17/.test(text) });
+      if (/"wines":\[/.test(text)) return JSON.stringify({ wines: [{ sec: 'White', p: 'Domaine Test', n: 'Chablis', v: '2023', t: 'white', r: 'Chablis', c: 'France', g: ['Chardonnay'], gb: 'label', bt: '110', gl: '23' }, { sec: 'Red', p: 'Bodega Test', n: 'Rioja Reserva', v: '2019', t: 'red', r: 'Rioja', c: 'Spain', g: ['Tempranillo'], gb: 'label', bt: '84' }] });
+      if (/"dishes":\[/.test(text)) return JSON.stringify({ dishes: [{ name: 'Seared scallop', section: 'Starters', price: '24' }, { name: 'Steak frites', section: 'Mains', price: '42' }] });
+      return JSON.stringify({ cocktails: [{ name: 'Negroni', price: '17', ingredients: ['gin', 'Campari', 'vermouth'] }] }); } }; });
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-new-prospect').click();
+  await page.getByTestId('seller-intake-site').fill('cheztest.example.org');
+  await page.getByTestId('seller-intake-find').click();
+  await expect(page.getByTestId('seller-intake-web-found')).toContainText('wine list, menu, cocktail list');
+  await expect(page.getByTestId('seller-intake-web-missing')).toHaveCount(0);
+  await expect(page.getByTestId('seller-intake-name')).toHaveValue('Chez Test'); // from the site's title, since none was typed
+  // It looked where a person would: the Menus page, then dinner (never brunch, reservations, private dining or Instagram).
+  expect(asked.some((u) => /brunch|reserv|private|instagram/.test(u))).toBe(false);
+  await expect(page.getByTestId('seller-intake-list').getByTestId('seller-intake-file')).toContainText('Wine list from cheztest.example.org (PDF)');
+  await expect(page.getByTestId('seller-intake-menu').getByTestId('seller-intake-file')).toContainText('(web page)');
+  await page.getByTestId('seller-intake-read').click();
+  await expect(page.getByTestId('seller-intake-review')).toBeVisible();
+  await expect(page.getByTestId('seller-intake-n-wines')).toContainText('2');
+  const calls = await page.evaluate(() => window.__calls);
+  expect(calls.filter((c) => c.purpose === 'seller_read').map((c) => c.doc).sort()).toEqual(['document', 'text', 'text']);
+  expect(calls.some((c) => c.page && c.scallop)).toBe(true); expect(calls.some((c) => c.page && c.negroni)).toBe(true);
+});
+
+test('a website with nothing readable says so and leaves the upload as it was', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  await page.route('**/agency-fetch', async (route) => { const b = route.request().postDataJSON();
+    if (/blocked/.test(b.url)) return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'This site asks not to be read by a program. Upload the file instead.', code: 'robots' }) });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ kind: 'page', url: 'https://www.empty.example.org/', host: 'empty.example.org', title: 'Empty', text: 'A restaurant. Book a table.', links: [{ href: 'https://www.empty.example.org/about', text: 'About' }] }) }); });
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-new-prospect').click();
+  await page.getByTestId('seller-intake-site').fill('blocked.example.org'); await page.getByTestId('seller-intake-find').click();
+  await expect(page.getByTestId('seller-intake-web-error')).toContainText('asks not to be read');
+  await page.getByTestId('seller-intake-site').fill('empty.example.org'); await page.getByTestId('seller-intake-find').click();
+  await expect(page.getByTestId('seller-intake-web-found')).toContainText('Nothing we could read');
+  await expect(page.getByTestId('seller-intake-web-missing')).toContainText('wine list');
+  expect(await page.getByTestId('seller-intake-file').count()).toBe(0);
+  await expect(page.getByTestId('seller-intake-list-pick')).toBeVisible();
+});

@@ -332,6 +332,11 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleTts(request, env, ctx);
     }
+    if (url.pathname === "/agency-fetch") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleAgencyFetch(request, env);
+    }
     if (url.pathname === "/agency-api") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -465,6 +470,82 @@ function agencyUser(request, users) {
   let who = null; for (const [u, p] of Object.entries(users)) if (same(pass, p) && u.toLowerCase() === name) who = u.toLowerCase();
   return who;
 }
+/* Vinterest Agency reads a prospect's own website (seller-intake.js, docs/seller.md "A web address"): POST
+   /agency-fetch {url} fetches ONE public page or file for the rep and hands back what a reader needs: a page as its
+   visible text and its links (so the app can find the wine list, the menu and the cocktail list), a PDF or a picture
+   as the file itself. It is not a proxy for anything else: only http(s) on the default port to a named public host
+   (never an IP address, localhost or an internal name), each redirect checked the same way, the site's robots.txt
+   honoured, a size cap, a time limit, and the caller's origin and rate checked as for /claude. Nothing is stored. */
+const AGENCY_UA = "VinterestAgency/1.0 (+https://vinterest.agency; reads a restaurant's public menu for a wine rep)";
+const FETCH_MAX_PAGE = 1500000, FETCH_MAX_FILE = 12 * 1024 * 1024, FETCH_TEXT = 60000, FETCH_LINKS = 250, FETCH_MS = 12000, FETCH_HOPS = 5;
+function publicUrl(raw, base) {
+  let u; try { u = new URL(String(raw || "").trim(), base); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.port || u.username || u.password) return null;
+  const h = u.hostname.toLowerCase();
+  if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || /(^|\.)(localhost|local|internal|lan|home|corp|test|invalid|example)$/.test(h)) return null;
+  u.hash = ""; return u;
+}
+const _ent = (t) => String(t).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&eacute;/g, "é").replace(/&egrave;/g, "è").replace(/&ndash;|&mdash;/g, "-").replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(Number(n)); } catch (e) { return " "; } }).replace(/&#x([0-9a-f]+);/gi, (m, n) => { try { return String.fromCodePoint(parseInt(n, 16)); } catch (e) { return " "; } });
+/* A page as a reader would see it: its title, its visible text line by line, and where its links go. */
+function pageParts(html, base) {
+  const title = _ent((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const body = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template|head)\b[\s\S]*?<\/\1>/gi, " ");
+  const links = [], seen = new Set(), add = (href, text) => { const u = publicUrl(_ent(href), base); if (!u || seen.has(u.href) || links.length >= FETCH_LINKS) return; seen.add(u.href); links.push({ href: u.href, text: _ent(String(text || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120) }); };
+  body.replace(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (m, h, t) => { add(h, t || (/(?:aria-label|title)\s*=\s*["']([^"']+)["']/i.exec(m) || [])[1]); return m; });
+  body.replace(/<(?:iframe|embed|object)\b[^>]*?(?:src|data)\s*=\s*["']([^"']+)["']/gi, (m, h) => { add(h, "embedded"); return m; });
+  const text = _ent(body.replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/section|\/article|\/dt|\/dd)\b[^>]*>/gi, "\n").replace(/<\/(td|th|span)>/gi, " ").replace(/<[^>]+>/g, " ")).split("\n").map((l) => l.replace(/[ \t ]+/g, " ").trim()).filter(Boolean).join("\n").slice(0, FETCH_TEXT);
+  return { title, text, links };
+}
+/* Whether the site's robots.txt lets a general reader have this path (the `*` group, or one naming us). */
+function robotsAllow(txt, path) {
+  let on = false, mine = false; const rules = [];
+  String(txt || "").split(/\r?\n/).forEach((line) => { const m = /^\s*([A-Za-z-]+)\s*:\s*(.*?)\s*(?:#.*)?$/.exec(line); if (!m) return; const k = m[1].toLowerCase(), v = m[2];
+    if (k === "user-agent") { const a = v.toLowerCase(); on = a === "*" || a.includes("vinterest"); if (a.includes("vinterest")) mine = true; return; }
+    if (on && (k === "disallow" || k === "allow") && v) rules.push({ allow: k === "allow", v }); });
+  let best = null; rules.forEach((r) => { const re = new RegExp("^" + r.v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$")); if (re.test(path) && (!best || r.v.length > best.v.length)) best = r; });
+  return !best || best.allow;
+}
+async function fetchPublic(u, accept) {
+  for (let hop = 0; hop < FETCH_HOPS; hop++) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), FETCH_MS);
+    let r; try { r = await fetch(u.href, { redirect: "manual", signal: ctl.signal, headers: { "user-agent": AGENCY_UA, accept: accept || "text/html,application/pdf,image/*;q=0.9,*/*;q=0.5", "accept-language": "en" } }); } finally { clearTimeout(t); }
+    if (r.status >= 300 && r.status < 400 && r.headers.get("location")) { const next = publicUrl(r.headers.get("location"), u.href); if (!next) return { bad: true }; u = next; continue; }
+    return { r, u };
+  }
+  return { bad: true };
+}
+async function handleAgencyFetch(request, env) {
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  let b = null; try { b = JSON.parse((await request.text()).slice(0, 4000)); } catch (e) {}
+  const raw = b && typeof b.url === "string" ? b.url.trim() : "", start = publicUrl(/^[a-z]+:\/\//i.test(raw) ? raw : "https://" + raw);
+  if (!raw || !start) return json(400, { error: "That doesn't look like a website's address.", code: "bad_url" });
+  const cant = (why, code, status) => json(status || 502, { error: why, code });
+  try {
+    // The site's own word on being read by a program, where it gives one.
+    if (!b.file) { try { const rb = await fetchPublic(new URL("/robots.txt", start.href), "text/plain"); if (rb.r && rb.r.ok && /text/.test(rb.r.headers.get("content-type") || "") && !robotsAllow((await rb.r.text()).slice(0, 200000), start.pathname + start.search)) return cant("This site asks not to be read by a program. Upload the file instead.", "robots", 403); } catch (e) {} }
+    const got = await fetchPublic(start);
+    if (got.bad) return cant("That address led somewhere we can't follow.", "redirect");
+    const { r, u } = got, type = (r.headers.get("content-type") || "").toLowerCase(), len = Number(r.headers.get("content-length")) || 0;
+    if (r.status === 401 || r.status === 403) return cant("The site wouldn't let us in. Upload the file instead.", "refused");
+    if (!r.ok) return cant(r.status === 404 ? "There's no page at that address." : "The site didn't answer properly.", "status_" + r.status);
+    const isPdf = /pdf/.test(type) || /\.pdf($|\?)/i.test(u.pathname), isImg = /^image\/(jpe?g|png|webp)/.test(type);
+    if (isPdf || isImg) {
+      if (len > FETCH_MAX_FILE) return cant("That file is too large to read from the web. Download it and upload it instead.", "too_large", 413);
+      const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length > FETCH_MAX_FILE) return cant("That file is too large to read from the web. Download it and upload it instead.", "too_large", 413);
+      let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      const name = decodeURIComponent(u.pathname.split("/").pop() || "").slice(0, 80) || (isPdf ? "file.pdf" : "picture");
+      return json(200, { kind: isPdf ? "pdf" : "image", url: u.href, name, type: isPdf ? "application/pdf" : type.split(";")[0], data: btoa(bin), size: buf.length });
+    }
+    if (!/html|text\/plain|xml/.test(type)) return cant("That address isn't a page or a file we can read.", "type");
+    if (len > FETCH_MAX_PAGE) return cant("That page is too large to read.", "too_large", 413);
+    const html = (await r.text()).slice(0, FETCH_MAX_PAGE), parts = /html|xml/.test(type) || /<html|<body|<div/i.test(html) ? pageParts(html, u.href) : { title: "", text: html.slice(0, FETCH_TEXT), links: [] };
+    return json(200, { kind: "page", url: u.href, host: u.hostname.replace(/^www\./, ""), ...parts });
+  } catch (e) {
+    return cant(e && e.name === "AbortError" ? "The site took too long to answer." : "The site couldn't be reached.", "unreachable");
+  }
+}
+
 async function handleAgency(request, env) {
   const users = agencyUsers(env);
   // Set but unreadable is said plainly (smart quotes or a missing brace are easy to paste in): it would otherwise look switched off.

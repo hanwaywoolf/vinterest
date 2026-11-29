@@ -20,7 +20,7 @@ const SellerIntake={
   KINDS:{list:{label:'Wine list',key:'wines'},menu:{label:'Menu',key:'dishes'},drinks:{label:'Cocktail list',key:'cocktails'}},
   _tpl(kind){ return kind==='list'?_loadTextSync('prompts/team-list.txt'):kind==='menu'?_loadTextSync('prompts/team-menu.txt'):_loadTextSync('prompts/seller-read-cocktails.txt'); },
   /* The file's size as sent (base64 is a third larger than the file), and whether it can go. */
-  tooBig(f){ return (f.data||'').length*0.75>this.MAX_FILE; },
+  tooBig(f){ return f.kind!=='text'&&(f.data||'').length*0.75>this.MAX_FILE; },
   /* A PDF cut into two-page PDFs (pdf-lib, in Agency's bundle as VinterestPDF), so each call carries only the pages it
      reads: a long list is no dearer per call, never over the Worker's size limit as a whole, and no reader has to
      count pages. null when it's two pages or fewer, or can't be opened (then it goes whole, as before). */
@@ -37,18 +37,68 @@ const SellerIntake={
       if(f.parts){ f.parts.forEach(p=>out.push({f:p,label:`${name}, ${p.span}`,scope:'Read the whole document.'})); return; }
       if(f.kind==='pdf'){ const n=TeamData.pdfPages(f.data);
         for(let p=1;p<=n;p+=P){ const to=Math.min(n,p+P-1), span=to>p?`pages ${p} to ${to}`:`page ${p}`; out.push({f,label:n>1?`${name}, ${span}`:name,scope:n<=P?'Read the whole document.':`This PDF has ${n} pages. Read ONLY ${span}; another reader covers the rest.`}); } }
+      else if(f.kind==='text'){ const bits=this.pieces(f.data); bits.forEach((t,k)=>out.push({f:{kind:'text',data:t},label:bits.length>1?`${name}, part ${k+1}`:name,scope:bits.length>1?'This is one part of a longer page. Read all of this part; another reader covers the rest.':'Read the whole page.'})); }
       else out.push({f,label:name,scope:'Read the whole image.'}); });
     return out; },
+  /* A page's text in pieces a reader can hold, cut between lines. */
+  PIECE:9000,
+  pieces(text){ const out=[]; let cur=''; String(text||'').split('\n').forEach(l=>{ if(cur.length+l.length+1>this.PIECE&&cur){ out.push(cur); cur=''; } cur+=(cur?'\n':'')+l; }); if(cur.trim()) out.push(cur); return out; },
   /* Resolves to {rows, parts:[{label,n,failed}]}. onStep(done,total) as each part lands. */
   async read(kind,files,cur,onStep){ const jobs=this.jobs(files), tpl=this._tpl(kind).replace('{{currency}}',`${cur.code} (${cur.sym})`), key=this.KINDS[kind].key, parts=[]; let done=0, next=0;
     onStep&&onStep(0,jobs.length);
-    const one=async(j,k)=>{ const block=j.f.kind==='pdf'?{type:'document',source:{type:'base64',media_type:'application/pdf',data:j.f.data}}:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:j.f.data}};
+    const one=async(j,k)=>{ const block=j.f.kind==='text'?{type:'text',text:`The page, as the restaurant's website shows it:\n\n${j.f.data}\n\n---\n`}:j.f.kind==='pdf'?{type:'document',source:{type:'base64',media_type:'application/pdf',data:j.f.data}}:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:j.f.data}};
       let rows=null, why='';
       for(let t=0;t<this.TRIES&&!rows;t++){ try{ const got=TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:[block,{type:'text',text:tpl.replace('{{scope}}',j.scope)}]}]})); if(got&&Array.isArray(got[key])) rows=got[key]; else why="the answer couldn't be read"; }catch(e){ why=(e&&e.message)||String(e); if(e&&(e.code==='rate_limited'||e.code==='body_too_large')) break; } }
       parts[k]={label:j.label,n:rows?rows.length:0,failed:!rows,why:rows?'':why,rows:rows||[]}; done++; onStep&&onStep(done,jobs.length); };
     const worker=async()=>{ while(next<jobs.length){ const k=next++; await one(jobs[k],k); } };
     await Promise.all(Array.from({length:Math.min(this.AT_ONCE,jobs.length)},worker));
     return {rows:parts.flatMap(p=>p.rows),parts:parts.map(({rows,...p})=>p)}; },
+
+  /* ---- a web address (docs/seller.md "A web address") ----
+     A restaurant's own site, in place of files: `web(address)` asks the Worker's /agency-fetch for the page, finds
+     where the wine list, the menu and the cocktail list are (a link's words and address, a PDF before a page), and
+     brings each back as a file the same reader takes: a PDF cut as an upload is, a page as its text. One level of
+     links is followed (a "Menus" page that only lists its PDFs). What it couldn't find it says, and the rep uploads
+     that part. Nothing is guessed: a page with no prices on it is never passed off as a menu. */
+  WORDS:{list:/\b(wine|wines|vin|vins|vino|vini|cellar|bottle list|by the glass)\b/i,drinks:/\b(cocktail|cocktails|drinks?|beverages?|bar menu|spirits|libations)\b/i,menu:/\b(menus?|dinner|food|lunch|carte|a la carte|kitchen|eat|dining|mains)\b/i},
+  SKIP:/brunch|breakfast|kids|children|catering|private|events?\b|gift|career|jobs|reserv|book(ing)?\b|contact|about|press|instagram|facebook|twitter|tiktok|linkedin|mailto|order online|delivery|take ?out|takeaway|shop|merch|privacy|terms|login|account|cart|newsletter|group|christmas|valentine|new year|happy hour|dessert/i,
+  PREFER:{menu:/dinner|a la carte|main|evening|food/i,list:/wine list|wine/i,drinks:/cocktail/i},
+  _get(url,file){ let res; return fetch(Platform.api('/agency-fetch'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,...(file?{file:true}:{})})}).catch(()=>{ throw new Error("The website couldn't be reached from here."); })
+      .then(r=>{ res=r; return r.json().catch(()=>null); }).then(j=>{ if(!res.ok||!j) throw Object.assign(new Error((j&&j.error)||"The website couldn't be read."),{code:j&&j.code}); return j; }); },
+  /* How many prices a page's text holds: what tells a menu from a page about the restaurant. */
+  prices(text){ return (String(text||'').match(/(?:[$£€]\s?\d{1,4}(?:\.\d{2})?)|(?:^|\s)\d{1,3}(?:\.\d{2})?\s*$/gm)||[]).length; },
+  /* A page's links sorted into the three things we want, best first. */
+  sort(page){ const host=h=>{ try{ return new URL(h).hostname.replace(/^www\./,''); }catch(e){ return ''; } }, home=host(page.url), out={list:[],menu:[],drinks:[]};
+    (page.links||[]).forEach(l=>{ const path=(()=>{ try{ return decodeURIComponent(new URL(l.href).pathname); }catch(e){ return ''; } })(), words=(l.text+' '+path.replace(/[-_/.+]+/g,' ')).toLowerCase(), pdf=/\.pdf($|\?)/i.test(l.href), same=host(l.href)===home;
+      if(l.href.replace(/[#?].*$/,'')===page.url.replace(/[#?].*$/,'')||this.SKIP.test(l.text)||(!pdf&&!same)) return; if(this.SKIP.test(path)&&!pdf) return;
+      ['list','drinks','menu'].some(k=>{ if(!this.WORDS[k].test(words)) return false; out[k].push({...l,pdf,score:(pdf?4:0)+(this.PREFER[k].test(words)?2:0)+(this.WORDS[k].test(l.text)?1:0)-(k==='menu'&&this.SKIP.test(words)?3:0)}); return true; }); });
+    Object.values(out).forEach(a=>a.sort((x,y)=>y.score-x.score)); return out; },
+  async _image(j){ try{ const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=`data:${j.type};base64,${j.data}`; }), k=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.86).split(',')[1]; }catch(e){ return null; } },
+  /* One link fetched and made into a file for the reader, or null with why. */
+  async _file(link,label,host){ const j=await this._get(link.href,true), from=`${label} from ${host}`;
+    if(j.kind==='pdf') return {file:await this.prepare({kind:'pdf',data:j.data,name:`${from} (PDF)`,web:j.url}),page:null};
+    if(j.kind==='image'){ const data=await this._image(j); return data?{file:{kind:'image',data,name:`${from} (picture)`,web:j.url},page:null}:{file:null,page:null}; }
+    return {file:this.prices(j.text)>=this.MIN_PRICES?{kind:'text',data:j.text,name:`${from} (web page)`,web:j.url}:null,page:j}; },
+  MIN_PRICES:6,
+  /* Resolves to {name, host, found:{list:[file], menu:[file], drinks:[file]}, missing:[kind], notes:[text]}. onStep(text) says what it's doing. */
+  async web(address,onStep){ const say=t=>{ try{ onStep&&onStep(t); }catch(e){} }, found={list:[],menu:[],drinks:[]}, notes=[], L=this.KINDS;
+    say('Opening their website'); const home=await this._get(address); if(home.kind!=='page'){ throw new Error('That address is a file, not a website. Download it and add it below.'); }
+    const host=home.host, pools=this.sort(home), tried=new Set(), name=String(home.title||'').split(/\s[|\-–—·:]\s/)[0].trim().slice(0,60);
+    const take=async(kind,link)=>{ if(tried.has(kind+link.href)) return false; tried.add(kind+link.href); say(`Reading their ${L[kind].label.toLowerCase()}`);
+      let got; try{ got=await this._file(link,L[kind].label,host); }catch(e){ notes.push(`${L[kind].label}: ${e.message}`); return false; }
+      if(got.file){ found[kind].push(got.file); return true; }
+      // A page that only lists its files (a "Menus" page): its own links are looked through once.
+      if(got.page){ const deeper=this.sort(got.page); ['list','drinks','menu'].forEach(k=>deeper[k].forEach(l=>{ if(!pools[k].some(x=>x.href===l.href)) pools[k].push({...l,deep:true}); })); Object.values(pools).forEach(a=>a.sort((x,y)=>y.score-x.score)); }
+      return false; };
+    for(const kind of ['menu','list','drinks']){ for(let n=0;n<3&&!found[kind].length&&pools[kind].length;n++){ const link=pools[kind].find(l=>!tried.has(kind+l.href)); if(!link) break; await take(kind,link); } }
+    // A second look once menu pages have shown their own links.
+    for(const kind of ['list','drinks','menu']){ for(let n=0;n<2&&!found[kind].length;n++){ const link=pools[kind].find(l=>!tried.has(kind+l.href)); if(!link) break; await take(kind,link); } }
+    // A one-page site: the page itself is the menu when it's full of prices.
+    if(!found.menu.length&&this.prices(home.text)>=this.MIN_PRICES) found.menu.push({kind:'text',data:home.text,name:`Menu from ${host} (web page)`,web:home.url});
+    // Wine printed on the drinks list or the menu, with no list of its own.
+    if(!found.list.length){ const src=found.drinks[0]||found.menu[0]; if(src){ found.list.push({...src,name:src.name.replace(/^(Cocktail list|Menu)/,'Wines')}); notes.push(`No separate wine list was found, so the wines are read from their ${found.drinks[0]?'drinks list':'menu'}. If they have one, add it below.`); } }
+    const missing=['list','menu','drinks'].filter(k=>!found[k].length);
+    return {name,host,found,missing,notes}; },
 
   /* ---- readings to a prospect ---- */
   _money(s,sym){ s=String(s||'').trim(); return s&&/^[\d.,]+$/.test(s)?sym+s:s; },
