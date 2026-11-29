@@ -445,7 +445,7 @@ function SellerIntakeScreen({close,done}){ const T=useTheme(), acc=_sAcc(), I=Se
           <TeamBtn primary solid={!!ready} disabled={!ready} onClick={read} testid="seller-intake-read">Read them</TeamBtn>
           <span style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>{ready?'About a minute for a short list. You check what was read before anything is built.':'A name and the wine list are all it needs to start.'}</span>
         </div>
-        <div style={{marginTop:26,fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.55,maxWidth:640}}>The brief is built from these files and our catalogue, nothing else. The prospect is kept for this visit only: close the page and it's gone.</div>
+        <div style={{marginTop:26,fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.55,maxWidth:640}}>The brief is built from these files and our catalogue, nothing else. The prospect is kept in this browser, so it's here when you come back; it isn't shared with anyone else yet.</div>
       </div>}
       {step==='reading'&&<div data-testid="seller-intake-reading">
         {head('Reading',`Reading ${form.name.trim()}'s lists…`)}
@@ -479,4 +479,21 @@ function SellerIntakeScreen({close,done}){ const T=useTheme(), acc=_sAcc(), I=Se
         </div>
       </div>}
     </div>
+  </div>; }
+
+/* The prospects kept on this device: open one, go back to the sample, start a new one, remove one (asked twice). */
+function SellerProspects({go,fresh}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
+  const pick=id=>{ setOpen(false); setAsk(null); if(SellerProspect.open(id)) go('brief'); }, day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  const row=(id,name,note,rm)=><div key={id} data-testid="seller-prospect-row" data-id={id} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',borderTop:`1px solid ${_sLine}`,borderLeft:`2px solid ${here===id?acc:'transparent'}`}}>
+    <div role="button" tabIndex={0} onClick={()=>pick(id)} onKeyDown={e=>{ if(e.key==='Enter') pick(id); }} style={{flex:1,minWidth:0,cursor:'pointer'}}><div style={{fontSize:15,fontFamily:C.P,color:T.ink,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{name}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{note}</div></div>
+    {rm&&(ask===id?<span style={{display:'flex',gap:10,..._sCaps,fontSize:'10px'}}><span role="button" data-testid="seller-prospect-remove-yes" onClick={()=>{ SellerProspect.forget(id); setAsk(null); }} style={{color:'#F2B84B',cursor:'pointer'}}>Remove</span><span role="button" onClick={()=>setAsk(null)} style={{color:T.mid,cursor:'pointer'}}>Keep</span></span>
+      :<span role="button" aria-label={'Remove '+name} data-testid="seller-prospect-remove" onClick={()=>setAsk(id)} style={{color:T.mid,cursor:'pointer',fontSize:'18px',lineHeight:1}}>×</span>)}</div>;
+  return <div style={{position:'relative',flexShrink:0}}>
+    <TeamBtn onClick={()=>setOpen(o=>!o)} testid="seller-prospects">Prospects{list.length?` (${list.length})`:''}</TeamBtn>
+    {open&&<div data-testid="seller-prospects-menu" style={{position:'absolute',left:0,top:'calc(100% + 8px)',zIndex:45,width:340,maxWidth:'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
+      <div style={{padding:'10px 14px',..._sCaps,fontSize:'10px',color:T.mid}}>{list.length?'Kept in this browser':'Nothing uploaded yet'}</div>
+      {list.map(x=>row(x.id,[x.name,x.city].filter(Boolean).join(' · '),`${x.wines} wines${x.dishes?`, ${x.dishes} dishes`:''} · added ${day(x.at)}${x.written?' · brief written':''}`,true))}
+      {row('eloise','Eloise · Toronto','The sample prospect',false)}
+      <div style={{padding:'12px 14px',borderTop:`1px solid ${_sLine}`}}><TeamBtn primary onClick={()=>{ setOpen(false); fresh(); }} testid="seller-new-prospect">New prospect</TeamBtn></div>
+    </div>}
   </div>; }

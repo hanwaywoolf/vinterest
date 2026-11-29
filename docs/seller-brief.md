@@ -59,7 +59,7 @@ These are Carey's decisions. The website must not contradict them.
 | Catalogue | Every listing, filterable, each opening a wine card with taste profile and how to talk about it |
 | Cheat sheet | One printable page for the meeting |
 | Ask Vinny | A question box on every page: a two-second answer to say out loud, from what Vinterest holds, with our bottles as buttons that open each one |
-| Prospect upload | The rep uploads a wine list, menu and cocktail list (PDF or photos), checks what was read, and gets the brief. Kept for the visit only; no web address yet |
+| Prospect upload | The rep uploads a wine list, menu and cocktail list (PDF or photos), checks what was read, and gets the brief. Kept in that browser with its brief, and listed under Prospects; not yet on a server or shared between people; no web address yet |
 
 ### Designed, not built
 

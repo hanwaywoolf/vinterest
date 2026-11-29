@@ -10,7 +10,7 @@
    read. `build()` loads it (SellerProspect.put), has Seller work out each wine's style and each dish's pours
    (SellerProspect.analyse) and loads it again with that; the brief's figures are then ready and Vinny can write.
 
-   The prospect lives in memory for the visit (seller-store.js). A PDF is cut into two-page files as it is picked
+   The prospect is kept on this device once built (SellerProspect.keep), with the brief Vinny writes for it. A PDF is cut into two-page files as it is picked
    (`cut`), so only a part over the Worker's 6MB limit can't be read (a photo, or two pages of heavy scans): MAX_FILE
    says so before any call is made. `review()` is what the rep checks before the brief is built: the counts, each part's yield and what
    has no price. */
@@ -88,7 +88,7 @@ const SellerIntake={
       failed:parts.filter(x=>x.failed),empty:parts.filter(x=>!x.failed&&!x.n),parts}; },
   /* Loads the prospect, has Seller read it, loads it again with that reading. Resolves to analyse()'s report. */
   async build(p){ SellerProspect.put(p);
-    const r=await SellerProspect.analyse(); p.analysis=r.analysis; SellerProspect.put(p);
+    const r=await SellerProspect.analyse(); p.analysis=r.analysis; SellerProspect.put(p); SellerProspect.keep(p); // kept on this device from here on
     if(typeof SellerAsk!=='undefined') SellerAsk.reset();
     if(typeof SellerVinny!=='undefined') SellerVinny.set(null); // also tells the page the prospect changed
     return r.report; },

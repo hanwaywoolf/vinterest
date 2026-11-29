@@ -342,6 +342,7 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
       return ds.length ? JSON.stringify({ dishes: ds.map((id) => ({ id, best: [{ id: ws[0], why: 'It suits.' }, { id: 'w-not-on-the-list', why: 'x' }] })) })
         : JSON.stringify({ wines: [...new Set(ws)].map((id) => ({ id, body: /barolo|malbec/.test(id) ? 4 : 2, acid: 4, tannin: /barolo|malbec|pinot|red/.test(id) ? 3 : 0, sweet: 1, retail: 30 })) }); }
     return '{}'; } }; });
+  await page.getByTestId('seller-prospects').click(); await expect(page.getByTestId('seller-prospect-row')).toHaveCount(1); // only the sample so far
   await page.getByTestId('seller-new-prospect').click();
   await expect(page.getByTestId('seller-intake')).toBeVisible(); await expect(page.getByTestId('seller-ask-open')).toHaveCount(0);
   await expect(page.getByTestId('seller-intake-read')).toHaveCSS('opacity', '0.35'); // a name and the list first
@@ -371,6 +372,19 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   expect(r.uploaded).toBe(true); expect(r.shortlist).toBeGreaterThan(0); expect(r.saved).toBeNull(); // Eloise's written brief never shows for another restaurant
   expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief']); expect(r.docs).toEqual(['document', 'document', 'document']);
   expect(r.eloise).toBe(false); expect(r.stored).toEqual([]);
+  // It is kept in this browser under Agency's own key: there after a reload, with the sample a click away, until removed.
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^vagency_/.test(k)))).toEqual(['vagency_prospects_v1']);
+  await page.evaluate(() => SellerVinny.set({ venue: 'Chez Test', written: '2026-11-29', openings: {}, bottles: {} }));
+  await page.reload(); await page.waitForSelector('[data-testid=seller-root]');
+  await expect(page.getByTestId('seller-venue')).toContainText('Chez Test');
+  expect(await page.evaluate(() => ({ wines: Object.keys(TeamData.get().wines).length, brief: (SellerVinny.held() || {}).written, teams: Object.keys(localStorage).filter((k) => /vbiz|seller/.test(k)) }))).toEqual({ wines: 7, brief: '2026-11-29', teams: [] });
+  await page.getByTestId('seller-prospects').click(); await expect(page.getByTestId('seller-prospect-row')).toHaveCount(2);
+  await expect(page.getByTestId('seller-prospect-row').first()).toContainText('7 wines, 3 dishes'); await expect(page.getByTestId('seller-prospect-row').first()).toContainText('brief written');
+  await page.getByTestId('seller-prospect-row').nth(1).getByRole('button').first().click(); await expect(page.getByTestId('seller-venue')).toContainText('Eloise');
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-prospect-row').first().getByRole('button').first().click(); await expect(page.getByTestId('seller-venue')).toContainText('Chez Test');
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-prospect-remove').click(); await page.getByTestId('seller-prospect-remove-yes').click();
+  await expect(page.getByTestId('seller-venue')).toContainText('Eloise'); await expect(page.getByTestId('seller-prospect-row')).toHaveCount(1);
+  expect(await page.evaluate(() => SellerProspect.saved().length)).toBe(0);
   // A long PDF is read two pages a call, and a file over the limit is refused before any call.
   const jobs = await page.evaluate(() => ({ parts: SellerIntake.jobs([{ kind: 'pdf', name: 'long.pdf', data: btoa(Array.from({ length: 5 }, () => '<< /Type /Page >>').join('')) }]).map((j) => j.label), big: SellerIntake.tooBig({ data: 'x'.repeat(6 * 1024 * 1024) }), ok: SellerIntake.tooBig({ data: 'x'.repeat(1024) }) }));
   expect(jobs.parts).toEqual(['long.pdf, pages 1 to 2', 'long.pdf, pages 3 to 4', 'long.pdf, page 5']); expect(jobs.big).toBe(true); expect(jobs.ok).toBe(false);

@@ -12,12 +12,12 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
   const B=React.useMemo(()=>SellerMatch.brief(),[words]);
   const phone=useLayoutSize()==='phone';
   const venue=<div data-testid="seller-venue" style={{fontFamily:C.P,minWidth:0}}>
-    <div style={{fontSize:'11px',letterSpacing:'0.16em',textTransform:'uppercase',fontWeight:500,color:acc}}>Visit brief</div>
+    <div style={{fontSize:'11px',letterSpacing:'0.16em',textTransform:'uppercase',fontWeight:500,color:acc}}>Visit brief{SellerProspect.unsaved&&<span data-testid="seller-unsaved" style={{color:'#F2B84B'}}> · not saved: this browser has no room or blocks storage</span>}</div>
     <div style={{fontSize:22,fontWeight:300,color:T.ink,lineHeight:1.2,marginTop:2}}><span style={{fontWeight:500}}>{B.venue.name}</span><span style={{color:T.ink2}}> · {B.venue.city}</span></div></div>;
   const go=(k,id)=>{ setCard(null); setFocus(id||null); setTab(k); };
   // A prospect built from the rep's files opens on its brief, and Vinny starts writing it straight away.
   const built=()=>{ setIntake(false); go('brief'); SellerVinny.write().catch(()=>{}); };
-  const fresh=<TeamBtn onClick={()=>setIntake(true)} testid="seller-new-prospect">New prospect</TeamBtn>;
+  const fresh=<SellerProspects go={go} fresh={()=>setIntake(true)}/>;
   // A tab opens at its top, unless it was opened on a bottle (which scrolls itself into view).
   React.useLayoutEffect(()=>{ if(scrollRef.current&&!focus) scrollRef.current.scrollTop=0; },[tab]);
   return <DeckTheme.Provider value={T}>
@@ -49,6 +49,8 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
 // us and Seller's own reading of them. Never a Teams restaurant's training, team or sales.
 const SELLER_SEED=(()=>{ try{ const q=new URLSearchParams(location.search).get('venue'); return q&&SellerProspect.seeds().includes(q)?q:'eloise'; }catch(e){ return 'eloise'; } })();
 SellerProspect.load(SELLER_SEED);
+// A prospect uploaded before is kept on this device: the one open last comes back, unless the link names a venue.
+try{ const last=SellerProspect.lastOpen(); if(last&&last!=='eloise'&&!new URLSearchParams(location.search).get('venue')) SellerProspect.open(last); }catch(e){}
 // ?words=vinny (or draft, hand) opens on that writer's brief, for a link that shows one of them.
 try{ const w=new URLSearchParams(location.search).get('words'); if(['vinny','draft','hand'].includes(w)) SellerMatch._pick=w; }catch(e){}
 TeamBrand.apply(true);

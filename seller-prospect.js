@@ -16,6 +16,25 @@ const SellerProspect={
   /* A prospect the rep uploaded this visit (seller-intake.js), kept in memory like everything else here. */
   put(p){ this._put=p; return this.load('upload'); },
   uploaded(){ return this.seed==='upload'; },
+  /* ---- prospects kept on this device (SellerDevice in seller-store.js), until agencies have accounts ----
+     {open: id|'eloise', items: {id: {p, brief, at}}}: each uploaded prospect whole, with Seller's reading of it and the
+     brief Vinny wrote for it. `keep` saves the one that's open, `open` brings one back (or the sample, 'eloise'),
+     `forget` removes one. `unsaved` is true when the device wouldn't take the write (full or blocked). */
+  KEY:'vagency_prospects_v1', unsaved:false,
+  _all(){ try{ const j=JSON.parse(SellerDevice.get(this.KEY)||'null'); return j&&j.items?j:{open:null,items:{}}; }catch(e){ return {open:null,items:{}}; } },
+  _write(all){ this.unsaved=!SellerDevice.set(this.KEY,JSON.stringify(all)); return !this.unsaved; },
+  saved(){ return Object.entries(this._all().items).map(([id,x])=>({id,name:x.p.venue.name,city:x.p.venue.city||'',wines:(x.p.wines||[]).length,dishes:(x.p.dishes||[]).length,at:x.at,written:!!x.brief})).sort((a,b)=>b.at-a.at); },
+  openId(){ return this.uploaded()&&this._put?this._put.id||null:this.seed; },
+  lastOpen(){ const a=this._all(); return a.open&&(a.open==='eloise'||a.items[a.open])?a.open:null; },
+  keep(p){ p=p||this._put; if(!p) return false; if(!p.id) p.id='p-'+TeamData._slug(p.venue.name).slice(0,40)+'-'+Date.now().toString(36);
+    const a=this._all(), was=a.items[p.id]; a.items[p.id]={p,brief:was?was.brief:null,at:was?was.at:Date.now()}; a.open=p.id; return this._write(a); },
+  keepBrief(doc){ if(!this.uploaded()||!this._put||!this._put.id) return; const a=this._all(), x=a.items[this._put.id]; if(!x) return; x.brief=doc||null; this._write(a); },
+  open(id){ const a=this._all(), x=a.items[id]; if(id!=='eloise'&&!x) return false;
+    if(x) this.put(x.p); else this.load('eloise');
+    a.open=id; this._write(a); if(typeof SellerAsk!=='undefined') SellerAsk.reset();
+    if(typeof SellerVinny!=='undefined'){ SellerVinny._doc=x?x.brief||null:null; try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} }
+    return true; },
+  forget(id){ const a=this._all(); if(!a.items[id]) return; const here=this.openId()===id; delete a.items[id]; if(a.open===id) a.open=null; this._write(a); if(here) this.open('eloise'); else try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   seeds(){ return ['eloise']; },
   /* The restaurant document, from the prospect's file and nothing else. */
   build(p){ const now=Date.now(), d=TeamData._empty(), a=p.analysis||{}, v=p.venue||{};

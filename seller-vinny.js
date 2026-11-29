@@ -19,7 +19,7 @@ const SellerVinny={
   _doc:null, _busy:null, last:null,
   /* The brief written this visit for the restaurant that's open, if any. */
   held(){ const d=this._doc; return d&&d.venue===SellerMatch.venue().name?d:null; },
-  set(doc){ this._doc=doc||null; try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
+  set(doc){ this._doc=doc||null; SellerProspect.keepBrief(this._doc); try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   market(){ const a=SellerCatalogue.agency()||{}; return a.market||'Ontario'; },
 
   /* ---- what Vinny is told ---- */
