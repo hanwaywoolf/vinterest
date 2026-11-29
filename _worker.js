@@ -331,6 +331,11 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleTts(request, env, ctx);
     }
+    if (url.pathname === "/agency-api") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleAgency(request, env);
+    }
     if (url.pathname === "/team-super") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -440,6 +445,64 @@ async function handleTeamSuper(request, env) {
   const want = String(env.TEAM_SUPER_KEY); let diff = key.length ^ want.length;
   for (let i = 0; i < want.length; i++) diff |= (key.charCodeAt(i % (key.length || 1)) || 0) ^ want.charCodeAt(i);
   return diff === 0 ? json(200, { ok: true }) : json(403, { ok: false, error: "Not recognised." });
+}
+
+/* Vinterest Agency's shared prospects (seller-cloud.js, docs/seller.md "Prospects on the server"): one workspace behind
+   a username and password, the AGENCY_USERS secret, a JSON object of {"username": "password"} set in Cloudflare
+   (Production and Preview) and never in this repository; with no secret, or no database, the route is a 404. Each
+   prospect is a row of agency_prospects (supabase/migrations/0012), read and written with the server key. One POST
+   route, `op`: login, list, save (the prospect whole, and its brief when the call carries one), remove. Everyone who
+   can sign in sees every prospect: an agency's own account, seeing only its own, is still to come. */
+const AGENCY_MAX_BYTES = 1536 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
+function agencyUsers(env) { try { const j = JSON.parse(env.AGENCY_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
+function agencyUser(request, users) {
+  const m = /^Basic\s+([A-Za-z0-9+/=]+)$/i.exec(request.headers.get("authorization") || ""); if (!m) return null;
+  let text = ""; try { text = new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch (e) { return null; }
+  const at = text.indexOf(":"); if (at < 1) return null;
+  const name = text.slice(0, at).trim().toLowerCase(), pass = text.slice(at + 1), same = (a, b) => { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ b.charCodeAt(i); return d === 0; };
+  // Every stored password is compared, so a wrong name takes as long as a wrong password.
+  let who = null; for (const [u, p] of Object.entries(users)) if (same(pass, p) && u.toLowerCase() === name) who = u.toLowerCase();
+  return who;
+}
+async function handleAgency(request, env) {
+  const users = agencyUsers(env);
+  if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  const who = agencyUser(request, users);
+  if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
+  const raw = await request.text();
+  if (raw.length > AGENCY_MAX_BYTES) return json(413, { error: "That prospect is too large to save.", code: "body_too_large" });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
+  const fail = async (r) => json(502, { error: "The prospects couldn't be reached just now.", code: "db", detail: (await r.text().catch(() => "")).slice(0, 200) });
+  try {
+    if (b.op === "login") return json(200, { user: who });
+    if (b.op === "list") {
+      const r = await db(env, "agency_prospects?select=id,name,city,prospect,brief,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=200");
+      return r.ok ? json(200, { user: who, prospects: await r.json() }) : fail(r);
+    }
+    if (b.op === "save") {
+      const p = b.prospect, s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
+      if (!AGENCY_ID_RE.test(String(b.id || "")) || !p || typeof p !== "object" || !p.venue || !Array.isArray(p.wines)) return json(400, { error: "That isn't a prospect." });
+      const name = s(p.venue.name, 160); if (!name) return json(400, { error: "A prospect needs a name." });
+      const had = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}&select=id`);
+      if (!had.ok) return fail(had);
+      const exists = (await had.json()).length > 0, row = { name, city: s(p.venue.city, 120), prospect: p, updated_by: who, updated_at: new Date().toISOString() };
+      if ("brief" in b) row.brief = b.brief && typeof b.brief === "object" ? b.brief : null;
+      const r = exists ? await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify(row) })
+        : await db(env, "agency_prospects", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ ...row, id: b.id, added_by: who }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, id: b.id, updated_at: out.updated_at || row.updated_at, added_by: out.added_by || who });
+    }
+    if (b.op === "remove") {
+      if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "DELETE" });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+  } catch (e) { return json(502, { error: "The prospects couldn't be reached just now.", code: "db" }); }
+  return json(400, { error: "Bad request." });
 }
 
 async function handleStt(request, env) {

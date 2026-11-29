@@ -445,7 +445,7 @@ function SellerIntakeScreen({close,done}){ const T=useTheme(), acc=_sAcc(), I=Se
           <TeamBtn primary solid={!!ready} disabled={!ready} onClick={read} testid="seller-intake-read">Read them</TeamBtn>
           <span style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>{ready?'About a minute for a short list. You check what was read before anything is built.':'A name and the wine list are all it needs to start.'}</span>
         </div>
-        <div style={{marginTop:26,fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.55,maxWidth:640}}>The brief is built from these files and our catalogue, nothing else. The prospect is kept in this browser, so it's here when you come back; it isn't shared with anyone else yet.</div>
+        <div style={{marginTop:26,fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.55,maxWidth:640}}>The brief is built from these files and our catalogue, nothing else. The prospect is kept, so it's here when you come back; sign in under Prospects and it's on any device and your colleagues see it too.</div>
       </div>}
       {step==='reading'&&<div data-testid="seller-intake-reading">
         {head('Reading',`Reading ${form.name.trim()}'s lists…`)}
@@ -483,6 +483,10 @@ function SellerIntakeScreen({close,done}){ const T=useTheme(), acc=_sAcc(), I=Se
 
 /* The prospects kept on this device: open one, go back to the sample, start a new one, remove one (asked twice). */
 function SellerProspects({go,fresh}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
+  const [login,setLogin]=React.useState({user:'',pass:'',busy:false,err:null,show:false}), inC=SellerCloud.signedIn(), st=SellerProspect.shared;
+  React.useEffect(()=>{ if(open&&SellerCloud.signedIn()) SellerProspect.sync(); },[open]);
+  const signIn=e=>{ e&&e.preventDefault(); setLogin(l=>({...l,busy:true,err:null})); SellerCloud.signIn(login.user,login.pass).then(()=>{ setLogin({user:'',pass:'',busy:false,err:null,show:false}); return SellerProspect.sync(); }).catch(er=>setLogin(l=>({...l,busy:false,err:(er&&er.message)||'That did not work.'}))); };
+  const lin={background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,padding:'9px 10px',fontSize:'16px',fontFamily:C.P,outline:'none',width:'100%',minWidth:0};
   const pick=id=>{ setOpen(false); setAsk(null); if(SellerProspect.open(id)) go('brief'); }, day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
   const row=(id,name,note,rm)=><div key={id} data-testid="seller-prospect-row" data-id={id} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',borderTop:`1px solid ${_sLine}`,borderLeft:`2px solid ${here===id?acc:'transparent'}`}}>
     <div role="button" tabIndex={0} onClick={()=>pick(id)} onKeyDown={e=>{ if(e.key==='Enter') pick(id); }} style={{flex:1,minWidth:0,cursor:'pointer'}}><div style={{fontSize:15,fontFamily:C.P,color:T.ink,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{name}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{note}</div></div>
@@ -491,8 +495,19 @@ function SellerProspects({go,fresh}){ const T=useTheme(), acc=_sAcc(), [open,set
   return <div style={{position:'relative',flexShrink:0}}>
     <TeamBtn onClick={()=>setOpen(o=>!o)} testid="seller-prospects">Prospects{list.length?` (${list.length})`:''}</TeamBtn>
     {open&&<div data-testid="seller-prospects-menu" style={{position:'absolute',left:0,top:'calc(100% + 8px)',zIndex:45,width:340,maxWidth:'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
-      <div style={{padding:'10px 14px',..._sCaps,fontSize:'10px',color:T.mid}}>{list.length?'Kept in this browser':'Nothing uploaded yet'}</div>
-      {list.map(x=>row(x.id,[x.name,x.city].filter(Boolean).join(' · '),`${x.wines} wines${x.dishes?`, ${x.dishes} dishes`:''} · added ${day(x.at)}${x.written?' · brief written':''}`,true))}
+      <div data-testid="seller-shared" style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',..._sCaps,fontSize:'10px',color:T.mid}}>
+        <span style={{color:inC&&st==='failed'?'#F2B84B':T.mid}}>{inC?(st==='failed'?'Shared space not reached: kept here for now':st==='saving'?'Saving to the shared space…':`Shared · signed in as ${SellerCloud.user()}`):list.length?'Kept in this browser only':'Nothing uploaded yet'}</span>
+        {inC?<span role="button" data-testid="seller-shared-out" onClick={()=>{ SellerCloud.signOut(); SellerProspect.shared='off'; setLogin(l=>({...l})); }} style={{cursor:'pointer',color:T.ink2}}>Sign out</span>
+          :!SellerCloud.off&&<span role="button" data-testid="seller-shared-in" onClick={()=>setLogin(l=>({...l,show:!l.show,err:null}))} style={{cursor:'pointer',color:acc}}>Sign in to share</span>}
+      </div>
+      {!inC&&login.show&&<form data-testid="seller-shared-form" onSubmit={signIn} style={{padding:'0 14px 12px',display:'flex',flexDirection:'column',gap:8}}>
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>Signed in, every prospect is on any device and your colleagues see it too.</div>
+        <input data-testid="seller-shared-user" style={lin} value={login.user} onChange={e=>setLogin({...login,user:e.target.value})} placeholder="Username" autoComplete="username" autoCapitalize="none"/>
+        <input data-testid="seller-shared-pass" style={lin} type="password" value={login.pass} onChange={e=>setLogin({...login,pass:e.target.value})} placeholder="Password" autoComplete="current-password"/>
+        {login.err&&<div data-testid="seller-shared-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',lineHeight:1.4}}>{login.err}</div>}
+        <div><TeamBtn primary disabled={login.busy} onClick={signIn} testid="seller-shared-go">{login.busy?'Signing in…':'Sign in'}</TeamBtn></div>
+      </form>}
+      {list.map(x=>row(x.id,[x.name,x.city].filter(Boolean).join(' · '),`${x.wines} wines${x.dishes?`, ${x.dishes} dishes`:''} · added ${day(x.at)}${x.by?' by '+x.by:''}${x.written?' · brief written':''}`,true))}
       {row('eloise','Eloise · Toronto','The sample prospect',false)}
       <div style={{padding:'12px 14px',borderTop:`1px solid ${_sLine}`}}><TeamBtn primary onClick={()=>{ setOpen(false); fresh(); }} testid="seller-new-prospect">New prospect</TeamBtn></div>
     </div>}

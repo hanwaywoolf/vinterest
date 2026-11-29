@@ -54,4 +54,6 @@ try{ const last=SellerProspect.lastOpen(); if(last&&last!=='eloise'&&!new URLSea
 // ?words=vinny (or draft, hand) opens on that writer's brief, for a link that shows one of them.
 try{ const w=new URLSearchParams(location.search).get('words'); if(['vinny','draft','hand'].includes(w)) SellerMatch._pick=w; }catch(e){}
 TeamBrand.apply(true);
+// Signed in to the shared space, the prospects there come down (and any kept only here go up).
+try{ if(SellerCloud.signedIn()) SellerProspect.sync(); }catch(e){}
 ReactDOM.createRoot(document.getElementById('root')).render(<SellerApp/>);

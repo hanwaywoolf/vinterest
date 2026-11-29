@@ -395,3 +395,81 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   expect(cut.pages).toEqual([2, 2, 1]); expect(cut.big).toBe(false); expect(cut.short).toBeNull();
   expect(cut.jobs).toEqual(['real.pdf, pages 1 to 2 | Read the whole document.', 'real.pdf, pages 3 to 4 | Read the whole document.', 'real.pdf, page 5 | Read the whole document.']);
 });
+
+// ---- prospects on the server: the Worker's /agency-api and two devices sharing one ----
+const PROSPECT = () => ({ rev: 1, venue: { name: 'Shared Bistro', city: 'Guelph', country: 'CA', style: '', currency: { sym: '$', code: 'CAD' }, about: 'Shared Bistro is a restaurant in Guelph.' },
+  wines: [{ id: 'w-tawse-riesling', producer: 'Tawse', name: 'Riesling', vintage: 2022, type: 'white', region: 'Niagara', country: 'Canada', grapes: ['Riesling'], section: 'White', glass: '$14', bottle: '$62' },
+    { id: 'w-catena-malbec', producer: 'Catena', name: 'Malbec', vintage: 2021, type: 'red', region: 'Mendoza', country: 'Argentina', grapes: ['Malbec'], section: 'Red', glass: '$16', bottle: '$70' },
+    { id: 'w-marchesi-di-barolo-barolo', producer: 'Marchesi di Barolo', name: 'Barolo', vintage: 2019, type: 'red', region: 'Piedmont', country: 'Italy', grapes: ['Nebbiolo'], section: 'Red', bottle: '$160' }],
+  dishes: [{ id: 'd-steak-frites', name: 'Steak Frites', section: 'Mains', desc: 'striploin, fries', price: '$48', main: 'beef' }], cocktails: [],
+  analysis: { at: 1, styles: { 'w-tawse-riesling': { body: 2, acid: 4, tannin: 0, sweet: 2 }, 'w-catena-malbec': { body: 4, acid: 3, tannin: 3, sweet: 1 }, 'w-marchesi-di-barolo-barolo': { body: 4, acid: 4, tannin: 5, sweet: 1 } }, retail: { 'w-catena-malbec': 24 }, pairings: { 'd-steak-frites': { best: [{ id: 'w-catena-malbec', why: 'It suits.' }] } } } });
+
+test('the Worker keeps prospects behind a sign-in: a 404 until it is set up, then list, save, brief and remove', async () => {
+  const path = require('path'), fs = require('fs');
+  const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-agency-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
+  const rows = new Map(), realFetch = global.fetch, seen = [];
+  global.fetch = async (url, init = {}) => { const u = new URL(url), id = (/id=eq\.([^&]+)/.exec(u.search) || [])[1], m = init.method || 'GET'; seen.push(m + ' ' + u.pathname + ' ' + (init.headers.apikey || ''));
+    const ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (m === 'GET') return ok(id ? (rows.has(id) ? [{ id }] : []) : [...rows.values()]);
+    if (m === 'POST') { const r = { created_at: 't0', ...JSON.parse(init.body) }; rows.set(r.id, r); return ok([r]); }
+    if (m === 'PATCH') { const r = { ...rows.get(id), ...JSON.parse(init.body) }; rows.set(id, r); return ok([r]); }
+    if (m === 'DELETE') { rows.delete(id); return ok([]); } return new Response('no', { status: 500 }); };
+  const env = { AGENCY_USERS: JSON.stringify({ Carey: 'grape-press-1', martin: 'cellar-door-2' }), SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'server-key' };
+  const call = async (body, auth, e = env, origin = 'https://vinterest.pages.dev') => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin, ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(body) }), e, { waitUntil() {} }); return { status: r.status, j: await r.json().catch(() => null) }; };
+  try {
+    expect((await call({ op: 'list' }, 'carey:grape-press-1', { ...env, AGENCY_USERS: '' })).status).toBe(404); // not set up: not there at all
+    expect((await call({ op: 'list' })).status).toBe(401); expect((await call({ op: 'list' }, 'carey:wrong')).status).toBe(401); expect((await call({ op: 'list' }, 'nobody:grape-press-1')).status).toBe(401);
+    expect((await call({ op: 'list' }, 'carey:grape-press-1', env, 'https://evil.example')).status).toBe(403);
+    expect(seen).toEqual([]); // nothing reached the database without a sign-in
+    expect((await call({ op: 'login' }, 'CAREY:grape-press-1')).j).toEqual({ user: 'carey' });
+    expect((await call({ op: 'save', id: 'p-../x', prospect: PROSPECT() }, 'carey:grape-press-1')).status).toBe(400);
+    expect((await call({ op: 'save', id: 'p-shared-bistro-1', prospect: { venue: {} } }, 'carey:grape-press-1')).status).toBe(400);
+    const s = await call({ op: 'save', id: 'p-shared-bistro-1', prospect: PROSPECT() }, 'carey:grape-press-1'); expect(s.status).toBe(200); expect(s.j.added_by).toBe('carey');
+    // Martin sees it, adds the brief; the prospect's first author stays, a later save without a brief keeps the brief.
+    let l = await call({ op: 'list' }, 'martin:cellar-door-2'); expect(l.j.prospects.map((r) => [r.id, r.name, r.city, r.added_by, r.brief || null])).toEqual([['p-shared-bistro-1', 'Shared Bistro', 'Guelph', 'carey', null]]);
+    await call({ op: 'save', id: 'p-shared-bistro-1', prospect: PROSPECT(), brief: { venue: 'Shared Bistro', bottles: {} } }, 'martin:cellar-door-2');
+    await call({ op: 'save', id: 'p-shared-bistro-1', prospect: PROSPECT() }, 'carey:grape-press-1');
+    l = await call({ op: 'list' }, 'carey:grape-press-1'); expect(l.j.prospects[0].brief).toEqual({ venue: 'Shared Bistro', bottles: {} }); expect(l.j.prospects[0].added_by).toBe('carey'); expect(l.j.prospects[0].updated_by).toBe('carey');
+    expect((await call({ op: 'remove', id: 'p-shared-bistro-1' }, 'martin:cellar-door-2')).status).toBe(200); expect((await call({ op: 'list' }, 'carey:grape-press-1')).j.prospects).toEqual([]);
+    expect(seen.every((x) => x.endsWith(' server-key'))).toBe(true); expect(JSON.stringify(l.j)).not.toContain('grape-press');
+  } finally { global.fetch = realFetch; }
+});
+
+test('a prospect loaded on one device is there on another, and for a colleague, once they sign in', async ({ browser }) => {
+  // One fake shared space for both browsers; what's under test is the app's side of it.
+  const rows = new Map(), users = { carey: 'grape-press-1', martin: 'cellar-door-2' }; let stamp = 0;
+  const serve = async (route) => { const req = route.request(), who = (() => { const [u, p] = Buffer.from((req.headers().authorization || '').replace(/^Basic /, ''), 'base64').toString().split(':'); return users[u] === p ? u : null; })(), b = JSON.parse(req.postData() || '{}');
+    const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
+    if (!who) return out(401, { error: 'That username and password were not recognised.' });
+    if (b.op === 'login') return out(200, { user: who });
+    if (b.op === 'list') return out(200, { prospects: [...rows.values()] });
+    if (b.op === 'save') { const was = rows.get(b.id), r = { id: b.id, name: b.prospect.venue.name, city: b.prospect.venue.city, prospect: b.prospect, brief: 'brief' in b ? b.brief : was ? was.brief : null, added_by: was ? was.added_by : who, updated_by: who, created_at: was ? was.created_at : '2026-11-29T10:00:00Z', updated_at: 'stamp-' + (++stamp) }; rows.set(b.id, r); return out(200, { ok: true, id: b.id, updated_at: r.updated_at, added_by: r.added_by }); }
+    if (b.op === 'remove') { rows.delete(b.id); return out(200, { ok: true }); } return out(400, {}); };
+  const device = async () => { const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
+    await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-root]'); return page; };
+  const signIn = async (page, u, p) => { await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-shared-in').click(); await page.getByTestId('seller-shared-user').fill(u); await page.getByTestId('seller-shared-pass').fill(p); await page.getByTestId('seller-shared-go').click(); };
+  const a = await device();
+  // Carey's laptop: a prospect kept only in this browser so far.
+  await a.evaluate((p) => { SellerProspect.put(p); SellerProspect.keep(p); }, PROSPECT());
+  await a.getByTestId('seller-prospects').click(); await expect(a.getByTestId('seller-shared')).toContainText('Kept in this browser only'); await a.getByTestId('seller-prospects').click();
+  await signIn(a, 'carey', 'wrong'); await expect(a.getByTestId('seller-shared-error')).toContainText('not recognised'); expect(rows.size).toBe(0);
+  await a.getByTestId('seller-shared-pass').fill('grape-press-1'); await a.getByTestId('seller-shared-go').click();
+  await expect(a.getByTestId('seller-shared')).toContainText('signed in as carey'); await expect.poll(() => rows.size).toBe(1); // signing in sent it up
+  await a.evaluate(() => SellerVinny.set({ venue: 'Shared Bistro', written: '2026-11-29', openings: {}, bottles: {} }));
+  await expect.poll(() => [...rows.values()][0].brief && [...rows.values()][0].brief.written).toBe('2026-11-29');
+  // Martin's computer: nothing here until he signs in, then the prospect and its brief, said to be Carey's.
+  const b = await device(); await expect(b.getByTestId('seller-venue')).toContainText('Eloise');
+  await signIn(b, 'martin', 'cellar-door-2');
+  await expect(b.getByTestId('seller-prospect-row')).toHaveCount(2); await expect(b.getByTestId('seller-prospect-row').first()).toContainText('Shared Bistro · Guelph'); await expect(b.getByTestId('seller-prospect-row').first()).toContainText('by carey'); await expect(b.getByTestId('seller-prospect-row').first()).toContainText('brief written');
+  await b.getByTestId('seller-prospect-row').first().getByRole('button').first().click(); await expect(b.getByTestId('seller-venue')).toContainText('Shared Bistro');
+  expect(await b.evaluate(() => ({ wines: Object.keys(TeamData.get().wines).length, brief: (SellerVinny.held() || {}).written, short: SellerMatch.shortlist().length > 0 }))).toEqual({ wines: 3, brief: '2026-11-29', short: true });
+  // A reload on Martin's stays signed in and on the prospect; he removes it, and it goes from Carey's too.
+  await b.reload(); await b.waitForSelector('[data-testid=seller-root]'); await expect(b.getByTestId('seller-venue')).toContainText('Shared Bistro');
+  await b.getByTestId('seller-prospects').click(); await expect(b.getByTestId('seller-shared')).toContainText('signed in as martin');
+  await b.getByTestId('seller-prospect-remove').click(); await b.getByTestId('seller-prospect-remove-yes').click(); await expect.poll(() => rows.size).toBe(0); await expect(b.getByTestId('seller-venue')).toContainText('Eloise');
+  await a.getByTestId('seller-prospects').click(); await a.getByTestId('seller-prospects').click(); // opening the menu looks again
+  await expect(a.getByTestId('seller-venue')).toContainText('Eloise'); expect(await a.evaluate(() => SellerProspect.saved().length)).toBe(0);
+  // Signed out, what's kept here stays here and nothing more is sent.
+  await a.getByTestId('seller-shared-out').click(); await expect(a.getByTestId('seller-shared-in')).toBeVisible();
+  expect(await a.evaluate(() => ({ in: SellerCloud.signedIn(), keys: Object.keys(localStorage).filter((k) => /^vagency_/.test(k)).sort() }))).toEqual({ in: false, keys: ['vagency_prospects_v1'] });
+});

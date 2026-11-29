@@ -59,18 +59,18 @@ These are Carey's decisions. The website must not contradict them.
 | Catalogue | Every listing, filterable, each opening a wine card with taste profile and how to talk about it |
 | Cheat sheet | One printable page for the meeting |
 | Ask Vinny | A question box on every page: a two-second answer to say out loud, from what Vinterest holds, with our bottles as buttons that open each one |
-| Prospect upload | The rep uploads a wine list, menu and cocktail list (PDF or photos), checks what was read, and gets the brief. Kept in that browser with its brief, and listed under Prospects; not yet on a server or shared between people; no web address yet |
+| Prospect upload | The rep uploads a wine list, menu and cocktail list (PDF or photos), checks what was read, and gets the brief. Kept with its brief and listed under Prospects; signed in, it's on any device and colleagues see it (one shared workspace for now); no web address yet |
 
 ### Designed, not built
 
 | Feature | Notes |
 |---|---|
-| Prospect intake, the rest | A web address instead of a file, and prospects saved to the agency's account |
+| Prospect intake, the rest | A web address instead of a file |
 | Buyer role-play | The rep practises the pitch against Vinny playing the buyer, as Teams' guest at the table does |
 | Objection drills and quizzes | Short practice on the portfolio and on the brief |
 | Visit outcomes | What was tasted, what the buyer said, what was ordered. The route to a real propensity score |
 | Leave-behind | A one-page PDF for the buyer: the wines, where they'd sit, the glass price |
-| Accounts and server storage | An agency's prices, stock and customers never live on a device. Nothing is stored yet |
+| Accounts | Each agency signing in to its own space and seeing only its own prospects. Today prospects are on the server in one shared workspace behind a login |
 | A knowledge store that learns | What Vinny is asked and answers, indexed and reused. Needs the server |
 
 ### Ideas
