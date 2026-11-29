@@ -125,7 +125,7 @@ try {
       '#sl.off{opacity:0;pointer-events:none}#sl h1{line-height:1.12;font-weight:800;letter-spacing:-1px;margin:0}#sl h1 b{color:#ff8fa3;font-weight:800}#sl h1 .ln{display:block}' +
       '#sl h1 span span{display:inline-block;opacity:0;transform:translateY(14px);animation:w .5s cubic-bezier(.2,.9,.3,1) forwards}' +
       '@keyframes w{to{opacity:1;transform:none}}#sl .logo{height:28px;filter:brightness(0) invert(1);margin-bottom:30px;opacity:0;animation:w .5s ease forwards}' +
-      '#sl .caret{display:inline-block;width:3px;height:.95em;margin-left:3px;vertical-align:-.1em;background:#ff8fa3;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}' +
+      '#sl .ch{visibility:hidden}#sl .ch.on{visibility:visible}#sl .caret{position:absolute;display:none;width:3px;background:#ff8fa3;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}' +
       '#sl .big{height:46px;filter:brightness(0) invert(1);margin-top:26px;opacity:0;animation:w .7s ease forwards;animation-delay:var(--after,1.2s)}' +
       '#sl h1{font-weight:700 !important;letter-spacing:-.4px !important}' +
       '#sl .pic{max-height:330px;max-width:100%;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 20px 50px rgba(0,0,0,.6);margin-bottom:26px;opacity:0;animation:w .6s ease forwards}' +
@@ -145,10 +145,15 @@ try {
         (opt.after ? '<img class="big" src="' + logo + '">' : '') + (opt.sub ? '<p>' + opt.sub + '</p>' : '') +
         (opt.get ? '<div class="get">' + opt.get + '</div>' : '') + (opt.code ? '<div class="code">' + opt.code + '</div>' : '');
       d.className = '';
-      const out = d.querySelector('.typed'), total = segs.reduce((n, x) => n + x.t.length, 0), ms = opt.ms || 42, start = opt.img ? 500 : 150;
+      // Every letter is laid out from the start, hidden, and shown in turn, so a centred line never moves as it's typed
+      // (growing a centred line a letter at a time nudged it sideways on every keystroke).
+      const out = d.querySelector('.typed'), caret = d.querySelector('.caret'), ms = opt.ms || 42, start = opt.img ? 500 : 150;
+      out.innerHTML = segs.map((x) => { const inner = [...x.t].map((c) => '<span class="ch">' + (c === ' ' ? ' ' : c) + '</span>').join(''); return x.b ? '<b>' + inner + '</b>' : inner; }).join('');
+      const chars = [...out.querySelectorAll('.ch')], total = chars.length;
+      const place = (i) => { const el = chars[Math.min(i, total) - 1]; if (!el) { caret.style.display = 'none'; return; } const r = el.getBoundingClientRect(), h = d.getBoundingClientRect();
+        caret.style.display = ''; caret.style.left = (r.right - h.left + 2) + 'px'; caret.style.top = (r.top - h.top + r.height * 0.12) + 'px'; caret.style.height = (r.height * 0.78) + 'px'; };
       let n = 0;
-      const draw = () => { let left = n, h = ''; for (const x of segs) { if (left <= 0) break; const t = x.t.slice(0, left); left -= t.length; h += x.b ? '<b>' + t + '</b>' : t; } out.innerHTML = h; };
-      setTimeout(() => { window.__typing = setInterval(() => { n++; draw(); if (n >= total) { clearInterval(window.__typing); d.classList.add('done'); } }, ms); }, start);
+      setTimeout(() => { window.__typing = setInterval(() => { if (n < total) chars[n].classList.add('on'); n++; place(n); if (n >= total) { clearInterval(window.__typing); d.classList.add('done'); } }, ms); }, start);
       return start + total * ms;
     };
   }, [logo, SAFE]);
@@ -210,7 +215,7 @@ try {
   const cdp = await context.newCDPSession(page);
   const frames = [];
   let rec = false;
-  cdp.on('Page.screencastFrame', (f) => { if (rec) frames.push({ t: Date.now(), data: Buffer.from(f.data, 'base64') }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
+  cdp.on('Page.screencastFrame', (f) => { if (rec) frames.push({ t: f.metadata && f.metadata.timestamp ? f.metadata.timestamp * 1000 : Date.now(), got: Date.now(), data: Buffer.from(f.data, 'base64') }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
   const scene = () => app.evaluate(() => (document.querySelector('[data-testid="reveal-end"]') ? 'end' : ([...document.querySelectorAll('[data-testid="reveal-scene"]')].pop() || {}).dataset?.scene || null));
   // A typed slide, then time to read it: the typing, plus a beat per word.
   const type = async (html, opt, read) => { const ms = await slide(html, opt); const words = html.replace(/<[^>]+>/g, '').split(/\s+/).length;
@@ -273,6 +278,9 @@ try {
   await context.close();
   fs.writeFileSync(OUT.replace(/\.mp4$/, '-marks.json'), JSON.stringify(Object.fromEntries(Object.entries(marks).map(([k, v]) => [k, (v - t0) / 1000]))));
 
+  frames.sort((a, b) => a.t - b.t);
+  { const g = frames.slice(1).map((f, i) => f.t - frames[i].t), r = frames.slice(1).map((f, i) => f.got - frames[i].got); const sd = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length).toFixed(1); };
+    console.log('frame gaps (ms): drawn sd ' + sd(g) + ', arrived sd ' + sd(r) + ', offset ' + (frames[0].got - frames[0].t).toFixed(0)); }
   if (frames.length < 20) throw new Error('only ' + frames.length + ' frames were captured');
   const total = SECONDS * FPS, feed = (stdin) => { let i = 0;
     const write = (k) => { if (k >= total) return stdin.end(); const tt = t0 + (k * 1000) / FPS; while (i + 1 < frames.length && frames[i + 1].t <= tt) i++;

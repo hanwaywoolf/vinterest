@@ -148,7 +148,7 @@ try {
   const cdp = await context.newCDPSession(page);
   const frames = [];
   let rec = false;
-  cdp.on('Page.screencastFrame', (f) => { if (rec) frames.push({ t: Date.now(), data: Buffer.from(f.data, 'base64') }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
+  cdp.on('Page.screencastFrame', (f) => { if (rec) frames.push({ t: f.metadata && f.metadata.timestamp ? f.metadata.timestamp * 1000 : Date.now(), got: Date.now(), data: Buffer.from(f.data, 'base64') }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
   const scene = () => app.evaluate(() => (document.querySelector('[data-testid="reveal-end"]') ? 'end' : ([...document.querySelectorAll('[data-testid="reveal-scene"]')].pop() || {}).dataset?.scene || null));
 
   await app.evaluate(() => { ScanFlow.REVEAL_MIN_MS = 120000; });
@@ -192,6 +192,9 @@ try {
   await context.close();
   console.log('scenes:', seen.join(' > '), '> rating', RATING);
 
+  frames.sort((a, b) => a.t - b.t);
+  { const g = frames.slice(1).map((f, i) => f.t - frames[i].t), r = frames.slice(1).map((f, i) => f.got - frames[i].got); const sd = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length).toFixed(1); };
+    console.log('frame gaps (ms): drawn sd ' + sd(g) + ', arrived sd ' + sd(r) + ', offset ' + (frames[0].got - frames[0].t).toFixed(0)); }
   if (frames.length < 20) throw new Error('only ' + frames.length + ' frames were captured');
   const total = SECONDS * FPS, feed = (stdin) => { let i = 0;
     const write = (k) => { if (k >= total) return stdin.end(); const tt = t0 + (k * 1000) / FPS; while (i + 1 < frames.length && frames[i + 1].t <= tt) i++;
