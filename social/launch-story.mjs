@@ -121,26 +121,31 @@ try {
       '#sl.off{opacity:0;pointer-events:none}#sl h1{line-height:1.12;font-weight:800;letter-spacing:-1px;margin:0}#sl h1 b{color:#ff8fa3;font-weight:800}#sl h1 .ln{display:block}' +
       '#sl h1 span span{display:inline-block;opacity:0;transform:translateY(14px);animation:w .5s cubic-bezier(.2,.9,.3,1) forwards}' +
       '@keyframes w{to{opacity:1;transform:none}}#sl .logo{height:28px;filter:brightness(0) invert(1);margin-bottom:30px;opacity:0;animation:w .5s ease forwards}' +
+      '#sl .caret{display:inline-block;width:3px;height:.95em;margin-left:3px;vertical-align:-.1em;background:#ff8fa3;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}' +
+      '#sl .big{height:46px;filter:brightness(0) invert(1);margin-top:26px;opacity:0;animation:w .7s ease forwards;animation-delay:var(--after,1.2s)}' +
+      '#sl h1{font-weight:700 !important;letter-spacing:-.4px !important}' +
       '#sl .pic{max-height:330px;max-width:100%;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 20px 50px rgba(0,0,0,.6);margin-bottom:26px;opacity:0;animation:w .6s ease forwards}' +
       '#sl p{font-size:17px;line-height:1.45;color:rgba(255,255,255,.78);margin:22px 0 0;opacity:0;animation:w .5s ease .5s forwards}' +
       '#sl .get{display:inline-block;margin-top:24px;font-size:20px;font-weight:700;background:#8B1A2F;border-radius:14px;padding:12px 22px;opacity:0;animation:w .5s ease .8s forwards}' +
       '#sl .code{margin-top:22px;font-size:16px;line-height:1.4;color:rgba(255,255,255,.85);opacity:0;animation:w .5s ease 1.3s forwards}#sl .code b{font-weight:800;letter-spacing:1.5px;color:#fff;border:1.5px dashed rgba(255,143,163,.8);border-radius:8px;padding:2px 8px}';
     document.head.appendChild(st);
     const d = document.createElement('div'); d.id = 'sl'; d.className = 'off'; document.body.appendChild(d);
-    // Lines are split on "|"; <b> words keep their colour.
+    // Typed out a character at a time behind a caret; <b> words come out in the accent colour. Returns how long the typing takes.
     window.__slide = (html, opt) => {
       opt = opt || {};
-      if (!html) { d.className = 'off'; return; }
-      const gap = opt.gap || 0, base = opt.img ? 0.35 : 0;
-      const lines = html.split('|').map((line, li) => {
-        const words = line.trim().replace(/<b>(.*?)<\/b>/g, (m, w) => w.split(' ').map((x) => '\u0001' + x).join(' ')).split(' ');
-        return '<span class="ln">' + words.map((w, i) => { const b = w[0] === '\u0001'; const t = b ? w.slice(1) : w;
-          return '<span style="animation-delay:' + (base + li * gap + i * 0.08).toFixed(2) + 's">' + (b ? '<b>' + t + '</b>' : t) + '</span>'; }).join(' ') + '</span>';
-      }).join('');
+      clearInterval(window.__typing);
+      if (!html) { d.className = 'off'; return 0; }
+      const segs = []; html.replace(/<b>(.*?)<\/b>|([^<]+)/g, (m, b, t) => { segs.push({ b: !!b, t: b || t }); });
       d.innerHTML = (opt.img ? '<img class="pic" src="' + window.__imgs[opt.img] + '">' : '') + (opt.logo ? '<img class="logo" src="' + logo + '">' : '') +
-        '<h1 style="font-size:' + (opt.size || 44) + 'px">' + lines + '</h1>' + (opt.sub ? '<p>' + opt.sub + '</p>' : '') +
+        '<h1 style="font-size:' + (opt.size || 32) + 'px"><span class="typed"></span><span class="caret"></span></h1>' +
+        (opt.after ? '<img class="big" src="' + logo + '">' : '') + (opt.sub ? '<p>' + opt.sub + '</p>' : '') +
         (opt.get ? '<div class="get">' + opt.get + '</div>' : '') + (opt.code ? '<div class="code">' + opt.code + '</div>' : '');
       d.className = '';
+      const out = d.querySelector('.typed'), total = segs.reduce((n, x) => n + x.t.length, 0), ms = opt.ms || 42, start = opt.img ? 500 : 150;
+      let n = 0;
+      const draw = () => { let left = n, h = ''; for (const x of segs) { if (left <= 0) break; const t = x.t.slice(0, left); left -= t.length; h += x.b ? '<b>' + t + '</b>' : t; } out.innerHTML = h; };
+      setTimeout(() => { window.__typing = setInterval(() => { n++; draw(); if (n >= total) { clearInterval(window.__typing); d.classList.add('done'); } }, ms); }, start);
+      return start + total * ms;
     };
   }, [logo, SAFE]);
   const slide = (html, opt) => page.evaluate(([h, o]) => window.__slide(h, o), [html, opt || null]);
@@ -154,62 +159,111 @@ try {
   }, !!back);
 
 
-  const scroll = (f, ms) => app.evaluate(([f, ms]) => {
+  const scroll = (to, ms) => app.evaluate(([to, ms]) => new Promise((done) => {
+    // `to` is a fraction of the page, or a section's selector to bring to the top; ms 0 scales to the distance (medium speed).
     const els = [...document.querySelectorAll('#root div')].filter((e) => { const cs = getComputedStyle(e); return /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 10; });
-    const s = els[0]; if (!s) return;
-    const to = f * (s.scrollHeight - s.clientHeight), t0 = performance.now();
-    const tick = (t) => { const u = Math.min(1, (t - t0) / ms), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; s.scrollTop = to * e; if (u < 1) requestAnimationFrame(tick); };
+    const s = els[0]; if (!s) return done();
+    const max = s.scrollHeight - s.clientHeight, from = s.scrollTop;
+    let y = typeof to === 'number' ? to * max : (() => { const el = document.querySelector(to); return el ? from + el.getBoundingClientRect().top - s.getBoundingClientRect().top - 70 : from; })();
+    y = Math.max(0, Math.min(max, y));
+    const dur = ms || Math.max(1500, Math.abs(y - from) / 0.22), t0 = performance.now();
+    const tick = (t) => { const u = Math.min(1, (t - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; s.scrollTop = from + (y - from) * e; if (u < 1) requestAnimationFrame(tick); else done(); };
     requestAnimationFrame(tick);
-  }, [f, ms]);
+  }), [to, ms]);
   const early = (file) => page.evaluate((f) => { const i = document.getElementById('early'); if (f) { i.src = window.__imgs[f]; i.style.display = 'block'; } else i.style.display = 'none'; }, file);
+  const go = (hash) => app.evaluate((h) => { document.body.classList.toggle('rv', h === '#camera'); window.location.hash = h; }, hash);
+
+  // The Mastery map and the quiz need someone who has studied: the website's Mastery seed, run in the app (the question banks
+  // Claude wrote for the sample user, a share of each answered, the beginner articles read, Blind Calls, a snapshot five weeks back).
+  const BANKS = require(path.join(ROOT, 'site/demo/captured.json')).banks || {};
+  await app.evaluate((banks) => {
+    Device.setMasteryView({ grapes: 'bunch', shape: 'chart' });
+    Object.keys(banks).forEach((k) => Store.set(k, banks[k]));
+    WineHistory.getAll().forEach((w) => { try { ScanFlow.unlockLearning({ ...w, confidence: 'high' }); } catch (e) { /* the rest still shows */ } });
+    const answer = (setId, pool, n) => (pool || []).slice(0, n).forEach((q) => QuizMastery.recordAnswer(setId, q.q, true));
+    [['Tempranillo', 13], ['Grenache', 9], ['Syrah', 8], ['Malbec', 6], ['Nebbiolo', 3]].forEach(([g, n]) => answer('grape:' + g, grapeQuizBank(g), n));
+    [['Rioja', 10], ['Rhône Valley', 9], ['Mendoza', 7], ['Piedmont', 3]].forEach(([r, n]) => answer(RegionQuizBank.setId(r), RegionQuizBank.get(r), n));
+    [['red_grapes', 14], ['white_grapes', 6], ['rose', 3], ['sparkling', 5]].forEach(([t, n]) => answer('topic:' + t, QuizMastery.topicPool(t), n));
+    _loadJSON('data/onramp.json').slice(0, 4).forEach((a) => Store.set('vinterest_' + a.id + '_done', '1'));
+    const off = [[0.04, -0.06, 0.15], [-0.05, 0.05, 0.2], [0.08, 0.03, 0.12], [-0.03, -0.04, 0.17], [0.06, 0.07, 0.1], [0.02, -0.02, 0.18], [-0.06, 0.04, 0.14]];
+    WineHistory.getAll().filter((w) => typeof w.body === 'number' && typeof w.tannins === 'number').slice(0, 7).forEach((w, i) => {
+      const c = (v) => Math.max(0, Math.min(1, v)), guess = {}, axes = ['body', 'acidity', 'tannins'];
+      axes.forEach((k, j) => { guess[k] = c(w[k] + off[i][j]); });
+      const miss = axes.map((k) => Math.abs(guess[k] - w[k])), accuracy = Math.max(0, 1 - miss.reduce((a, b) => a + b, 0) / miss.length * 1.6);
+      ScanFlow.saveBlindResult(w, { accuracy, amount: Math.round(accuracy * 40), guess });
+    });
+    const m = KnowledgeMap.compute(WineHistory.getAll()), then = Date.now() - 35 * 864e5, a = {};
+    m.areas.forEach((x) => { a[x.id] = Math.round(x.score * 0.55); });
+    Store.setJSON(KnowledgeMap.HISTORY_KEY, { [KnowledgeMap._week(then)]: { t: then, o: Math.round(m.overall * 0.55), a } });
+    KnowledgeMap.note(m);
+    try { Milestones.check(); } catch (e) { /* filed already */ }
+  }, BANKS);
 
   const cdp = await context.newCDPSession(page);
   const frames = [];
   let rec = false;
   cdp.on('Page.screencastFrame', (f) => { if (rec) frames.push({ t: Date.now(), data: Buffer.from(f.data, 'base64') }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
+  const scene = () => app.evaluate(() => (document.querySelector('[data-testid="reveal-end"]') ? 'end' : ([...document.querySelectorAll('[data-testid="reveal-scene"]')].pop() || {}).dataset?.scene || null));
+  // A typed slide, then time to read it: the typing, plus a beat per word.
+  const type = async (html, opt, read) => { const ms = await slide(html, opt); const words = html.replace(/<[^>]+>/g, '').split(/\s+/).length;
+    await wait(ms + (read != null ? read : Math.max(1600, words * 170))); };
+  const marks = {};
+  const mark = (k) => { marks[k] = Date.now(); };
 
-  // The scan is made now, under the slides, so the story is ready when the app first shows.
   await app.evaluate(() => { ScanFlow.REVEAL_MIN_MS = 120000; });
-  await app.locator('[data-testid="scan-file"]').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
-  await app.getByTestId('reveal-scene').waitFor({ timeout: 15000 });
-  await swipe(); await wait(700);
-  await slide('July <b>26th</b>.');
-  await wait(400);
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 });
   rec = true;
   const t0 = Date.now();
-  const at = (s) => wait(Math.max(0, t0 + s * 1000 - Date.now()));
 
-  // The break.
-  await at(2.4); await slide('Tibia broken in two places.|Fibula fractured.|Tibial plateau <b>shattered</b>.', { img: 'xray.jpg', size: 25, gap: 0.9 });
-  await at(7.6); await slide('<b>40</b> staples.|<b>2</b> steel plates.|<b>11</b> screws.', { img: 'xray.jpg', size: 30, gap: 0.7 });
-  await at(11.6); await slide('Bedridden.|Constant pain.|I needed something to <b>focus</b> on.', { img: 'hospital.jpg', size: 25, gap: 0.8 });
-  // The idea, and learning to build it.
-  await at(16.2); await slide("I'd had an idea for <b>years</b>.", { size: 40 });
-  await at(18.8); await slide('I had to learn to walk again.|So I learned something <b>else</b> too.', { size: 31, gap: 1.3 });
-  await at(23.0); await slide('Where it <b>started</b>.');
-  await at(24.6); await early('early-home.jpg'); await slide('');
-  await at(27.4); await early('early-wine.jpg');
-  await at(30.2); await slide('Learning.|Building.|Testing.|Tweaking.|Over and <b>over</b>.', { size: 36, gap: 0.45 });
-  await at(30.7); await early(null);
-  // The app today: the scan story from its first scene to the match, WineDNA, then Vinny answering.
-  await at(33.6); await slide('Four months <b>later</b>.'); await swipe(true);
-  await at(35.6); await slide('');
-  await at(38.4); await swipe();
-  await at(43.6); await app.evaluate(() => { document.body.classList.remove('rv'); window.location.hash = '#profile'; });
-  await at(44.2); await scroll(0.22, 2600);
-  await at(47.4); await app.evaluate(() => { window.location.hash = '#home'; });
-  await at(47.9); await app.locator('input[aria-label="Ask Vinny"]').pressSequentially(VINNY.q, { delay: 22 });
-  await app.locator('input[aria-label="Ask Vinny"]').press('Enter');
-  // The thanks, then the link and the code.
-  await at(54.0); await slide('For <b>Mel</b>, who held it all together.', { size: 36 });
-  await at(57.4); await slide('The wine app built just for <b>you</b>.', { logo: true, size: 40, sub: 'Free on iPhone and Android.', get: 'vinterest.app/get',
-    code: 'A month of Pro on me: <b>FITZROY</b>' });
-  const SECONDS = 63;
-  await at(SECONDS + 0.2);
+  // 1 to 5: the accident, the injury, the surgery, the time on my hands, the idea.
+  mark(1); await type('On July 25th I was involved in an accident in <b>Muskoka</b>…', { size: 34 });
+  mark(2); await type('I broke my tibia in two places, fractured my fibula and <b>shattered my tibial plateau</b>.', { size: 32 });
+  mark(3); await type('I had surgery and was left with <b>40 staples, 2 steel plates and 11 screws</b>.', { size: 27, img: 'xray.jpg' });
+  mark(4); await type("I was going to be off my feet for <b>3 months</b>, with a lot of time on my hands.", { size: 27, img: 'hospital.jpg' });
+  mark(5); await type("But with that time came an opportunity to take an idea I've had for <b>years</b> and build it.", { size: 32 });
+  // 6: Introducing, then the logo.
+  mark(6); await type('Introducing,', { size: 40, after: true }, 2600);
+  // 7: learning, then the first screens in the phone.
+  mark(7); await type('I had a chance to learn… <b>a lot</b>. It took a while to get it to resemble something of an app…', { size: 31 });
+  await early('early-home.jpg'); await slide('');
+  await wait(3200); await early('early-wine.jpg'); await wait(3200);
+  // 8: four months later. The scan is made under the slide.
+  mark(8); const ms8 = await slide('But, <b>4 months later</b>…', { size: 38 }); await wait(400); await early(null);
+  await go('#camera'); await app.locator('[data-testid="scan-file"]').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
+  await app.getByTestId('reveal-scene').waitFor({ timeout: 15000 });
+  await swipe(); await wait(Math.max(600, ms8 + 1400 - 400 - 1200)); await swipe(true); await wait(300);
+  // 9: the whole scan story, each scene for two thirds of the time it reads for, then the rating turned to 93.
+  mark(9); await slide('');
+  const HOLD = { label: 6, match: 8, taste: 7.5, grape: 8, place: 8, say: 7 };
+  for (;;) { const k = await scene(); if (!k || k === 'end') break; await wait((HOLD[k] || 7) / 1.5 * 1000); await swipe(); await wait(450); }
+  await app.getByTestId('reveal-end').waitFor({ timeout: 5000 }); await wait(900);
+  const dial = app.locator('[role="slider"][aria-label*="Rating"]').first();
+  await dial.evaluate((el) => el.focus({ preventScroll: true }));
+  const min = Number(await dial.getAttribute('aria-valuemin')) || 50;
+  for (let v = min + 1; v <= 93; v++) { await dial.press('ArrowUp'); await wait(30); }
+  await dial.evaluate((el) => el.blur()); await wait(2000);
+  // 10: WineDNA, down to the sommelier script and stopping there.
+  mark(10); await go('#profile'); await wait(1600); await scroll('[data-section="scripts"]', 3800); await wait(3800);
+  // 11: a quiz question, answered right, and its fact.
+  mark(11); await app.evaluate(() => { Handoff.quiz.set({ mode: 'region', region: 'Rioja' }); }); await go('#quiz');
+  await app.locator('.qz-opt').first().waitFor({ timeout: 10000 }); await wait(3000);
+  await app.evaluate(() => { const qEl = document.querySelector('.qz-in'), q = (RegionQuizBank.get('Rioja') || []).find((x) => qEl && x.q === qEl.textContent.trim());
+    const opts = [...document.querySelectorAll('.qz-opt')], i = q ? opts.findIndex((o) => o.textContent.trim().endsWith(q.opts[q.a])) : 0; (opts[Math.max(0, i)] || opts[0]).click(); });
+  await app.getByTestId('quiz-feedback').waitFor({ timeout: 10000 }); await wait(4500);
+  // 12: Vinny.
+  mark(12); await go('#home'); await wait(900);
+  await app.locator('input[aria-label="Ask Vinny"]').pressSequentially(VINNY.q, { delay: 30 });
+  await wait(400); await app.locator('input[aria-label="Ask Vinny"]').press('Enter'); await wait(6500);
+  // 13: Mastery, top to bottom at a reading pace.
+  mark(13); await go('#mastery-map'); await wait(1800); await scroll(1, 0); await wait(1500);
+  // 14 and 15: Mel, then the close with the code.
+  mark(14); await type('None of this would be possible without my amazing partner, <b>Mel</b>. Like the screws and plates, she held everything together.', { size: 28 }, 3000);
+  mark(15); await type('The wine app built just for <b>you</b>.', { logo: true, size: 38, sub: 'Free on iPhone and Android.', get: 'vinterest.app/get', code: 'A month of Pro on me: <b>FITZROY</b>' }, 4500);
+  const SECONDS = Math.ceil((Date.now() - t0) / 1000);
   rec = false;
   await cdp.send('Page.stopScreencast').catch(() => {});
   await context.close();
+  fs.writeFileSync(OUT.replace(/\.mp4$/, '-marks.json'), JSON.stringify(Object.fromEntries(Object.entries(marks).map(([k, v]) => [k, (v - t0) / 1000]))));
 
   if (frames.length < 20) throw new Error('only ' + frames.length + ' frames were captured');
   const total = SECONDS * FPS, feed = (stdin) => { let i = 0;
@@ -220,8 +274,8 @@ try {
   const full = fullFfmpeg();
   if (!full) throw new Error('needs an ffmpeg with H.264');
   await run(full, [...input, '-vf', 'scale=1080:1920', '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-b:v', '12M', '-movflags', '+faststart', OUT], feed);
-  // The cover: the X-ray with its 40 staples, 2 plates and 11 screws.
-  const ct = t0 + 10400, cover = frames.reduce((best, f) => (Math.abs(f.t - ct) < Math.abs(best.t - ct) ? f : best));
+  // The cover: the X-ray slide once its words are typed.
+  const ct = marks[4] - 600, cover = frames.reduce((best, f) => (Math.abs(f.t - ct) < Math.abs(best.t - ct) ? f : best));
   await run(full, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-i', 'pipe:0', '-vf', 'scale=1080:1920', '-q:v', '2', OUT.replace(/\.mp4$/, '-cover.jpg')], (s) => { s.end(cover.data); });
   console.log(`Saved ${path.relative(ROOT, OUT)} (${SECONDS}s, ${frames.length} painted frames) and its cover`);
 } finally {
