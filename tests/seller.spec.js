@@ -644,3 +644,55 @@ test('after the visit: a tap a bottle, a reason for a no, and it becomes what go
   await page.getByTestId('seller-visit-row').nth(0).getByTestId('seller-visit-listed').click();
   await expect(page.getByTestId('seller-visit-won')).toContainText('0');
 });
+
+test('practise: the buyer pushes back from the brief, the rep is marked, and a made-up price is never shown', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  await page.evaluate(() => { window.__sent = []; const answers = ['{"buyer":"I already have three Chardonnays. Why a fourth?","done":false}', '{"buyer":"And it would cost my guests $999, I suppose?","done":false}',
+      '{"buyer":"Fine. Bring a bottle Tuesday.","done":true,"mark":{"score":0.8,"verdict":"strong","good":"You named the gap on the list.","missing":"You never mentioned a dish.","better":"It sits at $3 on your list."}}'];
+    window.claude = { complete: (o) => { window.__sent.push({ purpose: o.purpose, text: o.messages[0].content }); return Promise.resolve(answers[window.__sent.length - 1]); } }; });
+  await page.getByTestId('seller-next-practise').click();
+  expect(await page.getByTestId('seller-buyer-row').count()).toBeGreaterThanOrEqual(3);
+  await page.getByTestId('seller-buyer-start').first().click();
+  await expect(page.getByTestId('seller-buyer-buyer')).toHaveCount(1); // the opener costs no call
+  expect(await page.evaluate(() => window.__sent.length)).toBe(0);
+  const say = async (t) => { await page.getByTestId('seller-buyer-box').fill(t); await page.getByTestId('seller-buyer-send').click(); };
+  await say('It fills a gap on your list.'); await expect(page.getByTestId('seller-buyer-buyer')).toHaveCount(2);
+  await say('It is from Niagara.'); await expect(page.getByTestId('seller-buyer-buyer')).toHaveCount(3);
+  await expect(page.getByTestId('seller-buyer-buyer').nth(2)).not.toContainText('$999'); // an amount the facts never gave
+  await say('It goes with the scallop.');
+  await expect(page.getByTestId('seller-buyer-verdict')).toHaveText('Strong');
+  await expect(page.getByTestId('seller-buyer-mark')).toContainText('80%');
+  await expect(page.getByTestId('seller-buyer-better')).toHaveCount(0); // its made-up price was dropped
+  const sent = await page.evaluate(() => window.__sent);
+  expect(sent.map((s) => s.purpose)).toEqual(['seller_buyer', 'seller_buyer', 'seller_buyer']);
+  // The buyer has the list and menu as printed and the brief's own facts for the bottle; never sales.
+  expect(sent[0].text.indexOf('[[cache-above]]')).toBeGreaterThan(sent[0].text.indexOf('Your menu'));
+  expect(sent[0].text).toMatch(/The one thing to say: /); expect(sent[2].text).toMatch(/last reply/); expect(sent[0].text).not.toMatch(/\d+ (glasses|bottles|cases) (a|per) (night|week|month)/i);
+  await page.getByTestId('seller-practise-back').click();
+  await expect(page.getByTestId('seller-buyer-best').first()).toContainText('80%');
+});
+
+test('practise: any wine in the catalogue has a lesson and questions with honest wrong answers, and is learned once all are right', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  const r = await page.evaluate(() => { const B = SellerMatch.brief(), rows = SellerLearn.rows(B), bad = [];
+    SellerCatalogue.wines().forEach((i) => SellerLearn.questions(i).forEach((q) => { const all = [q.right, ...q.wrong]; if (q.wrong.length !== 3 || new Set(all.map((x) => x.toLowerCase())).size !== 4 || all.some((x) => !x)) bad.push(i.id + ':' + q.k); }));
+    return { wines: SellerCatalogue.wines().length, rows: rows.length, min: Math.min(...rows.map((x) => x.of)), bad, first: rows[0].visit }; });
+  expect(r.bad).toEqual([]); expect(r.rows).toBeGreaterThan(r.wines * 0.9); expect(r.min).toBeGreaterThanOrEqual(2); expect(r.first).toBe(true);
+  await page.getByTestId('seller-tab-practise').click();
+  await page.getByTestId('seller-learn-start').first().click();
+  await expect(page.getByTestId('seller-lesson-know')).toBeVisible();
+  await page.getByTestId('seller-lesson-begin').click();
+  // One wrong, then the rest right: not learned yet.
+  await page.locator('[data-testid=seller-lesson-opt][data-right="0"]').first().click();
+  await expect(page.getByTestId('seller-lesson-verdict')).toHaveText('Not quite.');
+  for (;;) { await page.getByTestId('seller-lesson-next').click(); if (await page.getByTestId('seller-lesson-done').count()) break; await page.locator('[data-testid=seller-lesson-opt][data-right="1"]').click(); }
+  await expect(page.getByTestId('seller-lesson-state')).toContainText('1 still to get right');
+  // A second go, all right: learned, and it says so on the list.
+  await page.getByTestId('seller-lesson-retry').click(); await page.getByTestId('seller-lesson-begin').click();
+  for (;;) { await page.locator('[data-testid=seller-lesson-opt][data-right="1"]').click(); await page.getByTestId('seller-lesson-next').click(); if (await page.getByTestId('seller-lesson-done').count()) break; }
+  await expect(page.getByTestId('seller-lesson-state')).toContainText('Learned');
+  await expect(page.getByTestId('seller-lesson-pitch')).toBeVisible(); // it's on this visit's shortlist
+  await page.getByTestId('seller-practise-back').click();
+  await page.getByTestId('seller-learn-f-done').click();
+  await expect(page.getByTestId('seller-learn-row')).toHaveCount(1);
+});

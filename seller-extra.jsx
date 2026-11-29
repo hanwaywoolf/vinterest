@@ -4,12 +4,13 @@ const _sField={width:'100%',boxSizing:'border-box',background:'rgba(255,255,255,
 function _sPrintPaper(title,el){ try{ const w=window.open('','_blank'); if(!w) return; w.document.write(`<!doctype html><title>${title}</title><base href="${location.origin}/"><link rel="stylesheet" href="/fonts/fonts.css"><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}</style><body style="margin:0;font-family:Poppins,sans-serif">${el.outerHTML}</body>`); w.document.close(); setTimeout(()=>w.print(),500); }catch(e){} }
 
 /* ---- the steps of a visit: what to do next, on the Brief ---- */
-function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.missing(), written=B.shortlist.filter(f=>f.pitch.written).length, bring=SellerMatch.bring().rows?SellerMatch.bring().rows.length:null, [ref,w]=_c2Width(), cols=w>=1000?5:w>=520?2:1, out=SellerOutcome.summary(B);
+function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.missing(), written=B.shortlist.filter(f=>f.pitch.written).length, bring=SellerMatch.bring().rows?SellerMatch.bring().rows.length:null, [ref,w]=_c2Width(), cols=w>=1000?3:w>=520?2:1, out=SellerOutcome.summary(B);
   const steps=[{k:'shortlist',n:1,title:'Read the pitches',line:written<B.shortlist.length?`${written} of ${B.shortlist.length} bottles written`:`${B.shortlist.length} bottles, each with what to say`,warn:written<B.shortlist.length},
-    {k:'bring',n:2,title:'Pack the bottles',line:bring!=null?`${bring} to carry in for tasting`:'What to carry in for tasting'},
-    {k:'sheet',n:3,title:'Print the cheat sheet',line:'One page for the meeting'},
-    {k:'leave',n:4,title:'Leave it with the buyer',line:'A page for them, ready to print or send'},
-    {k:'visit',n:5,title:'Say what happened',line:out.recorded?`${out.recorded} of ${out.of} bottles recorded`:'Half a minute after the meeting'}];
+    {k:'practise',n:2,title:'Practise the pitch',line:'Vinny plays their buyer'},
+    {k:'bring',n:3,title:'Pack the bottles',line:bring!=null?`${bring} to carry in for tasting`:'What to carry in for tasting'},
+    {k:'sheet',n:4,title:'Print the cheat sheet',line:'One page for the meeting'},
+    {k:'leave',n:5,title:'Leave it with the buyer',line:'A page for them, ready to print or send'},
+    {k:'visit',n:6,title:'Say what happened',line:out.recorded?`${out.recorded} of ${out.of} bottles recorded`:'Half a minute after the meeting'}];
   return <div ref={ref} data-testid="seller-next" style={{display:'grid',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`,gap:0,border:`1px solid ${_sLine}`,marginBottom:18}}>
     {steps.map((s,k)=><div key={s.k} role="button" tabIndex={0} data-testid={'seller-next-'+s.k} onClick={()=>go(s.k)} onKeyDown={e=>{ if(e.key==='Enter') go(s.k); }} style={{padding:'13px 16px',cursor:'pointer',borderLeft:k%cols?`1px solid ${_sLine}`:'none',borderTop:k>=cols?`1px solid ${_sLine}`:'none',display:'flex',gap:12,alignItems:'flex-start',minWidth:0}}>
       <span data-cap style={{..._sCaps,width:24,height:24,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${acc}`,color:acc}}>{s.n}</span>
@@ -224,4 +225,82 @@ function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), O=SellerOutcome
         {s.lines.length?s.lines.map((l,k)=><div key={k} data-testid="seller-visit-line" style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.55}}>{l}</div>):<div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>Say what happened to a bottle and it is written here as it will go on the account.</div>}
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12,lineHeight:1.5}}>Agency keeps the result of a visit, not a pipeline. The fit stays the reasons added up until there are enough results to check it against.</div>
       </_SCard></div>
+  </div>; }
+
+/* ---- practise: play the buyer, and know the wines ---- */
+function SellerPractise({B,open,go}){ const [mode,setMode]=React.useState(null);
+  if(mode&&mode.kind==='buyer'){ const f=B.shortlist.find(x=>x.item.id===mode.id); if(f) return <SellerBuyerPlay key={mode.id+':'+mode.n} f={f} B={B} n={mode.n} back={()=>setMode(null)} again={()=>setMode({...mode,n:mode.n+1})}/>; }
+  if(mode&&mode.kind==='learn'){ const i=SellerCatalogue.item(mode.id); if(i) return <SellerLesson key={mode.id} item={i} back={()=>setMode(null)} pitch={SellerPractice.can(B).some(f=>f.item.id===mode.id)?()=>setMode({kind:'buyer',id:mode.id,n:0}):null}/>; }
+  return <SellerPractiseHome B={B} open={open} go={go} start={setMode}/>; }
+function SellerPractiseHome({B,open,go,start}){ const T=useTheme(), acc=_sAcc(), can=SellerPractice.can(B), rows=SellerLearn.rows(B), [flt,setFlt]=React.useState(()=>rows.some(r=>r.visit&&!r.done)?'visit':'todo'), [all,setAll]=React.useState(false);
+  const F=SellerLearn.FILTERS.find(x=>x[0]===flt), shown=rows.filter(F[2]), learned=rows.filter(r=>r.done).length, mine=rows.filter(r=>r.visit), row={display:'flex',gap:14,alignItems:'center',padding:'12px 0',flexWrap:'wrap'};
+  return <div data-testid="seller-practise">
+    <div style={{marginBottom:18}}><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>Practise before you're <span style={{fontWeight:500,color:acc}}>in the meeting</span>.</div><div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>Pitch a bottle to {B.venue.name}'s buyer, played by Vinny from their own list. Or learn any wine in the catalogue in two minutes.</div></div>
+    <_SCard feat title="Play the buyer" right={`${can.length} bottle${can.length===1?'':'s'} to pitch`} style={{marginBottom:18}} testid="seller-buyer-list">
+      <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:4}}>They'll push back the way a buyer does. You get {SellerPractice.TURNS} replies, then a mark and a line you could have said.</div>
+      {can.map((f,k)=>{ const r=SellerPractice.result(f.item.id); return <div key={f.item.id} data-testid="seller-buyer-row" style={{...row,borderTop:`1px solid ${_sLine}`}}>
+        <span style={{fontSize:13,fontWeight:600,fontFamily:C.P,color:_sFit(f.score),width:24}}>{f.score}</span>
+        <div style={{flex:1,minWidth:220}}><div style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:T.ink}}>{SellerCatalogue.label(f.item)}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{f.pitch.primary?f.pitch.primary.title:''}</div></div>
+        {r&&<span data-cap data-testid="seller-buyer-best" style={{..._sCaps,color:r.best>=0.75?'#6FD79C':r.best>=0.4?'#F2B84B':'#F58B7C'}}>Best {Math.round(r.best*100)}% · {r.n} go{r.n===1?'':'es'}</span>}
+        <TeamBtn small primary onClick={()=>start({kind:'buyer',id:f.item.id,n:r?r.n:0})} testid="seller-buyer-start">{r?'Pitch it again':'Pitch it'}</TeamBtn></div>; })}
+      {!can.length&&<div style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>The buyer answers from the brief, and no pitch has been written for this prospect yet. <span role="button" onClick={()=>go('brief')} style={{textDecoration:'underline',cursor:'pointer'}}>Have Vinny write it on the Brief.</span></div>}
+    </_SCard>
+    <_SCard title="Know the wines" right={`${learned} of ${rows.length} learned`} testid="seller-learn-list">
+      <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:10}}>What it is, where it's from, what it tastes of and what it costs them. Works for any wine in the catalogue, a new listing or one you've carried for years.{mine.length?` ${mine.filter(r=>r.done).length} of this visit's ${mine.length} learned.`:''}</div>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:6}}>{SellerLearn.FILTERS.map(([k,l,t])=><_SPill key={k} on={flt===k} onClick={()=>{ setFlt(k); setAll(false); }} testid={'seller-learn-f-'+k}>{l} · {rows.filter(t).length}</_SPill>)}</div>
+      {(all?shown:shown.slice(0,10)).map(r=><div key={r.id} data-testid="seller-learn-row" style={{...row,borderTop:`1px solid ${_sLine}`}}>
+        <div style={{flex:1,minWidth:220}}><span role="button" onClick={()=>open(r.id)} style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink,cursor:'pointer'}}>{r.name}</span>{r.visit&&<span style={{marginLeft:10}}><_STag text="This visit" tone={acc}/></span>}<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{SellerMatch.placeLine(r.item)}</div></div>
+        <span data-cap style={{..._sCaps,color:r.done?'#6FD79C':r.right?'#F2B84B':T.mid}}>{r.done?'Learned':`${r.right} of ${r.of}`}</span>
+        <TeamBtn small primary={!r.done} onClick={()=>start({kind:'learn',id:r.id})} testid="seller-learn-start">{r.done?'Again':r.started?'Carry on':'Learn it'}</TeamBtn></div>)}
+      {!shown.length&&<div style={{fontSize:14,fontFamily:C.P,color:T.mid,padding:'10px 0'}}>Nothing here.</div>}
+      {shown.length>10&&!all&&<div style={{borderTop:`1px solid ${_sLine}`,paddingTop:12}}><TeamBtn small onClick={()=>setAll(true)} testid="seller-learn-more">Show all {shown.length}</TeamBtn></div>}
+    </_SCard></div>; }
+function _SBack({back,label}){ const T=useTheme(); return <div role="button" tabIndex={0} data-testid="seller-practise-back" onClick={back} onKeyDown={e=>{ if(e.key==='Enter') back(); }} style={{..._sCaps,color:T.mid,cursor:'pointer',marginBottom:14,display:'inline-block'}}>← {label||'Practise'}</div>; }
+function SellerBuyerPlay({f,B,n,back,again}){ const T=useTheme(), acc=_sAcc(), P=SellerPractice, [log,setLog]=React.useState(()=>[{who:'buyer',text:P.opener(f,n)}]), [text,setText]=React.useState(''), [busy,setBusy]=React.useState(false), [err,setErr]=React.useState(null), [mark,setMark]=React.useState(null), end=React.useRef(null);
+  const said=log.filter(x=>x.who==='rep').length, left=P.TURNS-said;
+  React.useEffect(()=>{ try{ end.current&&end.current.scrollIntoView({block:'nearest'}); }catch(e){} },[log.length,busy,!!mark]);
+  const send=()=>{ const t=text.trim(); if(!t||busy||mark) return; const next=[...log,{who:'rep',text:t.slice(0,P.MAX)}]; setLog(next); setText(''); setBusy(true); setErr(null);
+    P.reply(f,B,next).then(r=>{ setLog(l=>[...l,{who:'buyer',text:r.buyer}]); if(r.done) setMark(r.mark); }).catch(e=>{ setErr((e&&e.message)||'The buyer couldn\'t answer just now.'); setLog(log); setText(t); }).finally(()=>setBusy(false)); };
+  const tone=mark?(mark.verdict==='strong'?'#6FD79C':mark.verdict==='partly'?'#F2B84B':'#F58B7C'):acc, bub=who=>({maxWidth:'82%',padding:'11px 14px',fontSize:15,fontFamily:C.P,lineHeight:1.5,color:T.ink,border:`1px solid ${who==='rep'?_alpha(acc,0.5):_sLine}`,background:who==='rep'?_alpha(acc,0.08):'rgba(255,255,255,0.03)',alignSelf:who==='rep'?'flex-end':'flex-start'});
+  return <div data-testid="seller-buyer-play" style={{maxWidth:820,margin:'0 auto'}}>
+    <_SBack back={back}/>
+    <div style={{fontSize:26,lineHeight:1.2,fontWeight:300,fontFamily:C.P}}>Pitch <span style={{fontWeight:500,color:acc}}>{SellerCatalogue.label(f.item)}</span> to {B.venue.name}'s buyer.</div>
+    <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:6,marginBottom:16}}>{mark?'That\'s the meeting.':`${left} ${left===1?'reply':'replies'} left. Say it as you would across the table.`}</div>
+    <div style={{display:'flex',flexDirection:'column',gap:10}}>{log.map((x,k)=><div key={k} data-testid={'seller-buyer-'+x.who} style={bub(x.who)}><div style={{..._sCaps,fontSize:'11px',color:x.who==='rep'?acc:T.mid,marginBottom:4}}>{x.who==='rep'?'You':'The buyer'}</div>{x.text}</div>)}
+      {busy&&<div data-testid="seller-buyer-wait" style={{...bub('buyer'),color:T.mid}}>…</div>}</div>
+    {err&&<div data-testid="seller-buyer-error" style={{fontSize:14,fontFamily:C.P,color:'#F58B7C',marginTop:10}}>{err}</div>}
+    {!mark&&<div style={{marginTop:14}}><textarea data-testid="seller-buyer-box" value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) send(); }} rows={3} disabled={busy} placeholder="What you'd say to them" style={{..._sField,fontSize:'15px',lineHeight:1.5,resize:'vertical'}}/>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginTop:8,flexWrap:'wrap'}}><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>The brief has what to say. Try it without looking first.</span><TeamBtn primary disabled={busy||!text.trim()} onClick={send} testid="seller-buyer-send">Say it</TeamBtn></div></div>}
+    {mark&&<div data-testid="seller-buyer-mark" style={{border:`1px solid ${_alpha(tone,0.55)}`,background:_alpha(tone,0.07),padding:'18px 20px',marginTop:18}}>
+      <div style={{display:'flex',gap:14,alignItems:'baseline',flexWrap:'wrap'}}><span style={{fontSize:30,fontWeight:300,fontFamily:C.P,color:tone}}>{Math.round(mark.score*100)}%</span><span data-testid="seller-buyer-verdict" style={{fontSize:18,fontWeight:500,fontFamily:C.P,color:T.ink}}>{P.WORD[mark.verdict]}</span></div>
+      {mark.good&&<div style={{marginTop:12}}><div style={{..._sCaps,color:'#6FD79C'}}>What worked</div><div style={{fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:3}}>{mark.good}</div></div>}
+      {mark.missing&&<div style={{marginTop:12}}><div style={{..._sCaps,color:'#F2B84B'}}>What was missing</div><div style={{fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:3}}>{mark.missing}</div></div>}
+      {mark.better&&<div style={{marginTop:12}}><div style={{..._sCaps,color:T.mid}}>You could have said</div><div data-testid="seller-buyer-better" style={{fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:3,fontWeight:500}}>{mark.better}</div></div>}
+      <div style={{display:'flex',gap:10,marginTop:16,flexWrap:'wrap'}}><TeamBtn primary onClick={again} testid="seller-buyer-again">Pitch it again</TeamBtn><TeamBtn onClick={back}>Another bottle</TeamBtn></div></div>}
+    <div ref={end}/>
+  </div>; }
+function SellerLesson({item,back,pitch}){ const T=useTheme(), acc=_sAcc(), L=SellerLearn, i=item, qs=React.useMemo(()=>L.questions(i),[i.id]), [step,setStep]=React.useState(-1), [go]=React.useState(()=>(L._all()[i.id]||{}).goes||0), [pick,setPick]=React.useState(null), [score,setScore]=React.useState(0), talk=SellerMatch.talk(i).slice(0,4), M=(n,d)=>SellerCatalogue.money(n,d);
+  const q=qs[step], opts=q?L.deal(i,q,go):[], choose=o=>{ if(pick!=null) return; const ok=o===q.right; setPick(o); L.record(i.id,q.k,ok); if(ok) setScore(s=>s+1); }, next=()=>{ setPick(null); setStep(s=>s+1); };
+  const begin=()=>{ L.went(i.id); setScore(0); setPick(null); setStep(0); }, st=L.state(i);
+  return <div data-testid="seller-lesson" style={{maxWidth:820,margin:'0 auto'}}>
+    <_SBack back={back}/>
+    <div style={{fontSize:26,lineHeight:1.2,fontWeight:300,fontFamily:C.P}}><span style={{fontWeight:500,color:acc}}>{SellerCatalogue.label(i)}</span>{SellerCatalogue.format(i)?` · ${SellerCatalogue.format(i)}`:''}</div>
+    <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:6,marginBottom:16}}>{SellerMatch.placeLine(i)}</div>
+    {step<0&&<><_SCard title="What to know" style={{marginBottom:18}} testid="seller-lesson-know">
+        <div style={{fontSize:17,fontFamily:C.P,color:T.ink,lineHeight:1.5,fontWeight:500}}>{SellerMatch.about(i)}</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginTop:14}}>
+          <_STile label="Made from" value={(i.grapes||[]).slice(0,3).join(', ')||'Not on the sheet'}/><_STile label="Costs them" value={M(i.price,2)} note={`Case of ${i.ucs}: ${M(SellerCatalogue.caseCost(i),2)}`}/></div>
+        {talk.map((t,k)=><div key={k} style={{marginTop:14}}><div style={{..._sCaps,color:T.mid}}>{t.label}</div><div style={{fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.55,marginTop:3}}>{t.text}</div></div>)}
+      </_SCard>
+      <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}><TeamBtn primary onClick={begin} testid="seller-lesson-begin">{st.done?'Go through the questions again':`${qs.length} questions`}</TeamBtn><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{st.done?'You have this one.':st.right?`${st.right} of ${st.of} right so far.`:'About a minute.'}</span></div></>}
+    {q&&<_SCard title={`Question ${step+1} of ${qs.length}`} testid="seller-lesson-q">
+      <div data-testid="seller-lesson-ask" style={{fontSize:20,fontWeight:400,fontFamily:C.P,color:T.ink,lineHeight:1.35,marginBottom:14}}>{q.ask}</div>
+      <div style={{display:'flex',flexDirection:'column',gap:8}}>{opts.map(o=>{ const right=o===q.right, mine=pick===o, col=pick==null?'rgba(255,255,255,0.2)':right?'#6FD79C':mine?'#F58B7C':'rgba(255,255,255,0.1)'; return <div key={o} role="button" tabIndex={0} data-testid="seller-lesson-opt" data-right={right?'1':'0'} onClick={()=>choose(o)} onKeyDown={e=>{ if(e.key==='Enter') choose(o); }} style={{border:`1px solid ${col}`,background:pick!=null&&right?'rgba(111,215,156,0.1)':pick!=null&&mine?'rgba(245,139,124,0.1)':'transparent',padding:'12px 14px',fontSize:15,fontFamily:C.P,color:pick!=null&&!right&&!mine?T.mid:T.ink,lineHeight:1.45,cursor:pick==null?'pointer':'default'}}>{o}</div>; })}</div>
+      {pick!=null&&<div style={{marginTop:14}}><div data-testid="seller-lesson-verdict" style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:pick===q.right?'#6FD79C':'#F58B7C'}}>{pick===q.right?'Right.':'Not quite.'}</div>{q.why&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:4}}>{q.why}</div>}
+        <div style={{marginTop:12}}><TeamBtn primary onClick={next} testid="seller-lesson-next">{step+1<qs.length?'Next':'See how you did'}</TeamBtn></div></div>}
+    </_SCard>}
+    {step>=qs.length&&<_SCard feat title="How you did" testid="seller-lesson-done">
+      <div style={{fontSize:26,fontWeight:300,fontFamily:C.P,color:score===qs.length?'#6FD79C':T.ink}}>{score} of {qs.length}</div>
+      <div data-testid="seller-lesson-state" style={{fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:6}}>{st.done?'Learned: you have got every question right at least once.':`${st.of-st.right} still to get right. Another go asks them again in a new order.`}</div>
+      <div style={{display:'flex',gap:10,marginTop:16,flexWrap:'wrap'}}>{!st.done&&<TeamBtn primary onClick={()=>setStep(-1)} testid="seller-lesson-retry">Read it again</TeamBtn>}{pitch&&<TeamBtn primary={st.done} onClick={pitch} testid="seller-lesson-pitch">Now pitch it to the buyer</TeamBtn>}<TeamBtn onClick={back}>Another wine</TeamBtn></div></_SCard>}
   </div>; }
