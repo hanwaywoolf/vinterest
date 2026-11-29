@@ -319,3 +319,59 @@ test('a prospect is the seller\'s own: nothing from a restaurant\'s Teams data r
   const fs = require('fs'), src = ['seller-app.jsx', 'seller-prospect.js', 'seller-match.js', 'seller-vinny.js', 'seller-ask.js', 'seller-screens.jsx'].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   expect(src).not.toMatch(/TeamSample\.load|data\/team-/);
 });
+
+test('a new prospect is built from the files a rep uploads, and nothing else', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  // The readings, the analysis and the brief are stubbed: what's under test is the flow and what it builds.
+  await page.evaluate(() => { window.__calls = []; window.claude = { complete: async ({ purpose, messages }) => { const c = messages[0].content, text = typeof c === 'string' ? c : c.find((b) => b.type === 'text').text, doc = typeof c === 'string' ? null : c.find((b) => b.type !== 'text');
+    window.__calls.push({ purpose, doc: doc && doc.type, text });
+    if (purpose === 'seller_read') {
+      if (/"wines":\[/.test(text)) return JSON.stringify({ wines: [
+        { sec: 'By the Glass', p: 'Tawse', n: 'Riesling', v: '2022', t: 'white', r: 'Niagara', c: 'Canada', g: ['Riesling'], gb: 'label', gl: '14' },
+        { sec: 'White', p: 'Tawse', n: 'Riesling', v: '2022', t: 'white', r: 'Niagara', c: 'Canada', g: ['Riesling'], gb: 'label', bt: '62' },
+        { sec: 'White', p: 'Domaine Laroche', n: 'Chablis', v: '2022', t: 'white', r: 'Chablis', c: 'France', g: ['Chardonnay'], gb: 'label', bt: '95' },
+        { sec: 'Red', p: 'Marchesi di Barolo', n: 'Barolo', v: '2019', t: 'red', r: 'Piedmont', c: 'Italy', g: ['Nebbiolo'], gb: 'label', bt: '160' },
+        { sec: 'Red', p: 'Catena', n: 'Malbec', v: '2021', t: 'red', r: 'Mendoza', c: 'Argentina', g: ['Malbec'], gb: 'label', gl: '16', bt: '70' },
+        { sec: 'Red', p: 'Louis Jadot', n: 'Bourgogne Pinot Noir', v: '2021', t: 'red', r: 'Burgundy', c: 'France', g: ['Pinot Noir'], gb: 'label', bt: '88' },
+        { sec: 'Sparkling', p: 'Mionetto', n: 'Prosecco', v: '', t: 'sparkling', r: 'Veneto', c: 'Italy', g: ['Glera'], gb: 'label', gl: '13', bt: '58' },
+        { sec: 'Red', p: 'Mystery', n: 'House Red', v: '', t: 'red', r: '', c: '', g: [] }] });
+      if (/"dishes":\[/.test(text)) return JSON.stringify({ dishes: [{ sec: 'Mains', n: 'Steak Frites', d: 'striploin, fries', pr: '48', main: 'beef', cook: 'grilled', flav: ['rich'] }, { sec: 'Mains', n: 'Roast Trout', d: 'brown butter', pr: '36', main: 'trout', flav: ['delicate'] }, { sec: 'Dessert', n: 'Chocolate Tart', d: 'dark chocolate', pr: '15', main: 'chocolate', flav: ['sweet'] }] });
+      return JSON.stringify({ cocktails: [{ sec: 'Classics', n: 'Negroni', base: 'gin', ing: ['gin', 'Campari', 'vermouth'], pr: '19' }] });
+    }
+    if (purpose === 'seller_prospect') { const ws = [...text.matchAll(/^(w-[a-z0-9-]+) \|/gm)].map((m) => m[1]), ds = [...text.matchAll(/^(d-[a-z0-9-]+) \|/gm)].map((m) => m[1]);
+      return ds.length ? JSON.stringify({ dishes: ds.map((id) => ({ id, best: [{ id: ws[0], why: 'It suits.' }, { id: 'w-not-on-the-list', why: 'x' }] })) })
+        : JSON.stringify({ wines: [...new Set(ws)].map((id) => ({ id, body: /barolo|malbec/.test(id) ? 4 : 2, acid: 4, tannin: /barolo|malbec|pinot|red/.test(id) ? 3 : 0, sweet: 1, retail: 30 })) }); }
+    return '{}'; } }; });
+  await page.getByTestId('seller-new-prospect').click();
+  await expect(page.getByTestId('seller-intake')).toBeVisible(); await expect(page.getByTestId('seller-ask-open')).toHaveCount(0);
+  await expect(page.getByTestId('seller-intake-read')).toHaveCSS('opacity', '0.35'); // a name and the list first
+  await page.getByTestId('seller-intake-name').fill('Chez Test'); await page.getByTestId('seller-intake-city').fill('Ottawa');
+  const pdf = (n) => Buffer.from('%PDF-1.4\n' + Array.from({ length: n }, () => '<< /Type /Page >>').join('\n') + '\n%%EOF');
+  await page.getByTestId('seller-intake-list-input').setInputFiles({ name: 'wine-list.pdf', mimeType: 'application/pdf', buffer: pdf(1) });
+  await page.getByTestId('seller-intake-menu-input').setInputFiles({ name: 'menu.pdf', mimeType: 'application/pdf', buffer: pdf(1) });
+  await page.getByTestId('seller-intake-drinks-input').setInputFiles({ name: 'cocktails.pdf', mimeType: 'application/pdf', buffer: pdf(1) });
+  await expect(page.getByTestId('seller-intake-file')).toHaveCount(3);
+  await page.getByTestId('seller-intake-read').click();
+  // What was read, to check: the glass page's Riesling joined its bottle, the wine with no price flagged.
+  await expect(page.getByTestId('seller-intake-review')).toContainText('Chez Test: 7 wines, 3 dishes, 1 cocktails');
+  await expect(page.getByTestId('seller-intake-n-wines')).toContainText('1 with no price read');
+  await expect(page.getByTestId('seller-intake-wines').locator('tbody tr')).toHaveCount(7);
+  await expect(page.getByTestId('seller-intake-wines').locator('tbody tr').first()).toContainText('$14'); await expect(page.getByTestId('seller-intake-wines').locator('tbody tr').first()).toContainText('$62');
+  await page.getByTestId('seller-intake-build').click();
+  // The brief opens on the new prospect, with the figures from its own files and Vinny set to writing.
+  await expect(page.getByTestId('seller-intake')).toHaveCount(0);
+  await expect(page.getByTestId('seller-venue')).toContainText('Chez Test'); await expect(page.getByTestId('seller-venue')).toContainText('Ottawa');
+  const r = await page.evaluate(() => { const d = TeamData.get(); return { venue: d.venue.name, wines: Object.keys(d.wines).sort(), styled: Object.keys(d.cards).length, cards: Object.values(d.cards).flatMap((c) => Object.keys(c).filter((k) => !['id', 'style', 'at'].includes(k))),
+    best: Object.values(d.pairings).flatMap((p) => p.best.map((b) => b.id)), cocktails: Object.values(d.cocktails).map((c) => c.name), about: d.venue.about, people: TeamLearn.people().length, sales: (TeamSales.get().rows || []).length,
+    uploaded: SellerProspect.uploaded(), shortlist: SellerMatch.shortlist().length, saved: SellerMatch.briefs().vinny, purposes: [...new Set(window.__calls.map((c) => c.purpose))], docs: window.__calls.filter((c) => c.purpose === 'seller_read').map((c) => c.doc),
+    eloise: window.__calls.some((c) => /Eloise|Tarlant/.test(c.text)), stored: Object.keys(localStorage).filter((k) => /seller|vbiz/i.test(k)) }; });
+  expect(r.venue).toBe('Chez Test'); expect(r.wines).toHaveLength(7); expect(r.wines).toContain('w-tawse-riesling'); expect(r.styled).toBe(7); expect(r.cards).toEqual([]);
+  expect(r.best).toHaveLength(3); expect(r.best).not.toContain('w-not-on-the-list'); expect(r.cocktails).toEqual(['Negroni']);
+  expect(r.about).toContain('7 wines'); expect(r.about).toContain('3 are poured by the glass'); expect(r.people).toBe(0); expect(r.sales).toBe(0);
+  expect(r.uploaded).toBe(true); expect(r.shortlist).toBeGreaterThan(0); expect(r.saved).toBeNull(); // Eloise's written brief never shows for another restaurant
+  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief']); expect(r.docs).toEqual(['document', 'document', 'document']);
+  expect(r.eloise).toBe(false); expect(r.stored).toEqual([]);
+  // A long PDF is read two pages a call, and a file over the limit is refused before any call.
+  const jobs = await page.evaluate(() => ({ parts: SellerIntake.jobs([{ kind: 'pdf', name: 'long.pdf', data: btoa(Array.from({ length: 5 }, () => '<< /Type /Page >>').join('')) }]).map((j) => j.label), big: SellerIntake.tooBig({ data: 'x'.repeat(6 * 1024 * 1024) }), ok: SellerIntake.tooBig({ data: 'x'.repeat(1024) }) }));
+  expect(jobs.parts).toEqual(['long.pdf, pages 1 to 2', 'long.pdf, pages 3 to 4', 'long.pdf, page 5']); expect(jobs.big).toBe(true); expect(jobs.ok).toBe(false);
+});

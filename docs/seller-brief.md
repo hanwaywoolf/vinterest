@@ -58,13 +58,14 @@ These are Carey's decisions. The website must not contradict them.
 | What to bring | The bottles to taste, filtered by fit, with what to chill and what isn't in the warehouse |
 | Catalogue | Every listing, filterable, each opening a wine card with taste profile and how to talk about it |
 | Cheat sheet | One printable page for the meeting |
-| Ask Vinny | A question box on every page: a two-second answer to say out loud, from what Vinterest holds |
+| Ask Vinny | A question box on every page: a two-second answer to say out loud, from what Vinterest holds, with our bottles as buttons that open each one |
+| Prospect upload | The rep uploads a wine list, menu and cocktail list (PDF or photos), checks what was read, and gets the brief. Kept for the visit only; no web address yet |
 
 ### Designed, not built
 
 | Feature | Notes |
 |---|---|
-| Prospect intake | The rep uploads a list and menu (PDF or a web address) and gets a brief. Today the one prospect is loaded from files |
+| Prospect intake, the rest | A web address instead of a file, long PDFs cut up before reading, and prospects saved to the agency's account |
 | Buyer role-play | The rep practises the pitch against Vinny playing the buyer, as Teams' guest at the table does |
 | Objection drills and quizzes | Short practice on the portfolio and on the brief |
 | Visit outcomes | What was tasted, what the buyer said, what was ordered. The route to a real propensity score |

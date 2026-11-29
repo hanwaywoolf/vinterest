@@ -107,5 +107,7 @@ const SellerVinny={
         if(!r.report.bottles){ this.last={calls}; throw new Error(failed?"Vinny couldn't write the brief just now. Try again in a minute.":"Vinny's brief didn't pass its checks. Try again in a minute."); }
         this.last={...r,calls}; this.set(r.doc); return this.last; }
       finally{ window.removeEventListener('vinterest:claude-usage',hear); } };
-    this._busy=run().finally(()=>{ this._busy=null; }); return this._busy; },
+    const tell=()=>{ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} };
+    this._busy=run().finally(()=>{ this._busy=null; tell(); }); tell(); return this._busy; },
+  writing(){ return !!this._busy; },
 };

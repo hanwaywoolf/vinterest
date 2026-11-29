@@ -89,6 +89,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   team_special: 4096,      // team-shift.js TeamShift.read — tonight's specials from a photo of the chef's board or a typed note, each paired from the list (prompts/team-special.txt)
   // Vinterest Agency (seller-*.js, docs/seller.md), open while it's a prototype like the team purposes:
   seller_ask: 900,         // seller-ask.js SellerAsk.ask — Ask Vinny in Seller: a quick answer for a rep mid-visit, from what we hold (prompts/seller-ask.txt)
+  seller_read: 16384,      // seller-intake.js SellerIntake.read — a prospect's wine list, menu or cocktail list (PDF or photo) -> its wines, dishes or cocktails as printed
   seller_prospect: 8192,   // seller-prospect.js SellerProspect.analyse — Seller's own reading of a prospect's printed list and menu: a style and shop price per wine, the list's pours for each dish (prompts/seller-prospect-*.txt)
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
@@ -148,6 +149,8 @@ function modelFor(purpose, env, draft) {
   if (env.TEAM_MODEL && /^team_/.test(purpose)) return env.TEAM_MODEL;
   // Ask Vinny in Seller is answered mid-meeting, so it runs on the quick model unless SELLER_ASK_MODEL says otherwise.
   if (purpose === "seller_ask") return env.SELLER_ASK_MODEL || TEAM_DRAFT_DEFAULT;
+  // Reading an uploaded list is copying what is printed: the quick model, unless SELLER_READ_MODEL says otherwise.
+  if (purpose === "seller_read") return env.SELLER_READ_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";

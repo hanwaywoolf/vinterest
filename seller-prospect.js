@@ -12,7 +12,10 @@
    file. Drinking windows are the consumer app's own estimate from the vintage and type. */
 const SellerProspect={
   PURPOSE:'seller_prospect', WINES_PER:40, DISHES_PER:9,
-  file(seed){ return seed==='eloise'?_loadJSON('data/seller-prospect-eloise.json'):null; },
+  file(seed){ return seed==='upload'?this._put||null:seed==='eloise'?_loadJSON('data/seller-prospect-eloise.json'):null; },
+  /* A prospect the rep uploaded this visit (seller-intake.js), kept in memory like everything else here. */
+  put(p){ this._put=p; return this.load('upload'); },
+  uploaded(){ return this.seed==='upload'; },
   seeds(){ return ['eloise']; },
   /* The restaurant document, from the prospect's file and nothing else. */
   build(p){ const now=Date.now(), d=TeamData._empty(), a=p.analysis||{}, v=p.venue||{};
