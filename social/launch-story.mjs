@@ -27,7 +27,7 @@ const IMGS = Object.fromEntries(['xray.jpg', 'hospital.jpg', 'early-home.jpg', '
   [f, 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'social/launch', f)).toString('base64')]));
 const W = 393, H = 852, INSET = { top: 59, bottom: 34 }, BEZEL = 13, RADIUS = 55;
 const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
-const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PTOP = 60, PH = 840, PS = PH / BH, PW = BW * PS, PX = 50;
+const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PTOP = 60, PH = 840, PS = PH / BH, PW = BW * PS, PX = (FW - PW) / 2;
 const OUT = path.join(ROOT, 'video/launch-story.mp4');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -116,7 +116,7 @@ try {
   await page.evaluate((imgs) => { window.__imgs = imgs; }, IMGS);
   await page.evaluate(([logo, safe]) => {
     const st = document.createElement('style');
-    st.textContent = '#sl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:' + safe.top + 'px ' + (safe.right + 14) + 'px ' + safe.bottom + 'px ' + (safe.left + 14) + 'px;' +
+    st.textContent = '#sl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:' + safe.top + 'px ' + (Math.max(safe.left, safe.right) + 14) + 'px ' + safe.bottom + 'px;' +
       'background:radial-gradient(ellipse 85% 50% at 50% 42%,#6d1526,transparent 74%),#0b0a0b;color:#fff;font-family:Poppins,sans-serif;transition:opacity .35s ease}' +
       '#sl.off{opacity:0;pointer-events:none}#sl h1{line-height:1.12;font-weight:800;letter-spacing:-1px;margin:0}#sl h1 b{color:#ff8fa3;font-weight:800}#sl h1 .ln{display:block}' +
       '#sl h1 span span{display:inline-block;opacity:0;transform:translateY(14px);animation:w .5s cubic-bezier(.2,.9,.3,1) forwards}' +

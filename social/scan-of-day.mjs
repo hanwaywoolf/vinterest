@@ -22,9 +22,10 @@ const W = 393, H = 852, INSET = { top: 59, bottom: 34 }, BEZEL = 13, RADIUS = 55
 // over a post, so everything that matters sits inside the space they leave clear: 110 from the top, 210 from the
 // foot, 30 from the left and 75 from the right. The phone sits inside it.
 const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
-// The phone nearly fills the frame: its right edge stops short of the platforms' button column, and the app's own
-// header and buttons stay clear of their top bar and caption (only the story's foot line sits low).
-const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PTOP = 60, PH = 840, PS = PH / BH, PW = BW * PS, PX = 50;
+// The phone nearly fills the frame, centred: its screen stays clear of the platforms' button column (only the bezel's
+// edge reaches it), and the app's own header and buttons clear their top bar and caption (only the story's foot line
+// sits low). Slides are centred too, with the same margin both sides.
+const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PTOP = 60, PH = 840, PS = PH / BH, PW = BW * PS, PX = (FW - PW) / 2;
 const OUT = path.join(ROOT, `video/scan-of-day-${DAY.slug}.mp4`);
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 // How long each scene of the story holds (seconds), long enough to read it.
@@ -109,7 +110,7 @@ try {
   /* The word slides: the whole screen, dark with a crimson glow, one line of words rising in. */
   await page.evaluate(([logo, safe]) => {
     const st = document.createElement('style');
-    st.textContent = '#sl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:' + safe.top + 'px ' + (safe.right + 14) + 'px ' + safe.bottom + 'px ' + (safe.left + 14) + 'px;' +
+    st.textContent = '#sl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:' + safe.top + 'px ' + (Math.max(safe.left, safe.right) + 14) + 'px ' + safe.bottom + 'px;' +
       'background:radial-gradient(ellipse 85% 50% at 50% 42%,#6d1526,transparent 74%),#0b0a0b;color:#fff;font-family:Poppins,sans-serif;transition:opacity .28s ease}' +
       '#sl.off{opacity:0}#sl h1{font-size:44px;line-height:1.08;font-weight:800;letter-spacing:-1.2px;margin:0}#sl h1 b{color:#ff8fa3;font-weight:800}' +
       '#sl h1 span{display:inline-block;opacity:0;transform:translateY(14px);animation:w .5s cubic-bezier(.2,.9,.3,1) forwards}' +
