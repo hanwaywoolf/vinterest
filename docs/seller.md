@@ -155,3 +155,26 @@ Both are given (Carey, 29 Nov 2026): each agency will have its own space, users 
 - Catalogue: the three ways in, the column matching for an export, and "Check for changes", which lists a handful of changes taken from the real catalogue (a price up, a price down, a bottle out of stock, a new vintage, a delisting). Each says what it does to the prospect that's open, and a price change's effect is true: the landing price is the engine's own at the new cost. Accept or hold; nothing is changed either way.
 
 To build them for real: Supabase sign-in with an `agency` per user and policies on `agency_prospects` (the column is already there); a catalogue table per agency in place of `data/seller-awsm.json`; and a change log that a brief checks before it shows a bottle's words, which `SellerMatch.writtenFor` already does for a moved figure.
+
+## Markets
+
+Agency is one product for every market (Carey, 29 Nov 2026: Ontario is an example, not the standard; the first three are Canada, the UK and the US). What differs by market lives in `SellerMarket` (`seller-market.js`) and nowhere else. A test fails if the matching, Vinny's facts, the leave-behind or the screens name Ontario, the LCBO, a CSPC, an ounce or a Canadian date format.
+
+A market sets:
+
+- how money and dates are written (`locale`, `currency`, `date`);
+- what local wine means (`local`: the countries, and the words: "An Ontario wine by the glass", "An English wine", "A domestic wine"), asked only of a prospect that prices in the market's currency;
+- the sweet or fortified pour and how it's said (`pour`: 2oz in Canada and the US, 50ml in the UK), which the pours per bottle and the cost of a pour follow;
+- what a menu price includes (`menuTax`: 20% VAT in the UK), said beside the multiple and on the leave-behind;
+- `shopToTrade`, what the trade pays as a share of the shop price. It is used only to estimate a restaurant's multiple from shop prices. In Ontario the LCBO's licensee price is about the shelf price, so it is 1. The UK's 0.6 and the US's 0.67 are our estimates, to be replaced by an agency's own bottles on real lists;
+- how a list price is rounded (`round`);
+- what the agency's own fields are called (`sku`, `stock`, `price`) and whether a liquor board lists the wine (`board`).
+
+The market is the agency's (`agency.market` in its catalogue). `/agency/?market=uk` (or `us`) shows the product as that market would see it, for a demo: the catalogue is still the one loaded, so its prices are still Ontario's. The account screen's Market tab shows which is set and the three side by side.
+
+Still tied to one market, and to do before a second agency goes live:
+
+- one catalogue is built in (`data/seller-awsm.json`), with one price per bottle. Price tiers, volume breaks and per-account deals, which UK and US agencies have, aren't modelled;
+- the wines guests ask for by name (`CALLS`) are one list for all three markets, and "New World" is coded as not France or Italy;
+- local wine is a whole country, which is wrong for the US (a state or region is the honest unit);
+- everything is in English.

@@ -26,7 +26,7 @@ const SellerCatalogue = {
     while(k<pw.length&&k<nw.length-1&&n(pw[k])===n(nw[k])) k++; const last=pw[pw.length-1]; if(!k&&last&&nw.length>1&&n(nw[0])===n(last)) k=1;
     return [i.producer,nw.slice(k).join(' ')].filter(Boolean).join(' '); },
   label(i){ return this.short(i)+(i.vintage?' '+i.vintage:''); },
-  money(n,dp){ const v=Number(n)||0; return this.agency().currency.sym+v.toLocaleString('en-CA',{minimumFractionDigits:dp==null?(v%1?2:0):dp,maximumFractionDigits:dp==null?2:dp}); },
+  money(n,dp){ const v=Number(n)||0; return this.agency().currency.sym+v.toLocaleString(SellerMarket.get().locale,{minimumFractionDigits:dp==null?(v%1?2:0):dp,maximumFractionDigits:dp==null?2:dp}); },
   format(i){ return i.ml===750?'':i.ml>=1000?`${i.ml/1000}L`:`${i.ml}ml`; },
   caseCost(i){ return Math.round(i.price*i.ucs*100)/100; },
   /* What can be delivered: cases in the agency's warehouse, else what's on the way, else the LCBO's shelves. */
@@ -44,8 +44,8 @@ const SellerMatch = {
   HOUSE_STOP:new Set(['tenuta','tenute','domaine','domaines','chateau','bodegas','bodega','cantine','cantina','casa','wines','wine','estates','estate','family','vineyards','the','di','de','del','des','les','la','le','et','and','vins','vini','porto','cognac','distilling','liquor','corp']),
   _tokens(s){ return this._norm(s).split(' ').filter(t=>t.length>3&&!this.HOUSE_STOP.has(t)); },
   venue(){ return TeamData.get().venue||{}; },
-  HOME:{CA:'Canada',GB:'United Kingdom',US:'United States'},
-  home(){ return this.HOME[this.venue().country]||null; },
+  /* What counts as local wine here: the market's own (SellerMarket), and only where the prospect is in that market. */
+  home(){ const m=SellerMarket.get(); return TeamData.currency().code===m.currency?m.local:null; },
   list(){ return TeamBuyer.wines(); },
   /* One shape for a wine on their list and a wine in the catalogue, under one name per grape and region (CLAUDE.md:
      "One name per thing when grouping"): Garnacha and Grenache are one grape, Barolo is Piedmont. */
@@ -64,7 +64,7 @@ const SellerMatch = {
      wine too low and a $100 wine too high. */
   K_NEAR:7, X_DEFAULT:3, COLOUR_FAR:0.35,
   _points(){ if(this._pts&&this._ptsFor===TeamData.get()) return this._pts; const own=Object.fromEntries(this.ours().map(o=>[o.wine.id,o.item.price]));
-    const pts=this.list().map(w=>{ const b=this._m(w.bottle), colour=this.colour(TeamLearn.kindOf(w)); if(!b) return null; if(own[w.id]) return {w,colour,cost:own[w.id],x:b/own[w.id],exact:true}; const mk=TeamBuyer.markup(w); return mk&&mk.source==='estimate'?{w,colour,cost:mk.retail,x:mk.x}:null; }).filter(Boolean);
+    const pts=this.list().map(w=>{ const b=this._m(w.bottle), colour=this.colour(TeamLearn.kindOf(w)); if(!b) return null; if(own[w.id]) return {w,colour,cost:own[w.id],x:b/own[w.id],exact:true}; const mk=TeamBuyer.markup(w); const k=SellerMarket.get().shopToTrade; return mk&&mk.source==='estimate'?(k===1?{w,colour,cost:mk.retail,x:mk.x}:{w,colour,cost:mk.retail*k,x:b/(mk.retail*k)}):null; }).filter(Boolean);
     this._pts=pts; this._ptsFor=TeamData.get(); return pts; },
   multipleAt(cost,colour){ const pts=this._points(); if(pts.length<3) return {x:this.X_DEFAULT,n:0};
     // Nearest in cost, a bottle of another colour counting as a little further off (COLOUR_FAR): sparkling is marked up less than still wine on most lists.
@@ -74,7 +74,7 @@ const SellerMatch = {
      bottle is too cheap for the list; one that needs less can go on at their entry price, and earns them more. */
   maxMultiple(){ const xs=this._points().map(p=>p.x); return xs.length>=3?Math.max(...xs):this.X_DEFAULT*1.4; },
   glassRatio(){ const rs=this.list().filter(w=>this._m(w.glass)&&this._m(w.bottle)).map(w=>this._m(w.bottle)/this._m(w.glass)).sort((a,b)=>a-b); return rs.length?rs[Math.floor(rs.length/2)]:5; },
-  _round(p){ return p<200?Math.round(p/5)*5:Math.round(p/10)*10; },
+  _round(p){ return SellerMarket.round(p); },
   /* Where a catalogue bottle would land on their list: its price at their multiple, the glass that goes with it, and
      the bottles of its colour it would sit between. An estimate, and said to be one. */
   landing(i){ const sh=this.shape(i), per=750/i.ml, m=this.multipleAt(i.price*per,sh.colour), lane=this.list().filter(w=>this.shape(w).colour===sh.colour&&this._m(w.bottle)).map(w=>({w,p:this._m(w.bottle)})).sort((a,b)=>a.p-b.p);
@@ -138,9 +138,9 @@ const SellerMatch = {
     // 3. By the glass: local wine, a proper sparkling, something sweet for the desserts.
     const gmax=Math.max(0,...pours.map(w=>this._m(w.glass))), gmin=pours.length?Math.min(...pours.map(w=>this._m(w.glass))):0, room=Math.round(gmax*this.GLASS_ROOM);
     if(pours.length){
-      const local=home?ws.filter(w=>w.country===home):[];
-      if(home&&!pours.some(w=>w.country===home)) out.push({k:'glass:local',kind:'glass',pts:16,tag:'By the glass',say:`${home==='Canada'?'An Ontario':'A local'} wine by the glass`,t:s=>s.country===home&&['white','red','rosé','sparkling'].includes(s.kind),room,floor:gmin,title:`No ${home==='Canada'?'Ontario':'local'} wine by the glass`,
-        fact:`${local.length?`All ${local.length} ${home==='Canada'?'Canadian':'local'} wines are bottle only`:`There is no ${home==='Canada'?'Canadian':'local'} wine on the list`}, so a guest can't order a local glass. Your glasses run ${M(gmin)} to ${M(gmax)}.`,basis:'list'});
+      const local=home?ws.filter(w=>home.countries.includes(w.country)):[];
+      if(home&&!pours.some(w=>home.countries.includes(w.country))) out.push({k:'glass:local',kind:'glass',pts:16,tag:'By the glass',say:`${home.a} wine by the glass`,t:s=>home.countries.includes(s.country)&&['white','red','rosé','sparkling'].includes(s.kind),room,floor:gmin,title:`No ${home.word} wine by the glass`,
+        fact:`${local.length?`All ${local.length} ${home.adj} wines are bottle only`:`There is no ${home.adj} wine on the list`}, so a guest can't order a local glass. Your glasses run ${M(gmin)} to ${M(gmax)}.`,basis:'list'});
       const fizz=pours.filter(w=>S(w).kind==='sparkling');
       if(fizz.length&&fizz.every(w=>S(w).lead==='Glera')&&ws.some(w=>S(w).kind==='sparkling'&&S(w).lead!=='Glera')) out.push({k:'glass:fizz',kind:'glass',pts:16,tag:'By the glass',say:'A traditional-method sparkling by the glass',t:s=>s.kind==='sparkling'&&(s.region==='Champagne'||/traditionnelle|traditional|classico|franciacorta|cremant|\bcava\b/.test(s.text)),room,floor:gmin,title:'Prosecco is the only sparkling by the glass',
         fact:`You sell ${ws.filter(w=>S(w).kind==='sparkling'&&S(w).lead!=='Glera').length} Champagnes and traditional-method sparkling wines by the bottle, but the only bubbles by the glass is ${nick(fizz[0])} at ${fizz[0].glass}.`,basis:'list'});
@@ -251,7 +251,7 @@ const SellerMatch = {
         if(['call','mix','dish'].includes(o.kind)&&st){ const near=list.filter(w=>{ const s=this.shape(w); return s.style&&(s.kind===top.shape.kind||(sweet&&['sweet','fortified'].includes(s.kind))); }).map(w=>{ const s=this.shape(w); return {w,s,gap:Math.abs(st.body-s.style.body)+Math.abs((st.tannin||0)-(s.style.tannin||0))+Math.abs((st.sweet||0)-(s.style.sweet||0))-(s.country===top.shape.country?1.5:0)-(top.shape.lead&&s.lead===top.shape.lead?6:0)}; }).filter(x=>x.w.bottle||x.w.glass).sort((a,b)=>a.gap-b.gap||this._m(a.w.bottle)-this._m(b.w.bottle))[0];
           if(near) facts.push({label:'Closest today',text:`${TeamData.short(near.w)} (${[near.s.lead,near.s.region].filter(Boolean).join(', ')})${near.w.bottle?` at ${near.w.bottle}`:near.w.glass?` at ${near.w.glass} a glass`:''}`}); }
         if(o.kind==='glass'){ const pours=list.filter(TeamData.byGlass).filter(w=>o.sweet?['sweet','fortified'].includes(this.shape(w).kind):o.k==='glass:fizz'?this.shape(w).kind==='sparkling':true); facts.push({label:o.k==='glass:local'?'Poured today':'Poured today',text:pours.slice(0,6).map(w=>`${TeamData.nick(w)} ${w.glass}`).join(', ')+(pours.length>6?` and ${pours.length-6} more`:'')}); }
-        const ps=wines.filter(f=>!['sweet','fortified'].includes(f.shape.kind)).map(f=>f.landing.bottle); facts.push({label:'We have',text:`${wines.length} ${wines.length===1?'bottle':'bottles'}${ps.length?`, landing ${ps.length>1&&Math.min(...ps)!==Math.max(...ps)?`${M(Math.min(...ps))} to ${M(Math.max(...ps))}`:`at about ${M(ps[0])}`} on their list`:', poured by the 2oz glass'}`});
+        const ps=wines.filter(f=>!['sweet','fortified'].includes(f.shape.kind)).map(f=>f.landing.bottle); facts.push({label:'We have',text:`${wines.length} ${wines.length===1?'bottle':'bottles'}${ps.length?`, landing ${ps.length>1&&Math.min(...ps)!==Math.max(...ps)?`${M(Math.min(...ps))} to ${M(Math.max(...ps))}`:`at about ${M(ps[0])}`} on their list`:`, poured by the ${SellerMarket.get().pour.label} glass`}`});
         if(top.suits.length) facts.push({label:'Pours with',text:top.suits.slice(0,5).map(s=>s.dish.name).join(', ')+(top.suits.length>5?` and ${top.suits.length-5} more`:'')}); }
       const said=opt&&opt.plain?null:((this.written()||{}).openings||{})[o.k];
       return {...o,engineFact:o.fact,fact:said||o.fact,wines,facts}; }).filter(o=>o.wines.length||o.kind!=='mix').sort((a,b)=>(b.wines.length?1:0)-(a.wines.length?1:0)||b.pts-a.pts); },
@@ -317,7 +317,7 @@ const SellerMatch = {
   writtenFor(f){ const w=this.written(), b=w&&w.bottles[f.item.id]; if(!b) return null; const a=b.against||{}, L=f.landing, m=this.maths(f);
     if(a.bottle!=null&&a.bottle!==L.bottle) return null; if(a.glass!=null&&a.glass!==L.glass) return null; if(a.pourCost!=null&&Math.abs(a.pourCost-(m.pourCost||0))>0.005) return null; return b; },
   POURS:5,
-  maths(f){ const i=f.item, L=f.landing, cost=SellerCatalogue.caseCost(i), sweet=['sweet','fortified'].includes(f.shape.kind), pours2=Math.floor(i.ml/59);
+  maths(f){ const i=f.item, L=f.landing, cost=SellerCatalogue.caseCost(i), sweet=['sweet','fortified'].includes(f.shape.kind), pours2=Math.floor(i.ml/SellerMarket.get().pour.ml);
     if(sweet) return {cost,units:i.ucs,sweet:true,pours:pours2,pourCost:i.price/pours2};
     const glass=f.fills.some(o=>o.kind==='glass'), pourCost=i.ml===750?i.price/this.POURS:null;
     return {cost,units:i.ucs,by:glass?'glass':'bottle',bottleTake:i.ucs*L.bottle,glassTake:L.glass?i.ucs*this.POURS*L.glass:null,take:glass?i.ucs*this.POURS*L.glass:i.ucs*L.bottle,pours:i.ucs*this.POURS,pourCost,perBottle:L.bottle-i.price}; },

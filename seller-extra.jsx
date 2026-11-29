@@ -54,7 +54,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
           {b.dishes.length>0&&<div style={{marginTop:12}}><div style={cap}>On your menu</div>{b.dishes.map((d,k)=><div key={k} style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:3}}><span style={{fontWeight:600}}>{d.name}.</span>{d.why?' '+d.why:''}</div>)}</div>}
         </div>
         <div data-testid="seller-leave-price" style={{width:172,flexShrink:0,border:`1px solid ${rule}`,padding:'12px 14px',alignSelf:'flex-start'}}>
-          <div style={cap}>{b.sweet?'By the 2oz glass':'On your list'}</div>
+          <div style={cap}>{b.sweet?`By the ${D.pour} glass`:'On your list'}</div>
           {b.sweet?<div style={{...P,fontSize:'22px',fontWeight:300,marginTop:3}}>{b.pour}<span style={{fontSize:'11px',color:mid}}> a pour to you</span></div>
             :<><div style={{...P,fontSize:'26px',fontWeight:300,marginTop:3,lineHeight:1.1}}>{b.bottle}</div>{b.glass&&<div style={{...P,fontSize:'12px',marginTop:2}}>{b.glass} a glass</div>}
               {(b.below||b.above)&&<div style={{...P,fontSize:'10.5px',color:mid,lineHeight:1.5,marginTop:8}}>{b.below&&<div>After {b.below.name} ({b.below.price})</div>}{b.above&&<div>Before {b.above.name} ({b.above.price})</div>}</div>}</>}
@@ -68,7 +68,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
         {D.grid.more>0&&<div style={{...P,fontSize:'10.5px',color:mid,marginTop:6}}>And {D.grid.more} more of your dishes.</div>}</div>}
       <div style={{display:'flex',justifyContent:'space-between',gap:20,alignItems:'flex-end',borderTop:`2px solid ${ink}`,marginTop:22,paddingTop:12}}>
         <div style={{...P,fontSize:'12px',lineHeight:1.5}}>{rep.name&&<div data-testid="seller-leave-rep" style={{fontWeight:600}}>{rep.name}</div>}<div>{D.agency.name}</div>{rep.contact&&<div>{rep.contact}</div>}</div>
-        <div style={{...P,fontSize:'9px',color:mid,lineHeight:1.5,textAlign:'right',maxWidth:360}}>List prices are a suggestion at the markup your list already uses; they are yours to set. Prices to you are current on {D.date}.</div></div>
+        <div style={{...P,fontSize:'9px',color:mid,lineHeight:1.5,textAlign:'right',maxWidth:360}}>List prices are a suggestion at the markup your list already uses; they are yours to set.{D.tax?' '+D.tax:''} Prices to you are current on {D.date}.</div></div>
     </div></div>}
   </div>; }
 
@@ -85,8 +85,8 @@ function SellerAccountScreen({close,B,show}){ const T=useTheme(), acc=_sAcc(), A
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:16,marginBottom:18}}>
       <div><div style={{..._sCaps,color:acc}}>{B.agency.name} · {B.agency.market}</div><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P,marginTop:4}}>Your <span style={{fontWeight:500,color:acc}}>account</span>.</div></div>
       <div role="button" tabIndex={0} data-testid="seller-account-close" aria-label="Close" onClick={close} style={{width:34,height:34,border:'1px solid rgba(255,255,255,0.22)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:18,fontFamily:C.P}}>×</div></div>
-    <div style={{display:'flex',gap:8,marginBottom:18}}><_SPill on={tab==='team'} onClick={()=>setTab('team')} testid="seller-account-team">Team and access</_SPill><_SPill on={tab==='cat'} onClick={()=>setTab('cat')} testid="seller-account-cat">Catalogue</_SPill></div>
-    {tab==='team'?<div data-testid="seller-team">
+    <div style={{display:'flex',gap:8,marginBottom:18}}><_SPill on={tab==='team'} onClick={()=>setTab('team')} testid="seller-account-team">Team and access</_SPill><_SPill on={tab==='cat'} onClick={()=>setTab('cat')} testid="seller-account-cat">Catalogue</_SPill><_SPill on={tab==='market'} onClick={()=>setTab('market')} testid="seller-account-market">Market</_SPill></div>
+    {tab==='market'?<SellerMarketView/>:tab==='team'?<div data-testid="seller-team">
       <_SPreview>How your own account will work. The people marked Sample are made up and nothing here is saved. Today everyone who signs in shares one space.</_SPreview>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12,marginBottom:18}}>
         <_STile label="Your space" value={B.agency.name} note="Its own prospects, briefs and catalogue. No other agency can see into it."/>
@@ -117,7 +117,7 @@ function SellerAccountScreen({close,B,show}){ const T=useTheme(), acc=_sAcc(), A
           <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'baseline'}}><span style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:T.ink}}>{s.title}</span>{src===s.k&&<span data-cap style={{..._sCaps,fontSize:'11px',color:acc}}>In use</span>}</div>
           <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:6}}>{s.line}</div></div>)}</div>
         {src==='file'&&<div data-testid="seller-columns" style={{marginTop:16}}><div style={{..._sCaps,color:T.mid,marginBottom:8}}>Your columns, matched to ours</div>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(230px,1fr))',gap:'6px 20px'}}>{A.COLUMNS.map(([a,b])=><div key={a} style={{display:'flex',justifyContent:'space-between',gap:10,fontSize:14,fontFamily:C.P,borderBottom:`1px solid ${_sLine}`,padding:'6px 0'}}><span style={{color:T.ink2}}>{a}</span><span style={{color:acc}}>→</span><span style={{color:T.ink}}>{b}</span></div>)}</div></div>}
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(230px,1fr))',gap:'6px 20px'}}>{A.columns().map(([a,b])=><div key={a} style={{display:'flex',justifyContent:'space-between',gap:10,fontSize:14,fontFamily:C.P,borderBottom:`1px solid ${_sLine}`,padding:'6px 0'}}><span style={{color:T.ink2}}>{a}</span><span style={{color:acc}}>→</span><span style={{color:T.ink}}>{b}</span></div>)}</div></div>}
         {src==='manual'&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:14}}>Open any bottle from the Catalogue tab and change its price, case size or stock there. A change made by hand is marked as yours and kept until the next sync says otherwise.</div>}
         <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:16}}><TeamBtn primary disabled={sync==='checking'} onClick={check} testid="seller-sync-check">{sync==='checking'?'Checking…':src==='file'?'Read the export':'Check for changes'}</TeamBtn>
           <span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Nothing reaches a brief until you have read what changed.</span></div>
@@ -133,3 +133,18 @@ function SellerAccountScreen({close,B,show}){ const T=useTheme(), acc=_sAcc(), A
         {left.length>1&&<div style={{borderTop:`1px solid ${_sLine}`,paddingTop:14,display:'flex',justifyContent:'flex-end'}}><TeamBtn primary onClick={()=>setDone(Object.fromEntries(ch.map(c=>[c.id+c.kind,done[c.id+c.kind]||'ok'])))} testid="seller-change-all">Accept all {left.length}</TeamBtn></div>}
       </_SCard>}</div>}
   </div></div>; }
+
+/* ---- the market: what changes from one to the next, and what it is set to here ---- */
+function SellerMarketView(){ const T=useTheme(), acc=_sAcc(), now=SellerMarket.get(), all=SellerMarket.all(), cur={CAD:'$',USD:'$',GBP:'£'};
+  const rows=[['Money and dates',m=>`${m.currency}, ${SellerMarket.date.call({get:()=>m},new Date(2026,10,29))}`],['Local wine means',m=>m.local.word.charAt(0).toUpperCase()+m.local.word.slice(1)],['A sweet or fortified pour',m=>m.pour.label],['A menu price includes',m=>m.menuTax?`${Math.round(m.menuTax.rate*100)}% ${m.menuTax.word}`:'No tax'],['The price you sell at',m=>m.price],['A listing is known by',m=>m.sku],['Stock sits in',m=>m.stock.replace(/^our /,'Your ')],['Trade pays, of the shop price',m=>m.shopToTrade===1?'About the same':`About ${Math.round(m.shopToTrade*100)}%`],['A list price is rounded to',m=>`${cur[m.currency]}${m.round.small}, then ${cur[m.currency]}${m.round.large}`]];
+  const th={..._sCaps,color:T.mid,textAlign:'left',padding:'0 14px 10px 0',fontWeight:500}, td={fontSize:14,fontFamily:C.P,color:T.ink,padding:'11px 14px 11px 0',borderTop:`1px solid ${_sLine}`,verticalAlign:'top',lineHeight:1.4};
+  return <div data-testid="seller-market">
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12,marginBottom:18}}>
+      <_STile testid="seller-market-now" label="Your market" value={now.name.replace(/^the /,'The ')} note="Set once for your account. Everything below follows it."/>
+      <_STile label="Sweet pour" value={now.pour.label} note="How a port or dessert wine is poured and costed"/>
+      <_STile label="Menu prices" value={now.menuTax?`Include ${now.menuTax.word}`:'Before tax'} note={SellerMarket.taxNote()||'Compared with what they pay you as they are'}/></div>
+    <_SCard title="What changes from one market to the next" right="The three we start with">
+      <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:640}}><thead><tr><th style={th}/>{all.map(m=><th key={m.key} style={{...th,color:m.key===now.key?acc:T.mid}}>{m.name.replace(/^the /,'')}{m.key===now.key?' · yours':''}</th>)}</tr></thead>
+        <tbody>{rows.map(([label,f])=><tr key={label} data-testid="seller-market-row"><td style={{...td,color:T.ink2}}>{label}</td>{all.map(m=><td key={m.key} style={{...td,fontWeight:m.key===now.key?500:400}}>{f(m)}</td>)}</tr>)}</tbody></table></div>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12,lineHeight:1.5}}>The matching, the fit and how a pitch is checked are the same everywhere. Where no liquor board sets the price, what the trade pays against the shop price is our estimate, and is replaced by your own bottles on real lists as they come in.</div>
+    </_SCard></div>; }

@@ -533,3 +533,29 @@ test('the account and the catalogue sync are previews that say so, and change no
   await page.getByTestId('seller-account-close').click();
   await expect(page.getByTestId('seller-account')).toHaveCount(0);
 });
+
+test('a market sets what differs (money, dates, local wine, the pour, tax) and Ontario is only the first', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  // As shipped: the first agency's market, and Eloise reads as it always has.
+  const on = await page.evaluate(() => ({ key: SellerMarket.key(), local: SellerMatch.openings().find((o) => o.k === 'glass:local'), pour: SellerMarket.get().pour.label, x: SellerMatch.multipleAt(20).x, tax: SellerMarket.taxNote() }));
+  expect(on.key).toBe('ca-on'); expect(on.local.title).toBe('No Ontario wine by the glass'); expect(on.pour).toBe('2oz'); expect(on.tax).toBeNull();
+  // No source but the market's own names a market, a liquor board or an ounce.
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  for (const f of ['seller-match.js', 'seller-vinny.js', 'seller-leave.js', 'seller-screens.jsx', 'seller-extra.jsx']) {
+    const code = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    expect(code.match(/Ontario|en-CA|2oz|'CSPC'|the LCBO/g) || [], f).toEqual([]);
+  }
+  // The same product as the UK would see it: its own words, pour, tax note and a lower trade price behind the multiple.
+  await page.evaluate(() => { window.VINTEREST_MARKET = 'uk'; SellerMatch._pts = null; });
+  const uk = await page.evaluate(() => ({ key: SellerMarket.key(), pour: SellerMarket.get().pour.label, tax: SellerMarket.taxNote(), date: SellerMarket.date(new Date(2026, 10, 29)), round: SellerMarket.round(43.4), home: SellerMatch.home(), x: SellerMatch.multipleAt(20).x, pours: SellerMatch.maths(SellerMatch.all().find((f) => f.shape.kind === 'fortified')).pours }));
+  expect(uk.key).toBe('uk'); expect(uk.pour).toBe('50ml'); expect(uk.tax).toContain('20% VAT'); expect(uk.date).toBe('29 Nov 2026'); expect(uk.round).toBe(43);
+  expect(uk.home).toBeNull(); // Eloise prices in dollars, so the UK's "local" isn't asked of it
+  expect(uk.x).toBeGreaterThan(on.x); expect(uk.pours).toBe(15);
+  await page.evaluate(() => { window.VINTEREST_MARKET = 'us'; });
+  expect(await page.evaluate(() => [SellerMarket.get().local.word, SellerMarket.get().sku, SellerMarket.date(new Date(2026, 10, 29))])).toEqual(['domestic', 'SKU', 'Nov 29, 2026']);
+  // The account says which market is set and what changes between the three.
+  await page.evaluate(() => { window.VINTEREST_MARKET = null; });
+  await page.getByTestId('seller-agency').click(); await page.getByTestId('seller-account-market').click();
+  await expect(page.getByTestId('seller-market-now')).toContainText('Ontario');
+  expect(await page.getByTestId('seller-market-row').count()).toBeGreaterThanOrEqual(8);
+});

@@ -26,5 +26,5 @@ const SellerLeave={
     const menu=(TeamData.dishes?TeamData.dishes():[]).map(d=>d.id), at=id=>{ const k=menu.indexOf(id); return k<0?1e6:k; };
     const all=[...order.values()].sort((a,b)=>at(a.id)-at(b.id)), rows=all.slice(0,this.DISHES).map(d=>({dish:d,cells:bottles.map(b=>b.suits.has(d.id))}));
     return {venue:B.venue,agency:B.agency,count:bottles.length,title:`${this.WORDS[bottles.length]||bottles.length} bottle${bottles.length===1?'':'s'} for your list`,bottles,
-      grid:{rows,more:all.length-rows.length,covered:bottles.map(b=>b.suits.size)},date:new Date().toLocaleDateString('en-CA',{day:'numeric',month:'long',year:'numeric'})}; },
+      grid:{rows,more:all.length-rows.length,covered:bottles.map(b=>b.suits.size)},pour:SellerMarket.get().pour.label,tax:SellerMarket.taxNote(),date:SellerMarket.date(new Date(),{day:'numeric',month:'long',year:'numeric'})}; },
 };

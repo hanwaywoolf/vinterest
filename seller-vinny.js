@@ -20,7 +20,7 @@ const SellerVinny={
   /* The brief written this visit for the restaurant that's open, if any. */
   held(){ const d=this._doc; return d&&d.venue===SellerMatch.venue().name?d:null; },
   set(doc){ this._doc=doc||null; SellerProspect.keepBrief(this._doc); try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
-  market(){ const a=SellerCatalogue.agency()||{}; return a.market||'Ontario'; },
+  market(){ return SellerMarket.get().name; },
 
   /* ---- what Vinny is told ---- */
   _opening(o){ const names=o.wines.slice(0,3).map(f=>SellerCatalogue.label(f.item)).join('; ');
@@ -33,7 +33,7 @@ const SellerVinny={
       n.food?`Producer on food: ${SellerMatch.sentences(n.food,2)}`:null, n.made?`How it's made: ${SellerMatch.sentences(n.made,3)}`:null, n.vines?`The vineyard: ${SellerMatch.sentences(n.vines,2)}`:null,
       `The restaurant pays ${M2(i.price)} a bottle, ${M2(m.cost)} for a case of ${i.ucs}. Supply: ${SellerCatalogue.supply(i).line}. ${i.listingLabel||''}`.trim(),
       `On the restaurant's list it lands at ${M(L.bottle)} a bottle${L.glass?` and ${M(L.glass)} a glass`:''}, ${L.x.toFixed(1)} times cost${L.lifted?` (the restaurant's usual ${L.usualX.toFixed(1)} times would put it under its cheapest bottle, so it goes on at the entry price)`:''}.${L.beside?` Level with it: ${TeamData.short(L.beside.w)} at ${M(L.beside.p)}.`:''}${L.below?` Just below it: ${TeamData.short(L.below.w)} at ${M(L.below.p)}.`:''}${L.above?` Just above it: ${TeamData.short(L.above.w)} at ${M(L.above.p)}.`:''}`,
-      m.sweet?`Poured by the 2oz glass: ${m.pours} pours a bottle at ${M2(m.pourCost)} cost each.`:m.pourCost&&L.glass?`By the glass: ${SellerMatch.POURS} pours a bottle, ${M2(m.pourCost)} cost a pour.`:null,
+      m.sweet?`Poured by the ${SellerMarket.get().pour.label} glass: ${m.pours} pours a bottle at ${M2(m.pourCost)} cost each.`:m.pourCost&&L.glass?`By the glass: ${SellerMatch.POURS} pours a bottle, ${M2(m.pourCost)} cost a pour.`:null,
       `Answers: ${f.fills.filter(o=>o.kind!=='house').map(o=>o.title).join('; ')||'no single opening'}`,
       `Fit ${f.score}. For it: ${f.reasons.filter(r=>r.pts>0).map(r=>r.text).join('; ')}.${f.reasons.some(r=>r.pts<0)?` Against it: ${f.reasons.filter(r=>r.pts<0).map(r=>r.text).join('; ')}.`:''}`,
       f.suits.length?'Dishes it suits (dish id | dish | description | the nearest wine on their list for it, by our pairing):':'Dishes it suits: none found',

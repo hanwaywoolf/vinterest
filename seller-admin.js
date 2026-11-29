@@ -7,18 +7,19 @@ const SellerAdmin={
   ROLES:{owner:{label:'Owner',sees:'Every prospect, the team, billing and the catalogue'},manager:{label:'Manager',sees:'Every prospect in their territories, and the catalogue'},rep:{label:'Rep',sees:'Their own prospects, and any shared with them'}},
   _team:null,
   team(){ if(this._team) return this._team; const me=SellerCloud.user(), cap=s=>s.charAt(0).toUpperCase()+s.slice(1), mine=SellerProspect.saved().length;
-    this._team=[{name:me?cap(me):'You',email:'you@your-agency.example',role:'owner',territory:'All of Ontario',prospects:mine,seen:'Now',you:true},
-      {name:'Sample: Jordan Avery',email:'jordan@your-agency.example',role:'manager',territory:'Toronto, GTA',prospects:14,seen:'Today'},
-      {name:'Sample: Priya Nair',email:'priya@your-agency.example',role:'rep',territory:'Toronto west',prospects:9,seen:'Yesterday'},
-      {name:'Sample: Marc Tremblay',email:'marc@your-agency.example',role:'rep',territory:'Ottawa',prospects:6,seen:'3 days ago'}];
+    this._team=[{name:me?cap(me):'You',email:'you@your-agency.example',role:'owner',territory:'Everywhere you sell',prospects:mine,seen:'Now',you:true},
+      {name:'Sample: Jordan Avery',email:'jordan@your-agency.example',role:'manager',territory:'City and suburbs',prospects:14,seen:'Today'},
+      {name:'Sample: Priya Nair',email:'priya@your-agency.example',role:'rep',territory:'West side',prospects:9,seen:'Yesterday'},
+      {name:'Sample: Marc Tremblay',email:'marc@your-agency.example',role:'rep',territory:'Second city',prospects:6,seen:'3 days ago'}];
     return this._team; },
   invite(email,role){ const e=String(email||'').trim().toLowerCase(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return 'An email address, please.'; if(this.team().some(p=>p.email===e)) return 'They are already on the team.';
     this.team().push({name:e,email:e,role:this.ROLES[role]?role:'rep',territory:'Not set',prospects:0,seen:'Invited',invited:true}); return null; },
   /* The three ways a catalogue comes in. `feed` is the one switched on in this preview. */
-  SOURCES:[{k:'feed',title:'Live feed',line:'Your portfolio system or the LCBO agent feed, read every night. Prices, pack sizes, stock and what is in transit stay current with nothing to do.'},
+  SOURCES:[{k:'feed',title:'Live feed',line:'Your portfolio or order system, read every night. Prices, pack sizes, stock and what is in transit stay current with nothing to do.'},
     {k:'file',title:'Saved export',line:'Drop in the spreadsheet your system exports. Columns are matched to ours once and remembered for next time.'},
     {k:'manual',title:'By hand',line:'Change a price, mark a bottle out of stock or add a listing yourself. Useful between syncs, or for a one-off allocation.'}],
-  COLUMNS:[['CSPC','Listing number'],['Product name','Name'],['Supplier','Producer'],['Vintage','Vintage'],['Licensee price','Price to the buyer'],['Units per case','Case size'],['Cases on hand','Stock'],['ETA','In transit']],
+  columns(){ const m=SellerMarket.get(); return [[m.sku,'Listing number'],...this.COLUMNS.map(([a,b])=>[a==='Licensee price'?m.price:a,b])]; },
+  COLUMNS:[['Product name','Name'],['Supplier','Producer'],['Vintage','Vintage'],['Licensee price','Price to the buyer'],['Units per case','Case size'],['Cases on hand','Stock'],['ETA','In transit']],
   _r(n){ return Math.round(n*20)/20; },
   /* What a sync would bring: a handful of changes taken from the real catalogue, the same every time, each with what
      it does to the prospect that is open. */
