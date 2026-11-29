@@ -39,10 +39,11 @@ function _SPill({on,onClick,children,testid}){ const T=useTheme(), acc=_sAcc(); 
 function _SLogo({height=30}){ const T=useTheme(), name=(TeamData.get().venue||{}).name||''; return <span data-testid="seller-prospect-name" style={{fontSize:Math.round(height*0.7),fontWeight:300,fontFamily:C.P,color:T.ink2,letterSpacing:'0.02em'}}>{name}</span>; }
 /* Vinterest Agency's logo, made the way Teams' is (TeamLogo in team-console.jsx, whose measurements of logo.png it
    shares): the Vinterest mark cropped to its drawing, with AGENCY spread under it from the V's point to the foot of
-   the final T, in Seller's gold. `size` is the mark's height. */
+   the final T, in Seller's gold. `size` is the mark's height. On the dark page the mark is inverted and its hue turned back,
+   so the lettering goes white and the grapes stay red (a plain invert made them teal). */
 function SellerLogo({size=20}){ const T=useTheme(), imgH=size/(_LOGO.b-_LOGO.t), imgW=imgH*_LOGO.ar, w=imgW*(_LOGO.r-_LOGO.l);
   return <div data-testid="seller-logo" role="img" aria-label="Vinterest Agency" style={{display:'inline-block',width:w,flexShrink:0}}>
-    <div style={{width:w,height:size,overflow:'hidden',position:'relative'}}><img src="/logo.png" alt="" style={{position:'absolute',left:-imgW*_LOGO.l,top:-imgH*_LOGO.t,width:imgW,height:imgH,maxWidth:'none',display:'block',filter:T.dark?'invert(1)':'none'}} onError={e=>{ e.target.style.display='none'; }}/></div>
+    <div style={{width:w,height:size,overflow:'hidden',position:'relative'}}><img src="/logo.png" alt="" style={{position:'absolute',left:-imgW*_LOGO.l,top:-imgH*_LOGO.t,width:imgW,height:imgH,maxWidth:'none',display:'block',filter:T.dark?'invert(1) hue-rotate(180deg)':'none'}} onError={e=>{ e.target.style.display='none'; }}/></div>
     <div aria-hidden="true" style={{marginLeft:w*_LOGO.wordL,width:w*(_LOGO.wordR-_LOGO.wordL),display:'flex',justifyContent:'space-between',fontSize:Math.round(size*0.55)+'px',fontWeight:700,color:_sAcc(),fontFamily:C.P,lineHeight:1,marginTop:4}}>{'AGENCY'.split('').map((ch,i)=><span key={i}>{ch}</span>)}</div>
   </div>; }
 const _sSweet=f=>['sweet','fortified'].includes(f.shape.kind);
