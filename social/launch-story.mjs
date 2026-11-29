@@ -107,6 +107,8 @@ try {
   await app.evaluate(() => { const st = document.createElement('style');
     document.body.classList.add('rv');
     st.textContent = 'body.rv #root>div{padding-top:0 !important}[data-testid=status-strip]{display:none !important}#root>div{background:#0e0d0f !important}' +
+      // The story's scenes cross-fade in place: its sideways slide between scenes read as a shaky phone on a still frame.
+      '.rv-enter-r,.rv-enter-l{animation-name:vIn !important}.rv-leave-r,.rv-leave-l{animation-name:vOut !important}@keyframes vIn{from{opacity:0}to{opacity:1}}@keyframes vOut{from{opacity:1}to{opacity:0}}' +
       '[role=slider]:focus,[role=slider]:focus-visible{outline:none !important}.xp-chip,[data-testid="moment-card"]{display:none !important}';
     document.head.appendChild(st); });
   const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'logo.png')).toString('base64');
