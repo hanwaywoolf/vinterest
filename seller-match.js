@@ -17,7 +17,7 @@
 const SellerCatalogue = {
   data(){ return _loadJSON('data/seller-awsm.json'); },
   agency(){ return this.data().agency; },
-  items(){ return this.data().items; },
+  items(){ return SellerPrices.items(this.data().items); },
   item(id){ return this.items().find(i=>i.id===id)||null; },
   wines(){ return this.items().filter(i=>i.kind==='wine'); },
   spirits(){ return this.items().filter(i=>i.kind==='spirit'); },
@@ -45,7 +45,9 @@ const SellerMatch = {
   _tokens(s){ return this._norm(s).split(' ').filter(t=>t.length>3&&!this.HOUSE_STOP.has(t)); },
   venue(){ return TeamData.get().venue||{}; },
   /* What counts as local wine here: the market's own (SellerMarket), and only where the prospect is in that market. */
-  home(){ const m=SellerMarket.get(); return TeamData.currency().code===m.currency?m.local:null; },
+  home(){ const m=SellerMarket.get(); return TeamData.currency().code===m.currency?SellerMarket.local(this.venue()):null; },
+  /* Forget what was worked out (the tier changed, so every price did). */
+  reset(){ this._pts=null; this._open=null; this._all=null; },
   list(){ return TeamBuyer.wines(); },
   /* One shape for a wine on their list and a wine in the catalogue, under one name per grape and region (CLAUDE.md:
      "One name per thing when grouping"): Garnacha and Grenache are one grape, Barolo is Piedmont. */
@@ -144,8 +146,8 @@ const SellerMatch = {
     // 3. By the glass: local wine, a proper sparkling, something sweet for the desserts.
     const gmax=Math.max(0,...pours.map(w=>this._m(w.glass))), gmin=pours.length?Math.min(...pours.map(w=>this._m(w.glass))):0, room=Math.round(gmax*this.GLASS_ROOM);
     if(pours.length){
-      const local=home?ws.filter(w=>home.countries.includes(w.country)):[];
-      if(home&&!pours.some(w=>home.countries.includes(w.country))) out.push({k:'glass:local',kind:'glass',pts:16,tag:'By the glass',say:`${home.a} wine by the glass`,t:s=>home.countries.includes(s.country)&&['white','red','rosé','sparkling'].includes(s.kind),room,floor:gmin,title:`No ${home.word} wine by the glass`,
+      const local=home?ws.filter(w=>home.test(w)):[];
+      if(home&&!pours.some(w=>home.test(w))) out.push({k:'glass:local',kind:'glass',pts:16,tag:'By the glass',say:`${home.a} wine by the glass`,t:s=>home.test(s)&&['white','red','rosé','sparkling'].includes(s.kind),room,floor:gmin,title:`No ${home.word} wine by the glass`,
         fact:`${local.length?`All ${local.length} ${home.adj} wines are bottle only`:`There is no ${home.adj} wine on the list`}, so a guest can't order a local glass. Your glasses run ${M(gmin)} to ${M(gmax)}.`,basis:'list'});
       const fizz=pours.filter(w=>S(w).kind==='sparkling');
       if(fizz.length&&fizz.every(w=>S(w).lead==='Glera')&&ws.some(w=>S(w).kind==='sparkling'&&S(w).lead!=='Glera')) out.push({k:'glass:fizz',kind:'glass',pts:16,tag:'By the glass',say:'A traditional-method sparkling by the glass',t:s=>s.kind==='sparkling'&&(s.region==='Champagne'||/traditionnelle|traditional|classico|franciacorta|cremant|\bcava\b/.test(s.text)),room,floor:gmin,title:'Prosecco is the only sparkling by the glass',

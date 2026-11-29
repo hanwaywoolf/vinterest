@@ -51,7 +51,7 @@ const _sSweet=f=>['sweet','fortified'].includes(f.shape.kind);
 /* What it costs them and what it sells for: the bottle and the glass on their list, each with the multiple. */
 function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f), sup=SellerCatalogue.supply(i), A=(n)=>SellerCatalogue.money(n,2), M=n=>TeamData.money(Math.round(n)), sweet=_sSweet(f), glassy=f.fills.some(o=>o.kind==='glass');
   return <div data-testid="seller-prices" style={{display:'grid',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`,gap:0}}>
-    <_STile label="Costs them" value={A(i.price)} note={`Case of ${i.ucs}: ${A(m.cost)}`}/>
+    <_STile testid="seller-price-cost" label="Costs them" value={A(i.price)} note={`Case of ${i.ucs}: ${A(m.cost)}${i.list?`. ${SellerPrices.tier().name} price; list is ${A(i.list)}`:''}`}/>
     {sweet?<_STile testid="seller-price-pour" label={`By the ${SellerMarket.get().pour.label} glass`} value={`${A(m.pourCost)} a pour`} note={`${m.pours} pours to a ${i.ml}ml bottle`}/>
       :<_STile testid="seller-price-bottle" label="Bottle on their list" value={`About ${M(L.bottle)}`} note={`${L.x.toFixed(1)}× cost${L.lifted?`, their entry price (they usually take ${L.usualX.toFixed(1)}×)`:', their usual at this price'} · ${M(m.perBottle)} a bottle to them`}/>}
     {!sweet&&(L.glass?<_STile testid="seller-price-glass" label={glassy?'By the glass':'If poured by the glass'} value={`About ${M(L.glass)}`} note={`${(L.glass/m.pourCost).toFixed(1)}× cost · a pour costs them ${A(m.pourCost)}; ${m.pours} glasses to a case`}/>:<_STile label="Format" value={SellerCatalogue.format(i)} note="sold by the bottle only"/>)}
@@ -410,7 +410,7 @@ function _SFiles({label,need,hint,files,add,drop,testid}){ const T=useTheme(), a
     <div><TeamBtn onClick={()=>ref.current&&ref.current.click()} testid={testid+'-pick'}>{files.length?'Add another file':'Choose a PDF or photos'}</TeamBtn></div>
   </div>; }
 function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc(), I=SellerIntake, phone=useLayoutSize()==='phone';
-  const [form,setForm]=React.useState({name:(start&&start.name)||'',city:(start&&start.city)||'',currency:SellerMarket.get().currency}), [files,setFiles]=React.useState({list:[],menu:[],drinks:[]}), [step,setStep]=React.useState('form'), [prog,setProg]=React.useState({}), [res,setRes]=React.useState(null), [err,setErr]=React.useState(null);
+  const [form,setForm]=React.useState({name:(start&&start.name)||'',city:(start&&start.city)||'',region:'',currency:SellerMarket.get().currency}), [files,setFiles]=React.useState({list:[],menu:[],drinks:[]}), [step,setStep]=React.useState('form'), [prog,setProg]=React.useState({}), [res,setRes]=React.useState(null), [err,setErr]=React.useState(null);
   const add=k=>picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>I.prepare({...x,name:f.name})).catch(()=>null))).then(xs=>setFiles(s=>({...s,[k]:[...s[k],...xs.filter(Boolean)]})));
   const drop=k=>i=>setFiles(s=>({...s,[k]:s[k].filter((_,j)=>j!==i)}));
   const usable=k=>files[k].filter(f=>!f.big), ready=form.name.trim()&&usable('list').length>0;
@@ -435,6 +435,7 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
         <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'2fr 1.3fr auto',gap:14,alignItems:'end',marginBottom:18}}>
           <div><label style={lab} htmlFor="si-name">Restaurant</label><input id="si-name" data-testid="seller-intake-name" style={inp} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Its name as you'd say it" autoComplete="off"/></div>
           <div><label style={lab} htmlFor="si-city">City</label><input id="si-city" data-testid="seller-intake-city" style={inp} value={form.city} onChange={e=>setForm({...form,city:e.target.value})} autoComplete="off"/></div>
+          <div><label style={lab} htmlFor="si-region">State or province</label><input id="si-region" data-testid="seller-intake-region" style={inp} value={form.region} onChange={e=>setForm({...form,region:e.target.value})} placeholder="Says what local wine means" autoComplete="off"/></div>
           <div><span style={lab}>Their prices are in</span><div style={{display:'flex',gap:6}}>{I.CURRENCIES.map(c=><_SPill key={c.code} on={form.currency===c.code} onClick={()=>setForm({...form,currency:c.code})} testid={'seller-intake-cur-'+c.code}>{c.label}</_SPill>)}</div></div>
         </div>
         <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(3, minmax(0, 1fr))',gap:14}}>

@@ -315,7 +315,7 @@ test('a prospect is the seller\'s own: nothing from a restaurant\'s Teams data r
   const r = await page.evaluate(() => { const d = TeamData.get(); return { venue: Object.keys(d.venue).sort(), cards: Object.values(d.cards).map((c) => Object.keys(c).filter((k) => !['id', 'style', 'at'].includes(k))).flat(),
     styled: Object.keys(d.cards).length, wines: Object.keys(d.wines).length, paired: Object.keys(d.pairings).length, dishes: Object.keys(d.dishes).length, people: TeamLearn.people().length, sales: (TeamSales.get().rows || []).length,
     extra: ['dishCards', 'cocktailCards'].map((k) => Object.keys(d[k] || {}).length), buyer: Object.keys(TeamBuyer.get()).sort(), reviewed: !!d.venue.reviewed, brand: !!d.venue.brand }; });
-  expect(r.venue).toEqual(['about', 'city', 'country', 'created', 'currency', 'name', 'sample', 'style']); expect(r.brand).toBe(false); expect(r.reviewed).toBe(false);
+  expect(r.venue).toEqual(['about', 'city', 'country', 'created', 'currency', 'name', 'region', 'sample', 'style']); expect(r.brand).toBe(false); expect(r.reviewed).toBe(false);
   expect(r.cards).toEqual([]); expect(r.styled).toBe(r.wines); expect(r.paired).toBe(r.dishes); // Seller's own reading: a style per wine, a pairing per dish
   expect(r.people).toBe(0); expect(r.sales).toBe(0); expect(r.extra).toEqual([0, 0]); expect(r.buyer).toEqual(['at', 'retail']);
   // Nothing in Seller's sources loads a restaurant's Teams files.
@@ -587,4 +587,59 @@ test('connections are a preview: what comes in, what goes back, and a customer s
   await expect(page.getByTestId('seller-account')).toHaveCount(0);
   await expect(page.getByTestId('seller-intake-name')).toHaveValue('The Marlowe');
   await expect(page.getByTestId('seller-intake-city')).toHaveValue('Downtown');
+});
+
+test('in the US local wine is the state\'s, where we can tell which', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  const r = await page.evaluate(() => { window.VINTEREST_MARKET = 'us'; const L = (v) => SellerMarket.local(v), or = L({ city: 'Portland', region: 'Oregon' }), abbr = L({ city: 'Portland, OR' }), none = L({ city: 'Springfield' });
+    const out = { word: or.word, a: or.a, abbr: abbr.state, fallback: none.word, state: none.state || null,
+      willamette: or.test({ country: 'United States', region: 'Willamette Valley', name: 'Pinot Noir' }), napa: or.test({ country: 'United States', region: 'Napa Valley' }), burgundy: or.test({ country: 'France', region: 'Oregon Road' }), anyUS: none.test({ country: 'United States', region: 'Napa Valley' }) };
+    window.VINTEREST_MARKET = null; out.on = SellerMarket.local({ city: 'Toronto' }).word; return out; });
+  expect(r).toEqual({ word: 'Oregon', a: 'An Oregon', abbr: 'Oregon', fallback: 'domestic', state: null, willamette: true, napa: false, burgundy: false, anyUS: true, on: 'Ontario' });
+});
+
+test('a price tier is the price everywhere, and Ontario has one price', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  // Ontario: the liquor board's one price, so no tiers.
+  await page.getByTestId('seller-agency').click(); await page.getByTestId('seller-account-prices').click();
+  await expect(page.getByTestId('seller-pricing-off')).toContainText('one price');
+  await page.getByTestId('seller-account-close').click();
+  // A market with tiers: putting the prospect on one moves the cost, the landing price and the leave-behind.
+  const r = await page.evaluate(() => { window.VINTEREST_MARKET = 'uk'; SellerMatch.reset(); const id = SellerMatch.shortlist()[0].item.id, at = () => { const f = SellerMatch.all().find((x) => x.item.id === id); return { price: f.item.price, list: f.item.list || null, land: f.landing.bottle, x: f.landing.x }; };
+    const a = at(); SellerPrices.setTier('group'); const b = at(), breaks = SellerPrices.breaks(SellerCatalogue.item(id)); SellerPrices.setTier('list'); const c = at();
+    return { a, b, c, breaks, raw: SellerCatalogue.data().items.find((i) => i.id === id).price }; });
+  expect(r.a.list).toBeNull(); expect(r.b.list).toBe(r.a.price); expect(r.b.price).toBeCloseTo(r.a.price * 0.92, 2); expect(r.b.land).toBeLessThanOrEqual(r.a.land);
+  expect(r.c).toEqual(r.a); expect(r.raw).toBe(r.a.price); // the catalogue itself is never changed
+  expect(r.breaks.map((b) => b.cases)).toEqual([3, 5]); expect(r.breaks[1].price).toBeLessThan(r.breaks[0].price);
+  await page.getByTestId('seller-agency').click(); await page.getByTestId('seller-account-prices').click();
+  await page.getByTestId('seller-tier-key').click();
+  await expect(page.getByTestId('seller-tier-eg')).toContainText('at list');
+  // Words written against the list price are held on another tier, so the page for the buyer has nothing until they're rewritten.
+  expect(await page.evaluate(() => SellerLeave.can(SellerMatch.brief()).length)).toBe(0);
+  await page.getByTestId('seller-tier-list').click();
+  await page.getByTestId('seller-account-close').click();
+});
+
+test('after the visit: a tap a bottle, a reason for a no, and it becomes what goes on the account', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  await page.getByTestId('seller-next-visit').click();
+  const rows = page.getByTestId('seller-visit-row'), n = await rows.count();
+  expect(n).toBeGreaterThanOrEqual(3);
+  await rows.nth(0).getByTestId('seller-visit-listed').click();
+  await rows.nth(1).getByTestId('seller-visit-no').click();
+  await expect(rows.nth(1).getByTestId('seller-visit-why')).toBeVisible();
+  await rows.nth(1).getByTestId('seller-why-price').click();
+  await rows.nth(2).getByTestId('seller-visit-thinking').click();
+  await expect(page.getByTestId('seller-visit-won')).toContainText('1');
+  await expect(page.getByTestId('seller-visit-recorded')).toContainText(`3 of ${n}`);
+  const out = await page.getByTestId('seller-visit-out').innerText();
+  expect(out).toMatch(/Listing: /); expect(out).toMatch(/No: .*\(the price\)/); expect(out).toMatch(/Thinking it over: /);
+  // The same lines are what the CRM would be sent, and they survive a reload.
+  expect(await page.evaluate(() => SellerAdmin.visit(SellerMatch.brief()).lines.some((l) => /^Listing: /.test(l)))).toBe(true);
+  await page.reload(); await page.getByTestId('seller-tab-visit').click();
+  await expect(page.getByTestId('seller-visit-won')).toContainText('1');
+  expect(await page.evaluate(() => SellerOutcome.tally())).toEqual({ shown: 3, won: 1 });
+  // Tapping a result again clears it.
+  await page.getByTestId('seller-visit-row').nth(0).getByTestId('seller-visit-listed').click();
+  await expect(page.getByTestId('seller-visit-won')).toContainText('0');
 });

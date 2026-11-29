@@ -16,6 +16,13 @@ const SellerProspect={
   /* A prospect the rep uploaded this visit (seller-intake.js), kept in memory like everything else here. */
   put(p){ this._put=p; return this.load('upload'); },
   uploaded(){ return this.seed==='upload'; },
+  /* What a rep sets on a prospect after it's loaded (its price tier, the visit's outcome). On an uploaded prospect it
+     is part of the prospect, so it is kept and reaches the shared space; on the sample it is kept on this device. */
+  NOTES:'vagency_notes_v1',
+  _notes(){ try{ const j=JSON.parse(SellerDevice.get(this.NOTES)||'{}'); return j&&typeof j==='object'?j:{}; }catch(e){ return {}; } },
+  noted(k){ if(this.uploaded()&&this._put) return this._put[k]==null?null:this._put[k]; const n=this._notes()[this.seed]||{}; return n[k]==null?null:n[k]; },
+  note(k,v){ if(this.uploaded()&&this._put){ this._put[k]=v; const id=this._put.id; if(id){ const a=this._all(), x=a.items[id]; if(x){ x.p=this._put; this._write(a); clearTimeout(this._noteT); this._noteT=setTimeout(()=>this._up(id),1500); } } return; }
+    const n=this._notes(); n[this.seed]={...(n[this.seed]||{}),[k]:v}; SellerDevice.set(this.NOTES,JSON.stringify(n)); },
   /* ---- prospects kept on this device (SellerDevice in seller-store.js), until agencies have accounts ----
      {open: id|'eloise', items: {id: {p, brief, at}}}: each uploaded prospect whole, with Seller's reading of it and the
      brief Vinny wrote for it. `keep` saves the one that's open, `open` brings one back (or the sample, 'eloise'),
@@ -60,7 +67,7 @@ const SellerProspect={
   seeds(){ return ['eloise']; },
   /* The restaurant document, from the prospect's file and nothing else. */
   build(p){ const now=Date.now(), d=TeamData._empty(), a=p.analysis||{}, v=p.venue||{};
-    d.venue={name:v.name,city:v.city,country:v.country,style:v.style,currency:v.currency,about:v.about,created:now,sample:'seller'};
+    d.venue={name:v.name,city:v.city,region:v.region||'',country:v.country,style:v.style,currency:v.currency,about:v.about,created:now,sample:'seller'};
     (p.wines||[]).forEach((w,i)=>{ d.wines[w.id]={...w,onList:true,order:i,addedAt:now}; });
     (p.dishes||[]).forEach((x,i)=>{ d.dishes[x.id]={...x,onMenu:true,order:i,addedAt:now}; });
     (p.cocktails||[]).forEach((c,i)=>{ d.cocktails[c.id]={...c,onList:true,order:i,addedAt:now}; });

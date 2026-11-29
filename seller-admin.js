@@ -38,7 +38,7 @@ const SellerAdmin={
   accounts(){ return [{name:'Sample: The Marlowe',city:'Downtown',last:'Ordered 3 weeks ago',lines:6},{name:'Sample: Osteria Lupa',city:'West side',last:'Ordered 4 months ago',lines:2,cold:true},{name:'Sample: Harbour & Vine',city:'Waterfront',last:'Never ordered',lines:0,cold:true},{name:'Sample: Brasserie Colette',city:'Midtown',last:'Ordered last week',lines:11}]; },
   /* The visit as it would be written back to the account: real, from the prospect that is open. */
   visit(B){ const short=B.shortlist, top=short.slice(0,3).map(f=>SellerCatalogue.label(f.item));
-    return {account:B.venue.name,when:SellerMarket.date(new Date()),lines:[`Visit brief prepared: ${B.answered} openings on the list, ${short.length} bottles shortlisted.`,top.length?`Leading with ${top.join(', ')}.`:null,`${SellerMatch.bring().rows.length} bottles to carry in for tasting.`,'Leave-behind ready to send.'].filter(Boolean)}; },
+    return {account:B.venue.name,when:SellerMarket.date(new Date()),lines:[`Visit brief prepared: ${B.answered} openings on the list, ${short.length} bottles shortlisted.`,top.length?`Leading with ${top.join(', ')}.`:null,`${SellerMatch.bring().rows.length} bottles to carry in for tasting.`,'Leave-behind ready to send.',...SellerOutcome.summary(B).lines].filter(Boolean)}; },
   _r(n){ return Math.round(n*20)/20; },
   /* What a sync would bring: a handful of changes taken from the real catalogue, the same every time, each with what
      it does to the prospect that is open. */

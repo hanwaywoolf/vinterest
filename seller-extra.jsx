@@ -4,11 +4,12 @@ const _sField={width:'100%',boxSizing:'border-box',background:'rgba(255,255,255,
 function _sPrintPaper(title,el){ try{ const w=window.open('','_blank'); if(!w) return; w.document.write(`<!doctype html><title>${title}</title><base href="${location.origin}/"><link rel="stylesheet" href="/fonts/fonts.css"><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}</style><body style="margin:0;font-family:Poppins,sans-serif">${el.outerHTML}</body>`); w.document.close(); setTimeout(()=>w.print(),500); }catch(e){} }
 
 /* ---- the steps of a visit: what to do next, on the Brief ---- */
-function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.missing(), written=B.shortlist.filter(f=>f.pitch.written).length, bring=SellerMatch.bring().rows?SellerMatch.bring().rows.length:null, [ref,w]=_c2Width(), cols=w>=900?4:w>=520?2:1;
+function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.missing(), written=B.shortlist.filter(f=>f.pitch.written).length, bring=SellerMatch.bring().rows?SellerMatch.bring().rows.length:null, [ref,w]=_c2Width(), cols=w>=1000?5:w>=520?2:1, out=SellerOutcome.summary(B);
   const steps=[{k:'shortlist',n:1,title:'Read the pitches',line:written<B.shortlist.length?`${written} of ${B.shortlist.length} bottles written`:`${B.shortlist.length} bottles, each with what to say`,warn:written<B.shortlist.length},
     {k:'bring',n:2,title:'Pack the bottles',line:bring!=null?`${bring} to carry in for tasting`:'What to carry in for tasting'},
     {k:'sheet',n:3,title:'Print the cheat sheet',line:'One page for the meeting'},
-    {k:'leave',n:4,title:'Leave it with the buyer',line:'A page for them, ready to print or send'}];
+    {k:'leave',n:4,title:'Leave it with the buyer',line:'A page for them, ready to print or send'},
+    {k:'visit',n:5,title:'Say what happened',line:out.recorded?`${out.recorded} of ${out.of} bottles recorded`:'Half a minute after the meeting'}];
   return <div ref={ref} data-testid="seller-next" style={{display:'grid',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`,gap:0,border:`1px solid ${_sLine}`,marginBottom:18}}>
     {steps.map((s,k)=><div key={s.k} role="button" tabIndex={0} data-testid={'seller-next-'+s.k} onClick={()=>go(s.k)} onKeyDown={e=>{ if(e.key==='Enter') go(s.k); }} style={{padding:'13px 16px',cursor:'pointer',borderLeft:k%cols?`1px solid ${_sLine}`:'none',borderTop:k>=cols?`1px solid ${_sLine}`:'none',display:'flex',gap:12,alignItems:'flex-start',minWidth:0}}>
       <span data-cap style={{..._sCaps,width:24,height:24,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${acc}`,color:acc}}>{s.n}</span>
@@ -58,7 +59,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
           {b.sweet?<div style={{...P,fontSize:'22px',fontWeight:300,marginTop:3}}>{b.pour}<span style={{fontSize:'11px',color:mid}}> a pour to you</span></div>
             :<><div style={{...P,fontSize:'26px',fontWeight:300,marginTop:3,lineHeight:1.1}}>{b.bottle}</div>{b.glass&&<div style={{...P,fontSize:'12px',marginTop:2}}>{b.glass} a glass</div>}
               {(b.below||b.above)&&<div style={{...P,fontSize:'10.5px',color:mid,lineHeight:1.5,marginTop:8}}>{b.below&&<div>After {b.below.name} ({b.below.price})</div>}{b.above&&<div>Before {b.above.name} ({b.above.price})</div>}</div>}</>}
-          {cost&&<div style={{borderTop:`1px solid ${rule}`,marginTop:10,paddingTop:8}}><div style={cap}>To you</div><div style={{...P,fontSize:'13px',fontWeight:500,marginTop:2}}>{b.cost} a bottle</div><div style={{...P,fontSize:'10.5px',color:mid}}>Case of {b.caseOf}: {b.caseCost}</div></div>}
+          {cost&&<div style={{borderTop:`1px solid ${rule}`,marginTop:10,paddingTop:8}}><div style={cap}>To you</div><div style={{...P,fontSize:'13px',fontWeight:500,marginTop:2}}>{b.cost} a bottle</div><div style={{...P,fontSize:'10.5px',color:mid}}>Case of {b.caseOf}: {b.caseCost}</div>{b.breaks.map(k=><div key={k.cases} data-testid="seller-leave-break" style={{...P,fontSize:'10.5px',color:mid}}>{k.cases} cases or more: {k.price}</div>)}</div>}
         </div></div>)}
       {D.grid.rows.length>0&&<div data-testid="seller-leave-grid" style={{borderTop:`1px solid ${rule}`,marginTop:18,paddingTop:18,breakInside:'avoid'}}>
         <div style={cap}>Across your menu</div>
@@ -85,8 +86,8 @@ function SellerAccountScreen({close,B,show,start}){ const T=useTheme(), acc=_sAc
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:16,marginBottom:18}}>
       <div><div style={{..._sCaps,color:acc}}>{B.agency.name} · {B.agency.market}</div><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P,marginTop:4}}>Your <span style={{fontWeight:500,color:acc}}>account</span>.</div></div>
       <div role="button" tabIndex={0} data-testid="seller-account-close" aria-label="Close" onClick={close} style={{width:34,height:34,border:'1px solid rgba(255,255,255,0.22)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:18,fontFamily:C.P}}>×</div></div>
-    <div style={{display:'flex',gap:8,marginBottom:18}}><_SPill on={tab==='team'} onClick={()=>setTab('team')} testid="seller-account-team">Team and access</_SPill><_SPill on={tab==='cat'} onClick={()=>setTab('cat')} testid="seller-account-cat">Catalogue</_SPill><_SPill on={tab==='market'} onClick={()=>setTab('market')} testid="seller-account-market">Market</_SPill><_SPill on={tab==='links'} onClick={()=>setTab('links')} testid="seller-account-links">Connections</_SPill></div>
-    {tab==='market'?<SellerMarketView/>:tab==='links'?<SellerConnections B={B} start={start}/>:tab==='team'?<div data-testid="seller-team">
+    <div style={{display:'flex',gap:8,marginBottom:18}}><_SPill on={tab==='team'} onClick={()=>setTab('team')} testid="seller-account-team">Team and access</_SPill><_SPill on={tab==='cat'} onClick={()=>setTab('cat')} testid="seller-account-cat">Catalogue</_SPill><_SPill on={tab==='market'} onClick={()=>setTab('market')} testid="seller-account-market">Market</_SPill><_SPill on={tab==='prices'} onClick={()=>setTab('prices')} testid="seller-account-prices">Pricing</_SPill><_SPill on={tab==='links'} onClick={()=>setTab('links')} testid="seller-account-links">Connections</_SPill></div>
+    {tab==='market'?<SellerMarketView/>:tab==='prices'?<SellerPricing B={B}/>:tab==='links'?<SellerConnections B={B} start={start}/>:tab==='team'?<div data-testid="seller-team">
       <_SPreview>How your own account will work. The people marked Sample are made up and nothing here is saved. Today everyone who signs in shares one space.</_SPreview>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12,marginBottom:18}}>
         <_STile label="Your space" value={B.agency.name} note="Its own prospects, briefs and catalogue. No other agency can see into it."/>
@@ -178,3 +179,49 @@ function SellerConnections({B,start}){ const T=useTheme(), acc=_sAcc(), A=Seller
         {v.lines.map((l,k)=><div key={k} style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:k?2:8}}>{l}</div>)}</div>
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:10,lineHeight:1.5}}>This is {v.account} as it stands now. What they took and what they turned down is added after the meeting, and stays in your CRM as the record.</div>
     </_SCard></div>; }
+
+/* ---- pricing: the tiers an agency sells at, and the one this prospect is on ---- */
+function SellerPricing({B}){ const T=useTheme(), acc=_sAcc(), P=SellerPrices, m=SellerMarket.get(), now=P.tier(), [,bump]=React.useState(0), eg=B.shortlist[0]&&B.shortlist[0].item;
+  if(!P.on()) return <div data-testid="seller-pricing"><_SCard title="One price"><div data-testid="seller-pricing-off" style={{fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.55}}>{m.board?m.board.note:'This market has one price for every account.'} So every restaurant pays the same for a bottle, and there are no tiers or volume breaks to set.</div>
+    <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:10,lineHeight:1.5}}>In the UK and the US an account is put on a tier, and the tier's price is the one every brief, landing price and leave-behind uses.</div></_SCard></div>;
+  const td={fontSize:14,fontFamily:C.P,color:T.ink,padding:'11px 12px 11px 0',borderTop:`1px solid ${_sLine}`,verticalAlign:'top',lineHeight:1.4};
+  return <div data-testid="seller-pricing">
+    {P.sample()&&<_SPreview>These tiers and breaks are samples. Yours come in with your catalogue. Putting {B.venue.name} on a tier is real: every price in its brief follows.</_SPreview>}
+    <_SCard feat title={`${B.venue.name} is on`} style={{marginBottom:18}}>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{P.tiers().map(t=><_SPill key={t.k} on={now.k===t.k} onClick={()=>{ P.setTier(t.k); bump(n=>n+1); }} testid={'seller-tier-'+t.k}>{t.name}{t.off?` · ${Math.round(t.off*100)}% under list`:''}</_SPill>)}</div>
+      {eg&&<div data-testid="seller-tier-eg" style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:12}}>{SellerCatalogue.label(eg)} costs them {SellerCatalogue.money(eg.price,2)}{eg.list?`, against ${SellerCatalogue.money(eg.list,2)} at list`:''}. Where each bottle lands on their list, its case and its pour are worked out from that. A pitch written at another tier's prices is held back until Vinny writes it again.</div>}
+    </_SCard>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:18}}>
+      <_SCard title="Tiers"><table style={{width:'100%',borderCollapse:'collapse'}}><tbody>{P.tiers().map((t,k)=><tr key={t.k}><td style={{...td,borderTop:k?td.borderTop:'none',fontWeight:500}}>{t.name}</td><td style={{...td,borderTop:k?td.borderTop:'none'}}>{t.off?`${Math.round(t.off*100)}% under list`:'List price'}</td><td style={{...td,borderTop:k?td.borderTop:'none',color:T.ink2}}>{t.line}</td></tr>)}</tbody></table></_SCard>
+      <_SCard title="Volume breaks"><table style={{width:'100%',borderCollapse:'collapse'}}><tbody>{P.BREAKS.map((b,k)=><tr key={b.cases}><td style={{...td,borderTop:k?td.borderTop:'none',fontWeight:500}}>{b.cases} cases or more of a wine</td><td style={{...td,borderTop:k?td.borderTop:'none'}}>{Math.round(b.off*100)}% under the tier's price</td></tr>)}</tbody></table>
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:10,lineHeight:1.5}}>Shown to the buyer on the leave-behind, beside what a bottle costs them.</div></_SCard></div>
+  </div>; }
+
+/* ---- after the visit: what happened to each bottle ---- */
+function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), O=SellerOutcome, [,bump]=React.useState(0), rows=O.rows(B), s=O.summary(B), v=O.get(), t=O.tally();
+  React.useEffect(()=>{ const h=()=>bump(n=>n+1); window.addEventListener('vinterest:seller-outcome',h); return ()=>window.removeEventListener('vinterest:seller-outcome',h); },[]);
+  const lab={..._sCaps,color:T.mid,marginBottom:6};
+  return <div data-testid="seller-visit">
+    <div style={{marginBottom:18}}><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>What <span style={{fontWeight:500,color:acc}}>happened</span> at {B.venue.name}?</div><div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>One tap a bottle. It goes on the account in your CRM, and it is the only thing the fit can ever be checked against.</div></div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:12,marginBottom:18}}>
+      <_STile testid="seller-visit-recorded" label="Recorded" value={`${s.recorded+rows.filter(x=>x.got&&x.got.r==='skip').length} of ${s.of}`} note={s.left?`${s.left} still to say`:'Every bottle answered for'} col={s.left?undefined:'#6FD79C'}/>
+      <_STile testid="seller-visit-won" label="Taken" value={s.won} note="Listing it, or pouring it by the glass" col={s.won?'#6FD79C':undefined}/>
+      <_STile testid="seller-visit-tally" label="Across your visits" value={t.shown?`${t.won} of ${t.shown}`:'None yet'} note="Bottles shown that were taken, on this device"/></div>
+    <_SCard title="Each bottle" right={`${rows.length} on the shortlist`} style={{marginBottom:18}}>
+      {rows.map((x,k)=><div key={x.id} data-testid="seller-visit-row" style={{padding:'14px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
+        <div style={{display:'flex',gap:12,alignItems:'baseline',flexWrap:'wrap',marginBottom:9}}><span style={{fontSize:13,fontWeight:600,fontFamily:C.P,color:_sFit(x.score)}}>{x.score}</span><span role="button" onClick={()=>open(x.id)} style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:T.ink,cursor:'pointer'}}>{x.name}</span></div>
+        <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{O.RESULTS.map(r=>{ const on=x.got&&x.got.r===r.k; return <span key={r.k} role="button" data-pill aria-pressed={!!on} data-testid={'seller-visit-'+r.k} onClick={()=>O.set(x.id,r.k)} style={{..._sCaps,padding:'6px 11px',border:`1px solid ${on?r.tone:'rgba(255,255,255,0.22)'}`,background:on?_alpha(r.tone,0.16):'transparent',color:T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{r.label}</span>; })}</div>
+        {x.got&&x.got.r==='no'&&<div data-testid="seller-visit-why" style={{display:'flex',gap:7,flexWrap:'wrap',alignItems:'center',marginTop:9}}><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Because of</span>{O.WHY.map(([k2,l])=>{ const on=x.got.why===k2; return <span key={k2} role="button" data-pill aria-pressed={on} data-testid={'seller-why-'+k2} onClick={()=>O.why(x.id,k2)} style={{..._sCaps,fontSize:'11px',padding:'5px 9px',border:`1px solid ${on?'#F58B7C':'rgba(255,255,255,0.18)'}`,background:on?'rgba(245,139,124,0.14)':'transparent',color:T.ink,cursor:'pointer'}}>{l}</span>; })}</div>}
+      </div>)}
+      {!rows.length&&<div style={{fontSize:14,fontFamily:C.P,color:T.mid}}>Nothing on the shortlist for this prospect yet.</div>}
+    </_SCard>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:18}}>
+      <_SCard title="Next">
+        <div style={lab}>Follow up on</div><input type="date" data-testid="seller-visit-next" defaultValue={v.next||''} onChange={e=>O.next(e.target.value)} style={{..._sField,width:200}}/>
+        <div style={{...lab,marginTop:14}}>Anything else worth keeping</div><textarea data-testid="seller-visit-note" defaultValue={v.note||''} onBlur={e=>O.note(e.target.value)} rows={3} placeholder="Who was in the meeting, what they asked for, what to bring next time." style={{..._sField,resize:'vertical',lineHeight:1.5}}/>
+      </_SCard>
+      <_SCard title="What goes on the account" right="To your CRM, once one is connected" testid="seller-visit-out">
+        {s.lines.length?s.lines.map((l,k)=><div key={k} data-testid="seller-visit-line" style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.55}}>{l}</div>):<div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>Say what happened to a bottle and it is written here as it will go on the account.</div>}
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12,lineHeight:1.5}}>Agency keeps the result of a visit, not a pipeline. The fit stays the reasons added up until there are enough results to check it against.</div>
+      </_SCard></div>
+  </div>; }
