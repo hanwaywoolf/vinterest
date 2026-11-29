@@ -127,7 +127,7 @@ try {
       '#sl .pic{max-height:330px;max-width:100%;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 20px 50px rgba(0,0,0,.6);margin-bottom:26px;opacity:0;animation:w .6s ease forwards}' +
       '#sl p{font-size:17px;line-height:1.45;color:rgba(255,255,255,.78);margin:22px 0 0;opacity:0;animation:w .5s ease .5s forwards}' +
       '#sl .get{display:inline-block;margin-top:24px;font-size:20px;font-weight:700;background:#8B1A2F;border-radius:14px;padding:12px 22px;opacity:0;animation:w .5s ease .8s forwards}' +
-      '#sl .code{margin-top:22px;font-size:16px;line-height:1.4;color:rgba(255,255,255,.85);opacity:0;animation:w .5s ease 1.3s forwards}#sl .code b{font-weight:800;letter-spacing:1.5px;color:#fff;border:1.5px dashed rgba(255,143,163,.8);border-radius:8px;padding:2px 8px}';
+      '#sl .code{margin-top:22px;max-width:330px;font-size:16px;line-height:1.4;color:rgba(255,255,255,.85);opacity:0;animation:w .5s ease 1.3s forwards}#sl .code b{font-weight:800;letter-spacing:1.5px;color:#fff;border:1.5px dashed rgba(255,143,163,.8);border-radius:8px;padding:2px 8px}';
     document.head.appendChild(st);
     const d = document.createElement('div'); d.id = 'sl'; d.className = 'off'; document.body.appendChild(d);
     // Typed out a character at a time behind a caret; <b> words come out in the accent colour. Returns how long the typing takes.
@@ -181,10 +181,14 @@ try {
     Object.keys(banks).forEach((k) => Store.set(k, banks[k]));
     WineHistory.getAll().forEach((w) => { try { ScanFlow.unlockLearning({ ...w, confidence: 'high' }); } catch (e) { /* the rest still shows */ } });
     const answer = (setId, pool, n) => (pool || []).slice(0, n).forEach((q) => QuizMastery.recordAnswer(setId, q.q, true));
-    [['Tempranillo', 13], ['Grenache', 9], ['Syrah', 8], ['Malbec', 6], ['Nebbiolo', 3]].forEach(([g, n]) => answer('grape:' + g, grapeQuizBank(g), n));
-    [['Rioja', 10], ['Rhône Valley', 9], ['Mendoza', 7], ['Piedmont', 3]].forEach(([r, n]) => answer(RegionQuizBank.setId(r), RegionQuizBank.get(r), n));
-    [['red_grapes', 14], ['white_grapes', 6], ['rose', 3], ['sparkling', 5]].forEach(([t, n]) => answer('topic:' + t, QuizMastery.topicPool(t), n));
-    _loadJSON('data/onramp.json').slice(0, 4).forEach((a) => Store.set('vinterest_' + a.id + '_done', '1'));
+    [['Tempranillo', 15], ['Grenache', 13], ['Syrah', 12], ['Malbec', 10], ['Nebbiolo', 7]].forEach(([g, n]) => answer('grape:' + g, grapeQuizBank(g), n));
+    // Rioja: every question but the Gran Reserva one, so the quiz deals that one (its answers are short enough to fit the screen).
+    const rioja = RegionQuizBank.get('Rioja') || [];
+    rioja.filter((q) => !/^A Gran Reserva Rioja must meet/.test(q.q)).forEach((q) => QuizMastery.recordAnswer(RegionQuizBank.setId('Rioja'), q.q, true));
+    [['Rhône Valley', 13], ['Mendoza', 10], ['Piedmont', 7]].forEach(([r, n]) => answer(RegionQuizBank.setId(r), RegionQuizBank.get(r), n));
+    [['red_grapes', 99], ['white_grapes', 10], ['rose', 6], ['sparkling', 8]].forEach(([t, n]) => answer('topic:' + t, QuizMastery.topicPool(t), n));
+    Guides.all().slice(0, 8).forEach((g) => { Guides.markRead(g.id); (g.questions || []).forEach((q) => QuizMastery.recordAnswer('guide:' + g.id, q.q, true)); });
+    _loadJSON('data/onramp.json').slice(0, 6).forEach((a) => Store.set('vinterest_' + a.id + '_done', '1'));
     const off = [[0.04, -0.06, 0.15], [-0.05, 0.05, 0.2], [0.08, 0.03, 0.12], [-0.03, -0.04, 0.17], [0.06, 0.07, 0.1], [0.02, -0.02, 0.18], [-0.06, 0.04, 0.14]];
     WineHistory.getAll().filter((w) => typeof w.body === 'number' && typeof w.tannins === 'number').slice(0, 7).forEach((w, i) => {
       const c = (v) => Math.max(0, Math.min(1, v)), guess = {}, axes = ['body', 'acidity', 'tannins'];
@@ -196,7 +200,7 @@ try {
     m.areas.forEach((x) => { a[x.id] = Math.round(x.score * 0.55); });
     Store.setJSON(KnowledgeMap.HISTORY_KEY, { [KnowledgeMap._week(then)]: { t: then, o: Math.round(m.overall * 0.55), a } });
     KnowledgeMap.note(m);
-    try { Milestones.check(); } catch (e) { /* filed already */ }
+    try { Milestones.check(KnowledgeMap.compute(), Palate.compute()); } catch (e) { /* filed already */ }
   }, BANKS);
 
   const cdp = await context.newCDPSession(page);
@@ -255,10 +259,10 @@ try {
   await app.locator('input[aria-label="Ask Vinny"]').pressSequentially(VINNY.q, { delay: 30 });
   await wait(400); await app.locator('input[aria-label="Ask Vinny"]').press('Enter'); await wait(6500);
   // 13: Mastery, top to bottom at a reading pace.
-  mark(13); await go('#mastery-map'); await wait(1800); await scroll(1, 0); await wait(1500);
+  mark(13); await app.evaluate(() => { try { Milestones.check(KnowledgeMap.compute(), Palate.compute()); } catch (e) { /* none new */ } }); await go('#mastery-map'); await wait(1800); await scroll(1, 0); await wait(1500);
   // 14 and 15: Mel, then the close with the code.
   mark(14); await type('None of this would be possible without my amazing partner, <b>Mel</b>. Like the screws and plates, she held everything together.', { size: 28 }, 3000);
-  mark(15); await type('The wine app built just for <b>you</b>.', { logo: true, size: 38, sub: 'Free on iPhone and Android.', get: 'vinterest.app/get', code: 'A month of Pro on me: <b>FITZROY</b>' }, 4500);
+  mark(15); await type('The wine app built just for <b>you</b>.', { logo: true, size: 38, sub: 'Free on iPhone and Android.', get: 'vinterest.app/get', code: 'Use promo code <b>FITZROY</b> for a month of Vinterest Pro on me. Thanks for the support.' }, 4500);
   const SECONDS = Math.ceil((Date.now() - t0) / 1000);
   rec = false;
   await cdp.send('Page.stopScreencast').catch(() => {});
