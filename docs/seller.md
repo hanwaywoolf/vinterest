@@ -219,3 +219,23 @@ New prospect takes the restaurant's website in place of files (`SellerIntake.web
 - What it couldn't find it names, and the rep adds that file. The site's title fills in the restaurant's name.
 
 Tried on real sites on 29 Nov 2026, with no reading cost: Eloise, Canoe, Noble Rot and St. John were found in one to four seconds; The Barbary and Alo returned a page with no links to follow, which is what a site built by script in the browser looks like to a plain fetch. Those need the page rendered first (Cloudflare's Browser Rendering is the likely way), which isn't built. Menus posted as pictures inside a page aren't looked for either.
+
+## Spirits and beer
+
+Wine earns the meeting; the rest of a portfolio rides on the relationship (Carey, 29 Nov 2026). Larger agencies carry spirits and beer, spirits carry the best margin, and a competitor built on pairing wine to dishes can't follow there. So this is plainer than the wine matching and makes no call beyond the reading: no fit score and no dish pairing.
+
+**Reading.** The prospect's drinks list is read once more for its spirits and beer (`SellerIntake.read('bar')`, `prompts/seller-read-bar.txt`, the same `seller_read` purpose): each spirit or beer sold on its own, with its category, pour or pack size and price as printed, never a cocktail's ingredient. It is kept on the prospect as `bar: {spirits, beers}` (`SellerIntake.bar`, one entry a name). The form's third box is now "Drinks list", and a website's drinks PDF is read for cocktails and for this. Eloise's, read from its own site on 29 Nov 2026: 84 spirits in 12 categories and 3 beers from an 8-part PDF, 22 seconds, about 35,000 tokens in and 7,000 out on the quick model.
+
+**Where ours fit** (`SellerBar` in `seller-bar.js`). Every spirit in the catalogue gets one of these, the surest first:
+
+- `ours`: already on their bar (`sameBottle`: the same telling words once category and trade words are set aside, so Hine Rare VSOP is theirs and H by Hine VSOP is not), with what they charge for it.
+- `missing`: they list nothing in its category ("You list no bourbon among your 84 spirits.").
+- `cocktail`: a cocktail on their list is made with its category (only said when the bar hasn't been read).
+- `swap`: they pour others in its category; ours is shown beside the three cheapest with how many more.
+- `unread`: their bar hasn't been read and no cocktail uses it.
+
+Each carries what a bottle costs them and what a pour does at the market's measure (`spiritPour` on the market: 1oz in Ontario, 25ml in the UK, 1.5oz in the US). The Brief's "Beyond the wine" card draws it; the leave-behind lists up to `LEAVE` (3) with a clear place (missing, or in a cocktail) as rows with no sentences, and the rep can leave them off; Ask Vinny is given their spirits and beer as printed.
+
+**Beer** is read and counted for every prospect (how many, how many on draft, how many breweries when every beer names one) and matched only when the catalogue carries beer, which the first agency's doesn't. With beer in a catalogue the card adds what the list shows (every tap from one brewery, no non-alcoholic beer, no IPA or pale ale).
+
+Not built: a like-for-like swap ranked by price, since we don't know what the restaurant pays for the bottle it pours now, and that margin is the whole argument for a swap; Vinny writing a line for a spirit; spirits in the role-play; beer matched to anything.

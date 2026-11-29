@@ -794,7 +794,7 @@ test('beyond the wine: their spirits and beer are read, and each spirit of ours 
   await open(page, { width: 1440, height: 900 });
   // The sample's bar hasn't been read into the test fixture's view of it unless its file carries one: both cases are honest.
   const base = await page.evaluate(() => ({ read: SellerBar.summary().read, rows: SellerBar.rows().map((r) => [r.cat, r.kind]), spirits: SellerCatalogue.spirits().length }));
-  expect(base.rows.length).toBe(base.spirits); expect(base.rows.every(([c, k]) => c && ['missing', 'swap', 'cocktail', 'unread'].includes(k))).toBe(true);
+  expect(base.rows.length).toBe(base.spirits); expect(base.rows.every(([c, k]) => c && ['ours', 'missing', 'swap', 'cocktail', 'unread'].includes(k))).toBe(true);
   if (!base.read) expect(base.rows.every(([, k]) => k === 'cocktail' || k === 'unread')).toBe(true);
   await expect(page.getByTestId('seller-beyond')).toBeVisible();
   // A bar as read: gin and Scotch on it, no bourbon, rum or Cognac; a beer list with no IPA.
@@ -806,9 +806,13 @@ test('beyond the wine: their spirits and beer are read, and each spirit of ours 
       pour: [pour.label, pour.n, Math.round(pour.cost * 100) / 100, by('bourbon').item.price], beer: SellerBar.beer(), leave: SellerBar.leave(), lines: SellerBar.lines(), askHas: SellerAsk.prompt('do they have a bourbon?').text.includes("spirit | Hendrick's | gin") }; });
   expect(r.bar).toEqual([3, 3]); // the same bottle read twice is one
   expect(r.kinds.bourbon).toBe('missing'); expect(r.kinds.Scotch).toBe('swap'); expect(r.kinds.Cognac).toBe('missing');
-  expect(r.bourbon).toBe('You list no bourbon among your 3 spirits.'); expect(r.scotch).toMatch(/^You pour 2 Scotchs?: Oban 14 \(\$22\), Lagavulin 16 \(\$24\)\.$/);
+  expect(r.bourbon).toBe('You list no bourbon among your 3 spirits.'); expect(r.scotch).toBe('You pour 2 Scotches: Oban 14 ($22), Lagavulin 16 ($24).');
   expect(r.first).toBe('missing'); expect(r.last).toBe('swap');
   expect(r.pour[0]).toBe('1oz'); expect(r.pour[1]).toBe(25); expect(r.pour[2]).toBeCloseTo(r.pour[3] / 25, 2);
   expect(r.beer).toMatchObject({ n: 3, draft: 3, breweries: 1, ours: 0 }); expect(r.beer.notes).toEqual(expect.arrayContaining(['All 3 taps are from one brewery.', 'You list no IPA or pale ale.']));
+  // A bottle of ours already on their bar is said to be, by its telling words: Hine Rare is theirs, H by Hine is not.
+  const mine = await page.evaluate(() => { const hine = SellerCatalogue.spirits().filter((i) => /hine/i.test(i.producer)), their = { name: 'Hine Rare VSOP Cognac' }; return hine.map((i) => [i.name, SellerBar.sameBottle(i, their)]); });
+  expect(Object.fromEntries(mine)).toEqual({ 'H by Hine VSOP': false, 'Rare VSOP': true });
+  expect(r.beer.breweries).toBe(1); expect(await page.evaluate(() => { const p = JSON.parse(JSON.stringify(SellerProspect.file(SellerProspect.seed))); p.bar.beers[0].brewery = ''; SellerProspect.put(p); return SellerBar.beer().breweries; })).toBe(0); // not counted unless every beer names one
   expect(r.leave.length).toBeGreaterThan(0); expect(r.leave.every((x) => x.tag && x.cost)).toBe(true); expect(r.askHas).toBe(true);
 });
