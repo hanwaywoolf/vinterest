@@ -1,51 +1,67 @@
-// vinterest.agency: the form, and sections that arrive as they're reached. The page is complete without this file.
+// vinterest.agency: the console, the figures that count up, the form. The page is complete without this file.
 (() => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, SPEED = Number(new URLSearchParams(location.search).get('speed')) || 1;
+  const watch = (els, fn, opts) => { if (!('IntersectionObserver' in window)) { els.forEach((e) => fn(e)); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { fn(e.target); io.unobserve(e.target); } }), opts || { rootMargin: '0px 0px -8% 0px' }); els.forEach((e) => io.observe(e)); };
 
   // Blocks arrive as they're reached, the ones in a row one after another.
-  const blocks = document.querySelectorAll('main h2, main .wrap > .lead, .split > div > .lead, .versus, .payoff, .docs li, .pipe, .moments li, .cell, .aside, .qs details, .panel, .seat');
-  if ('IntersectionObserver' in window && !still) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    blocks.forEach((b) => { b.classList.add('reveal'); b.style.setProperty('--i', [...b.parentElement.children].indexOf(b) % 4); io.observe(b); });
-  }
+  const blocks = [...document.querySelectorAll('.head, .gap, .fitlist li, .book, .after, .cell, .versus, .why h2, .why .big, .aside, .qs details, .panel')];
+  blocks.forEach((b) => { b.classList.add('reveal'); b.style.setProperty('--i', [...b.parentElement.children].indexOf(b) % 4); });
+  watch(blocks, (b) => b.classList.add('in'));
+
+  // A figure counts up to itself the first time it's seen.
+  watch([...document.querySelectorAll('[data-count]')], (el) => {
+    const to = Number(el.dataset.count); if (still || !to) return;
+    const t0 = performance.now(), ms = 1100 / SPEED;
+    const step = (t) => { const p = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    el.textContent = '0'; requestAnimationFrame(step);
+  });
+
+  // A card's edge lights where the pointer is.
+  document.querySelectorAll('.spot').forEach((c) => c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); }));
 
   // The hairline under the header fills as the page is read.
   const top = document.querySelector('.top');
   const read = () => top.style.setProperty('--read', Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4));
   addEventListener('scroll', read, { passive: true }); read();
 
-  // The six steps. The deck is a row that snaps, so a swipe or the keyboard already moves it; the tabs and arrows
-  // move it too, and until someone touches it, it turns by itself while it's on screen, then rests on the last.
-  const deck = document.getElementById('deck');
-  if (deck) {
-    const tabs = [...document.querySelectorAll('.tabs button')], rail = document.querySelector('.tabs'), arrows = [...document.querySelectorAll('.arrow')];
-    const n = tabs.length, DWELL = 9000 / (Number(new URLSearchParams(location.search).get('speed')) || 1);
-    let at = -1, timer = 0, auto = !still, seen = false;
-    rail.style.setProperty('--dwell', DWELL + 'ms');
-    const mark = (i) => {
-      if (i === at) return; at = i;
-      tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
-      const t = tabs[i]; rail.scrollTo({ left: t.offsetLeft - rail.offsetLeft - 24, behavior: still ? 'auto' : 'smooth' });
-      arrows.forEach((a) => { a.disabled = Number(a.dataset.dir) < 0 ? i === 0 : i === n - 1; });
+  // The console: the app's screens, one at a time. Its tabs are the app's own pages; a page with more than one
+  // screen steps through them. It turns by itself while it's on screen until someone touches it.
+  const con = document.querySelector('.console');
+  let show = null;
+  if (con) {
+    const scenes = [...con.querySelectorAll('.scene')], tabs = [...con.querySelectorAll('.c-tabs button')], cap = con.querySelector('.c-cap'), dots = con.querySelector('.c-dots'), screen = con.querySelector('.screen');
+    const DWELL = 6000 / SPEED; let at = -1, timer = 0, auto = !still, seen = false;
+    con.style.setProperty('--dwell', DWELL + 'ms');
+    const play = () => { clearTimeout(timer); con.classList.remove('playing'); if (!(auto && seen)) return; void con.offsetWidth; con.classList.add('playing'); timer = setTimeout(() => go(at + 1), DWELL); };
+    const stop = () => { auto = false; clearTimeout(timer); con.classList.remove('playing'); };
+    const go = (i) => {
+      i = (i + scenes.length) % scenes.length; at = i;
+      const tab = scenes[i].dataset.tab, mine = scenes.filter((s) => s.dataset.tab === tab);
+      scenes.forEach((s, k) => s.classList.toggle('on', k === i));
+      tabs.forEach((t) => { const on = t.dataset.tab === tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+      cap.textContent = scenes[i].querySelector('figcaption').textContent;
+      dots.textContent = '';
+      if (mine.length > 1) mine.forEach((s, k) => { const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', `Screen ${k + 1} of ${mine.length}`); d.setAttribute('aria-current', s === scenes[i] ? 'true' : 'false'); d.addEventListener('click', () => { stop(); go(scenes.indexOf(s)); }); dots.appendChild(d); });
       play();
     };
-    const go = (i) => deck.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * deck.clientWidth, behavior: still ? 'auto' : 'smooth' });
-    const play = () => { clearTimeout(timer); const on = auto && seen && at < n - 1; rail.classList.toggle('playing', on); if (on) timer = setTimeout(() => go(at + 1), DWELL); };
-    const stop = () => { auto = false; clearTimeout(timer); rail.classList.remove('playing'); };
-    let tick = 0;
-    deck.addEventListener('scroll', () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => mark(Math.round(deck.scrollLeft / deck.clientWidth))); }, { passive: true });
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => { stop(); go(i); });
-      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); stop(); const k = Math.max(0, Math.min(n - 1, i + d)); go(k); tabs[k].focus({ preventScroll: true }); });
+    show = (name) => { stop(); const i = scenes.findIndex((s) => s.dataset.testid === 'shot-' + name); if (i >= 0) go(i); };
+    tabs.forEach((t, n) => {
+      t.addEventListener('click', () => { stop(); go(scenes.findIndex((s) => s.dataset.tab === t.dataset.tab)); });
+      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const k = tabs[(n + d + tabs.length) % tabs.length]; k.click(); k.focus(); });
     });
-    arrows.forEach((a) => a.addEventListener('click', () => { stop(); go(at + Number(a.dataset.dir)); }));
-    deck.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d && e.target === deck) { e.preventDefault(); stop(); go(at + d); } });
-    ['pointerdown', 'wheel', 'touchstart'].forEach((ev) => deck.addEventListener(ev, stop, { passive: true }));
-    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; play(); }, { threshold: 0.45 }).observe(deck);
-    mark(0);
+    con.querySelector('.prev').addEventListener('click', () => { stop(); go(at - 1); });
+    con.querySelector('.next').addEventListener('click', () => { stop(); go(at + 1); });
+    let x0 = null;
+    screen.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    screen.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) { stop(); go(at + (dx < 0 ? 1 : -1)); } }, { passive: true });
+    watch([screen], (el) => el.classList.add('in'), { threshold: 0.12 });
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; play(); }, { threshold: 0.4 }).observe(screen); else seen = true;
+    go(0);
   }
+  // A section's link opens the screen it's talking about.
+  document.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { if (!show) return; show(b.dataset.show); const y = con.getBoundingClientRect().top + scrollY - 90; scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' }); }));
 
-  // A picture opens whole, at the size it was taken.
+  // A screen opens whole, at the size it was taken.
   const zoom = document.getElementById('zoom');
   if (zoom && zoom.showModal) {
     const big = zoom.querySelector('img');

@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const BASE = 'http://localhost:4177';
 const ROOT = path.join(__dirname, '..');
-const SHOTS = ['brief', 'openings', 'shortlist', 'ruled', 'pitch', 'dishes', 'bring', 'sheet', 'ask', 'card'];
+const SHOTS = ['brief', 'openings', 'shortlist', 'pitch', 'card', 'bring', 'ruled', 'sheet', 'ask'];
 
 for (const width of [390, 1024, 1440]) {
   test(`the page renders cleanly at ${width}px`, async ({ browser }) => {
@@ -40,20 +40,28 @@ function dims(file) {
   throw new Error('no size in ' + file);
 }
 
-test('the six steps turn by their tabs and arrows, and a picture opens whole', async ({ browser }) => {
+test('the console turns by its tabs, a section opens its screen, and a screen opens whole', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
-  await page.goto(BASE + '/#how');
-  const tabs = page.locator('.tabs button');
+  await page.goto(BASE + '/#console');
+  const tabs = page.locator('.c-tabs button'), on = page.locator('.scene.on');
   await expect(tabs).toHaveCount(6);
-  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
-  await tabs.nth(3).click();
+  await expect(on).toHaveAttribute('data-testid', 'shot-brief');
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(on).toHaveAttribute('data-testid', 'shot-shortlist');
+  await page.click('.nudge.next');
+  await expect(on).toHaveAttribute('data-testid', 'shot-pitch');
+  await expect(page.locator('.c-dots button')).toHaveCount(3);
+  // "See what stays in the car" under the fit list opens that screen.
+  await page.click('[data-show=ruled]');
+  await expect(on).toHaveAttribute('data-testid', 'shot-ruled');
   await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#step-pitch h3')).toBeInViewport();
-  await page.click('.arrow[data-dir="1"]');
-  await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
-  await page.click('#step-prepared [data-testid=shot-bring] .frame');
+  // The whole screen shows: nothing of it is cut by its frame.
+  const fits = await on.evaluate((f) => { const i = f.querySelector('img').getBoundingClientRect(), b = f.getBoundingClientRect(); return Math.abs(i.width / i.height - 1.6) < 0.01 && i.height <= b.height + 1; });
+  expect(fits).toBe(true);
+  await on.locator('.frame').click();
   await expect(page.locator('#zoom img')).toBeVisible();
-  expect(await page.locator('#zoom img').getAttribute('src')).toBe('img/bring.jpg');
+  expect(await page.locator('#zoom img').getAttribute('src')).toBe('img/ruled.jpg');
   await page.keyboard.press('Escape');
   await expect(page.locator('#zoom')).toBeHidden();
   await page.close();
@@ -80,6 +88,12 @@ test('the app the pictures come from holds only the invented restaurant and port
   // Every shortlisted bottle's words still sit beside the figures they were written against.
   expect(B.short.length).toBe(8);
   expect(B.short.filter((x) => !x.written), 'rewrite site/agency/demo/brief.json for these').toEqual([]);
+  // What the page writes in its own type is what the engine says now (img/facts.json, read out by the shots script).
+  const F = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/agency/img/facts.json'), 'utf8'));
+  const now = await page.evaluate(() => { const b = SellerMatch.brief(); return { fits: b.shortlist.map((f) => [f.score, f.landing.bottle, f.landing.glass]), titles: b.openings.map((o) => o.title), openings: b.openings.length, listings: SellerMatch.all().length }; });
+  expect(F.fits.map((f) => [f.score, f.bottle, f.glass]), 'run npm run site:agency:shots').toEqual(now.fits);
+  for (const g of F.gaps) expect(now.titles, g.title).toContain(g.title);
+  expect([F.counts.openings, F.counts.listings]).toEqual([now.openings, now.listings]);
   expect(errors).toEqual([]);
   await page.close();
 });
@@ -96,6 +110,8 @@ test("the page keeps the product's rules", () => {
   // The logo is the app's own, from the files `npm run agency:logo` draws: one source.
   expect(html).toMatch(/brand\/vinterest-agency-on-dark@1x\.png/);
   for (const f of ['vinterest-agency-on-dark.png', 'vinterest-agency-on-dark@1x.png']) expect(fs.readFileSync(path.join(ROOT, 'site-agency-dist/brand', f)).equals(fs.readFileSync(path.join(ROOT, 'seller/brand', f)))).toBe(true);
+  // The product is Vinterest or Vinterest Agency, never Agency alone (Carey, 29 Nov 2026).
+  expect(text.replace(/&amp;/g, '&')).not.toMatch(/(?<!Vinterest |Wine )\bAgency\b/);
   // It says the example is invented.
   expect(text).toMatch(/Thistle &amp; Rye and Copperline Wine Agency are invented/);
 });

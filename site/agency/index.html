@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <title>Vinterest Agency: know their list as well as they do</title>
-<meta name="description" content="Vinterest Agency prepares a wine rep for every restaurant they call on: where the list is thin, a fit score for every bottle in the portfolio, the price on their list, the pairings dish by dish and an answer for every objection."/>
+<meta name="description" content="Vinterest Agency reads a restaurant's wine list and menu, finds the gaps, and scores every bottle in your portfolio against them, so a wine rep walks in with a plan."/>
 <meta name="theme-color" content="#000000"/>
 <link rel="canonical" href="%%ORIGIN%%/"/>
 <meta property="og:type" content="website"/>
@@ -23,9 +23,10 @@
 <header class="top">
   <a class="brand" href="./" aria-label="Vinterest Agency, home"><img src="brand/vinterest-agency-on-dark@1x.png" srcset="brand/vinterest-agency-on-dark@1x.png 600w, brand/vinterest-agency-on-dark.png 2400w" sizes="150px" width="600" height="133" alt="Vinterest Agency"/></a>
   <nav aria-label="Sections">
-    <a href="#how">How it works</a>
-    <a href="#connected">Connected</a>
-    <a href="#train">Training</a>
+    <a href="#console">The platform</a>
+    <a href="#gaps">Gaps</a>
+    <a href="#fit">Fit</a>
+    <a href="#next">What's next</a>
     <a href="#questions">Questions</a>
   </nav>
   <a class="btn primary small" href="#talk">Talk to us</a>
@@ -34,162 +35,139 @@
 <main id="main">
 
 <section class="hero">
-  <div class="hero-say">
-    <p class="cap gold">For wine agencies and the reps who carry the bag</p>
-    <h1>Know their list as well as they do. <b>Then show them what it's missing.</b></h1>
-    <p class="lead">A buyer knows inside two minutes whether you've read their list. Vinterest Agency makes sure you have: where it's thin, which of your bottles fit and why, what each lands at on their markup, what it pours with on their menu, and what to say when they push back.</p>
-    <p class="cta"><a class="btn primary" href="#talk">Talk to us</a><a class="btn" href="#how">See the plan</a></p>
-  </div>
-  <div class="hero-see"><figure class="shot" data-testid="shot-brief"><figcaption><i></i><i></i><i></i><span>The Brief for one restaurant</span></figcaption><button class="frame" type="button" aria-label="The Brief for one restaurant: open the picture full size"><img %%SHOT:brief%% sizes="(max-width: 900px) 760px, 980px" fetchpriority="high" alt="The Brief screen. Four figures across the top: 19 of 21 openings found that the portfolio can answer, 23 of 47 listings that fit, the restaurant's multiple from 3.3 times on a $20 bottle down to 2.4 times on a $100 one, and a glass priced at the bottle divided by 4.3. Below, the bottles to lead with, each with a fit score and one thing to say."/></button></figure></div>
-  <p class="hero-note">The restaurant and the agency on this page are invented; the screens are the product's own.</p>
+  <p class="cap gold">For wine agencies and the reps who carry the bag</p>
+  <h1>Know their list <b>as well as they do.</b></h1>
+  <p class="lead">Vinterest Agency reads a restaurant's wine list and menu, finds the gaps, and scores every bottle you carry against them. You walk in with a plan.</p>
+  <p class="cta"><a class="btn primary" href="#talk">Talk to us</a><a class="btn" href="#console">See it work</a></p>
+  <ul class="stats" aria-label="What it found at one restaurant">
+    <li><b data-count="%%N_OPENINGS%%">%%N_OPENINGS%%</b><span>gaps found</span></li>
+    <li><b data-count="%%N_LISTINGS%%">%%N_LISTINGS%%</b><span>listings scored</span></li>
+    <li><b data-count="%%N_SHORT%%">%%N_SHORT%%</b><span>bottles shortlisted</span></li>
+    <li><b data-count="1">1</b><span>page to carry in</span></li>
+  </ul>
 </section>
 
-<div class="ticker" aria-hidden="true"><div><span>Know</span><span>Fit</span><span>Price</span><span>Pitch</span><span>Prepared</span><span>Confident</span><span>Connected</span><span>Train</span><span>Know</span><span>Fit</span><span>Price</span><span>Pitch</span><span>Prepared</span><span>Confident</span><span>Connected</span><span>Train</span><span>Know</span><span>Fit</span><span>Price</span><span>Pitch</span><span>Prepared</span><span>Confident</span><span>Connected</span><span>Train</span><span>Know</span><span>Fit</span><span>Price</span><span>Pitch</span><span>Prepared</span><span>Confident</span><span>Connected</span><span>Train</span></div></div>
+<section class="platform" id="console" aria-labelledby="console-h">
+  <h2 class="vh" id="console-h">The platform</h2>
+  <div class="console">
+    <div class="c-tabs" role="tablist" aria-label="The platform's pages"><button type="button" role="tab" data-tab="brief">Brief</button><button type="button" role="tab" data-tab="shortlist">Shortlist</button><button type="button" role="tab" data-tab="bring">What to bring</button><button type="button" role="tab" data-tab="catalogue">Catalogue</button><button type="button" role="tab" data-tab="sheet">Cheat sheet</button><button type="button" role="tab" data-tab="ask">Ask Vinny</button></div>
+    <div class="screen">
+      <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>vinterest.agency</span><em class="prog"></em></div>
+      <div class="scenes">
+        <figure class="scene" data-tab="brief" data-testid="shot-brief"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:brief%% sizes="(max-width: 1300px) 94vw, 1220px" fetchpriority="high" alt="The Brief screen for Thistle &amp; Rye: openings found, bottles that fit, their multiple and their glass price, then the bottles to lead with, each with a green fit score."/></button><figcaption>The Brief: their list in four figures, and the bottles to lead with.</figcaption></figure>
+        <figure class="scene" data-tab="brief" data-testid="shot-openings"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:openings%% sizes="(max-width: 1300px) 94vw, 1220px" loading="lazy" alt="The openings on the Brief: no New World Chardonnay, no Provence rosé, no New World Cabernet, each with what the list has today and the bottles the rep would bring with their fit scores."/></button><figcaption>Every gap, with what their list has there today and what you'd bring.</figcaption></figure>
+        <figure class="scene" data-tab="shortlist" data-testid="shot-shortlist"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:shortlist%% sizes="(max-width: 1300px) 94vw, 1220px" loading="lazy" alt="The Shortlist: eight bottles to take, the first a tawny Port with a fit score of 88, one thing to say, its cost, its pour and its supply."/></button><figcaption>Eight bottles, best fit first, each with one thing to say.</figcaption></figure>
+        <figure class="scene" data-tab="shortlist" data-testid="shot-pitch"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:pitch%% sizes="(max-width: 1300px) 94vw, 1220px" loading="lazy" alt="One bottle on the Shortlist opened to its full pitch."/></button><figcaption>One bottle in full: its price on their list, the pitch, the pairings, the objections.</figcaption></figure>
+        <figure class="scene" data-tab="shortlist" data-testid="shot-card"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:card%% sizes="(max-width: 1300px) 94vw, 1220px" loading="lazy" alt="A wine card opened over the Shortlist: price, case, supply, its fit at this restaurant and where it would be priced."/></button><figcaption>Any bottle opens its wine card.</figcaption></figure>
+        <figure class="scene" data-tab="bring" data-testid="shot-bring"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:bring%% sizes="(max-width: 1300px) 94vw, 1220px" loading="lazy" alt="What to bring: the bottles to taste, best fit first, with what to chill and what the warehouse has."/></button><figcaption>What to pack and what to chill.</figcaption></figure>
+        <figure class="scene" data-tab="catalogue" data-testid="shot-ruled"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:ruled%% sizes="(max-width: 1300px) 94vw, 1220px" loading="lazy" alt="The Catalogue filtered to the listings ruled out for this restaurant, each with its reason."/></button><figcaption>What stays in the car, and why.</figcaption></figure>
+        <figure class="scene" data-tab="sheet" data-testid="shot-sheet"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:sheet%% sizes="(max-width: 1300px) 94vw, 1220px" loading="lazy" alt="The cheat sheet: the restaurant's list in four lines, then each bottle with its cost, its price on their list, one thing to say and what to pour it with."/></button><figcaption>The whole visit on one page to print.</figcaption></figure>
+        <figure class="scene" data-tab="ask" data-testid="shot-ask"><button type="button" class="frame" aria-label="Open this screen full size"><img %%SHOT:ask%% sizes="(max-width: 1300px) 94vw, 1220px" loading="lazy" alt="Ask Vinny open over the Shortlist, answering what to say when a buyer calls tawny Port too sweet."/></button><figcaption>Ask Vinny what to say back. The answer in this picture was written for the page.</figcaption></figure>
+      </div>
+      <button type="button" class="nudge prev" aria-label="The screen before">&larr;</button>
+      <button type="button" class="nudge next" aria-label="The next screen">&rarr;</button>
+    </div>
+    <div class="c-foot"><p class="c-cap" aria-live="polite"></p><div class="c-dots"></div></div>
+  </div>
+  <p class="note">Thistle &amp; Rye and Copperline Wine Agency are invented, and so are their producers and prices. The screens are the product's own. Click or tap one to open it full size.</p>
+</section>
+
+<section class="gaps" id="gaps" aria-labelledby="gaps-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="num">01 <span>Know</span></p>
+      <h2 id="gaps-h">It finds <b>the gaps.</b></h2>
+      <p class="lead">A wine guests ask for and can't have. A hole in the price ladder. A thin glass pour. A dessert with nothing to pour beside it. All read off their list and menu as printed.</p>
+    </div>
+    <div class="gapgrid">
+      %%GAPS%%
+    </div>
+    <p class="after"><b>%%N_OPENINGS%%</b> found at Thistle &amp; Rye. <b>%%N_ANSWERED%%</b> this portfolio can answer. <button type="button" class="link" data-show="openings">See them in the Brief &rarr;</button></p>
+  </div>
+</section>
+
+<section class="fits" id="fit" aria-labelledby="fit-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="num">02 <span>Fit</span></p>
+      <h2 id="fit-h">It scores <b>every bottle you carry.</b></h2>
+      <p class="lead">The best eight make the shortlist. A fit score is its reasons added up, and you can read every one. It is not a forecast of a sale.</p>
+    </div>
+    <ol class="fitlist">
+      %%FITS%%
+    </ol>
+    <div class="book" role="img" aria-label="%%N_LISTINGS%% listings: %%N_FITS%% fit, %%N_NOOPEN%% have no opening here, %%N_RULED%% stay in the car">
+      <p style="flex:%%N_FITS%%" class="yes"><b>%%N_FITS%%</b> fit this list</p>
+      <p style="flex:%%N_NOOPEN%%" class="maybe"><b>%%N_NOOPEN%%</b> no opening here</p>
+      <p style="flex:%%N_RULED%%" class="no"><b>%%N_RULED%%</b> stay in the car</p>
+    </div>
+    <p class="after">Too cheap for this list, already on it, a format they don't sell: every listing ruled out says why. <button type="button" class="link" data-show="ruled">See what stays in the car &rarr;</button></p>
+  </div>
+</section>
+
+<section class="plan" id="plan" aria-labelledby="plan-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="num">03 <span>Ready</span></p>
+      <h2 id="plan-h">Then it gets you <b>ready.</b></h2>
+    </div>
+    <div class="bento">
+      <article class="cell spot"><p class="cap gold">Price</p><p class="fig">%%MULTIPLE%%</p><h3>Priced onto their list.</h3><p>Their markup, read off their own list, from a $20 bottle to a $100 one. Your bottle lands at the price they'd print.</p><button type="button" class="link" data-show="pitch">See a bottle priced &rarr;</button></article>
+      <article class="cell spot quote"><p class="cap gold">Pitch</p><blockquote>&ldquo;%%SAY%%&rdquo;</blockquote><h3>One thing to say.</h3><p>Then a pour for every dish and an answer for every no, written to the buyer.</p><button type="button" class="link" data-show="shortlist">See the shortlist &rarr;</button></article>
+      <article class="cell spot"><p class="cap gold">Prepared</p><p class="fig">%%CARRY%%</p><h3>The bag, packed.</h3><p>Best fit first, the whites flagged to chill, and the whole visit on one page to print.</p><button type="button" class="link" data-show="bring">See what to bring &rarr;</button></article>
+      <article class="cell spot"><p class="cap gold">Confident</p><p class="fig word">Ask Vinny</p><h3>The question you didn't see coming.</h3><p>Type what the buyer just said. Get what to say back.</p><button type="button" class="link" data-show="ask">See an answer &rarr;</button></article>
+    </div>
+  </div>
+</section>
 
 <section class="why" id="why" aria-labelledby="why-h">
   <div class="wrap">
-    <p class="cap gold">Why we built it</p>
-    <h2 id="why-h">Buyers don't need another price sheet. They need a rep <b>who's done the work</b>.</h2>
+    <h2 id="why-h">Buyers don't need another price sheet. They need a rep <b>who's done the work.</b></h2>
     <div class="versus">
       <div class="call them">
         <p class="cap">The call every buyer has sat through</p>
-        <p>The bag opens, the book comes out, and six wines get poured that have nothing to do with the list. Everyone loses forty minutes of a prep afternoon.</p>
-        <ul><li>The whole book, read aloud</li><li>Wholesale prices, and homework</li><li>&quot;What are you looking for?&quot;</li></ul>
+        <ul><li>The whole book, read aloud</li><li>Six wines that don't fit the list</li><li>Wholesale prices, and homework</li></ul>
       </div>
       <div class="call us">
         <p class="cap gold">The call they remember</p>
-        <p>The rep who walks in knowing you have three Chardonnays over $90 and none under. Who has noticed that one tawny is carrying four desserts. Who has a pour in mind for the short rib.</p>
-        <ul><li>Eight bottles, each with a reason</li><li>The price as it reads on your list</li><li>&quot;Here's what your list is missing.&quot;</li></ul>
+        <ul><li>Eight bottles, each with a reason</li><li>A pour in mind for the short rib</li><li>The price as it reads on your list</li></ul>
       </div>
     </div>
-    <div class="payoff">
-      <p class="big">That rep gets the placement. They sell more wine, because every bottle they pour answers a question the list was already asking. And they get the call when the list is reprinted.</p>
-      <p>That kind of preparation takes hours per account, which is why almost nobody does it for every call. <b>Agency does it for every account, before every call.</b></p>
-    </div>
+    <p class="big">That rep gets the placement, sells more wine, and gets the call when the list is reprinted.</p>
   </div>
 </section>
 
-<section class="from" id="from" aria-labelledby="from-h">
+<section class="next" id="next" aria-labelledby="next-h">
   <div class="wrap">
-    <div class="split">
-      <div>
-        <p class="cap gold">What it works from</p>
-        <h2 id="from-h">Built from what's <b>already on the table</b>.</h2>
-        <p class="lead">Three documents any rep can pick up at the host stand. Agency never connects to a restaurant's systems and never sees its sales, costs or stock. Your side is your portfolio, connected so its prices and stock are current.</p>
-      </div>
-      <ol class="docs">
-        <li><span>01</span><div><h3>Their wine list</h3><p>Every bottle and every glass pour, at the prices as printed.</p></div></li>
-        <li><span>02</span><div><h3>Their cocktail list</h3><p>What the bar is pouring, and where a wine or spirit of yours already belongs in a drink.</p></div></li>
-        <li><span>03</span><div><h3>Their menu</h3><p>The dishes a bottle has to earn its place beside, desserts included.</p></div></li>
-        <li class="out"><span>&rarr;</span><div><h3>One brief</h3><p>The openings, the shortlist, the prices and the pitch for that restaurant.</p></div></li>
-      </ol>
+    <div class="head">
+      <p class="num">Next <span>Where it's going</span></p>
+      <h2 id="next-h">Connected. <b>Trained.</b></h2>
     </div>
-  </div>
-</section>
-
-<section class="how" id="how" aria-labelledby="how-h">
-  <div class="wrap how-head">
-    <div>
-      <p class="cap gold">How it works</p>
-      <h2 id="how-h">Leave the price sheet in the car. Walk in with <b>a plan</b>.</h2>
-    </div>
-    <div class="deck-nav"><button type="button" class="arrow" data-dir="-1" aria-label="The step before">&larr;</button><button type="button" class="arrow" data-dir="1" aria-label="The next step">&rarr;</button></div>
-  </div>
-  <div class="wrap"><div class="tabs" role="tablist" aria-label="The six steps"><button type="button" role="tab" data-go="0"><b>01</b>Know</button><button type="button" role="tab" data-go="1"><b>02</b>Fit</button><button type="button" role="tab" data-go="2"><b>03</b>Price</button><button type="button" role="tab" data-go="3"><b>04</b>Pitch</button><button type="button" role="tab" data-go="4"><b>05</b>Prepared</button><button type="button" role="tab" data-go="5"><b>06</b>Confident</button></div></div>
-  <div class="deck" id="deck" tabindex="0" aria-label="The six steps, one at a time">
-    <article class="slide" id="step-know" data-step="Know" aria-label="01 Know">
-      <div class="say"><p class="num">01 <span>Know</span></p><h3>Read their list <b>the way their wine director does</b>.</h3><p>A rung missing from the ladder between $70 and $95. A wine guests ask for by name and can't have. Nothing local by the glass. Four desserts leaning on one sweet pour.</p><p>A good buyer sees these in their own list on a slow Tuesday. Agency hands them to you before the appointment, each with the facts behind it. The openings your book can't fill are marked too, so you never spend the buyer's time pitching into them.</p></div>
-      <div class="see "><figure class="shot" data-testid="shot-openings"><figcaption><i></i><i></i><i></i><span>The openings</span></figcaption><button class="frame" type="button" aria-label="The openings: open the picture full size"><img %%SHOT:openings%% sizes="(max-width: 900px) 640px, 62vw" loading="lazy" alt="The openings on the Brief screen, filtered by kind: missing, price gaps, by the glass, menu, regions, windows and formats. The first reads: no New World Chardonnay on the list. Beside it, what the list has there today, and the two bottles the agency would bring."/></button></figure></div>
-    </article>
-    <article class="slide" id="step-fit" data-step="Fit" aria-label="02 Fit">
-      <div class="say"><p class="num">02 <span>Fit</span></p><h3>Eight bottles that belong, each with <b>a fit score</b>.</h3><p>Nobody ever earned a placement by reading out the whole book. Agency scores every listing you carry against this one list and shortlists the eight that fit it best, spread across openings and producers.</p><p>You can trust the score because you can read it: the opening a bottle fills, the dishes it suits, the stock behind it, and what counts against it. It's those reasons added up. It is not a forecast of a sale.</p><p>The rest of the book is sorted too, down to what has no place here and why. Knowing what to leave in the car is half of looking prepared.</p></div>
-      <div class="see pair"><figure class="shot" data-testid="shot-shortlist"><figcaption><i></i><i></i><i></i><span>The shortlist, best fit first</span></figcaption><button class="frame" type="button" aria-label="The shortlist, best fit first: open the picture full size"><img %%SHOT:shortlist%% sizes="(max-width: 900px) 640px, 62vw" loading="lazy" alt="The Shortlist: eight bottles to take to the restaurant, best fit first, each with its fit score, what it answers and one thing to say."/></button></figure><figure class="shot" data-testid="shot-ruled"><figcaption><i></i><i></i><i></i><span>What stays in the car, and why</span></figcaption><button class="frame" type="button" aria-label="What stays in the car, and why: open the picture full size"><img %%SHOT:ruled%% sizes="(max-width: 900px) 640px, 36vw" loading="lazy" alt="The Catalogue screen showing the 11 of 47 listings ruled out for this restaurant, each with its reason: too cheap for this list, already on their list, they list no half bottles, a spirit."/></button></figure></div>
-    </article>
-    <article class="slide" id="step-price" data-step="Price" aria-label="03 Price">
-      <div class="say"><p class="num">03 <span>Price</span></p><h3>Quote the price <b>as it reads on their list</b>.</h3><p>Buyers think in list price and pour cost. Quote them wholesale and you've handed them homework. Every restaurant marks up on a curve, harder on a $20 bottle than on a $100 one, and Agency reads this restaurant's curve off its own list.</p><p>Then it puts your bottle on it: what it lands at by the bottle, what a glass sells for, and what each pour costs them. You open with a number the buyer recognises as their own.</p></div>
-      <div class="see "><figure class="shot" data-testid="shot-pitch"><figcaption><i></i><i></i><i></i><span>One bottle: the line, the figures, the pitch</span></figcaption><button class="frame" type="button" aria-label="One bottle: the line, the figures, the pitch: open the picture full size"><img %%SHOT:pitch%% sizes="(max-width: 900px) 640px, 62vw" loading="lazy" alt="One bottle on the Shortlist, a tawny Port with a fit score of 88. One thing to say, then what it costs the restaurant, what a 2oz pour costs, the cases in the warehouse, and the pitch in four parts: the wine, why it sells, at the table, the price."/></button></figure></div>
-    </article>
-    <article class="slide" id="step-pitch" data-step="Pitch" aria-label="04 Pitch">
-      <div class="say"><p class="num">04 <span>Pitch</span></p><h3>One thing to say. A pour for every dish. <b>An answer for every no.</b></h3><p>Vinny, the guide across Vinterest, writes the brief for that restaurant: the one line that earns the bottle a taste, the pitch behind it, a pairing for every dish it suits on their menu, and the objections this buyer is likely to raise, each with a straight answer.</p><p>It's written to the buyer, in the words you'd use across the table: &quot;your list&quot;, &quot;your Chablis&quot;, &quot;you pay&quot;. And it's checked before you see it. A price that wasn't in the facts, a claim about what a wine will sell, or a line already used for another bottle doesn't get through.</p></div>
-      <div class="see "><figure class="shot" data-testid="shot-dishes"><figcaption><i></i><i></i><i></i><span>Dish by dish, and what to say when they push back</span></figcaption><button class="frame" type="button" aria-label="Dish by dish, and what to say when they push back: open the picture full size"><img %%SHOT:dishes%% sizes="(max-width: 900px) 640px, 62vw" loading="lazy" alt="The rest of a bottle's pitch: a line for each of the nine dishes it suits, how its fit score of 82 adds up reason by reason, and what to say if the buyer pushes back."/></button></figure></div>
-    </article>
-    <article class="slide" id="step-prepared" data-step="Prepared" aria-label="05 Prepared">
-      <div class="say"><p class="num">05 <span>Prepared</span></p><h3>The bag packed, the whites cold, <b>one page in your hand</b>.</h3><p>Being prepared is practical before it's anything else. What to bring lists the bottles worth opening, best fit first: which to chill before you leave, and which you'll have to pull from somewhere other than the warehouse.</p><p>The cheat sheet puts the whole visit on one page: their list in four lines, then each bottle with its cost, its price on their list, the line to say and the dish to pour it with. Print it, fold it, read it in the parking lot.</p></div>
-      <div class="see pair"><figure class="shot" data-testid="shot-bring"><figcaption><i></i><i></i><i></i><span>What to bring</span></figcaption><button class="frame" type="button" aria-label="What to bring: open the picture full size"><img %%SHOT:bring%% sizes="(max-width: 900px) 640px, 62vw" loading="lazy" alt="What to bring: 18 bottles to taste, 11 to chill, the cost of the samples, 2 not to hand, then each bottle with its fit score, what it answers and whether to chill it."/></button></figure><figure class="shot" data-testid="shot-sheet"><figcaption><i></i><i></i><i></i><span>The cheat sheet, ready to print</span></figcaption><button class="frame" type="button" aria-label="The cheat sheet, ready to print: open the picture full size"><img %%SHOT:sheet%% sizes="(max-width: 900px) 640px, 36vw" loading="lazy" alt="The cheat sheet, a printable page: the restaurant's list in four lines, then each bottle with its cost, where it would be priced, one thing to say, and what to pour it with."/></button></figure></div>
-    </article>
-    <article class="slide" id="step-confident" data-step="Confident" aria-label="06 Confident">
-      <div class="say"><p class="num">06 <span>Confident</span></p><h3>Ready for the question <b>you didn't see coming</b>.</h3><p>Every buyer has one. &quot;Isn't tawny too sweet for my guests?&quot; Ask Vinny is on every page: type what you just heard and get two or three sentences to say back, drawn from the brief, your portfolio and what Vinterest knows about grapes and regions.</p><p>And every listing opens a wine card: what it tastes of, how to talk about it, its figures, and its place on this list. Confidence is knowing there's nothing in the bag you can't speak to.</p></div>
-      <div class="see duo"><figure class="shot" data-testid="shot-ask"><figcaption><i></i><i></i><i></i><span>Ask Vinny (this answer was written for the page)</span></figcaption><button class="frame" type="button" aria-label="Ask Vinny (this answer was written for the page): open the picture full size"><img %%SHOT:ask%% sizes="(max-width: 900px) 400px, 24vw" loading="lazy" alt="Ask Vinny. The question: they say tawny Port is too sweet for their guests, what do I say? The answer, in four sentences to say to the buyer, with where it drew from underneath."/></button></figure><figure class="shot" data-testid="shot-card"><figcaption><i></i><i></i><i></i><span>A wine card</span></figcaption><button class="frame" type="button" aria-label="A wine card: open the picture full size"><img %%SHOT:card%% sizes="(max-width: 900px) 640px, 36vw" loading="lazy" alt="A wine card for a Niagara Chardonnay: its price, case and supply, its fit score of 82 at this restaurant, where it would be priced by the bottle and the glass, and its pitch."/></button></figure></div>
-    </article>
-  </div>
-</section>
-
-<section class="conn" id="connected" aria-labelledby="conn-h">
-  <div class="wrap">
-    <div class="split">
-      <div>
-        <p class="cap gold">Connected</p>
-        <h2 id="conn-h">Never pitch a bottle <b>you can't deliver</b>.</h2>
-        <p class="lead">Nothing spends trust faster than selling a buyer on a wine and calling back to say it's gone. Agency connects to your inventory, so the brief you open in the parking lot is priced and stocked as of now.</p>
-      </div>
-      <div class="pipes">
-        <div class="pipe"><p class="cap gold">Live</p><h3>Your API</h3><p>Where your system has one, Agency reads listings, prices and stock straight from it.</p></div>
-        <div class="pipe"><p class="cap gold">Nightly</p><h3>A scheduled sync</h3><p>Where it doesn't, a file picked up every night keeps the portfolio a day old at most.</p></div>
-        <div class="pipe"><p class="cap gold">By hand</p><h3>An upload</h3><p>Or send the price sheet as you keep it today, whenever it changes.</p></div>
-      </div>
-    </div>
-    <ol class="moments">
-      <li><p class="cap">Going in</p><h3>Stock that's true</h3><p>A wine that sold through yesterday isn't on this morning's shortlist.</p></li>
-      <li><p class="cap">At the table</p><h3>Changes as they happen</h3><p>If the last cases move mid-meeting, you see it before you promise them.</p></li>
-      <li><p class="cap">The day they land</p><h3>New wines, placed</h3><p>A new listing is scored against every account you call on, so you know where it fits before the samples arrive.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="train" id="train" aria-labelledby="train-h">
-  <div class="wrap">
-    <p class="cap gold">Train</p>
-    <h2 id="train-h">Have the hard meeting <b>before the real one</b>.</h2>
-    <p class="lead">A plan on paper isn't a pitch until you've said it out loud. Agency trains the rep to deliver it.</p>
   </div>
   <div class="ticker said" aria-hidden="true"><div><span>&ldquo;We already have a Malbec.&rdquo;</span><span>&ldquo;Isn&rsquo;t tawny too sweet for my guests?&rdquo;</span><span>&ldquo;My guests don&rsquo;t ask for Niagara.&rdquo;</span><span>&ldquo;I can&rsquo;t move a $20 glass.&rdquo;</span><span>&ldquo;Just leave me the price sheet.&rdquo;</span><span>&ldquo;My list is full.&rdquo;</span><span>&ldquo;We already have a Malbec.&rdquo;</span><span>&ldquo;Isn&rsquo;t tawny too sweet for my guests?&rdquo;</span><span>&ldquo;My guests don&rsquo;t ask for Niagara.&rdquo;</span><span>&ldquo;I can&rsquo;t move a $20 glass.&rdquo;</span><span>&ldquo;Just leave me the price sheet.&rdquo;</span><span>&ldquo;My list is full.&rdquo;</span></div></div>
   <div class="wrap">
-    <div class="bento">
-      <div class="cell wide"><p class="cap gold">Role-play</p><h3>Vinny plays the buyer</h3><p>Run the pitch against a buyer who knows their own list, pushes back on price, and asks what you'd pour with the short rib.</p></div>
-      <div class="cell"><p class="cap gold">Drills</p><h3>Objection drills</h3><p>Short rounds on the objections in this week's briefs, until &quot;we already have a Malbec&quot; stops being the end of the conversation.</p></div>
-      <div class="cell"><p class="cap gold">Quizzes</p><h3>Know the book</h3><p>Quick quizzes on your own portfolio: the grape, the place, the price, the one thing to say. Buyers can tell who has tasted the wine.</p></div>
+    <div class="duo">
+      <article class="cell spot"><p class="cap gold">Connected to your inventory</p><h3>Never pitch a bottle you can't deliver.</h3>
+        <ul class="ticks"><li>Your API, a nightly sync, or an upload</li><li>Stock that's true as you walk in, and while you're at the table</li><li>New wines scored against every account the day they land</li></ul></article>
+      <article class="cell spot"><p class="cap gold">Trained to deliver it</p><h3>Have the hard meeting before the real one.</h3>
+        <ul class="ticks"><li>Vinny plays the buyer, and pushes back on price</li><li>Objection drills from this week's briefs</li><li>Quizzes on your own book</li></ul></article>
     </div>
-  </div>
-</section>
-
-<section class="who" id="managers" aria-labelledby="who-h">
-  <div class="wrap">
-    <p class="cap gold">For whoever runs the sales team</p>
-    <h2 id="who-h">Your best rep's preparation, <b>in every bag</b>.</h2>
-    <div class="bento three">
-      <div class="cell"><span class="n">01</span><h3>The whole book gets a hearing</h3><p>Every listing is scored against every account, including the wines nobody remembers to pitch.</p></div>
-      <div class="cell"><span class="n">02</span><h3>Smart from the first month</h3><p>A new hire walks into their first account with the same plan, built the same way, as the rep who has carried the book for ten years.</p></div>
-      <div class="cell"><span class="n">03</span><h3>Accounts that outlast the rep</h3><p>What was tasted, what the buyer said and what was ordered go back in after the visit. The next brief starts there, whoever makes the call.</p></div>
-    </div>
-    <p class="aside">Agency is in early access. Some of what's on this page runs today and some is being built with our first agencies. Ask us and we'll show you exactly which is which, on one of your own accounts.</p>
+    <p class="aside">For whoever runs the sales team: your best rep's preparation, in every bag, on every account. Vinterest Agency is in early access. Some of this page runs today and some is being built with our first agencies. Ask and we'll show you which is which.</p>
   </div>
 </section>
 
 <section class="faq" id="questions" aria-labelledby="faq-h">
   <div class="wrap split">
     <div>
-      <p class="cap gold">Questions</p>
-      <h2 id="faq-h">Fair questions, <b>straight answers</b>.</h2>
+      <p class="num">Questions</p>
+      <h2 id="faq-h">Straight <b>answers.</b></h2>
     </div>
     <div class="qs">
-  <details><summary>Will buyers feel like they're being worked?</summary><p>The opposite. A rep who has read the list wastes less of a buyer's afternoon, pours fewer wines that don't fit, and can have an intelligent conversation about the list instead of a recital of the book. Buyers notice.</p></details>
-  <details><summary>What do you need from us?</summary><p>A connection to your portfolio: your system's API if it has one, a nightly file if it doesn't, or the price list you keep today. And the accounts you want briefs for.</p></details>
-  <details><summary>Where does the restaurant's information come from?</summary><p>Its wine list, cocktail list and menu, as printed or published. Nothing else. Agency doesn't see a restaurant's sales, costs or stock, and doesn't connect to any of its systems.</p></details>
-  <details><summary>Does the fit score predict a sale?</summary><p>No. It's the reasons for a bottle added up, less what counts against it, and every reason is shown. Nothing in it is fitted to sales results, because there are none behind it yet.</p></details>
-  <details><summary>Who is Vinny?</summary><p>Vinterest's guide. He answers wine questions in the Vinterest app, and here he writes the brief and answers the rep.</p></details>
-  <details><summary>Are the restaurant and the agency on this page real?</summary><p>No. Thistle &amp; Rye and Copperline Wine Agency are invented, and so are their producers and prices. The screens are the product's own, running on them.</p></details>
-  <details><summary>Is all of this built?</summary><p>Not all of it. The brief, the fit scores, the pricing, the pitch, what to bring, the cheat sheet and Ask Vinny run today. The live inventory connection, the practice sessions and visit outcomes are being built. We'll show you which is which.</p></details>
-  <details><summary>Does it work where we sell?</summary><p>The example here is in Ontario, in Canadian dollars. Tell us your market and we'll say plainly what fits today.</p></details>
+      <details><summary>What do you need from us?</summary><p>Your portfolio, by your system's API, a nightly file or the price sheet you keep today. And the accounts you want briefs for.</p></details>
+      <details><summary>Where does the restaurant's information come from?</summary><p>Its wine list, cocktail list and menu, as printed. Nothing else. Vinterest never connects to a restaurant's systems and never sees its sales, costs or stock.</p></details>
+      <details><summary>Does the fit score predict a sale?</summary><p>No. It's the reasons for a bottle added up, less what counts against it, and every reason is shown. Nothing in it is fitted to sales results.</p></details>
+      <details><summary>Is all of this built?</summary><p>Not all of it. The brief, the fit scores, the pricing, the pitch, what to bring, the cheat sheet and Ask Vinny run today. The inventory connection, the practice sessions and visit outcomes are being built.</p></details>
+      <details><summary>Who is Vinny?</summary><p>Vinterest's guide. He answers wine questions in the Vinterest app, and here he writes the brief and answers the rep.</p></details>
     </div>
   </div>
 </section>
@@ -197,14 +175,10 @@
 <section class="talk" id="talk" aria-labelledby="talk-h">
   <div class="wrap split">
     <div>
-      <p class="cap gold">Talk to us</p>
-      <h2 id="talk-h">Bring us the account <b>you can't get into</b>.</h2>
-      <p class="lead">Every rep has one. Tell us about your team and we'll reply within two working days, then show you the brief for that list.</p>
-      <div class="seat" id="pricing">
-        <p class="cap gold">Pricing</p>
-        <h3>Priced <b>per seat</b>.</h3>
-        <p>One seat for each rep who carries the bag. Tell us how many you have and where you sell, and we'll talk it through.</p>
-      </div>
+      <p class="num">Talk to us</p>
+      <h2 id="talk-h">Bring us the account <b>you can't get into.</b></h2>
+      <p class="lead">Every rep has one. We'll reply within two working days and show you the brief for that list.</p>
+      <p class="seat" id="pricing"><b>Priced per seat.</b> One for each rep who carries the bag.</p>
     </div>
     <div class="panel">
       <form id="talk-form" action="api/talk" method="post" novalidate>
@@ -232,7 +206,7 @@
 
 </main>
 
-<dialog id="zoom" aria-label="The picture, full size"><button type="button" class="close" aria-label="Close">&times;</button><div class="scroll"><img alt=""/></div></dialog>
+<dialog id="zoom" aria-label="The screen, full size"><button type="button" class="close" aria-label="Close">&times;</button><div class="scroll"><img alt=""/></div></dialog>
 
 <footer class="foot">
   <div class="wrap">

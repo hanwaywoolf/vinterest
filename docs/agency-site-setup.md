@@ -53,7 +53,7 @@ Without the Supabase pair the form says it isn't open yet and gives the email ad
 ## How the site follows the product
 
 The page's pictures are parts of the app's real screens. `npm run site:agency:shots` builds the site, opens the app in
-a browser and retakes all ten (`site/agency/img/*.jpg`, with a half-size copy of each and `sizes.json`). Run it
+a browser and retakes all nine and reads out `facts.json` (`site/agency/img/*.jpg`, with a half-size copy of each and `sizes.json`). Run it
 after the app's screens change, and commit the pictures. `tests/agency-site.spec.js` fails if a picture and its
 recorded size disagree.
 
@@ -88,8 +88,7 @@ words back, and the test "holds only the invented restaurant and portfolio" name
    pictures leave out the line on the Brief that says who wrote it.
 2. **The Ask Vinny answer was written by hand too**, in `scripts/site-agency-shots.mjs` (`ASK`), as the Teams
    site's Vinny pictures are. The page's caption says so.
-3. **The pictures are parts of screens.** They were first taken while the app's header still said Seller, so they
-   leave the header out. Now that it says Agency, a picture of a whole screen could go in the hero.
+3. **The Brief's "written by" line is hidden in the pictures**, since the site's brief was written by hand.
 4. **Legal.** The form links to vinterest.app's privacy page. Check that it covers a business enquiry form.
 5. **A share picture.** There is no `og.png` yet.
 6. **The migration number.** `0012` was free on this branch; check `main` hasn't taken it before merging.
@@ -107,14 +106,27 @@ what's ruled out), Price, Pitch (pairings and objections), Prepared, Confident; 
 
 ## The layout
 
-One page that uses the screen (Carey, 29 Nov 2026: modern, slick, carousels). The hero sets the words beside the
-Brief, turned toward them and running off the right edge. "How it works" is a carousel of the six steps: a row that
-snaps (so a swipe moves it with no script), with tabs, arrows and a timer that turns it until someone touches it and
-rests on the last step (`site.js`; `?speed=8` hurries it). Every picture sits in a window cut at the foot and opens
-whole in a dialog when clicked, since a laptop screen shrunk into a column can't be read. Two bands of words keep
-moving (the eight words, and the objections under Train), the two calls are set side by side under "Why we built
-it", and the form sits in a panel beside the last headline with pricing under it. Without JavaScript the steps are a
-row to swipe and everything else is simply there; reduced motion stops the bands, the timer and the arrivals.
+A product-led page (Carey, 29 Nov 2026: push the look, cut the copy, show the fit list and the gaps, nothing cropped
+or laid over anything else).
+
+- **The hero** is the claim at the screen's width, one sentence under it and four figures that count up.
+- **The console** (`#console`) is the platform itself, as the Teams site shows its console: the app's own screens,
+  each a whole laptop screen (1280 by 800), one at a time in a window. Its tabs are the app's pages (Brief,
+  Shortlist, What to bring, Catalogue, Cheat sheet, Ask Vinny); a page with more than one screen steps through
+  them. It turns by itself while it's on screen until someone touches it (`site.js`; `?speed=8` hurries it), is
+  never wider than lets the whole screen sit inside the window's height, and a click opens a screen full size
+  (`#zoom`). A link under a later section ("See what stays in the car") turns the console to that screen.
+- **The gaps** and **the fit list** are written large in the page's own type from `img/facts.json`, which the shots
+  script reads out of the engine (`SellerMatch.brief()`): six openings, one or two of each kind, each with the
+  bottle the rep would bring and its fit score, then the eight shortlisted bottles with their scores in the app's
+  own colour for them, what each answers and where it lands on the list. Nothing in them is typed into the page;
+  `tests/agency-site.spec.js` fails if the engine now says something else.
+- **Ready** is four cards (price, pitch, prepared, confident), each with one figure or line from the same facts
+  and a link to its screen. Then the two calls side by side, what's next (connected, trained) with the band of
+  objections, the questions, and the form in a panel.
+
+Without JavaScript the screens stack with their captions and everything else is simply there; reduced motion stops
+the turning, the counting and the arrivals.
 
 ## The voice
 
@@ -131,6 +143,9 @@ The logo in the header and footer is the app's own, from `seller/brand/vinterest
 (`npm run agency:logo` on the app's branch draws them from `SellerLogo`); the build copies them to `brand/`.
 
 ## Copy rules the page keeps
+
+The product is called Vinterest or Vinterest Agency on the page, never Agency alone (Carey, 29 Nov 2026).
+
 
 `tests/agency-site.spec.js` ("the page keeps the product's rules") fails on any of these: the fit score called a
 chance, likelihood or propensity; a figure for results (a percentage, a multiple, a close or win rate) or "more sales" claimed for the product; a price for the product, a running cost, a
