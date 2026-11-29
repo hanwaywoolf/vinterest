@@ -15,12 +15,14 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const SAMPLE = require(path.join(ROOT, 'data/onboarding-sample.json'));
 const DAY = JSON.parse(fs.readFileSync(path.resolve(process.argv[2] || path.join(ROOT, 'social/scan-of-day/904.json')), 'utf8'));
 const WINE = DAY.wine, GEN = DAY.gen, RATING = DAY.rating;
-const PORT = 4188, W = 414, H = 736, FPS = 30;
+const PORT = 4188, FPS = 30;
+// The app runs at an iPhone 15's screen size, with its notch and home-indicator insets, inside a drawn iPhone.
+const W = 393, H = 852, INSET = { top: 59, bottom: 34 }, BEZEL = 13, RADIUS = 55;
 // The film is 540 x 960 drawn at 2x (1080 x 1920). TikTok and Instagram lay their own buttons, top bar and caption
 // over a post, so everything that matters sits inside the space they leave clear: 110 from the top, 210 from the
-// foot, 30 from the left and 75 from the right. The app plays in a phone frame inside it.
+// foot, 30 from the left and 75 from the right. The phone sits inside it.
 const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
-const PH = FH - SAFE.top - SAFE.bottom, PS = PH / H, PW = Math.round(W * PS), PX = Math.round((SAFE.left + FW - SAFE.right) / 2 - PW / 2);
+const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PH = FH - SAFE.top - SAFE.bottom, PS = PH / BH, PW = BW * PS, PX = Math.round((SAFE.left + FW - SAFE.right) / 2 - PW / 2);
 const OUT = path.join(ROOT, `video/scan-of-day-${DAY.slug}.mp4`);
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 // How long each scene of the story holds (seconds), long enough to read it.
@@ -61,14 +63,34 @@ try {
   await context.route('**/me', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ signedIn: false, accounts: false, tier: 'free' }) }));
   const page = await context.newPage();
   page.on('pageerror', (e) => console.warn('page error:', e.message));
+  // The phone: a dark titanium body, the screen inset by its bezel, the Dynamic Island, the status bar, the side
+  // buttons and the home indicator, all in the phone's own points and scaled down as one.
+  const sig = '<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>';
+  const wifi = '<svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 2.2c2.6 0 5 1 6.8 2.7l1.2-1.2C14.4 1.7 11.6.5 8.5.5S2.6 1.7.5 3.7l1.2 1.2C3.5 3.2 5.9 2.2 8.5 2.2zm0 3.4c1.7 0 3.2.6 4.4 1.7l1.2-1.2C12.6 4.7 10.6 3.9 8.5 3.9s-4.1.8-5.6 2.2l1.2 1.2c1.2-1.1 2.7-1.7 4.4-1.7zm0 3.4c.8 0 1.5.3 2 .8L8.5 11.8 6.5 9.8c.5-.5 1.2-.8 2-.8z" fill="#fff"/></svg>';
+  const batt = '<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="rgba(255,255,255,.45)"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="rgba(255,255,255,.45)"/></svg>';
   const FRAME = `<!doctype html><html><head><meta name="viewport" content="width=${FW}">
     <link rel="stylesheet" href="http://localhost:${PORT}/fonts/fonts.css"><style>
     html,body{margin:0;width:${FW}px;height:${FH}px;overflow:hidden;background:#0b0a0b}
-    body{background:radial-gradient(ellipse 70% 42% at ${PX + PW / 2}px ${SAFE.top + PH * 0.45}px,#4a0f1b,transparent 75%),#0b0a0b}
-    #ph{position:absolute;left:${PX}px;top:${SAFE.top}px;width:${PW}px;height:${PH}px;border-radius:26px;overflow:hidden;
-      box-shadow:0 0 0 1px rgba(255,255,255,.16),0 20px 60px rgba(0,0,0,.6),0 0 80px rgba(139,26,47,.35)}
-    #ph iframe{border:0;width:${W}px;height:${H}px;transform:scale(${PS});transform-origin:0 0;display:block}
-    </style></head><body><div id="ph"><iframe src="http://localhost:${PORT}/index.html#camera"></iframe></div></body></html>`;
+    body{background:radial-gradient(ellipse 72% 44% at ${PX + PW / 2}px ${SAFE.top + PH * 0.45}px,#4a0f1b,transparent 75%),#0b0a0b}
+    #ph{position:absolute;left:${PX}px;top:${SAFE.top}px;width:${BW}px;height:${BH}px;transform:scale(${PS});transform-origin:0 0;
+      border-radius:${RADIUS + BEZEL}px;background:#050505;
+      box-shadow:inset 0 0 0 2px #2c2b2e,inset 0 0 0 4px #121113,0 0 0 1.5px #5b5a5f,0 0 0 3px #1d1c1f,0 30px 80px rgba(0,0,0,.7),0 0 120px rgba(139,26,47,.35)}
+    .btn{position:absolute;width:4px;background:linear-gradient(90deg,#3a393d,#6a696e);border-radius:2px}
+    #scr{position:absolute;left:${BEZEL}px;top:${BEZEL}px;width:${W}px;height:${H}px;border-radius:${RADIUS}px;overflow:hidden;background:#000}
+    #scr iframe{border:0;width:${W}px;height:${H}px;display:block}
+    #sb{position:absolute;left:0;right:0;top:0;height:${INSET.top}px;pointer-events:none;font:600 17px/1 Poppins,sans-serif;color:#fff}
+    #sb .t{position:absolute;left:0;width:150px;top:21px;text-align:center;letter-spacing:-.2px}
+    #sb .i{position:absolute;right:0;width:150px;top:22px;display:flex;gap:6px;justify-content:center;align-items:center}
+    #isl{position:absolute;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:19px;background:#000}
+    #hi{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:rgba(255,255,255,.9)}
+    </style></head><body><div id="ph">
+      <div class="btn" style="left:-5px;top:128px;height:32px"></div><div class="btn" style="left:-5px;top:196px;height:62px"></div>
+      <div class="btn" style="left:-5px;top:272px;height:62px"></div><div class="btn" style="right:-5px;top:230px;height:100px;background:linear-gradient(90deg,#6a696e,#3a393d)"></div>
+      <div id="scr"><iframe src="http://localhost:${PORT}/index.html#camera"></iframe>
+        <div id="sb"><div class="t">9:41</div><div class="i">${sig}${wifi}${batt}</div></div><div id="isl"></div><div id="hi"></div></div>
+    </div></body></html>`;
+  // The notch and home indicator take their room in the app, as on a real iPhone (the frame inherits the page's insets).
+  await (await context.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: INSET.top, topMax: INSET.top, bottom: INSET.bottom, bottomMax: INSET.bottom } });
   await page.route('**/__frame.html', (route) => route.fulfill({ contentType: 'text/html', body: FRAME }));
   await page.goto(`http://localhost:${PORT}/__frame.html`);
   const app = await (await page.waitForSelector('iframe')).contentFrame();
@@ -77,7 +99,8 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await app.locator('[data-testid="scan-file"]').waitFor({ state: 'attached', timeout: 30000 });
   await app.evaluate(() => { const st = document.createElement('style');
-    st.textContent = '[role=slider]:focus,[role=slider]:focus-visible{outline:none !important}.xp-chip,[data-testid="moment-card"]{display:none !important}';
+    st.textContent = '#root>div{padding-top:0 !important}[data-testid=status-strip]{display:none !important}' +
+      '[role=slider]:focus,[role=slider]:focus-visible{outline:none !important}.xp-chip,[data-testid="moment-card"]{display:none !important}';
     document.head.appendChild(st); });
   const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'logo.png')).toString('base64');
 
