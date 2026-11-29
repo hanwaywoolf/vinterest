@@ -442,7 +442,7 @@ function SellerIntakeScreen({close,done}){ const T=useTheme(), acc=_sAcc(), I=Se
         </div>
         {err&&<div data-testid="seller-intake-error" style={{marginTop:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>{err}</div>}
         <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap',marginTop:22}}>
-          <TeamBtn primary disabled={!ready} onClick={read} testid="seller-intake-read">Read them</TeamBtn>
+          <TeamBtn primary solid={!!ready} disabled={!ready} onClick={read} testid="seller-intake-read">Read them</TeamBtn>
           <span style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>{ready?'About a minute for a short list. You check what was read before anything is built.':'A name and the wine list are all it needs to start.'}</span>
         </div>
         <div style={{marginTop:26,fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.55,maxWidth:640}}>The brief is built from these files and our catalogue, nothing else. The prospect is kept for this visit only: close the page and it's gone.</div>
@@ -475,7 +475,7 @@ function SellerIntakeScreen({close,done}){ const T=useTheme(), acc=_sAcc(), I=Se
         {err&&<div data-testid="seller-intake-error" style={{marginTop:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>{err}</div>}
         <div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',marginTop:22}}>
           {step==='building'?<span data-testid="seller-intake-building" style={{fontSize:15,fontFamily:C.P,color:acc,lineHeight:1.5}}>Working out each wine's style and what you'd pour with each dish, then matching our catalogue… under a minute</span>
-            :<React.Fragment><TeamBtn primary onClick={build} testid="seller-intake-build">Build the brief</TeamBtn><TeamBtn onClick={()=>{ setRes(null); setStep('form'); }} testid="seller-intake-again">Start again</TeamBtn></React.Fragment>}
+            :<React.Fragment><TeamBtn primary solid onClick={build} testid="seller-intake-build">Build the brief</TeamBtn><TeamBtn onClick={()=>{ setRes(null); setStep('form'); }} testid="seller-intake-again">Start again</TeamBtn></React.Fragment>}
         </div>
       </div>}
     </div>
