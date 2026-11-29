@@ -477,3 +477,59 @@ test('a prospect loaded on one device is there on another, and for a colleague, 
   await a.getByTestId('seller-shared-out').click(); await expect(a.getByTestId('seller-shared-in')).toBeVisible();
   expect(await a.evaluate(() => ({ in: SellerCloud.signedIn(), keys: Object.keys(localStorage).filter((k) => /^vagency_/.test(k)).sort() }))).toEqual({ in: false, keys: ['vagency_prospects_v1'] });
 });
+
+test('the leave-behind is the buyer\'s page: written bottles, where each lands, the menu grid, and nothing meant for the rep', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  // The Brief says what to do next, and its last step opens the leave-behind.
+  await expect(page.getByTestId('seller-next')).toBeVisible();
+  await page.getByTestId('seller-next-leave').click();
+  const paper = page.getByTestId('seller-leave-paper');
+  await expect(paper).toBeVisible();
+  const r = await page.evaluate(() => { const B = SellerMatch.brief(), D = SellerLeave.doc(B, SellerLeave.pick(B));
+    return { n: D.count, max: SellerLeave.MAX, written: D.bottles.every((b) => b.say && b.about), rows: D.grid.rows.length, covered: D.grid.covered, dots: D.grid.rows.reduce((a, x) => a + x.cells.filter(Boolean).length, 0) }; });
+  expect(r.n).toBeGreaterThanOrEqual(3); expect(r.n).toBeLessThanOrEqual(r.max); expect(r.written).toBe(true); expect(r.rows).toBeGreaterThan(3);
+  expect(await page.getByTestId('seller-leave-bottle').count()).toBe(r.n);
+  expect(await page.getByTestId('seller-leave-dot').count()).toBe(r.dots);
+  await expect(page.getByTestId('seller-leave-title')).toContainText('for your list');
+  // Said to the buyer: no fit score, no "their list", no objection, nothing about the rep's side.
+  const text = await paper.innerText();
+  expect(text).not.toMatch(/\btheir (list|menu)\b|\bfit\b|objection|shortlist/i);
+  expect(text).toMatch(/On your list/i);
+  // Who it is from is the rep's own, kept on this device; a bottle taken off leaves the page.
+  await page.getByTestId('seller-leave-name').fill('Sam Rep');
+  await expect(page.getByTestId('seller-leave-rep')).toHaveText('Sam Rep');
+  expect(await page.evaluate(() => SellerLeave.rep().name)).toBe('Sam Rep');
+  await page.getByTestId('seller-leave-pick').first().click();
+  expect(await page.getByTestId('seller-leave-bottle').count()).toBe(r.n - 1);
+  // What they pay can be left off.
+  await page.getByTestId('seller-leave-cost').click();
+  expect(await paper.innerText()).not.toMatch(/Case of/);
+});
+
+test('the account and the catalogue sync are previews that say so, and change nothing', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  const before = await page.evaluate(() => JSON.stringify(SellerCatalogue.items().map((i) => [i.id, i.price, i.vintage])));
+  await page.getByTestId('seller-agency').click();
+  await expect(page.getByTestId('seller-team')).toBeVisible();
+  await expect(page.getByTestId('seller-preview-note')).toContainText('Preview');
+  const rows = await page.getByTestId('seller-team-row').count();
+  await page.getByTestId('seller-invite-go').click();
+  await expect(page.getByTestId('seller-invite-error')).toBeVisible();
+  await page.getByTestId('seller-invite-email').fill('new@agency.example'); await page.getByTestId('seller-invite-go').click();
+  expect(await page.getByTestId('seller-team-row').count()).toBe(rows + 1);
+  // The catalogue: three ways in, and a sync's changes say what each does to the prospect that's open.
+  await page.getByTestId('seller-account-cat').click();
+  await expect(page.getByTestId('seller-preview-note')).toContainText('Preview');
+  await page.getByTestId('seller-source-file').click(); await expect(page.getByTestId('seller-columns')).toBeVisible();
+  await page.getByTestId('seller-sync-check').click();
+  await expect(page.getByTestId('seller-changes')).toBeVisible();
+  expect(await page.getByTestId('seller-change').count()).toBeGreaterThanOrEqual(4);
+  await expect(page.getByTestId('seller-change-effect').first()).toContainText('Eloise');
+  // A price change's effect is the engine's own landing at the new price.
+  const ok = await page.evaluate(() => { const B = SellerMatch.brief(), c = SellerAdmin.changes(B).find((x) => x.kind === 'price' && x.touches), to = Number(c.to.replace(/[^0-9.]/g, '')), now = SellerMatch.landing({ ...c.item, price: to }).bottle; return c.effect.includes(TeamData.money(Math.round(now))); });
+  expect(ok).toBe(true);
+  await page.getByTestId('seller-change-all').click();
+  expect(await page.evaluate(() => JSON.stringify(SellerCatalogue.items().map((i) => [i.id, i.price, i.vintage])))).toBe(before);
+  await page.getByTestId('seller-account-close').click();
+  await expect(page.getByTestId('seller-account')).toHaveCount(0);
+});

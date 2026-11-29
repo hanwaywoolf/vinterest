@@ -1,0 +1,135 @@
+/* Vinterest Agency: the leave-behind (seller-leave.js), the steps of a visit, and the previews of an agency's account
+   and its catalogue sync (seller-admin.js). The screens only draw what those modules return. */
+const _sField={width:'100%',boxSizing:'border-box',background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.18)',color:'#fff',padding:'9px 11px',fontFamily:C.P,fontSize:'14px',outline:'none',borderRadius:0,colorScheme:'dark'};
+function _sPrintPaper(title,el){ try{ const w=window.open('','_blank'); if(!w) return; w.document.write(`<!doctype html><title>${title}</title><base href="${location.origin}/"><link rel="stylesheet" href="/fonts/fonts.css"><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}</style><body style="margin:0;font-family:Poppins,sans-serif">${el.outerHTML}</body>`); w.document.close(); setTimeout(()=>w.print(),500); }catch(e){} }
+
+/* ---- the steps of a visit: what to do next, on the Brief ---- */
+function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.missing(), written=B.shortlist.filter(f=>f.pitch.written).length, bring=SellerMatch.bring().rows?SellerMatch.bring().rows.length:null, [ref,w]=_c2Width(), cols=w>=900?4:w>=520?2:1;
+  const steps=[{k:'shortlist',n:1,title:'Read the pitches',line:written<B.shortlist.length?`${written} of ${B.shortlist.length} bottles written`:`${B.shortlist.length} bottles, each with what to say`,warn:written<B.shortlist.length},
+    {k:'bring',n:2,title:'Pack the bottles',line:bring!=null?`${bring} to carry in for tasting`:'What to carry in for tasting'},
+    {k:'sheet',n:3,title:'Print the cheat sheet',line:'One page for the meeting'},
+    {k:'leave',n:4,title:'Leave it with the buyer',line:'A page for them, ready to print or send'}];
+  return <div ref={ref} data-testid="seller-next" style={{display:'grid',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`,gap:0,border:`1px solid ${_sLine}`,marginBottom:18}}>
+    {steps.map((s,k)=><div key={s.k} role="button" tabIndex={0} data-testid={'seller-next-'+s.k} onClick={()=>go(s.k)} onKeyDown={e=>{ if(e.key==='Enter') go(s.k); }} style={{padding:'13px 16px',cursor:'pointer',borderLeft:k%cols?`1px solid ${_sLine}`:'none',borderTop:k>=cols?`1px solid ${_sLine}`:'none',display:'flex',gap:12,alignItems:'flex-start',minWidth:0}}>
+      <span data-cap style={{..._sCaps,width:24,height:24,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${acc}`,color:acc}}>{s.n}</span>
+      <div style={{minWidth:0}}><div style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink}}>{s.title} <span style={{color:acc}}>→</span></div><div style={{fontSize:13,fontFamily:C.P,color:s.warn?'#F2B84B':T.mid,marginTop:2,lineHeight:1.4}}>{s.line}</div></div></div>)}
+  </div>; }
+
+/* ---- the leave-behind ---- */
+function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(null), can=SellerLeave.can(B), [ids,setIds]=React.useState(()=>SellerLeave.pick(B)), [rep,setRepS]=React.useState(()=>SellerLeave.rep()), [note,setNote]=React.useState(''), [cost,setCost]=React.useState(true), [badLogo,setBadLogo]=React.useState(false);
+  const D=SellerLeave.doc(B,ids), unwritten=B.shortlist.length-can.length;
+  const setRep=p=>{ const r={...rep,...p}; setRepS(r); SellerLeave.setRep(r); };
+  const flip=id=>setIds(a=>a.includes(id)?a.filter(x=>x!==id):a.length>=SellerLeave.MOST?a:[...a,id]);
+  const ink='#15110A', mid='#5c5c63', rule='#d9d6cf', cap={fontSize:'9px',letterSpacing:'0.12em',textTransform:'uppercase',color:mid,fontWeight:500,fontFamily:C.P}, P={fontFamily:C.P,color:ink};
+  const lab={..._sCaps,color:T.mid,marginBottom:6};
+  return <div data-testid="seller-leave">
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,flexWrap:'wrap',marginBottom:18}}>
+      <div><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>A page to <span style={{fontWeight:500,color:acc}}>leave with the buyer</span>.</div><div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>Each bottle, the place on their list it answers, where it would sit and what it pours with. Nothing on it is meant only for you.</div></div>
+      <TeamBtn primary disabled={!D.count} onClick={()=>_sPrintPaper(`${B.venue.name}: from ${B.agency.name}`,ref.current)} testid="seller-leave-print">Print or save as PDF</TeamBtn></div>
+    <_SCard title="What goes on it" style={{marginBottom:18}} testid="seller-leave-setup">
+      <div style={lab}>Bottles · {ids.length} of up to {SellerLeave.MOST}</div>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{can.map(f=><_SPill key={f.item.id} on={ids.includes(f.item.id)} onClick={()=>flip(f.item.id)} testid="seller-leave-pick">{SellerCatalogue.label(f.item)}</_SPill>)}</div>
+      {!can.length&&<div style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>No pitch has been written for this prospect yet, so there is nothing to put on the page. <span role="button" onClick={()=>go('brief')} style={{textDecoration:'underline',cursor:'pointer'}}>Have Vinny write it on the Brief.</span></div>}
+      {can.length>0&&unwritten>0&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8}}>{unwritten} more on the shortlist can go on once {unwritten===1?'its pitch is':'their pitches are'} written.</div>}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14,marginTop:16}}>
+        <div><div style={lab}>Your name</div><input data-testid="seller-leave-name" value={rep.name||''} onChange={e=>setRep({name:e.target.value})} placeholder="Who the buyer met" style={_sField}/></div>
+        <div><div style={lab}>How to reach you</div><input data-testid="seller-leave-contact" value={rep.contact||''} onChange={e=>setRep({contact:e.target.value})} placeholder="Phone or email" style={_sField}/></div></div>
+      <div style={{marginTop:14}}><div style={lab}>A note in your own words (optional)</div><textarea data-testid="seller-leave-note" value={note} onChange={e=>setNote(e.target.value.slice(0,500))} rows={2} placeholder="Good to meet you on Tuesday. As promised, the bottles we tasted." style={{..._sField,resize:'vertical',lineHeight:1.5}}/></div>
+      <div style={{marginTop:14,display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><_SPill on={cost} onClick={()=>setCost(v=>!v)} testid="seller-leave-cost">Show what they pay</_SPill><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>The price to them and the case, beside where it lands on their list.</span></div>
+    </_SCard>
+    {D.count>0&&<div style={{overflowX:'auto'}}><div ref={ref} data-testid="seller-leave-paper" style={{background:'#fff',color:ink,padding:'30px 32px',minWidth:720,maxWidth:860,margin:'0 auto',fontFamily:C.P}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,borderBottom:`2px solid ${ink}`,paddingBottom:12}}>
+        {badLogo?<div style={{...P,fontSize:'16px',fontWeight:600}}>{D.agency.name}</div>:<img src="/agency/brand/awsm.svg" alt={D.agency.name} onError={()=>setBadLogo(true)} style={{height:34,maxWidth:220,display:'block',filter:'brightness(0)'}}/>}
+        <div style={{...cap,textAlign:'right',lineHeight:1.7}}>Prepared for {D.venue.name}<br/>{D.date}</div></div>
+      <div data-testid="seller-leave-title" style={{...P,fontSize:'26px',fontWeight:300,lineHeight:1.2,margin:'20px 0 4px'}}>{D.title}</div>
+      {note.trim()&&<div data-testid="seller-leave-noted" style={{...P,fontSize:'12.5px',lineHeight:1.6,margin:'10px 0 0',whiteSpace:'pre-wrap'}}>{note.trim()}</div>}
+      {D.bottles.map(b=><div key={b.id} data-testid="seller-leave-bottle" style={{display:'flex',gap:18,padding:'20px 0',borderTop:`1px solid ${rule}`,marginTop:18,breakInside:'avoid'}}>
+        {b.item.img&&<img src={b.item.img} alt="" style={{width:54,height:150,objectFit:'contain',flexShrink:0,mixBlendMode:'multiply'}} onError={e=>{ e.target.style.display='none'; }}/>}
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{...P,fontSize:'16px',fontWeight:600,lineHeight:1.25}}>{b.name}{b.format&&<span style={{fontWeight:400,color:mid}}> · {b.format}</span>}</div>
+          <div style={{...P,fontSize:'11px',color:mid,marginTop:2}}>{b.place}</div>
+          <div style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:8}}>{b.about}</div>
+          {b.opening&&<div style={{marginTop:12}}><div style={cap}>Where it goes · {b.opening.title}</div><div style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:3}}>{b.opening.line}</div></div>}
+          <div style={{marginTop:12,paddingLeft:10,borderLeft:`3px solid ${ink}`}}><div style={{...P,fontSize:'13px',lineHeight:1.5,fontWeight:500}}>{b.say}</div></div>
+          {b.dishes.length>0&&<div style={{marginTop:12}}><div style={cap}>On your menu</div>{b.dishes.map((d,k)=><div key={k} style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:3}}><span style={{fontWeight:600}}>{d.name}.</span>{d.why?' '+d.why:''}</div>)}</div>}
+        </div>
+        <div data-testid="seller-leave-price" style={{width:172,flexShrink:0,border:`1px solid ${rule}`,padding:'12px 14px',alignSelf:'flex-start'}}>
+          <div style={cap}>{b.sweet?'By the 2oz glass':'On your list'}</div>
+          {b.sweet?<div style={{...P,fontSize:'22px',fontWeight:300,marginTop:3}}>{b.pour}<span style={{fontSize:'11px',color:mid}}> a pour to you</span></div>
+            :<><div style={{...P,fontSize:'26px',fontWeight:300,marginTop:3,lineHeight:1.1}}>{b.bottle}</div>{b.glass&&<div style={{...P,fontSize:'12px',marginTop:2}}>{b.glass} a glass</div>}
+              {(b.below||b.above)&&<div style={{...P,fontSize:'10.5px',color:mid,lineHeight:1.5,marginTop:8}}>{b.below&&<div>After {b.below.name} ({b.below.price})</div>}{b.above&&<div>Before {b.above.name} ({b.above.price})</div>}</div>}</>}
+          {cost&&<div style={{borderTop:`1px solid ${rule}`,marginTop:10,paddingTop:8}}><div style={cap}>To you</div><div style={{...P,fontSize:'13px',fontWeight:500,marginTop:2}}>{b.cost} a bottle</div><div style={{...P,fontSize:'10.5px',color:mid}}>Case of {b.caseOf}: {b.caseCost}</div></div>}
+        </div></div>)}
+      {D.grid.rows.length>0&&<div data-testid="seller-leave-grid" style={{borderTop:`1px solid ${rule}`,marginTop:18,paddingTop:18,breakInside:'avoid'}}>
+        <div style={cap}>Across your menu</div>
+        <table style={{width:'100%',borderCollapse:'collapse',marginTop:8,tableLayout:'fixed'}}><thead><tr><th style={{width:'34%'}}/>{D.bottles.map(b=><th key={b.id} style={{...P,fontSize:'10px',fontWeight:600,lineHeight:1.3,padding:'0 6px 8px',textAlign:'center',verticalAlign:'bottom'}}>{b.name}</th>)}</tr></thead>
+          <tbody>{D.grid.rows.map(r=><tr key={r.dish.id}><td style={{...P,fontSize:'11.5px',padding:'6px 0',borderTop:`1px solid ${rule}`}}>{r.dish.name}</td>{r.cells.map((on,k)=><td key={k} style={{textAlign:'center',borderTop:`1px solid ${rule}`,padding:'6px 0'}}>{on&&<span data-testid="seller-leave-dot" style={{display:'inline-block',width:10,height:10,borderRadius:'50%',background:ink}}/>}</td>)}</tr>)}
+            <tr><td style={{...cap,padding:'8px 0',borderTop:`2px solid ${ink}`}}>Dishes it pours with</td>{D.grid.covered.map((n,k)=><td key={k} style={{...P,fontSize:'13px',fontWeight:600,textAlign:'center',borderTop:`2px solid ${ink}`,padding:'8px 0'}}>{n}</td>)}</tr></tbody></table>
+        {D.grid.more>0&&<div style={{...P,fontSize:'10.5px',color:mid,marginTop:6}}>And {D.grid.more} more of your dishes.</div>}</div>}
+      <div style={{display:'flex',justifyContent:'space-between',gap:20,alignItems:'flex-end',borderTop:`2px solid ${ink}`,marginTop:22,paddingTop:12}}>
+        <div style={{...P,fontSize:'12px',lineHeight:1.5}}>{rep.name&&<div data-testid="seller-leave-rep" style={{fontWeight:600}}>{rep.name}</div>}<div>{D.agency.name}</div>{rep.contact&&<div>{rep.contact}</div>}</div>
+        <div style={{...P,fontSize:'9px',color:mid,lineHeight:1.5,textAlign:'right',maxWidth:360}}>List prices are a suggestion at the markup your list already uses; they are yours to set. Prices to you are current on {D.date}.</div></div>
+    </div></div>}
+  </div>; }
+
+/* ---- the account and the catalogue, as previews ---- */
+function _SPreview({children}){ return <div data-testid="seller-preview-note" style={{display:'flex',gap:10,alignItems:'baseline',border:'1px solid rgba(242,184,75,0.45)',background:'rgba(242,184,75,0.07)',padding:'10px 14px',marginBottom:18}}><_STag text="Preview" tone="#F2B84B"/><span style={{fontSize:14,fontFamily:C.P,color:'#fff',lineHeight:1.5}}>{children}</span></div>; }
+function SellerAccountScreen({close,B,show}){ const T=useTheme(), acc=_sAcc(), A=SellerAdmin, [tab,setTab]=React.useState('team'), [,bump]=React.useState(0), [email,setEmail]=React.useState(''), [role,setRole]=React.useState('rep'), [err,setErr]=React.useState(null);
+  const [src,setSrc]=React.useState('feed'), [sync,setSync]=React.useState('idle'), [done,setDone]=React.useState({}), ch=React.useMemo(()=>A.changes(B),[B]), left=ch.filter(c=>!done[c.id+c.kind]);
+  const invite=()=>{ const e=A.invite(email,role); setErr(e); if(!e){ setEmail(''); bump(n=>n+1); } };
+  const check=()=>{ setSync('checking'); setTimeout(()=>setSync('found'),900); };
+  const settle=(c,how)=>setDone(d=>({...d,[c.id+c.kind]:how}));
+  const th={..._sCaps,color:T.mid,textAlign:'left',padding:'0 12px 8px 0',fontWeight:500}, td={fontSize:14,fontFamily:C.P,color:T.ink,padding:'11px 12px 11px 0',borderTop:`1px solid ${_sLine}`,verticalAlign:'top',lineHeight:1.4};
+  const team=A.team();
+  return <div data-testid="seller-account" role="dialog" aria-label="Account" style={{position:'absolute',inset:0,zIndex:50,background:'#000',overflowY:'auto',padding:'calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 40px)'}}><div style={{maxWidth:1040,margin:'0 auto'}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:16,marginBottom:18}}>
+      <div><div style={{..._sCaps,color:acc}}>{B.agency.name} · {B.agency.market}</div><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P,marginTop:4}}>Your <span style={{fontWeight:500,color:acc}}>account</span>.</div></div>
+      <div role="button" tabIndex={0} data-testid="seller-account-close" aria-label="Close" onClick={close} style={{width:34,height:34,border:'1px solid rgba(255,255,255,0.22)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:18,fontFamily:C.P}}>×</div></div>
+    <div style={{display:'flex',gap:8,marginBottom:18}}><_SPill on={tab==='team'} onClick={()=>setTab('team')} testid="seller-account-team">Team and access</_SPill><_SPill on={tab==='cat'} onClick={()=>setTab('cat')} testid="seller-account-cat">Catalogue</_SPill></div>
+    {tab==='team'?<div data-testid="seller-team">
+      <_SPreview>How your own account will work. The people marked Sample are made up and nothing here is saved. Today everyone who signs in shares one space.</_SPreview>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12,marginBottom:18}}>
+        <_STile label="Your space" value={B.agency.name} note="Its own prospects, briefs and catalogue. No other agency can see into it."/>
+        <_STile label="People" value={team.length} note={`${team.filter(p=>p.invited).length} invited and not yet in`}/>
+        <_STile label="Prospects" value={team.reduce((a,p)=>a+p.prospects,0)} note="Across the team"/></div>
+      <_SCard title="The team" right={`${team.length} people`} style={{marginBottom:18}}>
+        <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:620}}><thead><tr><th style={th}>Who</th><th style={th}>Role</th><th style={th}>Territory</th><th style={th}>Prospects</th><th style={th}>Last here</th></tr></thead>
+          <tbody>{team.map(p=><tr key={p.email+p.name} data-testid="seller-team-row"><td style={td}><span style={{fontWeight:500}}>{p.name}</span>{p.you&&p.name!=='You'&&<span style={{color:acc}}> · you</span>}{!p.you&&!p.invited&&<div style={{fontSize:13,color:T.mid}}>{p.email}</div>}</td><td style={td}>{A.ROLES[p.role].label}</td><td style={td}>{p.territory}</td><td style={td}>{p.prospects}</td><td style={{...td,color:p.invited?'#F2B84B':T.ink}}>{p.seen}</td></tr>)}</tbody></table></div>
+        <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',marginTop:16}}>
+          <input data-testid="seller-invite-email" value={email} onChange={e=>setEmail(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') invite(); }} placeholder="A colleague's email" style={{..._sField,width:260}}/>
+          {Object.keys(A.ROLES).filter(k=>k!=='owner').map(k=><_SPill key={k} on={role===k} onClick={()=>setRole(k)}>{A.ROLES[k].label}</_SPill>)}
+          <TeamBtn primary onClick={invite} testid="seller-invite-go">Invite</TeamBtn></div>
+        {err&&<div data-testid="seller-invite-error" style={{fontSize:13,fontFamily:C.P,color:'#F58B7C',marginTop:8}}>{err}</div>}
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:10,lineHeight:1.5}}>They get an email with a link and sign in with a code sent to that address. No passwords to hand out.</div>
+      </_SCard>
+      <_SCard title="Who sees what">
+        {Object.keys(A.ROLES).map((k,n)=><div key={k} style={{display:'flex',gap:16,padding:'10px 0',borderTop:n?`1px solid ${_sLine}`:'none',flexWrap:'wrap'}}><div style={{width:110,fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{A.ROLES[k].label}</div><div style={{flex:1,minWidth:220,fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5}}>{A.ROLES[k].sees}</div></div>)}
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:10,lineHeight:1.5}}>A prospect belongs to whoever loaded it in and can be handed to a colleague or shared with one. A rep who leaves keeps nothing: their prospects stay with the agency.</div>
+      </_SCard></div>
+    :<div data-testid="seller-sync">
+      <_SPreview>How your catalogue will stay current. The changes below are worked out from the real catalogue so their effect on {B.venue.name} is true, but accepting one changes nothing yet.</_SPreview>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12,marginBottom:18}}>
+        <_STile label="Listings" value={B.catalogue} note={`${B.agency.short} catalogue, ${B.agency.market}`}/>
+        <_STile label="Last brought in" value={B.agency.fetched} note="Prices, pack sizes, stock and what is in transit"/>
+        <_STile label="Waiting for you" value={sync==='found'?left.length:'—'} note={sync==='found'?(left.length?'Changes to read before they apply':'Nothing left to read'):'Check to see what has changed'} col={sync==='found'&&left.length?'#F2B84B':undefined}/></div>
+      <_SCard title="Where it comes from" style={{marginBottom:18}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:12}}>{A.SOURCES.map(s=><div key={s.k} role="button" tabIndex={0} data-testid={'seller-source-'+s.k} aria-pressed={src===s.k} onClick={()=>setSrc(s.k)} style={{border:`1px solid ${src===s.k?acc:_sLine}`,background:src===s.k?_alpha(acc,0.07):'transparent',padding:'14px 16px',cursor:'pointer'}}>
+          <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'baseline'}}><span style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:T.ink}}>{s.title}</span>{src===s.k&&<span data-cap style={{..._sCaps,fontSize:'11px',color:acc}}>In use</span>}</div>
+          <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:6}}>{s.line}</div></div>)}</div>
+        {src==='file'&&<div data-testid="seller-columns" style={{marginTop:16}}><div style={{..._sCaps,color:T.mid,marginBottom:8}}>Your columns, matched to ours</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(230px,1fr))',gap:'6px 20px'}}>{A.COLUMNS.map(([a,b])=><div key={a} style={{display:'flex',justifyContent:'space-between',gap:10,fontSize:14,fontFamily:C.P,borderBottom:`1px solid ${_sLine}`,padding:'6px 0'}}><span style={{color:T.ink2}}>{a}</span><span style={{color:acc}}>→</span><span style={{color:T.ink}}>{b}</span></div>)}</div></div>}
+        {src==='manual'&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:14}}>Open any bottle from the Catalogue tab and change its price, case size or stock there. A change made by hand is marked as yours and kept until the next sync says otherwise.</div>}
+        <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:16}}><TeamBtn primary disabled={sync==='checking'} onClick={check} testid="seller-sync-check">{sync==='checking'?'Checking…':src==='file'?'Read the export':'Check for changes'}</TeamBtn>
+          <span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Nothing reaches a brief until you have read what changed.</span></div>
+      </_SCard>
+      {sync==='found'&&<_SCard feat title="What changed" right={`${left.length} to read`} testid="seller-changes">
+        <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:6}}>Accept a change and every brief that uses the bottle is worked out again. Hold it and the bottle stays flagged, with its old figures, until you decide.</div>
+        {ch.map(c=>{ const st=done[c.id+c.kind]; return <div key={c.id+c.kind} data-testid="seller-change" style={{display:'flex',gap:16,alignItems:'flex-start',padding:'14px 0',borderTop:`1px solid ${_sLine}`,flexWrap:'wrap',opacity:st?0.55:1}}>
+          <div style={{flex:1,minWidth:260}}>
+            <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><_STag text={c.label} tone={c.touches?'#F2B84B':'#9CC9F5'}/><span role="button" onClick={()=>show(c.id)} style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink,cursor:'pointer',textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)'}}>{_sName(c.item)}</span></div>
+            <div style={{fontSize:14,fontFamily:C.P,marginTop:6}}><span style={{color:T.mid,textDecoration:'line-through'}}>{c.from}</span><span style={{color:acc}}> → </span><span style={{color:T.ink,fontWeight:500}}>{c.to}</span></div>
+            {c.effect&&<div data-testid="seller-change-effect" style={{fontSize:14,fontFamily:C.P,color:c.touches?'#F2B84B':T.ink2,lineHeight:1.5,marginTop:6}}>{c.effect}</div>}</div>
+          {st?<span data-cap style={{..._sCaps,color:st==='ok'?'#6FD79C':T.mid}}>{st==='ok'?'Accepted':'Held'}</span>:<div style={{display:'flex',gap:8}}><TeamBtn small onClick={()=>settle(c,'hold')}>Hold</TeamBtn><TeamBtn small primary onClick={()=>settle(c,'ok')} testid="seller-change-accept">Accept</TeamBtn></div>}</div>; })}
+        {left.length>1&&<div style={{borderTop:`1px solid ${_sLine}`,paddingTop:14,display:'flex',justifyContent:'flex-end'}}><TeamBtn primary onClick={()=>setDone(Object.fromEntries(ch.map(c=>[c.id+c.kind,done[c.id+c.kind]||'ok'])))} testid="seller-change-all">Accept all {left.length}</TeamBtn></div>}
+      </_SCard>}</div>}
+  </div></div>; }

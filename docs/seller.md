@@ -135,3 +135,23 @@ Set up once, in Cloudflare → Pages → vinterest → Settings → Variables an
 Then redeploy (any push does). In the app: Prospects → Sign in to share. To add or remove a person, or change a password, edit the secret and redeploy; a changed password signs that person out everywhere at their next save.
 
 The password is kept in the browser that signed in, so sign out on a shared computer.
+
+## The leave-behind
+
+The page a rep hands or sends the buyer after the visit (`SellerLeave` in `seller-leave.js`, the Leave-behind tab). It exists because the document is where a buyer compares us with anyone else: a competitor's export is a slide per wine with a generic sentence and one flat margin. Ours is three or four bottles, each tied to the opening on the buyer's own list it answers, where it would sit on that list at the markup the list already uses (with the wines either side of it), what the buyer pays, the dishes on their menu it pours with, and a grid of those bottles against the menu.
+
+- Only a bottle with a written pitch can go on it. Every sentence is the brief's own (the opening's line, the one thing to say, a dish's reason), already said to the buyer; nothing is assembled for the page.
+- It never shows the fit score, an objection, stock, or anything meant for the rep.
+- The rep picks the bottles (four to start, six at most), adds their name, how to reach them and a note in their own words, and can leave off what the buyer pays. The name and contact are kept on the device (`vagency_rep_v1`).
+- Print or save as PDF from the browser. Editable Word and PowerPoint exports are not built.
+
+The Brief opens on the steps of a visit (`SellerNext`): read the pitches, pack the bottles, print the cheat sheet, leave the page with the buyer. Each opens its tab and says where it stands.
+
+## Accounts and catalogue sync, as previews
+
+Both are given (Carey, 29 Nov 2026): each agency will have its own space, users and database, and its catalogue will come in by a live feed, a saved export or by hand. Neither is built. They are drawn so they can be shown (`SellerAdmin` in `seller-admin.js`, `SellerAccountScreen`, opened from the agency's logo top right), and every screen of them carries a Preview note that says so.
+
+- Team and access: the agency's space, its people with a role and a territory, an invite by email, and who sees what (owner, manager, rep). The people are samples and nothing is saved. What works today is the shared sign-in ("Prospects on the server").
+- Catalogue: the three ways in, the column matching for an export, and "Check for changes", which lists a handful of changes taken from the real catalogue (a price up, a price down, a bottle out of stock, a new vintage, a delisting). Each says what it does to the prospect that's open, and a price change's effect is true: the landing price is the engine's own at the new cost. Accept or hold; nothing is changed either way.
+
+To build them for real: Supabase sign-in with an `agency` per user and policies on `agency_prospects` (the column is already there); a catalogue table per agency in place of `data/seller-awsm.json`; and a change log that a brief checks before it shows a bottle's words, which `SellerMatch.writtenFor` already does for a moved figure.

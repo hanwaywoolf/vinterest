@@ -4,8 +4,8 @@
    Wines & Spirits' Ontario catalogue (data/seller-awsm.json), whose logo sits top right (seller/brand/awsm.svg), with
    Seller's own (SellerLogo) top left. Booted instead of the Teams shell (SELLER_ALL in scripts/app-sources.mjs);
    seller-store.js keeps everything in memory. A bottle tapped anywhere opens its wine card over the page. */
-const SELLER_TABS=[{k:'brief',label:'Brief'},{k:'shortlist',label:'Shortlist'},{k:'bring',label:'What to bring'},{k:'catalogue',label:'Catalogue'},{k:'sheet',label:'Cheat sheet'}];
-function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.useState('brief'), [focus,setFocus]=React.useState(null), [card,setCard]=React.useState(null), [intake,setIntake]=React.useState(false), scrollRef=React.useRef(null), [badLogo,setBadLogo]=React.useState(false);
+const SELLER_TABS=[{k:'brief',label:'Brief'},{k:'shortlist',label:'Shortlist'},{k:'bring',label:'What to bring'},{k:'catalogue',label:'Catalogue'},{k:'sheet',label:'Cheat sheet'},{k:'leave',label:'Leave-behind'}];
+function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.useState('brief'), [focus,setFocus]=React.useState(null), [card,setCard]=React.useState(null), [intake,setIntake]=React.useState(false), [account,setAccount]=React.useState(false), scrollRef=React.useRef(null), [badLogo,setBadLogo]=React.useState(false);
   // The brief is drawn again when its words change hands (Vinny wrote it, or the other writer was picked).
   const [words,setWords]=React.useState(0);
   React.useEffect(()=>{ const h=()=>setWords(n=>n+1); window.addEventListener('vinterest:seller-brief',h); return ()=>window.removeEventListener('vinterest:seller-brief',h); },[]);
@@ -32,17 +32,18 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
             {!phone&&fresh}
           </div>
           {/* The agency's own logo, in white on the dark page. */}
-          <div data-testid="seller-agency" aria-label={`${B.agency.name}, ${B.agency.market}`} style={{flexShrink:0}}>{badLogo?<span style={{fontSize:15,fontFamily:C.P,color:T.ink2}}>{B.agency.name}</span>:<img src="/agency/brand/awsm.svg" alt={B.agency.name} onError={()=>setBadLogo(true)} style={{height:phone?22:30,maxWidth:200,display:'block',filter:'brightness(0) invert(1)'}}/>}</div>
+          <div data-testid="seller-agency" role="button" tabIndex={0} title="Your account: the team and the catalogue" aria-label={`${B.agency.name}, ${B.agency.market}: your account`} onClick={()=>setAccount(true)} onKeyDown={e=>{ if(e.key==='Enter') setAccount(true); }} style={{flexShrink:0,cursor:'pointer'}}>{badLogo?<span style={{fontSize:15,fontFamily:C.P,color:T.ink2}}>{B.agency.name}</span>:<img src="/agency/brand/awsm.svg" alt={B.agency.name} onError={()=>setBadLogo(true)} style={{height:phone?22:30,maxWidth:200,display:'block',filter:'brightness(0) invert(1)'}}/>}</div>
         </div>
         {phone&&<div style={{marginTop:14,display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:12}}>{venue}{fresh}</div>}
         <div role="tablist" style={{display:'flex',gap:4,marginTop:14,overflowX:'auto'}}>{SELLER_TABS.map(t=><div key={t.k} role="tab" aria-selected={tab===t.k} data-testid={'seller-tab-'+t.k} onClick={()=>go(t.k)} style={{padding:'9px 14px 11px',fontSize:'12px',letterSpacing:'0.12em',textTransform:'uppercase',fontWeight:500,fontFamily:C.P,color:tab===t.k?T.ink:T.mid,borderBottom:`2px solid ${tab===t.k?acc:'transparent'}`,cursor:'pointer',whiteSpace:'nowrap'}}>{t.label}{t.k==='shortlist'&&<span data-testid="seller-tab-count"> ({B.shortlist.length})</span>}</div>)}</div>
       </div>
       <div ref={scrollRef} data-scroll style={{flex:1,minHeight:0,overflowY:'auto',padding:'26px 24px calc(env(safe-area-inset-bottom) + 40px)'}}><div style={{maxWidth:1180,margin:'0 auto'}}><ScreenErrorBoundary>
-        {tab==='brief'?<SellerBrief B={B} go={go} open={setCard}/>:tab==='shortlist'?<SellerShortlist key={focus||'all'} B={B} focus={focus} open={setCard}/>:tab==='bring'?<SellerBring B={B} open={setCard}/>:tab==='catalogue'?<SellerCatalogueTab B={B} open={setCard}/>:<SellerSheet B={B}/>}
+        {tab==='brief'?<SellerBrief B={B} go={go} open={setCard}/>:tab==='shortlist'?<SellerShortlist key={focus||'all'} B={B} focus={focus} open={setCard}/>:tab==='bring'?<SellerBring B={B} open={setCard}/>:tab==='catalogue'?<SellerCatalogueTab B={B} open={setCard}/>:tab==='leave'?<SellerLeaveBehind B={B} go={go}/>:<SellerSheet B={B}/>}
       </ScreenErrorBoundary></div></div>
+      {account&&<ScreenErrorBoundary><SellerAccountScreen B={B} close={()=>setAccount(false)} show={id=>{ setAccount(false); setCard(id); }}/></ScreenErrorBoundary>}
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
       {intake?<ScreenErrorBoundary><SellerIntakeScreen close={()=>setIntake(false)} done={built}/></ScreenErrorBoundary>
-        :<ScreenErrorBoundary><SellerAskVinny tab={tab} card={card} show={setCard}/></ScreenErrorBoundary>}
+        :!account&&<ScreenErrorBoundary><SellerAskVinny tab={tab} card={card} show={setCard}/></ScreenErrorBoundary>}
     </div>
   </DeckTheme.Provider>; }
 // The prospect: Seller's own file for it (seller-prospect.js), built from the list, cocktails and menu the seller gave
