@@ -40,6 +40,25 @@ function dims(file) {
   throw new Error('no size in ' + file);
 }
 
+test('the six steps turn by their tabs and arrows, and a picture opens whole', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  await page.goto(BASE + '/#how');
+  const tabs = page.locator('.tabs button');
+  await expect(tabs).toHaveCount(6);
+  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await tabs.nth(3).click();
+  await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#step-pitch h3')).toBeInViewport();
+  await page.click('.arrow[data-dir="1"]');
+  await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
+  await page.click('#step-prepared [data-testid=shot-bring] .frame');
+  await expect(page.locator('#zoom img')).toBeVisible();
+  expect(await page.locator('#zoom img').getAttribute('src')).toBe('img/bring.jpg');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#zoom')).toBeHidden();
+  await page.close();
+});
+
 test('each picture is the size the page gives it, with its half-size copy', () => {
   const dir = path.join(ROOT, 'site/agency/img'), sizes = JSON.parse(fs.readFileSync(path.join(dir, 'sizes.json'), 'utf8'));
   for (const n of SHOTS) {

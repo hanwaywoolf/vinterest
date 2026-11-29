@@ -105,6 +105,17 @@ of this built?" lists which is which. Keep those two true as the product moves.
 The steps are named for what a rep gets, in this order: Know (openings), Fit (the shortlist and its scores, then
 what's ruled out), Price, Pitch (pairings and objections), Prepared, Confident; then Connected and Train.
 
+## The layout
+
+One page that uses the screen (Carey, 29 Nov 2026: modern, slick, carousels). The hero sets the words beside the
+Brief, turned toward them and running off the right edge. "How it works" is a carousel of the six steps: a row that
+snaps (so a swipe moves it with no script), with tabs, arrows and a timer that turns it until someone touches it and
+rests on the last step (`site.js`; `?speed=8` hurries it). Every picture sits in a window cut at the foot and opens
+whole in a dialog when clicked, since a laptop screen shrunk into a column can't be read. Two bands of words keep
+moving (the eight words, and the objections under Train), the two calls are set side by side under "Why we built
+it", and the form sits in a panel beside the last headline with pricing under it. Without JavaScript the steps are a
+row to swipe and everything else is simply there; reduced motion stops the bands, the timer and the arrivals.
+
 ## The voice
 
 The page is written by someone who has carried the bag for twenty years and has also stood on the buyer's side of
