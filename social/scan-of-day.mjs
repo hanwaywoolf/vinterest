@@ -25,7 +25,9 @@ const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
 // The phone nearly fills the frame, centred: its screen stays clear of the platforms' button column (only the bezel's
 // edge reaches it), and the app's own header and buttons clear their top bar and caption (only the story's foot line
 // sits low). Slides are centred too, with the same margin both sides.
-const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PTOP = 60, PH = 840, PS = PH / BH, PW = BW * PS, PX = (FW - PW) / 2;
+// Drawn at its own size (no scaling) and on whole pixels: at a fractional scale each line of text landed a pixel off
+// as its animation ended and snapped into place, which made the screen jiggle like a hand-held phone.
+const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PS = 1, PH = BH, PW = BW, PX = Math.floor((FW - PW) / 2), PTOP = Math.floor((FH - PH) / 2);
 const OUT = path.join(ROOT, `video/scan-of-day-${DAY.slug}.mp4`);
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 // How long each scene of the story holds (seconds), long enough to read it.

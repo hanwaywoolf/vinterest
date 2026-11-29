@@ -27,7 +27,9 @@ const IMGS = Object.fromEntries(['xray.jpg', 'hospital.jpg', 'early-home.jpg', '
   [f, 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'social/launch', f)).toString('base64')]));
 const W = 393, H = 852, INSET = { top: 59, bottom: 34 }, BEZEL = 13, RADIUS = 55;
 const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
-const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PTOP = 60, PH = 840, PS = PH / BH, PW = BW * PS, PX = (FW - PW) / 2;
+// Drawn at its own size (no scaling) and on whole pixels: at a fractional scale each line of text landed a pixel off
+// as its animation ended and snapped into place, which made the screen jiggle like a hand-held phone.
+const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PS = 1, PH = BH, PW = BW, PX = Math.floor((FW - PW) / 2), PTOP = Math.floor((FH - PH) / 2);
 const OUT = path.join(ROOT, 'video/launch-story.mp4');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
