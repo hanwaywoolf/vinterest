@@ -81,9 +81,10 @@ section { padding: clamp(90px, 11vw, 170px) 0 0; position: relative; }
 
 /* The platform: the app's own screens, whole, in a console the visitor turns by its tabs. */
 .platform { padding-top: clamp(44px, 6vw, 80px); }
-/* No wider than lets the whole screen sit inside the window's height. */
-.console { max-width: min(calc(var(--page) + 2 * var(--pad)), calc((100svh - 250px) * 1.6 + 2 * var(--pad))); min-width: min(100%, 720px); margin: 0 auto; padding: 0 var(--pad); }
-.c-tabs { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+/* As wide as the window allows; the screen inside it is a laptop's shape, or as tall as the window leaves, and the
+   page in it scrolls. */
+.console { max-width: 1760px; margin: 0 auto; padding: 0 var(--pad); }
+.c-tabs { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
 .c-tabs button { padding: 12px 18px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.6); color: var(--ink2); font: 500 12px/1 'Poppins', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
 .c-tabs button:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.4); }
 .c-tabs button[aria-selected=true] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
@@ -101,7 +102,11 @@ section { padding: clamp(90px, 11vw, 170px) 0 0; position: relative; }
 .scene .frame { display: block; width: 100%; padding: 0; border: 0; background: #000; cursor: zoom-in; }
 .scene img { width: 100%; }
 .scene figcaption { padding: 12px 16px 26px; color: var(--ink2); font-size: 15px; }
-.js .scenes { aspect-ratio: 1280 / 800; }
+.scene { max-height: 80svh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(212, 168, 75, 0.6) #0a0a0a; }
+.scene::-webkit-scrollbar { width: 10px; } .scene::-webkit-scrollbar-track { background: #0a0a0a; } .scene::-webkit-scrollbar-thumb { background: rgba(212, 168, 75, 0.55); }
+/* A laptop's shape where the window is tall enough for it, else as tall as the window leaves; always the full width. */
+.js .scenes { height: clamp(220px, min(calc((100vw - 2 * var(--pad)) * 0.625), calc(100svh - 250px)), 1100px); }
+.js .scene { max-height: none; }
 .js .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: scale(1.012); transition: opacity 0.5s ease, transform 0.7s ease, visibility 0s 0.5s; }
 .js .scene.on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.5s ease, transform 0.7s ease; }
 .js .scene figcaption { display: none; }
@@ -109,13 +114,15 @@ section { padding: clamp(90px, 11vw, 170px) 0 0; position: relative; }
 .js .nudge { display: block; }
 .nudge.prev { left: -23px; } .nudge.next { right: -23px; }
 .nudge:hover { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
-.c-foot { display: none; align-items: center; justify-content: space-between; gap: 20px; margin-top: 20px; min-height: 28px; }
-.js .c-foot { display: flex; }
-.c-cap { margin: 0; color: var(--ink); font-size: clamp(16px, 1.4vw, 19px); font-weight: 300; }
+.c-cap { display: none; margin: 0 auto; max-width: 70ch; text-align: center; color: var(--ink); font-size: clamp(17px, 1.5vw, 21px); font-weight: 300; min-height: 1.55em; }
+.js .c-cap { display: block; }
+.hint { display: none; position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 9px 14px; background: rgba(0, 0, 0, 0.82); border: 1px solid rgba(212, 168, 75, 0.5); color: var(--gold); font: 500 11px/1 'Poppins', sans-serif; letter-spacing: 0.16em; text-transform: uppercase; pointer-events: none; transition: opacity 0.3s; }
+.js .screen.more .hint { display: block; }
+.screen.scrolled .hint { opacity: 0; }
 .c-dots { display: flex; gap: 6px; flex-shrink: 0; }
 .c-dots button { width: 26px; height: 3px; padding: 0; border: 0; background: rgba(255, 255, 255, 0.2); cursor: pointer; transition: background 0.2s, width 0.2s; }
 .c-dots button[aria-current=true] { background: var(--gold); width: 44px; }
-.note { max-width: 78ch; margin: 22px auto 0; padding: 0 var(--pad); text-align: center; font-size: 13px; color: var(--mid); }
+.note { max-width: 96ch; margin: 8px auto 20px; text-align: center; font-size: 12px; color: var(--mid); }
 
 /* A card whose edge lights where the pointer is. */
 .spot { position: relative; border: 1px solid var(--line); background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -40%), rgba(212, 168, 75, 0.13), transparent 60%), var(--wash); transition: border-color 0.25s, transform 0.25s; }
@@ -161,7 +168,6 @@ section { padding: clamp(90px, 11vw, 170px) 0 0; position: relative; }
 .cell .fig { font-size: clamp(40px, 4.6vw, 72px); font-weight: 300; line-height: 1; letter-spacing: -0.03em; color: var(--gold); margin: 6px 0 28px; white-space: nowrap; }
 .cell .fig.word { font-size: clamp(32px, 3.4vw, 52px); padding: 0.18em 0; }
 .cell blockquote { margin: 0 0 26px; font-size: clamp(16px, 1.3vw, 19px); font-weight: 300; line-height: 1.45; color: var(--ink); border-left: 2px solid var(--gold); padding-left: 16px; }
-.bento .cell.quote, .bento .cell:last-child { grid-column: span 2; }
 .cell.quote blockquote { font-size: clamp(22px, 2.5vw, 38px); line-height: 1.25; letter-spacing: -0.01em; border: 0; padding: 0; margin: 6px 0 30px; }
 .cell h3 { margin-bottom: 10px; }
 .cell > p:not(.cap):not(.fig) { color: var(--ink2); font-size: 15px; flex: 1; }
@@ -171,6 +177,20 @@ section { padding: clamp(90px, 11vw, 170px) 0 0; position: relative; }
 .ticks li { position: relative; padding: 13px 0 13px 30px; border-top: 1px solid var(--line); color: var(--ink2); }
 .ticks li::before { content: ''; position: absolute; left: 2px; top: 21px; width: 12px; height: 7px; border-left: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(-45deg); }
 .aside { margin: 30px 0 0; color: var(--ink2); max-width: 86ch; border-left: 2px solid var(--gold); padding-left: 18px; }
+
+/* The tasting: three pours, each beside its dish. */
+.flight { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: clamp(40px, 5vw, 72px); }
+.pour { padding: clamp(22px, 2.4vw, 34px); display: flex; flex-direction: column; border-top: 2px solid var(--gold); }
+.pour h3 { font-size: clamp(22px, 2vw, 28px); margin-bottom: 18px; }
+.pour .beside { margin: 0 0 14px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mid); font-weight: 500; }
+.pour .beside b { color: var(--ink); font-weight: 500; }
+.pour blockquote { margin: 0; flex: 1; font-size: clamp(20px, 1.9vw, 27px); font-weight: 300; line-height: 1.3; letter-spacing: -0.01em; }
+.pour .land { display: flex; align-items: center; gap: 14px; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 15px; }
+.pour .land .fit { width: 44px; height: 44px; font-size: 18px; flex-shrink: 0; }
+.ready .bento { grid-template-columns: repeat(6, 1fr); }
+.ready .bento .cell { grid-column: span 2; }
+.ready .bento .cell:nth-child(n + 4) { grid-column: span 3; }
+.ready .cell h3 { font-size: clamp(22px, 2vw, 28px); }
 
 /* A band of words that keeps moving. */
 .ticker { overflow: hidden; }
@@ -251,7 +271,9 @@ form a { color: var(--ink2); }
 
 @media (max-width: 1100px) {
   .bento { grid-template-columns: 1fr 1fr; }
-  .bento .cell.quote, .bento .cell:last-child { grid-column: 1 / -1; }
+  .ready .bento .cell, .ready .bento .cell:nth-child(n + 4) { grid-column: span 3; }
+  .ready .bento .cell:last-child { grid-column: 1 / -1; }
+  .flight { grid-template-columns: 1fr; }
   .gapgrid { grid-template-columns: 1fr 1fr; }
   .nudge.prev { left: 6px; } .nudge.next { right: 6px; }
   .nudge { top: auto; bottom: 10px; margin: 0; }
@@ -267,9 +289,11 @@ form a { color: var(--ink2); }
   .c-tabs button { flex-shrink: 0; }
   .chrome { height: 26px; } .chrome span { font-size: 10px; }
   .nudge { display: none !important; }
-  .c-foot { flex-direction: column-reverse; align-items: flex-start; gap: 12px; }
-  .split, .versus, .row, .duo, .bento, .gapgrid { grid-template-columns: minmax(0, 1fr); }
-  .console { min-width: 0; }
+  .split, .versus, .row, .duo, .bento, .ready .bento, .gapgrid { grid-template-columns: minmax(0, 1fr); }
+  .ready .bento .cell, .ready .bento .cell:nth-child(n + 4), .ready .bento .cell:last-child { grid-column: auto; }
+  .js .scenes { height: min(calc((100vw - 2 * var(--pad)) * 1.1), 62svh); }
+  .note { text-align: left; }
+  .c-cap { text-align: left; }
   .cell .fig { white-space: normal; }
   .split > div:first-child { position: static; }
   .call.us { border-left: 0; border-top: 1px solid rgba(212, 168, 75, 0.4); }

@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const BASE = 'http://localhost:4177';
 const ROOT = path.join(__dirname, '..');
-const SHOTS = ['brief', 'openings', 'shortlist', 'pitch', 'card', 'bring', 'ruled', 'sheet', 'ask'];
+const SHOTS = ['brief', 'shortlist', 'bring', 'catalogue', 'sheet', 'card', 'ask'];
 
 for (const width of [390, 1024, 1440]) {
   test(`the page renders cleanly at ${width}px`, async ({ browser }) => {
@@ -40,28 +40,32 @@ function dims(file) {
   throw new Error('no size in ' + file);
 }
 
-test('the console turns by its tabs, a section opens its screen, and a screen opens whole', async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+test('the console turns by its tabs, scrolls its pages, and a section opens its page', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(BASE + '/#console');
   const tabs = page.locator('.c-tabs button'), on = page.locator('.scene.on');
-  await expect(tabs).toHaveCount(6);
+  await expect(tabs).toHaveCount(7);
   await expect(on).toHaveAttribute('data-testid', 'shot-brief');
-  await tabs.nth(1).click();
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(on).toHaveAttribute('data-testid', 'shot-shortlist');
+  // The page's description sits between the tabs and the screen.
+  const order = await page.evaluate(() => ['.c-tabs', '.c-cap', '.note', '.screen'].map((q) => document.querySelector('.console ' + q).getBoundingClientRect().top));
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  await expect(page.locator('.c-cap')).toContainText('Their list in four figures');
+  // The page is whole inside the screen, at the screen's width, and scrolls.
+  await expect.poll(() => on.evaluate((f) => f.scrollHeight > f.clientHeight * 2)).toBe(true);
+  await expect.poll(() => on.evaluate((f) => { const im = f.querySelector('img'), i = im.getBoundingClientRect(); return Math.abs(i.width - f.clientWidth) < 3 && Math.abs(i.width / i.height - im.getAttribute('width') / im.getAttribute('height')) < 0.01; })).toBe(true);
+  await on.evaluate((f) => { f.scrollTop = 600; });
+  expect(await on.evaluate((f) => f.scrollTop)).toBe(600);
+  await tabs.nth(3).click();
+  await expect(on).toHaveAttribute('data-testid', 'shot-catalogue');
   await page.click('.nudge.next');
-  await expect(on).toHaveAttribute('data-testid', 'shot-pitch');
-  await expect(page.locator('.c-dots button')).toHaveCount(3);
-  // "See what stays in the car" under the fit list opens that screen.
-  await page.click('[data-show=ruled]');
-  await expect(on).toHaveAttribute('data-testid', 'shot-ruled');
-  await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
-  // The whole screen shows: nothing of it is cut by its frame.
-  const fits = await on.evaluate((f) => { const i = f.querySelector('img').getBoundingClientRect(), b = f.getBoundingClientRect(); return Math.abs(i.width / i.height - 1.6) < 0.01 && i.height <= b.height + 1; });
-  expect(fits).toBe(true);
+  await expect(on).toHaveAttribute('data-testid', 'shot-sheet');
+  // "See them in the Brief" under the gaps opens the Brief at its openings.
+  await page.click('[data-show=brief]');
+  await expect(on).toHaveAttribute('data-testid', 'shot-brief');
+  await expect.poll(() => on.evaluate((f) => f.scrollTop)).toBeGreaterThan(300);
   await on.locator('.frame').click();
   await expect(page.locator('#zoom img')).toBeVisible();
-  expect(await page.locator('#zoom img').getAttribute('src')).toBe('img/ruled.jpg');
+  expect(await page.locator('#zoom img').getAttribute('src')).toBe('img/brief.jpg');
   await page.keyboard.press('Escape');
   await expect(page.locator('#zoom')).toBeHidden();
   await page.close();
@@ -93,6 +97,8 @@ test('the app the pictures come from holds only the invented restaurant and port
   const now = await page.evaluate(() => { const b = SellerMatch.brief(); return { fits: b.shortlist.map((f) => [f.score, f.landing.bottle, f.landing.glass]), titles: b.openings.map((o) => o.title), openings: b.openings.length, listings: SellerMatch.all().length }; });
   expect(F.fits.map((f) => [f.score, f.bottle, f.glass]), 'run npm run site:agency:shots').toEqual(now.fits);
   for (const g of F.gaps) expect(now.titles, g.title).toContain(g.title);
+  const says = await page.evaluate(() => SellerMatch.brief().shortlist.flatMap((f) => (f.pitch.pairings || []).map((x) => x.why)));
+  for (const x of F.pours) expect(says, x.name).toContain(x.why);
   expect([F.counts.openings, F.counts.listings]).toEqual([now.openings, now.listings]);
   expect(errors).toEqual([]);
   await page.close();

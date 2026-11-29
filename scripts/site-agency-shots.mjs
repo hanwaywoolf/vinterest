@@ -4,7 +4,8 @@
 //
 // The pictures are the app's real screens (docs/seller.md), bundled by scripts/site-agency.mjs on the site's
 // invented restaurant and portfolio (site/agency/demo/) and opened here in a browser at a laptop's size: each is
-// the whole screen as a rep sees it, never a part cut out of one. Each is saved at two device pixels to one as
+// the whole page as a rep sees it, from its top to its foot, never a part cut out of one, so the site's console can
+// scroll it. Each is saved at two device pixels to one as
 // site/agency/img/<name>.jpg with a half-size copy (<name>-1x.jpg), and its size goes into img/sizes.json.
 //
 // img/facts.json is what the page writes large in its own type: the gaps the engine found, the shortlist with its
@@ -45,17 +46,18 @@ function serve() {
   });
 }
 
-// The pictures. Each opens a tab and does what a rep would; `top` scrolls the page so that element leads the screen.
+// The pictures. Each opens a tab and does what a rep would. A page is taken whole, top to bottom (the window is made
+// as tall as the page), so the site's console can scroll it; `fixed` keeps the window a laptop's height, for a panel
+// pinned to its corner. `marks` records how far down the page an element starts, for a link that scrolls there.
+const TALLEST = 7000;
 const SHOTS = [
-  { name: 'brief', tab: 'brief' },
-  { name: 'openings', tab: 'brief', top: 'seller-openings' },
-  { name: 'shortlist', tab: 'shortlist', click: 'seller-all-summary' },
-  { name: 'pitch', tab: 'shortlist', top: 'seller-bottle' },
-  { name: 'card', tab: 'shortlist', click: 'seller-all-summary', open: 1 },
+  { name: 'brief', tab: 'brief', marks: { openings: 'seller-openings' } },
+  { name: 'shortlist', tab: 'shortlist' },
   { name: 'bring', tab: 'bring' },
-  { name: 'ruled', tab: 'catalogue', click: 'seller-filter-out' },
+  { name: 'catalogue', tab: 'catalogue' },
   { name: 'sheet', tab: 'sheet' },
-  { name: 'ask', tab: 'shortlist', click: 'seller-all-summary', ask: true },
+  { name: 'card', tab: 'shortlist', click: 'seller-all-summary', open: 1, within: 'seller-card-layer' },
+  { name: 'ask', tab: 'shortlist', click: 'seller-all-summary', ask: true, fixed: true },
 ];
 
 async function open(browser) {
@@ -87,6 +89,8 @@ async function facts(browser) {
       venue: B.venue.name, agency: B.agency.name,
       counts: { openings: n(B.openings), answered: n(B.answered), fits: n(B.fits), ruled: n(B.ruled), listings: all.length, short: B.shortlist.length },
       gaps: picks.map(gap), tags: B.openings.map((o) => o.title),
+      // Three pours for a tasting, each with the dish it's set beside and the line said as it's poured.
+      pours: ((used) => B.shortlist.slice(1).filter((f) => f.pitch.written && (f.pitch.pairings || []).some((x) => x.why)).filter((f, i) => i % 2 === 0).slice(0, 3).map((f) => { const x = f.pitch.pairings.find((y) => y.why && !used.has(y.dish.id)) || f.pitch.pairings.find((y) => y.why); used.add(x.dish.id); return { id: f.item.id, name: name(f.item), vintage: f.item.vintage || null, score: f.score, bottle: f.landing.bottle, glass: f.landing.glass, dish: x.dish.name, why: x.why }; }))(new Set()),
       fits: B.shortlist.map((f) => ({ score: f.score, word: f.word, name: name(f.item), vintage: f.item.vintage || null, type: f.item.type, answers: (f.primary && f.primary.title) || (f.fills[0] && f.fills[0].title) || '', bottle: f.landing && f.landing.bottle, glass: f.landing && f.landing.glass })),
       say: B.shortlist[0].pitch.say, sayOf: name(B.shortlist[0].item),
     };
@@ -113,17 +117,26 @@ async function main() {
       if (s.click) await page.click(`[data-testid=${s.click}]`);
       if (s.open != null) await page.locator('[data-testid=seller-bottle-name]').nth(s.open).click();
       if (s.ask) { await page.click('[data-testid=seller-ask-open]'); await page.fill('[data-testid=seller-ask-box]', ASK.q); await page.press('[data-testid=seller-ask-box]', 'Enter'); await page.waitForSelector('[data-testid=seller-ask-a]'); }
-      if (s.top) await page.evaluate((id) => { const el = document.querySelector(`[data-testid=${id}]`); let sc = el.parentElement; while (sc && !/auto|scroll/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement; sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 18; }, s.top);
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(400);
+      // Make the window as tall as the page, so the picture is the whole page.
+      let h = H;
+      if (!s.fixed) for (let i = 0; i < 4; i++) {
+        const extra = await page.evaluate((within) => { const root = (within && document.querySelector(`[data-testid=${within}]`)) || document.body; return Math.max(0, ...[root, ...root.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.scrollHeight - e.clientHeight)); }, s.within);
+        if (extra < 2) break;
+        h = Math.min(TALLEST, h + extra); await page.setViewportSize({ width: W, height: h }); await page.waitForTimeout(350);
+      }
+      const marks = {};
+      for (const [k, id] of Object.entries(s.marks || {})) marks[k] = Math.round(await page.evaluate((id) => document.querySelector(`[data-testid=${id}]`).getBoundingClientRect().top, id));
+      await page.waitForTimeout(300);
       if (errors.length) throw new Error(`site-agency-shots: "${s.name}": ${errors[0]}`);
       const file = path.join(IMG, `${s.name}.jpg`);
       await page.screenshot({ path: file, type: 'jpeg', quality: 84 });
       // The half-size copy, for a screen with one device pixel to a CSS pixel.
       const half = await page.evaluate(async ({ b64, w, h }) => { const img = new Image(); img.src = 'data:image/jpeg;base64,' + b64; await img.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h); return c.toDataURL('image/jpeg', 0.84).split(',')[1]; },
-        { b64: fs.readFileSync(file).toString('base64'), w: W, h: H });
+        { b64: fs.readFileSync(file).toString('base64'), w: W, h });
       fs.writeFileSync(path.join(IMG, `${s.name}-1x.jpg`), Buffer.from(half, 'base64'));
-      sizes[s.name] = { w: W * 2, h: H * 2 };
-      console.log(`  ${s.name}.jpg ${W * 2}x${H * 2} (${(fs.statSync(file).size / 1024).toFixed(0)} KB)`);
+      sizes[s.name] = { w: W * 2, h: h * 2, ...(Object.keys(marks).length ? { marks } : {}) };
+      console.log(`  ${s.name}.jpg ${W * 2}x${h * 2} (${(fs.statSync(file).size / 1024).toFixed(0)} KB)`);
       await page.close();
     }
   } finally { await browser.close(); srv.close(); }

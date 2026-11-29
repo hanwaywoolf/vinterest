@@ -100,18 +100,19 @@ export async function build(opt = {}) {
   const css = fs.readFileSync(path.join(SRC, 'site.css'), 'utf8'), js = fs.readFileSync(path.join(SRC, 'site.js'), 'utf8');
   // opt.lenient: the shots script builds before the pictures exist.
   // A picture as the page writes it: its measured size (so nothing moves as it loads) and its half-size copy.
-  const shot = (name) => { const s = sizes[name]; if (!s) { if (opt.lenient) return `src="img/${name}.jpg"`; throw new Error(`site-agency: no picture "${name}" (run npm run site:agency:shots)`); } return `src="img/${name}.jpg" srcset="img/${name}-1x.jpg ${Math.round(s.w / 2)}w, img/${name}.jpg ${s.w}w" width="${s.w}" height="${s.h}"`; };
+  const shot = (name) => { const s = sizes[name]; if (!s) { if (opt.lenient) return `src="img/${name}.jpg"`; throw new Error(`site-agency: no picture "${name}" (run npm run site:agency:shots)`); } return `src="img/${name}.jpg" srcset="img/${name}-1x.jpg ${Math.round(s.w / 2)}w, img/${name}.jpg ${s.w}w" width="${s.w}" height="${s.h}"${s.marks ? ` data-marks='${JSON.stringify(s.marks)}'` : ''}`; };
   // What the page writes large in its own type comes from the engine, read out by the shots script (img/facts.json).
   const F = fs.existsSync(path.join(SRC, 'img/facts.json')) ? JSON.parse(fs.readFileSync(path.join(SRC, 'img/facts.json'), 'utf8')) : null;
   if (!F && !opt.lenient) throw new Error('site-agency: no img/facts.json (run npm run site:agency:shots)');
   const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const f = F || { counts: {}, gaps: [], fits: [], kpis: [], bring: [], say: '', sayOf: '' };
+  const f = F || { counts: {}, gaps: [], fits: [], pours: [], kpis: [], bring: [], say: '', sayOf: '' };
   const gaps = f.gaps.map((g) => `<article class="gap spot k-${esc(g.kind)}"><p class="tag">${esc(g.tag)}</p><h3>${esc(g.title)}</h3><p class="fact">${esc(g.fact)}</p><p class="bring"><span>You'd bring</span><b class="fit" style="--fit:${g.bring.score}">${g.bring.score}</b><em>${esc(g.bring.name)}</em></p></article>`).join('\n      ');
   const fits = f.fits.map((x) => `<li style="--fit:${x.score}"><b class="fit" data-count="${x.score}">${x.score}</b><div class="what"><h3>${esc(x.name)}${x.vintage ? ' ' + x.vintage : ''}</h3><p>${esc(x.answers)}</p></div><p class="land"><span>$${x.bottle}<i>on their list</i></span>${x.glass ? `<span>$${x.glass}<i>by the glass</i></span>` : ''}</p><i class="bar"></i></li>`).join('\n      ');
+  const pours = (f.pours || []).map((x, i) => `<li class="pour spot" style="--fit:${x.score}"><p class="cap gold">Pour ${i + 1}</p><h3>${esc(x.name)}${x.vintage ? ' ' + x.vintage : ''}</h3><p class="beside">Beside their <b>${esc(x.dish)}</b></p><blockquote>&ldquo;${esc(x.why)}&rdquo;</blockquote><p class="land"><b class="fit">${x.score}</b><span>$${x.bottle} on their list${x.glass ? ` &middot; $${x.glass} a glass` : ''}</span></p></li>`).join('\n      ');
   const kpi = (label) => ((f.kpis.find((k) => k[0] === label) || [])[1] || '');
   const c = f.counts;
   const vars = {
-    GAPS: gaps, FITS: fits, N_OPENINGS: String(c.openings || ''), N_ANSWERED: String(c.answered || ''), N_LISTINGS: String(c.listings || ''), N_FITS: String(c.fits || ''), N_RULED: String(c.ruled || ''),
+    GAPS: gaps, FITS: fits, POURS: pours, N_OPENINGS: String(c.openings || ''), N_ANSWERED: String(c.answered || ''), N_LISTINGS: String(c.listings || ''), N_FITS: String(c.fits || ''), N_RULED: String(c.ruled || ''),
     N_SHORT: String(c.short || ''), N_NOOPEN: String((c.listings || 0) - (c.fits || 0) - (c.ruled || 0)), MULTIPLE: esc(kpi('Their multiple')), GLASS: esc(kpi('Their glass')),
     CARRY: esc((f.bring[0] || [])[0] || ''), SAY: esc(f.say), SAY_OF: esc(f.sayOf),
     ORIGIN: origin, FONTS_V: hash(fs.readFileSync(path.join(OUT, 'fonts/fonts.css'), 'utf8')), CSS_V: hash(css), JS_V: hash(js), YEAR: String(new Date().getFullYear()),

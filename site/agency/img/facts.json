@@ -94,6 +94,38 @@
   "No Amarone on the list",
   "No Icewine on the list"
  ],
+ "pours": [
+  {
+   "id": "c-28340",
+   "name": "Stonebridge Estate Chardonnay, Beamsville Bench",
+   "vintage": 2023,
+   "score": 82,
+   "bottle": 80,
+   "glass": 19,
+   "dish": "East Coast Oysters",
+   "why": "Enough acidity for the mignonette, and the creamy texture is kind to a briny oyster."
+  },
+  {
+   "id": "c-51203",
+   "name": "Harlow Ridge Cabernet Sauvignon, Alexander Valley",
+   "vintage": 2021,
+   "score": 82,
+   "bottle": 130,
+   "glass": 30,
+   "dish": "Dry-Aged Ribeye, 14oz",
+   "why": "Firm tannin for the fat, dark fruit for the char, and cedar beside bone marrow butter."
+  },
+  {
+   "id": "c-19078",
+   "name": "Cantina Roccabruna Pecorino, Terre di Chieti",
+   "vintage": 2024,
+   "score": 68,
+   "bottle": 65,
+   "glass": 15,
+   "dish": "Burrata & Roasted Squash",
+   "why": "Sage in the wine, crispy sage on the plate."
+  }
+ ],
  "fits": [
   {
    "score": 88,
