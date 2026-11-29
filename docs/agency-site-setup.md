@@ -110,7 +110,9 @@ or laid over anything else).
 
 - **The hero** is the claim at the screen's width, one sentence under it and four figures that count up.
 - **The console** (`#console`) is the platform itself, as the Teams site shows its console: the app's own pages,
-  one at a time in a window as wide as the browser allows. Each picture is a whole page from its top to its foot,
+  one at a time on a laptop's screen, as the Teams site shows its console (a lid, a 16 by 10 screen, a base), never
+  wider than lets the whole laptop sit inside the window's height, so there is page either side of it to scroll
+  past without scrolling the demo. Each picture is a whole page from its top to its foot,
   and it scrolls inside the window as it does in the app. Its tabs are the app's pages (Brief, Shortlist, What to
   bring, Catalogue, Cheat sheet, Wine card, Ask Vinny). The tab's description sits between the tabs and the
   window, with one small line under it (scroll, click to open full size, the data is invented). It turns by itself

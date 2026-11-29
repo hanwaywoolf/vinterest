@@ -50,6 +50,10 @@ test('the console turns by its tabs, scrolls its pages, and a section opens its 
   const order = await page.evaluate(() => ['.c-tabs', '.c-cap', '.note', '.screen'].map((q) => document.querySelector('.console ' + q).getBoundingClientRect().top));
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   await expect(page.locator('.c-cap')).toContainText('Their list in four figures');
+  // The console is a laptop that fits in the window with page either side of it to scroll past.
+  const lap = await page.evaluate(() => { const r = document.querySelector('.console .screen').getBoundingClientRect(), b = document.querySelector('.console .base').getBoundingClientRect(); return { side: r.left, tall: b.bottom - r.top }; });
+  expect(lap.side).toBeGreaterThan(120);
+  expect(lap.tall).toBeLessThan(900 - 100);
   // The page is whole inside the screen, at the screen's width, and scrolls.
   await expect.poll(() => on.evaluate((f) => f.scrollHeight > f.clientHeight * 2)).toBe(true);
   await expect.poll(() => on.evaluate((f) => { const im = f.querySelector('img'), i = im.getBoundingClientRect(); return Math.abs(i.width - f.clientWidth) < 3 && Math.abs(i.width / i.height - im.getAttribute('width') / im.getAttribute('height')) < 0.01; })).toBe(true);

@@ -81,38 +81,35 @@ section { padding: clamp(90px, 11vw, 170px) 0 0; position: relative; }
 
 /* The platform: the app's own screens, whole, in a console the visitor turns by its tabs. */
 .platform { padding-top: clamp(44px, 6vw, 80px); }
-/* As wide as the window allows; the screen inside it is a laptop's shape, or as tall as the window leaves, and the
-   page in it scrolls. */
-.console { max-width: 1760px; margin: 0 auto; padding: 0 var(--pad); }
+/* The console sits in a laptop, as the Teams site's does: never wider than lets the whole laptop sit inside the
+   window's height, so there is page either side of it to scroll past without scrolling the demo. */
+.console { max-width: calc(min(1120px, max(520px, calc((100svh - 330px) * 1.6))) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
 .c-tabs { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
 .c-tabs button { padding: 12px 18px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.6); color: var(--ink2); font: 500 12px/1 'Poppins', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
 .c-tabs button:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.4); }
 .c-tabs button[aria-selected=true] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
-.screen { position: relative; border-radius: 10px; padding: 1px; background: conic-gradient(from var(--spin), rgba(212, 168, 75, 0.9), rgba(255, 255, 255, 0.1) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(212, 168, 75, 0.9) 75%, rgba(255, 255, 255, 0.1) 87%, rgba(212, 168, 75, 0.9)); animation: spin 14s linear infinite; box-shadow: 0 60px 160px rgba(212, 168, 75, 0.16), 0 30px 80px rgba(0, 0, 0, 0.8); transform-origin: 50% 0; transition: transform 1.3s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 1s; }
-@keyframes spin { to { --spin: 360deg; } }
-.js .screen:not(.in) { transform: perspective(1800px) rotateX(16deg) scale(0.93); opacity: 0.4; }
-.chrome { position: relative; display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; background: #0c0c0c; border-radius: 9px 9px 0 0; }
-.chrome i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
-.chrome span { margin: 0 auto; transform: translateX(-24px); font-size: 12px; color: var(--mid); letter-spacing: 0.04em; }
-.chrome .prog { position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
-.console.playing .chrome .prog { animation: fill var(--dwell, 6s) linear both; }
+.screen { position: relative; border-radius: 18px 18px 6px 6px; padding: 12px 12px 14px; background: #161616; box-shadow: inset 0 0 0 1px #3a3a3a, 0 0 0 1px rgba(212, 168, 75, 0.22), 0 60px 150px rgba(212, 168, 75, 0.16), 0 40px 90px -30px rgba(0, 0, 0, 0.9); transform-origin: 50% 100%; transition: transform 1.3s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 1s; }
+.js .screen:not(.in) { transform: perspective(1800px) rotateX(-22deg); opacity: 0.4; }
+.screen .prog { position: absolute; left: 12px; right: 12px; top: 11px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; z-index: 2; }
+.console.playing .screen .prog { animation: fill var(--dwell, 6s) linear both; }
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.scenes { position: relative; background: #000; border-radius: 0 0 9px 9px; overflow: hidden; }
+.base { height: 16px; margin: 0 -2.5%; border-radius: 0 0 16px 16px; background: linear-gradient(#2c2c2c, #131313); box-shadow: 0 2px 0 #0a0a0a; }
+.base::after { content: ''; display: block; width: 16%; height: 6px; margin: 0 auto; border-radius: 0 0 8px 8px; background: #0a0a0a; }
+.scenes { position: relative; background: #000; border-radius: 6px; overflow: hidden; }
 .scene { margin: 0; }
 .scene .frame { display: block; width: 100%; padding: 0; border: 0; background: #000; cursor: zoom-in; }
 .scene img { width: 100%; }
 .scene figcaption { padding: 12px 16px 26px; color: var(--ink2); font-size: 15px; }
 .scene { max-height: 80svh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(212, 168, 75, 0.6) #0a0a0a; }
 .scene::-webkit-scrollbar { width: 10px; } .scene::-webkit-scrollbar-track { background: #0a0a0a; } .scene::-webkit-scrollbar-thumb { background: rgba(212, 168, 75, 0.55); }
-/* A laptop's shape where the window is tall enough for it, else as tall as the window leaves; always the full width. */
-.js .scenes { height: clamp(220px, min(calc((100vw - 2 * var(--pad)) * 0.625), calc(100svh - 250px)), 1100px); }
+.js .scenes { aspect-ratio: 16 / 10; }
 .js .scene { max-height: none; }
 .js .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: scale(1.012); transition: opacity 0.5s ease, transform 0.7s ease, visibility 0s 0.5s; }
 .js .scene.on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.5s ease, transform 0.7s ease; }
 .js .scene figcaption { display: none; }
 .nudge { display: none; position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -4px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.8); color: var(--ink); font-size: 18px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
 .js .nudge { display: block; }
-.nudge.prev { left: -23px; } .nudge.next { right: -23px; }
+.nudge.prev { left: -64px; } .nudge.next { right: -64px; }
 .nudge:hover { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 .c-cap { display: none; margin: 0 auto; max-width: 70ch; text-align: center; color: var(--ink); font-size: clamp(17px, 1.5vw, 21px); font-weight: 300; min-height: 1.55em; }
 .js .c-cap { display: block; }
@@ -260,7 +257,7 @@ form a { color: var(--ink2); }
 .js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  h1 b, h2 b, .screen, .ticker > div, .js .hero > *, .console.playing .chrome .prog { animation: none; }
+  h1 b, h2 b, .ticker > div, .js .hero > *, .console.playing .screen .prog { animation: none; }
   .js .reveal, .js .screen:not(.in) { opacity: 1; transform: none; transition: none; }
   .js .fitlist li .bar { transform: none; transition: none; }
   .js .scene { transition: none; }
@@ -275,8 +272,8 @@ form a { color: var(--ink2); }
   .ready .bento .cell:last-child { grid-column: 1 / -1; }
   .flight { grid-template-columns: 1fr; }
   .gapgrid { grid-template-columns: 1fr 1fr; }
-  .nudge.prev { left: 6px; } .nudge.next { right: 6px; }
-  .nudge { top: auto; bottom: 10px; margin: 0; }
+  .nudge.prev { left: 18px; } .nudge.next { right: 18px; }
+  .nudge { top: auto; bottom: 22px; margin: 0; }
 }
 @media (max-width: 760px) {
   body { font-size: 16px; }
@@ -287,11 +284,10 @@ form a { color: var(--ink2); }
   .c-tabs { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); }
   .c-tabs::-webkit-scrollbar { display: none; }
   .c-tabs button { flex-shrink: 0; }
-  .chrome { height: 26px; } .chrome span { font-size: 10px; }
+  .screen { padding: 7px 7px 9px; border-radius: 12px 12px 4px 4px; } .screen .prog { left: 7px; right: 7px; top: 6px; }
   .nudge { display: none !important; }
   .split, .versus, .row, .duo, .bento, .ready .bento, .gapgrid { grid-template-columns: minmax(0, 1fr); }
   .ready .bento .cell, .ready .bento .cell:nth-child(n + 4), .ready .bento .cell:last-child { grid-column: auto; }
-  .js .scenes { height: min(calc((100vw - 2 * var(--pad)) * 1.1), 62svh); }
   .note { text-align: left; }
   .c-cap { text-align: left; }
   .cell .fig { white-space: normal; }
