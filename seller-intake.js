@@ -69,7 +69,7 @@ const SellerIntake={
   prices(text){ return (String(text||'').match(/(?:[$£€]\s?\d{1,4}(?:\.\d{2})?)|(?:^|\s)\d{1,3}(?:\.\d{2})?\s*$/gm)||[]).length; },
   /* A page's links sorted into the three things we want, best first. */
   sort(page){ const host=h=>{ try{ return new URL(h).hostname.replace(/^www\./,''); }catch(e){ return ''; } }, home=host(page.url), out={list:[],menu:[],drinks:[]};
-    (page.links||[]).forEach(l=>{ const path=(()=>{ try{ return decodeURIComponent(new URL(l.href).pathname); }catch(e){ return ''; } })(), words=(l.text+' '+path.replace(/[-_/.+]+/g,' ')).toLowerCase(), pdf=/\.pdf($|\?)/i.test(l.href), same=host(l.href)===home;
+    (page.links||[]).forEach(l=>{ const path=(()=>{ try{ return decodeURIComponent(new URL(l.href).pathname); }catch(e){ return ''; } })(), words=(l.text+' '+path.replace(/[-_/.+\s]+/g,' ')).toLowerCase(), pdf=/\.pdf($|\?)/i.test(l.href), same=host(l.href)===home;
       if(l.href.replace(/[#?].*$/,'')===page.url.replace(/[#?].*$/,'')||this.SKIP.test(l.text)||(!pdf&&!same)) return; if(this.SKIP.test(path)&&!pdf) return;
       ['list','drinks','menu'].some(k=>{ if(!this.WORDS[k].test(words)) return false; out[k].push({...l,pdf,score:(pdf?4:0)+(this.PREFER[k].test(words)?2:0)+(this.WORDS[k].test(l.text)?1:0)-(k==='menu'&&this.SKIP.test(words)?3:0)}); return true; }); });
     Object.values(out).forEach(a=>a.sort((x,y)=>y.score-x.score)); return out; },
@@ -79,16 +79,18 @@ const SellerIntake={
     if(j.kind==='pdf') return {file:await this.prepare({kind:'pdf',data:j.data,name:`${from} (PDF)`,web:j.url}),page:null};
     if(j.kind==='image'){ const data=await this._image(j); return data?{file:{kind:'image',data,name:`${from} (picture)`,web:j.url},page:null}:{file:null,page:null}; }
     return {file:this.prices(j.text)>=this.MIN_PRICES?{kind:'text',data:j.text,name:`${from} (web page)`,web:j.url}:null,page:j}; },
+  /* A link that says it is both (a "Drink Menu" behind "Full Wine List") is read for both. */
+  _also(link,kind){ const w=(link.text+' '+link.href.replace(/%20|[-_/.+]+/g,' ')).toLowerCase(); return ['list','drinks'].filter(k=>k!==kind&&this.WORDS[k].test(w)); },
   MIN_PRICES:6,
   /* Resolves to {name, host, found:{list:[file], menu:[file], drinks:[file]}, missing:[kind], notes:[text]}. onStep(text) says what it's doing. */
   async web(address,onStep){ const say=t=>{ try{ onStep&&onStep(t); }catch(e){} }, found={list:[],menu:[],drinks:[]}, notes=[], L=this.KINDS;
     say('Opening their website'); const home=await this._get(address); if(home.kind!=='page'){ throw new Error('That address is a file, not a website. Download it and add it below.'); }
     const host=home.host, pools=this.sort(home), tried=new Set(), name=String(home.title||'').split(/\s[|\-–—·:]\s/)[0].trim().slice(0,60);
     const take=async(kind,link)=>{ if(tried.has(kind+link.href)) return false; tried.add(kind+link.href); say(`Reading their ${L[kind].label.toLowerCase()}`);
-      let got; try{ got=await this._file(link,L[kind].label,host); }catch(e){ notes.push(`${L[kind].label}: ${e.message}`); return false; }
-      if(got.file){ found[kind].push(got.file); return true; }
-      // A page that only lists its files (a "Menus" page): its own links are looked through once.
+      let got; const also=['list','drinks'].includes(kind)?this._also(link,kind):[]; try{ got=await this._file(link,L[kind].label,host); }catch(e){ notes.push(`${L[kind].label}: ${e.message}`); return false; }
+      // A page's own links are looked through once, whether or not it was the thing itself: the menu page is where the wine list's PDF is linked.
       if(got.page){ const deeper=this.sort(got.page); ['list','drinks','menu'].forEach(k=>deeper[k].forEach(l=>{ if(!pools[k].some(x=>x.href===l.href)) pools[k].push({...l,deep:true}); })); Object.values(pools).forEach(a=>a.sort((x,y)=>y.score-x.score)); }
+      if(got.file){ found[kind].push(got.file); also.forEach(k=>{ if(!found[k].length){ found[k].push({...got.file,name:got.file.name.replace(L[kind].label,L[k].label)}); tried.add(k+link.href); } }); return true; }
       return false; };
     for(const kind of ['menu','list','drinks']){ for(let n=0;n<3&&!found[kind].length&&pools[kind].length;n++){ const link=pools[kind].find(l=>!tried.has(kind+l.href)); if(!link) break; await take(kind,link); } }
     // A second look once menu pages have shown their own links.
