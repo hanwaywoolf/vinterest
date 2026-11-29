@@ -102,21 +102,27 @@ const SellerMatch = {
     {k:'prosecco',label:'Prosecco',t:s=>s.kind==='sparkling'&&s.lead==='Glera'},
     {k:'nzsb',label:'New Zealand Sauvignon Blanc',t:s=>s.kind==='white'&&s.lead==='Sauvignon Blanc'&&s.country==='New Zealand'},
     {k:'pg',label:'Pinot Grigio',t:s=>s.kind==='white'&&/^Pinot Gri/.test(s.lead||'')},
-    {k:'chard',label:'New World Chardonnay',t:s=>s.kind==='white'&&s.lead==='Chardonnay'&&!['France','Italy'].includes(s.country)},
+    {k:'chard',label:'New World Chardonnay',t:s=>s.kind==='white'&&s.lead==='Chardonnay'&&!SellerMatch.OLD.includes(s.country)},
     {k:'provrose',label:'Provence rosé',t:s=>s.kind==='rosé'&&s.region==='Provence'},
-    {k:'pinot',label:'New World Pinot Noir',t:s=>s.kind==='red'&&s.lead==='Pinot Noir'&&!['France','Italy'].includes(s.country)},
-    {k:'cab',label:'New World Cabernet Sauvignon',t:s=>s.kind==='red'&&s.lead==='Cabernet Sauvignon'&&!['France','Italy'].includes(s.country)},
+    {k:'pinot',label:'New World Pinot Noir',t:s=>s.kind==='red'&&s.lead==='Pinot Noir'&&!SellerMatch.OLD.includes(s.country)},
+    {k:'cab',label:'New World Cabernet Sauvignon',t:s=>s.kind==='red'&&s.lead==='Cabernet Sauvignon'&&!SellerMatch.OLD.includes(s.country)},
     {k:'malbec',label:'Malbec',t:s=>s.kind==='red'&&s.lead==='Malbec'},
     {k:'rioja',label:'Rioja',t:s=>s.kind==='red'&&s.region==='Rioja'},
     {k:'amarone',label:'Amarone',t:s=>s.kind==='red'&&/amarone|amaron\b/.test(s.text)},
     {k:'barolo',label:'Barolo',t:s=>s.kind==='red'&&/barolo/.test(s.text)},
+    {k:'picpoul',label:'Picpoul',t:s=>s.kind==='white'&&/picpoul|piquepoul/.test(s.text)},
+    {k:'chablis',label:'Chablis',t:s=>s.kind==='white'&&/chablis/.test(s.text)},
+    {k:'sancerre',label:'Sancerre',t:s=>s.kind==='white'&&/sancerre/.test(s.text)},
     {k:'port',label:'Port',t:s=>s.kind==='fortified'},
     {k:'icewine',label:'Icewine',t:s=>s.kind==='sweet'&&/icewine|ice wine/.test(s.text)},
   ],
+  OLD:['France','Italy','Spain','Portugal','Germany','Austria','Greece','Hungary','Switzerland','Slovenia','Croatia','Georgia'],
+  /* The ones asked for in this market (SellerMarket's `calls`): Icewine in Ontario, Picpoul and Chablis in the UK, Sancerre in the US. */
+  calls(){ const ks=SellerMarket.get().calls; return this.CALLS.filter(c=>ks.includes(c.k)); },
   FAR_X:1.6, GLASS_ROOM:1.3, MIX_SHARE:0.2,
   /* What the list has where a wine guests ask for by name would be: the same colour from the same country, or the
      same grape from somewhere else. */
-  CALL_HOME:{rioja:['red','Spain'],amarone:['red','Italy'],port:['sweet',null],icewine:['sweet',null],provrose:['rosé',null],chard:['white',null],cab:['red',null],malbec:['red',null],nzsb:['white',null],pg:['white',null],pinot:['red',null],prosecco:['sparkling',null],champagne:['sparkling',null],barolo:['red','Italy']},
+  CALL_HOME:{picpoul:['white',null],chablis:['white',null],sancerre:['white',null],rioja:['red','Spain'],amarone:['red','Italy'],port:['sweet',null],icewine:['sweet',null],provrose:['rosé',null],chard:['white',null],cab:['red',null],malbec:['red',null],nzsb:['white',null],pg:['white',null],pinot:['red',null],prosecco:['sparkling',null],champagne:['sparkling',null],barolo:['red','Italy']},
   CALL_GRAPE:{chard:'Chardonnay',cab:'Cabernet Sauvignon',malbec:'Malbec',nzsb:'Sauvignon Blanc',pg:'Pinot Grigio',pinot:'Pinot Noir'},
   _callFact(c,ws,S){ const M=n=>TeamData.money(Math.round(n)), h=this.CALL_HOME[c.k]||[], g=this.CALL_GRAPE[c.k], price=w=>this._m(w.bottle), span=xs=>{ const ps=xs.map(price).filter(Boolean); return ps.length?(Math.min(...ps)===Math.max(...ps)?M(ps[0]):`${M(Math.min(...ps))} to ${M(Math.max(...ps))}`):''; };
     if(g){ const same=ws.filter(w=>S(w).lead===g&&S(w).kind===h[0]); if(same.length) return `Your ${same.length} ${g}${same.length===1?' is':'s are'} from ${[...new Set(same.map(w=>w.country))].join(' and ')}, at ${span(same)}. A guest asking for ${this._a(c.label).toLowerCase()} ${c.label} has nothing to order.`; return `There is no ${g} of any kind on the list, and it's one guests ask for by name.`; }
@@ -131,7 +137,7 @@ const SellerMatch = {
     TeamBuyer.ladder().forEach(l=>l.gaps.forEach(g=>out.push({k:'ladder:'+l.colour+':'+g.from.p,kind:'ladder',pts:16,tag:'Price gap',colour:l.colour,lo:g.from.p,hi:g.to.p,
       title:`${l.colour}: nothing between ${M(g.from.p)} and ${M(g.to.p)}`,fact:`Your ${l.colour.toLowerCase()} list steps from ${nick(g.from.w)} at ${M(g.from.p)} straight to ${nick(g.to.w)} at ${M(g.to.p)}. A guest who won't go that far has nowhere to land.`,basis:'list'})));
     // 2. Wines guests ask for by name.
-    this.CALLS.forEach(c=>{ const has=ws.filter(w=>c.t(S(w))), col=has[0]?S(has[0]).colour:null, ps=has.map(w=>this._m(w.bottle)).filter(Boolean), cheapest=ps.length?Math.min(...ps):null;
+    this.calls().forEach(c=>{ const has=ws.filter(w=>c.t(S(w))), col=has[0]?S(has[0]).colour:null, ps=has.map(w=>this._m(w.bottle)).filter(Boolean), cheapest=ps.length?Math.min(...ps):null;
       const lane=col?med(bottles.filter(w=>S(w).colour===col).map(w=>this._m(w.bottle))):0;
       if(!has.length) out.push({k:'call:'+c.k,kind:'call',pts:18,tag:'Missing',call:c,title:`No ${c.label} on the list`,fact:`${this._callFact(c,ws,S)}`,basis:'list'});
       else if(cheapest&&lane&&cheapest>=lane*this.FAR_X&&!has.some(TeamData.byGlass)) out.push({k:'call:'+c.k,kind:'call',pts:14,tag:'Out of reach',call:c,under:cheapest,title:`${c.label} starts at ${M(cheapest)}`,fact:`The only ${c.label} is ${nick(has[0])}${has.length>1?` and ${has.length-1} more`:''}, from ${M(cheapest)}; most of your ${col.toLowerCase()} bottles are around ${M(lane)}.`,basis:'list'}); });

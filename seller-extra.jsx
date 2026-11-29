@@ -74,7 +74,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
 
 /* ---- the account and the catalogue, as previews ---- */
 function _SPreview({children}){ return <div data-testid="seller-preview-note" style={{display:'flex',gap:10,alignItems:'baseline',border:'1px solid rgba(242,184,75,0.45)',background:'rgba(242,184,75,0.07)',padding:'10px 14px',marginBottom:18}}><_STag text="Preview" tone="#F2B84B"/><span style={{fontSize:14,fontFamily:C.P,color:'#fff',lineHeight:1.5}}>{children}</span></div>; }
-function SellerAccountScreen({close,B,show}){ const T=useTheme(), acc=_sAcc(), A=SellerAdmin, [tab,setTab]=React.useState('team'), [,bump]=React.useState(0), [email,setEmail]=React.useState(''), [role,setRole]=React.useState('rep'), [err,setErr]=React.useState(null);
+function SellerAccountScreen({close,B,show,start}){ const T=useTheme(), acc=_sAcc(), A=SellerAdmin, [tab,setTab]=React.useState('team'), [,bump]=React.useState(0), [email,setEmail]=React.useState(''), [role,setRole]=React.useState('rep'), [err,setErr]=React.useState(null);
   const [src,setSrc]=React.useState('feed'), [sync,setSync]=React.useState('idle'), [done,setDone]=React.useState({}), ch=React.useMemo(()=>A.changes(B),[B]), left=ch.filter(c=>!done[c.id+c.kind]);
   const invite=()=>{ const e=A.invite(email,role); setErr(e); if(!e){ setEmail(''); bump(n=>n+1); } };
   const check=()=>{ setSync('checking'); setTimeout(()=>setSync('found'),900); };
@@ -85,8 +85,8 @@ function SellerAccountScreen({close,B,show}){ const T=useTheme(), acc=_sAcc(), A
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:16,marginBottom:18}}>
       <div><div style={{..._sCaps,color:acc}}>{B.agency.name} · {B.agency.market}</div><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P,marginTop:4}}>Your <span style={{fontWeight:500,color:acc}}>account</span>.</div></div>
       <div role="button" tabIndex={0} data-testid="seller-account-close" aria-label="Close" onClick={close} style={{width:34,height:34,border:'1px solid rgba(255,255,255,0.22)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:18,fontFamily:C.P}}>×</div></div>
-    <div style={{display:'flex',gap:8,marginBottom:18}}><_SPill on={tab==='team'} onClick={()=>setTab('team')} testid="seller-account-team">Team and access</_SPill><_SPill on={tab==='cat'} onClick={()=>setTab('cat')} testid="seller-account-cat">Catalogue</_SPill><_SPill on={tab==='market'} onClick={()=>setTab('market')} testid="seller-account-market">Market</_SPill></div>
-    {tab==='market'?<SellerMarketView/>:tab==='team'?<div data-testid="seller-team">
+    <div style={{display:'flex',gap:8,marginBottom:18}}><_SPill on={tab==='team'} onClick={()=>setTab('team')} testid="seller-account-team">Team and access</_SPill><_SPill on={tab==='cat'} onClick={()=>setTab('cat')} testid="seller-account-cat">Catalogue</_SPill><_SPill on={tab==='market'} onClick={()=>setTab('market')} testid="seller-account-market">Market</_SPill><_SPill on={tab==='links'} onClick={()=>setTab('links')} testid="seller-account-links">Connections</_SPill></div>
+    {tab==='market'?<SellerMarketView/>:tab==='links'?<SellerConnections B={B} start={start}/>:tab==='team'?<div data-testid="seller-team">
       <_SPreview>How your own account will work. The people marked Sample are made up and nothing here is saved. Today everyone who signs in shares one space.</_SPreview>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12,marginBottom:18}}>
         <_STile label="Your space" value={B.agency.name} note="Its own prospects, briefs and catalogue. No other agency can see into it."/>
@@ -147,4 +147,34 @@ function SellerMarketView(){ const T=useTheme(), acc=_sAcc(), now=SellerMarket.g
       <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:640}}><thead><tr><th style={th}/>{all.map(m=><th key={m.key} style={{...th,color:m.key===now.key?acc:T.mid}}>{m.name.replace(/^the /,'')}{m.key===now.key?' · yours':''}</th>)}</tr></thead>
         <tbody>{rows.map(([label,f])=><tr key={label} data-testid="seller-market-row"><td style={{...td,color:T.ink2}}>{label}</td>{all.map(m=><td key={m.key} style={{...td,fontWeight:m.key===now.key?500:400}}>{f(m)}</td>)}</tr>)}</tbody></table></div>
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12,lineHeight:1.5}}>The matching, the fit and how a pitch is checked are the same everywhere. Where no liquor board sets the price, what the trade pays against the shop price is our estimate, and is replaced by your own bottles on real lists as they come in.</div>
+    </_SCard></div>; }
+
+/* ---- connections: what Agency plugs into, as a preview ---- */
+function SellerConnections({B,start}){ const T=useTheme(), acc=_sAcc(), A=SellerAdmin, [,bump]=React.useState(0), cs=A.connectors(), on=A.connected(), v=A.visit(B), crm=on.find(c=>c.kind==='crm');
+  const td={fontSize:14,fontFamily:C.P,color:T.ink,padding:'11px 12px 11px 0',borderTop:`1px solid ${_sLine}`,verticalAlign:'middle',lineHeight:1.4};
+  return <div data-testid="seller-links">
+    <_SPreview>How Agency fits beside what you already run. Connecting here shows what would move; nothing is sent anywhere and the customers are samples.</_SPreview>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:12,marginBottom:18}}>
+      <_STile label="Comes in" value="Your customers" note="Who they are and what each has bought from you, so a prospect starts from an account you already have"/>
+      <_STile label="Goes back" value="The visit" note="The brief, what you led with and the leave-behind, on the account where your team already looks"/>
+      <_STile label="Stays where it is" value="Everything else" note="Orders, invoices, contracts and your pipeline. Agency keeps none of them"/></div>
+    <_SCard title="What you can connect" right={`${on.length} connected`} style={{marginBottom:18}}>
+      {cs.map((c,k)=><div key={c.k} data-testid="seller-connector" style={{display:'flex',gap:16,alignItems:'center',padding:'13px 0',borderTop:k?`1px solid ${_sLine}`:'none',flexWrap:'wrap'}}>
+        <div style={{flex:1,minWidth:240}}><div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:T.ink}}>{c.name}</span><_STag text={A.KINDS[c.kind]}/>{c.first&&<_STag text={`Common in ${SellerMarket.get().name}`} tone={acc}/>}</div>
+          <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:4}}>{c.gives}</div></div>
+        {c.on?<span data-cap data-testid="seller-connected" style={{..._sCaps,color:'#6FD79C'}}>Connected</span>:null}
+        <TeamBtn small primary={!c.on} onClick={()=>{ A.connect(c.k); bump(n=>n+1); }} testid={'seller-connect-'+c.k}>{c.on?'Disconnect':'Connect'}</TeamBtn></div>)}
+    </_SCard>
+    {on.length>0&&<_SCard feat title="Your customers" right={`From ${on[0].name}`} style={{marginBottom:18}} testid="seller-accounts">
+      <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:4}}>Pick one to prepare a visit. Its name and city are filled in; you add its wine list and menu.</div>
+      <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:560}}><tbody>{A.accounts().map(a=><tr key={a.name} data-testid="seller-account-row">
+        <td style={td}><span style={{fontWeight:500}}>{a.name}</span><div style={{fontSize:13,color:T.mid}}>{a.city}</div></td>
+        <td style={{...td,color:a.cold?'#F2B84B':T.ink}}>{a.last}</td><td style={td}>{a.lines?`${a.lines} of your wines on their list`:'None of your wines yet'}</td>
+        <td style={{...td,textAlign:'right',paddingRight:0}}><TeamBtn small onClick={()=>start({name:a.name.replace(/^Sample: /,''),city:a.city})} testid="seller-account-start">Prepare a visit</TeamBtn></td></tr>)}</tbody></table></div>
+    </_SCard>}
+    <_SCard title="What goes back after a visit" right={crm?`To ${crm.name}`:'To your CRM, once one is connected'} testid="seller-visit-back">
+      <div style={{border:`1px solid ${_sLine}`,padding:'14px 16px',background:'rgba(255,255,255,0.02)'}}>
+        <div style={{..._sCaps,color:T.mid}}>Activity · {v.account} · {v.when}</div>
+        {v.lines.map((l,k)=><div key={k} style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:k?2:8}}>{l}</div>)}</div>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:10,lineHeight:1.5}}>This is {v.account} as it stands now. What they took and what they turned down is added after the meeting, and stays in your CRM as the record.</div>
     </_SCard></div>; }

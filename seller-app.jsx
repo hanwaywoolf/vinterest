@@ -40,9 +40,9 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
       <div ref={scrollRef} data-scroll style={{flex:1,minHeight:0,overflowY:'auto',padding:'26px 24px calc(env(safe-area-inset-bottom) + 40px)'}}><div style={{maxWidth:1180,margin:'0 auto'}}><ScreenErrorBoundary>
         {tab==='brief'?<SellerBrief B={B} go={go} open={setCard}/>:tab==='shortlist'?<SellerShortlist key={focus||'all'} B={B} focus={focus} open={setCard}/>:tab==='bring'?<SellerBring B={B} open={setCard}/>:tab==='catalogue'?<SellerCatalogueTab B={B} open={setCard}/>:tab==='leave'?<SellerLeaveBehind B={B} go={go}/>:<SellerSheet B={B}/>}
       </ScreenErrorBoundary></div></div>
-      {account&&<ScreenErrorBoundary><SellerAccountScreen B={B} close={()=>setAccount(false)} show={id=>{ setAccount(false); setCard(id); }}/></ScreenErrorBoundary>}
+      {account&&<ScreenErrorBoundary><SellerAccountScreen B={B} close={()=>setAccount(false)} show={id=>{ setAccount(false); setCard(id); }} start={a=>{ setAccount(false); setIntake(a); }}/></ScreenErrorBoundary>}
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
-      {intake?<ScreenErrorBoundary><SellerIntakeScreen close={()=>setIntake(false)} done={built}/></ScreenErrorBoundary>
+      {intake?<ScreenErrorBoundary><SellerIntakeScreen close={()=>setIntake(false)} done={built} start={typeof intake==='object'?intake:null}/></ScreenErrorBoundary>
         :!account&&<ScreenErrorBoundary><SellerAskVinny tab={tab} card={card} show={setCard}/></ScreenErrorBoundary>}
     </div>
   </DeckTheme.Provider>; }

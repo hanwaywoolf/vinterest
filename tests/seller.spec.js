@@ -559,3 +559,32 @@ test('a market sets what differs (money, dates, local wine, the pour, tax) and O
   await expect(page.getByTestId('seller-market-now')).toContainText('Ontario');
   expect(await page.getByTestId('seller-market-row').count()).toBeGreaterThanOrEqual(8);
 });
+
+test('the wines guests ask for by name follow the market, and New World means outside Europe', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  const r = await page.evaluate(() => { const ks = () => SellerMatch.calls().map((c) => c.k), on = ks();
+    window.VINTEREST_MARKET = 'uk'; const uk = ks(); window.VINTEREST_MARKET = 'us'; const us = ks(); window.VINTEREST_MARKET = null;
+    const chard = SellerMatch.CALLS.find((c) => c.k === 'chard').t;
+    return { on, uk, us, spain: chard({ kind: 'white', lead: 'Chardonnay', country: 'Spain' }), chile: chard({ kind: 'white', lead: 'Chardonnay', country: 'Chile' }), known: SellerMarket.all().every((m) => m.calls.every((k) => SellerMatch.CALLS.some((c) => c.k === k) && SellerMatch.CALL_HOME[k])) }; });
+  expect(r.on).toContain('icewine'); expect(r.uk).not.toContain('icewine'); expect(r.uk).toEqual(expect.arrayContaining(['picpoul', 'chablis'])); expect(r.us).toContain('sancerre'); expect(r.us).not.toContain('picpoul');
+  expect(r.spain).toBe(false); expect(r.chile).toBe(true); expect(r.known).toBe(true);
+});
+
+test('connections are a preview: what comes in, what goes back, and a customer starts a new prospect', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  await page.getByTestId('seller-agency').click(); await page.getByTestId('seller-account-links').click();
+  await expect(page.getByTestId('seller-preview-note')).toContainText('Preview');
+  expect(await page.getByTestId('seller-connector').count()).toBeGreaterThanOrEqual(6);
+  await expect(page.getByTestId('seller-accounts')).toHaveCount(0);
+  // What would be written back is the open prospect's own visit.
+  await expect(page.getByTestId('seller-visit-back')).toContainText('Eloise');
+  await page.getByTestId('seller-connect-qbo').click();
+  await expect(page.getByTestId('seller-connected')).toHaveCount(1);
+  await page.getByTestId('seller-connect-sf').click();
+  await expect(page.getByTestId('seller-visit-back')).toContainText('To Salesforce');
+  // A customer from the connection opens New prospect with its name and city filled in.
+  await page.getByTestId('seller-account-start').first().click();
+  await expect(page.getByTestId('seller-account')).toHaveCount(0);
+  await expect(page.getByTestId('seller-intake-name')).toHaveValue('The Marlowe');
+  await expect(page.getByTestId('seller-intake-city')).toHaveValue('Downtown');
+});

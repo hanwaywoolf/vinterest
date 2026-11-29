@@ -178,3 +178,13 @@ Still tied to one market, and to do before a second agency goes live:
 - the wines guests ask for by name (`CALLS`) are one list for all three markets, and "New World" is coded as not France or Italy;
 - local wine is a whole country, which is wrong for the US (a state or region is the honest unit);
 - everything is in English.
+
+### Asked for by name, per market
+
+The wines a guest asks for by name (`SellerMatch.CALLS`) are filtered by the market's `calls` (`SellerMatch.calls()`): Icewine is Ontario's alone, Picpoul and Chablis are the UK's, Sancerre the US's, and the rest are shared. The lists are our judgment of each market, not data, and are one line each to change. "New World" is every country outside `SellerMatch.OLD` (Europe's classic wine countries), where it used to mean anything not French or Italian.
+
+## Connections, as a preview
+
+Agency is not a CRM and keeps no accounts, orders, invoices or pipeline (Carey, 29 Nov 2026). It sits beside whatever the agency runs, and three things move: customers and what each has bought come in, the visit goes back, and the catalogue comes in ("Accounts and catalogue sync, as previews"). The account screen's Connections tab draws this (`SellerAdmin.connectors`, `accounts`, `visit`; `SellerConnections`): the systems to connect, a sample customer list from which "Prepare a visit" opens New prospect with the name and city filled in, and the activity that would be written back, which is the open prospect's own visit.
+
+The order to build them in comes from the market research of 29 Nov 2026 (search summaries, not vendor pages; no market-share data exists): Xero and QuickBooks Online first, since many importers have no CRM and the ledger is their customer list; then Business Central, which the wine trade systems in three regions are built on (Bevica, Drink-IT, 365WineTrade); then Salesforce (GreatVines and Ohanafy are built on it); then a file import for systems with no API (Vinosmith, Ezfocus, Vintner). An agency's sales to a restaurant, from its own ledger, are the agency's to use; the rule that a brief never uses the restaurant's sales stands.

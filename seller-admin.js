@@ -20,6 +20,25 @@ const SellerAdmin={
     {k:'manual',title:'By hand',line:'Change a price, mark a bottle out of stock or add a listing yourself. Useful between syncs, or for a one-off allocation.'}],
   columns(){ const m=SellerMarket.get(); return [[m.sku,'Listing number'],...this.COLUMNS.map(([a,b])=>[a==='Licensee price'?m.price:a,b])]; },
   COLUMNS:[['Product name','Name'],['Supplier','Producer'],['Vintage','Vintage'],['Licensee price','Price to the buyer'],['Units per case','Case size'],['Cases on hand','Stock'],['ETA','In transit']],
+  /* What Agency connects to. It keeps no accounts, orders or invoices of its own: those stay where the agency runs
+     them, and three things move. In: the customers, and what each has bought from the agency. Out: the visit. */
+  CONNECTORS:[{k:'xero',kind:'ledger',name:'Xero',gives:'Customers, invoices and what each account has bought'},
+    {k:'qbo',kind:'ledger',name:'QuickBooks Online',gives:'Customers, invoices and what each account has bought'},
+    {k:'sage',kind:'ledger',name:'Sage',gives:'Customers, invoices and what each account has bought'},
+    {k:'bc',kind:'erp',name:'Microsoft Dynamics 365 Business Central',gives:'Customers, orders, stock and prices, including the wine systems built on it'},
+    {k:'sf',kind:'crm',name:'Salesforce',gives:'Accounts and contacts in; the visit written back as an activity'},
+    {k:'hub',kind:'crm',name:'HubSpot',gives:'Companies and contacts in; the visit written back as a note'},
+    {k:'file',kind:'file',name:'A saved export',gives:'Any system with no connection of its own: a customer list as a spreadsheet'}],
+  KINDS:{ledger:'Accounts package',erp:'Trade system',crm:'CRM',file:'File'},
+  _on:{},
+  connectors(){ const first=SellerMarket.get().ledgers||[]; return this.CONNECTORS.map(c=>({...c,first:first.includes(c.k),on:!!this._on[c.k]})).sort((a,b)=>(b.first?1:0)-(a.first?1:0)); },
+  connect(k){ this._on[k]=!this._on[k]; },
+  connected(){ return this.CONNECTORS.filter(c=>this._on[c.k]); },
+  /* Sample customers a connection would bring in, each one a prospect to start from. */
+  accounts(){ return [{name:'Sample: The Marlowe',city:'Downtown',last:'Ordered 3 weeks ago',lines:6},{name:'Sample: Osteria Lupa',city:'West side',last:'Ordered 4 months ago',lines:2,cold:true},{name:'Sample: Harbour & Vine',city:'Waterfront',last:'Never ordered',lines:0,cold:true},{name:'Sample: Brasserie Colette',city:'Midtown',last:'Ordered last week',lines:11}]; },
+  /* The visit as it would be written back to the account: real, from the prospect that is open. */
+  visit(B){ const short=B.shortlist, top=short.slice(0,3).map(f=>SellerCatalogue.label(f.item));
+    return {account:B.venue.name,when:SellerMarket.date(new Date()),lines:[`Visit brief prepared: ${B.answered} openings on the list, ${short.length} bottles shortlisted.`,top.length?`Leading with ${top.join(', ')}.`:null,`${SellerMatch.bring().rows.length} bottles to carry in for tasting.`,'Leave-behind ready to send.'].filter(Boolean)}; },
   _r(n){ return Math.round(n*20)/20; },
   /* What a sync would bring: a handful of changes taken from the real catalogue, the same every time, each with what
      it does to the prospect that is open. */
