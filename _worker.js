@@ -466,6 +466,8 @@ function agencyUser(request, users) {
 }
 async function handleAgency(request, env) {
   const users = agencyUsers(env);
+  // Set but unreadable is said plainly (smart quotes or a missing brace are easy to paste in): it would otherwise look switched off.
+  if (!users && String(env.AGENCY_USERS || "").trim()) return json(503, { error: "The shared space's sign-ins couldn't be read: AGENCY_USERS must be JSON like {\"name\": \"password\"}.", code: "agency_users_invalid" });
   if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
   if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
   if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });

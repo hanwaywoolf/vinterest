@@ -418,6 +418,7 @@ test('the Worker keeps prospects behind a sign-in: a 404 until it is set up, the
   const call = async (body, auth, e = env, origin = 'https://vinterest.pages.dev') => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin, ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(body) }), e, { waitUntil() {} }); return { status: r.status, j: await r.json().catch(() => null) }; };
   try {
     expect((await call({ op: 'list' }, 'carey:grape-press-1', { ...env, AGENCY_USERS: '' })).status).toBe(404); // not set up: not there at all
+    const bad = await call({ op: 'list' }, 'carey:grape-press-1', { ...env, AGENCY_USERS: '{“carey”: “x”}' }); expect(bad.status).toBe(503); expect(bad.j.code).toBe('agency_users_invalid'); // pasted with curly quotes
     expect((await call({ op: 'list' })).status).toBe(401); expect((await call({ op: 'list' }, 'carey:wrong')).status).toBe(401); expect((await call({ op: 'list' }, 'nobody:grape-press-1')).status).toBe(401);
     expect((await call({ op: 'list' }, 'carey:grape-press-1', env, 'https://evil.example')).status).toBe(403);
     expect(seen).toEqual([]); // nothing reached the database without a sign-in
