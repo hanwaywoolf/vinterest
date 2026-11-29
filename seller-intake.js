@@ -10,9 +10,9 @@
    read. `build()` loads it (SellerProspect.put), has Seller work out each wine's style and each dish's pours
    (SellerProspect.analyse) and loads it again with that; the brief's figures are then ready and Vinny can write.
 
-   The prospect lives in memory for the visit (seller-store.js). A whole PDF goes with every call that reads part of it
-   (the browser can't cut a PDF up), so a file over the Worker's 6MB limit can't be read: MAX_FILE says so before any
-   call is made. `review()` is what the rep checks before the brief is built: the counts, each part's yield and what
+   The prospect lives in memory for the visit (seller-store.js). A PDF is cut into two-page files as it is picked
+   (`cut`), so only a part over the Worker's 6MB limit can't be read (a photo, or two pages of heavy scans): MAX_FILE
+   says so before any call is made. `review()` is what the rep checks before the brief is built: the counts, each part's yield and what
    has no price. */
 const SellerIntake={
   PURPOSE:'seller_read', AT_ONCE:3, TRIES:2, MAX_FILE:4.2*1024*1024,
@@ -21,9 +21,20 @@ const SellerIntake={
   _tpl(kind){ return kind==='list'?_loadTextSync('prompts/team-list.txt'):kind==='menu'?_loadTextSync('prompts/team-menu.txt'):_loadTextSync('prompts/seller-read-cocktails.txt'); },
   /* The file's size as sent (base64 is a third larger than the file), and whether it can go. */
   tooBig(f){ return (f.data||'').length*0.75>this.MAX_FILE; },
+  /* A PDF cut into two-page PDFs (pdf-lib, in Agency's bundle as VinterestPDF), so each call carries only the pages it
+     reads: a long list is no dearer per call, never over the Worker's size limit as a whole, and no reader has to
+     count pages. null when it's two pages or fewer, or can't be opened (then it goes whole, as before). */
+  async cut(f){ const P=TeamData.PDF_PAGES; if(!f||f.kind!=='pdf'||typeof VinterestPDF==='undefined') return null;
+    try{ const D=VinterestPDF.PDFDocument, src=await D.load(f.data,{ignoreEncryption:true}), n=src.getPageCount(), out=[]; if(n<=P) return null;
+      for(let p=0;p<n;p+=P){ const to=Math.min(n,p+P), d=await D.create(); (await d.copyPages(src,Array.from({length:to-p},(_,i)=>p+i))).forEach(x=>d.addPage(x));
+        out.push({kind:'pdf',data:await d.saveAsBase64(),span:to-p>1?`pages ${p+1} to ${to}`:`page ${p+1}`}); }
+      return out; }catch(e){ return null; } },
+  /* A picked file made ready: its parts where it could be cut, and whether any of it is too big to send. */
+  async prepare(f){ const parts=await this.cut(f); return {...f,...(parts?{parts}:{}),big:parts?parts.some(p=>this.tooBig(p)):this.tooBig(f)}; },
   /* One call per two pages of a PDF, one per photo. */
   jobs(files){ const out=[], P=TeamData.PDF_PAGES;
     files.forEach(f=>{ const name=f.name||'file';
+      if(f.parts){ f.parts.forEach(p=>out.push({f:p,label:`${name}, ${p.span}`,scope:'Read the whole document.'})); return; }
       if(f.kind==='pdf'){ const n=TeamData.pdfPages(f.data);
         for(let p=1;p<=n;p+=P){ const to=Math.min(n,p+P-1), span=to>p?`pages ${p} to ${to}`:`page ${p}`; out.push({f,label:n>1?`${name}, ${span}`:name,scope:n<=P?'Read the whole document.':`This PDF has ${n} pages. Read ONLY ${span}; another reader covers the rest.`}); } }
       else out.push({f,label:name,scope:'Read the whole image.'}); });

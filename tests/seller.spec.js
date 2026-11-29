@@ -374,4 +374,10 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   // A long PDF is read two pages a call, and a file over the limit is refused before any call.
   const jobs = await page.evaluate(() => ({ parts: SellerIntake.jobs([{ kind: 'pdf', name: 'long.pdf', data: btoa(Array.from({ length: 5 }, () => '<< /Type /Page >>').join('')) }]).map((j) => j.label), big: SellerIntake.tooBig({ data: 'x'.repeat(6 * 1024 * 1024) }), ok: SellerIntake.tooBig({ data: 'x'.repeat(1024) }) }));
   expect(jobs.parts).toEqual(['long.pdf, pages 1 to 2', 'long.pdf, pages 3 to 4', 'long.pdf, page 5']); expect(jobs.big).toBe(true); expect(jobs.ok).toBe(false);
+  // A real PDF is cut into two-page files as it's picked, so each call carries only its own pages.
+  const cut = await page.evaluate(async () => { const D = VinterestPDF.PDFDocument, d = await D.create(); for (let i = 0; i < 5; i++) d.addPage([300, 400]);
+    const f = await SellerIntake.prepare({ kind: 'pdf', name: 'real.pdf', data: await d.saveAsBase64() }), pages = []; for (const p of f.parts) pages.push((await D.load(p.data)).getPageCount());
+    return { pages, big: f.big, jobs: SellerIntake.jobs([f]).map((j) => j.label + ' | ' + j.scope), short: (await SellerIntake.prepare({ kind: 'pdf', name: 'two.pdf', data: await (await (async () => { const x = await D.create(); x.addPage(); x.addPage(); return x; })()).saveAsBase64() })).parts || null }; });
+  expect(cut.pages).toEqual([2, 2, 1]); expect(cut.big).toBe(false); expect(cut.short).toBeNull();
+  expect(cut.jobs).toEqual(['real.pdf, pages 1 to 2 | Read the whole document.', 'real.pdf, pages 3 to 4 | Read the whole document.', 'real.pdf, page 5 | Read the whole document.']);
 });

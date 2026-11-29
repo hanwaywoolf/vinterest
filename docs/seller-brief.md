@@ -65,7 +65,7 @@ These are Carey's decisions. The website must not contradict them.
 
 | Feature | Notes |
 |---|---|
-| Prospect intake, the rest | A web address instead of a file, long PDFs cut up before reading, and prospects saved to the agency's account |
+| Prospect intake, the rest | A web address instead of a file, and prospects saved to the agency's account |
 | Buyer role-play | The rep practises the pitch against Vinny playing the buyer, as Teams' guest at the table does |
 | Objection drills and quizzes | Short practice on the portfolio and on the brief |
 | Visit outcomes | What was tasted, what the buyer said, what was ordered. The route to a real propensity score |

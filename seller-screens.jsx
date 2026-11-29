@@ -402,14 +402,14 @@ function _SFiles({label,need,hint,files,add,drop,testid}){ const T=useTheme(), a
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}><span style={{..._sCaps,color:T.ink}}>{label}</span><span style={{..._sCaps,fontSize:'10px',color:need?acc:T.mid}}>{need?'Needed':'If you have it'}</span></div>
     <div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>{hint}</div>
     {files.map((f,i)=><div key={i} data-testid="seller-intake-file" style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',fontSize:14,fontFamily:C.P,color:f.big?'#F2B84B':T.ink}}>
-      <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{f.name}{f.big?' · too large to read (over 4MB): send it as photos or a smaller PDF':''}</span>
+      <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{f.name}{f.big?' · too large to read (over 4MB for two pages): send it as photos or a smaller PDF':f.parts?` · ${f.parts.length} parts`:''}</span>
       <span role="button" aria-label={'Remove '+f.name} onClick={()=>drop(i)} style={{color:T.mid,cursor:'pointer',fontSize:'18px',lineHeight:1}}>×</span></div>)}
     <input ref={ref} type="file" accept="application/pdf,.pdf,image/*" multiple data-testid={testid+'-input'} style={{display:'none'}} onChange={e=>{ add([...e.target.files]); e.target.value=''; }}/>
     <div><TeamBtn onClick={()=>ref.current&&ref.current.click()} testid={testid+'-pick'}>{files.length?'Add another file':'Choose a PDF or photos'}</TeamBtn></div>
   </div>; }
 function SellerIntakeScreen({close,done}){ const T=useTheme(), acc=_sAcc(), I=SellerIntake, phone=useLayoutSize()==='phone';
   const [form,setForm]=React.useState({name:'',city:'',currency:'CAD'}), [files,setFiles]=React.useState({list:[],menu:[],drinks:[]}), [step,setStep]=React.useState('form'), [prog,setProg]=React.useState({}), [res,setRes]=React.useState(null), [err,setErr]=React.useState(null);
-  const add=k=>picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>({...x,name:f.name,big:I.tooBig(x)})).catch(()=>null))).then(xs=>setFiles(s=>({...s,[k]:[...s[k],...xs.filter(Boolean)]})));
+  const add=k=>picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>I.prepare({...x,name:f.name})).catch(()=>null))).then(xs=>setFiles(s=>({...s,[k]:[...s[k],...xs.filter(Boolean)]})));
   const drop=k=>i=>setFiles(s=>({...s,[k]:s[k].filter((_,j)=>j!==i)}));
   const usable=k=>files[k].filter(f=>!f.big), ready=form.name.trim()&&usable('list').length>0;
   const read=async()=>{ if(!ready) return; setErr(null); setStep('reading'); setProg({});
