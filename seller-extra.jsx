@@ -18,7 +18,7 @@ function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.m
   </div>; }
 
 /* ---- the leave-behind ---- */
-function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(null), can=SellerLeave.can(B), [ids,setIds]=React.useState(()=>SellerLeave.pick(B)), [rep,setRepS]=React.useState(()=>SellerLeave.rep()), [note,setNote]=React.useState(''), [cost,setCost]=React.useState(true), [badLogo,setBadLogo]=React.useState(false);
+function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(null), can=SellerLeave.can(B), [ids,setIds]=React.useState(()=>SellerLeave.pick(B)), [rep,setRepS]=React.useState(()=>SellerLeave.rep()), [note,setNote]=React.useState(''), [cost,setCost]=React.useState(true), [spirits,setSpirits]=React.useState(true), [badLogo,setBadLogo]=React.useState(false);
   const D=SellerLeave.doc(B,ids), unwritten=B.shortlist.length-can.length;
   const setRep=p=>{ const r={...rep,...p}; setRepS(r); SellerLeave.setRep(r); };
   const flip=id=>setIds(a=>a.includes(id)?a.filter(x=>x!==id):a.length>=SellerLeave.MOST?a:[...a,id]);
@@ -37,7 +37,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
         <div><div style={lab}>Your name</div><input data-testid="seller-leave-name" value={rep.name||''} onChange={e=>setRep({name:e.target.value})} placeholder="Who the buyer met" style={_sField}/></div>
         <div><div style={lab}>How to reach you</div><input data-testid="seller-leave-contact" value={rep.contact||''} onChange={e=>setRep({contact:e.target.value})} placeholder="Phone or email" style={_sField}/></div></div>
       <div style={{marginTop:14}}><div style={lab}>A note in your own words (optional)</div><textarea data-testid="seller-leave-note" value={note} onChange={e=>setNote(e.target.value.slice(0,500))} rows={2} placeholder="Good to meet you on Tuesday. As promised, the bottles we tasted." style={{..._sField,resize:'vertical',lineHeight:1.5}}/></div>
-      <div style={{marginTop:14,display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><_SPill on={cost} onClick={()=>setCost(v=>!v)} testid="seller-leave-cost">Show what they pay</_SPill><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>The price to them and the case, beside where it lands on their list.</span></div>
+      <div style={{marginTop:14,display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><_SPill on={cost} onClick={()=>setCost(v=>!v)} testid="seller-leave-cost">Show what they pay</_SPill><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>The price to them and the case, beside where it lands on their list.</span>{D.bar.length>0&&<_SPill on={spirits} onClick={()=>setSpirits(v=>!v)} testid="seller-leave-spirits">Include spirits · {D.bar.length}</_SPill>}</div>
     </_SCard>
     {D.count>0&&<div style={{overflowX:'auto'}}><div ref={ref} data-testid="seller-leave-paper" style={{background:'#fff',color:ink,padding:'30px 32px',minWidth:720,maxWidth:860,margin:'0 auto',fontFamily:C.P}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,borderBottom:`2px solid ${ink}`,paddingBottom:12}}>
@@ -68,6 +68,11 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
           <tbody>{D.grid.rows.map(r=><tr key={r.dish.id}><td style={{...P,fontSize:'11.5px',padding:'6px 0',borderTop:`1px solid ${rule}`}}>{r.dish.name}</td>{r.cells.map((on,k)=><td key={k} style={{textAlign:'center',borderTop:`1px solid ${rule}`,padding:'6px 0'}}>{on&&<span data-testid="seller-leave-dot" style={{display:'inline-block',width:10,height:10,borderRadius:'50%',background:ink}}/>}</td>)}</tr>)}
             <tr><td style={{...cap,padding:'8px 0',borderTop:`2px solid ${ink}`}}>Dishes it pours with</td>{D.grid.covered.map((n,k)=><td key={k} style={{...P,fontSize:'13px',fontWeight:600,textAlign:'center',borderTop:`2px solid ${ink}`,padding:'8px 0'}}>{n}</td>)}</tr></tbody></table>
         {D.grid.more>0&&<div style={{...P,fontSize:'10.5px',color:mid,marginTop:6}}>And {D.grid.more} more of your dishes.</div>}</div>}
+      {spirits&&D.bar.length>0&&<div data-testid="seller-leave-bar" style={{borderTop:`1px solid ${rule}`,marginTop:18,paddingTop:18,breakInside:'avoid'}}>
+        <div style={cap}>Beyond the wine</div>
+        {D.bar.map(s=><div key={s.id} data-testid="seller-leave-spirit" style={{display:'flex',justifyContent:'space-between',gap:16,alignItems:'baseline',padding:'8px 0',borderTop:`1px solid ${rule}`,marginTop:8}}>
+          <div style={{...P,fontSize:'13px'}}><span style={{fontWeight:600}}>{s.name}</span><span style={{color:mid}}> · {s.cat} · {s.tag}</span></div>
+          <div style={{...P,fontSize:'12px',textAlign:'right',flexShrink:0}}>{cost?<>{s.cost} a bottle{s.pour&&<div style={{fontSize:'10.5px',color:mid}}>{s.pour}</div>}</>:null}</div></div>)}</div>}
       <div style={{display:'flex',justifyContent:'space-between',gap:20,alignItems:'flex-end',borderTop:`2px solid ${ink}`,marginTop:22,paddingTop:12}}>
         <div style={{...P,fontSize:'12px',lineHeight:1.5}}>{rep.name&&<div data-testid="seller-leave-rep" style={{fontWeight:600}}>{rep.name}</div>}<div>{D.agency.name}</div>{rep.contact&&<div>{rep.contact}</div>}</div>
         <div style={{...P,fontSize:'9px',color:mid,lineHeight:1.5,textAlign:'right',maxWidth:360}}>List prices are a suggestion at the markup your list already uses; they are yours to set.{D.tax?' '+D.tax:''} Prices to you are current on {D.date}.</div></div>
@@ -304,3 +309,19 @@ function SellerLesson({item,back,pitch}){ const T=useTheme(), acc=_sAcc(), L=Sel
       <div data-testid="seller-lesson-state" style={{fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:6}}>{st.done?'Learned: you have got every question right at least once.':`${st.of-st.right} still to get right. Another go asks them again in a new order.`}</div>
       <div style={{display:'flex',gap:10,marginTop:16,flexWrap:'wrap'}}>{!st.done&&<TeamBtn primary onClick={()=>setStep(-1)} testid="seller-lesson-retry">Read it again</TeamBtn>}{pitch&&<TeamBtn primary={st.done} onClick={pitch} testid="seller-lesson-pitch">Now pitch it to the buyer</TeamBtn>}<TeamBtn onClick={back}>Another wine</TeamBtn></div></_SCard>}
   </div>; }
+
+/* ---- beyond the wine: where our spirits (and beer) fit their bar ---- */
+function SellerBarCard({open}){ const T=useTheme(), acc=_sAcc(), S=SellerBar.summary(), rows=SellerBar.rows(), beer=SellerBar.beer(), [all,setAll]=React.useState(false), tone={missing:'#6FD79C',cocktail:'#F2B84B',swap:'#9CC9F5',unread:'#8C8C92'};
+  if(!rows.length&&!beer) return null; const shown=all?rows:rows.slice(0,5);
+  return <_SCard fold title="Beyond the wine" summary={S.read?`${S.spirits} spirits and ${S.beers} beers on their list · ${S.places} of our ${S.ours} with a clear place`:`${S.ours} spirits of ours · their bar hasn't been read`} right={`${S.ours} of ours`} testid="seller-beyond">
+    <div data-testid="seller-beyond-read" style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:6}}>{S.read?`Their list has ${S.spirits} spirit${S.spirits===1?'':'s'} across ${S.cats} categor${S.cats===1?'y':'ies'}${S.beers?` and ${S.beers} beer${S.beers===1?'':'s'}`:''}. Wine earns the meeting; these ride on it.`:'Their spirits and beer haven\'t been read, so only what their cocktails use can be said. Add their drinks list to the prospect to see the rest.'}</div>
+    {shown.map((r,k)=><div key={r.id} data-testid="seller-beyond-row" data-kind={r.kind} style={{padding:'12px 0',borderTop:`1px solid ${_sLine}`}}>
+      <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span role="button" onClick={()=>open(r.id)} style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink,cursor:'pointer'}}>{r.name}</span><_STag text={r.cat}/><_STag text={SellerBar.LABEL[r.kind]} tone={tone[r.kind]}/></div>
+      {r.fact&&<div data-testid="seller-beyond-fact" style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:5}}>{r.fact}</div>}
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:3}}>{r.cost} a bottle{r.pourLine?` · ${r.pourLine}`:''}</div></div>)}
+    {rows.length>5&&!all&&<div style={{borderTop:`1px solid ${_sLine}`,paddingTop:10}}><TeamBtn small onClick={()=>setAll(true)}>Show all {rows.length}</TeamBtn></div>}
+    {beer&&<div data-testid="seller-beyond-beer" style={{borderTop:`1px solid ${_sLine}`,marginTop:4,paddingTop:12}}>
+      <div style={{..._sCaps,color:T.mid}}>Their beer</div>
+      <div style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:4}}>{beer.n} beer{beer.n===1?'':'s'}{beer.draft?`, ${beer.draft} on draft`:''}{beer.breweries?`, from ${beer.breweries} brewer${beer.breweries===1?'y':'ies'}`:''}.{beer.ours?beer.notes.map(n=>' '+n).join(''):''}</div>
+      {!beer.ours&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:3}}>This catalogue carries no beer, so there is nothing to put against it.</div>}</div>}
+  </_SCard>; }

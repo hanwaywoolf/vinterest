@@ -17,8 +17,8 @@
 const SellerIntake={
   PURPOSE:'seller_read', AT_ONCE:3, TRIES:2, MAX_FILE:4.2*1024*1024,
   CURRENCIES:[{code:'CAD',sym:'$',country:'CA',label:'CAD $'},{code:'USD',sym:'$',country:'US',label:'USD $'},{code:'GBP',sym:'£',country:'GB',label:'GBP £'},{code:'EUR',sym:'€',country:'',label:'EUR €'}],
-  KINDS:{list:{label:'Wine list',key:'wines'},menu:{label:'Menu',key:'dishes'},drinks:{label:'Cocktail list',key:'cocktails'}},
-  _tpl(kind){ return kind==='list'?_loadTextSync('prompts/team-list.txt'):kind==='menu'?_loadTextSync('prompts/team-menu.txt'):_loadTextSync('prompts/seller-read-cocktails.txt'); },
+  KINDS:{list:{label:'Wine list',key:'wines'},menu:{label:'Menu',key:'dishes'},drinks:{label:'Cocktail list',key:'cocktails'},bar:{label:'Spirits and beer',key:'items'}},
+  _tpl(kind){ return kind==='list'?_loadTextSync('prompts/team-list.txt'):kind==='menu'?_loadTextSync('prompts/team-menu.txt'):kind==='bar'?_loadTextSync('prompts/seller-read-bar.txt'):_loadTextSync('prompts/seller-read-cocktails.txt'); },
   /* The file's size as sent (base64 is a third larger than the file), and whether it can go. */
   tooBig(f){ return f.kind!=='text'&&(f.data||'').length*0.75>this.MAX_FILE; },
   /* A PDF cut into two-page PDFs (pdf-lib, in Agency's bundle as VinterestPDF), so each call carries only the pages it
@@ -133,10 +133,16 @@ const SellerIntake={
   prospect(form,got){ const cur=this.CURRENCIES.find(c=>c.code===form.currency)||this.CURRENCIES[0], s=x=>String(x||'').replace(/\s+/g,' ').trim();
     const ws=this.wines((got.list&&got.list.rows)||[],cur.sym), ds=this.dishes((got.menu&&got.menu.rows)||[],cur.sym), cs=this.cocktails((got.drinks&&got.drinks.rows)||[],cur.sym);
     const venue={name:s(form.name),city:s(form.city),region:s(form.region),country:cur.country,style:'',currency:{sym:cur.sym,code:cur.code}}; venue.about=this.about(venue,ws,ds,cs);
-    return {rev:1,venue,source:{note:'Read from files the rep uploaded in the app.',at:Date.now()},wines:ws,dishes:ds,cocktails:cs}; },
+    return {rev:1,venue,source:{note:'Read from files the rep uploaded in the app.',at:Date.now()},wines:ws,dishes:ds,cocktails:cs,...(got.bar?{bar:this.bar(got.bar.rows,cur.sym)}:{})}; },
+  /* The back bar and the beer as printed: a spirit or a beer once, by its name. */
+  bar(rows,sym){ const s=x=>String(x||'').replace(/\s+/g,' ').trim(), seen=new Set(), out={spirits:[],beers:[]};
+    (rows||[]).forEach((r,i)=>{ const name=s(r&&r.n), k=r&&r.k==='beer'?'beer':'spirit', key=k+name.toLowerCase(); if(!name||seen.has(key)) return; seen.add(key);
+      const base={id:(k==='beer'?'b-':'s-')+TeamData._slug(name).slice(0,40)+'-'+i,section:s(r.sec),name,cat:s(r.cat).toLowerCase(),size:s(r.size),price:this._money(r.pr,sym)};
+      if(k==='beer') out.beers.push({...base,brewery:s(r.by),origin:s(r.from),format:s(r.fmt).toLowerCase()}); else out.spirits.push({...base,maker:s(r.by),origin:s(r.from)}); });
+    return out; },
   /* What the rep checks before the brief is built. */
-  review(p,got){ const parts=['list','menu','drinks'].flatMap(k=>got[k]?got[k].parts.map(x=>({...x,kind:k})):[]);
-    return {wines:p.wines.length,glass:p.wines.filter(w=>w.glass).length,dishes:p.dishes.length,cocktails:p.cocktails.length,unpriced:p.wines.filter(w=>!w.glass&&!w.bottle),
+  review(p,got){ const parts=['list','menu','drinks','bar'].flatMap(k=>got[k]?got[k].parts.map(x=>({...x,kind:k})):[]);
+    return {wines:p.wines.length,glass:p.wines.filter(w=>w.glass).length,dishes:p.dishes.length,cocktails:p.cocktails.length,spirits:p.bar?p.bar.spirits.length:0,beers:p.bar?p.bar.beers.length:0,unpriced:p.wines.filter(w=>!w.glass&&!w.bottle),
       failed:parts.filter(x=>x.failed),empty:parts.filter(x=>!x.failed&&!x.n),parts}; },
   /* Loads the prospect, has Seller read it, loads it again with that reading. Resolves to analyse()'s report. */
   async build(p){ SellerProspect.put(p);

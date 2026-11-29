@@ -339,6 +339,7 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
         { sec: 'Sparkling', p: 'Mionetto', n: 'Prosecco', v: '', t: 'sparkling', r: 'Veneto', c: 'Italy', g: ['Glera'], gb: 'label', gl: '13', bt: '58' },
         { sec: 'Red', p: 'Mystery', n: 'House Red', v: '', t: 'red', r: '', c: '', g: [] }] });
       if (/"dishes":\[/.test(text)) return JSON.stringify({ dishes: [{ sec: 'Mains', n: 'Steak Frites', d: 'striploin, fries', pr: '48', main: 'beef', cook: 'grilled', flav: ['rich'] }, { sec: 'Mains', n: 'Roast Trout', d: 'brown butter', pr: '36', main: 'trout', flav: ['delicate'] }, { sec: 'Dessert', n: 'Chocolate Tart', d: 'dark chocolate', pr: '15', main: 'chocolate', flav: ['sweet'] }] });
+      if (/"items":\[/.test(text)) return JSON.stringify({ items: [{ k: 'spirit', sec: 'Gin', n: "Hendrick's", cat: 'gin', size: '1oz', pr: '14' }, { k: 'spirit', sec: 'Gin', n: 'Tanqueray', cat: 'gin', size: '1oz', pr: '11' }, { k: 'spirit', sec: 'Whisky', n: 'Lagavulin 16', cat: 'scotch', size: '1oz', pr: '24' }, { k: 'beer', sec: 'On Tap', n: 'Steam Whistle Pilsner', cat: 'pilsner', by: 'Steam Whistle', fmt: 'draft', size: '16oz', pr: '10' }, { k: 'beer', sec: 'Cans', n: 'Guinness', cat: 'stout', by: 'Guinness', fmt: 'can', pr: '11' }, { k: 'spirit', sec: 'Gin', n: 'Tanqueray', cat: 'gin', pr: '11' }] });
       return JSON.stringify({ cocktails: [{ sec: 'Classics', n: 'Negroni', base: 'gin', ing: ['gin', 'Campari', 'vermouth'], pr: '19' }] });
     }
     if (purpose === 'seller_prospect') { const ws = [...text.matchAll(/^(w-[a-z0-9-]+) \|/gm)].map((m) => m[1]), ds = [...text.matchAll(/^(d-[a-z0-9-]+) \|/gm)].map((m) => m[1]);
@@ -373,7 +374,7 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   expect(r.best).toHaveLength(3); expect(r.best).not.toContain('w-not-on-the-list'); expect(r.cocktails).toEqual(['Negroni']);
   expect(r.about).toContain('7 wines'); expect(r.about).toContain('3 are poured by the glass'); expect(r.people).toBe(0); expect(r.sales).toBe(0);
   expect(r.uploaded).toBe(true); expect(r.shortlist).toBeGreaterThan(0); expect(r.saved).toBeNull(); // Eloise's written brief never shows for another restaurant
-  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief']); expect(r.docs).toEqual(['document', 'document', 'document']);
+  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief']); expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
   expect(r.eloise).toBe(false); expect(r.stored).toEqual([]);
   // It is kept in this browser under Agency's own key: there after a reload, with the sample a click away, until removed.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^vagency_/.test(k)))).toEqual(['vagency_prospects_v1']);
@@ -754,6 +755,7 @@ test('a prospect is loaded from its website: the wine list PDF, the menu page an
       window.__calls.push({ purpose, doc: doc ? doc.type : 'text', page: /as the restaurant's website shows it/.test(text), scallop: /Seared scallop \$24/.test(text), negroni: /Negroni \$17/.test(text) });
       if (/"wines":\[/.test(text)) return JSON.stringify({ wines: [{ sec: 'White', p: 'Domaine Test', n: 'Chablis', v: '2023', t: 'white', r: 'Chablis', c: 'France', g: ['Chardonnay'], gb: 'label', bt: '110', gl: '23' }, { sec: 'Red', p: 'Bodega Test', n: 'Rioja Reserva', v: '2019', t: 'red', r: 'Rioja', c: 'Spain', g: ['Tempranillo'], gb: 'label', bt: '84' }] });
       if (/"dishes":\[/.test(text)) return JSON.stringify({ dishes: [{ name: 'Seared scallop', section: 'Starters', price: '24' }, { name: 'Steak frites', section: 'Mains', price: '42' }] });
+      if (/"items":\[/.test(text)) return JSON.stringify({ items: [{ k: 'spirit', sec: 'Gin', n: "Hendrick's", cat: 'gin', size: '1oz', pr: '14' }, { k: 'spirit', sec: 'Gin', n: 'Tanqueray', cat: 'gin', size: '1oz', pr: '11' }, { k: 'spirit', sec: 'Whisky', n: 'Lagavulin 16', cat: 'scotch', size: '1oz', pr: '24' }, { k: 'beer', sec: 'On Tap', n: 'Steam Whistle Pilsner', cat: 'pilsner', by: 'Steam Whistle', fmt: 'draft', size: '16oz', pr: '10' }, { k: 'beer', sec: 'Cans', n: 'Guinness', cat: 'stout', by: 'Guinness', fmt: 'can', pr: '11' }, { k: 'spirit', sec: 'Gin', n: 'Tanqueray', cat: 'gin', pr: '11' }] });
       return JSON.stringify({ cocktails: [{ name: 'Negroni', price: '17', ingredients: ['gin', 'Campari', 'vermouth'] }] }); } }; });
   await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-new-prospect').click();
   await page.getByTestId('seller-intake-site').fill('cheztest.example.org');
@@ -769,7 +771,7 @@ test('a prospect is loaded from its website: the wine list PDF, the menu page an
   await expect(page.getByTestId('seller-intake-review')).toBeVisible();
   await expect(page.getByTestId('seller-intake-n-wines')).toContainText('2');
   const calls = await page.evaluate(() => window.__calls);
-  expect(calls.filter((c) => c.purpose === 'seller_read').map((c) => c.doc).sort()).toEqual(['document', 'text', 'text']);
+  expect(calls.filter((c) => c.purpose === 'seller_read').map((c) => c.doc).sort()).toEqual(['document', 'text', 'text', 'text']);
   expect(calls.some((c) => c.page && c.scallop)).toBe(true); expect(calls.some((c) => c.page && c.negroni)).toBe(true);
 });
 
@@ -786,4 +788,27 @@ test('a website with nothing readable says so and leaves the upload as it was', 
   await expect(page.getByTestId('seller-intake-web-missing')).toContainText('wine list');
   expect(await page.getByTestId('seller-intake-file').count()).toBe(0);
   await expect(page.getByTestId('seller-intake-list-pick')).toBeVisible();
+});
+
+test('beyond the wine: their spirits and beer are read, and each spirit of ours has a plain place or none', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  // The sample's bar hasn't been read into the test fixture's view of it unless its file carries one: both cases are honest.
+  const base = await page.evaluate(() => ({ read: SellerBar.summary().read, rows: SellerBar.rows().map((r) => [r.cat, r.kind]), spirits: SellerCatalogue.spirits().length }));
+  expect(base.rows.length).toBe(base.spirits); expect(base.rows.every(([c, k]) => c && ['missing', 'swap', 'cocktail', 'unread'].includes(k))).toBe(true);
+  if (!base.read) expect(base.rows.every(([, k]) => k === 'cocktail' || k === 'unread')).toBe(true);
+  await expect(page.getByTestId('seller-beyond')).toBeVisible();
+  // A bar as read: gin and Scotch on it, no bourbon, rum or Cognac; a beer list with no IPA.
+  const r = await page.evaluate(() => { const p = JSON.parse(JSON.stringify(SellerProspect.file(SellerProspect.seed)));
+    p.bar = SellerIntake.bar([{ k: 'spirit', n: "Hendrick's", cat: 'gin', size: '1oz', pr: '14' }, { k: 'spirit', n: 'Lagavulin 16', cat: 'scotch', pr: '24' }, { k: 'spirit', n: 'Oban 14', sec: 'Single Malt', cat: '', pr: '22' }, { k: 'spirit', n: 'Lagavulin 16', cat: 'scotch', pr: '24' },
+      { k: 'beer', n: 'House Lager', cat: 'lager', by: 'One Brewing', fmt: 'draft', pr: '9' }, { k: 'beer', n: 'House Pils', cat: 'pilsner', by: 'One Brewing', fmt: 'draft', pr: '9' }, { k: 'beer', n: 'House Stout', cat: 'stout', by: 'One Brewing', fmt: 'draft', pr: '10' }], '$');
+    SellerProspect.put(p); SellerBar._rows = null; const rows = SellerBar.rows(), by = (c) => rows.find((x) => x.cat === c), pour = by('bourbon').pour;
+    return { bar: [p.bar.spirits.length, p.bar.beers.length], kinds: Object.fromEntries(rows.map((x) => [x.cat, x.kind])), bourbon: by('bourbon').fact, scotch: by('Scotch').fact, first: rows[0].kind, last: rows[rows.length - 1].kind,
+      pour: [pour.label, pour.n, Math.round(pour.cost * 100) / 100, by('bourbon').item.price], beer: SellerBar.beer(), leave: SellerBar.leave(), lines: SellerBar.lines(), askHas: SellerAsk.prompt('do they have a bourbon?').text.includes("spirit | Hendrick's | gin") }; });
+  expect(r.bar).toEqual([3, 3]); // the same bottle read twice is one
+  expect(r.kinds.bourbon).toBe('missing'); expect(r.kinds.Scotch).toBe('swap'); expect(r.kinds.Cognac).toBe('missing');
+  expect(r.bourbon).toBe('You list no bourbon among your 3 spirits.'); expect(r.scotch).toMatch(/^You pour 2 Scotchs?: Oban 14 \(\$22\), Lagavulin 16 \(\$24\)\.$/);
+  expect(r.first).toBe('missing'); expect(r.last).toBe('swap');
+  expect(r.pour[0]).toBe('1oz'); expect(r.pour[1]).toBe(25); expect(r.pour[2]).toBeCloseTo(r.pour[3] / 25, 2);
+  expect(r.beer).toMatchObject({ n: 3, draft: 3, breweries: 1, ours: 0 }); expect(r.beer.notes).toEqual(expect.arrayContaining(['All 3 taps are from one brewery.', 'You list no IPA or pale ale.']));
+  expect(r.leave.length).toBeGreaterThan(0); expect(r.leave.every((x) => x.tag && x.cost)).toBe(true); expect(r.askHas).toBe(true);
 });

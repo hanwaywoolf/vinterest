@@ -16,6 +16,8 @@ const SellerProspect={
   /* A prospect the rep uploaded this visit (seller-intake.js), kept in memory like everything else here. */
   put(p){ this._put=p; return this.load('upload'); },
   uploaded(){ return this.seed==='upload'; },
+  /* The prospect's spirits and beer as printed ({spirits, beers}), or null when they haven't been read. */
+  bar(){ const p=this.file(this.seed); return p&&p.bar&&(Array.isArray(p.bar.spirits)||Array.isArray(p.bar.beers))?p.bar:null; },
   /* What a rep sets on a prospect after it's loaded (its price tier, the visit's outcome). On an uploaded prospect it
      is part of the prospect, so it is kept and reaches the shared space; on the sample it is kept on this device. */
   NOTES:'vagency_notes_v1',

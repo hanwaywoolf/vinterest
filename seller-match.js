@@ -21,6 +21,7 @@ const SellerCatalogue = {
   item(id){ return this.items().find(i=>i.id===id)||null; },
   wines(){ return this.items().filter(i=>i.kind==='wine'); },
   spirits(){ return this.items().filter(i=>i.kind==='spirit'); },
+  beers(){ return this.items().filter(i=>i.kind==='beer'); },
   /* The house then the wine, without saying the house twice ("Domaines Ott" + "Domaines Ott Rosé Coeur de Grain"). */
   short(i){ const n=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), pw=String(i.producer||'').split(/\s+/).filter(Boolean), nw=String(i.name||'').split(/\s+/); let k=0;
     while(k<pw.length&&k<nw.length-1&&n(pw[k])===n(nw[k])) k++; const last=pw[pw.length-1]; if(!k&&last&&nw.length>1&&n(nw[0])===n(last)) k=1;
@@ -336,8 +337,7 @@ const SellerMatch = {
     return {written:!!W,say:W?W.say:null,story:W?W.story:[],pairings,objections:W?W.objections:[],maths:this.maths(f),primary:p}; },
 
   /* ---- the back bar ---- */
-  SPIRIT:[['bourbon',/bourbon/],['rum',/\brum\b/],['Scotch',/scotch|single malt/],['Cognac',/cognac|brandy/],['ouzo',/ouzo|anise/]],
-  backBar(){ const cs=TeamData.cocktails?TeamData.cocktails():[]; return SellerCatalogue.spirits().map(i=>{ const cat=this.SPIRIT.find(([,re])=>re.test((i.family+' '+i.name).toLowerCase())); if(!cat) return null;
+  backBar(){ const cs=TeamData.cocktails?TeamData.cocktails():[]; return SellerCatalogue.spirits().map(i=>{ const cat=SellerBar.CATS.find(([,re])=>re.test((i.family+' '+i.name).toLowerCase())); if(!cat) return null;
       const uses=cs.map(c=>{ const ing=(c.ingredients||[]).find(x=>cat[1].test(String(x).toLowerCase())); return ing?{cocktail:c,ingredient:ing}:null; }).filter(Boolean);
       return {item:i,category:cat[0],uses}; }).filter(Boolean); },
   /* Wine in their cocktails: a French 75 made with prosecco is a pour of ours if the prosecco is. */

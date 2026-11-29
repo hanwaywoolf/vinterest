@@ -21,6 +21,9 @@ The menu (dish | section | description | price):
 The cocktail list (id | cocktail | section | base | ingredients | price):
 {{cocktails}}
 
+The buyer's spirits and beer, as printed (kind | name | category | pour or pack | price):
+{{bar}}
+
 The agency's catalogue (id | wine or spirit | type | grapes | from | cost to the buyer a bottle | size | supply):
 {{catalogue}}
 

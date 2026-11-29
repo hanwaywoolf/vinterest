@@ -157,6 +157,7 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
       </_SCard>
 
       <div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:16,alignItems:'start'}}>
+        <SellerBarCard open={open}/>
         {(B.cocktailWines.length>0||B.backBar.some(x=>x.uses.length))&&<_SCard fold title="Their cocktails" summary="Where our prosecco and rum could be the pour" testid="seller-bar">
           {B.cocktailWines.map((x,i)=><div key={'w'+i} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:8}}><span style={{color:T.ink,fontWeight:500}}>{x.cocktail.name}</span> is made with {String(x.ingredient).toLowerCase()}: {x.wines.map((i,k)=><React.Fragment key={i.id}>{k?' or ':''}<span role="button" onClick={()=>open(i.id)} style={{color:T.ink,textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)',cursor:'pointer'}}>{SellerCatalogue.short(i)}</span></React.Fragment>)} could be the pour.</div>)}
           {B.backBar.filter(x=>x.uses.length).map(x=><div key={x.item.id} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:8}}><span style={{color:T.ink,fontWeight:500}}>{x.uses.map(u=>u.cocktail.name).join(' and ')}</span> use{x.uses.length===1?'s':''} {x.category}, and the menu names {[...new Set(x.uses.map(u=>u.ingredient))].join(' and ')}. Ours is <span role="button" onClick={()=>open(x.item.id)} style={{color:T.ink,textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)',cursor:'pointer'}}>{SellerCatalogue.short(x.item)}</span> at {SellerCatalogue.money(x.item.price,2)}.</div>)}
@@ -421,6 +422,8 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
   const read=async()=>{ if(!ready) return; setErr(null); setStep('reading'); setProg({});
     const cur=I.CURRENCIES.find(c=>c.code===form.currency), got={};
     try{ for(const k of ['list','menu','drinks']){ if(usable(k).length) got[k]=await I.read(k,usable(k),cur,(d,t)=>setProg(p=>({...p,[k]:{d,t}}))); }
+      // The back bar and the beer are on the drinks list: it is read once more for them.
+      if(usable('drinks').length) got.bar=await I.read('bar',usable('drinks'),cur,(d,t)=>setProg(p=>({...p,bar:{d,t}})));
       const p=I.prospect(form,got), r=I.review(p,got);
       if(!r.wines){ const why=(got.list.parts.find(x=>x.why)||{}).why; setErr(`No wines could be read from the wine list${why?': '+why:''}. Check the file is the list itself, then try again.`); setStep('form'); return; }
       setRes({p,r}); setStep('review'); }
@@ -458,7 +461,7 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
         <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(3, minmax(0, 1fr))',gap:14}}>
           <_SFiles testid="seller-intake-list" label="Wine list" need hint="Every page with wines on it, by the glass and by the bottle." files={files.list} add={add('list')} drop={drop('list')}/>
           <_SFiles testid="seller-intake-menu" label="Menu" hint="Dinner, and dessert if it's separate. It's what tells us which dishes a bottle suits." files={files.menu} add={add('menu')} drop={drop('menu')}/>
-          <_SFiles testid="seller-intake-drinks" label="Cocktail list" hint="So Vinny knows what the bar pours when you ask him." files={files.drinks} add={add('drinks')} drop={drop('drinks')}/>
+          <_SFiles testid="seller-intake-drinks" label="Drinks list" hint="Cocktails, spirits and beer: where the rest of the portfolio fits." files={files.drinks} add={add('drinks')} drop={drop('drinks')}/>
         </div>
         {err&&<div data-testid="seller-intake-error" style={{marginTop:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>{err}</div>}
         <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap',marginTop:22}}>
@@ -475,7 +478,7 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
           <span style={{fontSize:14,fontFamily:C.P,color:full?T.ink:T.mid,width:150,textAlign:'right',flexShrink:0}}>{p.t?(full?'Read':`${p.d} of ${p.t} parts`):'Waiting'}</span></div>; })}
       </div>}
       {(step==='review'||step==='building')&&res&&<div data-testid="seller-intake-review">
-        {head('Check what was read',`${res.p.venue.name}: ${res.r.wines} wines${res.r.dishes?`, ${res.r.dishes} dishes`:''}${res.r.cocktails?`, ${res.r.cocktails} cocktails`:''}.`)}
+        {head('Check what was read',`${res.p.venue.name}: ${res.r.wines} wines${res.r.dishes?`, ${res.r.dishes} dishes`:''}${res.r.cocktails?`, ${res.r.cocktails} cocktails`:''}${res.r.spirits?`, ${res.r.spirits} spirits`:''}${res.r.beers?`, ${res.r.beers} beers`:''}.`)}
         <div style={{display:'grid',gridTemplateColumns:phone?'1fr 1fr':'repeat(4, minmax(0, 1fr))',gap:0,marginBottom:16}}>
           <_STile testid="seller-intake-n-wines" label="Wines" value={res.r.wines} note={res.r.unpriced.length?`${res.r.unpriced.length} with no price read`:'every one with a price'} col={res.r.unpriced.length?'#F2B84B':null}/>
           <_STile label="By the glass" value={res.r.glass} note={res.r.glass?'with a glass price':'none printed by the glass'}/>
