@@ -162,10 +162,10 @@ try {
   let t = 3.2;
   await at(t - 0.35); await swipe(true);
   await at(t); await slide('');
-  const seen = [];
+  const seen = []; let coverAt = 2.6;
   for (;;) {
     const k = await scene(); if (!k || k === 'end') break;
-    seen.push(k); t += HOLD[k] || 6;
+    seen.push(k); if (k === 'match') coverAt = t + 4.5; t += HOLD[k] || 6;
     await at(t); await swipe(); await wait(500);
   }
   // The end sheet: the dial turned to the day's rating, a step at a time, and held there.
@@ -196,8 +196,8 @@ try {
   const full = fullFfmpeg();
   if (!full) throw new Error('needs an ffmpeg with H.264');
   await run(full, [...input, '-vf', 'scale=1080:1920', '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-b:v', '12M', '-movflags', '+faststart', OUT], feed);
-  // The cover: the title slide, once its words are in.
-  const cover = frames.reduce((best, f) => (Math.abs(f.t - (t0 + 2600)) < Math.abs(best.t - (t0 + 2600)) ? f : best));
+  // The cover: the match scene once its ring has filled and its verdict is in (the title slide if there's no match).
+  const ct = t0 + coverAt * 1000, cover = frames.reduce((best, f) => (Math.abs(f.t - ct) < Math.abs(best.t - ct) ? f : best));
   await run(full, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-i', 'pipe:0', '-vf', 'scale=1080:1920', '-q:v', '2', OUT.replace(/\.mp4$/, '-cover.jpg')], (s) => { s.end(cover.data); });
   console.log(`Saved ${path.relative(ROOT, OUT)} (${SECONDS}s, ${frames.length} painted frames) and its cover`);
 } finally {
