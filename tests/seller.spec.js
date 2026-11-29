@@ -216,9 +216,12 @@ test('Vinny writes the brief: a few calls, checked before it is shown', async ({
     return { calls, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
       against: d.bottles['a-157586'].against.bottle === SellerMatch.shortlist().find((f) => f.item.id === 'a-157586').landing.bottle,
       stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
-  expect(r.calls).toBe(4); expect(r.cached).toBe(true); // two bottles a call, the same cached head on each
+  expect(r.calls).toBe(5); expect(r.cached).toBe(true); // the openings, then two bottles a call, the same cached head on each
   expect(r.rioja).toBe(false); expect(r.report.missing).toEqual(['a-353184']); // a made-up price leaves the bottle unwritten
   expect(r.against).toBe(true); // the figures are the engine's, never the answer's
+  // The openings asked about are capped, and the parts of a brief: openings alone, then the bottles; the rest alone when only some are missing.
+  const parts = await page.evaluate(() => { const c = SellerVinny.ctx(); return { opens: c.opens.length <= SellerVinny.OPENS_MAX, all: SellerVinny.parts(c).map((p) => [p.openings, p.bottles.length]), rest: SellerVinny.parts(c, { openings: false, bottles: c.short.slice(0, 3) }).map((p) => [p.openings, p.bottles.length]) }; });
+  expect(parts.opens).toBe(true); expect(parts.all[0]).toEqual([true, 0]); expect(parts.all.slice(1).every((x) => x[0] === false && x[1] >= 1 && x[1] <= 2)).toBe(true); expect(parts.rest).toEqual([[false, 2], [false, 1]]);
   expect(r.stories.sort()).toEqual([0, 1]); // the second use of a sentence is left out
   expect(r.stray).toBe(false); expect(r.quoted).toBe('"Why 157586?"'); expect(r.stored).toEqual([]);
   // The page now shows Vinny's, and says what the checks left out. The unwritten bottle shows its figures alone.
