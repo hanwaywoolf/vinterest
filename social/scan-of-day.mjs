@@ -15,7 +15,12 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const SAMPLE = require(path.join(ROOT, 'data/onboarding-sample.json'));
 const DAY = JSON.parse(fs.readFileSync(path.resolve(process.argv[2] || path.join(ROOT, 'social/scan-of-day/904.json')), 'utf8'));
 const WINE = DAY.wine, GEN = DAY.gen, RATING = DAY.rating;
-const PORT = 4188, W = 414, H = 736, SCALE = 1080 / 414, FPS = 30;
+const PORT = 4188, W = 414, H = 736, FPS = 30;
+// The film is 540 x 960 drawn at 2x (1080 x 1920). TikTok and Instagram lay their own buttons, top bar and caption
+// over a post, so everything that matters sits inside the space they leave clear: 110 from the top, 210 from the
+// foot, 30 from the left and 75 from the right. The app plays in a phone frame inside it.
+const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
+const PH = FH - SAFE.top - SAFE.bottom, PS = PH / H, PW = Math.round(W * PS), PX = Math.round((SAFE.left + FW - SAFE.right) / 2 - PW / 2);
 const OUT = path.join(ROOT, `video/scan-of-day-${DAY.slug}.mp4`);
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 // How long each scene of the story holds (seconds), long enough to read it.
@@ -32,9 +37,10 @@ const server = spawn(process.execPath, [path.join(ROOT, 'scripts/serve.mjs'), 'd
 await wait(800);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 try {
-  const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' });
+  const context = await browser.newContext({ viewport: { width: FW, height: FH }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' });
   const wines = SAMPLE.user.wines.map((w, i) => ({ ...w, scanned_at: new Date(Date.UTC(2026, 9, 15 - i * 3)).toISOString() }));
   await context.addInitScript(({ wines }) => {
+    if (location.pathname === '/__frame.html') return;
     window.VINTEREST_REVEAL = 'real'; window.VINTEREST_DETAIL = 'all'; window.VINTEREST_WHATSNEW = 'off';
     if (!sessionStorage.getItem('__seeded')) {
       sessionStorage.setItem('__seeded', '1');
@@ -55,24 +61,38 @@ try {
   await context.route('**/me', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ signedIn: false, accounts: false, tier: 'free' }) }));
   const page = await context.newPage();
   page.on('pageerror', (e) => console.warn('page error:', e.message));
-  await page.goto(`http://localhost:${PORT}/index.html#camera`);
+  const FRAME = `<!doctype html><html><head><meta name="viewport" content="width=${FW}">
+    <link rel="stylesheet" href="http://localhost:${PORT}/fonts/fonts.css"><style>
+    html,body{margin:0;width:${FW}px;height:${FH}px;overflow:hidden;background:#0b0a0b}
+    body{background:radial-gradient(ellipse 70% 42% at ${PX + PW / 2}px ${SAFE.top + PH * 0.45}px,#4a0f1b,transparent 75%),#0b0a0b}
+    #ph{position:absolute;left:${PX}px;top:${SAFE.top}px;width:${PW}px;height:${PH}px;border-radius:26px;overflow:hidden;
+      box-shadow:0 0 0 1px rgba(255,255,255,.16),0 20px 60px rgba(0,0,0,.6),0 0 80px rgba(139,26,47,.35)}
+    #ph iframe{border:0;width:${W}px;height:${H}px;transform:scale(${PS});transform-origin:0 0;display:block}
+    </style></head><body><div id="ph"><iframe src="http://localhost:${PORT}/index.html#camera"></iframe></div></body></html>`;
+  await page.route('**/__frame.html', (route) => route.fulfill({ contentType: 'text/html', body: FRAME }));
+  await page.goto(`http://localhost:${PORT}/__frame.html`);
+  const app = await (await page.waitForSelector('iframe')).contentFrame();
+  await app.waitForLoadState();
+  await app.evaluate(() => document.fonts.ready);
   await page.evaluate(() => document.fonts.ready);
-  await page.locator('[data-testid="scan-file"]').waitFor({ state: 'attached', timeout: 30000 });
+  await app.locator('[data-testid="scan-file"]').waitFor({ state: 'attached', timeout: 30000 });
+  await app.evaluate(() => { const st = document.createElement('style');
+    st.textContent = '[role=slider]:focus,[role=slider]:focus-visible{outline:none !important}.xp-chip,[data-testid="moment-card"]{display:none !important}';
+    document.head.appendChild(st); });
   const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'logo.png')).toString('base64');
 
   /* The word slides: the whole screen, dark with a crimson glow, one line of words rising in. */
-  await page.evaluate((logo) => {
+  await page.evaluate(([logo, safe]) => {
     const st = document.createElement('style');
-    st.textContent = '[role=slider]:focus,[role=slider]:focus-visible{outline:none !important}.xp-chip,[data-testid="moment-card"]{display:none !important}' +
-      '#sl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 38px;' +
+    st.textContent = '#sl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:' + safe.top + 'px ' + (safe.right + 14) + 'px ' + safe.bottom + 'px ' + (safe.left + 14) + 'px;' +
       'background:radial-gradient(ellipse 85% 50% at 50% 42%,#6d1526,transparent 74%),#0b0a0b;color:#fff;font-family:Poppins,sans-serif;transition:opacity .28s ease}' +
-      '#sl.off{opacity:0}#sl h1{font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-1.2px;margin:0}#sl h1 b{color:#ff8fa3;font-weight:800}' +
+      '#sl.off{opacity:0}#sl h1{font-size:44px;line-height:1.08;font-weight:800;letter-spacing:-1.2px;margin:0}#sl h1 b{color:#ff8fa3;font-weight:800}' +
       '#sl h1 span{display:inline-block;opacity:0;transform:translateY(14px);animation:w .5s cubic-bezier(.2,.9,.3,1) forwards}' +
       '@keyframes w{to{opacity:1;transform:none}}#sl img{height:28px;filter:brightness(0) invert(1);margin-bottom:30px;opacity:0;animation:w .5s ease forwards}' +
       '#sl p{font-size:17px;line-height:1.45;color:rgba(255,255,255,.78);margin:22px 0 0;opacity:0;animation:w .5s ease .5s forwards}' +
       '#sl .get{display:inline-block;margin-top:26px;font-size:20px;font-weight:700;background:#8B1A2F;border-radius:14px;padding:12px 22px;opacity:0;animation:w .5s ease .8s forwards}';
     document.head.appendChild(st);
-    const d = document.createElement('div'); d.id = 'sl'; document.body.appendChild(d);
+    const d = document.createElement('div'); d.id = 'sl'; d.className = 'off'; document.body.appendChild(d);
     // Each word rises in turn; <b> words keep their colour.
     window.__slide = (html, opt) => {
       opt = opt || {};
@@ -83,9 +103,9 @@ try {
       d.innerHTML = (opt.logo ? '<img src="' + logo + '">' : '') + '<h1>' + h + '</h1>' + (opt.sub ? '<p>' + opt.sub + '</p>' : '') + (opt.get ? '<div class="get">' + opt.get + '</div>' : '');
       d.className = '';
     };
-  }, logo);
+  }, [logo, SAFE]);
   const slide = (html, opt) => page.evaluate(([h, o]) => window.__slide(h, o), [html, opt || null]);
-  const swipe = (back) => page.evaluate(async (back) => {
+  const swipe = (back) => app.evaluate(async (back) => {
     const st = document.querySelector('.rv-stage'); if (!st) return;
     const r = st.getBoundingClientRect(), y = r.top + r.height * 0.5, a = r.left + r.width * 0.74, b = r.left + r.width * 0.26, x0 = back ? b : a, x1 = back ? a : b;
     const ev = (type, x) => st.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true }));
@@ -99,11 +119,11 @@ try {
   const frames = [];
   let rec = false;
   cdp.on('Page.screencastFrame', (f) => { if (rec) frames.push({ t: Date.now(), data: Buffer.from(f.data, 'base64') }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
-  const scene = () => page.evaluate(() => (document.querySelector('[data-testid="reveal-end"]') ? 'end' : ([...document.querySelectorAll('[data-testid="reveal-scene"]')].pop() || {}).dataset?.scene || null));
+  const scene = () => app.evaluate(() => (document.querySelector('[data-testid="reveal-end"]') ? 'end' : ([...document.querySelectorAll('[data-testid="reveal-scene"]')].pop() || {}).dataset?.scene || null));
 
-  await page.evaluate(() => { ScanFlow.REVEAL_MIN_MS = 120000; });
-  await page.locator('[data-testid="scan-file"]').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
-  await page.getByTestId('reveal-scene').waitFor({ timeout: 15000 });
+  await app.evaluate(() => { ScanFlow.REVEAL_MIN_MS = 120000; });
+  await app.locator('[data-testid="scan-file"]').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
+  await app.getByTestId('reveal-scene').waitFor({ timeout: 15000 });
   await swipe(); await wait(700);
   const name = [WINE.producer, WINE.name].filter(Boolean).join(' ');
   await slide('Scan of the <b>day</b>.', { logo: true, sub: name + (WINE.vintage ? ' ' + WINE.vintage : '') });
@@ -124,9 +144,9 @@ try {
     await at(t); await swipe(); await wait(500);
   }
   // The end sheet: the dial turned to the day's rating, a step at a time, and held there.
-  await page.getByTestId('reveal-end').waitFor({ timeout: 5000 });
+  await app.getByTestId('reveal-end').waitFor({ timeout: 5000 });
   t += 1.2; await at(t);
-  const dial = page.locator('[role="slider"][aria-label*="Rating"]').first();
+  const dial = app.locator('[role="slider"][aria-label*="Rating"]').first();
   await dial.evaluate((el) => el.focus({ preventScroll: true }));
   const min = Number(await dial.getAttribute('aria-valuemin')) || 50;
   for (let v = min + 1; v <= RATING; v++) { await dial.press('ArrowUp'); await wait(34); }
