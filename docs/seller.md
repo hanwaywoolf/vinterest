@@ -176,7 +176,6 @@ Still tied to one market, and to do before a second agency goes live:
 
 - one catalogue is built in (`data/seller-awsm.json`), with one price per bottle. Price tiers, volume breaks and per-account deals, which UK and US agencies have, aren't modelled;
 - the wines guests ask for by name (`CALLS`) are one list for all three markets, and "New World" is coded as not France or Italy;
-- local wine is a whole country, which is wrong for the US (a state or region is the honest unit);
 - everything is in English.
 
 ### Asked for by name, per market
@@ -189,9 +188,9 @@ Agency is not a CRM and keeps no accounts, orders, invoices or pipeline (Carey, 
 
 The order to build them in comes from the market research of 29 Nov 2026 (search summaries, not vendor pages; no market-share data exists): Xero and QuickBooks Online first, since many importers have no CRM and the ledger is their customer list; then Business Central, which the wine trade systems in three regions are built on (Bevica, Drink-IT, 365WineTrade); then Salesforce (GreatVines and Ohanafy are built on it); then a file import for systems with no API (Vinosmith, Ezfocus, Vintner). An agency's sales to a restaurant, from its own ledger, are the agency's to use; the rule that a brief never uses the restaurant's sales stands.
 
-### Local wine by state
+### Local wine by state or province
 
-In the US local wine is a state's, not the country's (`SellerMarket.local(venue)`, `STATES`: California, Oregon, Washington, New York, Virginia, Texas, Michigan, each with the places that mark its wines). The state comes from the prospect's "State or province" (a new field on New prospect, `venue.region`) or its city ("Portland, OR"). Where we can't tell, it falls back to "domestic". Ontario and the UK still go by country; Ontario should go by province before a BC agency uses it, which wasn't changed now because it would move Eloise's openings.
+Local wine is a province's or a state's, never the whole country's (Carey, 29 Nov 2026: Ontario is local in Ontario, and the west coast has its own): Niagara in Toronto, Okanagan in Vancouver, Oregon in Portland. `SellerMarket.local(venue)` reads the market's `regions` (Canada: Ontario, British Columbia, Quebec, Nova Scotia; the US: California, Oregon, Washington, New York, Virginia, Texas, Michigan; each with the places that mark its wines) and finds the prospect's from its "State or province" (`venue.region`, a field on New prospect) or its city ("Portland, OR"). A market's `home` is assumed when a prospect doesn't say (Ontario, for the first agency). A US prospect we can't place falls back to "domestic". The UK goes by country.
 
 ## Price tiers
 

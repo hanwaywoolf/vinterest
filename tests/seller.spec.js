@@ -589,13 +589,14 @@ test('connections are a preview: what comes in, what goes back, and a customer s
   await expect(page.getByTestId('seller-intake-city')).toHaveValue('Downtown');
 });
 
-test('in the US local wine is the state\'s, where we can tell which', async ({ page }) => {
+test('local wine is the state\'s or the province\'s, never the whole country\'s', async ({ page }) => {
   await open(page, { width: 1280, height: 900 });
   const r = await page.evaluate(() => { window.VINTEREST_MARKET = 'us'; const L = (v) => SellerMarket.local(v), or = L({ city: 'Portland', region: 'Oregon' }), abbr = L({ city: 'Portland, OR' }), none = L({ city: 'Springfield' });
     const out = { word: or.word, a: or.a, abbr: abbr.state, fallback: none.word, state: none.state || null,
       willamette: or.test({ country: 'United States', region: 'Willamette Valley', name: 'Pinot Noir' }), napa: or.test({ country: 'United States', region: 'Napa Valley' }), burgundy: or.test({ country: 'France', region: 'Oregon Road' }), anyUS: none.test({ country: 'United States', region: 'Napa Valley' }) };
-    window.VINTEREST_MARKET = null; out.on = SellerMarket.local({ city: 'Toronto' }).word; return out; });
-  expect(r).toEqual({ word: 'Oregon', a: 'An Oregon', abbr: 'Oregon', fallback: 'domestic', state: null, willamette: true, napa: false, burgundy: false, anyUS: true, on: 'Ontario' });
+    window.VINTEREST_MARKET = null; const on = SellerMarket.local({ city: 'Toronto' }), bc = SellerMarket.local({ city: 'Vancouver', region: 'BC' }), ok = { country: 'Canada', region: 'Okanagan Valley' }, ni = { country: 'Canada', region: 'Niagara Peninsula' };
+    out.on = on.word; out.canada = [on.test(ni), on.test(ok), bc.word, bc.a, bc.test(ok), bc.test(ni)]; return out; });
+  expect(r).toEqual({ word: 'Oregon', a: 'An Oregon', abbr: 'Oregon', fallback: 'domestic', state: null, willamette: true, napa: false, burgundy: false, anyUS: true, on: 'Ontario', canada: [true, false, 'BC', 'A BC', true, false] }); // local is the province's: Okanagan in Vancouver, Niagara in Toronto
 });
 
 test('a price tier is the price everywhere, and Ontario has one price', async ({ page }) => {
