@@ -22,7 +22,9 @@ const W = 393, H = 852, INSET = { top: 59, bottom: 34 }, BEZEL = 13, RADIUS = 55
 // over a post, so everything that matters sits inside the space they leave clear: 110 from the top, 210 from the
 // foot, 30 from the left and 75 from the right. The phone sits inside it.
 const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
-const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PH = FH - SAFE.top - SAFE.bottom, PS = PH / BH, PW = BW * PS, PX = Math.round((SAFE.left + FW - SAFE.right) / 2 - PW / 2);
+// The phone nearly fills the frame: its right edge stops short of the platforms' button column, and the app's own
+// header and buttons stay clear of their top bar and caption (only the story's foot line sits low).
+const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PTOP = 60, PH = 840, PS = PH / BH, PW = BW * PS, PX = 50;
 const OUT = path.join(ROOT, `video/scan-of-day-${DAY.slug}.mp4`);
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 // How long each scene of the story holds (seconds), long enough to read it.
@@ -71,8 +73,8 @@ try {
   const FRAME = `<!doctype html><html><head><meta name="viewport" content="width=${FW}">
     <link rel="stylesheet" href="http://localhost:${PORT}/fonts/fonts.css"><style>
     html,body{margin:0;width:${FW}px;height:${FH}px;overflow:hidden;background:#0b0a0b}
-    body{background:radial-gradient(ellipse 72% 44% at ${PX + PW / 2}px ${SAFE.top + PH * 0.45}px,#4a0f1b,transparent 75%),#0b0a0b}
-    #ph{position:absolute;left:${PX}px;top:${SAFE.top}px;width:${BW}px;height:${BH}px;transform:scale(${PS});transform-origin:0 0;
+    body{background:radial-gradient(ellipse 72% 44% at ${PX + PW / 2}px ${PTOP + PH * 0.45}px,#4a0f1b,transparent 75%),#0b0a0b}
+    #ph{position:absolute;left:${PX}px;top:${PTOP}px;width:${BW}px;height:${BH}px;transform:scale(${PS});transform-origin:0 0;
       border-radius:${RADIUS + BEZEL}px;background:#050505;
       box-shadow:inset 0 0 0 2px #2c2b2e,inset 0 0 0 4px #121113,0 0 0 1.5px #5b5a5f,0 0 0 3px #1d1c1f,0 30px 80px rgba(0,0,0,.7),0 0 120px rgba(139,26,47,.35)}
     .btn{position:absolute;width:4px;background:linear-gradient(90deg,#3a393d,#6a696e);border-radius:2px}
