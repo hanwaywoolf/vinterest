@@ -52,7 +52,7 @@ These are Carey's decisions. The website must not contradict them.
 | Seller's own reading of a prospect | A style and shop price for each wine and the list's pours for each dish, worked out from the upload alone |
 | Fit score | Each portfolio bottle scored for this prospect, with every reason and what it rests on |
 | Price landing | Where a bottle would sit on the prospect's list, by bottle and glass, at their own multiple |
-| Shortlist | The best eight bottles, no more than two from one producer, one per opening |
+| Shortlist | Every bottle that fits well enough, best first, no more than two from one producer and one per opening; up to twelve |
 | Visit brief | Written for the prospect by Vinny: openings, one thing to say, pitch, dish lines, objections |
 | Checks on the writing | A made-up price, a sales claim, a repeated phrase or the wrong voice never reaches the rep |
 | What to bring | The bottles to taste, filtered by fit, with what to chill and what isn't in the warehouse |

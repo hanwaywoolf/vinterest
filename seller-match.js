@@ -153,8 +153,11 @@ const SellerMatch = {
     if(dark.length&&!ws.some(w=>S(w).kind==='fortified')) out.push({k:'dish:dark',kind:'dish',pts:18,tag:'Menu',dishes:dark,t:s=>s.kind==='fortified',title:`Nothing to pour with ${dark.map(d=>d.name).join(' or ')}`,
       fact:`${dark.map(d=>d.name).join(' and ')} want a fortified wine, and the list has none: the nearest pours on your list for ${dark.length>1?'them':'it'} are a Sauternes and a dry wine.`,vinny:review.filter(r=>dark.some(d=>d.id===r.dish)).map(r=>r.why),basis:'list'});
     // 5. Bottles near or past the end of their drinking window.
-    const win=TeamBuyer.windows(), yr=new Date().getFullYear(); [...win.past.map(w=>[w,'past its best']),...win.soon.filter(w=>{ const x=TeamData.window(w); return x&&x.to<yr; }).map(w=>[w,'past its peak'])].forEach(([w,word])=>{ const p=this._m(w.bottle); if(!p) return;
-      out.push({k:'window:'+w.id,kind:'window',pts:12,tag:'Window',wine:w,word,title:`${nick(w)} ${w.vintage} is ${word}`,fact:`${TeamData.label(w)} at ${M(p)} is ${word} (${(TeamData.window(w)||{}).line||'an estimate'}). It needs a successor at about that price.`,basis:TeamData.window(w)&&TeamData.window(w).source==='claude'?'estimate':'estimate'}); });
+    const win=TeamBuyer.windows(), yr=new Date().getFullYear(), past=[...win.past.map(w=>[w,'past its best']),...win.soon.filter(w=>{ const x=TeamData.window(w); return x&&x.to<yr; }).map(w=>[w,'past its peak'])].filter(([w])=>this._m(w.bottle));
+    // The window is worked out from the vintage and the style, so it is said as likely, once, never as a bracket on every line.
+    if(past.length===1){ const [w,word]=past[0]; out.push({k:'window:'+w.id,kind:'window',pts:12,tag:'Window',wines:[w],title:`${nick(w)} ${w.vintage} is ${word}`,fact:`${TeamData.label(w)} at ${M(this._m(w.bottle))} is likely ${word}, going by its vintage and style. It needs a successor at about that price.`,basis:'estimate'}); }
+    else if(past.length>1){ const ws=past.map(x=>x[0]).sort((a,b)=>(a.vintage||0)-(b.vintage||0)), name=w=>`${nick(w)} ${w.vintage} (${M(this._m(w.bottle))})`, more=ws.length-this.NAMES;
+      out.push({k:'window',kind:'window',pts:12,tag:'Window',wines:ws,title:`${ws.length} bottles likely past their best`,fact:`Going by vintage and style, ${ws.length} of your bottles are likely past their best: ${ws.slice(0,this.NAMES).map(name).join(', ')}${more>0?` and ${more} more`:''}. Each needs a successor at about its price.`,basis:'estimate'}); }
     // 6. A country they plainly buy from, with one of its regions missing in a colour the catalogue has.
     const byC={}; ws.forEach(w=>{ (byC[w.country]||(byC[w.country]=[])).push(w); });
     Object.entries(byC).filter(([c,xs])=>c&&xs.length/ws.length>=this.MIX_SHARE).forEach(([c,xs])=>{ const have=new Set(xs.map(w=>S(w).region+'|'+S(w).colour)), seen=new Set();
@@ -163,7 +166,7 @@ const SellerMatch = {
           fact:`${xs.length} of your ${ws.length} wines are from ${c}, across ${new Set(xs.map(w=>S(w).region)).size} regions, and there is no ${s.colour.toLowerCase()} from ${s.region}.`,basis:'list'}); }); });
     // 7. Large formats: they sell them, so a magnum has a place.
     const large=ws.filter(w=>/large|magnum/i.test(w.section||''));
-    if(large.length) out.push({k:'format',kind:'format',pts:8,tag:'Format',title:`A large-format section of ${large.length}`,fact:`You list ${large.length} large-format bottle${large.length===1?'':'s'} (${large.map(nick).join(', ')}), so a magnum has somewhere to go.`,basis:'list'});
+    if(large.length) out.push({k:'format',kind:'format',pts:8,tag:'Format',title:`A large-format section of ${large.length}`,fact:`You list ${large.length} large-format bottle${large.length===1?'':'s'} (${large.slice(0,this.NAMES).map(nick).join(', ')}${large.length>this.NAMES?` and ${large.length-this.NAMES} more`:''}), so a magnum has somewhere to go.`,basis:'list'});
     this._open=out; this._openFor=TeamData.get(); return out; },
 
   /* ---- pairing ---- */
@@ -205,9 +208,10 @@ const SellerMatch = {
       if(o.kind==='call'&&o.call.t(sh)&&(std||sweet)){ if(!o.under) add(o.pts,o.title,'sheet',o); else if(L.bottle<o.under*0.85) add(o.pts,o.title,'estimate',o); }
       if(o.kind==='glass'&&o.t(sh)&&(std||sweet)){ const g=sweet?null:L.glass, again=fills.some(x=>x.kind==='glass'); if(sweet||(g<=o.room&&g>=o.floor*0.9)) add(again?o.pts/2:o.pts,o.title,sweet?'sheet':'estimate',o); }
       if(o.kind==='dish'&&o.t(sh)) add(o.pts,o.title,'sheet',o);
-      if(o.kind==='window'&&std){ const ws=this.shape(o.wine), p=this._m(o.wine.bottle); if(ws.kind===sh.kind&&ws.style&&sh.style){ const gap=Math.abs(sh.style.body-ws.style.body)+Math.abs((sh.style.tannin||0)-(ws.style.tannin||0))+Math.abs((sh.style.sweet||0)-(ws.style.sweet||0));
-        const like=(ws.lead&&ws.lead===sh.lead)||(ws.region&&ws.region===sh.region)||gap===0;
-        if(gap<=1&&like&&Math.abs((sh.style.acid||0)-(ws.style.acid||0))<=1&&L.bottle>=p*0.7&&L.bottle<=p*1.3) add(o.pts+(/long|1\d|2\d|3\d/i.test(i.ageing||'')?4:0),o.title,'estimate',o); } }
+      if(o.kind==='window'&&std&&sh.style){ const follows=o.wines.some(w=>{ const ws=this.shape(w), p=this._m(w.bottle); if(ws.kind!==sh.kind||!ws.style) return false;
+          const gap=Math.abs(sh.style.body-ws.style.body)+Math.abs((sh.style.tannin||0)-(ws.style.tannin||0))+Math.abs((sh.style.sweet||0)-(ws.style.sweet||0)), like=(ws.lead&&ws.lead===sh.lead)||(ws.region&&ws.region===sh.region)||gap===0;
+          return gap<=1&&like&&Math.abs((sh.style.acid||0)-(ws.style.acid||0))<=1&&L.bottle>=p*0.7&&L.bottle<=p*1.3; });
+        if(follows) add(o.pts+(/long|1\d|2\d|3\d/i.test(i.ageing||'')?4:0),o.title,'estimate',o); }
       if(o.kind==='mix'&&std&&sh.country===o.country&&sh.region===o.region&&sh.colour===o.colour) add(o.pts,o.title,'sheet',o);
       if(o.kind==='format'&&i.ml>=1500) add(o.pts,o.title,'sheet',o);
     });
@@ -233,9 +237,9 @@ const SellerMatch = {
   all(){ if(this._all&&this._allFor===TeamData.get()) return this._all; this._all=SellerCatalogue.items().map(i=>this.fit(i)).sort((a,b)=>b.score-a.score||a.item.price-b.item.price); this._allFor=TeamData.get(); return this._all; },
   /* The bottles to take to the meeting: best fit first, but no more than PER_HOUSE from one house or PER_OPEN for one
      opening, so the visit covers the list rather than making one point six times. */
-  N:8, PER_HOUSE:2, PER_OPEN:1,
-  shortlist(n=this.N){ const picked=[], house={}, open={};
-    this.all().filter(f=>!f.out&&f.fills.length&&f.score>=this.SHOW-10).forEach(f=>{ if(picked.length>=n) return; const h=f.item.supplier||f.item.producer, first=f.fills.find(o=>o.kind!=='house')||f.fills[0];
+  SHORT_MAX:12, SHORT_MIN:3, NAMES:3, PER_HOUSE:2, PER_OPEN:1,
+  shortlist(n=this.SHORT_MAX){ const picked=[], house={}, open={};
+    this.all().filter(f=>!f.out&&f.fills.length&&f.score>=this.SHOW-10).forEach(f=>{ if(picked.length>=n||(f.score<this.SHOW&&picked.length>=this.SHORT_MIN)) return; const h=f.item.supplier||f.item.producer, first=f.fills.find(o=>o.kind!=='house')||f.fills[0];
       if((house[h]||0)>=this.PER_HOUSE||(open[first.k]||0)>=this.PER_OPEN) return; if(picked.some(p=>p.item.producer===f.item.producer&&p.item.name===f.item.name)) return; if(picked.some(p=>(p.item.supplier||p.item.producer)===h&&p.primary.k===first.k)) return; // one house answers an opening once
       house[h]=(house[h]||0)+1; open[first.k]=(open[first.k]||0)+1; picked.push({...f,primary:first}); });
     return picked; },
