@@ -130,7 +130,7 @@ try {
       const words = html.replace(/<b>(.*?)<\/b>/g, (m, w) => w.split(' ').map((x) => '\u0001' + x).join(' ')).split(' ');
       const h = words.map((w, i) => { const b = w[0] === '\u0001'; const t = b ? w.slice(1) : w;
         return '<span style="animation-delay:' + (i * 0.09).toFixed(2) + 's">' + (b ? '<b>' + t + '</b>' : t) + '</span>'; }).join(' ');
-      d.innerHTML = (opt.logo ? '<img src="' + logo + '">' : '') + '<h1>' + h + '</h1>' + (opt.sub ? '<p>' + opt.sub + '</p>' : '') + (opt.get ? '<div class="get">' + opt.get + '</div>' : '');
+      d.innerHTML = (opt.logo ? '<img src="' + logo + '">' : '') + '<h1' + (opt.size ? ' style="font-size:' + opt.size + 'px"' : '') + '>' + h + '</h1>' + (opt.sub ? '<p>' + opt.sub + '</p>' : '') + (opt.get ? '<div class="get">' + opt.get + '</div>' : '');
       d.className = '';
     };
   }, [logo, SAFE]);
@@ -164,7 +164,9 @@ try {
   const at = (s) => wait(Math.max(0, t0 + s * 1000 - Date.now()));
 
   // The title, then the story from its first scene, swiped on as a finger would once each is read.
+  // A day's file can carry `intro`: word slides about the wine, told before the app opens ({html, sub, size, hold}).
   let t = 3.2;
+  for (const s of DAY.intro || []) { await at(t); await slide(s.html, { sub: s.sub, size: s.size || 38 }); t += s.hold || 5; }
   await at(t - 0.35); await swipe(true);
   await at(t); await slide('');
   const seen = []; let coverAt = 2.6;

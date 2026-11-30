@@ -1,12 +1,60 @@
 {
   "slug": "bargylus",
   "rating": 92,
-  "wine": { "name": "Rouge", "confidence": "high", "alternative": "", "producer": "Domaine de Bargylus", "vintage": 2017,
-    "region": "Latakia", "sub_region": "Jebel Ansariyé", "country": "Syria", "type": "red",
-    "grapes": ["Cabernet Sauvignon", "Syrah", "Merlot"], "blend": true, "grapes_basis": "known",
-    "body": 0.72, "tannins": 0.55, "acidity": 0.62, "sweetness": 0.03, "texture": null, "effervescence": null, "abv": 14.5,
-    "tasting_notes": ["blackcurrant", "plum", "cedar", "spice"], "food_pairings": ["Lamb kofta", "Grilled steak", "Aged cheese"],
-    "price_usd": 70, "description": "Domaine de Bargylus Rouge, a Cabernet, Syrah and Merlot blend from the hills above Latakia in Syria." },
-  "gen": { "fact": "Bargylus is the ancient Greek name for the mountains above Latakia, where the Saadé family planted these vines in 2003.",
-    "talk": ["During the war the owners couldn't reach the vineyard, so grape samples went by taxi to Beirut to decide the harvest."] }
+  "wine": {
+    "name": "Rouge",
+    "confidence": "high",
+    "alternative": "",
+    "producer": "Domaine de Bargylus",
+    "vintage": 2017,
+    "region": "Latakia",
+    "sub_region": "Jebel Ansariyé",
+    "country": "Syria",
+    "type": "red",
+    "grapes": [
+      "Cabernet Sauvignon",
+      "Syrah",
+      "Merlot"
+    ],
+    "blend": true,
+    "grapes_basis": "known",
+    "body": 0.72,
+    "tannins": 0.55,
+    "acidity": 0.62,
+    "sweetness": 0.03,
+    "texture": null,
+    "effervescence": null,
+    "abv": 14.5,
+    "tasting_notes": [
+      "blackcurrant",
+      "plum",
+      "cedar",
+      "spice"
+    ],
+    "food_pairings": [
+      "Lamb kofta",
+      "Grilled steak",
+      "Aged cheese"
+    ],
+    "price_usd": 70,
+    "description": "Domaine de Bargylus Rouge, a Cabernet, Syrah and Merlot blend from the hills above Latakia in Syria."
+  },
+  "gen": {
+    "fact": "Bargylus is the ancient Greek name for the mountains above Latakia, where the Saadé family planted these vines in 2003.",
+    "talk": [
+      "The Bordeaux winemaker Stéphane Derenoncourt helps the Saadé family make it."
+    ]
+  },
+  "intro": [
+    {
+      "html": "A red wine from <b>Syria</b>.",
+      "sub": "Grown in the mountains above Latakia, on vines planted in 2003.",
+      "hold": 4.5
+    },
+    {
+      "html": "In the war, the grapes went to Beirut by <b>taxi</b>.",
+      "sub": "The owners couldn't reach their vineyard, so samples were driven across the border to decide when to pick.",
+      "hold": 6
+    }
+  ]
 }
