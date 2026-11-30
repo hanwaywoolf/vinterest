@@ -227,7 +227,7 @@ export async function build() {
     <div class="in-links">
       <div><h3>Website</h3><p>vinterest.agency, the page that sells it: the platform in a laptop on an invented restaurant and agency, the gaps, the fit list and the form.</p><div class="row">${btn('https://vinterest.agency/', 'Live', true)}${btn(`https://${previewName(SELLER_SITE_BRANCH)}.vinterest-agency.pages.dev/`, 'Preview')}</div></div>
       <div><h3>Visit brief</h3><p>What Eloise's list leaves open, the bottles to lead with, and a cheat sheet for the meeting.</p><div class="row">${btn('https://vinterest.pages.dev/agency/', 'Live', true)}${btn(`https://${spv}.vinterest.pages.dev/agency/`, 'Preview')}</div></div>
-      <div><h3>What to check</h3><p>Whether the shortlist is what a rep would take; listing types, licensee prices and the markup are guesses until the agency corrects them. Not built yet: the practice with the buyer, accounts, a stock feed.</p></div>
+      <div><h3>What to check</h3><p>Whether the shortlist is what a rep would take; listing types, licensee prices and the markup are guesses until the agency corrects them.</p></div>
     </div>
   </section>`; }
     const sum = (k) => rows.reduce((a, v) => a + (v.s[k] || 0), 0), tot = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;
