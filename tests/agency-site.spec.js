@@ -68,8 +68,26 @@ test('the console turns by its tabs, scrolls its pages, and a section opens its 
   // Down the column of names by keyboard.
   await tabs.nth(3).press('ArrowDown');
   await expect(on).toHaveAttribute('data-testid', 'shot-sheet');
+  // Closed, the laptop gives its space to what the page showing is for, and the tabs turn the text.
+  const box = () => page.locator('.c-main').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  const open = await box();
+  await page.click('.c-lid');
+  await expect(page.locator('.console')).toHaveClass(/closed/);
+  const told = page.locator('.c-details .detail.on');
+  await expect(told).toBeVisible();
+  await expect(told).toContainText('What it shows');
+  await expect(told).toContainText('fold it into the bag');
+  expect(await box()).toBe(open);
+  await tabs.nth(1).click();
+  await expect(told).toContainText('best fit first');
+  expect(await page.locator('.c-details').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThan(4);
+  await page.click('.c-lid');
+  await expect(page.locator('.console')).not.toHaveClass(/closed/);
+  await expect(on).toHaveAttribute('data-testid', 'shot-shortlist');
+  await page.click('.c-lid');
   // "See them in the Brief" under the gaps opens the Brief at its openings.
   await page.click('[data-show=brief]');
+  await expect(page.locator('.console')).not.toHaveClass(/closed/);
   await expect(on).toHaveAttribute('data-testid', 'shot-brief');
   await expect.poll(() => on.evaluate((f) => f.scrollTop)).toBeGreaterThan(300);
   await on.locator('.frame').click();

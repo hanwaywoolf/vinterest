@@ -269,6 +269,29 @@ form a { color: var(--ink2); }
   .ticker.said span { white-space: normal; }
 }
 
+/* Close the laptop and the space it stood in says what the page showing is for: what it shows, how it's used. */
+.detail { padding: 6px 16px 34px; }
+.detail .cap { margin: 0 0 14px; }
+.detail h3 { font-size: clamp(26px, 3vw, 46px); line-height: 1.1; max-width: 22ch; }
+.detail .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 40px); margin-top: clamp(22px, 2.6vw, 48px); }
+.detail .cols > div { border-top: 1px solid var(--line); padding-top: 18px; }
+.detail h4 { margin: 0 0 12px; color: var(--gold); font: 500 12px/1.2 'Poppins', sans-serif; letter-spacing: 0.16em; text-transform: uppercase; }
+.detail .cols p { margin: 0; color: var(--ink2); font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; }
+.c-lid, .c-details { display: none; }
+.js .c-lid { display: inline-block; margin: 16px 0 0; padding: 13px 18px; border: 1px solid var(--gold); background: none; color: var(--gold); text-align: left; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.c-lid b { display: block; font: 500 12px/1 'Poppins', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+.c-lid span { display: block; margin-top: 7px; font-size: 13px; color: var(--ink2); transition: color 0.15s; }
+.c-lid:hover { background: var(--gold); color: var(--gold-ink); } .c-lid:hover span { color: var(--gold-ink); }
+.js .c-main { position: relative; }
+.js .c-details { display: block; position: absolute; inset: 0 0 44px; overflow-y: auto; padding: clamp(8px, 2vw, 34px) clamp(4px, 2vw, 34px) 0; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.35s, transform 0.5s, visibility 0s 0.35s; scrollbar-width: thin; }
+.js .c-details .detail { display: none; padding: 0; } .js .c-details .detail.on { display: block; }
+.js .console.closed .c-details { opacity: 1; visibility: visible; transform: none; transition: opacity 0.5s 0.45s, transform 0.6s 0.45s; }
+.js .console.closed .screen { transform: perspective(1800px) rotateX(-89deg); opacity: 0; pointer-events: none; visibility: hidden; transition: transform 0.7s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.25s 0.5s, visibility 0s 0.75s; }
+.platform { overflow-x: clip; }
+.base { transition: box-shadow 0.3s 0.5s; }
+.console.closed .base { box-shadow: 0 -6px 0 #1d1d1d, 0 -7px 0 #3a3a3a, 0 2px 0 #0a0a0a; }
+.c-open { margin: clamp(22px, 3vw, 40px) 0 20px; padding: 12px 16px; border: 1px solid rgba(255, 255, 255, 0.35); background: none; color: var(--ink); font: 500 12px/1 'Poppins', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+.c-open:hover { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 /* On a wide window the pages' names run down the left of the laptop, the one showing opened to what it is, so the
    navigation, the description and the whole screen are read together as it steps through. */
 @media (min-width: 1101px) {
@@ -281,9 +304,14 @@ form a { color: var(--ink2); }
   .js .c-tabs button[aria-selected=true] span { display: block; min-height: 4.5em; margin-top: 10px; color: var(--ink); font: 300 15px/1.5 'Poppins', sans-serif; letter-spacing: 0; text-transform: none; }
   .js .c-cap { display: none; }
   .js .console .note { margin: 18px 0 0; max-width: none; text-align: left; }
-  .js .nudge { display: none; }
+  .js .nudge, .js .c-open { display: none; }
+  .js .c-details { inset: 0 0 34px; padding-top: clamp(0px, 1.4vw, 30px); }
 }
 @media (max-width: 1100px) {
+  .js .console.closed .screen { display: none; }
+  .js .c-details { position: static; padding: 26px 0 0; }
+  .js .console:not(.closed) .c-details { display: none; }
+  .js .c-lid { margin: 14px 0 6px; }
   .bento { grid-template-columns: 1fr 1fr; }
   .ready .bento .cell, .ready .bento .cell:nth-child(n + 4) { grid-column: span 3; }
   .ready .bento .cell:last-child { grid-column: 1 / -1; }
@@ -294,6 +322,7 @@ form a { color: var(--ink2); }
 }
 @media (max-width: 760px) {
   body { font-size: 16px; }
+  .detail .cols { grid-template-columns: minmax(0, 1fr); }
   .top nav { display: none; }
   .top .btn { margin-left: auto; }
   .stats { grid-template-columns: 1fr 1fr; gap: 22px 0; }

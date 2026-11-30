@@ -117,7 +117,7 @@ or laid over anything else).
   bring, Catalogue, Cheat sheet, Wine card, Ask Vinny). On a wide window (from 1101px) the tabs run down the left of the laptop, the
   one showing opened to its description, with one small line under them (scroll, click to open full size, the data
   is invented), and the laptop is sized so the names, the description and the whole screen sit in the window
-  together; narrower, the tabs and the description sit above it. It turns by itself
+  together; narrower, the tabs and the description sit above it. The laptop closes ("Close the laptop", `.c-lid`): the lid folds down and the space it stood in says what the page showing is for (a line, then What it shows, How you use it, Good to know; each scene's `.detail` in `index.html`), turned by the same tabs; opening it, or a link that shows a page, brings the demo back. It turns by itself
   while it's on screen until someone touches or scrolls it (`site.js`; `?speed=8` hurries it), and a click opens a
   page full size (`#zoom`). A link under a later section turns the console to its page, and "See them in the Brief"
   scrolls the Brief to its openings (the picture's `marks` in `sizes.json`). The Catalogue shows the listings that

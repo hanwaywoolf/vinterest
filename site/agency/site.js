@@ -31,6 +31,10 @@
   if (con) {
     const scenes = [...con.querySelectorAll('.scene')], tabs = [...con.querySelectorAll('.c-tabs button')], cap = con.querySelector('.c-cap'), screen = con.querySelector('.screen');
     tabs.forEach((t) => { const sc = scenes.find((x) => x.dataset.tab === t.dataset.tab), d = document.createElement('span'); d.textContent = sc.querySelector('figcaption').textContent; t.appendChild(d); });
+    // Closed, the laptop gives its space to what the page showing is for.
+    const details = con.querySelector('.c-details'), lid = con.querySelector('.c-lid');
+    scenes.forEach((sc) => { const d = sc.querySelector('.detail'); d.dataset.tab = sc.dataset.tab; details.insertBefore(d, details.lastElementChild); });
+    const shut = (v) => { con.classList.toggle('closed', v); screen.inert = v; lid.setAttribute('aria-pressed', v ? 'true' : 'false'); lid.querySelector('b').textContent = v ? 'Open the laptop' : 'Close the laptop'; lid.querySelector('span').textContent = v ? 'Back to the demo' : 'Read what this page is for'; if (v) { stop(); details.scrollTop = 0; } };
     const DWELL = 7000 / SPEED; let at = -1, timer = 0, auto = !still, seen = false;
     con.style.setProperty('--dwell', DWELL + 'ms');
     const play = () => { clearTimeout(timer); con.classList.remove('playing'); if (!(auto && seen)) return; void con.offsetWidth; con.classList.add('playing'); timer = setTimeout(() => go(at + 1), DWELL); };
@@ -42,13 +46,14 @@
       scenes.forEach((s, k) => s.classList.toggle('on', k === i));
       tabs.forEach((t) => { const on = t.dataset.tab === sc.dataset.tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
       cap.textContent = sc.querySelector('figcaption').textContent;
+      [...details.querySelectorAll('.detail')].forEach((d) => d.classList.toggle('on', d.dataset.tab === sc.dataset.tab)); details.scrollTop = 0;
       // A link may ask for a place down the page: the picture's marks say how far down it starts.
       const y = mark ? (JSON.parse(img.dataset.marks || '{}')[mark] || 0) : 0, to = () => { sc.scrollTop = Math.max(0, y * sc.clientWidth / (img.getAttribute('width') / 2) - 16); more(); };
       to(); if (y && !img.complete) img.addEventListener('load', to, { once: true });
       if (!img.complete) img.addEventListener('load', more, { once: true });
       play();
     };
-    show = (name, mark) => { stop(); const i = scenes.findIndex((s) => s.dataset.testid === 'shot-' + name); if (i >= 0) go(i, mark); };
+    show = (name, mark) => { stop(); shut(false); const i = scenes.findIndex((s) => s.dataset.testid === 'shot-' + name); if (i >= 0) go(i, mark); };
     tabs.forEach((t, n) => {
       t.addEventListener('click', () => { stop(); go(scenes.findIndex((s) => s.dataset.tab === t.dataset.tab)); });
       t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); const k = tabs[(n + d + tabs.length) % tabs.length]; k.click(); k.focus(); });
@@ -60,6 +65,7 @@
     let x0 = null, y0 = 0;
     screen.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     screen.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1)); }, { passive: true });
+    con.querySelectorAll('[data-lid]').forEach((b) => b.addEventListener('click', () => shut(!con.classList.contains('closed'))));
     addEventListener('resize', more);
     watch([screen], (el) => el.classList.add('in'), { threshold: 0.12 });
     if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; play(); }, { threshold: 0.4 }).observe(screen); else seen = true;
