@@ -77,11 +77,13 @@ export const TEAM_SOURCES = [
   'team-shift.js',
   'team-plans.js',
   'team-buyer.js',
+  'team-sync.js',
   'team-screens.jsx',
   'team-shift.jsx',
   'team-vinny.jsx',
   'team-console.jsx',
   'team-console2.jsx',
+  'team-account.jsx',
   'team-app.jsx',
 ];
 export const TEAM_ALL = [...APP_SOURCES.filter((f) => f !== 'pwa-app.jsx'), ...TEAM_SOURCES];

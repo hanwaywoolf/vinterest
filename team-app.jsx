@@ -40,7 +40,9 @@ function TeamApp(){
   // ?super=<key> makes this device one of Vinterest's own (TeamSuper), checked by the Worker; the key leaves the address at once.
   React.useEffect(()=>{ try{ const q=new URLSearchParams(location.search), k=q.get('super'); if(!k) return; q.delete('super'); const rest=q.toString(); history.replaceState(null,'',location.pathname+(rest?'?'+rest:''));
     TeamSuper.unlock(k).then(()=>refresh()); }catch(e){} },[]);
-  React.useEffect(()=>{ try{ const q=new URLSearchParams(location.search), host=TeamSample.hostSeed();
+  // A device on a real restaurant (signed in, TeamSync) keeps it in step with the team; it never loads a demo seed.
+  React.useEffect(()=>{ try{ TeamSync.start(); const h=()=>refresh(); window.addEventListener('vbiz:sync',h); return ()=>window.removeEventListener('vbiz:sync',h); }catch(e){} },[]);
+  React.useEffect(()=>{ try{ if(TeamSync.live()) return; const q=new URLSearchParams(location.search), host=TeamSample.hostSeed();
     // A restaurant's own address (demo.vinterest.team, socialcorner.vinterest.team) opens that restaurant every time, whatever
     // ?seed the link carries or the device last held; a ?seed is dropped from the address.
     if(host){ if(!TeamLearn.me()||!TeamSample.current(host)) TeamSample.load(host); if(q.get('seed')){ q.delete('seed'); const rest=q.toString(); history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')); } refresh(); return; }

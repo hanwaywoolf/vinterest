@@ -284,3 +284,31 @@ end $$;
 
 revoke all on function public.team_create_site(text, text, text, text, text, text), public.team_join(text, text), public.team_leave(uuid) from public;
 grant execute on function public.team_create_site(text, text, text, text, text, text), public.team_join(text, text), public.team_leave(uuid) to authenticated;
+
+-- The Worker's check before a team call (gateTeam in _worker.js): the caller is an active member of
+-- an active site, with console access when the call writes the restaurant's training, and the site
+-- is under its weekly allowance. Counts the call. Service role only.
+create function public.team_use(p_site uuid, p_user uuid, p_kind text, p_cap int, p_manager boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare m public.team_members; ok_site boolean; wk date := date_trunc('week', now())::date; n int;
+begin
+  select s.active into ok_site from public.team_sites s where s.id = p_site;
+  if not coalesce(ok_site, false) then return jsonb_build_object('ok', false, 'error', 'not_on_team'); end if;
+  select * into m from public.team_members where site_id = p_site and user_id = p_user and status = 'active';
+  if not found then return jsonb_build_object('ok', false, 'error', 'not_on_team'); end if;
+  if p_manager and not coalesce(m.console, m.role in ('manager','buyer','sommelier')) then return jsonb_build_object('ok', false, 'error', 'manager_only'); end if;
+  insert into public.team_usage (site_id, kind, period_start, count) values (p_site, '_all', wk, 0) on conflict do nothing;
+  update public.team_usage set count = count + 1 where site_id = p_site and kind = '_all' and period_start = wk and count < p_cap returning count into n;
+  if n is null then return jsonb_build_object('ok', false, 'error', 'fair_use'); end if;
+  insert into public.team_usage (site_id, kind, period_start, count) values (p_site, p_kind, wk, 1)
+    on conflict (site_id, kind, period_start) do update set count = public.team_usage.count + 1;
+  return jsonb_build_object('ok', true);
+end $$;
+-- What a call cost in tokens, added once the answer is in.
+create function public.team_tokens(p_site uuid, p_kind text, p_in bigint, p_out bigint) returns void
+language sql security definer set search_path = public as $$
+  update public.team_usage set tokens_in = tokens_in + greatest(0, p_in), tokens_out = tokens_out + greatest(0, p_out)
+   where site_id = p_site and kind = p_kind and period_start = date_trunc('week', now())::date
+$$;
+revoke all on function public.team_use(uuid, uuid, text, int, boolean), public.team_tokens(uuid, text, bigint, bigint) from public, anon, authenticated;
+grant execute on function public.team_use(uuid, uuid, text, int, boolean), public.team_tokens(uuid, text, bigint, bigint) to service_role;

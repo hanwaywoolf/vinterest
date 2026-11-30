@@ -44,6 +44,8 @@
     var token = acct ? await acct.token() : null;
     var headers = { "content-type": "application/json" };
     if (token) headers.authorization = "Bearer " + token;
+    // Vinterest Teams on a real restaurant: the Worker checks the caller is on its team and meters the restaurant.
+    try { if (token && typeof TeamSync !== "undefined" && TeamSync.live()) headers["x-team-site"] = TeamSync.site().id; } catch (e) {}
     var res = await fetch(ENDPOINT, { method: "POST", headers: headers, body: JSON.stringify(body), signal: signal });
     if (res.status === 401 && token) {
       acct.expired();

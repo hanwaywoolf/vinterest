@@ -836,7 +836,8 @@ What a real team needs, in the order it's being built:
    back of house for anyone, several uses, or one person's email), forgiving spaces, dashes and
    case; leaving is `team_leave`. `team_usage` meters Claude calls per site and is never readable
    by the restaurant. `npm run test:db` holds every rule.
-2. **The data off the device.** Each `vbiz_*` key becomes a site document (`team_site_docs`:
+2. **The data off the device** (built: `team-sync.js`, `TeamSync`; tests: `tests/team-sync.spec.js`,
+   two phones against a fake Supabase with 0013's rules). Each `vbiz_*` key becomes a site document (`team_site_docs`:
    venue, team, tonight, shift, sales, plans, buyer) or a person's (`team_person_docs`: progress,
    acks, vinny, voice); layout, folds, the tour and Needs you stay on the device. Sync follows the
    consumer app's `Sync`: local-first, so the drill works without signal. Sales are split three
@@ -845,15 +846,43 @@ What a real team needs, in the order it's being built:
    everyone, since the drill teaches what sells first; and `team_person_sales`, one person's rows,
    written by a manager when sales come in and read by that person and managers alone. The buyer
    review is for managers only too.
-3. **Joining a team** in the app: sign in with the emailed 6-digit code (as the consumer app does),
-   enter an invite code or scan its QR, pick nothing else (the code carries the role).
+   How it works: the screens keep reading and writing the `vbiz_*` keys; TeamSync translates.
+   The people come from `team_members`, never the device, and a manager's change to a role,
+   console access or a name, or removing someone, goes back there (the last manager can't step
+   down). `team` carries every person's assignments, since a publish assigns the list; `shift`
+   leaves out the acks, which are each person's. A manager's sync pushes `sales` whole, `sells` and
+   each person's slice; a phone on the floor rebuilds its sales from `sells` less its own totals
+   (as rows with no server) plus its own rows, so the totals match the manager's and only its own
+   rows carry a name. Two changes to a restaurant document: the later wins; a person on two phones:
+   their answers merge question by question. Moving a device to another restaurant clears the one
+   it held; `adopt` keeps a restaurant built on the device and sends it up as the real one (its
+   demo marker dropped, so it's never treated as a seed). A device on a real restaurant never loads
+   a seed. The consumer app's own backup (`pwa-sync.js`, bundled in every app) is switched off in
+   Teams and Agency (`Sync.off`): it was writing a signed-in Teams user's empty consumer data to the
+   consumer tables. Open: bespoke plans are in the `plans` document the whole team reads.
+3. **Joining a team** (built: `team-account.jsx`, `TeamWelcome`): the first screen offers Join my
+   team, Start a restaurant and I'm already on a team; each signs in with the emailed 6-digit code
+   (`Account`, as the consumer app does). Joining takes the code and your name (the code carries
+   the role); starting takes the restaurant's name, yours and its country (the currency follows),
+   then the upload; signing in opens the one restaurant you're on, or lets you pick. The store app
+   never offers the demo restaurants; the web keeps them under "Or try a demo restaurant". On a live
+   restaurant the Team page's Add makes an invite instead of a person on the device
+   (`_CAddPerson`): the role, console access, an email to tie it to or one code for the whole floor
+   (up to 50, for the board in the back of house), shown large with Share. Still to come: a QR for
+   the floor code, the invites list with Revoke.
 4. **A real first run** for a new restaurant: create it, upload the list and menu, invite the
    team, set roles and minimums; the demo machinery (seeds, `TeamDemo`, invented sales, Change
    restaurant, `?seed=`) stays out of the store build.
 5. **Publishing that survives**: each step of a publish writes to the server and Resume picks it up
    on any device; running it server-side comes later.
-6. **The team purposes gated**: sign-in and membership in `_worker.js`, counted per site against a
-   fair-use cap in `team_usage`.
+6. **The team purposes gated** (built: `gateTeam` in `_worker.js`, `team_use` and `team_tokens` in
+   0013): a device on a real restaurant sends it with every call (`x-team-site`, from
+   `claude-bridge.js`); the caller must be signed in and an active member of an active restaurant,
+   writing its training (`TEAM_MANAGER`: the list, menu, cards, pairings, dish notes, specials,
+   plans, the buyer review, rewrites, reviews, a label and drinking windows) needs console access,
+   and every call counts against the restaurant's week (`TEAM_WEEKLY`, 4000 calls, or the
+   Cloudflare variable), its tokens added after the answer. A call with no restaurant (a demo, the
+   pilot's single device) goes on as before; those get locked down once the pilots are on accounts.
 7. **The app itself**: its own Capacitor config and native projects, TestFlight and Play workflows
    for it, permission wording for the microphone and speech recognition (the camera's exists),
    speech and text-to-speech plugins (`team-voice.js` expects them), a PDF picker, and push for the

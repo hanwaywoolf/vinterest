@@ -565,7 +565,8 @@ async function handleClaude(request, env, ctx) {
     return json(400, { error: "Request must include a valid purpose.", code: "invalid_purpose" });
   }
   // Signed in: verified, metered for the week, and checked for Pro. Signed out: as before.
-  const gate = await gateAccount(request, env, purpose);
+  const teamSite = request.headers.get("x-team-site");
+  const gate = teamSite && (purpose.startsWith("team_") || TEAM_MANAGER.has(purpose)) ? await gateTeam(request, env, purpose, teamSite) : await gateAccount(request, env, purpose);
   if (gate.response) return gate.response;
 
   // Premium-wine price search: built here from the wine's fields, never from client prompts,
@@ -607,6 +608,8 @@ async function handleClaude(request, env, ctx) {
       .filter((b) => b.type === "text")
       .map((b) => b.text)
       .join("");
+    // A restaurant's call: what it cost goes on its meter, after the answer is on its way.
+    if (gate.site && data.usage && ctx && ctx.waitUntil) ctx.waitUntil(db(env, "rpc/team_tokens", { method: "POST", body: JSON.stringify({ p_site: gate.site, p_kind: purpose, p_in: (data.usage.input_tokens || 0) + (data.usage.cache_read_input_tokens || 0) + (data.usage.cache_creation_input_tokens || 0), p_out: data.usage.output_tokens || 0 }) }).catch(() => {}));
     // model, usage and ms are for comparing models (scripts/model-trial.mjs); the app reads text.
     return json(200, { text, model: data.model || model, usage: data.usage || null, ms: Date.now() - started });
   } catch (e) {
@@ -628,6 +631,33 @@ const FAIR_USE = {
    pilot is two people on one laptop: no sign-in, metered only by the per-IP limit. Add them here
    with TEAM_PRO once restaurants have accounts. */
 const TEAM_PRO = "Vinterest Teams needs a Pro account while it's in pilot.";
+/* A device on a real restaurant (TeamSync, team-sync.js) sends its restaurant with every team call
+   (x-team-site). Then the caller must be signed in and an active member of an active restaurant
+   (team_use, 0013_teams.sql); the purposes that write the restaurant's training need console
+   access; and the call counts against the restaurant's weekly allowance, with its tokens added
+   once the answer is in (team_tokens). A call without the header is a demo or the pilot's single
+   device and goes on as before, metered by the per-IP limit. */
+const TEAM_MANAGER = new Set(["team_list", "team_menu", "team_cards", "team_cocktails", "team_pairings", "team_dishes", "team_special", "team_plan", "team_buyer", "team_fix", "team_review", "label_scan", "vintage_info"]);
+const TEAM_WEEKLY = 4000;
+const TEAM_SAID = {
+  sign_in: { status: 401, error: "Sign in to Vinterest Teams to carry on." },
+  not_on_team: { status: 403, error: "You're not on this restaurant's team any more. Ask your manager for a code." },
+  manager_only: { status: 403, error: "Only someone who can open the console can change the restaurant's training." },
+  fair_use: { status: 429, error: "Your restaurant has reached this week's fair-use limit. It resets on Monday." },
+};
+async function gateTeam(request, env, purpose, site) {
+  if (!/^[0-9a-f-]{36}$/i.test(site)) return { response: json(400, { error: "Unknown restaurant.", code: "invalid_site" }) };
+  if (!accountsOn(env)) return {};
+  let user;
+  try { user = await authUser(request, env); } catch (e) { return {}; } // Supabase unreachable: the IP limit still applies
+  const said = (k) => ({ response: json(TEAM_SAID[k].status, { error: TEAM_SAID[k].error, code: k }) });
+  if (!user || user.invalid) return said("sign_in");
+  const r = await db(env, "rpc/team_use", { method: "POST", body: JSON.stringify({ p_site: site, p_user: user.id, p_kind: purpose, p_cap: +env.TEAM_WEEKLY || TEAM_WEEKLY, p_manager: TEAM_MANAGER.has(purpose) }) });
+  if (!r.ok) return {};
+  const v = await r.json();
+  if (!v || !v.ok) return said(TEAM_SAID[v && v.error] ? v.error : "not_on_team");
+  return { user, site };
+}
 const PRO_ONLY = { list_scan: "Wine list scanning is part of Vinterest Pro.", lcbo: "LCBO stock near you is part of Vinterest Pro." };
 /* Pro-only purposes any signed-in account may use anyway (metered by FAIR_USE.free). None: list
    scanning and LCBO stock need Pro, from a subscription or a promo code. */
@@ -1540,7 +1570,7 @@ async function handleLcbo(request, env) {
 
 function cors(res) {
   res.headers.set("access-control-allow-origin", "*");
-  res.headers.set("access-control-allow-headers", "content-type, authorization");
+  res.headers.set("access-control-allow-headers", "content-type, authorization, x-team-site");
   res.headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
   return res;
 }

@@ -366,7 +366,34 @@ function _CAddPerson({close,done}){ const T=useTheme(), cr=T.lift(C.cr), [first,
   const name=[first.trim(),last.trim()].filter(Boolean).join(' ');
   const consOn=cons==null?TeamLearn.manages(role):cons; // follows the role until it's set by hand
   const add=()=>{ if(!first.trim()) return; TeamLearn.addPerson(name,role,null,cons==null?undefined:cons); done(); };
+  // A live restaurant (TeamSync): people come in on their own phones, so Add makes an invite code for the role, tied to
+  // one email or for several people on the floor. They type their own name when they join.
+  const live=typeof TeamSync!=='undefined'&&TeamSync.live(), [email,setEmail]=React.useState(''), [many,setMany]=React.useState(false), [made,setMade]=React.useState(null), [busy,setBusy]=React.useState(false), [err,setErr]=React.useState('');
+  const makeCode=async()=>{ setBusy(true); setErr(''); try{ const r=await TeamSync.invite({role,console:cons==null?null:cons,email:email.trim()||null,uses:email.trim()?1:(many?50:1)}); setMade(r); }catch(e){ setErr(e.message||'We couldn\'t make a code. Try again.'); } setBusy(false); };
+  const shareCode=()=>{ const v=(TeamData.get().venue||{}).name||'the restaurant'; Platform.shareText(`Join ${v} on Vinterest Teams: download the app, sign in with your email and enter the code ${made.code}.`,'https://vinterest.team'); };
   const about={server:'The list by the glass and bottle, and the menu.',bartender:'By the glass and the cocktails.',sommelier:'Every wine, at every rung.',buyer:'Every wine, at every rung.',manager:'The list by the glass and bottle, and the menu.'};
+  if(live) return <div onClick={close} style={{position:'fixed',inset:0,zIndex:50,background:'rgba(0,0,0,0.55)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+    <div role="dialog" aria-modal="true" aria-label="Invite someone" data-testid="console-invite-dialog" onClick={e=>e.stopPropagation()} style={{width:'min(460px, 100%)',maxHeight:'90%',overflowY:'auto',background:T.card,border:`1px solid ${T.line}`,boxShadow:T.shadow,padding:'18px 18px 16px'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}><div style={{fontSize:19,fontWeight:800,color:T.ink,fontFamily:C.P}}>{made?'Their code':'Invite someone'}</div>
+        <div role="button" aria-label="Close" onClick={made?done:close} style={{width:30,height:30,borderRadius:15,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:T.ink,fontSize:16}}>×</div></div>
+      {made?<>
+        <div data-testid="console-invite-code" style={{fontSize:34,fontWeight:700,letterSpacing:'0.18em',color:T.ink,fontFamily:C.P,textAlign:'center',padding:'14px 0',border:`1px solid ${T.line}`}}>{made.code.replace(/(....)(....)/,'$1 $2')}</div>
+        <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:12,lineHeight:1.5}}>{made.email?`Only ${made.email} can use it.`:made.max_uses>1?'Anyone on the floor can use it, up to 50 people.':'One person can use it.'} It works for 14 days. They download Vinterest Teams, sign in with their email and enter it, and start as {TeamLearn.ROLES[role].label.toLowerCase()} with their whole list and menu as their first assignment.</div>
+        <div style={{display:'flex',justifyContent:'flex-end',gap:8,marginTop:16}}><Btn small onClick={shareCode}>Share</Btn><Btn small primary onClick={done}>Done</Btn></div>
+      </>:<>
+        <div style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P,margin:'0 0 6px'}}>Role</div>
+        <div style={{display:'flex',flexDirection:'column',gap:6}}>{_CONSOLE_ROLES.map(k=>{ const on=role===k; return <div key={k} role="radio" aria-checked={on} data-testid={'console-add-role-'+k} onClick={()=>setRole(k)}
+          style={{display:'flex',alignItems:'center',gap:10,padding:'9px 12px',border:`1px solid ${on?cr:T.line}`,background:on?_alpha(cr,0.12):'transparent',cursor:'pointer'}}>
+          <span style={{width:14,height:14,borderRadius:7,border:`2px solid ${on?cr:T.mid}`,background:on?cr:'transparent',flexShrink:0}}/>
+          <span style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P}}>{TeamLearn.ROLES[k].label}</span><span style={{fontSize:12,color:T.mid,fontFamily:C.P}}>{about[k]}</span></div>; })}</div>
+        <div style={{marginTop:10}}><_CSwitch on={consOn} onChange={setCons} label="Can open the console" sub="Team, sales, the list and uploads. Managers, buyers and sommeliers have it unless you turn it off." testid="console-add-console"/></div>
+        <label style={{display:'block',fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P,marginTop:14}}>Their email (optional)
+          <input data-testid="console-invite-email" aria-label="Their email" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Leave empty for a code anyone can use" autoComplete="off" style={_cInput(T,{display:'block',width:'100%',marginTop:6})}/></label>
+        {!email.trim()&&<div style={{marginTop:10}}><_CSwitch on={many} onChange={setMany} label="One code for the whole floor" sub="Up to 50 people can join with it: put it on the board in the back of house." testid="console-invite-many"/></div>}
+        {err&&<div role="alert" style={{fontSize:14,color:cr,fontFamily:C.P,marginTop:10}}>{err}</div>}
+        <div style={{display:'flex',justifyContent:'flex-end',gap:8,marginTop:16}}><Btn small onClick={close}>Cancel</Btn><span data-testid="console-invite-make" style={{opacity:busy?0.5:1}}><Btn small primary onClick={busy?undefined:makeCode}>{busy?'Making…':'Make the code'}</Btn></span></div>
+      </>}
+    </div></div>;
   return <div onClick={close} style={{position:'fixed',inset:0,zIndex:50,background:'rgba(0,0,0,0.55)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
     <div role="dialog" aria-modal="true" aria-label="Add someone" data-testid="console-add-dialog" onClick={e=>e.stopPropagation()} style={{width:'min(460px, 100%)',background:T.card,border:`1px solid ${T.line}`,borderRadius:16,boxShadow:T.shadow,padding:'18px 20px 20px'}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}><div style={{fontSize:19,fontWeight:800,color:T.ink,fontFamily:C.P}}>Add someone</div>

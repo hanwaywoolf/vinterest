@@ -173,7 +173,7 @@ function TeamSetup({onDone}){ const T=useTheme(), cr=T.lift(C.cr);
   const go=sample=>{ if(!sample&&(!venue.trim()||!name.trim())) return;
     if(sample) TeamSample.load(sample); else { TeamData.setVenue({name:venue.trim()}); TeamLearn.addPerson(name.trim(),'manager'); }
     onDone(); };
-  return <div style={{padding:'calc(env(safe-area-inset-top) + 28px) 20px 24px',maxWidth:520,margin:'0 auto'}}>
+  const local=<div style={{padding:'calc(env(safe-area-inset-top) + 28px) 20px 24px',maxWidth:520,margin:'0 auto'}}>
     <div style={{fontSize:14,fontWeight:700,color:cr,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>Vinterest Teams</div>
     {_tH(T,'Train your floor on your own wines.','Upload your wine list and menu. Every wine gets a staff card and pairings with your dishes, and everyone drills what their role sells until they know it, and keeps knowing it.')}
     <div style={{display:'flex',flexDirection:'column',gap:10,marginTop:14}}>
@@ -189,7 +189,15 @@ function TeamSetup({onDone}){ const T=useTheme(), cr=T.lift(C.cr);
         <Icon n="chevron" sz={12} col={T.mid}/></div>
       <div data-testid="team-load-demo"><Btn full onClick={()=>go('demo')}>Open The Larkspur: {TeamSample.demoLine()}</Btn></div>
     </div>
-  </div>; }
+  </div>;
+  // With sign-in (the store app, and the web once it's configured) a real team comes in through TeamWelcome: join with a
+  // code, start a restaurant, or sign in. The store app never offers the demo restaurants; the web keeps them below.
+  // A demo link (?seed=, or a restaurant's own address) opens the demo, never the way in: TeamWelcome would otherwise open
+  // a signed-in person's real restaurant as the seed loads, and one would clear the other.
+  const demoLink=(()=>{ try{ return !!(new URLSearchParams(location.search).get('seed')||TeamSample.hostSeed()); }catch(e){ return false; } })();
+  if(!demoLink&&typeof Account!=='undefined'&&Account.available()) return <TeamWelcome onDone={onDone} demos={Platform.native()?null:<div data-testid="team-demos">
+    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,margin:'0 0 10px'}}>Or try a demo restaurant on this device</div>{local}</div>}/>;
+  return local; }
 
 /* Tonight, before service (docs/business.md, "Pre-shift"): what's 86'd, the feature with one line to say, and the two
    by-the-glass wines this person should look at (slipping, or a top seller not started), each with its line and Say it.

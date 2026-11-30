@@ -250,7 +250,10 @@ const Sync = {
   },
 
   /* ---- scheduling ---- */
-  enabled(){ return typeof Account!=='undefined'&&Account.available()&&Account.signedIn()&&!Account.deleting&&!!(Account.session().user||{}).id; },
+  // Off in Vinterest Teams and Agency (team-sync.js sets it): they bundle this file, but they are their own apps and a
+  // restaurant's staff have no consumer wines or progress to back up.
+  off:false,
+  enabled(){ return !this.off&&typeof Account!=='undefined'&&Account.available()&&Account.signedIn()&&!Account.deleting&&!!(Account.session().user||{}).id; },
   schedule(ms=this.DEBOUNCE_MS){
     if(!this.enabled()) return;
     clearTimeout(this._timer);

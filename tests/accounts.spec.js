@@ -17,15 +17,16 @@ async function loadWorker() {
   return (await import(pathToFileURL(copy).href)).default;
 }
 
+const SITE = '7e1740ec-ab20-4222-a568-b81e978e7907';
 // A Supabase with two users (free and pro) that meters use_quota as the migration does.
 function fakeSupabase({ down = false, adminDown = false } = {}) {
   const users = { 'tok-free': { id: 'u-free', email: 'free@example.com' }, 'tok-pro': { id: 'u-pro', email: 'pro@example.com' } };
-  const counters = {}, calls = [], deleted = [], promos = [];
+  const counters = {}, calls = [], deleted = [], promos = [], teamUse = [], teamTokens = [];
   const res = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   const fetch = async (url, init = {}) => {
     url = String(url);
     const h = new Headers(init.headers || {});
-    if (url.startsWith('https://api.anthropic.com')) return res(200, { content: [{ type: 'text', text: 'ok' }] });
+    if (url.startsWith('https://api.anthropic.com')) return res(200, { content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: 10, output_tokens: 5 } });
     calls.push({ url, apikey: h.get('apikey') });
     if (down) throw new Error('unreachable');
     if (url === `${SB}/auth/v1/user`) {
@@ -49,6 +50,15 @@ function fakeSupabase({ down = false, adminDown = false } = {}) {
       if (p_cap <= 0 || n >= p_cap) return res(200, null);
       counters[k] = n + 1; return res(200, n + 1);
     }
+    // A restaurant (0013_teams.sql): free@ is its manager, pro@ serves on its floor, anyone else isn't on it.
+    if (url === `${SB}/rest/v1/rpc/team_use`) {
+      const b = JSON.parse(init.body); teamUse.push(b);
+      if (b.p_site !== SITE) return res(200, { ok: false, error: 'not_on_team' });
+      if (b.p_user === 'u-free') return res(200, { ok: true });
+      if (b.p_user === 'u-pro') return res(200, b.p_manager ? { ok: false, error: 'manager_only' } : { ok: true });
+      return res(200, { ok: false, error: 'not_on_team' });
+    }
+    if (url === `${SB}/rest/v1/rpc/team_tokens`) { teamTokens.push(JSON.parse(init.body)); return res(204, null); }
     if (url === `${SB}/rest/v1/rpc/redeem_promo`) {
       const { p_user, p_code } = JSON.parse(init.body);
       promos.push({ p_user, p_code });
@@ -65,7 +75,7 @@ function fakeSupabase({ down = false, adminDown = false } = {}) {
     }
     return res(404, {});
   };
-  return { fetch, calls, counters, deleted, promos };
+  return { fetch, calls, counters, deleted, promos, teamUse, teamTokens };
 }
 
 test.describe('Worker', () => {
@@ -78,6 +88,30 @@ test.describe('Worker', () => {
   const scan = (purpose, token, e = env) => worker.fetch(req('/claude', { token, body: { purpose, messages: [{ role: 'user', content: 'x' }] } }), e);
   test.beforeAll(async () => { worker = await loadWorker(); realFetch = globalThis.fetch; });
   test.afterEach(() => { globalThis.fetch = realFetch; });
+
+  test('a real restaurant\'s calls: signed in and on its team, console access to write its training, metered per restaurant', async () => {
+    const sb = fakeSupabase(); globalThis.fetch = sb.fetch;
+    const waits = [], ctx = { waitUntil: (p) => waits.push(p) };
+    const team = (purpose, token, site = SITE) => worker.fetch(new Request('https://vinterest.pages.dev/claude', { method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', 'cf-connecting-ip': '10.1.0.' + (++ip), 'x-team-site': site, ...(token ? { authorization: 'Bearer ' + token } : {}) },
+      body: JSON.stringify({ purpose, messages: [{ role: 'user', content: 'x' }] }) }), env, ctx);
+    const said = async (r) => [r.status, (await r.json()).code];
+    expect(await said(await team('team_vinny', null))).toEqual([401, 'sign_in']);
+    expect((await team('team_cards', 'tok-free')).status).toBe(200);
+    expect(sb.teamUse.at(-1)).toMatchObject({ p_site: SITE, p_user: 'u-free', p_kind: 'team_cards', p_manager: true, p_cap: 4000 });
+    await Promise.all(waits);
+    expect(sb.teamTokens).toEqual([{ p_site: SITE, p_kind: 'team_cards', p_in: 10, p_out: 5 }]);
+    expect(await said(await team('team_cards', 'tok-pro'))).toEqual([403, 'manager_only']);
+    expect(await said(await team('vintage_info', 'tok-pro'))).toEqual([403, 'manager_only']);
+    expect((await team('team_vinny', 'tok-pro')).status).toBe(200);
+    expect(sb.teamUse.at(-1).p_manager).toBe(false);
+    expect(await said(await team('team_vinny', 'tok-pro', '00000000-0000-0000-0000-000000000000'))).toEqual([403, 'not_on_team']);
+    expect(await said(await team('team_vinny', 'tok-pro', 'not-a-site'))).toEqual([400, 'invalid_site']);
+    // No restaurant named: a demo or the pilot's single device, open as before and never metered as a restaurant.
+    const before = sb.teamUse.length;
+    expect((await scan('team_vinny')).status).toBe(200);
+    expect(sb.teamUse.length).toBe(before);
+  });
 
   test('signed out: works as before and never asks Supabase; Pro-only features ask them to sign in', async () => {
     const sb = fakeSupabase(); globalThis.fetch = sb.fetch;
