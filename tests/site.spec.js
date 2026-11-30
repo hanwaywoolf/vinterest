@@ -208,9 +208,17 @@ test.describe('desktop', () => {
     // Six parts: the scan and its match, then WineDNA, Learn, Vinny and My Wines.
     await expect(page.locator('.hero .prog button')).toHaveCount(6);
     await expect(page.locator('.hero .stage .cap')).toHaveText("Scan any bottle's label.");
+    // At this speed a caption shows for under a second, so looking now and then can miss one on a busy machine: every caption
+    // shown is written down as it changes, and the order is read from that.
+    await page.evaluate(() => {
+      const cap = document.querySelector('.hero .stage .cap');
+      window.__caps = [cap.textContent];
+      new MutationObserver(() => { if (window.__caps[window.__caps.length - 1] !== cap.textContent) window.__caps.push(cap.textContent); }).observe(cap, { childList: true, characterData: true, subtree: true });
+    });
+    const caps = () => page.evaluate(() => window.__caps.join(' | '));
     // The first part's reading time starts once the camera has scanned the bottle (the camera keeps its own time).
-    await expect(page.locator('.hero .stage .cap')).toHaveText('A match from your own ratings.', { timeout: 14000 });
-    await expect(page.locator('.hero .stage .cap')).toHaveText('Every bottle builds your WineDNA.', { timeout: 12000 });
+    await expect.poll(caps, { timeout: 14000 }).toContain('A match from your own ratings.');
+    await expect.poll(caps, { timeout: 12000 }).toContain('A match from your own ratings. | Every bottle builds your WineDNA.');
     await expect(page.locator('.hero [data-layer="dna"]')).toContainText('WineDNA');
     await page.locator('.hero .arrow.next').click();
     const at = await page.locator('.hero .stage .cap').textContent();
