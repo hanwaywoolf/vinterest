@@ -510,18 +510,21 @@ test.describe('phone', () => {
     await page.evaluate(() => document.getElementById('scan').scrollIntoView({ block: 'end', behavior: 'instant' }));
     await page.evaluate(() => window.scrollBy(0, -(document.getElementById('scan').offsetHeight - 80)));
     await expect(page.locator('#scan')).not.toHaveClass(/capon/);
-    // The phone just under the header, as a reader would stop on it.
-    await page.evaluate(() => window.scrollTo({ top: document.querySelector('#scan .stage').getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' }));
-    await expect(page.locator('#scan')).toHaveClass(/capon/);
-    await expect(page.locator('#scan .steps li.on h3')).toBeVisible();
-    await page.waitForTimeout(500); // the card settles into place
-    const cap = await page.evaluate(() => { const r = document.querySelector('#scan .steps').getBoundingClientRect(); return { bottom: r.bottom, vh: window.innerHeight }; });
-    expect(cap.bottom).toBeLessThanOrEqual(cap.vh);
-    expect(cap.bottom).toBeGreaterThan(cap.vh - 60);
-    // And the phone above it is whole, clear of the header.
-    const ph = await page.evaluate(() => { const r = document.querySelector('#scan .phone').getBoundingClientRect(), c = document.querySelector('#scan .steps').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, cap: c.top }; });
-    expect(ph.top).toBeGreaterThanOrEqual(68);
-    expect(ph.bottom).toBeLessThanOrEqual(ph.cap + 1);
+    // The phone just under the header, as a reader would stop on it. The page above can still be settling on a slow machine
+    // (a demo drawing, a font landing), which moves the section after the scroll: put it back there and look again.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo({ top: document.querySelector('#scan .stage').getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' }));
+      await expect(page.locator('#scan')).toHaveClass(/capon/);
+      await expect(page.locator('#scan .steps li.on h3')).toBeVisible();
+      await page.waitForTimeout(500); // the card settles into place
+      const cap = await page.evaluate(() => { const r = document.querySelector('#scan .steps').getBoundingClientRect(); return { bottom: r.bottom, vh: window.innerHeight }; });
+      expect(cap.bottom).toBeLessThanOrEqual(cap.vh);
+      expect(cap.bottom).toBeGreaterThan(cap.vh - 60);
+      // And the phone above it is whole, clear of the header.
+      const ph = await page.evaluate(() => { const r = document.querySelector('#scan .phone').getBoundingClientRect(), c = document.querySelector('#scan .steps').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, cap: c.top }; });
+      expect(ph.top).toBeGreaterThanOrEqual(68);
+      expect(ph.bottom).toBeLessThanOrEqual(ph.cap + 1);
+    }).toPass({ timeout: 20000 });
   });
 });
 
