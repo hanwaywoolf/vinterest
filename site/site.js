@@ -14,6 +14,13 @@
   onScrollHeader();
   window.addEventListener('scroll', onScrollHeader, { passive: true });
 
+  /* ── For business (the header's one link on a phone): closes on a tap elsewhere or Escape ── */
+  var biz = document.querySelector('.top .biz');
+  if (biz) {
+    document.addEventListener('click', function (e) { if (biz.open && !biz.contains(e.target)) biz.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && biz.open) { biz.open = false; biz.querySelector('summary').focus(); } });
+  }
+
   /* ── Stage navigation ──
      Every demo section gets a progress bar (one line per caption) centred above its phone, and an
      arrow either side of the phone. They're wired up below, where the captions are. Built first,
