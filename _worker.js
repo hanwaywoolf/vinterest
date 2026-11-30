@@ -328,6 +328,10 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleTts(request, env, ctx);
     }
+    if (url.pathname === "/team-admin/site") {
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleTeamProvision(request, env);
+    }
     if (url.pathname === "/team-super") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -434,9 +438,29 @@ async function handleTeamSuper(request, env) {
   if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
   if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
   let key = ""; try { key = String((await request.json()).key || ""); } catch (e) {}
-  const want = String(env.TEAM_SUPER_KEY); let diff = key.length ^ want.length;
+  return superKeyOk(key, env) ? json(200, { ok: true }) : json(403, { ok: false, error: "Not recognised." });
+}
+function superKeyOk(key, env) {
+  key = String(key || ""); const want = String(env.TEAM_SUPER_KEY || ""); if (!want) return false;
+  let diff = key.length ^ want.length;
   for (let i = 0; i < want.length; i++) diff |= (key.charCodeAt(i % (key.length || 1)) || 0) ^ want.charCodeAt(i);
-  return diff === 0 ? json(200, { ok: true }) : json(403, { ok: false, error: "Not recognised." });
+  return diff === 0;
+}
+/* Provisioning a customer (Carey, 30 Nov 2026: nobody sets up a restaurant in the app). Vinterest's own
+   team, with TEAM_SUPER_KEY, makes the restaurant and a one-use invite for its manager's email
+   (team_provision, 0013_teams.sql); the manager redeems it in the app. scripts/team-provision.mjs calls it.
+   A 404 without the secret or accounts; never called from a page, so no origin is asked for. */
+async function handleTeamProvision(request, env) {
+  if (!env.TEAM_SUPER_KEY || !accountsOn(env)) return json(404, { error: "Not found" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  let b = {}; try { b = await request.json(); } catch (e) {}
+  if (!superKeyOk(b.key, env)) return json(403, { ok: false, error: "Not recognised." });
+  const r = await db(env, "rpc/team_provision", { method: "POST", body: JSON.stringify({ org_name: b.org || b.name || "", site_name: b.name || "", manager_email: b.email || "",
+    site_city: b.city || null, site_country: b.country || null, site_currency: b.currency || null }) });
+  if (!r.ok) return json(502, { ok: false, error: "The database didn't answer." });
+  const v = await r.json();
+  if (!v || !v.ok) return json(400, { ok: false, error: v && v.error === "email" ? "Give the manager's email." : "Give the restaurant's name.", code: v && v.error });
+  return json(200, { ok: true, site: v.site, code: v.code, email: String(b.email).trim().toLowerCase(), expires: "30 days" });
 }
 
 async function handleStt(request, env) {

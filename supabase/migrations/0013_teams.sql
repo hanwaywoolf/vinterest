@@ -62,14 +62,14 @@ create table public.team_invites (
 
 -- The site's documents: what the app kept under one vbiz_* key each (venue: the list, menu, cards,
 -- pairings and reviews; team: levels, minimums, assignments; tonight; shift: specials and the
--- briefing; plans). Sales are split three ways (Carey, 30 Nov 2026: each person sees their own
+-- briefing). Bespoke plans are rows of their own (team_plans). Sales are split three ways (Carey, 30 Nov 2026: each person sees their own
 -- sales and nobody else's): `sales` is every row with who sold it and the POS item map, for
 -- managers only; `sells` is each wine's totals with no names, for everyone, since the drill teaches
 -- what sells first; each person's own rows are theirs in team_person_sales. `buyer` (the buyer
 -- review, markups and shop prices) is for managers only too.
 create table public.team_site_docs (
   site_id    uuid not null references public.team_sites(id) on delete cascade,
-  doc_key    text not null check (doc_key in ('venue','team','tonight','shift','sales','sells','plans','buyer')),
+  doc_key    text not null check (doc_key in ('venue','team','tonight','shift','sales','sells','buyer')),
   data       jsonb not null,
   updated_by uuid references auth.users(id) on delete set null,
   updated_at timestamptz not null default now(),
@@ -86,6 +86,20 @@ create table public.team_person_docs (
   data       jsonb not null,
   updated_at timestamptz not null default now(),
   primary key (site_id, user_id, doc_key)
+);
+
+-- Bespoke training plans (Carey, 30 Nov 2026: a plan is read and used only by the person it's for).
+-- Written by managers, who read them all; the person it's for reads it once it's pushed to them,
+-- never as a draft; nobody else on the team sees it. Their progress on it is their own answers.
+create table public.team_plans (
+  site_id    uuid not null references public.team_sites(id) on delete cascade,
+  plan_id    text not null check (plan_id ~ '^[A-Za-z0-9_-]{2,40}$'),
+  person_id  text not null,
+  status     text not null check (status in ('draft','pushed')),
+  data       jsonb not null,
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  primary key (site_id, plan_id)
 );
 
 -- One person's sales at a site (the POS rows they rang up), written by a manager when sales come
@@ -115,6 +129,8 @@ create trigger team_members_touch before insert or update on public.team_members
   for each row execute function public.touch_updated_at();
 create trigger team_site_docs_touch before insert or update on public.team_site_docs
   for each row execute function public.touch_updated_at();
+create trigger team_plans_touch before insert or update on public.team_plans
+  for each row execute function public.touch_updated_at();
 create trigger team_person_sales_touch before insert or update on public.team_person_sales
   for each row execute function public.touch_updated_at();
 create trigger team_person_docs_touch before insert or update on public.team_person_docs
@@ -142,17 +158,18 @@ alter table public.team_invites     enable row level security;
 alter table public.team_site_docs   enable row level security;
 alter table public.team_person_docs enable row level security;
 alter table public.team_person_sales enable row level security;
+alter table public.team_plans enable row level security;
 alter table public.team_usage       enable row level security;
 
 -- Signed out sees none of it.
 revoke all on public.team_orgs, public.team_sites, public.team_members, public.team_invites,
-  public.team_site_docs, public.team_person_docs, public.team_person_sales, public.team_usage from anon;
+  public.team_site_docs, public.team_person_docs, public.team_person_sales, public.team_plans, public.team_usage from anon;
 
 create policy "orgs of my sites" on public.team_orgs for select to authenticated
   using (exists (select 1 from public.team_sites s where s.org_id = team_orgs.id and public.team_is_member(s.id)));
 create policy "my sites" on public.team_sites for select to authenticated
   using (public.team_is_member(id));
--- Orgs and sites are made by team_create_site and changed by the server (active, billing).
+-- Orgs and sites are made by the server (team_provision) and changed only by it (active, billing).
 revoke insert, update, delete on public.team_orgs, public.team_sites from authenticated;
 
 -- The team sees each other's names and roles (the briefing register, who's trained on what).
@@ -189,6 +206,17 @@ create policy "my progress" on public.team_person_docs for all to authenticated
 create policy "managers read progress" on public.team_person_docs for select to authenticated
   using (public.team_is_manager(site_id));
 
+create policy "my own plans" on public.team_plans for select to authenticated
+  using (public.team_is_manager(site_id) or (status = 'pushed' and public.team_is_member(site_id) and exists (
+    select 1 from public.team_members m where m.site_id = team_plans.site_id
+      and m.user_id = auth.uid() and m.person_id = team_plans.person_id)));
+create policy "managers write plans" on public.team_plans for insert to authenticated
+  with check (public.team_is_manager(site_id) and updated_by = auth.uid());
+create policy "managers update plans" on public.team_plans for update to authenticated
+  using (public.team_is_manager(site_id)) with check (public.team_is_manager(site_id) and updated_by = auth.uid());
+create policy "managers discard plans" on public.team_plans for delete to authenticated
+  using (public.team_is_manager(site_id));
+
 create policy "my own sales" on public.team_person_sales for select to authenticated
   using (public.team_is_manager(site_id) or (public.team_is_member(site_id) and exists (
     select 1 from public.team_members m where m.site_id = team_person_sales.site_id
@@ -222,20 +250,30 @@ end $$;
 create trigger team_members_keep_manager before update on public.team_members
   for each row execute function public.team_keep_a_manager();
 
--- Someone starting a restaurant: a group, a site and them as its manager, in one step.
-create function public.team_create_site(org_name text, site_name text, my_name text,
+-- A restaurant exists only once it's a customer (Carey, 30 Nov 2026: nobody sets up a restaurant
+-- in the app). Vinterest provisions it from the server (POST /team-admin/site, behind TEAM_SUPER_KEY;
+-- scripts/team-provision.mjs): the group, the site, and a one-use invite for the manager's email,
+-- good for 30 days, which they redeem in the app like anyone else. Service role only.
+create function public.team_provision(org_name text, site_name text, manager_email text,
   site_city text default null, site_country text default null, site_currency text default null)
-returns uuid language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); o uuid; s uuid;
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare o uuid; s uuid; c text; chars text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; i int;
 begin
-  if uid is null then raise exception 'sign_in' using errcode = 'insufficient_privilege'; end if;
-  insert into public.team_orgs (name, created_by) values (coalesce(nullif(trim(org_name), ''), trim(site_name)), uid) returning id into o;
+  if length(trim(coalesce(site_name, ''))) = 0 then return jsonb_build_object('ok', false, 'error', 'name'); end if;
+  if position('@' in coalesce(manager_email, '')) < 2 then return jsonb_build_object('ok', false, 'error', 'email'); end if;
+  insert into public.team_orgs (name) values (coalesce(nullif(trim(org_name), ''), trim(site_name))) returning id into o;
   insert into public.team_sites (org_id, name, city, country, currency)
     values (o, trim(site_name), nullif(trim(site_city), ''), upper(nullif(trim(site_country), '')), upper(nullif(trim(site_currency), ''))) returning id into s;
-  insert into public.team_members (site_id, user_id, person_id, name, role)
-    values (s, uid, 'p_' || substr(md5(gen_random_uuid()::text), 1, 12), trim(my_name), 'manager');
-  return s;
+  loop
+    c := ''; for i in 1..8 loop c := c || substr(chars, 1 + floor(random() * length(chars))::int, 1); end loop;
+    exit when not exists (select 1 from public.team_invites where code = c);
+  end loop;
+  insert into public.team_invites (code, site_id, role, email, max_uses, expires_at)
+    values (c, s, 'manager', lower(trim(manager_email)), 1, now() + interval '30 days');
+  return jsonb_build_object('ok', true, 'site', s, 'code', c);
 end $$;
+revoke all on function public.team_provision(text, text, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.team_provision(text, text, text, text, text, text) to service_role;
 
 -- Joining with a code: checks it's live, for this email if it names one, not used up, then adds
 -- the person (or brings back someone removed) with the code's role. Returns the site and person.
@@ -282,8 +320,8 @@ begin
   return true;
 end $$;
 
-revoke all on function public.team_create_site(text, text, text, text, text, text), public.team_join(text, text), public.team_leave(uuid) from public;
-grant execute on function public.team_create_site(text, text, text, text, text, text), public.team_join(text, text), public.team_leave(uuid) to authenticated;
+revoke all on function public.team_join(text, text), public.team_leave(uuid) from public;
+grant execute on function public.team_join(text, text), public.team_leave(uuid) to authenticated;
 
 -- The Worker's check before a team call (gateTeam in _worker.js): the caller is an active member of
 -- an active site, with console access when the call writes the restaurant's training, and the site

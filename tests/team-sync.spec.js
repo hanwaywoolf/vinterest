@@ -13,7 +13,7 @@ const TOKENS = { tokA: ADA, tokB: BEN };
 const EMAILS = { [ADA]: 'ada@example.com', [BEN]: 'ben@example.com' };
 
 function fakeSupabase() {
-  const db = { team_orgs: [], team_sites: [], team_members: [], team_invites: [], team_site_docs: [], team_person_docs: [], team_person_sales: [] };
+  const db = { team_orgs: [], team_sites: [], team_members: [], team_invites: [], team_site_docs: [], team_person_docs: [], team_person_sales: [], team_plans: [] };
   const state = { db, last: 0, calls: [] };
   const stamp = () => { state.last = Math.max(Date.now(), state.last + 1); return new Date(state.last).toISOString(); };
   const id = () => 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16));
@@ -27,10 +27,11 @@ function fakeSupabase() {
     if (table === 'team_site_docs') return ['sales', 'buyer'].includes(r.doc_key) ? isManager(uid, r.site_id) : isMember(uid, r.site_id);
     if (table === 'team_person_docs') return (r.user_id === uid && isMember(uid, r.site_id)) || isManager(uid, r.site_id);
     if (table === 'team_person_sales') { const m = member(uid, r.site_id); return isManager(uid, r.site_id) || (!!m && m.person_id === r.person_id); }
+    if (table === 'team_plans') { const m = member(uid, r.site_id); return isManager(uid, r.site_id) || (r.status === 'pushed' && !!m && m.person_id === r.person_id); }
     return false;
   };
   const canWrite = (uid, table, r) => {
-    if (table === 'team_site_docs' || table === 'team_person_sales') return isManager(uid, r.site_id) && r.updated_by === uid;
+    if (table === 'team_site_docs' || table === 'team_person_sales' || table === 'team_plans') return isManager(uid, r.site_id) && r.updated_by === uid;
     if (table === 'team_person_docs') return r.user_id === uid && isMember(uid, r.site_id);
     if (table === 'team_invites') return isManager(uid, r.site_id) && r.created_by === uid;
     if (table === 'team_members') return isManager(uid, r.site_id);
@@ -43,16 +44,10 @@ function fakeSupabase() {
     if (op === 'in') { const set = val.replace(/^\(|\)$/g, '').split(','); return (r) => set.includes(String(r[k])); }
     return () => true;
   });
-  const KEYS = { team_site_docs: ['site_id', 'doc_key'], team_person_docs: ['site_id', 'user_id', 'doc_key'], team_person_sales: ['site_id', 'person_id'], team_invites: ['code'] };
+  const KEYS = { team_site_docs: ['site_id', 'doc_key'], team_person_docs: ['site_id', 'user_id', 'doc_key'], team_person_sales: ['site_id', 'person_id'], team_invites: ['code'], team_plans: ['site_id', 'plan_id'] };
   const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   const pid = () => 'p_' + Math.random().toString(16).slice(2, 14);
   const rpc = {
-    team_create_site(uid, a) {
-      const o = { id: id(), name: a.org_name, created_by: uid }; db.team_orgs.push(o);
-      const s = { id: id(), org_id: o.id, name: a.site_name, city: a.site_city, country: a.site_country, currency: a.site_currency, active: true }; db.team_sites.push(s);
-      db.team_members.push({ site_id: s.id, user_id: uid, person_id: pid(), name: a.my_name, role: 'manager', console: null, status: 'active', joined_at: stamp() });
-      return s.id;
-    },
     team_join(uid, a) {
       const code = String(a.invite || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), i = db.team_invites.find((x) => x.code === code);
       if (!i || i.revoked_at) return { ok: false, error: 'invalid' };
@@ -66,6 +61,15 @@ function fakeSupabase() {
     },
     team_leave(uid, a) { const m = member(uid, a.site); if (!m) return false; m.status = 'removed'; db.team_person_docs = db.team_person_docs.filter((r) => !(r.site_id === a.site && r.user_id === uid)); return true; },
   };
+  // Vinterest provisioning a customer (team_provision, run by the server with the secret key): the
+  // restaurant, and a one-use code for its manager's email.
+  state.provision = (name, email, { country = 'GB', currency = 'GBP' } = {}) => {
+    const o = { id: id(), name }; db.team_orgs.push(o);
+    const s = { id: id(), org_id: o.id, name, city: null, country, currency, active: true }; db.team_sites.push(s);
+    const code = 'M' + Math.random().toString(36).slice(2, 9).toUpperCase().replace(/[^A-Z0-9]/g, 'X').padEnd(7, 'X');
+    db.team_invites.push({ code, site_id: s.id, role: 'manager', console: null, email, max_uses: 1, uses: 0 });
+    return code;
+  };
   state.route = async (route) => {
     const req = route.request(), uid = TOKENS[(req.headers().authorization || '').replace('Bearer ', '')];
     if (!uid) return route.fulfill({ status: 401, body: '{}' });
@@ -76,6 +80,10 @@ function fakeSupabase() {
     const rows = db[table], fs = filters(url);
     if (req.method() === 'GET') return json(route, rows.filter((r) => canRead(uid, table, r) && fs.every((f) => f(r))).sort((a, b) => (a.updated_at || '') < (b.updated_at || '') ? -1 : 1));
     const body = JSON.parse(req.postData() || 'null');
+    if (req.method() === 'DELETE') {
+      db[table] = rows.filter((r) => !(fs.every((f) => f(r)) && isManager(uid, r.site_id)));
+      return route.fulfill({ status: 204, body: '' });
+    }
     if (req.method() === 'PATCH') {
       for (const r of rows.filter((x) => fs.every((f) => f(x)))) {
         if (!canWrite(uid, table, r)) continue;
@@ -123,14 +131,17 @@ async function phone(browser, server, token, { seed, signedOut = false } = {}) {
 }
 const sync = (page) => page.evaluate(async () => { while (TeamSync._running) await TeamSync._running; return TeamSync.syncNow(); });
 
-test('a team on their own phones: start, join, answers, sales, Tonight, the briefing, roles and leaving', async ({ browser }) => {
+test('a team on their own phones: start, join, answers, sales, Tonight, the briefing, plans, roles and leaving', async ({ browser }) => {
   const server = fakeSupabase();
-  // Ada built The Copper Pan on her phone and starts it as a restaurant, keeping what's there.
+  // The Copper Pan becomes a customer: Vinterest provisions it and sends Ada, its manager, a code. She
+  // built its list and training on her phone in the pilot, and keeps them as she joins.
+  const mcode = server.provision('The Copper Pan', 'ada@example.com');
   const ada = await phone(browser, server, 'tokA', { seed: 'sample' });
   await expect(ada.getByTestId('team-state')).toBeVisible();
   const wines = await ada.evaluate(() => Object.keys(TeamData.get().wines).length);
-  const site = await ada.evaluate(() => TeamSync.createSite({ name: 'The Copper Pan', me: 'Ada', country: 'GB', currency: 'GBP', adopt: true }));
+  const site = await ada.evaluate((c) => TeamSync.join(c, 'Ada', { adopt: true }), mcode);
   expect(site.role).toBe('manager');
+  expect(await ada.evaluate(() => TeamSync.createSite)).toBeUndefined(); // nobody starts a restaurant from the app
   expect(await ada.evaluate(() => [TeamSync.live(), TeamSync.isManager(), TeamLearn.me().name, TeamLearn.people().length])).toEqual([true, true, 'Ada', 1]);
   const docs = server.db.team_site_docs.map((r) => r.doc_key).sort();
   expect(docs).toEqual(expect.arrayContaining(['team', 'venue']));
@@ -165,6 +176,20 @@ test('a team on their own phones: start, join, answers, sales, Tonight, the brie
   await ben.evaluate(() => TeamShift.ack(TeamLearn.me().id));
   await sync(ben); await sync(ada);
   expect(await ada.evaluate(() => TeamShift.register().rows.filter((r) => r.read).map((r) => r.person.name).sort())).toEqual(['Ada', 'Ben']);
+
+  // Bespoke plans: Ben sees the one pushed to him, never his draft or anyone else's.
+  await ada.evaluate((b) => { const a = TeamLearn.me().id;
+    TeamPlans.fromCards(b, 'the wines by the glass', a, { title: 'For Ben', status: 'pushed' });
+    TeamPlans.fromCards(b, 'the bottles', a, { title: 'Ben, still a draft' });
+    TeamPlans.fromCards(a, 'the bottles', a, { title: 'For Ada', status: 'pushed' }); }, benPid);
+  await sync(ada); await sync(ben);
+  expect(server.db.team_plans).toHaveLength(3);
+  expect(await ben.evaluate(() => TeamPlans.get().plans.map((p) => p.title))).toEqual(['For Ben']);
+  expect(await ben.evaluate(() => TeamPlans.forPerson(TeamLearn.me().id).length)).toBe(1);
+  // Ada discards the draft: it goes from the server too.
+  await ada.evaluate(() => { const d = TeamPlans.get().plans.find((p) => p.title === 'Ben, still a draft'); TeamPlans.discard(d.id); });
+  await sync(ada);
+  expect(server.db.team_plans.map((r) => r.data.title).sort()).toEqual(['For Ada', 'For Ben']);
 
   // Sales: Ada brings in the night's POS rows for both of them. Ben's phone has the same totals, his own
   // rows with his name, and none with Ada's.
@@ -209,24 +234,29 @@ test('signed out, or on a demo, nothing syncs and the demo works as before', asy
   expect(server.calls).toEqual([]); // nor the consumer app's backup, which Teams bundles but never runs
 });
 
-test('the way in: a manager starts a restaurant from nothing, a server joins with the code on a fresh phone', async ({ browser }) => {
+test('the way in: nobody starts a restaurant; a provisioned manager joins with their code, a server with the floor code', async ({ browser }) => {
   const server = fakeSupabase();
+  const mcode = server.provision('The Fox', 'ada@example.com', { country: 'CA', currency: 'CAD' });
   const ada = await phone(browser, server, 'tokA', { signedOut: true });
   await expect(ada.getByTestId('team-welcome')).toBeVisible();
-  await expect(ada.getByTestId('team-demos')).toBeVisible(); // the web keeps the demos; the store app doesn't offer them
-  await ada.getByTestId('tw-create').click();
+  await expect(ada.getByTestId('tw-create')).toHaveCount(0);
+  await expect(ada.getByText('Start a restaurant')).toHaveCount(0);
+  // The one demo offered is The Larkspur.
+  await expect(ada.getByTestId('team-demos')).toBeVisible();
+  await expect(ada.getByTestId('team-load-demo')).toContainText('The Larkspur');
+  await expect(ada.getByTestId('team-load-social')).toHaveCount(0);
+  await ada.getByTestId('tw-join').click();
   await ada.getByTestId('tw-email').fill('ada@example.com');
   await ada.getByRole('button', { name: 'Send my code' }).click();
   await ada.getByTestId('tw-code').fill('123456');
   await ada.getByRole('button', { name: 'Sign in' }).click();
-  await ada.getByTestId('tw-venue').fill('The Fox');
+  await ada.getByTestId('tw-invite').fill(mcode);
   await ada.getByTestId('tw-name').fill('Ada');
-  await ada.getByTestId('tw-country').selectOption('CA');
-  await ada.getByRole('button', { name: 'Start my restaurant' }).click();
+  await ada.getByRole('button', { name: 'Join' }).click();
   await expect(ada.getByTestId('team-welcome')).toHaveCount(0);
-  expect(await ada.evaluate(() => [TeamLearn.me().name, TeamLearn.me().role, TeamData.get().venue.name, TeamData.currency().code, TeamSync.live()])).toEqual(['Ada', 'manager', 'The Fox', 'CAD', true]);
-  expect(server.db.team_sites[0]).toMatchObject({ name: 'The Fox', country: 'CA', currency: 'CAD' });
-  expect(server.db.team_site_docs.find((r) => r.doc_key === 'venue').data.venue.name).toBe('The Fox');
+  await expect.poll(() => ada.evaluate(() => [TeamLearn.me() && TeamLearn.me().name, TeamLearn.me() && TeamLearn.me().role, (TeamData.get().venue || {}).name, TeamData.currency().code, TeamSync.live()])).toEqual(['Ada', 'manager', 'The Fox', 'CAD', true]);
+  // The welcome screen goes as soon as the first sync has them on the team; the name follows on the next.
+  await expect.poll(() => ((server.db.team_site_docs.find((r) => r.doc_key === 'venue') || {}).data || { venue: {} }).venue.name).toBe('The Fox');
   // On a live restaurant, Add makes a code for the floor rather than a person on this phone.
   await ada.evaluate(() => { try { localStorage.setItem('vinterest_force_mobile', '1'); } catch (e) {} });
   await ada.getByTestId('team-tab-team').click();

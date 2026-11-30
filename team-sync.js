@@ -10,7 +10,10 @@
    - The restaurant's documents (team_site_docs), written by whoever runs the wine programme and
      read by the team: venue (vbiz_venue_v1), team (vbiz_team_v1 without its people, plus every
      person's assignments from vbiz_learn_v1, since publishing a list assigns it), tonight, shift
-     (without the acks, which are each person's), plans, buyer and sales (managers only).
+     (without the acks, which are each person's), buyer and sales (managers only).
+   - Bespoke plans are rows of their own (team_plans; Carey, 30 Nov 2026: a plan is read and used only
+     by the person it's for): managers write and read them all, the person reads theirs once it's
+     pushed to them, and nobody else on the team ever has it on their phone.
    - Sales are split so each person sees their own and nobody else's (Carey, 30 Nov 2026): a
      manager's sync pushes `sales` whole, `sells` (each wine's totals by night, no names) and each
      person's own rows (team_person_sales). Someone on the floor rebuilds vbiz_sales_v1 from `sells`
@@ -33,7 +36,7 @@ const TeamSync = {
   DEBOUNCE_MS:3000, INTERVAL_MS:2*60*1000, RETRY_MS:30*1000, FUTURE_MS:60*1000,
   CODE_CHARS:'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CODE_LEN:8,
   // Restaurant document → the device key it lives in.
-  SITE_DOCS:{venue:'vbiz_venue_v1',team:'vbiz_team_v1',tonight:'vbiz_tonight_v1',shift:'vbiz_shift_v1',plans:'vbiz_plans_v1',buyer:'vbiz_buyer_v1',sales:'vbiz_sales_v1'},
+  SITE_DOCS:{venue:'vbiz_venue_v1',team:'vbiz_team_v1',tonight:'vbiz_tonight_v1',shift:'vbiz_shift_v1',buyer:'vbiz_buyer_v1',sales:'vbiz_sales_v1'},
   MANAGER_ONLY:['sales','buyer'],
   PERSON_DOCS:['progress','acks','vinny','voice'],
   // What belongs to the restaurant on this device: cleared when the device moves to another one.
@@ -98,22 +101,27 @@ const TeamSync = {
     this._setSite({id:site.id,person:site.person,name:site.name,role:site.role,console:typeof site.console==='boolean'?site.console:null,user:Account.userId(),currency:site.currency||null,country:site.country||null});
     this._save(this._fresh());
     if(adopt) this._adopt(site);
-    return this.syncNow();
+    const r=await this.syncNow();
+    // A restaurant Vinterest has just provisioned has no list yet: its manager's device gives it the
+    // name and currency it was set up with, and the upload comes next.
+    if(r&&r.ok&&this.isManager()&&!(TeamData.get().venue||{}).name){
+      const code=site.currency||null; TeamData.setVenue({name:site.name,created:Date.now(),...(code?{currency:{code,sym:this.SYM[code]||code+' '}}:{})});
+      while(this._running) await this._running; // a run already going started before the name was set
+      return this.syncNow(); }
+    return r;
   },
-  // Starting a restaurant: the group, the site, and this person as its manager.
-  async createSite({name,org,me,city,country,currency,adopt=false}){
-    const id=await this._rpc('team_create_site',{org_name:org||name,site_name:name,my_name:me,site_city:city||null,site_country:country||null,site_currency:currency||null});
-    const site=(await this.sites()).find(x=>x.id===id); if(!site) throw new Error('The restaurant was made but could not be opened.');
-    await this.choose(site,{adopt}); return site;
-  },
+  SYM:{GBP:'£',EUR:'€',CAD:'$',USD:'$',AUD:'$',NZD:'$'},
   // Joining with a code. Errors come back in words.
   JOIN_ERRORS:{invalid:"That code doesn't work. Check it with your manager.",expired:'That code has run out. Ask your manager for a new one.',used_up:'That code has been used as many times as it allows. Ask your manager for a new one.',
     other_email:'That code was made for another email address. Sign in with the address your manager invited.',name:'Say your name first.',sign_in:'Sign in first.'},
-  async join(code,name){
+  // `adopt` (a manager joining the restaurant Vinterest provisioned for them, from a device where its
+  // list and training were already built, as the pilots' were) keeps what's here and sends it up.
+  // Nobody starts a restaurant from the app: it's provisioned (team_provision).
+  async join(code,name,{adopt=false}={}){
     const r=await this._rpc('team_join',{invite:code,my_name:name});
     if(!r||!r.ok) throw Object.assign(new Error(this.JOIN_ERRORS[(r&&r.error)]||this.JOIN_ERRORS.invalid),{code:r&&r.error});
     const site=(await this.sites()).find(x=>x.id===r.site); if(!site) throw new Error(this.JOIN_ERRORS.invalid);
-    await this.choose(site); return site;
+    await this.choose(site,{adopt}); return site;
   },
   async leave(){ const s=this.site(); if(!s) return; await this._rpc('team_leave',{site:s.id}); this.detach(); },
   // Off the restaurant on this device (signed out, removed, or left): its data goes with it.
@@ -252,6 +260,8 @@ const TeamSync = {
       if(!mgr){ if(remote.sells){ s.sells=remote.sells.data; s.sellsAt=remote.sells.updated_at; }
         const mineRow=(await this._rest(`team_person_sales?select=data,updated_at&site_id=eq.${this._q(site.id)}&person_id=eq.${this._q(site.person)}`)||[])[0], mineAt=(mineRow&&mineRow.updated_at)||null;
         if((remote.sells||mineAt!==(s.mineAt||null))&&(s.sells||mineRow)){ this._put('vbiz_sales_v1',this.compose(s.sells,mineRow&&mineRow.data)); s.mineAt=mineAt; changed=true; } }
+      // Bespoke plans: a manager's device holds them all, anyone else's only their own, pushed to them.
+      if(await this._syncPlans(s,site,uid,mgr)) changed=true;
       // Each person's documents: their own both ways, everyone's into a manager's device.
       const pdocs=await this._rest(`team_person_docs?select=user_id,doc_key,data,updated_at&site_id=eq.${this._q(site.id)}${s.pSince?`&updated_at=gt.${this._q(s.pSince)}`:''}`)||[];
       let pSince=s.pSince;
@@ -267,6 +277,27 @@ const TeamSync = {
       if(e.code!=='signin'){ clearTimeout(this._timer); this._timer=setTimeout(()=>this.syncNow(),this.RETRY_MS); }
       return {ok:false,error:e.message,code:e.code};
     }
+  },
+  /* Plans, one row each. A manager's change goes up when the server still has what this device last
+     saw, a change on the server comes down otherwise, and a plan gone from either side (discarded) goes
+     from both. Anyone else's device simply holds what the server lets them read: their pushed plans. */
+  async _syncPlans(s,site,uid,mgr){
+    const rows=await this._rest(`team_plans?select=plan_id,person_id,status,data,updated_at&site_id=eq.${this._q(site.id)}`)||[];
+    const remote=Object.fromEntries(rows.map(r=>[r.plan_id,r])), d=this._get('vbiz_plans_v1',{v:1,plans:[]}), local=Object.fromEntries((d.plans||[]).map(p=>[p.id,p]));
+    const was=s.plans||{}, out=[], up=[], gone=[];
+    if(!mgr){ rows.forEach(r=>out.push(r.data)); }
+    else {
+      for(const [id,p] of Object.entries(local)){ const r=remote[id], h=this._hash(p);
+        if(!r){ if(was[id]&&h===was[id]) continue; up.push(p); out.push(p); continue; } // discarded elsewhere, or new here
+        const rh=this._hash(r.data); if(h!==was[id]&&rh===was[id]){ up.push(p); out.push(p); } else out.push(r.data); }
+      for(const [id,r] of Object.entries(remote)) if(!local[id]){ if(was[id]) gone.push(id); else out.push(r.data); }
+      if(up.length) await this._rest('team_plans?on_conflict=site_id,plan_id',{method:'POST',body:up.map(p=>({site_id:site.id,plan_id:p.id,person_id:p.pid,status:p.status==='pushed'?'pushed':'draft',data:p,updated_by:uid})),prefer:'resolution=merge-duplicates,return=minimal'});
+      for(const id of gone) await this._rest(`team_plans?site_id=eq.${this._q(site.id)}&plan_id=eq.${this._q(id)}`,{method:'DELETE',prefer:'return=minimal'});
+    }
+    const next={...d,plans:out}, changed=this._hash(next.plans)!==this._hash(d.plans);
+    if(changed) this._put('vbiz_plans_v1',next);
+    s.plans=Object.fromEntries(out.map(p=>[p.id,this._hash(p)]));
+    return changed;
   },
   // A restaurant built on this device before it was started: everything here goes up as it is.
   _adopt(site){ const d=this._get('vbiz_venue_v1',null);

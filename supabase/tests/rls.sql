@@ -145,8 +145,13 @@ select pg_temp.check(pg_temp.refused('anon', null, $q$delete from public.shop_pr
 -- Vinterest Teams (0013): a restaurant's team reads its own site and nothing else; managers run it.
 insert into auth.users values ('cccccccc-0000-0000-0000-00000000000c', 'claire@example.com');
 insert into auth.users values (:A, 'ada@example.com'), (:B, 'ben@example.com') on conflict (id) do update set email = excluded.email;
-select pg_temp.result('authenticated', :A, $q$select public.team_create_site('The Larkspur group', 'The Larkspur', 'Ada', 'Bristol', 'gb', 'gbp')::text$q$) as site \gset
-select pg_temp.check(:'site' is not null, 'A starts a restaurant and runs it');
+select pg_temp.check(pg_temp.refused('authenticated', :A, $q$select public.team_provision('X', 'My place', 'ada@example.com')$q$), 'nobody sets up a restaurant in the app');
+select pg_temp.check(pg_temp.refused('anon', null, $q$select public.team_provision('X', 'My place', 'ada@example.com')$q$), 'or signed out');
+select (pg_temp.result('service_role', null, $q$select public.team_provision('The Larkspur group', 'The Larkspur', ' Ada@Example.com ', 'Bristol', 'gb', 'gbp')::text$q$))::jsonb as prov \gset
+select :'prov'::jsonb->>'site' as site, :'prov'::jsonb->>'code' as mcode \gset
+select pg_temp.check(:'site' is not null and :'mcode' ~ '^[A-Z2-9]{8}$', 'Vinterest provisions a customer: the restaurant and a code for its manager');
+select pg_temp.check((pg_temp.result('authenticated', :B, format($q$select public.team_join(%L, 'Ben')::text$q$, :'mcode'))::jsonb)->>'error' = 'other_email', 'the manager''s code works only for their email');
+select pg_temp.check((pg_temp.result('authenticated', :A, format($q$select public.team_join(%L, 'Ada')::text$q$, :'mcode'))::jsonb)->>'ok' = 'true', 'A redeems it and runs the restaurant');
 select pg_temp.check(pg_temp.count_as('authenticated', :A, $q$select count(*)::int from public.team_members where role = 'manager'$q$) = 1, 'A is its manager');
 select pg_temp.check(pg_temp.count_as('authenticated', :A, $q$select count(*)::int from public.team_sites where country = 'GB' and currency = 'GBP'$q$) = 1, 'the site keeps its country and currency');
 select pg_temp.check(pg_temp.count_as('authenticated', :B, 'select count(*)::int from public.team_sites') = 0, 'B, not on the team, cannot see the site');
@@ -169,6 +174,12 @@ select pg_temp.check(not pg_temp.refused('authenticated', :A, format($q$insert i
 select (pg_temp.result('service_role', null, $q$select person_id from public.team_members where name = 'Ben'$q$)) as ben \gset
 select (pg_temp.result('service_role', null, $q$select person_id from public.team_members where name = 'Claire'$q$)) as claire \gset
 select pg_temp.check(not pg_temp.refused('authenticated', :A, format($q$insert into public.team_person_sales (site_id, person_id, data, updated_by) values (%L, %L, '{"rows":[1]}', 'aaaaaaaa-0000-0000-0000-00000000000a'), (%L, %L, '{"rows":[2]}', 'aaaaaaaa-0000-0000-0000-00000000000a')$q$, :'site', :'ben', :'site', :'claire')), 'and gives each person their own');
+select pg_temp.check(not pg_temp.refused('authenticated', :A, format($q$insert into public.team_plans (site_id, plan_id, person_id, status, data, updated_by) values (%L, 'pl1', %L, 'pushed', '{}', 'aaaaaaaa-0000-0000-0000-00000000000a'), (%L, 'pl2', %L, 'draft', '{}', 'aaaaaaaa-0000-0000-0000-00000000000a'), (%L, 'pl3', %L, 'pushed', '{}', 'aaaaaaaa-0000-0000-0000-00000000000a')$q$, :'site', :'ben', :'site', :'ben', :'site', :'claire')), 'the manager writes plans for Ben and Claire');
+select pg_temp.check(pg_temp.count_as('authenticated', :B, 'select count(*)::int from public.team_plans') = 1, 'Ben sees only the plan pushed to him: not his draft, not Claire''s');
+select pg_temp.check(pg_temp.count_as('authenticated', :A, 'select count(*)::int from public.team_plans') = 3, 'the manager sees them all');
+select pg_temp.check(pg_temp.count_as('authenticated', :B, $q$with u as (update public.team_plans set status = 'draft', updated_by = 'bbbbbbbb-0000-0000-0000-00000000000b' returning 1) select count(*)::int from u$q$) = 0, 'Ben cannot change a plan');
+select pg_temp.check(pg_temp.refused('authenticated', :B, format($q$insert into public.team_plans (site_id, plan_id, person_id, status, data, updated_by) values (%L, 'pl9', %L, 'pushed', '{}', 'bbbbbbbb-0000-0000-0000-00000000000b')$q$, :'site', :'ben')), 'or write one');
+select pg_temp.check(pg_temp.count_as('authenticated', :A, $q$with d as (delete from public.team_plans where plan_id = 'pl2' returning 1) select count(*)::int from d$q$) = 1, 'the manager discards a draft');
 select pg_temp.check(pg_temp.count_as('authenticated', :B, $q$select count(*)::int from public.team_site_docs where doc_key in ('sales','buyer')$q$) = 0, 'B cannot see the whole team''s sales or the buyer review');
 select pg_temp.check(pg_temp.count_as('authenticated', :B, $q$select count(*)::int from public.team_site_docs where doc_key = 'sells'$q$) = 1, 'B sees what sells, with no names');
 select pg_temp.check(pg_temp.count_as('authenticated', :B, 'select count(*)::int from public.team_person_sales') = 1, 'B sees his own sales');
@@ -195,6 +206,7 @@ select pg_temp.check(pg_temp.refused('authenticated', :A, format($q$select publi
 select pg_temp.check(pg_temp.count_as('authenticated', :A, $q$with u as (update public.team_members set status = 'removed' where user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' returning 1) select count(*)::int from u$q$) = 1, 'the manager removes B');
 select pg_temp.check(pg_temp.count_as('authenticated', :B, 'select count(*)::int from public.team_site_docs') = 0, 'B no longer reads the list');
 select pg_temp.check(pg_temp.count_as('authenticated', :B, 'select count(*)::int from public.team_person_sales') = 0, 'or his sales');
+select pg_temp.check(pg_temp.count_as('authenticated', :B, 'select count(*)::int from public.team_plans') = 0, 'or his plan');
 select pg_temp.check(pg_temp.count_as('authenticated', :B, 'select count(*)::int from public.team_person_docs') = 0, 'or even his own progress there');
 select pg_temp.check(pg_temp.refused('authenticated', :B, format($q$insert into public.team_person_docs (site_id, user_id, doc_key, data) values (%L, 'bbbbbbbb-0000-0000-0000-00000000000b', 'acks', '{}')$q$, :'site')), 'or write to it');
 select pg_temp.check(pg_temp.count_as('authenticated', :A, $q$select count(*)::int from public.team_members where status = 'removed' and removed_at is not null$q$) = 1, 'removal is dated');

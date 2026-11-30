@@ -831,8 +831,12 @@ What a real team needs, in the order it's being built:
    `team_is_manager`): the team reads its site's documents and each other's names; managers write
    the site and run the team; everyone writes only their own progress, which managers read and never
    change. A site always keeps a manager (`team_keep_a_manager`), a removed person loses the site
-   at once, and a site Vinterest switches off (`active`, billing) is closed to everyone. Starting a
-   restaurant is `team_create_site`; joining is `team_join` with an invite code (a card in the
+   at once, and a site Vinterest switches off (`active`, billing) is closed to everyone. Nobody
+   starts a restaurant in the app (Carey, 30 Nov 2026: a restaurant exists once it's a customer):
+   Vinterest provisions it (`team_provision`, service role only, through the Worker's
+   `POST /team-admin/site` behind `TEAM_SUPER_KEY`, which `npm run team:provision -- --name "The Fox"
+   --email ada@thefox.co.uk --country GB` calls), making the site and a one-use invite for its
+   manager's email, good for 30 days, which the manager redeems in the app; joining is `team_join` with an invite code (a card in the
    back of house for anyone, several uses, or one person's email), forgiving spaces, dashes and
    case; leaving is `team_leave`. `team_usage` meters Claude calls per site and is never readable
    by the restaurant. `npm run test:db` holds every rule.
@@ -845,7 +849,10 @@ What a real team needs, in the order it's being built:
    POS row with who sold it, for managers only; `sells`, each wine's totals with no names, for
    everyone, since the drill teaches what sells first; and `team_person_sales`, one person's rows,
    written by a manager when sales come in and read by that person and managers alone. The buyer
-   review is for managers only too.
+   review is for managers only too. Bespoke plans are rows of their own (`team_plans`; Carey, 30 Nov
+   2026: read and used only by the person they're for): managers write and read them all, the
+   person reads theirs once it's pushed (never a draft), nobody else on the team sees it, and a
+   discarded plan is deleted from the server.
    How it works: the screens keep reading and writing the `vbiz_*` keys; TeamSync translates.
    The people come from `team_members`, never the device, and a manager's change to a role,
    console access or a name, or removing someone, goes back there (the last manager can't step
@@ -859,13 +866,16 @@ What a real team needs, in the order it's being built:
    demo marker dropped, so it's never treated as a seed). A device on a real restaurant never loads
    a seed. The consumer app's own backup (`pwa-sync.js`, bundled in every app) is switched off in
    Teams and Agency (`Sync.off`): it was writing a signed-in Teams user's empty consumer data to the
-   consumer tables. Open: bespoke plans are in the `plans` document the whole team reads.
+   consumer tables. A manager joining a restaurant just provisioned gives it the name and currency
+   it was set up with; `join(code, name, {adopt})` keeps a list and training built on the device
+   in the pilot and sends them up as the real restaurant's.
 3. **Joining a team** (built: `team-account.jsx`, `TeamWelcome`): the first screen offers Join my
-   team, Start a restaurant and I'm already on a team; each signs in with the emailed 6-digit code
-   (`Account`, as the consumer app does). Joining takes the code and your name (the code carries
-   the role); starting takes the restaurant's name, yours and its country (the currency follows),
-   then the upload; signing in opens the one restaurant you're on, or lets you pick. The store app
-   never offers the demo restaurants; the web keeps them under "Or try a demo restaurant". On a live
+   team and I'm already on a team, each signing in with the emailed 6-digit code (`Account`, as the
+   consumer app does). Joining takes the code and your name (the code carries the role); signing in
+   opens the one restaurant you're on, or lets you pick; someone on no team is told to ask their
+   manager for a code. There is no way to start a restaurant (it's provisioned, step 1). The one
+   demo anyone is offered, in the store app and on the web, is The Larkspur (Carey, 30 Nov 2026);
+   the other restaurants' demos open only from their own private links. On a live
    restaurant the Team page's Add makes an invite instead of a person on the device
    (`_CAddPerson`): the role, console access, an email to tie it to or one code for the whole floor
    (up to 50, for the board in the back of house), shown large with Share. Still to come: a QR for

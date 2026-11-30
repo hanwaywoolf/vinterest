@@ -58,6 +58,8 @@ function fakeSupabase({ down = false, adminDown = false } = {}) {
       if (b.p_user === 'u-pro') return res(200, b.p_manager ? { ok: false, error: 'manager_only' } : { ok: true });
       return res(200, { ok: false, error: 'not_on_team' });
     }
+    if (url === `${SB}/rest/v1/rpc/team_provision`) { const b = JSON.parse(init.body); teamUse.push({ provision: b });
+      return res(200, !b.site_name ? { ok: false, error: 'name' } : { ok: true, site: SITE, code: 'ABCD2345' }); }
     if (url === `${SB}/rest/v1/rpc/team_tokens`) { teamTokens.push(JSON.parse(init.body)); return res(204, null); }
     if (url === `${SB}/rest/v1/rpc/redeem_promo`) {
       const { p_user, p_code } = JSON.parse(init.body);
@@ -111,6 +113,19 @@ test.describe('Worker', () => {
     const before = sb.teamUse.length;
     expect((await scan('team_vinny')).status).toBe(200);
     expect(sb.teamUse.length).toBe(before);
+  });
+
+  test('provisioning a customer: only with the superuser key, never from the app; the restaurant and its manager\'s code', async () => {
+    const sb = fakeSupabase(); globalThis.fetch = sb.fetch;
+    const prov = (body, e = { ...env, TEAM_SUPER_KEY: 'sekret-key' }) => worker.fetch(new Request('https://vinterest.pages.dev/team-admin/site', { method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.2.0.' + (++ip) }, body: JSON.stringify(body) }), e);
+    expect((await prov({ key: 'x', name: 'The Fox', email: 'a@b.c' }, env)).status).toBe(404); // no secret: no such route
+    expect((await prov({ key: 'wrong', name: 'The Fox', email: 'a@b.c' })).status).toBe(403);
+    const r = await prov({ key: 'sekret-key', name: 'The Fox', email: ' Ada@TheFox.co.uk ', country: 'GB', currency: 'GBP' });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ ok: true, site: SITE, code: 'ABCD2345', email: 'ada@thefox.co.uk' });
+    expect(sb.teamUse.at(-1).provision).toMatchObject({ site_name: 'The Fox', manager_email: ' Ada@TheFox.co.uk ', site_country: 'GB', site_currency: 'GBP' });
+    expect((await prov({ key: 'sekret-key', name: '', email: 'a@b.c' })).status).toBe(400);
   });
 
   test('signed out: works as before and never asks Supabase; Pro-only features ask them to sign in', async () => {

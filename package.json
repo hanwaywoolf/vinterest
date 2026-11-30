@@ -44,7 +44,8 @@
     "seller:brief": "node scripts/seller-brief.mjs",
     "seller:prospect": "node scripts/seller-prospect.mjs",
     "seller:catalogue": "node scripts/seller-catalogue.mjs",
-    "agency:logo": "node scripts/agency-logo.mjs"
+    "agency:logo": "node scripts/agency-logo.mjs",
+    "team:provision": "node scripts/team-provision.mjs"
   },
   "keywords": [
     "wine",

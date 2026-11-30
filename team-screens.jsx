@@ -154,7 +154,8 @@ function TeamRing({pct,col,size=88}){ const T=useTheme(), r=size/2-7, c=2*Math.P
     <text x="50%" y="53%" textAnchor="middle" dominantBaseline="middle" fill={T.ink} style={{fontFamily:C.P,fontWeight:800,fontSize:size*0.24+'px'}}>{pct}%</text>
   </svg>; }
 
-/* First run: the restaurant's name and who's setting it up. */
+/* First run: the way in (TeamWelcome, where sign-in is configured) and The Larkspur, the one demo offered. A restaurant
+   installed from its files (?seed=) asks only for the person setting it up. */
 function TeamSetup({onDone}){ const T=useTheme(), cr=T.lift(C.cr);
   const [venue,setVenue]=React.useState(''), [name,setName]=React.useState(''), [role,setRole]=React.useState('server');
   const field={width:'100%',padding:'12px 14px',borderRadius:0,border:`1px solid ${T.line}`,background:T.soft,color:T.ink,fontFamily:C.P,fontSize:16,outline:'none'};
@@ -170,34 +171,20 @@ function TeamSetup({onDone}){ const T=useTheme(), cr=T.lift(C.cr);
     </div>
     <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:22,display:'flex',alignItems:'center',gap:8}}><img src="/logo.png" alt="" style={{height:12,filter:'invert(1)',opacity:0.7}} onError={e=>{ e.target.style.display='none'; }}/>Vinterest Teams</div>
   </div>;
-  const go=sample=>{ if(!sample&&(!venue.trim()||!name.trim())) return;
-    if(sample) TeamSample.load(sample); else { TeamData.setVenue({name:venue.trim()}); TeamLearn.addPerson(name.trim(),'manager'); }
-    onDone(); };
-  const local=<div style={{padding:'calc(env(safe-area-inset-top) + 28px) 20px 24px',maxWidth:520,margin:'0 auto'}}>
-    <div style={{fontSize:14,fontWeight:700,color:cr,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>Vinterest Teams</div>
-    {_tH(T,'Train your floor on your own wines.','Upload your wine list and menu. Every wine gets a staff card and pairings with your dishes, and everyone drills what their role sells until they know it, and keeps knowing it.')}
-    <div style={{display:'flex',flexDirection:'column',gap:10,marginTop:14}}>
-      <input aria-label="Restaurant name" placeholder="Restaurant name" value={venue} onChange={e=>setVenue(e.target.value)} style={field}/>
-      <input aria-label="Your name" placeholder="Your name" value={name} onChange={e=>setName(e.target.value)} style={field}/>
-      <Btn primary full onClick={()=>go(false)}>Set up my restaurant</Btn>
-      <div style={{textAlign:'center',fontSize:14,color:T.mid,fontFamily:C.P,margin:'6px 0'}}>or</div>
-      {/* The Social Corner, the first real restaurant's install, first: a phone opening plain /team/ (a link that lost
-          its ?seed=social) can still get to it. */}
-      <div data-testid="team-load-social" role="button" onClick={()=>go('social')} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 14px',borderRadius:0,border:`1px solid ${T.line}`,background:T.soft,cursor:'pointer'}}>
-        <img src="brand/social-corner/mark.png" alt="" style={{width:36,height:36,borderRadius:18,flexShrink:0}} onError={e=>{ e.target.style.display='none'; }}/>
-        <div style={{flex:1,minWidth:0}}><div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Open The Social Corner</div><div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>{TeamSample.socialLine()}</div></div>
-        <Icon n="chevron" sz={12} col={T.mid}/></div>
-      <div data-testid="team-load-demo"><Btn full onClick={()=>go('demo')}>Open The Larkspur: {TeamSample.demoLine()}</Btn></div>
-    </div>
-  </div>;
-  // With sign-in (the store app, and the web once it's configured) a real team comes in through TeamWelcome: join with a
-  // code, start a restaurant, or sign in. The store app never offers the demo restaurants; the web keeps them below.
+  // Nobody sets up a restaurant here (Carey, 30 Nov 2026: a restaurant exists once it's a customer, provisioned by
+  // Vinterest, scripts/team-provision.mjs), and the one demo anyone is offered is The Larkspur.
+  const go=sample=>{ TeamSample.load(sample); onDone(); };
+  const larkspur=<div data-testid="team-load-demo"><Btn full onClick={()=>go('demo')}>Open The Larkspur: {TeamSample.demoLine()}</Btn></div>;
   // A demo link (?seed=, or a restaurant's own address) opens the demo, never the way in: TeamWelcome would otherwise open
   // a signed-in person's real restaurant as the seed loads, and one would clear the other.
   const demoLink=(()=>{ try{ return !!(new URLSearchParams(location.search).get('seed')||TeamSample.hostSeed()); }catch(e){ return false; } })();
-  if(!demoLink&&typeof Account!=='undefined'&&Account.available()) return <TeamWelcome onDone={onDone} demos={Platform.native()?null:<div data-testid="team-demos">
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,margin:'0 0 10px'}}>Or try a demo restaurant on this device</div>{local}</div>}/>;
-  return local; }
+  if(!demoLink&&typeof Account!=='undefined'&&Account.available()) return <TeamWelcome onDone={onDone} demos={<div data-testid="team-demos">
+    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,margin:'0 0 10px'}}>Or look around The Larkspur, a demo restaurant, on this device.</div>{larkspur}</div>}/>;
+  return <div style={{padding:'calc(env(safe-area-inset-top) + 28px) 20px 24px',maxWidth:520,margin:'0 auto'}}>
+    <div style={{fontSize:14,fontWeight:700,color:cr,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>Vinterest Teams</div>
+    {_tH(T,'Train your floor on your own wines.','Every wine on your list gets a staff card and pairings with your dishes, and everyone drills what their role sells until they know it, and keeps knowing it. Look around a demo restaurant.')}
+    <div style={{display:'flex',flexDirection:'column',gap:10,marginTop:14}}>{larkspur}</div>
+  </div>; }
 
 /* Tonight, before service (docs/business.md, "Pre-shift"): what's 86'd, the feature with one line to say, and the two
    by-the-glass wines this person should look at (slipping, or a top seller not started), each with its line and Say it.
