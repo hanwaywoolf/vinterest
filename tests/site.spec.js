@@ -168,6 +168,21 @@ test.describe('desktop', () => {
     await expect.poll(on, { timeout: 30000 }).toBe('Long');
   });
 
+  test("choosing the sommelier script's caption again never leaves it on Writing…", async ({ page }) => {
+    await page.goto(BASE + '/');
+    await show(page, 'winedna');
+    await page.waitForSelector('#winedna .phone-app > *');
+    const card = page.locator('#winedna .phone-app');
+    for (let i = 0; i < 3; i++) {
+      await jump(page, 'winedna', 3);
+      await show(page, 'winedna');
+      await expect(card).toContainText('I gravitate toward traditional Rioja', { timeout: 15000 });
+      await page.waitForTimeout(1500);   // the demo's own tap on Short has landed
+      await expect(card).toContainText('I gravitate toward traditional Rioja');
+      await expect(card).not.toContainText('Writing…');
+    }
+  });
+
   test('with reduced motion the comparison keeps its pictures', async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
