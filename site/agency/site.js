@@ -30,6 +30,7 @@
   let show = null;
   if (con) {
     const scenes = [...con.querySelectorAll('.scene')], tabs = [...con.querySelectorAll('.c-tabs button')], cap = con.querySelector('.c-cap'), screen = con.querySelector('.screen');
+    tabs.forEach((t) => { const sc = scenes.find((x) => x.dataset.tab === t.dataset.tab), d = document.createElement('span'); d.textContent = sc.querySelector('figcaption').textContent; t.appendChild(d); });
     const DWELL = 7000 / SPEED; let at = -1, timer = 0, auto = !still, seen = false;
     con.style.setProperty('--dwell', DWELL + 'ms');
     const play = () => { clearTimeout(timer); con.classList.remove('playing'); if (!(auto && seen)) return; void con.offsetWidth; con.classList.add('playing'); timer = setTimeout(() => go(at + 1), DWELL); };
@@ -50,7 +51,7 @@
     show = (name, mark) => { stop(); const i = scenes.findIndex((s) => s.dataset.testid === 'shot-' + name); if (i >= 0) go(i, mark); };
     tabs.forEach((t, n) => {
       t.addEventListener('click', () => { stop(); go(scenes.findIndex((s) => s.dataset.tab === t.dataset.tab)); });
-      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const k = tabs[(n + d + tabs.length) % tabs.length]; k.click(); k.focus(); });
+      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); const k = tabs[(n + d + tabs.length) % tabs.length]; k.click(); k.focus(); });
     });
     con.querySelector('.prev').addEventListener('click', () => { stop(); go(at - 1); });
     con.querySelector('.next').addEventListener('click', () => { stop(); go(at + 1); });

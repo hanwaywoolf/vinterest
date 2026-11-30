@@ -46,14 +46,18 @@ test('the console turns by its tabs, scrolls its pages, and a section opens its 
   const tabs = page.locator('.c-tabs button'), on = page.locator('.scene.on');
   await expect(tabs).toHaveCount(7);
   await expect(on).toHaveAttribute('data-testid', 'shot-brief');
-  // The page's description sits between the tabs and the screen.
-  const order = await page.evaluate(() => ['.c-tabs', '.c-cap', '.note', '.screen'].map((q) => document.querySelector('.console ' + q).getBoundingClientRect().top));
-  expect([...order].sort((a, b) => a - b)).toEqual(order);
-  await expect(page.locator('.c-cap')).toContainText('Their list in four figures');
-  // The console is a laptop that fits in the window with page either side of it to scroll past.
-  const lap = await page.evaluate(() => { const r = document.querySelector('.console .screen').getBoundingClientRect(), b = document.querySelector('.console .base').getBoundingClientRect(); return { side: r.left, tall: b.bottom - r.top }; });
-  expect(lap.side).toBeGreaterThan(120);
+  // The pages' names run down the left of the laptop, the one showing opened to its description, and the names, the
+  // description and the whole laptop sit in the window together.
+  await expect(tabs.nth(0).locator('span')).toBeVisible();
+  await expect(tabs.nth(0)).toContainText('Their list in four figures');
+  await expect(tabs.nth(1).locator('span')).toBeHidden();
+  await page.locator('.console').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const lap = await page.evaluate(() => { const q = (x) => document.querySelector('.console ' + x).getBoundingClientRect(), t = q('.c-tabs'), n = q('.note'), r = q('.screen'), b = q('.base'); return { top: Math.min(t.top, r.top), bottom: Math.max(n.bottom, b.bottom), beside: r.left - t.right, tall: b.bottom - r.top, wide: r.width }; });
+  expect(lap.top).toBeGreaterThan(60);
+  expect(lap.bottom).toBeLessThan(900);
+  expect(lap.beside).toBeGreaterThan(20);
   expect(lap.tall).toBeLessThan(900 - 100);
+  expect(lap.wide).toBeGreaterThan(820);
   // The page is whole inside the screen, at the screen's width, and scrolls.
   await expect.poll(() => on.evaluate((f) => f.scrollHeight > f.clientHeight * 2)).toBe(true);
   await expect.poll(() => on.evaluate((f) => { const im = f.querySelector('img'), i = im.getBoundingClientRect(); return Math.abs(i.width - f.clientWidth) < 3 && Math.abs(i.width / i.height - im.getAttribute('width') / im.getAttribute('height')) < 0.01; })).toBe(true);
@@ -61,7 +65,8 @@ test('the console turns by its tabs, scrolls its pages, and a section opens its 
   expect(await on.evaluate((f) => f.scrollTop)).toBe(600);
   await tabs.nth(3).click();
   await expect(on).toHaveAttribute('data-testid', 'shot-catalogue');
-  await page.click('.nudge.next');
+  // Down the column of names by keyboard.
+  await tabs.nth(3).press('ArrowDown');
   await expect(on).toHaveAttribute('data-testid', 'shot-sheet');
   // "See them in the Brief" under the gaps opens the Brief at its openings.
   await page.click('[data-show=brief]');
