@@ -158,9 +158,12 @@ const WineHistory = {
   },
   /* What the user noticed when they drank it: tasted[axis] is -1 / 0 / 1 against the label
      estimate (lighter / as expected / fuller, and so on), price_paid {amount, code}, buy_again,
-     and where_had (where they drank it: shown on the wine, searched in My Wines, told to Vinny). */
-  setTasting(name, vintage, {tasted, price_paid, buy_again, where_had}={}){
+     where_had (where they drank it: shown on the wine, searched in My Wines, told to Vinny) and
+     had_at, the kind of place ('home', 'restaurant', 'bar', 'friend'): a price paid at a restaurant
+     or bar is a wine-list price, which sets the sommelier script's wine-list budget instead of the shop one. */
+  setTasting(name, vintage, {tasted, price_paid, buy_again, where_had, had_at}={}){
     const patch={};
+    if(had_at!==undefined) patch.had_at=had_at;
     if(where_had!==undefined) patch.where_had=where_had;
     if(tasted) patch.tasted=tasted;
     if(price_paid!==undefined) patch.price_paid=price_paid;
