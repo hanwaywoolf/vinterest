@@ -12,7 +12,7 @@ const fontCss = fs.readFileSync(path.join(ROOT, 'dist/fonts/fonts.css'), 'utf8')
 const LOGO = img('logo.png');
 const IDEAS = [
   { id: 'match', shot: 'site/shots/match.jpg', head: 'Will you <b>like</b> this wine?', sub: 'Scan the label. Vinterest answers from your own ratings, not a crowd\'s average.' },
-  { id: 'formme', shot: 'site/shots/why.jpg', head: 'Is this wine a <b>match</b> for&nbsp;me?', sub: 'Scan the label and find out in seconds, worked out from the wines you\'ve rated.' },
+  { id: 'formme', shot: 'site/shots/match.jpg', head: 'Is this wine a <b>match</b> for&nbsp;me?', sub: 'Scan the label and find out in seconds, worked out from the wines you\'ve rated.' },
   { id: 'script', shot: 'site/shots/script.jpg', head: 'Know what to say to the <b>sommelier</b>.', sub: 'Your taste in one sentence, written from the bottles you\'ve rated.' },
   { id: 'learn', shot: 'site/shots/quiz.jpg', head: 'Learn wine from the bottles you <b>actually drink</b>.', sub: 'Every bottle you scan opens a quiz and a short read about its grape and region.' },
 ];
