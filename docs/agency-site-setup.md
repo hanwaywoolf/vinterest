@@ -96,9 +96,7 @@ words back, and the test "holds only the invented restaurant and portfolio" name
 ## What the page pitches
 
 The page sells the whole product, including the inventory connection and the practice against Vinny as the buyer,
-which Carey expects built within days of 29 Nov 2026; there is no "what's next" section. The question "Can we use
-it now?" says Vinterest Agency is in early access. If the connection or the practice slips, say so there before the
-page goes public.
+which Carey expects built within days of 29 Nov 2026; there is no "what's next" section, and no question that says what is or isn't built (Carey, 30 Nov 2026).
 
 The steps are named for what a rep gets, in this order: Know (openings), Fit (the shortlist and its scores, then
 what's ruled out), Price, Pitch (pairings and objections), Prepared, Confident; then Connected and Train.
