@@ -14,6 +14,10 @@
     "site:teams:for": "node scripts/site-teams-for.mjs",
     "site:teams:shots": "node scripts/site-teams-shots.mjs",
     "site:teams:stats": "node scripts/site-teams-stats.mjs",
+    "site:agency:build": "node scripts/site-agency.mjs",
+    "site:agency:data": "node scripts/site-agency-data.mjs",
+    "site:agency:shots": "node scripts/site-agency-shots.mjs",
+    "site:agency:serve": "npm run site:agency:build && node scripts/serve.mjs site-agency-dist 4177",
     "site:teams:serve": "npm run site:teams:build && node scripts/serve.mjs site-teams-dist 4176",
     "site:capture": "node scripts/site-capture.mjs",
     "site:og": "node scripts/site-og.mjs",
@@ -36,7 +40,11 @@
     "team:review": "node scripts/team-review.mjs",
     "team:buyer": "node scripts/team-buyer.mjs",
     "team:cost": "node scripts/team-cost.mjs",
-    "team:intake": "node scripts/team-intake.mjs"
+    "team:intake": "node scripts/team-intake.mjs",
+    "seller:brief": "node scripts/seller-brief.mjs",
+    "seller:prospect": "node scripts/seller-prospect.mjs",
+    "seller:catalogue": "node scripts/seller-catalogue.mjs",
+    "agency:logo": "node scripts/agency-logo.mjs"
   },
   "keywords": [
     "wine",

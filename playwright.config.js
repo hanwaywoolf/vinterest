@@ -34,6 +34,8 @@ module.exports = defineConfig({
     { command: 'npm run site:build && node scripts/serve.mjs site-dist 4175', url: 'http://localhost:4175/', reuseExistingServer: !process.env.CI },
     // The Vinterest Teams website (site/teams/, vinterest.team): tests/teams-site.spec.js.
     { command: 'npm run site:teams:build && node scripts/serve.mjs site-teams-dist 4176', url: 'http://localhost:4176/', reuseExistingServer: !process.env.CI },
+    // The Vinterest Agency website (site/agency/, vinterest.agency): tests/agency-site.spec.js.
+    { command: 'npm run site:agency:build && node scripts/serve.mjs site-agency-dist 4177', url: 'http://localhost:4177/', reuseExistingServer: !process.env.CI },
     // The repo root with the hand-compiled bundle.js, for tests/parity.spec.js. Goes away with bundle.js.
     ...(hasLegacyBundle
       ? [{ command: 'node scripts/serve.mjs . 4174', url: 'http://localhost:4174/', reuseExistingServer: !process.env.CI }]
