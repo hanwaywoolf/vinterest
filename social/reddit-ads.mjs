@@ -13,7 +13,7 @@ const LOGO = img('logo.png');
 const IDEAS = [
   { id: 'match', shot: 'site/shots/match.jpg', head: 'Will you <b>like</b> this wine?', sub: 'Scan the label. Vinterest answers from your own ratings, not a crowd\'s average.' },
   { id: 'script', shot: 'site/shots/script.jpg', head: 'Know what to say to the <b>sommelier</b>.', sub: 'Your taste in one sentence, written from the bottles you\'ve rated.' },
-  { id: 'learn', shot: 'site/shots/mastery.jpg', head: 'Learn wine from the bottles you <b>actually drink</b>.', sub: 'Quizzes, short reads and a map of what you know, built around your own scans.' },
+  { id: 'learn', shot: 'site/shots/quiz.jpg', head: 'Learn wine from the bottles you <b>actually drink</b>.', sub: 'Every bottle you scan opens a quiz and a short read about its grape and region.' },
 ];
 const SIZES = { square: [1080, 1080], portrait: [1080, 1350], landscape: [1200, 628] };
 const page = (idea, size, [W, H]) => {
