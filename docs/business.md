@@ -815,10 +815,60 @@ cards, run the questions through Vinny by hand, and ask the owner whether they'd
 they would, the website widget is the first thing worth building, because it's the one with a number attached.
 No shop is lined up yet.
 
+## Teams as its own app (decided 30 Nov 2026; being built)
+
+Carey, 30 Nov 2026: Vinterest Teams ships as its own app in the App Store and Google Play, with
+nothing to do with the published Vinterest consumer app: its own bundle ID, name, icon, listings,
+review notes and privacy answers. An account in one is not an account in the other's data.
+
+What a real team needs, in the order it's being built:
+
+1. **Restaurants, people and roles on the server** (built: `supabase/migrations/0013_teams.sql`).
+   `team_orgs` (a group) hold `team_sites` (a restaurant), whose `team_members` are people with a
+   role from `TeamLearn.ROLES` and a `person_id` the app's progress is keyed by, so answers keep
+   their shape moving off the device. Console access is `console` (null follows the role, as
+   `TeamLearn.canConsole` does). Row security is by membership (`team_is_member`,
+   `team_is_manager`): the team reads its site's documents and each other's names; managers write
+   the site and run the team; everyone writes only their own progress, which managers read and never
+   change. A site always keeps a manager (`team_keep_a_manager`), a removed person loses the site
+   at once, and a site Vinterest switches off (`active`, billing) is closed to everyone. Starting a
+   restaurant is `team_create_site`; joining is `team_join` with an invite code (a card in the
+   back of house for anyone, several uses, or one person's email), forgiving spaces, dashes and
+   case; leaving is `team_leave`. `team_usage` meters Claude calls per site and is never readable
+   by the restaurant. `npm run test:db` holds every rule.
+2. **The data off the device.** Each `vbiz_*` key becomes a site document (`team_site_docs`:
+   venue, team, tonight, shift, sales, plans, buyer) or a person's (`team_person_docs`: progress,
+   acks, vinny, voice); layout, folds, the tour and Needs you stay on the device. Sync follows the
+   consumer app's `Sync`: local-first, so the drill works without signal. Open question: sales by
+   server are readable by the whole team in this shape; they may need to be a manager-only document.
+3. **Joining a team** in the app: sign in with the emailed 6-digit code (as the consumer app does),
+   enter an invite code or scan its QR, pick nothing else (the code carries the role).
+4. **A real first run** for a new restaurant: create it, upload the list and menu, invite the
+   team, set roles and minimums; the demo machinery (seeds, `TeamDemo`, invented sales, Change
+   restaurant, `?seed=`) stays out of the store build.
+5. **Publishing that survives**: each step of a publish writes to the server and Resume picks it up
+   on any device; running it server-side comes later.
+6. **The team purposes gated**: sign-in and membership in `_worker.js`, counted per site against a
+   fair-use cap in `team_usage`.
+7. **The app itself**: its own Capacitor config and native projects, TestFlight and Play workflows
+   for it, permission wording for the microphone and speech recognition (the camera's exists),
+   speech and text-to-speech plugins (`team-voice.js` expects them), a PDF picker, and push for the
+   briefing, a sold-out special and a pushed plan. The console stays on the web for a laptop and is
+   the same app on an iPad.
+8. **Store rules**: nothing bought in the app (restaurants are billed on the web through Stripe,
+   and the app neither prices nor links to it, Apple 3.1.3(b) and Google's rules for a companion to
+   a paid service; 3.1.3(c) is about an organisation selling to its own members, so we don't lean
+   on it); account deletion in the app for staff as well as managers; a reviewer account on a demo
+   restaurant; App Privacy labels and Play's Data Safety form.
+9. **Privacy and terms for Teams**: an employer reads each person's readiness, so a data
+   processing agreement for restaurants, wording on voice recordings sent for transcription,
+   retention for people who leave; a lawyer's read before submission (UK GDPR, PIPEDA).
+10. **Running it**: error reporting, support in the app, backups, Stripe billing per site and a
+    superuser view to switch a site on or off.
+
 ## Next
 
-1. Accounts for restaurants: organisations, sites and members with roles in Supabase, row security
-   by membership, each person on their own phone, the manager's dashboard on the web.
+1. Accounts for restaurants: see "Teams as its own app" above.
 2. Cellar stock (spreadsheet import, label scan on delivery), role tracks, a weekly "new on the list".
 3. The buyer's list analysis (dishes without a good match, price gaps,
    too much of one style).
