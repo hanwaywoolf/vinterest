@@ -39,6 +39,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PREVIEW_BRANCH = 'claude/teams-site';
 // Vinterest Agency (docs/seller.md) on the internal page: the branch its preview is on, until it is on main.
 const SELLER_BRANCH = 'claude/wonderful-knuth-rwxzit';
+// Its website (docs/agency-site-setup.md) is live at vinterest.agency; changes are previewed from this branch.
+const SELLER_SITE_BRANCH = 'claude/seller-site';
 // A branch's Cloudflare Pages preview name: slashes become dashes, and Cloudflare cuts it at 28 characters.
 const previewName = (branch) => branch.replace(/\//g, '-').slice(0, 28).replace(/-+$/, '');
 const INTERNAL_VENUES = [
@@ -223,9 +225,9 @@ export async function build() {
     <div class="in-head"><div><h2>Vinterest Agency</h2><p>Prototype · for agencies that sell wine to restaurants · ${esc(cat.agency.name)}, ${esc(cat.agency.market)}</p></div><span class="in-tag">In the works</span></div>
     <div class="in-stats">${stat(n(it.length), 'Listings', `${n(wines.length)} wines, ${n(it.length - wines.length)} spirits`)}${stat(n(it.filter((i) => i.stock.warehouse > 0).length), 'In the warehouse', 'with cases to deliver')}${stat(n(wines.filter((i) => i.basis.grapes === 'sheet').length), 'Grapes on the sheet', `${n(wines.filter((i) => i.basis.grapes === 'estimate').length)} estimated`)}${stat(n(wines.filter((i) => i.vintage).length), 'With a vintage', 'the sheet rarely gives one')}${stat('Eloise', 'First prospect', eloise.wines ? `${n(eloise.wines)} wines, ${n(eloise.dishes)} dishes` : 'Toronto')}${stat(esc(asOf), 'Catalogue read', 'from the public site')}</div>
     <div class="in-links">
+      <div><h3>Website</h3><p>vinterest.agency, the page that sells it: the platform in a laptop on an invented restaurant and agency, the gaps, the fit list and the form.</p><div class="row">${btn('https://vinterest.agency/', 'Live', true)}${btn(`https://${previewName(SELLER_SITE_BRANCH)}.vinterest-agency.pages.dev/`, 'Preview')}</div></div>
       <div><h3>Visit brief</h3><p>What Eloise's list leaves open, the bottles to lead with, and a cheat sheet for the meeting.</p><div class="row">${btn('https://vinterest.pages.dev/agency/', 'Live', true)}${btn(`https://${spv}.vinterest.pages.dev/agency/`, 'Preview')}</div></div>
-      <div><h3>What to check</h3><p>Whether the shortlist is what a rep would take. Listing types, licensee prices and the markup are guesses until the agency corrects them.</p></div>
-      <div><h3>Not built yet</h3><p>Vinny's written pitch, the practice conversation with the buyer, quizzes, terms and discounts, accounts, a stock feed.</p></div>
+      <div><h3>What to check</h3><p>Whether the shortlist is what a rep would take; listing types, licensee prices and the markup are guesses until the agency corrects them. Not built yet: the practice with the buyer, accounts, a stock feed.</p></div>
     </div>
   </section>`; }
     const sum = (k) => rows.reduce((a, v) => a + (v.s[k] || 0), 0), tot = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;

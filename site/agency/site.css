@@ -51,6 +51,8 @@ h3 { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.18; letter-spacing: -0.
 .top nav { display: flex; gap: 28px; margin-left: auto; }
 .top nav a { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; text-decoration: none; color: var(--ink2); }
 .top nav a:hover { color: var(--gold); }
+/* The way to Vinterest Teams, in the brand's crimson, lifted so it reads on black. */
+.top nav a.teams { color: #E8536B; } .top nav a.teams:hover { color: #ff8a9c; }
 /* The logo is the app's own, from the files `npm run agency:logo` draws (seller/brand/), so there is one source. */
 .brand { display: inline-block; line-height: 0; flex-shrink: 0; }
 .brand img { width: 150px; height: auto; }

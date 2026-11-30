@@ -612,7 +612,7 @@ test('the internal page lists every restaurant with its links and counts, and st
   const seller = page.locator('[data-product="seller"]');
   await expect(seller).toContainText('Vinterest Agency'); await expect(seller).toContainText('Authentic Wines & Spirits');
   await expect(seller).toContainText(String(require('../data/seller-awsm.json').items.length));
-  expect(await seller.locator('a.btn').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['https://vinterest.pages.dev/agency/', 'https://claude-wonderful-knuth-rwxzi.vinterest.pages.dev/agency/']);
+  expect(await seller.locator('a.btn').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['https://vinterest.agency/', 'https://claude-seller-site.vinterest-agency.pages.dev/', 'https://vinterest.pages.dev/agency/', 'https://claude-wonderful-knuth-rwxzi.vinterest.pages.dev/agency/']);
   // The counts are the app's own (site/teams/internal.json), and the totals add up.
   const stats = require('../site/teams/internal.json').venues, total = Object.values(stats).reduce((a, v) => a + v.wines, 0);
   await expect(page.locator('.in-sum')).toContainText(total.toLocaleString('en-GB'));
