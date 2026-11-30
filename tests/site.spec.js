@@ -168,6 +168,21 @@ test.describe('desktop', () => {
     await expect.poll(on, { timeout: 30000 }).toBe('Long');
   });
 
+  test("choosing the sommelier script's caption again never leaves it on Writing…", async ({ page }) => {
+    await page.goto(BASE + '/');
+    await show(page, 'winedna');
+    await page.waitForSelector('#winedna .phone-app > *');
+    const card = page.locator('#winedna .phone-app');
+    for (let i = 0; i < 3; i++) {
+      await jump(page, 'winedna', 3);
+      await show(page, 'winedna');
+      await expect(card).toContainText('I gravitate toward traditional Rioja', { timeout: 15000 });
+      await page.waitForTimeout(1500);   // the demo's own tap on Short has landed
+      await expect(card).toContainText('I gravitate toward traditional Rioja');
+      await expect(card).not.toContainText('Writing…');
+    }
+  });
+
   test('with reduced motion the comparison keeps its pictures', async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
@@ -193,9 +208,17 @@ test.describe('desktop', () => {
     // Six parts: the scan and its match, then WineDNA, Learn, Vinny and My Wines.
     await expect(page.locator('.hero .prog button')).toHaveCount(6);
     await expect(page.locator('.hero .stage .cap')).toHaveText("Scan any bottle's label.");
+    // At this speed a caption shows for under a second, so looking now and then can miss one on a busy machine: every caption
+    // shown is written down as it changes, and the order is read from that.
+    await page.evaluate(() => {
+      const cap = document.querySelector('.hero .stage .cap');
+      window.__caps = [cap.textContent];
+      new MutationObserver(() => { if (window.__caps[window.__caps.length - 1] !== cap.textContent) window.__caps.push(cap.textContent); }).observe(cap, { childList: true, characterData: true, subtree: true });
+    });
+    const caps = () => page.evaluate(() => window.__caps.join(' | '));
     // The first part's reading time starts once the camera has scanned the bottle (the camera keeps its own time).
-    await expect(page.locator('.hero .stage .cap')).toHaveText('A match from your own ratings.', { timeout: 14000 });
-    await expect(page.locator('.hero .stage .cap')).toHaveText('Every bottle builds your WineDNA.', { timeout: 12000 });
+    await expect.poll(caps, { timeout: 14000 }).toContain('A match from your own ratings.');
+    await expect.poll(caps, { timeout: 12000 }).toContain('A match from your own ratings. | Every bottle builds your WineDNA.');
     await expect(page.locator('.hero [data-layer="dna"]')).toContainText('WineDNA');
     await page.locator('.hero .arrow.next').click();
     const at = await page.locator('.hero .stage .cap').textContent();
@@ -495,18 +518,21 @@ test.describe('phone', () => {
     await page.evaluate(() => document.getElementById('scan').scrollIntoView({ block: 'end', behavior: 'instant' }));
     await page.evaluate(() => window.scrollBy(0, -(document.getElementById('scan').offsetHeight - 80)));
     await expect(page.locator('#scan')).not.toHaveClass(/capon/);
-    // The phone just under the header, as a reader would stop on it.
-    await page.evaluate(() => window.scrollTo({ top: document.querySelector('#scan .stage').getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' }));
-    await expect(page.locator('#scan')).toHaveClass(/capon/);
-    await expect(page.locator('#scan .steps li.on h3')).toBeVisible();
-    await page.waitForTimeout(500); // the card settles into place
-    const cap = await page.evaluate(() => { const r = document.querySelector('#scan .steps').getBoundingClientRect(); return { bottom: r.bottom, vh: window.innerHeight }; });
-    expect(cap.bottom).toBeLessThanOrEqual(cap.vh);
-    expect(cap.bottom).toBeGreaterThan(cap.vh - 60);
-    // And the phone above it is whole, clear of the header.
-    const ph = await page.evaluate(() => { const r = document.querySelector('#scan .phone').getBoundingClientRect(), c = document.querySelector('#scan .steps').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, cap: c.top }; });
-    expect(ph.top).toBeGreaterThanOrEqual(68);
-    expect(ph.bottom).toBeLessThanOrEqual(ph.cap + 1);
+    // The phone just under the header, as a reader would stop on it. The page above can still be settling on a slow machine
+    // (a demo drawing, a font landing), which moves the section after the scroll: put it back there and look again.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo({ top: document.querySelector('#scan .stage').getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' }));
+      await expect(page.locator('#scan')).toHaveClass(/capon/);
+      await expect(page.locator('#scan .steps li.on h3')).toBeVisible();
+      await page.waitForTimeout(500); // the card settles into place
+      const cap = await page.evaluate(() => { const r = document.querySelector('#scan .steps').getBoundingClientRect(); return { bottom: r.bottom, vh: window.innerHeight }; });
+      expect(cap.bottom).toBeLessThanOrEqual(cap.vh);
+      expect(cap.bottom).toBeGreaterThan(cap.vh - 60);
+      // And the phone above it is whole, clear of the header.
+      const ph = await page.evaluate(() => { const r = document.querySelector('#scan .phone').getBoundingClientRect(), c = document.querySelector('#scan .steps').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, cap: c.top }; });
+      expect(ph.top).toBeGreaterThanOrEqual(68);
+      expect(ph.bottom).toBeLessThanOrEqual(ph.cap + 1);
+    }).toPass({ timeout: 20000 });
   });
 });
 
