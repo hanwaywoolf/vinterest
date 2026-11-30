@@ -839,8 +839,12 @@ What a real team needs, in the order it's being built:
 2. **The data off the device.** Each `vbiz_*` key becomes a site document (`team_site_docs`:
    venue, team, tonight, shift, sales, plans, buyer) or a person's (`team_person_docs`: progress,
    acks, vinny, voice); layout, folds, the tour and Needs you stay on the device. Sync follows the
-   consumer app's `Sync`: local-first, so the drill works without signal. Open question: sales by
-   server are readable by the whole team in this shape; they may need to be a manager-only document.
+   consumer app's `Sync`: local-first, so the drill works without signal. Sales are split three
+   ways (Carey, 30 Nov 2026: each person sees their own sales, never anyone else's): `sales`, every
+   POS row with who sold it, for managers only; `sells`, each wine's totals with no names, for
+   everyone, since the drill teaches what sells first; and `team_person_sales`, one person's rows,
+   written by a manager when sales come in and read by that person and managers alone. The buyer
+   review is for managers only too.
 3. **Joining a team** in the app: sign in with the emailed 6-digit code (as the consumer app does),
    enter an invite code or scan its QR, pick nothing else (the code carries the role).
 4. **A real first run** for a new restaurant: create it, upload the list and menu, invite the

@@ -62,10 +62,14 @@ create table public.team_invites (
 
 -- The site's documents: what the app kept under one vbiz_* key each (venue: the list, menu, cards,
 -- pairings and reviews; team: levels, minimums, assignments; tonight; shift: specials and the
--- briefing; sales; plans; buyer).
+-- briefing; plans). Sales are split three ways (Carey, 30 Nov 2026: each person sees their own
+-- sales and nobody else's): `sales` is every row with who sold it and the POS item map, for
+-- managers only; `sells` is each wine's totals with no names, for everyone, since the drill teaches
+-- what sells first; each person's own rows are theirs in team_person_sales. `buyer` (the buyer
+-- review, markups and shop prices) is for managers only too.
 create table public.team_site_docs (
   site_id    uuid not null references public.team_sites(id) on delete cascade,
-  doc_key    text not null check (doc_key in ('venue','team','tonight','shift','sales','plans','buyer')),
+  doc_key    text not null check (doc_key in ('venue','team','tonight','shift','sales','sells','plans','buyer')),
   data       jsonb not null,
   updated_by uuid references auth.users(id) on delete set null,
   updated_at timestamptz not null default now(),
@@ -84,6 +88,17 @@ create table public.team_person_docs (
   primary key (site_id, user_id, doc_key)
 );
 
+-- One person's sales at a site (the POS rows they rang up), written by a manager when sales come
+-- in, read by that person and by managers: never by anyone else on the team.
+create table public.team_person_sales (
+  site_id    uuid not null references public.team_sites(id) on delete cascade,
+  person_id  text not null,
+  data       jsonb not null,
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  primary key (site_id, person_id)
+);
+
 -- Claude calls a site makes, per week: written only by the server, for fair use and for what a
 -- site costs to run (TeamCosts moves here). Never shown to the restaurant.
 create table public.team_usage (
@@ -99,6 +114,8 @@ create table public.team_usage (
 create trigger team_members_touch before insert or update on public.team_members
   for each row execute function public.touch_updated_at();
 create trigger team_site_docs_touch before insert or update on public.team_site_docs
+  for each row execute function public.touch_updated_at();
+create trigger team_person_sales_touch before insert or update on public.team_person_sales
   for each row execute function public.touch_updated_at();
 create trigger team_person_docs_touch before insert or update on public.team_person_docs
   for each row execute function public.touch_updated_at();
@@ -124,11 +141,12 @@ alter table public.team_members     enable row level security;
 alter table public.team_invites     enable row level security;
 alter table public.team_site_docs   enable row level security;
 alter table public.team_person_docs enable row level security;
+alter table public.team_person_sales enable row level security;
 alter table public.team_usage       enable row level security;
 
 -- Signed out sees none of it.
 revoke all on public.team_orgs, public.team_sites, public.team_members, public.team_invites,
-  public.team_site_docs, public.team_person_docs, public.team_usage from anon;
+  public.team_site_docs, public.team_person_docs, public.team_person_sales, public.team_usage from anon;
 
 create policy "orgs of my sites" on public.team_orgs for select to authenticated
   using (exists (select 1 from public.team_sites s where s.org_id = team_orgs.id and public.team_is_member(s.id)));
@@ -156,7 +174,7 @@ revoke update, delete on public.team_invites from authenticated;
 grant update (revoked_at) on public.team_invites to authenticated;
 
 create policy "the team reads the site" on public.team_site_docs for select to authenticated
-  using (public.team_is_member(site_id));
+  using (case when doc_key in ('sales','buyer') then public.team_is_manager(site_id) else public.team_is_member(site_id) end);
 create policy "managers write the site" on public.team_site_docs for insert to authenticated
   with check (public.team_is_manager(site_id) and updated_by = auth.uid());
 create policy "managers update the site" on public.team_site_docs for update to authenticated
@@ -170,6 +188,16 @@ create policy "my progress" on public.team_person_docs for all to authenticated
   with check (user_id = auth.uid() and public.team_is_member(site_id));
 create policy "managers read progress" on public.team_person_docs for select to authenticated
   using (public.team_is_manager(site_id));
+
+create policy "my own sales" on public.team_person_sales for select to authenticated
+  using (public.team_is_manager(site_id) or (public.team_is_member(site_id) and exists (
+    select 1 from public.team_members m where m.site_id = team_person_sales.site_id
+      and m.user_id = auth.uid() and m.person_id = team_person_sales.person_id)));
+create policy "managers write sales" on public.team_person_sales for insert to authenticated
+  with check (public.team_is_manager(site_id) and updated_by = auth.uid());
+create policy "managers update sales" on public.team_person_sales for update to authenticated
+  using (public.team_is_manager(site_id)) with check (public.team_is_manager(site_id) and updated_by = auth.uid());
+revoke delete on public.team_person_sales from authenticated;
 
 -- Running costs are Vinterest's business, never the restaurant's: no policy, no grant.
 revoke all on public.team_usage from authenticated;
