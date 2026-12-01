@@ -47,7 +47,8 @@
     "agency:logo": "node scripts/agency-logo.mjs",
     "team:provision": "node scripts/team-provision.mjs",
     "store:teams:shots": "node scripts/teams-store-shots.mjs",
-    "store:teams:preview": "node scripts/teams-preview.mjs"
+    "store:teams:preview": "node scripts/teams-preview.mjs",
+    "store:teams:art": "node scripts/teams-store-art.mjs"
   },
   "keywords": [
     "wine",

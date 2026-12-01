@@ -1,0 +1,70 @@
+// Vinterest Teams' App Store header and search results images (iOS 27 and iPadOS 27), from the iPhone screenshots
+// `npm run store:teams:shots` takes. Apple's spec (App Store Connect Help, "Creative assets specifications"):
+//   header          3840 × 1646 (21:9), PNG, key art inside the centred 1646 × 661 safe area (x 1097, y 493)
+//   search results  3840 × 2560 (3:2, the largest allowed), PNG, key art inside 2168 × 1030 (x 836, y 765)
+// No transparency, no prices, web addresses or other stores' logos; one clear idea and a short phrase. The phrase sits
+// in the safe area; phones of the app fill the rest. Written as RGB PNGs (no alpha channel) into assets/teams/store/.
+//   npm run build && npm run store:teams:shots && npm run store:teams:art
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { chromium } from 'playwright';
+
+const OUT = 'assets/teams/store', port = 4195, SHOTS = path.join(OUT, 'iphone');
+const server = spawn('node', ['scripts/serve.mjs', 'dist', String(port)], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 800));
+for (const f of ['03-today', '04-card', '05-dish', '08-guest', '09-ask']) fs.copyFileSync(path.join(SHOTS, f + '.jpg'), path.join('dist', `store-art-${f}.jpg`));
+
+// The Teams logo as the feature graphic and vinterest.team draw it: the mark, with TEAMS spread under it.
+const logo = (h) => `<div class="tlogo" style="--h:${h}px"><div class="mark"><img src="/logo.png" alt=""></div><div class="word"><span>T</span><span>E</span><span>A</span><span>M</span><span>S</span></div></div>`;
+const phone = (shot, { x, y, w, r = 0, o = 1 }) => `<div class="phone" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg);opacity:${o}"><img src="/store-art-${shot}.jpg" alt=""></div>`;
+const page = (w, h, body) => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/fonts/fonts.css"><style>
+  *{box-sizing:border-box;margin:0} body{width:${w}px;height:${h}px;overflow:hidden;background:#000;color:#fff;font-family:Poppins,sans-serif;position:relative}
+  .glow{position:absolute;border-radius:50%;pointer-events:none}
+  .phone{position:absolute;border-radius:7.5%/3.6%;border:solid #1c1c1c;border-width:calc(var(--b,1)*14px);box-shadow:0 0 0 2px rgba(255,255,255,.13),0 60px 140px rgba(0,0,0,.75);overflow:hidden;background:#000}
+  .phone img{display:block;width:100%}
+  .tlogo{display:inline-block;--imgH:calc(var(--h)/.634);--imgW:calc(var(--imgH)*4.848);--w:calc(var(--imgW)*.919);width:var(--w)}
+  .tlogo .mark{width:var(--w);height:var(--h);overflow:hidden;position:relative}
+  .tlogo .mark img{position:absolute;left:calc(var(--imgW)*-.0378);top:calc(var(--imgH)*-.183);width:var(--imgW);height:var(--imgH);max-width:none;filter:invert(1)}
+  .tlogo .word{margin-left:calc(var(--w)*.02);width:calc(var(--w)*.96);display:flex;justify-content:space-between;font-size:calc(var(--h)*.55);font-weight:500;color:#E8536B;line-height:1;margin-top:calc(var(--h)*.17)}
+  h1{font-weight:300;letter-spacing:-.01em;line-height:1.1} h1 b{font-weight:500;color:#C9A96E}
+</style>${body}`;
+
+// Header: the line in the safe area's middle; two phones each side, outside it, for the wider screens.
+const header = page(3840, 1646, `
+  <div class="glow" style="left:1020px;top:-260px;width:1800px;height:1500px;background:radial-gradient(closest-side,rgba(201,169,110,.16),transparent)"></div>
+  <div class="glow" style="left:-300px;top:500px;width:1500px;height:1400px;background:radial-gradient(closest-side,rgba(139,26,47,.28),transparent)"></div>
+  <div class="glow" style="left:2700px;top:-300px;width:1500px;height:1400px;background:radial-gradient(closest-side,rgba(139,26,47,.24),transparent)"></div>
+  ${phone('03-today', { x: 60, y: 300, w: 520, r: -9, o: 0.92 })}
+  ${phone('04-card', { x: 520, y: 170, w: 560, r: -3 })}
+  ${phone('08-guest', { x: 2760, y: 170, w: 560, r: 3 })}
+  ${phone('09-ask', { x: 3260, y: 300, w: 520, r: 9, o: 0.92 })}
+  <div style="position:absolute;left:1097px;top:493px;width:1646px;height:661px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px;text-align:center">
+    ${logo(54)}<h1 style="font-size:104px">Your wine list,<br><b>learnt by the whole floor.</b></h1></div>`);
+
+// Search results: the line on the left of the safe area, a wine's card and a guest at the table on the right.
+const search = page(3840, 2560, `
+  <div class="glow" style="left:1700px;top:300px;width:2400px;height:2100px;background:radial-gradient(closest-side,rgba(201,169,110,.15),transparent)"></div>
+  <div class="glow" style="left:200px;top:900px;width:1800px;height:1600px;background:radial-gradient(closest-side,rgba(139,26,47,.26),transparent)"></div>
+  <div style="position:absolute;left:836px;top:765px;width:1120px;height:1030px;display:flex;flex-direction:column;justify-content:center;gap:56px">
+    ${logo(60)}<h1 style="font-size:132px">Wine training for <b>your whole floor.</b></h1></div>
+  ${phone('04-card', { x: 2040, y: 800, w: 430, r: -3 })}
+  ${phone('08-guest', { x: 2520, y: 795, w: 430, r: 3 })}`);
+
+const browser = await chromium.launch();
+const errors = [];
+try {
+  for (const [name, html, w, h] of [['app-store-header', header, 3840, 1646], ['app-store-search', search, 3840, 2560]]) {
+    fs.writeFileSync('dist/store-art.html', html);
+    const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    pg.on('pageerror', (e) => errors.push(e.message));
+    await pg.goto(`http://localhost:${port}/store-art.html`); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
+    const raw = path.join('dist', name + '.raw.png'), out = path.join(OUT, name + '.png');
+    await pg.screenshot({ path: raw }); await pg.close();
+    // Apple refuses an alpha channel: flatten to plain RGB.
+    const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-pix_fmt', 'rgb24', out]);
+    if (r.status !== 0) throw new Error('ffmpeg failed: ' + r.stderr);
+    console.log(out);
+  }
+} finally { await browser.close(); server.kill(); }
+if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }

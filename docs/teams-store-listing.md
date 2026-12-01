@@ -114,6 +114,7 @@ All from `npm run store:teams:shots` (`scripts/teams-store-shots.mjs`, after `np
 - App Store, iPad 13-inch (2064 × 2752): `assets/teams/store/ipad/`
 - Google Play phone (1080 × 2160): `assets/teams/store/android/`
 - Google Play feature graphic (1024 × 500): `assets/teams/store/play-feature-graphic.png`
+- App Store header (3840 × 1646) and search results image (3840 × 2560), iOS 27 and iPadOS 27: `assets/teams/store/app-store-header.png` and `app-store-search.png`, from `npm run store:teams:art` (`scripts/teams-store-art.mjs`, after the screenshots): the line inside Apple's safe area (header 1646 × 661, search 2168 × 1030, both centred), RGB PNGs with no alpha channel
 - Google Play icon (512 × 512): `assets/teams/android/play-icon-512.png`
 
 Nine of each. Upload them in their numbered order: the special read from the chef's board, the briefing, Today, a wine's
