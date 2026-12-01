@@ -69,5 +69,12 @@ All from `npm run store:teams:shots` (`scripts/teams-store-shots.mjs`, after `np
 - Google Play feature graphic (1024 × 500): `assets/teams/store/play-feature-graphic.png`
 - Google Play icon (512 × 512): `assets/teams/android/play-icon-512.png`
 
-Upload them in their numbered order: the special read from the chef's board, the briefing, Today, a wine's card, a drill
-question, a guest at the table. The iPad set opens on the manager's console instead of the special.
+Nine of each. Upload them in their numbered order: the special read from the chef's board, the briefing, Today, a wine's
+card, a dish's card (the braised lamb, its allergens confirmed by the kitchen for the picture), a drill question, its
+answer, a guest at the table, and Ask Vinny. The iPad set opens on the manager's console instead of the special.
+
+The App preview (30 seconds, 886 × 1920, H.264 with a silent track, the file App Store Connect takes for every iPhone
+slot) is `npm run store:teams:preview` (`scripts/teams-preview.mjs`, after `npm run build`), written to
+`video/teams-preview.mp4` (git-ignored) where a full ffmpeg is installed: a server's phone at The Larkspur, from tonight's
+briefing through Today, a wine's card, a dish's card, a drill question answered and Ask Vinny to a guest at the table, a
+line over the foot of each part. Vinny's words are written in the script, never fetched.

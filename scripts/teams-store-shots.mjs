@@ -14,6 +14,7 @@ await new Promise((r) => setTimeout(r, 800));
 const browser = await chromium.launch();
 const errors = [];
 const url = (q) => `http://localhost:${port}/team/${q}`;
+let vinnyAnswer = null; // Ask Vinny's answer, written from the list in the page before the question is sent
 
 // A context with the network answered: Vinny's guest and a question, and nothing else.
 async function context(viewport, scale) {
@@ -23,6 +24,7 @@ async function context(viewport, scale) {
   await ctx.route('**/config', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   await ctx.route('**/claude', (r) => { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) {} const c = JSON.stringify(b.messages || '');
     const say = (o) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: JSON.stringify(o) }) });
+    if (b.purpose === 'team_vinny' && vinnyAnswer) return say(vinnyAnswer);
     if (b.purpose === 'team_guest') return /SERVER:/.test(c)
       ? say({ guest: "Perfect, we'll have a glass of that.", done: true, mark: { score: 0.85, verdict: 'right', good: 'You named the wine and its price, and said why it suits the dish.', missing: '', better: "Offer the bottle too when it's a table of two." } })
       : say({ guest: "I'd love a glass of something with this, please. Nothing too heavy, something lighter. What would you suggest?", done: false });
@@ -33,11 +35,36 @@ async function context(viewport, scale) {
 // Tonight as a manager would set it: a dish 86'd, a wine on feature, a note and the chef's special read from a photo.
 async function tonight(page) {
   await page.evaluate(() => { const wine = (re) => (TeamData.wines().find((w) => re.test(w.producer + ' ' + w.name)) || {}).id, dish = (re) => (TeamData.dishes().find((d) => re.test(d.name)) || {}).id;
+    // The kitchen has confirmed the braised lamb's allergens (its salsa verde has anchovy and mustard), so its card shows them.
+    TeamData.confirmAllergens(dish(/lamb shoulder/i), ['celery', 'fish', 'mustard', 'sulphite'], 'Head chef');
     TeamData.setTonight({ off: [dish(/cod/i)], feature: [wine(/Nyetimber/)], note: 'Table of twelve at 8. Lead with the turbot.' });
     const s = TeamShift._clean({ name: 'Roast turbot, brown butter, sea beans', description: 'Turbot on the bone, roasted, with brown butter, capers and sea beans.', price: 34, section: 'main',
       allergens: [{ code: 'fish', sure: 'stated' }, { code: 'milk', sure: 'likely' }], bottle: { id: wine(/Montmains/), why: 'Mineral and taut, with the weight for brown butter.' },
       glass: { id: wine(/Laroche/), why: 'Crisp Chablis cuts the butter and keeps the fish fresh.' }, alts: [{ id: wine(/Nyetimber/), why: 'Bubbles and acidity against the butter.' }],
       say: "Tonight's special is roast turbot with brown butter. It's lovely with a glass of the Chablis." }, 'photo'); const d = TeamShift.get(); d.specials.push(s); TeamShift.save(d); });
+}
+
+// Picks the right answer to the drill question on screen: the question as it was dealt (recorded by the wrapper on
+// TeamLearn.deal), its right option, or its right pills, then Check.
+async function answerRight(page) {
+  await page.evaluate(() => { const shown = document.querySelector('[data-testid="drill-q"]').textContent.trim(), q = [...window.__dealt].reverse().find((d) => d.q.trim() === shown);
+    const opts = [...document.querySelectorAll('[data-testid="drill-opt"]')], text = (o) => o.textContent.replace(/^[✓✗]\s*/, '').trim();
+    let right = [];
+    if (q && q.opts && (q.k === 'recognise' || q.mc)) right = [String(q.opts[q.a]).trim()];
+    else if (q) { const c = TeamLearn.choices(q); right = (c.right || []).map((k) => String(c.opts[k]).trim()); }
+    opts.filter((o) => right.includes(text(o))).forEach((o) => o.click()); });
+  await page.getByText('Check', { exact: true }).click();
+}
+
+// Ask Vinny's question and answer, from The Larkspur's own list: the dish's first pick by the glass, with its reason.
+function askVinny() {
+  const { ws, ds } = TeamVinny._lines(), tag = (arr, id, p) => p + (arr.findIndex((x) => x.id === id) + 1);
+  const pick = (d) => { const p = TeamData.pairing(d.id) || {}; return p.glass && TeamData.wine(p.glass.id) && TeamData.wine(p.glass.id).glass ? p : null; };
+  const dish = TeamData.dishes().find((d) => /lamb/i.test(d.name) && pick(d)) || TeamData.dishes().find(pick), p = pick(dish), w = TeamData.wine(p.glass.id);
+  const alt = (p.best || []).find((b) => b.id !== w.id && (TeamData.wine(b.id) || {}).bottle), aw = alt && TeamData.wine(alt.id);
+  const name = dish.name.replace(/,.*$/, '').toLowerCase(), why = String(p.glass.why || '').replace(/\.?$/, '.');
+  const answer = `The ${TeamData.short(w)}, ${w.glass} a glass. ${why}` + (aw ? ` For a table sharing a bottle, the ${TeamData.short(aw)} at ${aw.bottle} works too.` : '');
+  return { q: `What's the best glass with the ${name}?`, answer: { answer, wines: [tag(ws, w.id, 'W'), ...(aw ? [tag(ws, aw.id, 'W')] : [])], dishes: [tag(ds, dish.id, 'D')] } };
 }
 
 async function shoot(name, { viewport, scale, tablet }) {
@@ -65,8 +92,13 @@ async function shoot(name, { viewport, scale, tablet }) {
   await page.goto(url(view)); await page.getByTestId('team-briefing').waitFor(); await snap('briefing');
   await page.getByTestId('briefing-ack').first().click(); await page.getByTestId('team-tab-today').waitFor(); await top(); await snap('today');
   await page.getByTestId('team-tab-wines').click(); await top(); await page.getByTestId('team-wine-row').first().click(); await page.getByTestId('team-wine').waitFor(); await snap('card');
-  await page.goto(url(view)); await page.getByTestId('team-tab-vinny').click(); await top();
+  // A dish's card: the lamb, with its pairings and allergens.
+  await page.goto(url(view)); await page.getByTestId('team-tab-menu').click(); await top(); await page.getByTestId('team-dish-row').filter({ hasText: /lamb shoulder/i }).first().click(); await page.getByTestId('team-dish').waitFor(); await top(); await snap('dish');
+  // A drill question, then its answer, picked right from the question as it was dealt.
+  await page.goto(url(view)); await page.evaluate(() => { const deal = TeamLearn.deal.bind(TeamLearn); window.__dealt = []; TeamLearn.deal = (q, n) => { const d = deal(q, n); window.__dealt.push(d); return d; }; });
+  await page.getByTestId('team-tab-vinny').click(); await top();
   await page.getByTestId('vinny-next').getByText(/^(Start|Carry on|Practise|Take)/).last().click(); await page.getByTestId('drill-q').first().waitFor(); await snap('drill');
+  await answerRight(page); await page.getByTestId('drill-result').waitFor(); await top(); await snap('answer');
   await page.goto(url(view)); await page.getByTestId('team-tab-vinny').click(); await page.getByTestId('vinny-doors').waitFor();
   // The table played is one that asks for a lighter glass, as the guest's scripted line does; the reply is that table's
   // own wine, at its glass price, with the pairing's reason, read from the app.
@@ -78,6 +110,11 @@ async function shoot(name, { viewport, scale, tablet }) {
   if (await page.getByTestId('guest-help').getByText('On your own').count()) await page.getByTestId('guest-help').getByText('On your own').click();
   await page.getByTestId('guest-reply').fill(reply); await page.getByText('Say', { exact: true }).click();
   await page.getByTestId('guest-mark').first().waitFor(); await page.evaluate(() => { const m = document.querySelector('[data-testid="guest-mark"]'); m && m.scrollIntoView({ block: 'end' }); }); await snap('guest');
+  // Ask Vinny mid-shift: a glass for a dish, answered from the list's own pairing.
+  await page.goto(url(view)); await page.getByTestId('team-tab-vinny').click(); await page.getByTestId('vinny-door-ask').click();
+  const ask = await page.evaluate(askVinny); vinnyAnswer = ask.answer;
+  await page.getByTestId('vinny-input').fill(ask.q); await page.getByTestId('vinny-input').press('Enter');
+  await page.getByTestId('vinny-answer').waitFor(); await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await snap('ask');
   await ctx.close();
 }
 
