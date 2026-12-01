@@ -16,7 +16,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
     <div style={{fontSize:22,fontWeight:300,color:T.ink,lineHeight:1.2,marginTop:2}}><span style={{fontWeight:500}}>{B.venue.name}</span><span style={{color:T.ink2}}> · {B.venue.city}</span></div></div>;
   const go=(k,id)=>{ setCard(null); setFocus(id||null); setTab(k); };
   // A prospect built from the rep's files opens on its brief, and Vinny starts writing it straight away.
-  const built=()=>{ setIntake(false); go('brief'); SellerVinny.write().catch(()=>{}); };
+  const built=()=>{ setIntake(false); go('brief'); SellerVinny.write().catch(()=>{}).then(()=>{ if(SellerBar.unwritten().length) return SellerBar.write(); }).catch(()=>{}); };
   const fresh=<SellerProspects go={go} fresh={()=>setIntake(true)}/>;
   // A tab opens at its top, unless it was opened on a bottle (which scrolls itself into view).
   React.useLayoutEffect(()=>{ if(scrollRef.current&&!focus) scrollRef.current.scrollTop=0; },[tab]);

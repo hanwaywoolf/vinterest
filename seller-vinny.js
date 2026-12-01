@@ -114,6 +114,8 @@ const SellerVinny={
         const r=this.clean(j,c,this.prompt(c)); r.report.calls=parts.length; r.report.failed=failed; r.raw=j;
         // Writing the rest keeps what was already written and adds to it.
         if(was){ r.doc.bottles={...was.bottles,...r.doc.bottles}; r.doc.openings={...was.openings,...r.doc.openings}; r.report.bottles=Object.keys(r.doc.bottles).length; r.report.openings=Object.keys(r.doc.openings).length; }
+        // The spirits' lines are written apart (SellerBar.write) and stay with the brief whichever way it is written again.
+        { const prev=this.held()||SellerMatch.written(); if(prev&&prev.spirits) r.doc.spirits=prev.spirits; }
         if(!r.report.bottles){ this.last={calls}; throw new Error(failed?"Vinny couldn't write the brief just now. Try again in a minute.":"Vinny's brief didn't pass its checks. Try again in a minute."); }
         this.last={...r,calls}; this.set(r.doc); return this.last; }
       finally{ window.removeEventListener('vinterest:claude-usage',hear); } };

@@ -816,3 +816,34 @@ test('beyond the wine: their spirits and beer are read, and each spirit of ours 
   expect(r.beer.breweries).toBe(1); expect(await page.evaluate(() => { const p = JSON.parse(JSON.stringify(SellerProspect.file(SellerProspect.seed))); p.bar.beers[0].brewery = ''; SellerProspect.put(p); return SellerBar.beer().breweries; })).toBe(0); // not counted unless every beer names one
   expect(r.leave.length).toBeGreaterThan(0); expect(r.leave.every((x) => x.tag && x.cost)).toBe(true); expect(r.askHas).toBe(true);
 });
+
+test('Vinny writes one thing to say for each spirit, and a line that breaks the rules is never shown', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const ids = await page.evaluate(() => SellerBar.rows().filter((r) => r.kind !== 'unread').map((r) => [r.id, r.kind]));
+  expect(ids.length).toBeGreaterThanOrEqual(4);
+  await page.evaluate((ids) => { window.__bar = []; const lines = {
+      [ids[0][0]]: 'You already pour this one, and the next bottle from the same house is a step lighter.',
+      [ids[1][0]]: 'Your back bar runs to plenty of whisky and nothing from Greece, which is what this adds.',
+      [ids[2][0]]: 'They pour a lot of rum already, so this would be one more.', // talks about the buyer
+      [ids[3][0]]: 'You would put it on at $777 a pour beside the others.', // an amount the facts never gave
+    }; if (ids[4]) lines[ids[4][0]] = 'Your back bar runs to plenty of whisky and nothing from Kentucky either.'; // repeats another line's phrasing
+    window.claude = { complete: async (o) => { window.__bar.push({ purpose: o.purpose, text: o.messages[0].content }); return JSON.stringify({ spirits: lines }); } }; }, ids);
+  const before = await page.evaluate(() => SellerBar.rows().map((r) => SellerBar.lineFor(r)));
+  const r = await page.evaluate(async () => { const d = SellerMatch.written(), had = d && d.spirits ? Object.keys(d.spirits).length : 0; const out = await SellerBar.write(); return { out, had, doc: SellerVinny.held(), bottles: Object.keys(SellerVinny.held().bottles).length }; });
+  expect(r.out.asked).toBe(ids.length); expect(r.out.written).toBe(2);
+  expect(r.out.dropped.map((d) => d.why)).toEqual(expect.arrayContaining(['talks about the buyer', 'an amount the facts never gave']));
+  if (ids[4]) expect(r.out.dropped.some((d) => d.why === 'repeats another line')).toBe(true);
+  expect(r.doc.spirits[ids[0][0]].against.kind).toBe(ids[0][1]);
+  expect(r.bottles).toBeGreaterThan(0); // the wine brief it joined is still there
+  const sent = await page.evaluate(() => window.__bar);
+  expect(sent.length).toBe(1); expect(sent[0].purpose).toBe('seller_brief');
+  expect(sent[0].text).toMatch(/Its place: (already on your bar|nothing like it on your bar|like for like)/); expect(sent[0].text.indexOf('[[cache-above]]')).toBeGreaterThan(sent[0].text.indexOf('Their spirits as printed'));
+  expect(sent[0].text).not.toMatch(/\d+ (glasses|bottles|cases) (a|per) (night|week|month)/i);
+  // On the card: the line under the bottle it was written for, and a button for the rest.
+  await expect(page.getByTestId('seller-beyond-say').first()).toContainText('next bottle from the same house');
+  await expect(page.getByTestId('seller-beyond-write')).toBeVisible();
+  // A line written for one place is held back when the bottle's place or price changes.
+  const held = await page.evaluate((id) => { const r = SellerBar.rows().find((x) => x.id === id); return [SellerBar.lineFor(r) != null, SellerBar.lineFor({ ...r, kind: 'swap' === r.kind ? 'missing' : 'swap' }), SellerBar.lineFor({ ...r, cost: '$1.00' })]; }, ids[0][0]);
+  expect(held).toEqual([true, null, null]);
+  expect(Array.isArray(before)).toBe(true);
+});

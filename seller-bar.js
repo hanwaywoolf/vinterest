@@ -42,8 +42,48 @@ const SellerBar={
     return {n:bs.length,draft:draft.length,breweries:by.length,notes,ours:ours.length}; },
   /* What the Brief's card says first. */
   summary(){ const T=this.theirs(), rows=this.rows(), cats=T?[...new Set(T.spirits.map(s=>s.cat).filter(c=>c!=='other'))]:[]; return {read:!!T,spirits:T?T.spirits.length:0,cats:cats.length,beers:T?T.beers.length:0,ours:rows.length,places:rows.filter(r=>r.kind==='missing'||r.kind==='cocktail').length,mine:rows.filter(r=>r.kind==='ours').length}; },
+  /* ---- Vinny's line for each spirit (prompts/seller-bar.txt) ----
+     One thing to say to the buyer for every spirit with a place, written in one call and kept in the brief as
+     `spirits: {id: {say, against}}`. `against` is the place and the price it was written for: move the bottle (a new
+     tier, a bar read again) and the line is held back, as a wine's pitch is. The answer is never trusted: a line is
+     dropped when it talks about the buyer in the third person, names a source, states a sale or an amount the facts
+     never gave, runs long, or repeats six words of another line's phrasing. */
+  PURPOSE:'seller_brief', WORDS:55,
+  /* Said to the buyer: never about them. The brief's own rule misses a sentence that opens on They, and a bar. */
+  ABOUT:/\b(they|the restaurant) (pay|pays|pour|pours|list|lists|sell|sells|charge|charges|carry|carries|stock|stocks|already)\b|\btheir (own |whole |back )?(bar|list|menu|cocktails?|spirits|shelf|well)\b/i,
+  PLACE:{ours:'already on your bar',missing:'nothing like it on your bar',cocktail:'in your cocktails',swap:'like for like'},
+  _doc(){ return (typeof SellerVinny!=='undefined'&&SellerVinny.held())||SellerMatch.written()||null; },
+  lineFor(r){ const d=this._doc(), s=d&&d.spirits&&d.spirits[r.id]; return s&&s.say&&s.against&&s.against.kind===r.kind&&s.against.cost===r.cost?s.say:null; },
+  unwritten(){ return this.rows().filter(r=>r.kind!=='unread'&&!this.lineFor(r)); },
+  _fact(r){ const i=r.item, n=i.notes||{}, house=SellerCatalogue.spirits().filter(o=>o.id!==i.id&&o.producer===i.producer).map(o=>SellerCatalogue.label(o)), M=n2=>TeamData.money(Math.round(n2));
+    return [`id ${r.id}: ${r.name}`, `  What it is: ${[r.cat,i.country,i.abv?i.abv+'% alcohol':null,i.ageing||null].filter(Boolean).join(', ')}.`, n.taste?`  How it tastes: ${String(n.taste).replace(/\s+/g,' ').slice(0,320)}`:null,
+      `  Its place: ${this.PLACE[r.kind]}. ${r.fact}`, r.kind==='swap'||r.kind==='ours'?`  Every ${r.cat} on the list: ${r.same.map(s=>s.name+(s.p?` (${M(s.p)}${s.size?' for '+s.size:''})`:'')).join(', ')}.`:null,
+      r.uses.length?`  Cocktails made with ${r.cat}: ${r.uses.map(u=>u.cocktail.name).join(', ')}.`:null, r.kind==='ours'&&house.length?`  Next from the same house in our catalogue: ${house.join(', ')}.`:null,
+      `  It costs the buyer ${r.cost} a bottle${r.pourLine?`: ${r.pourLine}`:''}.`].filter(Boolean).join('\n'); },
+  prompt(rows){ const v=SellerMatch.venue(), a=SellerCatalogue.agency()||{}, T=this.theirs()||{spirits:[]}, cs=TeamData.cocktails?TeamData.cocktails():[];
+    return _loadTextSync('prompts/seller-bar.txt').replace(/\{\{venue\}\}/g,v.name||'the restaurant').replace('{{agency}}',a.name||'the agency').replace('{{market}}',SellerVinny.market()).replace('{{about}}',TeamData.about())
+      .replace('{{theirs}}',T.spirits.map(s=>`${s.name} | ${s.cat} | ${s.size||''} | ${s.price||''}`).join('\n')||'(not read)').replace('{{cocktails}}',cs.map(c=>`${c.name} | ${(c.ingredients||[]).join(', ')} | ${c.price||''}`).join('\n')||'(none)')
+      .replace('{{spirits}}',rows.map(r=>this._fact(r)).join('\n\n')); },
+  clean(j,rows,prompt){ const V=SellerVinny, s=x=>typeof x==='string'?x.replace(/\s+/g,' ').replace(/\s[—–]\s/g,', ').replace(/"/g,'').trim():'', got=(j&&j.spirits)||{}, out={}, dropped=[], seen=new Set(), known=new Set(); V._amounts(prompt).forEach(n=>{ known.add(n); known.add(Math.round(n)); });
+    // Names aren't phrasing: every bottle named in the facts is set aside before two lines are compared.
+    const T=this.theirs()||{spirits:[]}, names=[...T.spirits.map(x=>x.name),...rows.map(r=>r.name),...SellerCatalogue.spirits().map(i=>SellerCatalogue.label(i))].filter(Boolean).sort((a,b)=>b.length-a.length), bare=t=>names.reduce((a,n)=>a.split(n).join(' # '),t);
+    rows.forEach(r=>{ const t=s(got[r.id]); if(!t){ dropped.push({id:r.id,why:'none written'}); return; }
+      const why=V.voice(t)||this.ABOUT.test(t)?'talks about the buyer':V.SOURCE.test(t)?'names a source':V.SALES.test(t)?'states a sale':V._words(t)>this.WORDS?'too long':V._amounts(t).some(n=>!known.has(n))?'an amount the facts never gave':null;
+      const sh=V._shingles(bare(t)).filter(x=>!x.includes('#')), rep=!why&&sh.some(x=>seen.has(x)); if(why||rep){ dropped.push({id:r.id,why:why||'repeats another line'}); return; }
+      sh.forEach(x=>seen.add(x)); out[r.id]={say:t,against:{kind:r.kind,cost:r.cost}}; });
+    return {spirits:out,dropped}; },
+  /* Resolves to {written, asked, dropped}. The lines join whatever brief is in place, or start one. */
+  write(){ if(this._busy) return this._busy; const rows=this.rows().filter(r=>r.kind!=='unread'); if(!rows.length) return Promise.reject(new Error("There's no spirit with a place on this bar to write about."));
+    const p=this.prompt(rows), once=async()=>{ try{ const j=TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:p}]})); return j&&j.spirits?j:null; }catch(e){ this.lastError=(e&&e.message)||String(e); return null; } };
+    const tell=()=>{ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} };
+    this._busy=(async()=>{ const j=(await once())||(await once()); if(!j) throw new Error("Vinny couldn't write those just now. Try again in a minute.");
+      const r=this.clean(j,rows,p), v=SellerMatch.venue(), base=this._doc()||{venue:v.name,agency:(SellerCatalogue.agency()||{}).name,written:new Date().toISOString().slice(0,10),by:'Vinny',openings:{},bottles:{}};
+      if(!Object.keys(r.spirits).length) throw new Error("Vinny's lines didn't pass their checks. Try again in a minute.");
+      SellerVinny.set({...base,spirits:{...(base.spirits||{}),...r.spirits}}); return {written:Object.keys(r.spirits).length,asked:rows.length,dropped:r.dropped}; })().finally(()=>{ this._busy=null; tell(); });
+    tell(); return this._busy; },
+  writing(){ return !!this._busy; },
   /* For the leave-behind: the few with a clear place (nothing like it on their bar, or a cocktail that uses it). */
-  leave(){ return this.rows().filter(r=>r.kind==='missing'||r.kind==='cocktail').slice(0,this.LEAVE).map(r=>({id:r.id,name:r.name,cat:r.cat,cost:r.cost,pour:r.pourLine,tag:r.kind==='missing'?'Nothing like it on your bar':'In your cocktails'})); },
+  leave(){ return this.rows().filter(r=>r.kind==='missing'||r.kind==='cocktail').slice(0,this.LEAVE).map(r=>({id:r.id,name:r.name,cat:r.cat,cost:r.cost,pour:r.pourLine,say:this.lineFor(r),tag:r.kind==='missing'?'Nothing like it on your bar':'In your cocktails'})); },
   /* Their spirits and beer as lines, for Ask Vinny. */
   lines(){ const T=this.theirs(); if(!T) return '(their spirits and beer list has not been read)'; return [...T.spirits.map(s=>`spirit | ${s.name} | ${s.cat} | ${s.size||''} | ${s.price||''}`),...T.beers.map(b=>`beer | ${b.name} | ${b.cat||''} | ${b.format||''} ${b.size||''} | ${b.price||''}`)].join('\n')||'(none listed)'; },
 };
