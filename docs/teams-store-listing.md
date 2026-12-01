@@ -71,21 +71,22 @@ SDK in the app. Change these answers when any of that changes.
 
 ### Apple: App Privacy
 
-Data collected: yes. Tracking: no, for every type. Purpose: App Functionality only, for every type.
+Data collected: yes. Tracking: no, for every type. In Apple's order:
 
-| Type | Linked to the person | What it is |
-|---|---|---|
-| Contact Info → Name | Yes | The name they join the team with |
-| Contact Info → Email Address | Yes | Sign-in |
-| Identifiers → User ID | Yes | The account ID their records hang off |
-| User Content → Photos or Videos | Yes | Managers' uploads of the list, menu, labels and specials board, sent to be read |
-| User Content → Audio Data | No | A spoken reply at the practice table, sent to be written down, never kept |
-| User Content → Other User Content | Yes | Drill answers, questions to Vinny, typed practice replies, training plans |
-| Usage Data → Product Interaction | Yes | Training progress, readiness, briefings acknowledged, practice results |
-| Other Data → Other Data Types | Yes | Their own sales, imported by the manager from the POS |
+| Category → type | Purposes | Linked | How it's used |
+|---|---|---|---|
+| Contact Info → Name | App Functionality | Yes | Shown to their manager and team on the restaurant; greets them in the app |
+| Contact Info → Email Address | App Functionality | Yes | Sign-in by emailed code; matching a manager's invite to the right person |
+| User Content → Photos or Videos | App Functionality | Yes | A manager's photos of the list, menu, a label or the specials board, sent to be read into the app; not kept |
+| User Content → Audio Data | App Functionality | No | A spoken reply at the practice table, sent to be written down so it can be marked; not kept |
+| User Content → Other User Content | App Functionality, Product Personalization | Yes | Drill answers, questions to Vinny, typed replies and training plans: marked, kept for their progress, and used to pick what they practise next |
+| Identifiers → User ID | App Functionality | Yes | The account ID every record of theirs is kept under, so it follows them between devices |
+| Usage Data → Product Interaction | App Functionality, Product Personalization | Yes | Progress, readiness, briefings acknowledged and practice results: shown to them and their manager, and used to choose the next drill and practice table |
+| Other Data → Other Data Types | App Functionality | Yes | Their own sales, imported by the manager from the POS: shown to them, and to managers beside training |
 
-Not collected: location, contacts, health and fitness, financial info, sensitive info, browsing history, search
-history, device ID, purchases, advertising data, diagnostics.
+Not collected: Health & Fitness, Financial Info, Location, Sensitive Info, Contacts, Browsing History, Search History,
+Purchases, Diagnostics, Surroundings, Body, Device ID, Advertising Data, Other Usage Data. Never used for Third-Party
+Advertising, Developer's Advertising or Marketing, Analytics or Other Purposes.
 
 ### Google Play: Data safety
 
