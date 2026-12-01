@@ -129,6 +129,66 @@ test('on a phone the app is four screens: the meeting, the shortlist, practice a
   expect(errors).toEqual([]);
 });
 
+test('on a phone an opening opens its part of the brief, best fit first', async ({ page }) => {
+  await open(page, { width: 390, height: 844 });
+  const rows = page.getByTestId('seller-meeting-opening');
+  await expect(rows).toHaveCount(5);
+  const fits = await rows.evaluateAll((els) => els.map((e) => +e.dataset.fit));
+  expect(fits).toEqual([...fits].sort((x, y) => y - x));
+  // Tapping one shows what to say about it, what the list has there today and the bottles we'd bring.
+  const k = await rows.first().getAttribute('data-k');
+  const want = await page.evaluate((k) => { const o = SellerMatch.brief().openings.find((x) => x.k === k); return { fact: o.fact, top: o.wines[0].item.id, short: SellerMatch.shortlist().some((f) => f.item.id === o.wines[0].item.id) }; }, k);
+  await rows.first().getByTestId('seller-meeting-opening-head').click();
+  await expect(page.getByTestId('seller-meeting-opening-brief')).toContainText(want.fact);
+  await expect(page.getByTestId('seller-meeting-answer').first()).toHaveAttribute('data-id', want.top);
+  // A bottle on the shortlist opens on its full pitch; the rest of the openings are one tap away.
+  expect(want.short).toBe(true);
+  await page.getByTestId('seller-meeting-answer').first().click();
+  await expect(page.locator(`[data-testid="seller-bottle"][data-id="${want.top}"]`)).toHaveAttribute('data-view', 'full');
+  await page.getByTestId('seller-tab-sheet').click();
+  await page.getByTestId('seller-meeting-open-all').click();
+  expect(await rows.count()).toBe(await page.evaluate(() => SellerMatch.brief().openings.filter((o) => o.wines.length).length));
+});
+
+test('Podglass reads a bottle\'s pitch aloud from the brief\'s own words, and plays the shortlist through', async ({ page }) => {
+  await open(page, { width: 390, height: 844 });
+  // The voice is stood in for: each line is noted and "said" in a moment.
+  await page.evaluate(() => { window.__said = []; TeamVoice.unlock = () => {}; TeamVoice.stop = () => {}; TeamVoice.speak = (t) => { window.__said.push(t); return new Promise((r) => setTimeout(r, 30)); }; });
+  const r = await page.evaluate(() => { const B = SellerMatch.brief(), f = SellerPod.can(B)[0], s = SellerPod.script(f, B), P = f.pitch;
+    const own = [P.say, ...P.story.map((x) => x.t), ...P.pairings.map((x) => x.why).filter(Boolean), ...P.objections.map((x) => x.a), SellerMatch.about(f.item), ...B.openings.map((o) => o.fact)];
+    return { id: f.item.id, n: s.length, keys: s.map((x) => x.k.split(':')[0]), long: s.filter((x) => x.text.length > 600).length, say: P.say, twice: s.filter((x) => x.text.includes(P.say)).length,
+      // every sentence is the brief's or the engine's own, bar the spoken labels and the figures
+      own: s.filter((x) => !['price'].includes(x.k)).every((x) => own.some((t) => x.text.includes(t.slice(0, 60)))), all: SellerPod.can(B).length, len: SellerPod.lengthOf(f, B), unwritten: SellerPod.script({ ...f, pitch: { ...P, written: false, say: null, story: [], objections: [] } }, B).length < s.length };
+  });
+  expect(r.keys.slice(0, 3)).toEqual(['name', 'open', 'say']); expect(r.keys[r.keys.length - 1]).toBe('again');
+  expect(r.long).toBe(0); expect(r.twice).toBe(2); expect(r.own).toBe(true); expect(r.len).toMatch(/minute/);
+  // One bottle: the bar says what is playing, steps a part at a time and stops at the end.
+  await page.locator(`[data-testid="seller-meeting-bottle"][data-id="${r.id}"]`).getByTestId('seller-pod-play').click();
+  await expect(page.getByTestId('seller-pod-bar')).toBeVisible();
+  await expect(page.getByTestId('seller-pod-bar')).toHaveAttribute('data-playing', '0', { timeout: 5000 });
+  expect(await page.evaluate(() => window.__said.length)).toBe(r.n);
+  expect(await page.evaluate((say) => window.__said.filter((t) => t.includes(say)).length, r.say)).toBe(2);
+  // Paused, Back and Next move a part and the words can be read.
+  await page.getByTestId('seller-pod-back').click();
+  await page.getByTestId('seller-pod-now').click();
+  await expect(page.getByTestId('seller-pod-words')).toContainText(await page.evaluate(() => SellerPod.state().text.slice(0, 30)));
+  // The player stays through the other screens and closes.
+  await page.getByTestId('seller-tab-practise').click();
+  await expect(page.getByTestId('seller-pod-bar')).toBeVisible();
+  await page.getByTestId('seller-pod-close').click();
+  await expect(page.getByTestId('seller-pod-bar')).toHaveCount(0);
+  // Play all runs every written bottle in the shortlist's order.
+  await page.getByTestId('seller-tab-sheet').click();
+  await page.evaluate(() => { window.__said = []; });
+  await page.getByTestId('seller-pod-all').click();
+  await expect(page.getByTestId('seller-pod-bar')).toHaveAttribute('data-playing', '0', { timeout: 15000 });
+  const all = await page.evaluate(() => { const B = SellerMatch.brief(); return { want: SellerPod.can(B).reduce((a, f) => a + SellerPod.script(f, B).length, 0), got: window.__said.length, st: SellerPod.state() }; });
+  expect(all.got).toBe(all.want); expect(all.st.bottles).toBe(r.all); expect(all.st.bottle).toBe(r.all - 1);
+  // A computer has no player.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByTestId('seller-pod-bar')).toHaveCount(0);
+});
+
 test('the openings filter by kind and fold away, and each says what the list has today', async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
   const all = await page.getByTestId('seller-opening').count();

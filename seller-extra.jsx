@@ -339,7 +339,9 @@ function SellerBarCard({open}){ const T=useTheme(), acc=_sAcc(), S=SellerBar.sum
 /* A rep on a phone is minutes from the meeting (docs/seller.md "On a phone"), so the phone opens here and not on the
    Brief: what to know about their list, the openings, then each shortlisted bottle with its prices, the one thing to
    say and what to pour it with. It is the cheat sheet's content as cards, and draws nothing the sheet doesn't hold. */
-function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamData.money(Math.round(n)), can=B.openings.filter(o=>o.wines.length);
+function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamData.money(Math.round(n)), can=B.openings.filter(o=>o.wines.length).slice().sort((a,b)=>b.wines[0].score-a.wines[0].score||b.pts-a.pts);
+  const [at,setAt]=React.useState(null), [all,setAll]=React.useState(false), [,bump]=React.useState(0), short=new Set(B.shortlist.map(f=>f.item.id)), pods=SellerPod.can(B), pod=SellerPod.state();
+  React.useEffect(()=>{ const h=()=>bump(n=>n+1); window.addEventListener('vinterest:seller-pod',h); return ()=>window.removeEventListener('vinterest:seller-pod',h); },[]);
   const gl=TeamBuyer.wines().filter(TeamData.byGlass).map(w=>SellerMatch._m(w.glass)).filter(Boolean), bt=TeamBuyer.wines().map(w=>SellerMatch._m(w.bottle)).filter(Boolean), writing=SellerVinny.writing(), unwritten=B.shortlist.filter(f=>!f.pitch.written).length;
   const line={fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.55}, cap={..._sCaps,fontSize:'11px',color:T.mid};
   return <div data-testid="seller-meeting">
@@ -351,9 +353,28 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
       {B.ours.map(o=><div key={o.item.id} style={{...line,marginTop:6,color:T.ink}}>Already ours: {TeamData.short(o.wine)} at {M(o.bottle)}.</div>)}
     </_SCard>
     {can.length>0&&<_SCard title="What it leaves open" right={`${can.length}`} style={{marginTop:14}} testid="seller-meeting-open">
-      {can.slice(0,5).map((o,k)=><div key={o.k} data-testid="seller-meeting-opening" style={{...line,color:T.ink,padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>{o.title}</div>)}
-      {can.length>5&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,paddingTop:8}}>And {can.length-5} more, on a larger screen.</div>}
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:4}}>Best fit first. Tap one for what to say and what we'd bring.</div>
+      {(all?can:can.slice(0,5)).map((o,k)=>{ const on=at===o.k, top=o.wines[0]; return <div key={o.k} data-testid="seller-meeting-opening" data-k={o.k} data-fit={top.score} style={{borderTop:k?`1px solid ${_sLine}`:'none'}}>
+        <div role="button" tabIndex={0} aria-expanded={on} data-testid="seller-meeting-opening-head" onClick={()=>setAt(on?null:o.k)} onKeyDown={e=>{ if(e.key==='Enter') setAt(on?null:o.k); }} style={{display:'flex',gap:12,alignItems:'center',padding:'11px 0',minHeight:38,cursor:'pointer'}}>
+          <span style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:_sFit(top.score),minWidth:24}}>{top.score}</span>
+          <span style={{...line,color:T.ink,flex:1,minWidth:0}}>{o.title}</span>
+          <span style={{display:'inline-flex',transform:on?'rotate(180deg)':'none'}}>{_sChev(false,acc)}</span></div>
+        {on&&<div data-testid="seller-meeting-opening-brief" style={{padding:'0 0 14px'}}>
+          <div style={{padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{o.fact}</div>
+          {o.facts.filter(x=>x.label!=='We have').map((x,j)=><div key={j} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:8}}><span style={{color:T.mid}}>{x.label}: </span>{x.text}</div>)}
+          <div data-cap style={{...cap,margin:'12px 0 2px'}}>What we'd bring · {o.wines.length}</div>
+          {o.wines.slice(0,3).map(f=><div key={f.item.id} role="button" tabIndex={0} data-testid="seller-meeting-answer" data-id={f.item.id} onClick={()=>short.has(f.item.id)?go('shortlist',f.item.id):open(f.item.id)} onKeyDown={e=>{ if(e.key==='Enter') short.has(f.item.id)?go('shortlist',f.item.id):open(f.item.id); }} style={{display:'flex',gap:10,alignItems:'center',padding:'9px 0',minHeight:38,cursor:'pointer'}}>
+            <span style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:_sFit(f.score),minWidth:24}}>{f.score}</span>
+            <span style={{flex:1,minWidth:0,fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.35}}>{_sName(f.item)}</span>
+            <span data-cap style={{..._sCaps,fontSize:'11px',color:acc,whiteSpace:'nowrap'}}>{short.has(f.item.id)?'Pitch →':'Card →'}</span></div>)}
+        </div>}</div>; })}
+      {can.length>5&&<div role="button" tabIndex={0} data-testid="seller-meeting-open-all" onClick={()=>setAll(v=>!v)} onKeyDown={e=>{ if(e.key==='Enter') setAll(v=>!v); }} style={{..._sCaps,color:acc,padding:'13px 0 6px',cursor:'pointer',borderTop:`1px solid ${_sLine}`}}>{all?'Show the first five':`Show all ${can.length}`}</div>}
     </_SCard>}
+    {pods.length>0&&<div data-testid="seller-pod-card" style={{marginTop:14,border:`1px solid ${_alpha(acc,0.45)}`,background:_alpha(acc,0.06),padding:'14px 14px'}}>
+      <div data-cap style={{..._sCaps,color:acc}}>Podglass</div>
+      <div style={{...line,color:T.ink,marginTop:5}}>Listen to the pitch, a bottle at a time: what to say, why it sells, the dish and what they'll say back.</div>
+      <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:11}}><TeamBtn small primary solid onClick={()=>SellerPod.play(B)} testid="seller-pod-all">▶ Play all {pods.length}</TeamBtn><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{SellerPod.lengthAll(B)}</span></div>
+    </div>}
     <div data-cap style={{...cap,margin:'22px 0 10px'}}>The bottles · {B.shortlist.length}</div>
     <div style={{display:'flex',flexDirection:'column',gap:12}}>{B.shortlist.map(f=>{ const i=f.item, sweet=['sweet','fortified'].includes(f.shape.kind), ds=f.pitch.pairings.slice(0,3).map(x=>x.dish.name);
       return <div key={i.id} data-testid="seller-meeting-bottle" data-id={i.id} style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 14px 6px',..._sRule(T,i.type)}}>
@@ -362,7 +383,27 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
         <div data-testid="seller-meeting-price" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.5}}>{SellerCatalogue.money(i.price,2)} to them · {sweet?`${SellerCatalogue.money(f.pitch.maths.pourCost,2)} a ${SellerMarket.get().pour.label} pour`:`about ${M(f.landing.bottle)} on their list${f.landing.glass?`, ${M(f.landing.glass)} a glass`:''}`}</div>
         {f.pitch.say&&<div data-testid="seller-meeting-say" style={{margin:'10px 0 0',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{f.pitch.say}</div>}
         {ds.length>0&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:10,lineHeight:1.5}}><span style={{color:T.mid}}>Pour it with </span>{ds.join(', ')}{f.pitch.pairings.length>3?` and ${f.pitch.pairings.length-3} more`:''}</div>}
-        <div role="button" tabIndex={0} data-testid="seller-meeting-pitch" onClick={()=>go('shortlist',i.id)} onKeyDown={e=>{ if(e.key==='Enter') go('shortlist',i.id); }} style={{..._sCaps,color:acc,padding:'14px 0 12px',cursor:'pointer'}}>Full pitch →</div>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
+          <div role="button" tabIndex={0} data-testid="seller-meeting-pitch" onClick={()=>go('shortlist',i.id)} onKeyDown={e=>{ if(e.key==='Enter') go('shortlist',i.id); }} style={{..._sCaps,color:acc,padding:'14px 0 12px',cursor:'pointer'}}>Full pitch →</div>
+          {f.pitch.written&&f.pitch.say&&<div role="button" tabIndex={0} data-testid="seller-pod-play" aria-label={`Listen to ${_sName(i)}`} onClick={()=>pod.id===i.id&&pod.playing?SellerPod.pause():SellerPod.play(B,i.id)} onKeyDown={e=>{ if(e.key==='Enter') SellerPod.play(B,i.id); }} style={{..._sCaps,color:pod.id===i.id?inkOn(acc):acc,background:pod.id===i.id?acc:'transparent',border:`1px solid ${_alpha(acc,0.6)}`,padding:'9px 12px',cursor:'pointer',whiteSpace:'nowrap'}}>{pod.id===i.id&&pod.playing?'❚❚ Playing':`▶ Listen · ${SellerPod.mins(f,B)}`}</div>}
+        </div>
       </div>; })}</div>
     {!B.shortlist.length&&<div style={line}>Nothing on the shortlist yet. Add a bottle on the Shortlist.</div>}
   </div>; }
+
+/* Podglass's player: a bar at the foot of the phone while something is queued, on whichever of the four screens. It
+   says which bottle and which part is playing and steps a part at a time; the words being said show above it. */
+function SellerPodBar({B}){ const T=useTheme(), acc=_sAcc(), [,bump]=React.useState(0), [words,setWords]=React.useState(false);
+  React.useEffect(()=>{ const h=()=>bump(n=>n+1); window.addEventListener('vinterest:seller-pod',h); return ()=>window.removeEventListener('vinterest:seller-pod',h); },[]);
+  React.useEffect(()=>()=>SellerPod.close(),[]);
+  const s=SellerPod.state(); if(!s.open) return null;
+  const btn=(label,tid,fn,big)=><div role="button" tabIndex={0} aria-label={label} data-testid={tid} onClick={fn} onKeyDown={e=>{ if(e.key==='Enter') fn(); }} style={{width:big?46:40,height:big?46:40,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${big?acc:'rgba(255,255,255,0.22)'}`,background:big?acc:'transparent',color:big?inkOn(acc):T.ink,fontSize:big?'17px':'14px',fontFamily:C.P,cursor:'pointer'}}>{{Back:'◀◀',Next:'▶▶',Pause:'❚❚',Play:'▶',Close:'×'}[label]}</div>;
+  return <div data-testid="seller-pod-bar" data-playing={s.playing?'1':'0'} role="region" aria-label="Podglass" style={{flexShrink:0,borderTop:`1px solid ${_alpha(acc,0.5)}`,background:'#0c0c0d',padding:'10px 14px calc(env(safe-area-inset-bottom) + 10px)'}}>
+    {words&&<div data-testid="seller-pod-words" style={{fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5,maxHeight:150,overflowY:'auto',paddingBottom:10}}>{s.text}</div>}
+    <div style={{display:'flex',gap:3,marginBottom:9}}>{Array.from({length:s.lines}).map((_,k)=><span key={k} style={{flex:1,height:3,background:k<s.line?acc:k===s.line?_alpha(acc,s.playing?0.75:0.45):'rgba(255,255,255,0.16)'}}/>)}</div>
+    <div style={{display:'flex',gap:8,alignItems:'center'}}>
+      <div role="button" tabIndex={0} data-testid="seller-pod-now" aria-expanded={words} onClick={()=>setWords(v=>!v)} onKeyDown={e=>{ if(e.key==='Enter') setWords(v=>!v); }} style={{flex:1,minWidth:0,cursor:'pointer'}}>
+        <div data-cap style={{..._sCaps,fontSize:'10px',color:acc,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Podglass{s.bottles>1?` · ${s.bottle+1} of ${s.bottles}`:''} · {s.label}</div>
+        <div style={{fontSize:14,fontFamily:C.P,color:T.ink,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginTop:2}}>{s.name}</div></div>
+      {btn('Back','seller-pod-back',()=>SellerPod.step(B,-1))}{btn(s.playing?'Pause':'Play','seller-pod-toggle',()=>SellerPod.toggle(B),true)}{btn('Next','seller-pod-next',()=>SellerPod.step(B,1))}{btn('Close','seller-pod-close',()=>SellerPod.close())}
+    </div></div>; }

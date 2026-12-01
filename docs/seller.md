@@ -292,3 +292,25 @@ button. The foot of each screen says the full brief, the catalogue, what to brin
 on a larger screen; a link that asks for one of those tabs lands on Meeting. `tests/seller.spec.js` ("on a phone")
 fails if anything runs off the side, a button is under 36px high or the header grows.
 
+On Meeting the openings are sorted by the fit of the best bottle we have for each, with that score beside the title.
+Tapping one opens its part of the brief in place: the line to say about it, what their list has there today, and up to
+three bottles we'd bring, each opening its full pitch (if it's on the shortlist) or its wine card. Five show, with
+"Show all N".
+
+## Podglass
+
+The brief to listen to (`SellerPod` in `seller-podglass.js`, the phone only): a rep hears the key points of each pitch
+on the way to the meeting. A bottle's running order is what it is, the opening it answers, the one thing to say, why it
+sells, how it shows at the table, the numbers, its best dish, the first thing a buyer says back, and the one thing to
+say once more. Every sentence is the brief's own or the engine's own line; Podglass adds only a spoken label and the
+figures, so only a bottle with a written pitch can be played. A bottle runs about two minutes.
+
+Meeting has "Play all" for the written shortlist in order, and each bottle's card has Listen. The player
+(`SellerPodBar`) sits at the foot of all four phone screens while something is queued: which bottle and part, a mark
+per part, back, pause, next and close, and a tap on the title shows the words being said.
+
+It is spoken by the Worker's `/tts` (the same voice route as Teams, one line a call so each is cached and can be
+skipped, the next line fetched while this one plays), else the phone's own voice. Each line is under the route's
+600-character limit. Not built: playing on with the screen locked (a browser may stop between clips), and a single
+downloadable file.
+

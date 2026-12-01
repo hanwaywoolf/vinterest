@@ -55,6 +55,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
       </ScreenErrorBoundary>
         {phone&&<div data-testid="seller-phone-more" style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:26,paddingTop:14,borderTop:'1px solid rgba(255,255,255,0.09)'}}>The full brief, the catalogue, what to bring, the leave-behind and your account are on a larger screen.</div>}
       </div></div>
+      {phone&&<ScreenErrorBoundary><SellerPodBar B={B}/></ScreenErrorBoundary>}
       {account&&<ScreenErrorBoundary><SellerAccountScreen B={B} close={()=>setAccount(false)} show={id=>{ setAccount(false); setCard(id); }} start={a=>{ setAccount(false); setIntake(a); }}/></ScreenErrorBoundary>}
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
       {intake?<ScreenErrorBoundary><SellerIntakeScreen close={()=>setIntake(false)} done={built} start={typeof intake==='object'?intake:null}/></ScreenErrorBoundary>
