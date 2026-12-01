@@ -917,8 +917,8 @@ What a real team needs, in the order it's being built:
    processing agreement for restaurants, wording on voice recordings sent for transcription,
    retention for people who leave; a lawyer's read before submission (UK GDPR, PIPEDA). The privacy
    notice and terms are written (vinterest.team/privacy and /terms, 1 Dec 2026); the data processing
-   agreement with restaurants and the lawyer's read are still to do, and the ninety days a former
-   customer's data is kept is a proposal in the notice that needs confirming.
+   agreement with restaurants and the lawyer's read are still to do. A former customer's data is
+   deleted within ninety days (Carey, 1 Dec 2026).
 10. **Running it**: error reporting, support in the app, backups, Stripe billing per site and a
     superuser view to switch a site on or off.
 

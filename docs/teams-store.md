@@ -55,7 +55,10 @@ build is ready in the repo; what's below is done once, by hand, in Apple's and G
   until they invite someone. The review notes say the app is for restaurants' staff, invited by their
   manager, with no purchase in the app, and give the sign-in. The Larkspur demo on the first screen
   lets a reviewer look round the full team and sales without signing in. Keep the reviewer secrets set
-  while either app is in review.
+  while either app is in review. If a reviewer deletes the account (Apple's reviewers try it), The
+  Larkspur and its list stay on the server with nobody on it; the next sign-in as the reviewer lands on
+  "You're not on a team yet", and "Join my team" with the manager code (in the review notes, made for
+  that address, five uses, until 30 May 2027) puts the account back as its manager.
 - No purchase or price anywhere in the app: restaurants are billed outside it.
 - Privacy: App Privacy (Apple) and Data safety (Google) answers for Teams: email (sign-in), name,
   the person's answers and progress, sales a manager imports (their own, linked to them), voice
