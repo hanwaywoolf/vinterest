@@ -45,11 +45,17 @@ build is ready in the repo; what's below is done once, by hand, in Apple's and G
 
 - The database (`supabase/migrations/0013_teams.sql`) applied to the live project, and a customer
   provisioned (`npm run team:provision`, or `team_provision` in Supabase's SQL editor).
-- A review account: a restaurant provisioned for review with a list published, and its manager's
-  email set as the reviewer sign-in (`REVIEWER_EMAIL`, `REVIEWER_CODE`, docs/app-review.md). The
-  review notes say the app is for restaurants' staff, invited by their manager, with no purchase in
-  the app, and give the code and the reviewer sign-in. The Larkspur, the demo offered on the first
-  screen, lets a reviewer look round without signing in.
+- A review account (done 1 Dec 2026): a live copy of The Larkspur on the server (group "Vinterest
+  App Review", Bristol, GBP), its list, cards, pairings and dish notes as the demo has them, with
+  `review@vinterest.app` on it as a manager ("App Review"). That address is the consumer app's
+  reviewer sign-in too (`REVIEWER_EMAIL`, `REVIEWER_CODE`, docs/app-review.md), so the same address and
+  code work in both apps. The reviewer taps "I'm already on a team", signs in with that address and
+  code, and lands on the restaurant: Today, the drill, Vinny, the console. The demo's invented team and
+  sales aren't on it (a live restaurant's people come from who has joined), so it's a team of one
+  until they invite someone. The review notes say the app is for restaurants' staff, invited by their
+  manager, with no purchase in the app, and give the sign-in. The Larkspur demo on the first screen
+  lets a reviewer look round the full team and sales without signing in. Keep the reviewer secrets set
+  while either app is in review.
 - No purchase or price anywhere in the app: restaurants are billed outside it.
 - Privacy: App Privacy (Apple) and Data safety (Google) answers for Teams: email (sign-in), name,
   the person's answers and progress, sales a manager imports (their own, linked to them), voice
