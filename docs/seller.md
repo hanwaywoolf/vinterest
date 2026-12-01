@@ -160,7 +160,7 @@ The page a rep hands or sends the buyer after the visit (`SellerLeave` in `selle
 
 - Every bottle on the shortlist goes on it; one with no written pitch yet shows its facts and prices and no line to say. Every sentence is the brief's own (the opening's line, the one thing to say, a dish's reason), already said to the buyer; nothing is assembled for the page.
 - It never shows the fit score, an objection, stock, or anything meant for the rep.
-- The rep picks the bottles (four to start, six at most), adds their name, how to reach them and a note in their own words, and can leave off what the buyer pays. The name and contact are kept on the device (`vagency_rep_v1`).
+- It opens on the whole shortlist; the rep takes bottles off or adds others, adds their name, how to reach them and a note in their own words, and can leave off what the buyer pays. The name and contact are kept on the device (`vagency_rep_v1`).
 - Print or save as PDF from the browser. Editable Word and PowerPoint exports are not built.
 
 The Brief opens on the steps of a visit (`SellerNext`): read the pitches, pack the bottles, print the cheat sheet, leave the page with the buyer. Each opens its tab and says where it stands.
