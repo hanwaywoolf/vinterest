@@ -66,7 +66,7 @@ function fakeSupabase() {
   state.provision = (name, email, { country = 'GB', currency = 'GBP' } = {}) => {
     const o = { id: id(), name }; db.team_orgs.push(o);
     const s = { id: id(), org_id: o.id, name, city: null, country, currency, active: true }; db.team_sites.push(s);
-    const code = 'M' + Math.random().toString(36).slice(2, 9).toUpperCase().replace(/[^A-Z0-9]/g, 'X').padEnd(7, 'X');
+    const code = String(100000 + Math.floor(Math.random() * 900000));
     db.team_invites.push({ code, site_id: s.id, role: 'manager', console: null, email, max_uses: 1, uses: 0 });
     return code;
   };
@@ -150,11 +150,11 @@ test('a team on their own phones: start, join, answers, sales, Tonight, the brie
 
   // A code for the floor; Ben joins with it on his own phone, which held nothing.
   const inv = await ada.evaluate(() => TeamSync.invite({ role: 'server', uses: 10 }));
-  expect(inv.code).toMatch(/^[A-Z2-9]{8}$/);
+  expect(inv.code).toMatch(/^\d{6}$/);
   const ben = await phone(browser, server, 'tokB');
   const wrong = await ben.evaluate(() => TeamSync.join('NOPE', 'Ben').then(() => 'joined', (e) => e.message));
   expect(wrong).toContain("doesn't work");
-  const joined = await ben.evaluate((c) => TeamSync.join(c.toLowerCase().replace(/(....)/, '$1-'), 'Ben'), inv.code);
+  const joined = await ben.evaluate((c) => TeamSync.join(c.replace(/(...)/, '$1 '), 'Ben'), inv.code);
   expect(joined.role).toBe('server');
   expect(await ben.evaluate(() => [Object.keys(TeamData.get().wines).length, TeamLearn.me().name, TeamLearn.me().role, TeamLearn.people().map((p) => p.name).sort(), TeamSync.isManager()]))
     .toEqual([wines, 'Ben', 'server', ['Ada', 'Ben'], false]);
@@ -264,7 +264,7 @@ test('the way in: nobody starts a restaurant; a provisioned manager joins with t
   await expect(ada.getByTestId('console-invite-dialog')).toBeVisible();
   await ada.getByTestId('console-invite-many').click();
   await ada.getByTestId('console-invite-make').click();
-  await expect(ada.getByTestId('console-invite-code')).toHaveText(/^[A-Z2-9]{4} [A-Z2-9]{4}$/);
+  await expect(ada.getByTestId('console-invite-code')).toHaveText(/^\d{3} \d{3}$/);
   const shown = (await ada.getByTestId('console-invite-code').textContent()).replace(' ', '');
   expect(server.db.team_invites.find((i) => i.code === shown)).toMatchObject({ role: 'server', max_uses: 50, email: null });
   expect(await ada.evaluate(() => TeamLearn.people().length)).toBe(1);
@@ -276,7 +276,7 @@ test('the way in: nobody starts a restaurant; a provisioned manager joins with t
   await ben.getByRole('button', { name: 'Send my code' }).click();
   await ben.getByTestId('tw-code').fill('654321');
   await ben.getByRole('button', { name: 'Sign in' }).click();
-  await ben.getByTestId('tw-invite').fill('WRONG123');
+  await ben.getByTestId('tw-invite').fill('999999');
   await ben.getByTestId('tw-name').fill('Ben');
   await ben.getByRole('button', { name: 'Join' }).click();
   await expect(ben.getByTestId('tw-error')).toContainText("doesn't work");

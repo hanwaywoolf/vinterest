@@ -34,7 +34,7 @@
 const TeamSync = {
   STATE_KEY:'vbiz_sync_v1', SITE_KEY:'vbiz_site_v1',
   DEBOUNCE_MS:3000, INTERVAL_MS:2*60*1000, RETRY_MS:30*1000, FUTURE_MS:60*1000,
-  CODE_CHARS:'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CODE_LEN:8,
+  CODE_CHARS:'0123456789', CODE_LEN:6, // six digits, like the sign-in code: only numbers to type (Carey, 1 Dec 2026)
   // Restaurant document → the device key it lives in.
   SITE_DOCS:{venue:'vbiz_venue_v1',team:'vbiz_team_v1',tonight:'vbiz_tonight_v1',shift:'vbiz_shift_v1',buyer:'vbiz_buyer_v1',sales:'vbiz_sales_v1'},
   MANAGER_ONLY:['sales','buyer'],
@@ -113,7 +113,7 @@ const TeamSync = {
   SYM:{GBP:'£',EUR:'€',CAD:'$',USD:'$',AUD:'$',NZD:'$'},
   // Joining with a code. Errors come back in words.
   JOIN_ERRORS:{invalid:"That code doesn't work. Check it with your manager.",expired:'That code has run out. Ask your manager for a new one.',used_up:'That code has been used as many times as it allows. Ask your manager for a new one.',
-    other_email:'That code was made for another email address. Sign in with the address your manager invited.',name:'Say your name first.',sign_in:'Sign in first.'},
+    other_email:'That code was made for another email address. Sign in with the address your manager invited.',name:'Say your name first.',sign_in:'Sign in first.',too_many:'Too many codes tried. Wait an hour and try again, or check the code with your manager.'},
   // `adopt` (a manager joining the restaurant Vinterest provisioned for them, from a device where its
   // list and training were already built, as the pilots' were) keeps what's here and sends it up.
   // Nobody starts a restaurant from the app: it's provisioned (team_provision).
@@ -135,7 +135,9 @@ const TeamSync = {
     const s=this.site(); if(!s) throw new Error('Not on a restaurant.');
     const row={code:this._code(),site_id:s.id,role,console:typeof console==='boolean'?console:null,email:email?String(email).trim().toLowerCase():null,
       max_uses:Math.max(1,Math.min(200,uses|0||1)),expires_at:this._iso(this._now()+Math.max(1,days)*86400000),created_by:Account.userId()};
-    await this._rest('team_invites',{method:'POST',body:row,prefer:'return=minimal'}); return row;
+    // A million codes, so now and then one is taken: try another.
+    for(let n=0;;n++){ try{ await this._rest('team_invites',{method:'POST',body:row,prefer:'return=minimal'}); return row; }
+      catch(e){ if(e.status!==409||n>=4) throw e; row.code=this._code(); } }
   },
   async invites(){ const s=this.site(); if(!s) return [];
     return (await this._rest(`team_invites?select=code,role,console,email,max_uses,uses,expires_at,revoked_at,created_at&site_id=eq.${this._q(s.id)}&order=created_at.desc`))||[]; },

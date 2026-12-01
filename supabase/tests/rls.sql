@@ -149,7 +149,7 @@ select pg_temp.check(pg_temp.refused('authenticated', :A, $q$select public.team_
 select pg_temp.check(pg_temp.refused('anon', null, $q$select public.team_provision('X', 'My place', 'ada@example.com')$q$), 'or signed out');
 select (pg_temp.result('service_role', null, $q$select public.team_provision('The Larkspur group', 'The Larkspur', ' Ada@Example.com ', 'Bristol', 'gb', 'gbp')::text$q$))::jsonb as prov \gset
 select :'prov'::jsonb->>'site' as site, :'prov'::jsonb->>'code' as mcode \gset
-select pg_temp.check(:'site' is not null and :'mcode' ~ '^[A-Z2-9]{8}$', 'Vinterest provisions a customer: the restaurant and a code for its manager');
+select pg_temp.check(:'site' is not null and :'mcode' ~ '^[0-9]{6}$', 'Vinterest provisions a customer: the restaurant and a code for its manager');
 select pg_temp.check((pg_temp.result('authenticated', :B, format($q$select public.team_join(%L, 'Ben')::text$q$, :'mcode'))::jsonb)->>'error' = 'other_email', 'the manager''s code works only for their email');
 select pg_temp.check((pg_temp.result('authenticated', :A, format($q$select public.team_join(%L, 'Ada')::text$q$, :'mcode'))::jsonb)->>'ok' = 'true', 'A redeems it and runs the restaurant');
 select pg_temp.check(pg_temp.count_as('authenticated', :A, $q$select count(*)::int from public.team_members where role = 'manager'$q$) = 1, 'A is its manager');
@@ -169,6 +169,11 @@ select pg_temp.check((pg_temp.result('authenticated', :B, $q$select public.team_
 select pg_temp.check((pg_temp.result('authenticated', :B, $q$select public.team_join('FLOOR1', 'Ben')::text$q$)::jsonb)->>'already' = 'true', 'joining twice is harmless');
 select pg_temp.check(pg_temp.count_as('service_role', null, $q$select uses from public.team_invites where code = 'FLOOR1'$q$) = 1, 'and uses the code once');
 select pg_temp.check((pg_temp.result('authenticated', 'cccccccc-0000-0000-0000-00000000000c', $q$select public.team_join('CLAIRE1', 'Claire')::text$q$)::jsonb)->>'ok' = 'true', 'Claire joins with her own invite');
+-- Six digits can be guessed, so wrong codes are limited: ten an hour, then even a right one waits.
+insert into auth.users values ('dddddddd-0000-0000-0000-00000000000d', 'dan@example.com');
+select pg_temp.result('authenticated', 'dddddddd-0000-0000-0000-00000000000d', format($q$select public.team_join(%L, 'Dan')::text$q$, lpad(n::text, 6, '0'))) from generate_series(1, 10) n;
+select pg_temp.check((pg_temp.result('authenticated', 'dddddddd-0000-0000-0000-00000000000d', $q$select public.team_join('FLOOR1', 'Dan')::text$q$)::jsonb)->>'error' = 'too_many', 'after ten wrong codes in an hour, joining waits');
+select pg_temp.check(pg_temp.refused('authenticated', 'dddddddd-0000-0000-0000-00000000000d', 'select count(*) from public.team_join_tries'), 'and nobody reads the tries');
 select pg_temp.check((pg_temp.result('service_role', null, $q$select count(*)::text from public.team_members where role = 'sommelier' and name = 'Claire'$q$)) = '1', 'as the sommelier');
 select pg_temp.check(not pg_temp.refused('authenticated', :A, format($q$insert into public.team_site_docs (site_id, doc_key, data, updated_by) values (%L, 'sales', '{"rows":[]}', 'aaaaaaaa-0000-0000-0000-00000000000a'), (%L, 'sells', '{"wines":{}}', 'aaaaaaaa-0000-0000-0000-00000000000a'), (%L, 'buyer', '{}', 'aaaaaaaa-0000-0000-0000-00000000000a')$q$, :'site', :'site', :'site')), 'the manager brings in sales and the buyer review');
 select (pg_temp.result('service_role', null, $q$select person_id from public.team_members where name = 'Ben'$q$)) as ben \gset

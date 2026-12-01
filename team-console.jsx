@@ -377,7 +377,7 @@ function _CAddPerson({close,done}){ const T=useTheme(), cr=T.lift(C.cr), [first,
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}><div style={{fontSize:19,fontWeight:800,color:T.ink,fontFamily:C.P}}>{made?'Their code':'Invite someone'}</div>
         <div role="button" aria-label="Close" onClick={made?done:close} style={{width:30,height:30,borderRadius:15,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:T.ink,fontSize:16}}>×</div></div>
       {made?<>
-        <div data-testid="console-invite-code" style={{fontSize:34,fontWeight:700,letterSpacing:'0.18em',color:T.ink,fontFamily:C.P,textAlign:'center',padding:'14px 0',border:`1px solid ${T.line}`}}>{made.code.replace(/(....)(....)/,'$1 $2')}</div>
+        <div data-testid="console-invite-code" style={{fontSize:34,fontWeight:700,letterSpacing:'0.18em',color:T.ink,fontFamily:C.P,textAlign:'center',padding:'14px 0',border:`1px solid ${T.line}`}}>{made.code.replace(/^(\d{3})(\d{3})$/,'$1 $2')}</div>
         <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:12,lineHeight:1.5}}>{made.email?`Only ${made.email} can use it.`:made.max_uses>1?'Anyone on the floor can use it, up to 50 people.':'One person can use it.'} It works for 14 days. They download Vinterest Teams, sign in with their email and enter it, and start as {TeamLearn.ROLES[role].label.toLowerCase()} with their whole list and menu as their first assignment.</div>
         <div style={{display:'flex',justifyContent:'flex-end',gap:8,marginTop:16}}><Btn small onClick={shareCode}>Share</Btn><Btn small primary onClick={done}>Done</Btn></div>
       </>:<>

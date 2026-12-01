@@ -51,7 +51,7 @@ function TeamWelcome({onDone,demos}){ const T=useTheme(), cr=T.lift(C.cr);
   else if(step==='join') body=<>
     {head('Join your team','Enter the code your manager gave you, and your name as the team knows you.')}
     <div style={{display:'flex',flexDirection:'column',gap:10,marginTop:14}}>
-      <input data-testid="tw-invite" aria-label="Team code" autoCapitalize="characters" placeholder="Team code" value={invite} onChange={e=>setInvite(e.target.value.toUpperCase())} style={{...field,letterSpacing:'0.15em'}}/>
+      <input data-testid="tw-invite" aria-label="Team code" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="6-digit team code" value={invite} onChange={e=>setInvite(e.target.value.replace(/\D/g,''))} style={{...field,letterSpacing:'0.3em',fontSize:20}}/>
       <input data-testid="tw-name" aria-label="Your name" autoComplete="name" placeholder="Your name" value={name} onChange={e=>setName(e.target.value)} style={field}/>
       {error}
       <Btn primary full disabled={busy} onClick={()=>run(async()=>{ if(!name.trim()) throw new Error('Say your name first.'); await TeamSync.join(invite,name.trim()); onDone(); })}>{busy?'Joining…':'Join'}</Btn>
