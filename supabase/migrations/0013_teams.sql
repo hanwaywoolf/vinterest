@@ -148,7 +148,7 @@ language sql stable security definer set search_path = public as $$
                  where m.site_id = site and m.user_id = auth.uid() and m.status = 'active' and s.active
                    and coalesce(m.console, m.role in ('manager','buyer','sommelier')))
 $$;
-revoke all on function public.team_is_member(uuid), public.team_is_manager(uuid) from public;
+revoke all on function public.team_is_member(uuid), public.team_is_manager(uuid) from public, anon;
 grant execute on function public.team_is_member(uuid), public.team_is_manager(uuid) to authenticated, service_role;
 
 alter table public.team_orgs        enable row level security;
@@ -320,7 +320,7 @@ begin
   return true;
 end $$;
 
-revoke all on function public.team_join(text, text), public.team_leave(uuid) from public;
+revoke all on function public.team_join(text, text), public.team_leave(uuid) from public, anon;
 grant execute on function public.team_join(text, text), public.team_leave(uuid) to authenticated;
 
 -- The Worker's check before a team call (gateTeam in _worker.js): the caller is an active member of
