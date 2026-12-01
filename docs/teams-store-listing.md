@@ -14,8 +14,8 @@ Name under the icon: Vinterest Teams (set in the build, not here).
 
 Subtitle (30): Staff training for restaurants
 
-Promotional text (170, can change without a new version):
-> Train your floor on your own wine list and menu: a card for every wine, pairings for every dish, a daily drill, and a guest at the table to practise on.
+Promotional text (170, can change without a new version; this one is 159):
+> The staff app for Vinterest Teams. Train your floor on your own wine list and menu: a card for every wine, pairings for every dish, and a guest to practise on.
 
 Keywords (100, comma-separated, no spaces after commas; the name and subtitle already count, so their words aren't repeated):
 > sommelier,server,menu,pairing,hospitality,front of house,wine list,quiz,learn,bar,allergen
@@ -26,8 +26,8 @@ Description (4,000): the shared description below.
 
 ## Google Play
 
-Short description (80):
-> Train your front-of-house team on your wine list and menu, a few minutes a day.
+Short description (80; this one is 78):
+> The staff app for Vinterest Teams: learn your restaurant’s wine list and menu.
 
 Full description (4,000): the shared description below.
 
@@ -35,7 +35,7 @@ Category: Business. Tags: Education, Productivity.
 
 ## The shared description
 
-Vinterest Teams trains your front-of-house team on your own wine list and menu, a few minutes a day.
+Vinterest Teams is the staff app for restaurants on the Vinterest Teams platform. Your restaurant subscribes, your manager invites you with a code, and the app trains you on your own wine list and menu, a few minutes a day, while your manager follows how the team is doing from the Vinterest Teams console.
 
 Every wine on your list gets a staff card: how it tastes, a line to say to a guest, the dishes it goes with and what to offer instead. Every dish gets its pairings. Your team learns them in a short daily drill that brings back what each person is starting to forget, and moves on once they know it.
 
@@ -46,7 +46,7 @@ BEFORE SERVICE
 Managers read the chef's specials from a photo of the board, confirm the allergens with the kitchen, pick the wine to pour with each, and send the pre-shift briefing. Everyone reads it before they start, and the manager can see who has.
 
 FOR MANAGERS
-The console shows who's ready for the floor, which wines your team is trained on and which ones they sell, and where training is thinnest. Bring in sales from your POS, set the minimum each role needs, and ask Vinny for a training plan for one person in your own words.
+Managers run the programme from the Vinterest Teams console, on a computer or an iPad, with the key figures on their phone. The console shows who's ready for the floor, which wines your team is trained on and which ones they sell, and where training is thinnest. Bring in sales from your POS, set the minimum each role needs, and ask Vinny for a training plan for one person in your own words.
 
 ALLERGENS
 The app only shows allergens your kitchen has confirmed, and trains everyone on them.
@@ -54,8 +54,8 @@ The app only shows allergens your kitchen has confirmed, and trains everyone on 
 YOUR TEAM, YOUR DATA
 Each person sees their own progress and their own sales. Managers see the team's training. Practice out loud stays private to the person who did it.
 
-HOW TO JOIN
-Vinterest Teams is for restaurants that use it. Your manager gives you a code to join, and you sign in with your email: no password to remember. To bring it to your restaurant, visit vinterest.team.
+WHO IT'S FOR
+Vinterest Teams is sold to restaurants, not to individuals, so you'll need to work at a restaurant with a Vinterest Teams subscription. Your manager invites you with a six-digit code, and you sign in with your email: no password to remember. There's nothing to buy in the app. To bring Vinterest Teams to your restaurant, visit vinterest.team.
 
 Want to look first? Open The Larkspur, a demo restaurant, from the first screen. No sign-in needed.
 

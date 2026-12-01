@@ -66,6 +66,25 @@ build is ready in the repo; what's below is done once, by hand, in Apple's and G
   "You're not on a team yet", and "Join my team" with the manager code (in the review notes, made for
   that address, five uses, until 30 May 2027) puts the account back as its manager.
 - No purchase or price anywhere in the app: restaurants are billed outside it.
+- The App Review notes (App Store Connect → the version → App Review Information → Notes; Play Console's
+  App access answers say the same). Fill in the two codes from the secrets and the invite, never from
+  this file:
+
+  > Vinterest Teams is the staff companion app for the Vinterest Teams platform, which we sell directly
+  > to restaurants (guideline 3.1.3(c), Enterprise Services). A restaurant subscribes outside the app; its
+  > managers invite their own staff with a six-digit team code, and each person signs in with an emailed
+  > code. Staff use the app to train on their restaurant's own wine list and menu; managers follow the
+  > team's training from the Vinterest Teams console, on a computer or an iPad, with the key figures on
+  > their phone. There is nothing to buy in the app and no price is shown.
+  >
+  > To review without an account: on the first screen, tap "Open The Larkspur", a demo restaurant with
+  > a full team and invented sales.
+  >
+  > To review signed in: tap "I'm already on a team", enter review@vinterest.app and the sign-in code
+  > [REVIEWER_CODE]. This lands on The Larkspur as its manager. On an iPad the manager sees the console.
+  >
+  > Account deletion: tap your photo at the top right, then Your account → Delete my account. To be
+  > put back after deleting, sign in again and tap "Join my team" with the team code [manager code].
 - Privacy: App Privacy (Apple) and Data safety (Google) answers for Teams: email (sign-in), name,
   the person's answers and progress, sales a manager imports (their own, linked to them), voice
   recordings sent for transcription and not kept. The privacy policy is https://vinterest.team/privacy
