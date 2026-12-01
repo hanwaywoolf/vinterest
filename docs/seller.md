@@ -311,6 +311,8 @@ per part, back, pause, next and close, and a tap on the title shows the words be
 
 It is spoken by the Worker's `/tts` (the same voice route as Teams, one line a call so each is cached and can be
 skipped, the next line fetched while this one plays), else the phone's own voice. Each line is under the route's
-600-character limit. Not built: playing on with the screen locked (a browser may stop between clips), and a single
+600-character limit. Podglass asks as `for: "agency"`, and the Worker then uses the `AGENCY_TTS_MODEL` Cloudflare
+variable when it's set (else `ELEVENLABS_MODEL`, as Teams does), so its narration can run on a cheaper ElevenLabs
+model without changing the guest's voice in Teams; the answer's `x-tts-model` header says which spoke. Not built: playing on with the screen locked (a browser may stop between clips), and a single
 downloadable file.
 

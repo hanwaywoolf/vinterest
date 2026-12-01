@@ -36,12 +36,12 @@ const SellerPod={
   _load(B){ const f=B.shortlist.find(x=>x.item.id===this._q[this._at]); this._lines=f&&f.pitch.written?this.script(f,B):[]; },
   /* The next line's clip is fetched while this one plays, so bottles run on without gaps. */
   _warm(text){ try{ const V=TeamVoice, key=this.VOICE+'||'+text; if(V._cloud!==true||V._cache[key]||this._warming===key) return; this._warming=key;
-      fetch(Platform.api('/tts'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,voice:this.VOICE})}).then(r=>r.ok?r.blob():null).then(b=>{ if(b&&!V._cache[key]) V._cache[key]=URL.createObjectURL(b); }).catch(()=>{}); }catch(e){} },
+      fetch(Platform.api('/tts'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,voice:this.VOICE,for:'agency'})}).then(r=>r.ok?r.blob():null).then(b=>{ if(b&&!V._cache[key]) V._cache[key]=URL.createObjectURL(b); }).catch(()=>{}); }catch(e){} },
   async _run(B){ const tok=++this._tok; this._on=true; this._tell();
     while(this._tok===tok){ const l=this._lines[this._line];
       if(!l){ if(this._at+1<this._q.length){ this._at++; this._line=0; this._load(B); this._tell(); continue; } this._on=false; this._line=Math.max(0,this._lines.length-1); this._done=true; this._tell(); return; }
       const nx=this._lines[this._line+1]; if(nx) this._warm(nx.text);
-      await TeamVoice.speak(l.text,{voice:this.VOICE}); if(this._tok!==tok) return;
+      await TeamVoice.speak(l.text,{voice:this.VOICE,use:'agency'}); if(this._tok!==tok) return;
       this._line++; this._tell(); } },
   /* Play one bottle, or with no id every written bottle from the top. Called from a tap, so a phone lets it speak. */
   play(B,id){ try{ TeamVoice.unlock&&TeamVoice.unlock(); }catch(e){} const can=this.can(B).map(f=>f.item.id); this._q=id?(can.includes(id)?[id]:[]):can; this._at=0; this._line=0; this._done=false; this._load(B); if(!this._q.length){ this._tell(); return false; } this._run(B); return true; },
