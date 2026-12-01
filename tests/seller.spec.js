@@ -514,6 +514,18 @@ test('the leave-behind is the buyer\'s page: the whole shortlist, where each lan
   expect(await paper.innerText()).not.toMatch(/\btheir (list|menu)\b|\bfit\b|objection|shortlist|no pitch/i);
   await page.getByTestId('seller-leave-reset').click();
   expect(await page.getByTestId('seller-leave-bottle').count()).toBe(r.n);
+  // Landscape: each bottle reads across (what it is, what to say, the price), so it is wider and shorter;
+  // the choice stays with the prospect, and portrait is the default.
+  await expect(paper).toHaveAttribute('data-page', 'portrait');
+  const box = () => page.getByTestId('seller-leave-bottle').first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
+  const tall = await box();
+  await page.getByTestId('seller-leave-landscape').click();
+  await expect(paper).toHaveAttribute('data-page', 'landscape');
+  const flat = await box();
+  expect(flat[0]).toBeGreaterThan(tall[0]); expect(flat[1]).toBeLessThan(tall[1]);
+  expect(await page.evaluate(() => [SellerLeave.wide(), SellerLeave.doc(SellerMatch.brief()).turn])).toEqual([true, false]);
+  await page.getByTestId('seller-leave-portrait').click();
+  await expect(paper).toHaveAttribute('data-page', 'portrait');
   // What they pay can be left off.
   await page.getByTestId('seller-leave-cost').click();
   expect(await paper.innerText()).not.toMatch(/Case of/);

@@ -171,6 +171,10 @@ taken off the shortlist leaves the page with it. A bottle nobody has written abo
 lands, what they pay and the dishes it pours with, and no line to say; the setup card says how many and sends the rep to
 the Shortlist to have Vinny write them. With more than six bottles the menu grid turns its column names on their side.
 
+The page is portrait unless the rep picks Landscape on the setup card (`SellerLeave.wide`, `leaveWide` kept with the
+prospect): each bottle reads across the wider page (what it is and where it goes, then what to say and its dishes, then the price), the grid's names stay upright up to ten bottles, and the print page is set to
+match, so the PDF comes out the right way round. It never switches by itself.
+
 ## Accounts and catalogue sync, as previews
 
 Both are given (Carey, 29 Nov 2026): each agency will have its own space, users and database, and its catalogue will come in by a live feed, a saved export or by hand. Neither is built. They are drawn so they can be shown (`SellerAdmin` in `seller-admin.js`, `SellerAccountScreen`, opened from the agency's logo top right), and every screen of them carries a Preview note that says so.

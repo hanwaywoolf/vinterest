@@ -1,7 +1,7 @@
 /* Vinterest Agency: the leave-behind (seller-leave.js), the steps of a visit, and the previews of an agency's account
    and its catalogue sync (seller-admin.js). The screens only draw what those modules return. */
 const _sField={width:'100%',boxSizing:'border-box',background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.18)',color:'#fff',padding:'9px 11px',fontFamily:C.P,fontSize:'14px',outline:'none',borderRadius:0,colorScheme:'dark'};
-function _sPrintPaper(title,el){ try{ const w=window.open('','_blank'); if(!w) return; w.document.write(`<!doctype html><title>${title}</title><base href="${location.origin}/"><link rel="stylesheet" href="/fonts/fonts.css"><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}</style><body style="margin:0;font-family:Poppins,sans-serif">${el.outerHTML}</body>`); w.document.close(); setTimeout(()=>w.print(),500); }catch(e){} }
+function _sPrintPaper(title,el,wide){ try{ const w=window.open('','_blank'); if(!w) return; w.document.write(`<!doctype html><title>${title}</title><base href="${location.origin}/"><link rel="stylesheet" href="/fonts/fonts.css"><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:10mm;size:${wide?'landscape':'portrait'}}body>div{padding:0!important;min-width:0!important;max-width:none!important}</style><body style="margin:0;font-family:Poppins,sans-serif">${el.outerHTML}</body>`); w.document.close(); setTimeout(()=>w.print(),500); }catch(e){} }
 
 /* ---- the steps of a visit: what to do next, on the Brief ---- */
 function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.missing(), written=B.shortlist.filter(f=>f.pitch.written).length, bring=SellerMatch.bring().rows?SellerMatch.bring().rows.length:null, [ref,w]=_c2Width(), cols=w>=1000?3:w>=520?2:1, out=SellerOutcome.summary(B);
@@ -26,7 +26,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
   return <div data-testid="seller-leave">
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,flexWrap:'wrap',marginBottom:18}}>
       <div><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>A page to <span style={{fontWeight:500,color:acc}}>leave with the buyer</span>.</div><div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>Each bottle, the place on their list it answers, where it would sit and what it pours with. Nothing on it is meant only for you.</div></div>
-      <TeamBtn primary disabled={!D.count} onClick={()=>_sPrintPaper(`${B.venue.name}: from ${B.agency.name}`,ref.current)} testid="seller-leave-print">Print or save as PDF</TeamBtn></div>
+      <TeamBtn primary disabled={!D.count} onClick={()=>_sPrintPaper(`${B.venue.name}: from ${B.agency.name}`,ref.current,D.wide)} testid="seller-leave-print">Print or save as PDF</TeamBtn></div>
     <_SCard title="What goes on it" style={{marginBottom:18}} testid="seller-leave-setup">
       <div style={lab}>Bottles · {D.count} on the page</div>
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:8}}>Everything on your shortlist goes on. Tap a bottle to take it off this page, or add another below.</div>
@@ -40,24 +40,25 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
         <div><div style={lab}>Your name</div><input data-testid="seller-leave-name" value={rep.name||''} onChange={e=>setRep({name:e.target.value})} placeholder="Who the buyer met" style={_sField}/></div>
         <div><div style={lab}>How to reach you</div><input data-testid="seller-leave-contact" value={rep.contact||''} onChange={e=>setRep({contact:e.target.value})} placeholder="Phone or email" style={_sField}/></div></div>
       <div style={{marginTop:14}}><div style={lab}>A note in your own words (optional)</div><textarea data-testid="seller-leave-note" value={note} onChange={e=>setNote(e.target.value.slice(0,500))} rows={2} placeholder="Good to meet you on Tuesday. As promised, the bottles we tasted." style={{..._sField,resize:'vertical',lineHeight:1.5}}/></div>
-      <div style={{marginTop:14,display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><_SPill on={cost} onClick={()=>setCost(v=>!v)} testid="seller-leave-cost">Show what they pay</_SPill><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>The price to them and the case, beside where it lands on their list.</span>{D.bar.length>0&&<_SPill on={spirits} onClick={()=>setSpirits(v=>!v)} testid="seller-leave-spirits">Include spirits · {D.bar.length}</_SPill>}</div>
+      <div style={{marginTop:14,display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><span data-cap style={{..._sCaps,fontSize:'10px',color:T.mid}}>Page</span><_SPill on={!D.wide} onClick={()=>{ SellerLeave.setWide(false); bump(x=>x+1); }} testid="seller-leave-portrait">Portrait</_SPill><_SPill on={D.wide} onClick={()=>{ SellerLeave.setWide(true); bump(x=>x+1); }} testid="seller-leave-landscape">Landscape</_SPill><span style={{width:10}}/><_SPill on={cost} onClick={()=>setCost(v=>!v)} testid="seller-leave-cost">Show what they pay</_SPill><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>The price to them and the case, beside where it lands on their list.</span>{D.bar.length>0&&<_SPill on={spirits} onClick={()=>setSpirits(v=>!v)} testid="seller-leave-spirits">Include spirits · {D.bar.length}</_SPill>}</div>
     </_SCard>
-    {D.count>0&&<div style={{overflowX:'auto'}}><div ref={ref} data-testid="seller-leave-paper" style={{background:'#fff',color:ink,padding:'30px 32px',minWidth:720,maxWidth:860,margin:'0 auto',fontFamily:C.P}}>
+    {D.count>0&&<div style={{overflowX:'auto'}}><div ref={ref} data-testid="seller-leave-paper" data-page={D.wide?'landscape':'portrait'} style={{background:'#fff',color:ink,padding:'30px 32px',minWidth:D.wide?900:720,maxWidth:D.wide?1120:860,margin:'0 auto',fontFamily:C.P}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,borderBottom:`2px solid ${ink}`,paddingBottom:12}}>
         {badLogo?<div style={{...P,fontSize:'16px',fontWeight:600}}>{D.agency.name}</div>:<img src="/agency/brand/awsm.svg" alt={D.agency.name} onError={()=>setBadLogo(true)} style={{height:34,maxWidth:220,display:'block',filter:'brightness(0)'}}/>}
         <div style={{...cap,textAlign:'right',lineHeight:1.7}}>Prepared for {D.venue.name}<br/>{D.date}</div></div>
       <div data-testid="seller-leave-title" style={{...P,fontSize:'26px',fontWeight:300,lineHeight:1.2,margin:'20px 0 4px'}}>{D.title}</div>
       {note.trim()&&<div data-testid="seller-leave-noted" style={{...P,fontSize:'12.5px',lineHeight:1.6,margin:'10px 0 0',whiteSpace:'pre-wrap'}}>{note.trim()}</div>}
-      {D.bottles.map(b=><div key={b.id} data-testid="seller-leave-bottle" style={{display:'flex',gap:18,padding:'20px 0',borderTop:`1px solid ${rule}`,marginTop:18,breakInside:'avoid'}}>
+      {D.bottles.map(b=><div key={b.id} data-testid="seller-leave-bottle" style={{display:'flex',gap:D.wide?22:18,padding:D.wide?'16px 0':'20px 0',borderTop:`1px solid ${rule}`,marginTop:D.wide?14:18,breakInside:'avoid'}}>
         {b.item.img&&<img src={b.item.img} alt="" style={{width:54,height:150,objectFit:'contain',flexShrink:0,mixBlendMode:'multiply'}} onError={e=>{ e.target.style.display='none'; }}/>}
-        <div style={{flex:1,minWidth:0}}>
+        <div style={{flex:1,minWidth:0,display:D.wide?'flex':'block',gap:26}}><div style={{flex:1,minWidth:0}}>
           <div style={{...P,fontSize:'16px',fontWeight:600,lineHeight:1.25}}>{b.name}{b.format&&<span style={{fontWeight:400,color:mid}}> · {b.format}</span>}</div>
           <div style={{...P,fontSize:'11px',color:mid,marginTop:2}}>{b.place}</div>
           <div style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:8}}>{b.about}</div>
           {b.opening&&<div style={{marginTop:12}}><div style={cap}>Where it goes · {b.opening.title}</div><div style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:3}}>{b.opening.line}</div></div>}
-          {b.say&&<div data-testid="seller-leave-say" style={{marginTop:12,paddingLeft:10,borderLeft:`3px solid ${ink}`}}><div style={{...P,fontSize:'13px',lineHeight:1.5,fontWeight:500}}>{b.say}</div></div>}
+          </div><div style={{flex:1,minWidth:0}}>
+          {b.say&&<div data-testid="seller-leave-say" style={{marginTop:D.wide?2:12,paddingLeft:10,borderLeft:`3px solid ${ink}`}}><div style={{...P,fontSize:'13px',lineHeight:1.5,fontWeight:500}}>{b.say}</div></div>}
           {b.dishes.length>0&&<div style={{marginTop:12}}><div style={cap}>On your menu</div>{b.dishes.map((d,k)=><div key={k} style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:3}}><span style={{fontWeight:600}}>{d.name}.</span>{d.why?' '+d.why:''}</div>)}</div>}
-        </div>
+        </div></div>
         <div data-testid="seller-leave-price" style={{width:172,flexShrink:0,border:`1px solid ${rule}`,padding:'12px 14px',alignSelf:'flex-start'}}>
           <div style={cap}>{b.sweet?`By the ${D.pour} glass`:'On your list'}</div>
           {b.sweet?<div style={{...P,fontSize:'22px',fontWeight:300,marginTop:3}}>{b.pour}<span style={{fontSize:'11px',color:mid}}> a pour to you</span></div>

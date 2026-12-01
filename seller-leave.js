@@ -9,7 +9,7 @@
    fit score, an objection or anything else meant for the rep. Who prepared it (a name, a way to reach them and a note
    in their own words) is the rep's, kept on this device (`vagency_rep_v1`). The screen only draws what `doc` returns. */
 const SellerLeave={
-  KEY:'vagency_rep_v1', DISHES:16, POUR:3, TURN:6,
+  KEY:'vagency_rep_v1', DISHES:16, POUR:3, TURN:6, TURN_WIDE:10,
   rep(){ try{ const j=JSON.parse(SellerDevice.get(this.KEY)||'null'); return j&&typeof j==='object'?j:{}; }catch(e){ return {}; } },
   setRep(r){ const s=(v,n)=>String(v||'').slice(0,n); SellerDevice.set(this.KEY,JSON.stringify({name:s(r.name,80),contact:s(r.contact,120)})); },
   /* What is on the page: the shortlist, less what the rep took off this page, plus what they added to it. */
@@ -18,6 +18,10 @@ const SellerLeave={
   set(B,id,on){ const e=this.edits(), short=new Set(B.shortlist.map(f=>f.item.id)), add=e.add.filter(x=>x!==id), drop=e.drop.filter(x=>x!==id);
     if(on&&!short.has(id)) add.push(id); if(!on&&short.has(id)) drop.push(id); SellerProspect.note('leave',add.length||drop.length?{add,drop}:null); },
   reset(){ SellerProspect.note('leave',null); },
+  /* Portrait to hand over or read on a phone; landscape for a long shortlist or a screen across the table: each bottle
+     reads across the page and the grid's names stay upright for longer. The rep's choice, kept with the prospect. */
+  wide(){ return SellerProspect.noted('leaveWide')===true; },
+  setWide(v){ SellerProspect.note('leaveWide',v?true:null); },
   edited(){ const e=this.edits(); return e.add.length+e.drop.length>0; },
   /* Each bottle with its pitch: the shortlist's own, or the wine card's for one added to this page alone. */
   fits(B,ids){ const by=new Map(B.shortlist.map(f=>[f.item.id,f])); return ids.map(id=>by.get(id)||SellerMatch.card(id)).filter(f=>f&&f.pitch); },
@@ -36,6 +40,6 @@ const SellerLeave={
     const order=new Map(); fs.forEach(f=>f.pitch.pairings.forEach(p=>{ if(!order.has(p.dish.id)) order.set(p.dish.id,p.dish); }));
     const menu=(TeamData.dishes?TeamData.dishes():[]).map(d=>d.id), at=id=>{ const k=menu.indexOf(id); return k<0?1e6:k; };
     const all=[...order.values()].sort((a,b)=>at(a.id)-at(b.id)), rows=all.slice(0,this.DISHES).map(d=>({dish:d,cells:bottles.map(b=>b.suits.has(d.id))}));
-    return {venue:B.venue,agency:B.agency,bar:SellerBar.leave(),count:bottles.length,unwritten:bottles.filter(b=>!b.written).length,turn:bottles.length>this.TURN,title:`${this.WORDS[bottles.length]||bottles.length} bottle${bottles.length===1?'':'s'} for your list`,bottles,
+    return {venue:B.venue,agency:B.agency,bar:SellerBar.leave(),count:bottles.length,unwritten:bottles.filter(b=>!b.written).length,wide:this.wide(),turn:bottles.length>(this.wide()?this.TURN_WIDE:this.TURN),title:`${this.WORDS[bottles.length]||bottles.length} bottle${bottles.length===1?'':'s'} for your list`,bottles,
       grid:{rows,more:all.length-rows.length,covered:bottles.map(b=>b.suits.size)},pour:SellerMarket.get().pour.label,tax:SellerMarket.taxNote(),date:SellerMarket.date(new Date(),{day:'numeric',month:'long',year:'numeric'})}; },
 };
