@@ -39,8 +39,8 @@ const page = (w, h, body) => `<!doctype html><meta charset="utf-8"><link rel="st
   h1{font-weight:300;letter-spacing:-.01em;line-height:1.1} h1 b{font-weight:500;color:#C9A96E}
 </style>${body}`;
 
-// Header: the line over the console on a laptop, in the safe area's middle; two phones each side, outside it, for the
-// wider screens.
+// Header: the logo and the line beside the console on a laptop, as large as the safe area's 661px height allows (the
+// logo stacked above the laptop held it to 725px wide); two phones each side, outside it, for the wider screens.
 const header = page(3840, 1646, `
   <div class="glow" style="left:1020px;top:-260px;width:1800px;height:1500px;background:radial-gradient(closest-side,rgba(201,169,110,.16),transparent)"></div>
   <div class="glow" style="left:-300px;top:500px;width:1500px;height:1400px;background:radial-gradient(closest-side,rgba(139,26,47,.28),transparent)"></div>
@@ -49,11 +49,11 @@ const header = page(3840, 1646, `
   ${phone('04-card', { x: 690, y: 330, w: 420, r: -2 })}
   ${phone('08-guest', { x: 2730, y: 330, w: 420, r: 2 })}
   ${phone('09-ask', { x: 3130, y: 380, w: 410, r: 6, o: 0.92 })}
-  <div id="key" style="position:absolute;left:1097px;top:523px;width:1646px;display:flex;flex-direction:column;align-items:center;gap:36px">
-    <h1 style="font-size:58px;text-align:center">Your wine list, <b>learned by the whole floor.</b></h1>
-    ${laptop({ x: 0, y: 0, w: 725 }).replace('style="left:0px;top:0px;', 'style="position:relative;')}</div>`);
+  <div id="key" style="position:absolute;left:1097px;top:493px;width:1646px;height:661px;display:flex;align-items:center;justify-content:center;gap:76px">
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:36px">${logo(48)}<h1 style="font-size:56px">Your wine list,<br><b>learned by the<br>whole floor.</b></h1></div>
+    ${laptop({ x: 0, y: 0, w: 900 }).replace('style="left:0px;top:0px;', 'style="position:relative;')}</div>`);
 
-// Search results: the header's line over the console on a laptop, with a wine's card and a guest at the table either
+// Search results: the logo and the header's line on one row over the console on a laptop, with a wine's card and a guest at the table either
 // side, filling the safe area (x 836 to 3004, y 765 to 1795), since a phone may crop to it; Today and Ask Vinny further
 // out, outside it, for the screens that show the whole frame.
 const search = page(3840, 2560, `
@@ -62,7 +62,7 @@ const search = page(3840, 2560, `
   ${phone('03-today', { x: 190, y: 700, w: 520, r: -7, o: 0.9 })}
   ${phone('09-ask', { x: 3130, y: 700, w: 520, r: 7, o: 0.9 })}
   <div id="key" style="position:absolute;left:836px;top:805px;width:2168px;display:flex;flex-direction:column;align-items:center;gap:42px">
-    <h1 style="font-size:84px;text-align:center">Your wine list, <b>learned by the whole floor.</b></h1>
+    <div style="display:flex;align-items:center;gap:56px">${logo(54)}<h1 style="font-size:72px">Your wine list, <b>learned by the whole floor.</b></h1></div>
     ${laptop({ x: 0, y: 0, w: 1150 }).replace('style="left:0px;top:0px;', 'style="position:relative;')}</div>
   ${phone('04-card', { x: 900, y: 940, w: 355, r: -4 })}
   ${phone('08-guest', { x: 2585, y: 940, w: 355, r: 4 })}`);
