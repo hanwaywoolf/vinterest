@@ -59,7 +59,11 @@ build is ready in the repo; what's below is done once, by hand, in Apple's and G
 - No purchase or price anywhere in the app: restaurants are billed outside it.
 - Privacy: App Privacy (Apple) and Data safety (Google) answers for Teams: email (sign-in), name,
   the person's answers and progress, sales a manager imports (their own, linked to them), voice
-  recordings sent for transcription and not kept. A privacy policy and terms for Teams (not yet
-  written: docs/business.md, step 9).
-- Account deletion in the app, for staff as well as managers (docs/business.md, step 8; not yet
-  built).
+  recordings sent for transcription and not kept. The privacy policy is https://vinterest.team/privacy
+  and the terms https://vinterest.team/terms (`site/teams/privacy.html`, `terms.html`, both linked
+  from Your account in the app); give those two addresses in each store's listing.
+- Account deletion in the app (done 1 Dec 2026): tap your face on a live restaurant to open Your
+  account (`TeamAccount` in `team-account.jsx`): Sign out, Leave the restaurant, Delete my account.
+  Deleting calls the Worker's `/account/delete`, the consumer app's route, which now also removes the
+  person's own sales and plans at every restaurant they're on. Apple's review asks where it is: Your
+  account, from the face at the top right.

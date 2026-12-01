@@ -59,7 +59,11 @@ function fakeSupabase() {
       else { m = { site_id: i.site_id, user_id: uid, person_id: pid(), name: a.my_name, role: i.role, console: i.console, status: 'active', joined_at: stamp() }; db.team_members.push(m); }
       i.uses++; return { ok: true, site: i.site_id, person: m.person_id };
     },
-    team_leave(uid, a) { const m = member(uid, a.site); if (!m) return false; m.status = 'removed'; db.team_person_docs = db.team_person_docs.filter((r) => !(r.site_id === a.site && r.user_id === uid)); return true; },
+    team_leave(uid, a) { const m = member(uid, a.site); if (!m) return false;
+      // team_keep_a_manager: the last person who can run the restaurant can't leave it.
+      const mgr = (x) => x.status === 'active' && (typeof x.console === 'boolean' ? x.console : ['manager', 'buyer', 'sommelier'].includes(x.role));
+      if (mgr(m) && !db.team_members.some((x) => x !== m && x.site_id === m.site_id && mgr(x))) return { __status: 400, message: 'last_manager' };
+      m.status = 'removed'; db.team_person_docs = db.team_person_docs.filter((r) => !(r.site_id === a.site && r.user_id === uid)); return true; },
   };
   // Vinterest provisioning a customer (team_provision, run by the server with the secret key): the
   // restaurant, and a one-use code for its manager's email.
@@ -75,7 +79,8 @@ function fakeSupabase() {
     if (!uid) return route.fulfill({ status: 401, body: '{}' });
     const url = new URL(req.url()), parts = url.pathname.split('/'), table = parts.pop();
     state.calls.push(`${req.method()} ${parts[parts.length - 1] === 'rpc' ? 'rpc/' : ''}${table}`);
-    if (parts[parts.length - 1] === 'rpc') return json(route, rpc[table](uid, JSON.parse(req.postData() || '{}')));
+    if (parts[parts.length - 1] === 'rpc') { const out = rpc[table](uid, JSON.parse(req.postData() || '{}'));
+      return out && out.__status ? json(route, { message: out.message }, out.__status) : json(route, out); }
     if (!db[table]) { state.calls.push('unknown ' + table); return json(route, []); }
     const rows = db[table], fs = filters(url);
     if (req.method() === 'GET') return json(route, rows.filter((r) => canRead(uid, table, r) && fs.every((f) => f(r))).sort((a, b) => (a.updated_at || '') < (b.updated_at || '') ? -1 : 1));
@@ -295,5 +300,48 @@ test('the way in: nobody starts a restaurant; a provisioned manager joins with t
   await ben.getByRole('button', { name: 'Sign in' }).click();
   await expect(ben.getByTestId('team-welcome')).toHaveCount(0);
   expect(await ben.evaluate(() => [TeamLearn.me().name, TeamData.get().venue.name])).toEqual(['Ben', 'The Fox']);
+  expect(ada.errors).toEqual([]); expect(ben.errors).toEqual([]);
+});
+
+test('your account on a live restaurant: the face opens it, the only manager can\'t leave, and staff can delete their account', async ({ browser }) => {
+  const server = fakeSupabase();
+  const mcode = server.provision('The Fox', 'ada@example.com');
+  const ada = await phone(browser, server, 'tokA');
+  await ada.evaluate((c) => TeamSync.join(c, 'Ada'), mcode);
+  const inv = await ada.evaluate(() => TeamSync.invite({ role: 'server', uses: 5 }));
+  const ben = await phone(browser, server, 'tokB');
+  await ben.evaluate((c) => TeamSync.join(c, 'Ben'), inv.code);
+  await sync(ada);
+  await ada.reload(); await ada.waitForFunction(() => typeof TeamSync !== 'undefined' && TeamSync.live());
+
+  // The face is your account, never a switch to someone else on a real restaurant.
+  await ada.getByTestId('team-who').click();
+  await expect(ada.getByTestId('team-account')).toContainText('ada@example.com');
+  await expect(ada.getByTestId('team-change-restaurant')).toHaveCount(0);
+  // Ada is the only one who can run it: she's told before leaving, and the server refuses.
+  await ada.getByTestId('team-leave').click();
+  await expect(ada.getByTestId('team-account-leave')).toContainText("only person who can run The Fox");
+  await ada.getByTestId('team-account-leave-go').click();
+  await expect(ada.getByTestId('team-account-error')).toContainText('Give someone else console access first');
+  expect(server.db.team_members.find((m) => m.name === 'Ada').status).toBe('active');
+
+  // Ben deletes his account: the Worker's /account/delete, then this phone forgets the restaurant.
+  const deletes = [];
+  await ben.context().route('**/account/delete', (r) => { deletes.push(r.request().headers().authorization); return r.fulfill({ contentType: 'application/json', body: '{"deleted":true}' }); });
+  await ben.reload(); await ben.waitForFunction(() => typeof TeamSync !== 'undefined' && TeamSync.live());
+  await ben.getByTestId('team-who').click();
+  await ben.getByTestId('team-delete').click();
+  await expect(ben.getByTestId('team-account-delete')).toContainText("can't be undone");
+  await expect(ben.getByTestId('team-account-delete')).not.toContainText('only person');
+  await ben.getByTestId('team-account-delete-go').click();
+  await expect(ben.getByTestId('team-welcome')).toBeVisible();
+  expect(deletes).toEqual(['Bearer tokB']);
+  expect(await ben.evaluate(() => [TeamSync.site(), Account.signedIn(), Object.keys(localStorage).filter((k) => k.startsWith('vbiz_venue'))])).toEqual([null, false, []]);
+
+  // Ada signs out: back to the way in, the restaurant gone from this phone.
+  await ada.getByRole('button', { name: 'Cancel' }).click();
+  await ada.getByTestId('team-signout').click();
+  await expect(ada.getByTestId('team-welcome')).toBeVisible();
+  expect(await ada.evaluate(() => [TeamSync.site(), Account.signedIn()])).toEqual([null, false]);
   expect(ada.errors).toEqual([]); expect(ben.errors).toEqual([]);
 });

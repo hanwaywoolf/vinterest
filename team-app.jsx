@@ -55,6 +55,8 @@ function TeamApp(){
   try{ TeamDemo.keepFresh(); }catch(e){} // once a day; everything read below is already as of today
   TeamBrand.apply(); // again after a seed may have just loaded a restaurant
   const me=TeamLearn.me(), set=!!me, brand=TeamData.brand();
+  // Signed in on a real restaurant, the face in the header is this person's account (TeamAccount), never a switch to someone else.
+  const live=(()=>{ try{ return TeamSync.live(); }catch(e){ return false; } })();
   const manager=me&&TeamLearn.canConsole(me);
   const tabs=TEAM_TABS.filter(t=>!t.manager||manager);
   const goTab=k=>{ posRef.current=[]; pendRef.current=0; setTab(k); setStack([]); };
@@ -86,6 +88,7 @@ function TeamApp(){
     :v.view==='briefing'?<TeamBriefing pid={me.id}/>
     :v.view==='vtest'?<TeamVinnyTest pid={me.id} open={open}/>
     :v.view==='say'?<TeamSayCheck/>
+    :v.view==='account'?<TeamAccount pid={me.id} onGone={()=>{ setStack([]); setTab('today'); refresh(); }}/>
     :<TeamDrill pid={me.id} only={v.only} part={v.part} given={v.qs} intro={v.intro} back={back} open={open}/>}</div>);
   else body=tab==='today'?<TeamToday pid={me.id} open={open}/>:tab==='vinny'?<TeamVinnyTab pid={me.id} open={open}/>:tab==='wines'?<TeamWines pid={me.id} open={open}/>:tab==='menu'?<TeamMenu open={open}/>
     :tab==='upload'?<TeamUpload onChanged={refresh} background/>:<TeamPeople open={open} onChanged={refresh}/>;
@@ -99,9 +102,9 @@ function TeamApp(){
         <div style={{flex:1,minWidth:0,fontSize:15,fontWeight:700,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{brand&&brand.logo?<TeamVenueLogo height={18}/>:(TeamData.get().venue.name||'Your restaurant')}</div>
         {manager&&<div role="button" data-testid="team-to-console" onClick={()=>toConsole(section)} style={{padding:'5px 10px',borderRadius:0,border:`1px solid ${T.line}`,fontSize:12,fontFamily:C.P,color:T.ink2,cursor:'pointer',whiteSpace:'nowrap'}}>Console</div>}
         {/* On a phone the person is their face alone, so the restaurant's name has the room; the switcher it opens names everyone, and Today greets them by name and role. */}
-        <div role="button" data-testid="team-who" aria-label={`${me.name}, ${TeamLearn.ROLES[me.role].label}. Switch person`} onClick={()=>setSwitching(x=>!x)} style={{display:'flex',alignItems:'center',gap:8,padding:size==='phone'?2:'4px 10px 4px 4px',borderRadius:size==='phone'?18:0,border:`1px solid ${T.line}`,fontSize:13,fontFamily:C.P,color:T.ink2,cursor:'pointer',flexShrink:0}}><TeamFace person={me} size={28}/>{size!=='phone'&&<>{me.name.split(' ')[0]} · {TeamLearn.ROLES[me.role].label}</>}</div>
+        <div role="button" data-testid="team-who" aria-label={`${me.name}, ${TeamLearn.ROLES[me.role].label}. ${live?'Your account':'Switch person'}`} onClick={()=>{ if(live){ setSwitching(false); if(!(top&&top.view==='account')) open({view:'account'}); } else setSwitching(x=>!x); }} style={{display:'flex',alignItems:'center',gap:8,padding:size==='phone'?2:'4px 10px 4px 4px',borderRadius:size==='phone'?18:0,border:`1px solid ${T.line}`,fontSize:13,fontFamily:C.P,color:T.ink2,cursor:'pointer',flexShrink:0}}><TeamFace person={me} size={28}/>{size!=='phone'&&<>{me.name.split(' ')[0]} · {TeamLearn.ROLES[me.role].label}</>}</div>
       </div>}
-      {switching&&<div style={{padding:'8px 16px',borderBottom:`1px solid ${T.line}`,display:'flex',gap:6,flexWrap:'wrap'}}>
+      {switching&&!live&&<div style={{padding:'8px 16px',borderBottom:`1px solid ${T.line}`,display:'flex',gap:6,flexWrap:'wrap'}}>
         {TeamLearn.people().map(p=><div key={p.id} role="button" onClick={()=>{ TeamLearn.setMe(p.id); setSwitching(false); setStack([]); if(!TeamLearn.canConsole(p)&&['upload','team'].includes(tab)) setTab('today'); refresh(); }} style={{display:'flex',alignItems:'center',gap:6,padding:'4px 10px 4px 4px',borderRadius:0,border:`1px solid ${p.id===me.id?cr:T.line}`,fontSize:13,fontFamily:C.P,color:T.ink,cursor:'pointer'}}><TeamFace person={p} size={24}/>{p.name.split(' ')[0]} · {TeamLearn.ROLES[p.role].label}</div>)}
         {!TeamSample.hostSeed()&&<div role="button" onClick={()=>{ if(confirm('Change restaurant? This clears this restaurant and everyone\'s training on this device, and goes back to the start.')){ TeamData.reset(); Store.remove(TeamLearn.KEY); TeamLearn.resetProgress(); if(typeof TeamSales!=='undefined') TeamSales.clear(); setSwitching(false); setStack([]); setTab('today'); refresh(); } }} data-testid="team-change-restaurant" style={{padding:'4px 12px',borderRadius:0,border:`1px solid ${T.line}`,fontSize:13,fontFamily:C.P,color:T.ink2,cursor:'pointer'}}>Change restaurant</div>}
       </div>}

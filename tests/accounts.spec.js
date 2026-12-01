@@ -43,6 +43,7 @@ function fakeSupabase({ down = false, adminDown = false } = {}) {
     if (init.method === 'DELETE' && url.startsWith(`${SB}/rest/v1/`)) {
       deleted.push(url.slice(`${SB}/rest/v1/`.length)); return res(204, null);
     }
+    if (url.startsWith(`${SB}/rest/v1/team_members?user_id=eq.`)) return res(200, url.includes('u-free') ? [{ site_id: SITE, person_id: 'p_ada' }] : []);
     if (url.startsWith(`${SB}/rest/v1/entitlements`)) return res(200, url.includes('u-pro') ? [{ tier: 'pro', expires_at: null }] : []);
     if (url === `${SB}/rest/v1/rpc/use_quota` || url === `${SB}/rest/v1/rpc/use_quota_month`) {
       const { p_user, p_kind, p_cap } = JSON.parse(init.body);
@@ -221,7 +222,9 @@ test.describe('Worker', () => {
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ deleted: true });
     expect(sb.deleted[0]).toBe('auth:u-free');
-    expect(sb.deleted.slice(1).sort()).toEqual(['entitlements', 'push_devices', 'push_sent', 'usage_counters', 'user_docs', 'wines'].map((t) => `${t}?user_id=eq.u-free`));
+    expect(sb.deleted.slice(1).sort()).toEqual([...['entitlements', 'push_devices', 'push_sent', 'team_person_docs', 'usage_counters', 'user_docs', 'wines'].map((t) => `${t}?user_id=eq.u-free`),
+      // Teams: their own sales and plans at the restaurant they're on, kept by person rather than user.
+      `team_person_sales?site_id=eq.${SITE}&person_id=eq.p_ada`, `team_plans?site_id=eq.${SITE}&person_id=eq.p_ada`].sort());
     const admin = sb.calls.find((c) => c.url.includes('/admin/users/'));
     expect(admin).toEqual({ url: `${SB}/auth/v1/admin/users/u-free`, apikey: 'sb_secret_x', method: 'DELETE' });
     // The old token no longer works, even from the Worker's own cache.

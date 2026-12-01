@@ -1210,7 +1210,7 @@ async function handleRevenueCat(request, env) {
    The auth user goes first: every table references auth.users on delete cascade, so if that fails
    nothing has changed and the app keeps its data. The row deletes after it are a second guarantee,
    so no table is ever left holding their rows if a cascade is missing. */
-const USER_TABLES = ["wines", "user_docs", "usage_counters", "entitlements", "push_devices", "push_sent"];
+const USER_TABLES = ["wines", "user_docs", "usage_counters", "entitlements", "push_devices", "push_sent", "team_person_docs"];
 async function handleAccountDelete(request, env) {
   const origin = request.headers.get("origin");
   if (!originAllowed(origin)) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
@@ -1230,11 +1230,19 @@ async function handleAccountDelete(request, env) {
   // TODO(Sign in with Apple): once Sign in with Apple exists, revoke the user's Apple token here
   // (POST https://appleid.apple.com/auth/revoke with the stored refresh token), as Apple requires.
 
+  // Vinterest Teams: where they work, read before the user goes (team_members cascades from auth.users), so their
+  // own sales and their bespoke plans, kept by person rather than by user, go with them. The restaurant keeps its
+  // list and its sales totals; its own POS rows stay with it, no longer tied to a name.
+  let places = [];
+  try { const m = await db(env, `team_members?user_id=eq.${id}&select=site_id,person_id`); if (m.ok) places = (await m.json()) || []; } catch (e) {}
+
   let r;
   try { r = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${id}`, { method: "DELETE", headers: { apikey: env.SUPABASE_SECRET_KEY } }); }
   catch (e) { r = null; }
   if (!r || (!r.ok && r.status !== 404)) return json(502, { error: "Your account couldn't be deleted just now. Nothing was removed. Try again in a minute.", code: "delete_failed" });
   await Promise.all(USER_TABLES.map((t) => db(env, `${t}?user_id=eq.${id}`, { method: "DELETE" }).catch(() => null)));
+  await Promise.all(places.flatMap((p) => ["team_person_sales", "team_plans"].map((t) =>
+    db(env, `${t}?site_id=eq.${encodeURIComponent(p.site_id)}&person_id=eq.${encodeURIComponent(p.person_id)}`, { method: "DELETE" }).catch(() => null))));
   for (const [k, v] of _authCache) if (v.user && v.user.id === user.id) _authCache.delete(k);
   return json(200, { deleted: true });
 }
