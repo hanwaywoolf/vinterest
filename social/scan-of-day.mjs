@@ -45,7 +45,8 @@ await wait(800);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 try {
   const context = await browser.newContext({ viewport: { width: FW, height: FH }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' });
-  const wines = SAMPLE.user.wines.map((w, i) => ({ ...w, scanned_at: new Date(Date.UTC(2026, 9, 15 - i * 3)).toISOString() }));
+  // A day's file can add bottles to the sample drinker (`extraWines`), so a wine of a type they haven't rated still gets a match.
+  const wines = [...SAMPLE.user.wines, ...(DAY.extraWines || [])].map((w, i) => ({ ...w, scanned_at: new Date(Date.UTC(2026, 9, 15 - i * 3)).toISOString() }));
   await context.addInitScript(({ wines }) => {
     if (location.pathname === '/__frame.html') return;
     window.VINTEREST_REVEAL = 'real'; window.VINTEREST_DETAIL = 'all'; window.VINTEREST_WHATSNEW = 'off';
