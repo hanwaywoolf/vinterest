@@ -174,7 +174,10 @@ function TeamSetup({onDone}){ const T=useTheme(), cr=T.lift(C.cr);
   // Nobody sets up a restaurant here (Carey, 30 Nov 2026: a restaurant exists once it's a customer, provisioned by
   // Vinterest, scripts/team-provision.mjs), and the one demo anyone is offered is The Larkspur.
   const go=sample=>{ TeamSample.load(sample); onDone(); };
-  const larkspur=<div data-testid="team-load-demo"><Btn full onClick={()=>go('demo')}>Open The Larkspur: {TeamSample.demoLine()}</Btn></div>;
+  // A tile like the way-in's choices: a button's spaced capitals ran "Open The Larkspur: 30 wines, 27 dishes…" off a phone's screen.
+  const larkspur=<div data-testid="team-load-demo" role="button" onClick={()=>go('demo')} style={{padding:'14px 16px',border:`1px solid ${T.line}`,background:T.soft,cursor:'pointer'}}>
+    <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Open The Larkspur</div>
+    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:2}}>{(s=>s.charAt(0).toUpperCase()+s.slice(1))(String(TeamSample.demoLine()||''))}</div></div>;
   // A demo link (?seed=, or a restaurant's own address) opens the demo, never the way in: TeamWelcome would otherwise open
   // a signed-in person's real restaurant as the seed loads, and one would clear the other.
   const demoLink=(()=>{ try{ return !!(new URLSearchParams(location.search).get('seed')||TeamSample.hostSeed()); }catch(e){ return false; } })();

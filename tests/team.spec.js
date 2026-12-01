@@ -251,7 +251,7 @@ test('the setup screen offers The Larkspur and nothing else (no other demo, no s
   await page.goto(`${BASE}/team/`); // no seed: the Copper Pan is retired
   await expect(page.getByTestId('team-load-demo')).toBeVisible();
   await expect(page.getByText('Look around with a sample restaurant')).toHaveCount(0);
-  await expect(page.getByTestId('team-load-demo')).toContainText(/Open The Larkspur: 30 wines, 27 dishes, a team of \w+/);
+  await expect(page.getByTestId('team-load-demo')).toContainText(/Open The Larkspur\s*30 wines, 27 dishes, a team of \w+/);
   await expect(page.getByTestId('team-load-social')).toHaveCount(0);
   await expect(page.getByText('Set up my restaurant')).toHaveCount(0);
   await expect(page.getByLabel('Restaurant name')).toHaveCount(0);
