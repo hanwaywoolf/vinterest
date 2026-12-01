@@ -135,3 +135,14 @@ test('with the reviewer route off, a wrong code gets the usual message and nobod
   expect(await page.evaluate(() => Account.signedIn())).toBe(false);
   expect(seen.verify).toBe(1);
 });
+
+test('on a branch preview, whose Worker has no reviewer secrets, the live Worker signs the reviewer in', async ({ context, page }) => {
+  const seen = await boot(context, page, { reviewer: false });
+  await context.route('https://vinterest.pages.dev/reviewer/login', (route) => {
+    seen.reviewer.push({ live: true, ...JSON.parse(route.request().postData()) });
+    return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ access_token: 'at', refresh_token: 'rt', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'u-rev', email: 'review@vinterest.app' } }) });
+  });
+  await signIn(page, '482915');
+  await expect.poll(() => page.evaluate(() => Account.signedIn())).toBe(true);
+  expect(seen.reviewer).toEqual([{ email: 'review@vinterest.app', code: '482915' }, { live: true, email: 'review@vinterest.app', code: '482915' }]);
+});

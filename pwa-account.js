@@ -86,7 +86,12 @@ const Account = {
   },
   async _reviewerLogin(email,code){
     try{
-      const r=await fetch(Platform.api('/reviewer/login'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,code})});
+      const ask=url=>fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,code})});
+      let r=await ask(Platform.api('/reviewer/login'));
+      // The reviewer secrets are set for Production only, so a preview's own Worker answers 404: ask the live one,
+      // which shares the sign-in (Carey couldn't sign in as the reviewer on a branch preview).
+      const live=Platform.API_ORIGIN.replace(/\/+$/,'');
+      if(r.status===404&&!Platform.native()&&location.origin!==live) r=await ask(live+'/reviewer/login');
       if(!r.ok) return null;
       const j=await r.json();
       return j&&j.access_token?{ok:true,status:200,body:j}:null;
