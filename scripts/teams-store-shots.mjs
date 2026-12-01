@@ -1,5 +1,5 @@
 // Vinterest Teams' store screenshots (docs/teams-store.md), from the built app on The Larkspur: the iPhone at Apple's
-// 6.9-inch size (1320 × 2868) and 6.5-inch size (1284 × 2778), the iPad at 13-inch (2064 × 2752) and an Android phone at 1080 × 2160 (Google wants no
+// 6.9-inch size (1320 × 2868) and 6.3-inch size (1206 × 2622), the iPad at 13-inch (2064 × 2752) and an Android phone at 1080 × 2160 (Google wants no
 // side more than twice the other, so the iPhone pictures can't be used there). Vinny's words are written here, never
 // fetched, as in scripts/site-teams-shots.mjs; nothing calls the network.
 //   npm run build && npm run store:teams:shots      → assets/teams/store/{iphone,ipad,android}/NN-name.jpg
@@ -120,7 +120,7 @@ async function shoot(name, { viewport, scale, tablet }) {
 
 try {
   await shoot('iphone', { viewport: { width: 440, height: 956 }, scale: 3 });
-  await shoot('iphone-6.5', { viewport: { width: 428, height: 926 }, scale: 3 }); // App Store Connect's 6.5-inch slot: 1284 × 2778
+  await shoot('iphone-6.3', { viewport: { width: 402, height: 874 }, scale: 3 }); // App Store Connect's 6.1/6.3-inch slot: 1206 × 2622
   await shoot('ipad', { viewport: { width: 1032, height: 1376 }, scale: 2, tablet: true });
   await shoot('android', { viewport: { width: 400, height: 800 }, scale: 2.7 });
   await feature();
