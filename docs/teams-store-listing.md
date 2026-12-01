@@ -59,6 +59,51 @@ Vinterest Teams is sold to restaurants, not to individuals, so you'll need to wo
 
 Want to look first? Open The Larkspur, a demo restaurant, from the first screen. No sign-in needed.
 
+## Privacy answers
+
+Worked out from what the app sends and keeps (1 Dec 2026): Supabase holds the sign-in (email, user ID), the person's
+name and role on the restaurant (`team_members`), their answers and progress, briefing acknowledgements, Vinny's record
+of their practice tables (level, mark, delivery figures, never the words) and recent questions (`team_person_docs`),
+their own sales as imported from the POS (`team_person_sales`) and plans written for them (`team_plans`). Photos a
+manager uploads (lists, menus, labels, the specials board) go to Anthropic to be read, and a spoken reply goes to
+ElevenLabs to be written down; neither is kept by us. There's no analytics, crash reporting, advertising or tracking
+SDK in the app. Change these answers when any of that changes.
+
+### Apple: App Privacy
+
+Data collected: yes. Tracking: no, for every type. Purpose: App Functionality only, for every type.
+
+| Type | Linked to the person | What it is |
+|---|---|---|
+| Contact Info → Name | Yes | The name they join the team with |
+| Contact Info → Email Address | Yes | Sign-in |
+| Identifiers → User ID | Yes | The account ID their records hang off |
+| User Content → Photos or Videos | Yes | Managers' uploads of the list, menu, labels and specials board, sent to be read |
+| User Content → Audio Data | No | A spoken reply at the practice table, sent to be written down, never kept |
+| User Content → Other User Content | Yes | Drill answers, questions to Vinny, typed practice replies, training plans |
+| Usage Data → Product Interaction | Yes | Training progress, readiness, briefings acknowledged, practice results |
+| Other Data → Other Data Types | Yes | Their own sales, imported by the manager from the POS |
+
+Not collected: location, contacts, health and fitness, financial info, sensitive info, browsing history, search
+history, device ID, purchases, advertising data, diagnostics.
+
+### Google Play: Data safety
+
+Collected: yes. Shared: no (Supabase, Anthropic and ElevenLabs process it for us as service providers, which Google
+doesn't count as sharing). Encrypted in transit: yes. Deletion: yes, in the app (Your account → Delete my account),
+and the deletion URL is https://vinterest.team/privacy.
+
+| Category → type | Required or optional | Processed ephemerally | Purposes |
+|---|---|---|---|
+| Personal info → Name | Required | No | App functionality, Account management |
+| Personal info → Email address | Required | No | App functionality, Account management |
+| Personal info → User IDs | Required | No | App functionality, Account management |
+| Personal info → Other info | Optional (only where the manager imports sales) | No | App functionality |
+| Photos and videos → Photos | Optional (managers' uploads) | Yes | App functionality |
+| Audio → Voice or sound recordings | Optional (Voice on) | Yes | App functionality |
+| App activity → App interactions | Required | No | App functionality |
+| App activity → Other user-generated content | Required | No | App functionality |
+
 ## Pictures
 
 All from `npm run store:teams:shots` (`scripts/teams-store-shots.mjs`, after `npm run build`), on The Larkspur:
