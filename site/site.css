@@ -217,15 +217,12 @@ footer a:hover { color: #fff; }
 @media (max-width: 900px) {
   :root { --gutter: 20px; }
   .top nav a.link { display: none; }
-  /* The Teams link stays on a phone: a restaurateur following an email link opens it there. */
-  .top nav a.link.teams { display: inline; font-size: 14px; white-space: nowrap; }
+  /* Two links for businesses don't fit beside the logo and the download button on a phone: there they fold into one, For business,
+     which opens the two under it (.biz, at the end of this file). */
   .top nav { gap: 14px; }
 }
-/* Narrow phones: "Restaurants" alone, and a slightly smaller logo, so the three fit on one line. */
+/* Narrow phones: a slightly smaller logo, so the three fit on one line. */
 @media (max-width: 440px) {
-  .top nav a.link.teams .for { display: none; }
-  .top nav a.link.teams .r { text-transform: uppercase; }
-  .top nav a.link.teams { font-size: 13px; }
   .top .wrap > a { flex: 0 1 96px; min-width: 0; }
   .top .wrap > a .logo { width: 100%; height: auto; display: block; }
   .top nav { flex: none; }
@@ -466,9 +463,20 @@ footer { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
 footer nav a[href^="mailto"] { text-transform: none; letter-spacing: 0; font-size: 14px; }
 @media (max-width: 900px) {
   .pin .steps { border-radius: 0; background: rgba(0, 0, 0, .86); border-color: rgba(255, 255, 255, .16); }
-  .top nav a.link.teams { font-size: 11px; }
 }
-@media (max-width: 440px) { .top nav a.link.teams { font-size: 11px; letter-spacing: .1em; } }
+/* For business: one link in the header on a phone, opening For restaurants and For agencies. */
+.top nav .biz { display: none; position: relative; }
+.biz summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: var(--caps); color: var(--dim); white-space: nowrap; padding: 10px 0; }
+.biz summary::-webkit-details-marker { display: none; }
+.biz summary::after { content: ''; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.biz[open] summary { color: #fff; }
+.biz[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.biz-menu { position: absolute; left: 0; top: calc(100% + 6px); min-width: 210px; background: #0b0b0c; border: 1px solid rgba(255, 255, 255, .18); display: grid; z-index: 60; box-shadow: 0 24px 60px rgba(0, 0, 0, .7); }
+.biz-menu a { display: grid; gap: 3px; padding: 14px 16px; text-decoration: none; color: #fff; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: var(--caps); }
+.biz-menu a + a { border-top: 1px solid rgba(255, 255, 255, .12); }
+.biz-menu small { font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--mid); }
+@media (max-width: 900px) { .top nav .biz { display: block; } }
+@media (max-width: 440px) { .biz summary { letter-spacing: .1em; } }
 
 /* ── Vinterest beside Vivino ──
    Tabs over one panel at a time: on the left what Vivino shows (drawn) or what more Vinterest does, on the

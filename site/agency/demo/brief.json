@@ -1,0 +1,209 @@
+{
+ "venue": "Thistle & Rye",
+ "agency": "Copperline Wine Agency",
+ "written": "2026-11-28",
+ "by": "hand",
+ "note": "Written by hand for the website's invented restaurant, to the rules of prompts/seller-brief.txt. Replace it with Vinny's own (npm run site:agency:brief) before the site goes public.",
+ "openings": {
+  "call:chard": "Your four Chardonnays are all Burgundy: Mâcon-Villages at $82, Chablis at $98, Pouilly-Fuissé at $125 and Meursault at $240. A guest who asks for a Chardonnay from Ontario or California has to be talked into France.",
+  "call:provrose": "Your three rosés come from the Languedoc, Niagara and Tavel, at $65 to $78. Provence is the one rosé guests ask for by name, and you have none.",
+  "call:cab": "The only Cabernet Sauvignon you list is the Margaux at $320. Anyone who orders Cabernet with the ribeye and won't spend that has nothing to point at.",
+  "call:malbec": "There's no Malbec anywhere on your list. With a dry-aged ribeye and a short rib on the menu, it's a word your servers hear every night.",
+  "call:port": "After dinner you have one sweet wine, the Sauternes at $15 for a 2oz glass, and no Port.",
+  "dish:dark": "The Dark Chocolate Budino and the Sticky Toffee Pudding both want something darker and nuttier than Sauternes. Nothing on your list does that job.",
+  "ladder:Red:105": "Your reds climb in small steps from $60 to $105, then jump to the Saint-Émilion at $165. A table that would happily spend $130 on a red ends up at $105.",
+  "ladder:White:125": "Above the Pouilly-Fuissé at $125 the next white is the Meursault at $240. That's a $115 step with no bottle on it.",
+  "ladder:Sparkling:78": "Between the Crémant de Loire at $78 and the Franciacorta at $120 there's no sparkling bottle, which is exactly where a celebrating table of four tends to look.",
+  "glass:local": "You list four Niagara wines and every one is bottle only. A visitor to Toronto who wants to try an Ontario wine can't do it by the glass.",
+  "glass:fizz": "You sell Champagne, Franciacorta and Crémant by the bottle, but the only bubbles by the glass is the Prosecco at $15.",
+  "glass:sweet": "Three desserts, and the Sauternes is the single sweet pour. Once a guest has turned it down there's no second offer.",
+  "call:barolo": "Your one Barolo is $210, more than twice what most of your reds cost. A guest who knows the name and wants it for a birthday has no way in under $200.",
+  "window:w-gilles-morand-sancerre": "The 2019 Sancerre at $110 is a seven-year-old Sauvignon Blanc, past the point where it tastes fresh. It needs a younger vintage in the same spot.",
+  "mix:Sicily|Red": "More than a third of your list is Italian, across eight regions, and Sicily appears only as the Etna Bianco. There's no red from the island.",
+  "mix:Abruzzo|White": "Abruzzo is on your list as a red by the glass. Its whites aren't there at all.",
+  "mix:Languedoc-Roussillon|Red": "France is nearly half your list, and the Languedoc shows up only as a rosé. There's no red from it.",
+  "mix:Alsace|White": "Your French whites are Loire and Burgundy. There's nothing from Alsace, so nothing with a little richness for the pork chop.",
+  "format": "You already sell two magnums, the Chianti Classico Riserva and the Champagne, so a third has a section to sit in.",
+  "call:amarone": "You list nine Italian reds, the Ripasso among them, and no Amarone. We don't carry one, so this isn't ours to answer today.",
+  "call:icewine": "No Icewine, which visitors to Ontario ask about. It isn't in our portfolio, so leave it alone in the meeting."
+ },
+ "bottles": {
+  "c-41827": {
+   "against": { "bottle": 70, "glass": 16, "pourCost": 1.9125 },
+   "say": "Your budino and your sticky toffee pudding have only the Sauternes to lean on. Seixal's Reserve Tawny is a Port you'd pour at $16 for a 2oz glass, and it was made for both.",
+   "story": [
+    { "h": "The wine", "t": "Quinta do Seixal Reserve Tawny is a Port from the Cima Corgo, in the heart of the Douro, aged an average of seven years in old oak pipes. It smells of dried fig, walnut and toffee with a little orange peel. It's sweet and silky at 20% alcohol, and the wood ageing gives it a nutty, mellow finish.", "basis": "sheet" },
+    { "h": "Why it sells", "t": "Port is an after-dinner word every guest already knows, so your servers don't have to explain it. Tawny means it grew up in barrel, which is why it tastes of nuts and caramel instead of fresh berries. The family still treads part of the harvest by foot, and that's a one-line story for the floor.", "basis": "guide" },
+    { "h": "At the table", "t": "It's darker and weightier than your Sauternes, with dried fruit where the Sauternes gives honey and citrus. Chocolate, caramel and toffee all ask for that. Offer it by name with dessert menus, before anyone orders coffee.", "basis": "estimate" },
+    { "h": "The price", "t": "You pay $22.95 a bottle, $275.40 for a case of 12. At 3.1 times cost it lists at $70 and pours at $16 for 2oz, a dollar above your Sauternes. A bottle gives 12 pours at $1.91 each.", "basis": "list" }
+   ],
+   "dishes": {
+    "d-dark-chocolate-budino": "Fig and walnut sit happily on dark chocolate, and the salted caramel on the plate is already in the glass.",
+    "d-sticky-toffee-pudding": "Toffee on toffee. The wine is sweet enough that the vanilla ice cream won't turn it thin."
+   },
+   "objections": [
+    { "q": "\"I've got the Sauternes for dessert. Why carry two sweet wines?\"", "a": "They do different jobs. Keep the Sauternes for the Lemon Posset and pour the tawny with the two dark desserts, where honey and citrus don't fit." },
+    { "q": "\"An open bottle of Port will sit behind the bar for weeks.\"", "a": "A tawny has spent years in wood with air, so it keeps for about two months once opened. At 12 pours a bottle you'll be through it long before then." },
+    { "q": "\"My servers don't know how to sell Port.\"", "a": "They need one sentence: it's sweet, nutty and built for chocolate. Give them a taste at lineup and they'll offer it." }
+   ]
+  },
+  "c-28340": {
+   "against": { "bottle": 80, "glass": 19, "pourCost": 4.79 },
+   "say": "Every Chardonnay you list is French, and none of your Niagara wines is poured by the glass. Stonebridge Chardonnay from the Beamsville Bench fixes both at $19 a glass.",
+   "story": [
+    { "h": "The wine", "t": "Stonebridge Estate Chardonnay 2023 is grown on limestone and clay under the Niagara Escarpment, from vines planted in 1998. Yellow apple, lemon curd and a touch of toasted hazelnut. It's medium-bodied and fresh, creamy in the middle from ten months on its lees, with no new oak.", "basis": "sheet" },
+    { "h": "Why it sells", "t": "Chardonnay is the white grape most guests ask for without looking at the list. An Ontario one gives a visitor something local to try and gives a regular a reason to stay close to home. Cool-climate Niagara sits nearer to Burgundy in style than to California, so it won't feel out of place beside your Chablis.", "basis": "guide" },
+    { "h": "At the table", "t": "Think of it as halfway between your Chablis and your Mâcon-Villages: brighter than the Mâcon, rounder than the Chablis. That makes it the safe pour for chicken, fish in butter and anything with squash or hazelnut.", "basis": "estimate" },
+    { "h": "The price", "t": "You pay $23.95 a bottle, $287.40 for a case of 12. At 3.3 times cost it lists at $80, and at $19 a glass it sits between your Albariño at $17 and your Chablis at $22. Five pours a bottle cost you $4.79 apiece.", "basis": "list" }
+   ],
+   "dishes": {
+    "d-east-coast-oysters": "Enough acidity for the mignonette, and the creamy texture is kind to a briny oyster.",
+    "d-burrata-roasted-squash": "Hazelnut in the wine meets brown butter and pumpkin seed on the plate.",
+    "d-grilled-octopus": "Lemon curd fruit against charred lemon; it has the body to stand beside romesco.",
+    "d-ricotta-gnudi": "A natural match: lees-aged Chardonnay with ricotta, butter and toasted nuts.",
+    "d-wood-fired-half-chicken": "Roast chicken is what this grape does best, and the freshness handles the bitter greens.",
+    "d-lake-erie-pickerel": "An Ontario white with an Ontario fish, and the acidity to cut a beurre blanc.",
+    "d-salt-baked-celeriac": "Round and nutty, for the guest who wants white with the vegetarian main.",
+    "d-chicory-caesar": "Fresh enough for anchovy and bitter leaves without tasting sharp.",
+    "d-heritage-pork-chop": "Apple in the glass, apple mostarda beside the chop."
+   },
+   "objections": [
+    { "q": "\"Ontario wine is a hard sell in this neighbourhood.\"", "a": "By the bottle, sometimes. By the glass a guest risks $19 and gets a story about a vineyard an hour down the road. That's the easiest way to pour local." },
+    { "q": "\"I already pour Chablis by the glass.\"", "a": "Keep it. The Chablis is lean and mineral at $22; this is rounder and three dollars less. They suit different guests." },
+    { "q": "\"It's consignment. What if I run out?\"", "a": "There are 142 cases in our warehouse today, and it ships from there, never from the LCBO shelf." }
+   ]
+  },
+  "c-28344": {
+   "against": { "bottle": 85, "glass": 20, "pourCost": 5.99 },
+   "say": "Prosecco is your only sparkling by the glass, and there's no bottle between $78 and $120. Stonebridge Cuvée Brut is made like Champagne, comes from Niagara, and does both jobs at $20 a glass or $85 a bottle.",
+   "story": [
+    { "h": "The wine", "t": "Stonebridge Cuvée Brut is 65% Chardonnay and 35% Pinot Noir from the Beamsville Bench, made by the traditional method with 24 months on its lees. Green apple and lemon zest, with a brioche note from that ageing. It's dry and crisp, with fine, steady bubbles.", "basis": "sheet" },
+    { "h": "Why it sells", "t": "Traditional method means the bubbles are made in the bottle, the way Champagne is, which gives a finer mousse and that bready depth. Prosecco is made in a tank and tastes fruitier and softer. A guest who wants a proper glass of fizz but not a Champagne bill understands the difference as soon as it's said.", "basis": "guide" },
+    { "h": "At the table", "t": "It's drier and sharper than your Prosecco and lighter than your Franciacorta. Pour it as the aperitif upgrade, and keep it going through oysters and tartare.", "basis": "estimate" },
+    { "h": "The price", "t": "You pay $29.95 a bottle, $359.40 for a case of 12. At 2.8 times cost it lists at $85, seven dollars above your Crémant, and pours at $20 against the Prosecco's $15. Each of five pours costs you $5.99.", "basis": "list" }
+   ],
+   "dishes": {
+    "d-east-coast-oysters": "High acidity and a salty edge: the classic oyster wine, and a local one.",
+    "d-beef-tartare": "Bubbles lift the cured yolk off the palate and reset it for the next bite."
+   },
+   "objections": [
+    { "q": "\"Two sparkling wines by the glass means two open bottles going flat.\"", "a": "A stopper holds a traditional-method wine for two days. If Friday and Saturday are your sparkling nights, open it then and see how fast it goes." },
+    { "q": "\"Guests ask for Prosecco, not Ontario sparkling.\"", "a": "They ask for Prosecco because it's the only name on the glass list. Put this one line below it at $20 and let your servers offer the step up." },
+    { "q": "\"I'd rather pour my Crémant by the glass.\"", "a": "You could, at about the same price. This one gives you the local story the Crémant can't, and the Crémant keeps its place by the bottle." }
+   ]
+  },
+  "c-51203": {
+   "against": { "bottle": 130, "glass": 30, "pourCost": 9.39 },
+   "say": "Your reds stop at $105 and start again at $165, and the only Cabernet you have is the Margaux at $320. Harlow Ridge Alexander Valley Cabernet lands at $130, right in that gap.",
+   "story": [
+    { "h": "The wine", "t": "Harlow Ridge Cabernet Sauvignon 2021 comes from hillside vineyards on the eastern side of Alexander Valley, in Sonoma County. It's 88% Cabernet with 12% Merlot, aged 18 months in French oak. Blackcurrant, cedar and dark chocolate, full-bodied, with firm, fine tannin.", "basis": "sheet" },
+    { "h": "Why it sells", "t": "California Cabernet is the bottle a steak table orders without discussion. Alexander Valley is warmer than Napa's hillsides, so the fruit is ripe and the tannin is rounder, which makes it easy to drink young. The family has farmed the same slopes since 1984.", "basis": "guide" },
+    { "h": "At the table", "t": "It has the weight of your Saint-Émilion with riper, darker fruit, and more grip than your Rioja Reserva. For the ribeye it's the obvious bottle between the two.", "basis": "estimate" },
+    { "h": "The price", "t": "You pay $46.95 a bottle, $563.40 for a case of 12. At 2.8 times cost it lists at $130, which puts it $25 above your Bourgogne Pinot Noir and $35 under the Saint-Émilion. You keep $83.05 on every bottle.", "basis": "list" }
+   ],
+   "dishes": {
+    "d-dry-aged-ribeye": "Firm tannin for the fat, dark fruit for the char, and cedar beside bone marrow butter.",
+    "d-heritage-pork-chop": "Ripe enough to take the sweetness of the mostarda, if the table wants a big red.",
+    "d-braised-short-rib": "Blackcurrant and chocolate echo a red-wine braise.",
+    "d-salt-baked-celeriac": "Mushroom jus and hazelnut give a full red something savoury to hold on to."
+   },
+   "objections": [
+    { "q": "\"My list is French and Italian. California doesn't belong on it.\"", "a": "It's one bottle, and it answers a request your servers currently meet with a $320 Margaux. You don't have to build a section around it." },
+    { "q": "\"$130 is a lot for a name my guests won't recognise.\"", "a": "They'll recognise the two words that matter, California and Cabernet. The producer is something your server adds once the bottle is on its way." },
+    { "q": "\"Could I pour it by the glass?\"", "a": "At your pricing it would be about $30 a glass, above anything you pour now. I'd keep it to the bottle list." }
+   ]
+  },
+  "c-51207": {
+   "against": { "bottle": 150, "glass": 35, "pourCost": 12.39 },
+   "say": "Between your Pouilly-Fuissé at $125 and your Meursault at $240 there's nothing to sell. Harlow Ridge Sonoma Coast Chardonnay sits at $150 and gives the rich-white drinker a step up that isn't double.",
+   "story": [
+    { "h": "The wine", "t": "Harlow Ridge Chardonnay 2022 is from two vineyards within ten kilometres of the Pacific, where morning fog slows the ripening. It's barrel fermented in French oak, 30% of it new, and stirred on its lees for eleven months. Ripe pear, baked apple, vanilla and toast, full and creamy with a fresh finish.", "basis": "sheet" },
+    { "h": "Why it sells", "t": "This is the style people mean when they say they like a buttery Chardonnay. The Sonoma Coast is one of the coolest places in California to grow it, so the richness comes with acidity. Guests who love Meursault but not the price find it familiar.", "basis": "guide" },
+    { "h": "At the table", "t": "It's as full as the Pouilly-Fuissé and oakier, closer in feel to the Meursault. Lead with it for chicken, gnudi and the pickerel when the table wants one serious white.", "basis": "estimate" },
+    { "h": "The price", "t": "You pay $61.95 a bottle, $371.70 for a case of six. At 2.4 times cost, the same multiple you take on the Meursault, it lists at $150. That leaves you $88.05 a bottle.", "basis": "list" }
+   ],
+   "dishes": {
+    "d-ricotta-gnudi": "Toast and vanilla with brown butter and hazelnut: rich meets rich, and the acidity keeps it from cloying.",
+    "d-wood-fired-half-chicken": "Oak and smoke from the wood fire belong together.",
+    "d-lake-erie-pickerel": "Creamy enough to match the beurre blanc spoon for spoon.",
+    "d-burrata-roasted-squash": "Baked apple and sweet squash, with the weight for burrata.",
+    "d-grilled-octopus": "A fuller choice here; the char likes the toast in the wine.",
+    "d-salt-baked-celeriac": "The white with enough body to treat celeriac as a main course."
+   },
+   "objections": [
+    { "q": "\"Burgundy drinkers won't cross over to California.\"", "a": "Some won't. But a guest looking above $125 today has one choice at $240, and plenty of them simply stop at the Pouilly-Fuissé." },
+    { "q": "\"A case of six at that cost is slow money.\"", "a": "It is six bottles, $371.70 in all. Sell two and the case has nearly paid for itself." },
+    { "q": "\"You're already showing me a Chardonnay.\"", "a": "They don't compete. Stonebridge is a fresh $19 glass; this is the big bottle for a table of four." }
+   ]
+  },
+  "c-19078": {
+   "against": { "bottle": 65, "glass": 15, "pourCost": 3.79 },
+   "say": "You already pour Roccabruna's Montepulciano by the glass. Their Pecorino is the white from the same hills, and it would list at $65.",
+   "story": [
+    { "h": "The wine", "t": "Cantina Roccabruna Pecorino 2024 grows at 350 metres in the Chieti hills, between the Maiella mountains and the Adriatic. Pear, lemon peel and a savoury note of sage. It's medium-bodied with bright acidity and a pleasantly bitter almond finish.", "basis": "sheet" },
+    { "h": "Why it sells", "t": "Pecorino is a grape, not the cheese, and that confusion is a conversation starter your servers can use. It nearly disappeared before growers in Abruzzo and the Marche replanted it in the 1980s. It has more texture and bite than Pinot Grigio at a similar price.", "basis": "guide" },
+    { "h": "At the table", "t": "It drinks like your Verdicchio with a herbal twist, and it's firmer than your Soave. Anything with sage, squash, seafood or soft cheese is home ground.", "basis": "estimate" },
+    { "h": "The price", "t": "You pay $18.95 a bottle, $227.40 for a case of 12. At 3.4 times cost, about what you take on the Montepulciano, it lists at $65. That price is crowded on your white list, so it should replace a bottle, not join seven others.", "basis": "list" }
+   ],
+   "dishes": {
+    "d-east-coast-oysters": "Salty and lemony, with a bitter edge that works like the horseradish.",
+    "d-burrata-roasted-squash": "Sage in the wine, crispy sage on the plate.",
+    "d-grilled-octopus": "An Adriatic white for grilled seafood; the almond finish likes romesco.",
+    "d-ricotta-gnudi": "Lemon peel lifts the brown butter.",
+    "d-wood-fired-half-chicken": "Herbal and bright beside charred lemon and bitter greens.",
+    "d-lake-erie-pickerel": "Crisp enough for the butter sauce, and the dill finds the sage.",
+    "d-salt-baked-celeriac": "Savoury and textured, a white that stands up to mushroom jus.",
+    "d-chicory-caesar": "Its own gentle bitterness makes peace with the chicory.",
+    "d-heritage-pork-chop": "Pear fruit for the pork and the acidity for braised cabbage."
+   },
+   "objections": [
+    { "q": "\"Nobody orders a grape they've never heard of.\"", "a": "They order it when a server says it's the white from the people who make your house red. That link is the whole pitch." },
+    { "q": "\"I have plenty of whites around $65.\"", "a": "You do, seven of them. I'd swap it in for the one that moves slowest instead of adding an eighth." },
+    { "q": "\"Is it the same delivery as the Montepulciano?\"", "a": "Same producer and the same truck from our warehouse, where there are 96 cases of it." }
+   ]
+  },
+  "c-60412": {
+   "against": { "bottle": 65, "glass": 15, "pourCost": 4.39 },
+   "say": "There's no Malbec on your list, and you serve a ribeye and a short rib. Finca Altamora from the Uco Valley would list at $65.",
+   "story": [
+    { "h": "The wine", "t": "Finca Altamora Malbec 2023 is grown at 1,100 metres in the Valle de Uco, at the foot of the Andes. Black plum, blackberry, violet and a dusting of cocoa. It's full-bodied and smooth, with ripe, rounded tannin.", "basis": "sheet" },
+    { "h": "Why it sells", "t": "Malbec is one of the few grapes guests order by name before they've seen a list. Altitude is the story: cold nights at that height keep the wine fresh, so it's dark without being heavy. It's also the red that people who say they don't like tannin tend to enjoy.", "basis": "guide" },
+    { "h": "At the table", "t": "It's as full as your Crozes-Hermitage and softer, with sweeter fruit than your Rioja Reserva. Beef in any form is the first call, and the lamb ragù is the second.", "basis": "estimate" },
+    { "h": "The price", "t": "You pay $21.95 a bottle, $263.40 for a case of 12. At three times cost it lists at $65, beside your Côtes du Rhône at $68. You keep $43.05 a bottle.", "basis": "list" }
+   ],
+   "dishes": {
+    "d-heritage-pork-chop": "Plummy fruit takes to the apple mostarda and red cabbage.",
+    "d-braised-short-rib": "Soft tannin and cocoa for slow-cooked beef and polenta.",
+    "d-rigatoni": "Dark and smooth against the chili; the mint picks up the violet.",
+    "d-dry-aged-ribeye": "Steak and Malbec needs no explaining to the guest.",
+    "d-duck-breast": "Black fruit beside sour cherry, for a table that wants more weight than Pinot Noir.",
+    "d-salt-baked-celeriac": "Rounded enough not to bully the vegetable, with the depth for mushroom jus."
+   },
+   "objections": [
+    { "q": "\"Malbec is a supermarket wine.\"", "a": "The cheap ones are. This is single-valley fruit from high vineyards, and at $65 it's priced like your Côtes du Rhône, not like a house pour." },
+    { "q": "\"It'll take sales from my Rhône reds.\"", "a": "Possibly a few. More often it catches the guest who asked for Malbec, heard no, and ordered a cocktail." },
+    { "q": "\"Can you keep me supplied?\"", "a": "It's on the LCBO general list, and we hold 320 cases ourselves." }
+   ]
+  },
+  "c-33915": {
+   "against": { "bottle": 75, "glass": 18, "pourCost": 4.99 },
+   "say": "You have three rosés and none is from Provence, the one place guests name when they order pink. Domaine de la Sarrière would list at $75.",
+   "story": [
+    { "h": "The wine", "t": "Domaine de la Sarrière Rosé 2025 is a Côtes de Provence from organic vines at 300 metres behind Brignoles: half Grenache, with Cinsault and Syrah. Very pale salmon in the glass. White peach, wild strawberry and grapefruit, dry and silky, with a faintly salty finish.", "basis": "sheet" },
+    { "h": "Why it sells", "t": "Provence rosé sells on colour before anyone tastes it. The pale shade comes from pressing the grapes straight away, so the juice barely touches the skins. It's the rosé a table orders by the bottle at the first warm lunch of the year.", "basis": "guide" },
+    { "h": "At the table", "t": "It's paler and more delicate than your Tavel, and a shade finer than your Pays d'Oc. Tartare, octopus and the Caesar are where it fits.", "basis": "estimate" },
+    { "h": "The price", "t": "You pay $24.95 a bottle, $299.40 for a case of 12. At three times cost it lists at $75, between your Niagara rosé at $70 and the Tavel at $78. There's a magnum too, which your large-format section could carry in summer.", "basis": "list" }
+   ],
+   "dishes": {
+    "d-beef-tartare": "Light red-berry fruit for raw beef, and the freshness for pickled shallot.",
+    "d-grilled-octopus": "Grapefruit and salt beside charred lemon: the south of France on a plate.",
+    "d-chicory-caesar": "Dry and gentle, it calms the anchovy without fighting the bitterness."
+   },
+   "objections": [
+    { "q": "\"Three rosés is already a lot for a list this size.\"", "a": "Then let it take the Pays d'Oc's bottle listing and keep that one as your glass pour. You'd still have three, with the name guests ask for among them." },
+    { "q": "\"Rosé is dead from October to April.\"", "a": "It slows, yes. It's on the general list, so you can order by the case as the weather turns and carry none over winter." },
+    { "q": "\"Organic doesn't matter to my guests.\"", "a": "Fine, don't lead with it. Lead with Provence and the colour, and keep organic for the guest who asks." }
+   ]
+  }
+ }
+}
