@@ -105,7 +105,7 @@ const SellerVinny={
      fails or can't be read leaves its bottles unwritten; the rest still stand. Resolves to {doc, report, calls}; the
      brief is in place for the visit once it does. */
   write(opt={}){ if(this._busy) return this._busy;
-    const run=async()=>{ const c=this.ctx(), was=opt.rest?this.held():null, need=was?this.missing():null, parts=was?this.parts(c,{openings:need.openings,bottles:need.bottles}):this.parts(c), calls=[], j={openings:{},bottles:{}}, hear=e=>{ if(e.detail&&e.detail.purpose===this.PURPOSE) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
+    const run=async()=>{ const c=this.ctx(), was=opt.rest?(this.held()||SellerMatch.written()||null):null, need=was?this.missing():null, parts=was?this.parts(c,{openings:need.openings,bottles:need.bottles}):this.parts(c), calls=[], j={openings:{},bottles:{}}, hear=e=>{ if(e.detail&&e.detail.purpose===this.PURPOSE) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
       const once=async part=>{ try{ const got=TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:this.prompt(c,part)}]})); if(got&&typeof got==='object'){ Object.assign(j.openings,got.openings||{}); Object.assign(j.bottles,got.bottles||{}); return true; } }catch(e){ this.lastError=(e&&e.message)||String(e); } return false; };
       const one=async part=>(await once(part))||once(part);
       window.addEventListener('vinterest:claude-usage',hear);

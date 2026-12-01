@@ -479,16 +479,16 @@ test('a prospect loaded on one device is there on another, and for a colleague, 
   expect(await a.evaluate(() => ({ in: SellerCloud.signedIn(), keys: Object.keys(localStorage).filter((k) => /^vagency_/.test(k)).sort() }))).toEqual({ in: false, keys: ['vagency_prospects_v1'] });
 });
 
-test('the leave-behind is the buyer\'s page: written bottles, where each lands, the menu grid, and nothing meant for the rep', async ({ page }) => {
+test('the leave-behind is the buyer\'s page: the whole shortlist, where each lands, the menu grid, and nothing meant for the rep', async ({ page }) => {
   await open(page, { width: 1280, height: 900 });
   // The Brief says what to do next, and its last step opens the leave-behind.
   await expect(page.getByTestId('seller-next')).toBeVisible();
   await page.getByTestId('seller-next-leave').click();
   const paper = page.getByTestId('seller-leave-paper');
   await expect(paper).toBeVisible();
-  const r = await page.evaluate(() => { const B = SellerMatch.brief(), D = SellerLeave.doc(B, SellerLeave.pick(B));
-    return { n: D.count, max: SellerLeave.MAX, written: D.bottles.every((b) => b.say && b.about), rows: D.grid.rows.length, covered: D.grid.covered, dots: D.grid.rows.reduce((a, x) => a + x.cells.filter(Boolean).length, 0) }; });
-  expect(r.n).toBeGreaterThanOrEqual(3); expect(r.n).toBeLessThanOrEqual(r.max); expect(r.written).toBe(true); expect(r.rows).toBeGreaterThan(3);
+  const r = await page.evaluate(() => { const B = SellerMatch.brief(), D = SellerLeave.doc(B);
+    return { n: D.count, max: B.shortlist.length, written: D.bottles.every((b) => b.say && b.about), rows: D.grid.rows.length, covered: D.grid.covered, dots: D.grid.rows.reduce((a, x) => a + x.cells.filter(Boolean).length, 0) }; });
+  expect(r.n).toBeGreaterThanOrEqual(3); expect(r.n).toBe(r.max); expect(r.written).toBe(true); expect(r.rows).toBeGreaterThan(3);
   expect(await page.getByTestId('seller-leave-bottle').count()).toBe(r.n);
   expect(await page.getByTestId('seller-leave-dot').count()).toBe(r.dots);
   await expect(page.getByTestId('seller-leave-title')).toContainText('for your list');
@@ -502,9 +502,63 @@ test('the leave-behind is the buyer\'s page: written bottles, where each lands, 
   expect(await page.evaluate(() => SellerLeave.rep().name)).toBe('Sam Rep');
   await page.getByTestId('seller-leave-pick').first().click();
   expect(await page.getByTestId('seller-leave-bottle').count()).toBe(r.n - 1);
+  // It comes back from the same row, and a bottle that isn't on the shortlist can be added to this page alone:
+  // with no pitch written it shows its facts and prices and no line to say, and the shortlist is unchanged.
+  await page.getByTestId('seller-leave-off').first().click();
+  expect(await page.getByTestId('seller-leave-bottle').count()).toBe(r.n);
+  await page.getByTestId('seller-leave-add').first().click();
+  expect(await page.getByTestId('seller-leave-bottle').count()).toBe(r.n + 1);
+  expect(await page.getByTestId('seller-leave-say').count()).toBe(r.n);
+  await expect(page.getByTestId('seller-leave-unwritten')).toContainText('no pitch yet');
+  expect(await page.evaluate(() => ({ short: SellerMatch.shortlist().length, page: SellerLeave.ids(SellerMatch.brief()).length }))).toEqual({ short: r.n, page: r.n + 1 });
+  expect(await paper.innerText()).not.toMatch(/\btheir (list|menu)\b|\bfit\b|objection|shortlist|no pitch/i);
+  await page.getByTestId('seller-leave-reset').click();
+  expect(await page.getByTestId('seller-leave-bottle').count()).toBe(r.n);
   // What they pay can be left off.
   await page.getByTestId('seller-leave-cost').click();
   expect(await paper.innerText()).not.toMatch(/Case of/);
+});
+
+test('the shortlist is the rep\'s to change: bottles come off and go on, and the leave-behind follows it', async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  const was = await page.evaluate(() => SellerMatch.shortlist().map((f) => f.item.id));
+  await page.getByTestId('seller-tab-shortlist').click();
+  await expect(page.getByTestId('seller-bottle')).toHaveCount(was.length);
+  // Taking one off: it leaves the list, the tab's count and the leave-behind, and waits under Taken off.
+  await page.getByTestId('seller-bottle-remove').first().click();
+  await expect(page.getByTestId('seller-bottle')).toHaveCount(was.length - 1);
+  await expect(page.getByTestId('seller-tab-count')).toHaveText(`(${was.length - 1})`);
+  await expect(page.getByTestId('seller-short-off').getByTestId('seller-short-row')).toHaveAttribute('data-id', was[0]);
+  expect(await page.evaluate(() => SellerLeave.ids(SellerMatch.brief()))).toEqual(was.slice(1));
+  // Adding one: any wine that can go on their list, found by name; it has no pitch until Vinny writes it.
+  const add = await page.evaluate(() => { const has = new Set(SellerMatch.shortlist().map((f) => f.item.id)); return SellerMatch.pool(has, '')[0].item.id; });
+  await page.getByTestId('seller-short-add').getByTestId('seller-short-add-go').first().click();
+  await expect(page.getByTestId('seller-bottle')).toHaveCount(was.length);
+  await expect(page.locator(`[data-testid="seller-bottle"][data-id="${add}"]`).getByTestId('seller-bottle-added')).toBeVisible();
+  await expect(page.getByTestId('seller-short-unwritten')).toContainText('1 bottle has no pitch yet');
+  const r = await page.evaluate((add) => { const B = SellerMatch.brief(), D = SellerLeave.doc(B), miss = SellerVinny.missing();
+    return { order: B.shortlist.map((f) => f.score), on: D.bottles.some((b) => b.id === add && !b.say), miss: miss.bottles.map((f) => f.item.id), ruled: SellerMatch.all().find((f) => f.out).item.id, edits: SellerMatch.edits() }; }, add);
+  expect(r.order).toEqual([...r.order].sort((a, b) => b - a)); expect(r.on).toBe(true); expect(r.miss).toEqual([add]);
+  expect(r.edits).toEqual({ add: [add], drop: [was[0]] });
+  // A bottle that can't go on their list can't be added, and the search finds wines by name.
+  expect(await page.evaluate((id) => { SellerMatch.setShort(id, true); return SellerMatch.shortlist().some((f) => f.item.id === id); }, r.ruled)).toBe(false);
+  const name = await page.evaluate(() => { const has = new Set(SellerMatch.shortlist().map((f) => f.item.id)); const f = SellerMatch.all().find((x) => !x.out && !has.has(x.item.id) && !x.fills.length); return f ? f.item.name : SellerMatch.all().find((x) => !x.out && !has.has(x.item.id)).item.name; });
+  await page.getByTestId('seller-short-search').fill(name);
+  await expect(page.getByTestId('seller-short-add').getByTestId('seller-short-row').first()).toContainText(name.split(' ')[0]);
+  // The wine card says whether a bottle is on the shortlist and changes it from there.
+  await page.locator(`[data-testid="seller-bottle"][data-id="${add}"]`).getByTestId('seller-bottle-name').click();
+  await expect(page.getByTestId('seller-card-short')).toHaveText(/Take off the shortlist/i);
+  await page.getByTestId('seller-card-short').click();
+  await expect(page.getByTestId('seller-card-short')).toHaveText(/Add to the shortlist/i);
+  await page.getByTestId('seller-card-close').click();
+  await expect(page.getByTestId('seller-bottle')).toHaveCount(was.length - 1);
+  // Put back, and back to the suggested shortlist.
+  await page.getByTestId('seller-short-back').click();
+  await expect(page.getByTestId('seller-bottle')).toHaveCount(was.length);
+  expect(await page.evaluate(() => SellerMatch.shortlist().map((f) => f.item.id))).toEqual(was);
+  await page.evaluate((id) => SellerMatch.setShort(id, false), was[1]);
+  await page.getByTestId('seller-short-reset').click();
+  expect(await page.evaluate(() => ({ ids: SellerMatch.shortlist().map((f) => f.item.id), edited: SellerMatch.edited() }))).toEqual({ ids: was, edited: false });
 });
 
 test('the account and the catalogue sync are previews that say so, and change nothing', async ({ page }) => {
@@ -616,8 +670,8 @@ test('a price tier is the price everywhere, and Ontario has one price', async ({
   await page.getByTestId('seller-agency').click(); await page.getByTestId('seller-account-prices').click();
   await page.getByTestId('seller-tier-key').click();
   await expect(page.getByTestId('seller-tier-eg')).toContainText('at list');
-  // Words written against the list price are held on another tier, so the page for the buyer has nothing until they're rewritten.
-  expect(await page.evaluate(() => SellerLeave.can(SellerMatch.brief()).length)).toBe(0);
+  // Words written against the list price are held on another tier, so the page for the buyer carries each bottle's facts and prices with no line to say until they're rewritten.
+  expect(await page.evaluate(() => { const D = SellerLeave.doc(SellerMatch.brief()); return [D.count > 0, D.unwritten === D.count, D.bottles.some((x) => x.say)]; })).toEqual([true, true, false]);
   await page.getByTestId('seller-tier-list').click();
   await page.getByTestId('seller-account-close').click();
 });

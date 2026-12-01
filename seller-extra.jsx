@@ -18,10 +18,9 @@ function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.m
   </div>; }
 
 /* ---- the leave-behind ---- */
-function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(null), can=SellerLeave.can(B), [ids,setIds]=React.useState(()=>SellerLeave.pick(B)), [rep,setRepS]=React.useState(()=>SellerLeave.rep()), [note,setNote]=React.useState(''), [cost,setCost]=React.useState(true), [spirits,setSpirits]=React.useState(true), [badLogo,setBadLogo]=React.useState(false);
-  const D=SellerLeave.doc(B,ids), unwritten=B.shortlist.length-can.length;
+function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(null), [n,bump]=React.useState(0), [q,setQ]=React.useState(''), [rep,setRepS]=React.useState(()=>SellerLeave.rep()), [note,setNote]=React.useState(''), [cost,setCost]=React.useState(true), [spirits,setSpirits]=React.useState(true), [badLogo,setBadLogo]=React.useState(false);
+  const D=SellerLeave.doc(B), ch=SellerLeave.choices(B,q), set=(id,on)=>{ SellerLeave.set(B,id,on); bump(x=>x+1); }, nm=i=>{ const f=SellerCatalogue.format(i); return SellerCatalogue.label(i)+(f&&i.ml!==750?' · '+f:''); };
   const setRep=p=>{ const r={...rep,...p}; setRepS(r); SellerLeave.setRep(r); };
-  const flip=id=>setIds(a=>a.includes(id)?a.filter(x=>x!==id):a.length>=SellerLeave.MOST?a:[...a,id]);
   const ink='#15110A', mid='#5c5c63', rule='#d9d6cf', cap={fontSize:'9px',letterSpacing:'0.12em',textTransform:'uppercase',color:mid,fontWeight:500,fontFamily:C.P}, P={fontFamily:C.P,color:ink};
   const lab={..._sCaps,color:T.mid,marginBottom:6};
   return <div data-testid="seller-leave">
@@ -29,10 +28,14 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
       <div><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>A page to <span style={{fontWeight:500,color:acc}}>leave with the buyer</span>.</div><div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>Each bottle, the place on their list it answers, where it would sit and what it pours with. Nothing on it is meant only for you.</div></div>
       <TeamBtn primary disabled={!D.count} onClick={()=>_sPrintPaper(`${B.venue.name}: from ${B.agency.name}`,ref.current)} testid="seller-leave-print">Print or save as PDF</TeamBtn></div>
     <_SCard title="What goes on it" style={{marginBottom:18}} testid="seller-leave-setup">
-      <div style={lab}>Bottles · {ids.length} of up to {SellerLeave.MOST}</div>
-      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{can.map(f=><_SPill key={f.item.id} on={ids.includes(f.item.id)} onClick={()=>flip(f.item.id)} testid="seller-leave-pick">{SellerCatalogue.label(f.item)}</_SPill>)}</div>
-      {!can.length&&<div style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>No pitch has been written for this prospect yet, so there is nothing to put on the page. <span role="button" onClick={()=>go('brief')} style={{textDecoration:'underline',cursor:'pointer'}}>Have Vinny write it on the Brief.</span></div>}
-      {can.length>0&&unwritten>0&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8}}>{unwritten} more on the shortlist can go on once {unwritten===1?'its pitch is':'their pitches are'} written.</div>}
+      <div style={lab}>Bottles · {D.count} on the page</div>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:8}}>Everything on your shortlist goes on. Tap a bottle to take it off this page, or add another below.</div>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{ch.on.map(f=><_SPill key={f.item.id} on onClick={()=>set(f.item.id,false)} testid="seller-leave-pick">{nm(f.item)}</_SPill>)}{ch.off.map(f=><_SPill key={f.item.id} on={false} onClick={()=>set(f.item.id,true)} testid="seller-leave-off">{nm(f.item)}</_SPill>)}</div>
+      {D.unwritten>0&&<div data-testid="seller-leave-unwritten" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:10,lineHeight:1.5}}>{D.unwritten} of these {D.unwritten===1?'has':'have'} no pitch yet, so {D.unwritten===1?'it goes':'they go'} on with {D.unwritten===1?'its':'their'} facts and prices and no line to say. <span role="button" onClick={()=>go('shortlist')} style={{textDecoration:'underline',cursor:'pointer'}}>Have Vinny write {D.unwritten===1?'it':'them'} on the Shortlist.</span></div>}
+      <div style={{...lab,marginTop:16}}>Add another bottle to this page</div>
+      <input data-testid="seller-leave-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search the catalogue by name, or pick from the next best fits" style={{..._sField,marginBottom:8}}/>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{ch.more.map(f=><_SPill key={f.item.id} on={false} onClick={()=>set(f.item.id,true)} testid="seller-leave-add">+ {nm(f.item)}</_SPill>)}{!ch.more.length&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Nothing matches.</span>}</div>
+      {SellerLeave.edited()&&<div style={{marginTop:10}}><span role="button" data-testid="seller-leave-reset" onClick={()=>{ SellerLeave.reset(); bump(x=>x+1); }} style={{fontSize:13,fontFamily:C.P,color:T.mid,textDecoration:'underline',cursor:'pointer'}}>Back to everything on the shortlist</span></div>}
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14,marginTop:16}}>
         <div><div style={lab}>Your name</div><input data-testid="seller-leave-name" value={rep.name||''} onChange={e=>setRep({name:e.target.value})} placeholder="Who the buyer met" style={_sField}/></div>
         <div><div style={lab}>How to reach you</div><input data-testid="seller-leave-contact" value={rep.contact||''} onChange={e=>setRep({contact:e.target.value})} placeholder="Phone or email" style={_sField}/></div></div>
@@ -52,7 +55,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
           <div style={{...P,fontSize:'11px',color:mid,marginTop:2}}>{b.place}</div>
           <div style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:8}}>{b.about}</div>
           {b.opening&&<div style={{marginTop:12}}><div style={cap}>Where it goes · {b.opening.title}</div><div style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:3}}>{b.opening.line}</div></div>}
-          <div style={{marginTop:12,paddingLeft:10,borderLeft:`3px solid ${ink}`}}><div style={{...P,fontSize:'13px',lineHeight:1.5,fontWeight:500}}>{b.say}</div></div>
+          {b.say&&<div data-testid="seller-leave-say" style={{marginTop:12,paddingLeft:10,borderLeft:`3px solid ${ink}`}}><div style={{...P,fontSize:'13px',lineHeight:1.5,fontWeight:500}}>{b.say}</div></div>}
           {b.dishes.length>0&&<div style={{marginTop:12}}><div style={cap}>On your menu</div>{b.dishes.map((d,k)=><div key={k} style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:3}}><span style={{fontWeight:600}}>{d.name}.</span>{d.why?' '+d.why:''}</div>)}</div>}
         </div>
         <div data-testid="seller-leave-price" style={{width:172,flexShrink:0,border:`1px solid ${rule}`,padding:'12px 14px',alignSelf:'flex-start'}}>
@@ -64,7 +67,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
         </div></div>)}
       {D.grid.rows.length>0&&<div data-testid="seller-leave-grid" style={{borderTop:`1px solid ${rule}`,marginTop:18,paddingTop:18,breakInside:'avoid'}}>
         <div style={cap}>Across your menu</div>
-        <table style={{width:'100%',borderCollapse:'collapse',marginTop:8,tableLayout:'fixed'}}><thead><tr><th style={{width:'34%'}}/>{D.bottles.map(b=><th key={b.id} style={{...P,fontSize:'10px',fontWeight:600,lineHeight:1.3,padding:'0 6px 8px',textAlign:'center',verticalAlign:'bottom'}}>{b.name}</th>)}</tr></thead>
+        <table style={{width:'100%',borderCollapse:'collapse',marginTop:8,tableLayout:'fixed'}}><thead><tr><th style={{width:'34%'}}/>{D.bottles.map(b=><th key={b.id} style={{...P,fontSize:'10px',fontWeight:600,lineHeight:1.3,padding:D.turn?'0 0 8px':'0 6px 8px',textAlign:'center',verticalAlign:'bottom'}}>{D.turn?<span style={{display:'inline-block',writingMode:'vertical-rl',transform:'rotate(180deg)',textAlign:'left',maxHeight:150,overflow:'hidden'}}>{b.name}</span>:b.name}</th>)}</tr></thead>
           <tbody>{D.grid.rows.map(r=><tr key={r.dish.id}><td style={{...P,fontSize:'11.5px',padding:'6px 0',borderTop:`1px solid ${rule}`}}>{r.dish.name}</td>{r.cells.map((on,k)=><td key={k} style={{textAlign:'center',borderTop:`1px solid ${rule}`,padding:'6px 0'}}>{on&&<span data-testid="seller-leave-dot" style={{display:'inline-block',width:10,height:10,borderRadius:'50%',background:ink}}/>}</td>)}</tr>)}
             <tr><td style={{...cap,padding:'8px 0',borderTop:`2px solid ${ink}`}}>Dishes it pours with</td>{D.grid.covered.map((n,k)=><td key={k} style={{...P,fontSize:'13px',fontWeight:600,textAlign:'center',borderTop:`2px solid ${ink}`,padding:'8px 0'}}>{n}</td>)}</tr></tbody></table>
         {D.grid.more>0&&<div style={{...P,fontSize:'10.5px',color:mid,marginTop:6}}>And {D.grid.more} more of your dishes.</div>}</div>}

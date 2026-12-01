@@ -80,7 +80,7 @@ function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), P=f.pitch, M=n=>Tea
 /* Who wrote the brief's words, and Vinny writing them now: one call (SellerVinny.write), a minute or two. Both stay
    to compare where a restaurant has a hand-written brief too. Nothing here says what a call costs. */
 function SellerWriter(){ const T=useTheme(), acc=_sAcc(), [state,setState]=React.useState({busy:false,err:null,note:null}), b=SellerMatch.briefs(), who=SellerMatch.writer(), cap={..._sCaps,fontSize:'10px',color:T.mid}, names={hand:'By hand',vinny:'Vinny',draft:'Vinny, faster'};
-  const miss=SellerVinny.missing(), gaps=who==='vinny'&&SellerProspect.uploaded()&&(miss.bottles.length>0||miss.openings);
+  const miss=SellerVinny.missing(), gaps=who==='vinny'&&(SellerProspect.uploaded()||SellerMatch.edited())&&(miss.bottles.length>0||miss.openings);
   const write=()=>{ setState({busy:true,err:null,note:null}); SellerVinny.write(gaps?{rest:true}:{}).then(r=>{ SellerMatch.pick('vinny'); const d=r.report.dropped.length; setState({busy:false,err:null,note:`Written: ${r.report.bottles} of ${r.report.asked} bottles, ${r.report.openings} openings, ${r.report.dishes} dish lines${d?`. ${d} line${d===1?'':'s'} left out by the checks`:''}.`}); }).catch(e=>setState({busy:false,err:(e&&e.message)||"Vinny couldn't write the brief just now.",note:null})); };
   return <div data-testid="seller-writer" style={{display:'flex',gap:'10px 14px',flexWrap:'wrap',alignItems:'center',padding:'12px 16px',border:`1px solid ${_sLine}`,marginBottom:16}}>
     <span data-cap style={cap}>The words</span>
@@ -182,11 +182,14 @@ function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc
     <div style={{display:'flex',gap:16,alignItems:'flex-start',flexWrap:'wrap'}}>
       <_SScore f={f}/>
       <div style={{flex:'1 1 240px',minWidth:0}}>
-        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}</div>
+        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}</div>
         <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:5,cursor:'pointer'}}>{_sName(i)}</div>
         <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:4,lineHeight:1.45}}>{SellerMatch.placeLine(i)}{f.shape.grapes.length?` · ${f.shape.grapes.slice(0,3).join(', ')}`:''}{i.basis.grapes==='estimate'?' (typical, not on the sheet)':''} · {i.listingLabel}</div>
       </div>
-      <div data-testid="seller-bottle-view" role="group" aria-label="How much to show" style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`,flexShrink:0}}>{seg(shut,'Summary','seller-view-summary')}{seg(!shut,'Full pitch','seller-view-full')}</div>
+      <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:10,flexShrink:0}}>
+        <div data-testid="seller-bottle-view" role="group" aria-label="How much to show" style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(shut,'Summary','seller-view-summary')}{seg(!shut,'Full pitch','seller-view-full')}</div>
+        <span role="button" tabIndex={0} data-cap data-testid="seller-bottle-remove" aria-label={`Take ${_sName(i)} off the shortlist`} onClick={()=>SellerMatch.setShort(i.id,false)} onKeyDown={e=>{ if(e.key==='Enter') SellerMatch.setShort(i.id,false); }} style={{..._sCaps,fontSize:'11px',color:T.mid,cursor:'pointer',borderBottom:`1px solid ${_sLine}`,paddingBottom:1}}>Take off the shortlist</span>
+      </div>
     </div>
     {P.say&&<div data-testid="seller-say" style={{margin:'16px 0',padding:'13px 16px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07)}}><div style={{..._sCaps,fontSize:'10px',color:acc,marginBottom:5}}>One thing to say</div><div style={{fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{P.say}</div></div>}
     {!P.say&&<div style={{height:16}}/>}
@@ -198,15 +201,32 @@ function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc
       {shut&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{holds}</span>}
     </div>
   </div></div>; }
-function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), [shut,setShut]=React.useState(()=>Object.fromEntries(B.shortlist.map((f,k)=>[f.item.id,k>=1&&f.item.id!==focus]))), all=B.shortlist.every(f=>shut[f.item.id]), none=B.shortlist.every(f=>!shut[f.item.id]);
+const _sFieldS={width:'100%',boxSizing:'border-box',background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.22)',color:'#fff',padding:'10px 12px',fontSize:15,fontFamily:C.P,outline:'none'};
+function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), [shut,setShut]=React.useState(()=>Object.fromEntries(B.shortlist.map((f,k)=>[f.item.id,k>=1&&f.item.id!==focus]))), isShut=id=>shut[id]!==false, all=B.shortlist.every(f=>isShut(f.item.id)), none=B.shortlist.every(f=>!isShut(f.item.id)), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false);
+  const has=new Set(B.shortlist.map(f=>f.item.id)), more=SellerMatch.pool(has,q), back=SellerMatch.dropped(), full=SellerMatch.shortFull(), unwritten=B.shortlist.filter(f=>!f.pitch.written).length, writing=busy||SellerVinny.writing();
+  const write=()=>{ setBusy(true); SellerVinny.write({rest:true}).then(()=>SellerMatch.pick('vinny')).catch(()=>{}).then(()=>setBusy(false)); };
+  const row=(f,act)=><div key={f.item.id} data-testid="seller-short-row" data-id={f.item.id} style={{display:'flex',gap:14,alignItems:'center',padding:'11px 0',borderTop:`1px solid ${_sLine}`}}>
+    <_SScore f={f} small/>
+    <div style={{flex:1,minWidth:0}}><div role="button" onClick={()=>open(f.item.id)} style={{fontSize:15,fontFamily:C.P,color:T.ink,cursor:'pointer'}}>{_sName(f.item)}</div>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2,lineHeight:1.4}}>{f.fills.length?f.fills.filter(o=>o.kind!=='house').concat(f.fills).slice(0,1).map(o=>o.title).join(''):'Fits their prices, but answers no opening on their list'} · {TeamData.money(Math.round(f.landing.bottle))} on their list</div></div>
+    {act}</div>;
   const setAll=v=>setShut(Object.fromEntries(B.shortlist.map(f=>[f.item.id,v]))), seg=(on,label,tid,v)=><span role="button" data-pill data-testid={tid} aria-pressed={on} onClick={()=>setAll(v)} style={{..._sCaps,padding:'8px 13px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>;
   return <div data-testid="seller-shortlist">
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,flexWrap:'wrap',marginBottom:20}}>
       <div style={{minWidth:0}}><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>{B.shortlist.length} bottles to take to <span style={{fontWeight:500,color:acc}}>{B.venue.name}</span>.</div>
-        <div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8,lineHeight:1.5}}>Best fit first, with no more than {SellerMatch.PER_HOUSE} from one house and one bottle for each opening, so the visit covers the list. A bottle's name opens its wine card.</div>
+        <div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8,lineHeight:1.5}}>Best fit first. We start it with no more than {SellerMatch.PER_HOUSE} from one house and one bottle for each opening, so the visit covers the list, and it's yours to change: take a bottle off, or add your own at the foot. A bottle's name opens its wine card.</div>
+        {unwritten>0&&<div data-testid="seller-short-unwritten" style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:12}}><span style={{fontSize:14,fontFamily:C.P,color:'#F2B84B'}}>{unwritten} {unwritten===1?'bottle has':'bottles have'} no pitch yet.</span>{writing?<span style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing… a minute or two</span>:<TeamBtn small primary onClick={write} testid="seller-short-write">Have Vinny write {unwritten===1?'it':'them'}</TeamBtn>}</div>}
         <div style={{marginTop:12}}><_SLegend/></div></div>
       <div><div data-cap style={{..._sCaps,fontSize:'10px',color:T.mid,marginBottom:6}}>Show every bottle as</div><div data-testid="seller-view-all" role="group" style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(all,'Summaries','seller-all-summary',true)}{seg(none,'Full pitches','seller-all-full',false)}</div></div></div>
-    <div style={{display:'flex',flexDirection:'column',gap:16}}>{B.shortlist.map(f=><SellerBottle key={f.item.id} f={f} focus={focus===f.item.id} shut={!!shut[f.item.id]} toggle={()=>setShut(s=>({...s,[f.item.id]:!s[f.item.id]}))} open={open}/>)}</div>
+    <div style={{display:'flex',flexDirection:'column',gap:16}}>{B.shortlist.map(f=><SellerBottle key={f.item.id} f={f} focus={focus===f.item.id} shut={isShut(f.item.id)} toggle={()=>setShut(s=>({...s,[f.item.id]:!isShut(f.item.id)}))} open={open}/>)}</div>
+    {!B.shortlist.length&&<div data-testid="seller-short-empty" style={{fontSize:15,fontFamily:C.P,color:T.ink2,padding:'8px 0 4px'}}>Nothing on the shortlist. Add a bottle below, or go back to the one we suggested.</div>}
+    {back.length>0&&<_SCard title="Taken off" right={`${back.length}`} style={{marginTop:18}} testid="seller-short-off">
+      {back.map(f=>row(f,<TeamBtn small onClick={()=>SellerMatch.setShort(f.item.id,true)} testid="seller-short-back">Put back</TeamBtn>))}</_SCard>}
+    <_SCard title="Add a bottle" right={full?`The shortlist holds ${SellerMatch.SHORT_CAP} at most`:null} style={{marginTop:18}} testid="seller-short-add">
+      <input data-testid="seller-short-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search the catalogue by name" style={{..._sFieldS,marginBottom:6}}/>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,margin:'6px 0 4px'}}>{q.trim()?`${more.length?'Matching':'No'} wines that can go on their list`:'The next best fits'}</div>
+      {more.map(f=>row(f,<TeamBtn small primary disabled={full} onClick={()=>SellerMatch.setShort(f.item.id,true)} testid="seller-short-add-go">Add</TeamBtn>))}</_SCard>
+    {SellerMatch.edited()&&<div style={{marginTop:16,display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}><TeamBtn small onClick={()=>SellerMatch.resetShort()} testid="seller-short-reset">Back to the suggested shortlist</TeamBtn><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Undoes what you added and took off.</span></div>}
   </div>; }
 
 /* ---- the whole catalogue against this list ---- */
@@ -266,7 +286,10 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
         {f.out?<div style={{...line,color:T.ink}}>{f.out}.</div>:<>
           <div style={{display:'flex',gap:14,alignItems:'center'}}><_SScore f={f}/><div style={{minWidth:0}}><div style={{..._sCaps,color:_sFit(f.score)}}>{f.fills.length?f.word:'No opening'}</div><div style={{fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:4}}>{f.pitch.say||(f.fills.length?`Answers: ${f.fills.map(o=>o.title).join('; ')}.`:'It fits their prices, but fills nothing their list is missing.')}</div></div></div>
           <div style={{marginTop:14}}><_SPrices f={f} cols={2}/></div>
-          <_SPitch f={f} open={open}/></>}
+          <_SPitch f={f} open={open}/>
+          {(()=>{ const on=SellerMatch.shortlist().some(x=>x.item.id===i.id), full=!on&&SellerMatch.shortFull(); return <div style={{marginTop:16,paddingTop:14,borderTop:`1px solid ${_sLine}`,display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+            <TeamBtn small primary={!on} disabled={full} onClick={()=>SellerMatch.setShort(i.id,!on)} testid="seller-card-short">{on?'Take off the shortlist':'Add to the shortlist'}</TeamBtn>
+            <span data-testid="seller-card-short-state" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{on?'On your shortlist for this visit.':full?`The shortlist holds ${SellerMatch.SHORT_CAP} at most.`:'Not on your shortlist.'}</span></div>; })()}</>}
       </div>
 
       {wine&&i.style&&sec('Taste profile',<div style={{display:'grid',gridTemplateColumns:'auto auto minmax(0,1fr)',gap:'9px 14px',alignItems:'center'}}>{_S_TRAITS.filter(([k])=>k!=='tannin'||['red','fortified','orange'].includes(i.type)).map(([k,l,how])=><React.Fragment key={k}>

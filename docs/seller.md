@@ -136,16 +136,40 @@ Then redeploy (any push does). In the app: Prospects → Sign in to share. To ad
 
 The password is kept in the browser that signed in, so sign out on a shared computer.
 
+## The shortlist is the rep's to change
+
+The engine suggests the shortlist (`SellerMatch._auto`: best fit first, no more than two from one house, one bottle for
+each opening). From there it's the rep's. On the Shortlist tab every bottle has "Take off the shortlist", what was taken
+off waits under Taken off with Put back, and Add a bottle lists the next best fits or, with a name typed, any wine in the
+catalogue that can go on this prospect's list. A wine card anywhere has the same switch. "Back to the suggested
+shortlist" undoes it all.
+
+The changes are kept with the prospect as `short` {add, drop} (`SellerProspect.note`), so they follow it to another
+device and to a colleague. `SellerMatch.shortlist()` is the suggestion less `drop` plus `add`, still best fit first,
+`SHORT_CAP` (20) at most. A bottle the list rules out (too cheap for it, already ours, a spirit) can't be added. Everything
+that reads the shortlist follows: the brief Vinny writes, What to bring, the cheat sheet, practice, Ask Vinny, the visit's
+outcome and the leave-behind.
+
+An added bottle has no pitch until Vinny writes one. The Shortlist says how many are waiting and has Vinny write only
+those (`SellerVinny.write({rest:true})`, which now keeps what's already written for any prospect, the sample too). An
+added bottle that answers no opening still gets its prices, the dishes it suits and its fit score.
+
 ## The leave-behind
 
 The page a rep hands or sends the buyer after the visit (`SellerLeave` in `seller-leave.js`, the Leave-behind tab). It exists because the document is where a buyer compares us with anyone else: a competitor's export is a slide per wine with a generic sentence and one flat margin. Ours is three or four bottles, each tied to the opening on the buyer's own list it answers, where it would sit on that list at the markup the list already uses (with the wines either side of it), what the buyer pays, the dishes on their menu it pours with, and a grid of those bottles against the menu.
 
-- Only a bottle with a written pitch can go on it. Every sentence is the brief's own (the opening's line, the one thing to say, a dish's reason), already said to the buyer; nothing is assembled for the page.
+- Every bottle on the shortlist goes on it; one with no written pitch yet shows its facts and prices and no line to say. Every sentence is the brief's own (the opening's line, the one thing to say, a dish's reason), already said to the buyer; nothing is assembled for the page.
 - It never shows the fit score, an objection, stock, or anything meant for the rep.
 - The rep picks the bottles (four to start, six at most), adds their name, how to reach them and a note in their own words, and can leave off what the buyer pays. The name and contact are kept on the device (`vagency_rep_v1`).
 - Print or save as PDF from the browser. Editable Word and PowerPoint exports are not built.
 
 The Brief opens on the steps of a visit (`SellerNext`): read the pitches, pack the bottles, print the cheat sheet, leave the page with the buyer. Each opens its tab and says where it stands.
+
+It features everything on the shortlist. The rep takes a bottle off this page alone, or adds one that isn't on the
+shortlist (the next best fits, or a search of the catalogue), kept with the prospect as `leave` {add, drop}; a bottle
+taken off the shortlist leaves the page with it. A bottle nobody has written about yet goes on with what it is, where it
+lands, what they pay and the dishes it pours with, and no line to say; the setup card says how many and sends the rep to
+the Shortlist to have Vinny write them. With more than six bottles the menu grid turns its column names on their side.
 
 ## Accounts and catalogue sync, as previews
 

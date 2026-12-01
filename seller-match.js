@@ -246,12 +246,31 @@ const SellerMatch = {
   all(){ if(this._all&&this._allFor===TeamData.get()) return this._all; this._all=SellerCatalogue.items().map(i=>this.fit(i)).sort((a,b)=>b.score-a.score||a.item.price-b.item.price); this._allFor=TeamData.get(); return this._all; },
   /* The bottles to take to the meeting: best fit first, but no more than PER_HOUSE from one house or PER_OPEN for one
      opening, so the visit covers the list rather than making one point six times. */
-  SHORT_MAX:12, SHORT_MIN:3, NAMES:3, PER_HOUSE:2, PER_OPEN:1,
-  shortlist(n=this.SHORT_MAX){ const picked=[], house={}, open={};
+  SHORT_MAX:12, SHORT_MIN:3, SHORT_CAP:20, MORE:8, NAMES:3, PER_HOUSE:2, PER_OPEN:1,
+  _auto(n=this.SHORT_MAX){ const picked=[], house={}, open={};
     this.all().filter(f=>!f.out&&f.fills.length&&f.score>=this.SHOW-10).forEach(f=>{ if(picked.length>=n||(f.score<this.SHOW&&picked.length>=this.SHORT_MIN)) return; const h=f.item.supplier||f.item.producer, first=f.fills.find(o=>o.kind!=='house')||f.fills[0];
       if((house[h]||0)>=this.PER_HOUSE||(open[first.k]||0)>=this.PER_OPEN) return; if(picked.some(p=>p.item.producer===f.item.producer&&p.item.name===f.item.name)) return; if(picked.some(p=>(p.item.supplier||p.item.producer)===h&&p.primary.k===first.k)) return; // one house answers an opening once
       house[h]=(house[h]||0)+1; open[first.k]=(open[first.k]||0)+1; picked.push({...f,primary:first}); });
     return picked; },
+  /* The shortlist is the rep's to change: `_auto` is what the engine suggests, and the rep takes bottles off it and adds
+     others (any catalogue wine that can go on this list), kept with the prospect as `short` {add, drop}, so it follows
+     the prospect to another device. Still best fit first, SHORT_CAP at most since Vinny writes about each. */
+  edits(){ const e=SellerProspect.noted('short'), a=x=>Array.isArray(x)?x.filter(s=>typeof s==='string'):[]; return {add:a(e&&e.add),drop:a(e&&e.drop)}; },
+  shortlist(n=this.SHORT_MAX){ const e=this.edits(), drop=new Set(e.drop), out=this._auto(n).filter(f=>!drop.has(f.item.id)), has=new Set(out.map(f=>f.item.id));
+    e.add.forEach(id=>{ if(has.has(id)||out.length>=this.SHORT_CAP) return; const f=this.all().find(x=>x.item.id===id); if(!f||f.out) return; has.add(id); out.push({...f,primary:f.fills.find(o=>o.kind!=='house')||f.fills[0]||null,added:true}); });
+    return out.sort((a,b)=>b.score-a.score); },
+  _tell(){ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
+  canShort(id){ const f=this.all().find(x=>x.item.id===id); return !!f&&!f.out; },
+  shortFull(){ return this.shortlist().length>=this.SHORT_CAP; },
+  setShort(id,on){ const e=this.edits(), auto=new Set(this._auto().map(f=>f.item.id)), add=e.add.filter(x=>x!==id), drop=e.drop.filter(x=>x!==id);
+    if(on&&!this.canShort(id)) return; if(on&&!auto.has(id)) add.push(id); if(!on&&auto.has(id)) drop.push(id); SellerProspect.note('short',add.length||drop.length?{add,drop}:null); this._tell(); },
+  resetShort(){ SellerProspect.note('short',null); this._tell(); },
+  /* What the rep took off the suggested shortlist (to put back), and whether anything was changed at all. */
+  dropped(){ const d=new Set(this.edits().drop); return this._auto().filter(f=>d.has(f.item.id)); },
+  edited(){ const e=this.edits(); return e.add.length+e.drop.length>0; },
+  /* Bottles to add: the best fits not in `has`, or with words typed, any wine that can go on the list whose name holds them. */
+  pool(has,q,n=this.MORE){ const w=this._norm(q||'').split(' ').filter(Boolean), d=new Set(this.edits().drop);
+    return this.all().filter(f=>!f.out&&!has.has(f.item.id)&&(w.length?w.every(t=>this._norm(SellerCatalogue.label(f.item)+' '+(f.item.vintage||'')).includes(t)):f.fills.length>0&&!d.has(f.item.id))).slice(0,n); },
   /* Each opening with the catalogue wines that fill it, best first: what the visit can answer, and what it can't. */
   answered(opt){ const all=this.all().filter(f=>!f.out), M=n=>TeamData.money(Math.round(n)), list=this.list();
     return this.openings().map(o=>{ const wines=all.filter(f=>f.fills.some(x=>x.k===o.k)), top=wines[0], facts=[];
