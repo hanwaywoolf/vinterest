@@ -29,7 +29,7 @@ function TeamWelcome({onDone,demos}){ const T=useTheme(), cr=T.lift(C.cr);
   let body;
   if(!Account.available()) body=null;
   else if(step==='start') body=<>
-    {head('Your restaurant\'s wine, learnt by the whole floor.','The staff app for restaurants on Vinterest Teams. Your manager gives you a code to join. Sign in with your email: we send you a 6-digit code, no password to remember.')}
+    {head('Your restaurant\'s wine, learned by the whole floor.','The staff app for restaurants on Vinterest Teams. Your manager gives you a code to join. Sign in with your email: we send you a 6-digit code, no password to remember.')}
     <div style={{display:'flex',flexDirection:'column',gap:10,marginTop:14}}>
       {choice('tw-join','Join my team','My manager gave me a code.',()=>{ setIntent('join'); setStep('email'); })}
       {choice('tw-signin','I\'m already on a team','Sign in on this phone.',()=>{ setIntent(null); setStep('email'); })}

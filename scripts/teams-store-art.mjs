@@ -35,12 +35,12 @@ const header = page(3840, 1646, `
   <div class="glow" style="left:1020px;top:-260px;width:1800px;height:1500px;background:radial-gradient(closest-side,rgba(201,169,110,.16),transparent)"></div>
   <div class="glow" style="left:-300px;top:500px;width:1500px;height:1400px;background:radial-gradient(closest-side,rgba(139,26,47,.28),transparent)"></div>
   <div class="glow" style="left:2700px;top:-300px;width:1500px;height:1400px;background:radial-gradient(closest-side,rgba(139,26,47,.24),transparent)"></div>
-  ${phone('03-today', { x: 60, y: 300, w: 520, r: -9, o: 0.92 })}
-  ${phone('04-card', { x: 520, y: 170, w: 560, r: -3 })}
-  ${phone('08-guest', { x: 2760, y: 170, w: 560, r: 3 })}
-  ${phone('09-ask', { x: 3260, y: 300, w: 520, r: 9, o: 0.92 })}
+  ${phone('03-today', { x: 300, y: 380, w: 410, r: -6, o: 0.92 })}
+  ${phone('04-card', { x: 690, y: 330, w: 420, r: -2 })}
+  ${phone('08-guest', { x: 2730, y: 330, w: 420, r: 2 })}
+  ${phone('09-ask', { x: 3130, y: 380, w: 410, r: 6, o: 0.92 })}
   <div style="position:absolute;left:1097px;top:493px;width:1646px;height:661px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px;text-align:center">
-    <div id="key" style="display:flex;flex-direction:column;align-items:center;gap:40px">${logo(50)}<h1 style="font-size:96px">Your wine list,<br><b>learnt by the<br>whole floor.</b></h1></div></div>`);
+    <div id="key" style="display:flex;flex-direction:column;align-items:center;gap:40px">${logo(50)}<h1 style="font-size:96px">Your wine list,<br><b>learned by the<br>whole floor.</b></h1></div></div>`);
 
 // Search results: the line on the left of the safe area, a wine's card and a guest at the table on the right.
 const search = page(3840, 2560, `
@@ -62,6 +62,9 @@ try {
     const raw = path.join('dist', name + '.raw.png'), out = path.join(OUT, name + '.png');
     const box = await pg.evaluate(() => { const k = document.getElementById('key') || document.querySelector('h1').parentElement; const r = k.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
     console.log(name, 'key art', box.join(' '));
+    const edge = await pg.evaluate(() => { const rs = [...document.querySelectorAll('.phone')].map((p) => p.getBoundingClientRect()); if (!rs.length) return null;
+      return { left: Math.round(Math.min(...rs.map((r) => r.left))), right: Math.round(innerWidth - Math.max(...rs.map((r) => r.right))), top: Math.round(Math.min(...rs.map((r) => r.top))), bottom: Math.round(innerHeight - Math.max(...rs.map((r) => r.bottom))) }; });
+    console.log(name, 'phones clear of the edges by', JSON.stringify(edge));
     await pg.screenshot({ path: raw }); await pg.close();
     // Apple refuses an alpha channel: flatten to plain RGB.
     const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-pix_fmt', 'rgb24', out]);
