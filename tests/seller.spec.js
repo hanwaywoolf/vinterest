@@ -829,6 +829,8 @@ test('Vinny writes one thing to say for each spirit, and a line that breaks the 
     }; if (ids[4]) lines[ids[4][0]] = 'Your back bar runs to plenty of whisky and nothing from Kentucky either.'; // repeats another line's phrasing
     window.claude = { complete: async (o) => { window.__bar.push({ purpose: o.purpose, text: o.messages[0].content }); return JSON.stringify({ spirits: lines }); } }; }, ids);
   const before = await page.evaluate(() => SellerBar.rows().map((r) => SellerBar.lineFor(r)));
+  expect(before.every((x) => typeof x === 'string' && x.length > 20)).toBe(true); // every spirit has its saved line, said to the buyer
+  expect(before.join(' ')).not.toMatch(/\b[Tt]heir (back )?bar\b|\b[Tt]hey pour\b/);
   const r = await page.evaluate(async () => { const d = SellerMatch.written(), had = d && d.spirits ? Object.keys(d.spirits).length : 0; const out = await SellerBar.write(); return { out, had, doc: SellerVinny.held(), bottles: Object.keys(SellerVinny.held().bottles).length }; });
   expect(r.out.asked).toBe(ids.length); expect(r.out.written).toBe(2);
   expect(r.out.dropped.map((d) => d.why)).toEqual(expect.arrayContaining(['talks about the buyer', 'an amount the facts never gave']));
@@ -841,9 +843,9 @@ test('Vinny writes one thing to say for each spirit, and a line that breaks the 
   expect(sent[0].text).not.toMatch(/\d+ (glasses|bottles|cases) (a|per) (night|week|month)/i);
   // On the card: the line under the bottle it was written for, and a button for the rest.
   await expect(page.getByTestId('seller-beyond-say').first()).toContainText('next bottle from the same house');
-  await expect(page.getByTestId('seller-beyond-write')).toBeVisible();
+  // The sample's lines are Vinny's own, saved with its brief, so nothing is left to write.
+  expect(await page.evaluate(() => SellerBar.unwritten().length)).toBe(0); await expect(page.getByTestId('seller-beyond-write')).toHaveCount(0);
   // A line written for one place is held back when the bottle's place or price changes.
   const held = await page.evaluate((id) => { const r = SellerBar.rows().find((x) => x.id === id); return [SellerBar.lineFor(r) != null, SellerBar.lineFor({ ...r, kind: 'swap' === r.kind ? 'missing' : 'swap' }), SellerBar.lineFor({ ...r, cost: '$1.00' })]; }, ids[0][0]);
   expect(held).toEqual([true, null, null]);
-  expect(Array.isArray(before)).toBe(true);
 });
