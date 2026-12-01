@@ -20,6 +20,12 @@ build is ready in the repo; what's below is done once, by hand, in Apple's and G
   `.github/workflows/teams-play.yml` (Actions → Teams Google Play → Run workflow). They use the same
   secrets as the consumer app's workflows: no new keys.
 
+- `docs/teams-store-listing.md`: the listing text for both stores (name, subtitle, keywords, descriptions), each
+  checked against its store's limit, and `npm run store:teams:shots` (`scripts/teams-store-shots.mjs`, after
+  `npm run build`): the iPhone, iPad and Android screenshots and Play's feature graphic, from the built app on The
+  Larkspur, in `assets/teams/store/`. The Teams TestFlight and Google Play workflows are on main (PR #103), so Actions
+  offers them; run them with "Use workflow from" set to the branch that holds the Teams app.
+
 ## Apple, once
 
 1. In the Apple Developer site, Certificates, Identifiers & Profiles → Identifiers → +, an App ID

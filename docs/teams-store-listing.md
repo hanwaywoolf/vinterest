@@ -1,0 +1,73 @@
+# Vinterest Teams: store listing text
+
+The words for the App Store and Google Play listings (docs/teams-store.md has the steps). Each has the store's limit
+beside it, checked when this was written. Nothing here claims a result the app hasn't measured: no "sell more wine",
+no figures. If the app changes what it does, change this with it.
+
+## Both stores
+
+Name (30): **Vinterest Teams: Wine Training**
+
+Name under the icon: Vinterest Teams (set in the build, not here).
+
+## App Store
+
+Subtitle (30): Staff training for restaurants
+
+Promotional text (170, can change without a new version):
+> Train your floor on your own wine list and menu: a card for every wine, pairings for every dish, a daily drill, and a guest at the table to practise on.
+
+Keywords (100, comma-separated, no spaces after commas; the name and subtitle already count, so their words aren't repeated):
+> sommelier,server,menu,pairing,hospitality,front of house,wine list,quiz,learn,bar,allergen
+
+Category: Business. Secondary: Education.
+
+Description (4,000): the shared description below.
+
+## Google Play
+
+Short description (80):
+> Train your front-of-house team on your wine list and menu, a few minutes a day.
+
+Full description (4,000): the shared description below.
+
+Category: Business. Tags: Education, Productivity.
+
+## The shared description
+
+Vinterest Teams trains your front-of-house team on your own wine list and menu, a few minutes a day.
+
+Every wine on your list gets a staff card: how it tastes, a line to say to a guest, the dishes it goes with and what to offer instead. Every dish gets its pairings. Your team learns them in a short daily drill that brings back what each person is starting to forget, and moves on once they know it.
+
+PRACTISE WITH VINNY
+Ask Vinny about the list mid-shift and get a quick answer in plain words. Or practise with a guest at the table: Vinny plays the guest, you answer out loud or in writing, and you're marked on what you suggested and why.
+
+BEFORE SERVICE
+Managers read the chef's specials from a photo of the board, confirm the allergens with the kitchen, pick the wine to pour with each, and send the pre-shift briefing. Everyone reads it before they start, and the manager can see who has.
+
+FOR MANAGERS
+The console shows who's ready for the floor, which wines your team is trained on and which ones they sell, and where training is thinnest. Bring in sales from your POS, set the minimum each role needs, and ask Vinny for a training plan for one person in your own words.
+
+ALLERGENS
+The app only shows allergens your kitchen has confirmed, and trains everyone on them.
+
+YOUR TEAM, YOUR DATA
+Each person sees their own progress and their own sales. Managers see the team's training. Practice out loud stays private to the person who did it.
+
+HOW TO JOIN
+Vinterest Teams is for restaurants that use it. Your manager gives you a code to join, and you sign in with your email: no password to remember. To bring it to your restaurant, visit vinterest.team.
+
+Want to look first? Open The Larkspur, a demo restaurant, from the first screen. No sign-in needed.
+
+## Pictures
+
+All from `npm run store:teams:shots` (`scripts/teams-store-shots.mjs`, after `npm run build`), on The Larkspur:
+
+- App Store, iPhone 6.9-inch (1320 × 2868): `assets/teams/store/iphone/`
+- App Store, iPad 13-inch (2064 × 2752): `assets/teams/store/ipad/`
+- Google Play phone (1080 × 2160): `assets/teams/store/android/`
+- Google Play feature graphic (1024 × 500): `assets/teams/store/play-feature-graphic.png`
+- Google Play icon (512 × 512): `assets/teams/android/play-icon-512.png`
+
+Upload them in their numbered order: the special read from the chef's board, the briefing, Today, a wine's card, a drill
+question, a guest at the table. The iPad set opens on the manager's console instead of the special.
