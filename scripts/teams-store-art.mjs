@@ -14,15 +14,24 @@ const OUT = 'assets/teams/store', port = 4195, SHOTS = path.join(OUT, 'iphone');
 const server = spawn('node', ['scripts/serve.mjs', 'dist', String(port)], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 800));
 for (const f of ['03-today', '04-card', '05-dish', '08-guest', '09-ask']) fs.copyFileSync(path.join(SHOTS, f + '.jpg'), path.join('dist', `store-art-${f}.jpg`));
+// The console's dashboard on The Larkspur, as vinterest.team shows it (npm run site:teams:shots).
+fs.copyFileSync('site/teams/img/scenes/dash.jpg', 'dist/store-art-console.jpg');
 
 // The Teams logo as the feature graphic and vinterest.team draw it: the mark, with TEAMS spread under it.
 const logo = (h) => `<div class="tlogo" style="--h:${h}px"><div class="mark"><img src="/logo.png" alt=""></div><div class="word"><span>T</span><span>E</span><span>A</span><span>M</span><span>S</span></div></div>`;
 const phone = (shot, { x, y, w, r = 0, o = 1 }) => `<div class="phone" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg);opacity:${o}"><img src="/store-art-${shot}.jpg" alt=""></div>`;
+// A laptop with the console on its screen: the top of the dashboard at 16:10, a dark bezel and a base.
+const laptop = ({ x, y, w }) => `<div class="laptop" style="left:${x}px;top:${y}px;width:${w}px"><div class="lid"><div class="screen"><img src="/store-art-console.jpg" alt=""></div></div><div class="base"></div></div>`;
 const page = (w, h, body) => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/fonts/fonts.css"><style>
   *{box-sizing:border-box;margin:0} body{width:${w}px;height:${h}px;overflow:hidden;background:#000;color:#fff;font-family:Poppins,sans-serif;position:relative}
   .glow{position:absolute;border-radius:50%;pointer-events:none}
   .phone{position:absolute;border-radius:7.5%/3.6%;border:solid #1c1c1c;border-width:calc(var(--b,1)*14px);box-shadow:0 0 0 2px rgba(255,255,255,.13),0 60px 140px rgba(0,0,0,.75);overflow:hidden;background:#000}
   .phone img{display:block;width:100%}
+  .laptop{position:absolute}
+  .laptop .lid{background:#151515;border-radius:2.2% 2.2% 0 0/3.4% 3.4% 0 0;padding:2.4% 2.4% 3.2%;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 70px 160px rgba(0,0,0,.8)}
+  .laptop .screen{aspect-ratio:16/10;overflow:hidden;background:#000}
+  .laptop .screen img{display:block;width:100%}
+  .laptop .base{width:112%;margin-left:-6%;height:calc(var(--w,1)*0px + 3.6%);aspect-ratio:30/1;background:linear-gradient(#3a3a3a,#1d1d1d);border-radius:0 0 40% 40%/0 0 100% 100%;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
   .tlogo{display:inline-block;--imgH:calc(var(--h)/.634);--imgW:calc(var(--imgH)*4.848);--w:calc(var(--imgW)*.919);width:var(--w)}
   .tlogo .mark{width:var(--w);height:var(--h);overflow:hidden;position:relative}
   .tlogo .mark img{position:absolute;left:calc(var(--imgW)*-.0378);top:calc(var(--imgH)*-.183);width:var(--imgW);height:var(--imgH);max-width:none;filter:invert(1)}
@@ -30,7 +39,8 @@ const page = (w, h, body) => `<!doctype html><meta charset="utf-8"><link rel="st
   h1{font-weight:300;letter-spacing:-.01em;line-height:1.1} h1 b{font-weight:500;color:#C9A96E}
 </style>${body}`;
 
-// Header: the line in the safe area's middle; two phones each side, outside it, for the wider screens.
+// Header: the line over the console on a laptop, in the safe area's middle; two phones each side, outside it, for the
+// wider screens.
 const header = page(3840, 1646, `
   <div class="glow" style="left:1020px;top:-260px;width:1800px;height:1500px;background:radial-gradient(closest-side,rgba(201,169,110,.16),transparent)"></div>
   <div class="glow" style="left:-300px;top:500px;width:1500px;height:1400px;background:radial-gradient(closest-side,rgba(139,26,47,.28),transparent)"></div>
@@ -39,18 +49,23 @@ const header = page(3840, 1646, `
   ${phone('04-card', { x: 690, y: 330, w: 420, r: -2 })}
   ${phone('08-guest', { x: 2730, y: 330, w: 420, r: 2 })}
   ${phone('09-ask', { x: 3130, y: 380, w: 410, r: 6, o: 0.92 })}
-  <div style="position:absolute;left:1097px;top:493px;width:1646px;height:661px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px;text-align:center">
-    <div id="key" style="display:flex;flex-direction:column;align-items:center;gap:40px">${logo(50)}<h1 style="font-size:96px">Your wine list,<br><b>learned by the<br>whole floor.</b></h1></div></div>`);
+  <div id="key" style="position:absolute;left:1097px;top:523px;width:1646px;display:flex;flex-direction:column;align-items:center;gap:36px">
+    <h1 style="font-size:58px;text-align:center">Your wine list, <b>learned by the whole floor.</b></h1>
+    ${laptop({ x: 0, y: 0, w: 725 }).replace('style="left:0px;top:0px;', 'style="position:relative;')}</div>`);
 
-// Search results: the header's line on the left, a wine's card and a guest at the table on the right, everything at
-// least 110px inside the safe area (x 836 to 3004, y 765 to 1795), since a small screen may crop to it.
+// Search results: the header's line over the console on a laptop, with a wine's card and a guest at the table either
+// side, filling the safe area (x 836 to 3004, y 765 to 1795), since a phone may crop to it; Today and Ask Vinny further
+// out, outside it, for the screens that show the whole frame.
 const search = page(3840, 2560, `
-  <div class="glow" style="left:1700px;top:300px;width:2400px;height:2100px;background:radial-gradient(closest-side,rgba(201,169,110,.15),transparent)"></div>
-  <div class="glow" style="left:200px;top:900px;width:1800px;height:1600px;background:radial-gradient(closest-side,rgba(139,26,47,.26),transparent)"></div>
-  <div style="position:absolute;left:946px;top:875px;height:810px;display:flex;align-items:center">
-    <div id="key" style="display:flex;flex-direction:column;align-items:flex-start;gap:44px">${logo(56)}<h1 style="font-size:118px">Your wine list,<br><b>learned by the<br>whole floor.</b></h1></div></div>
-  ${phone('04-card', { x: 2180, y: 892, w: 350, r: -3 })}
-  ${phone('08-guest', { x: 2525, y: 888, w: 350, r: 3 })}`);
+  <div class="glow" style="left:1500px;top:250px;width:2600px;height:2200px;background:radial-gradient(closest-side,rgba(201,169,110,.15),transparent)"></div>
+  <div class="glow" style="left:-200px;top:700px;width:2000px;height:1800px;background:radial-gradient(closest-side,rgba(139,26,47,.28),transparent)"></div>
+  ${phone('03-today', { x: 190, y: 700, w: 520, r: -7, o: 0.9 })}
+  ${phone('09-ask', { x: 3130, y: 700, w: 520, r: 7, o: 0.9 })}
+  <div id="key" style="position:absolute;left:836px;top:805px;width:2168px;display:flex;flex-direction:column;align-items:center;gap:42px">
+    <h1 style="font-size:84px;text-align:center">Your wine list, <b>learned by the whole floor.</b></h1>
+    ${laptop({ x: 0, y: 0, w: 1150 }).replace('style="left:0px;top:0px;', 'style="position:relative;')}</div>
+  ${phone('04-card', { x: 900, y: 940, w: 355, r: -4 })}
+  ${phone('08-guest', { x: 2585, y: 940, w: 355, r: 4 })}`);
 
 const browser = await chromium.launch();
 const errors = [];
