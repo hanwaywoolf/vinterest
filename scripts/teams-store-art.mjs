@@ -40,7 +40,7 @@ const header = page(3840, 1646, `
   ${phone('08-guest', { x: 2760, y: 170, w: 560, r: 3 })}
   ${phone('09-ask', { x: 3260, y: 300, w: 520, r: 9, o: 0.92 })}
   <div style="position:absolute;left:1097px;top:493px;width:1646px;height:661px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px;text-align:center">
-    ${logo(54)}<h1 style="font-size:104px">Your wine list,<br><b>learnt by the whole floor.</b></h1></div>`);
+    <div id="key" style="display:flex;flex-direction:column;align-items:center;gap:40px">${logo(50)}<h1 style="font-size:96px">Your wine list,<br><b>learnt by the<br>whole floor.</b></h1></div></div>`);
 
 // Search results: the line on the left of the safe area, a wine's card and a guest at the table on the right.
 const search = page(3840, 2560, `
@@ -60,6 +60,8 @@ try {
     pg.on('pageerror', (e) => errors.push(e.message));
     await pg.goto(`http://localhost:${port}/store-art.html`); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
     const raw = path.join('dist', name + '.raw.png'), out = path.join(OUT, name + '.png');
+    const box = await pg.evaluate(() => { const k = document.getElementById('key') || document.querySelector('h1').parentElement; const r = k.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
+    console.log(name, 'key art', box.join(' '));
     await pg.screenshot({ path: raw }); await pg.close();
     // Apple refuses an alpha channel: flatten to plain RGB.
     const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-pix_fmt', 'rgb24', out]);
