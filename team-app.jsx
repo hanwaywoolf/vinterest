@@ -41,6 +41,8 @@ function TeamApp(){
   React.useEffect(()=>{ try{ const q=new URLSearchParams(location.search), k=q.get('super'); if(!k) return; q.delete('super'); const rest=q.toString(); history.replaceState(null,'',location.pathname+(rest?'?'+rest:''));
     TeamSuper.unlock(k).then(()=>refresh()); }catch(e){} },[]);
   // A device on a real restaurant (signed in, TeamSync) keeps it in step with the team; it never loads a demo seed.
+  // In the Vinterest Teams app (its own app in the stores): the text size, the sign-in settings and light status-bar icons on the black.
+  React.useEffect(()=>{ try{ Platform.start({store:false}); Platform.statusBar('#000000',true); }catch(e){} },[]);
   React.useEffect(()=>{ try{ TeamSync.start(); const h=()=>refresh(); window.addEventListener('vbiz:sync',h); return ()=>window.removeEventListener('vbiz:sync',h); }catch(e){} },[]);
   React.useEffect(()=>{ try{ if(TeamSync.live()) return; const q=new URLSearchParams(location.search), host=TeamSample.hostSeed();
     // A restaurant's own address (demo.vinterest.team, socialcorner.vinterest.team) opens that restaurant every time, whatever

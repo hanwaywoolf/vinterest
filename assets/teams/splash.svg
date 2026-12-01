@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732" width="2732" height="2732">
+  <!-- The Vinterest Teams launch screen (iOS): the icon's black with its mark in the middle third. -->
+  <defs>
+    <radialGradient id="grape" cx="0.36" cy="0.34" r="0.7">
+      <stop offset="0" stop-color="#DA93A3"/>
+      <stop offset="0.45" stop-color="#C85E77"/>
+      <stop offset="1" stop-color="#BD4E68"/>
+    </radialGradient>
+  </defs>
+  <rect width="2732" height="2732" fill="#000000"/>
+  <g transform="translate(1366 1366) scale(1.6) translate(-255.5 -261)">
+    <path d="M114 103 H212 L255.5 288 L299.5 103 H397.5 L255.5 387 Z" fill="#FFFFFF"/>
+    <circle cx="255.5" cy="127.5" r="37.5" fill="url(#grape)"/>
+    <circle cx="210" cy="215" r="37" fill="url(#grape)"/>
+    <circle cx="301" cy="215" r="37" fill="url(#grape)"/>
+    <rect x="196" y="410" width="120" height="10" fill="#C8102E"/>
+  </g>
+</svg>

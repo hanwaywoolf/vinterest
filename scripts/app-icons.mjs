@@ -2,6 +2,8 @@
 // assets/ios/ and assets/android/ (committed; scripts/native.mjs copies them into the generated
 // projects, which would otherwise show Capacitor's own placeholder logo).
 //   npm run icons        (needs Playwright's Chromium, as the tests do)
+//   npm run icons -- --teams   the Vinterest Teams app's, from assets/teams/icon.svg and splash.svg
+//                              into assets/teams/ios/ and assets/teams/android/
 // The App Store rejects an icon with an alpha channel, even a fully opaque one, and a browser
 // screenshot always has one, so the pixels are written back out as a plain RGB PNG here.
 import fs from 'node:fs';
@@ -10,8 +12,12 @@ import zlib from 'node:zlib';
 import { chromium } from '@playwright/test';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const OUT = path.join(ROOT, 'assets/ios');
-const OUT_ANDROID = path.join(ROOT, 'assets/android');
+// Which app: the consumer app (assets/) or Vinterest Teams (assets/teams/), its own app in the stores.
+const TEAMS = process.argv.includes('--teams');
+export const assetBase = (teams) => (teams ? 'assets/teams' : 'assets');
+const BASE = assetBase(TEAMS);
+const OUT = path.join(ROOT, BASE, 'ios');
+const OUT_ANDROID = path.join(ROOT, BASE, 'android');
 
 const CRC = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
 const crc32 = (buf) => { let c = -1; for (const b of buf) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
@@ -62,7 +68,7 @@ async function render(browser, svgFile, size, outFile, { rgb = false, rgba = fal
 }
 
 /* Android: the icon's parts, taken from icon.svg so the two can't drift apart. */
-const ICON = fs.readFileSync(path.join(ROOT, 'assets/icon.svg'), 'utf8');
+const ICON = fs.readFileSync(path.join(ROOT, BASE, 'icon.svg'), 'utf8');
 const ICON_DEFS = ICON.match(/<defs>[\s\S]*?<\/defs>/)[0];
 const ICON_MARK = ICON.slice(ICON.indexOf('<path')).replace(/<\/svg>\s*$/, '').trim();
 const CRIMSON = ICON.match(/<rect[^>]*fill="(#[0-9A-Fa-f]{6})"/)[1];
@@ -79,12 +85,14 @@ const androidSplash = (w, h) => {
 export const ANDROID_DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 export const ANDROID_SPLASH = { mdpi: [320, 480], hdpi: [480, 800], xhdpi: [720, 1280], xxhdpi: [960, 1600], xxxhdpi: [1280, 1920] };
 export const ANDROID_ICON_BACKGROUND = CRIMSON;
+// The background of either app's icon, for the adaptive icon's back layer (scripts/native.mjs).
+export const iconBackground = (teams) => fs.readFileSync(path.join(ROOT, assetBase(teams), 'icon.svg'), 'utf8').match(/<rect[^>]*fill="(#[0-9A-Fa-f]{6})"/)[1];
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
-  await render(browser, 'assets/icon.svg', 1024, path.join(OUT, 'AppIcon-1024.png'), { rgb: true });
-  await render(browser, 'assets/splash.svg', 2732, path.join(OUT, 'splash-2732.png'));
+  await render(browser, `${BASE}/icon.svg`, 1024, path.join(OUT, 'AppIcon-1024.png'), { rgb: true });
+  await render(browser, `${BASE}/splash.svg`, 2732, path.join(OUT, 'splash-2732.png'));
   fs.mkdirSync(OUT_ANDROID, { recursive: true });
   for (const [d, x] of Object.entries(ANDROID_DENSITIES)) {
     await render(browser, null, 48 * x, path.join(OUT_ANDROID, `ic_launcher-${d}.png`), { svg: ICON });

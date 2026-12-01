@@ -893,10 +893,19 @@ What a real team needs, in the order it's being built:
    and every call counts against the restaurant's week (`TEAM_WEEKLY`, 4000 calls, or the
    Cloudflare variable), its tokens added after the answer. A call with no restaurant (a demo, the
    pilot's single device) goes on as before; those get locked down once the pilots are on accounts.
-7. **The app itself**: its own Capacitor config and native projects, TestFlight and Play workflows
-   for it, permission wording for the microphone and speech recognition (the camera's exists),
-   speech and text-to-speech plugins (`team-voice.js` expects them), a PDF picker, and push for the
-   briefing, a sold-out special and a pushed plan. The console stays on the web for a laptop and is
+7. **The app itself** (built: `teams-app/capacitor.config.json`, bundle ID `team.vinterest`;
+   `node scripts/native.mjs ios|android --teams`; icons in `assets/teams/` by `npm run icons --
+   --teams`; `.github/workflows/teams-testflight.yml` and `teams-play.yml`, on the consumer app's
+   secrets; the setup in Apple's and Google's consoles is docs/teams-store.md). Its web app is
+   dist/team/ with the fonts, icons and logo at its root (`teams-app/www/`); its plugins are only its
+   own (a package list written beside the config, so no RevenueCat or store-rating sheet), and
+   `Platform.start({store: false})` opens it without the consumer app's billing and push. Its permission
+   wording covers the camera, the microphone (a practice guest answered out loud: recorded and sent
+   to the Worker's `/stt`) and photos. Still to come for it: the phone's own speech and
+   text-to-speech plugins (`team-voice.js` falls back to them when the cloud voice isn't set up; in
+   the app's web view there's no browser speech to fall back on), checking on a phone that picking a
+   PDF or photo for upload works in the web view, and push for the briefing, a sold-out special and
+   a pushed plan. The console stays on the web for a laptop and is
    the same app on an iPad.
 8. **Store rules**: nothing bought in the app (restaurants are billed on the web through Stripe,
    and the app neither prices nor links to it, Apple 3.1.3(b) and Google's rules for a companion to

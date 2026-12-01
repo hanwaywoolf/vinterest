@@ -1,0 +1,36 @@
+{
+  "appId": "team.vinterest",
+  "appName": "Vinterest Teams",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "ios": {
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "vinterestNative": {
+    "_about": "The Vinterest Teams app (docs/business.md, Teams as its own app): its own bundle ID, name and icons, nothing to do with the consumer app. scripts/native.mjs --teams builds www/ from dist/team/ and writes ios/ and android/ here (generated, git-ignored, never edited by hand), then applies these settings.",
+    "plugins": ["@capacitor/core", "@capacitor/filesystem", "@capacitor/share", "@capacitor/status-bar", "@capacitor/text-zoom"],
+    "_plugins": "The only native plugins the Teams app carries (a package.json is written here with just these): no store billing or rating sheet, which are the consumer app's. Push and the speech plugins come with the features that use them.",
+    "ios": {
+      "infoPlist": {
+        "NSCameraUsageDescription": "Vinterest Teams uses the camera to read your wine list, your menu, a bottle's label or the specials board, so your team can train on them.",
+        "NSMicrophoneUsageDescription": "Vinterest Teams uses the microphone when you answer a practice guest out loud, so it can write down what you said and coach how you said it.",
+        "NSPhotoLibraryUsageDescription": "Vinterest Teams uses your photos when you pick a picture of your wine list, menu or a label to upload.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "features": [
+        { "name": "android.hardware.camera", "required": false },
+        { "name": "android.hardware.microphone", "required": false }
+      ]
+    }
+  }
+}

@@ -56,3 +56,10 @@ feed-report-*.md
 tts-check/
 /store-shots/
 /site-agency-dist/
+
+# The Vinterest Teams app (scripts/native.mjs --teams): generated, never edited by hand
+/teams-app/ios/
+/teams-app/android/
+/teams-app/www/
+/teams-app/node_modules
+/teams-app/package.json

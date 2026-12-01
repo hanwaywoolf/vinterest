@@ -10,7 +10,8 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
-const PACKAGE = JSON.parse(fs.readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8')).appId;
+// The consumer app's package from its config; PLAY_PACKAGE names another (the Teams app, team.vinterest).
+const PACKAGE = process.env.PLAY_PACKAGE || JSON.parse(fs.readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8')).appId;
 const API = 'https://androidpublisher.googleapis.com';
 
 const b64url = (b) => Buffer.from(b).toString('base64url');

@@ -22,12 +22,14 @@ const Platform = {
      size whatever the phone's setting; the reader changes it on Profile (TextSize). Then the
      sign-in settings come from the live site if this build doesn't have them
      (Account.loadRemoteConfig). */
-  async start(){
+  // `store: false` is the Vinterest Teams app (team-app.jsx), its own app with no store purchases or
+  // the consumer app's push: only the text size and the sign-in settings.
+  async start({store=true}={}){
     if(!this.native()) return;
     const TZ=(window.VinterestNative||{}).TextZoom;
     if(TZ){ try{ await TZ.set({value:1}); }catch(e){} }
     if(typeof Account!=='undefined') Account.loadRemoteConfig();
-    if(typeof Billing!=='undefined') Billing.start().catch(()=>{}).then(()=>{ if(typeof Push!=='undefined') Push.start(); });
+    if(store&&typeof Billing!=='undefined') Billing.start().catch(()=>{}).then(()=>{ if(typeof Push!=='undefined') Push.start(); });
   },
 
   /* The phone's status bar follows the screen: Android's default is a white bar with white icons
