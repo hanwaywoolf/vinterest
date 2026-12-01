@@ -42,14 +42,15 @@ const header = page(3840, 1646, `
   <div style="position:absolute;left:1097px;top:493px;width:1646px;height:661px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px;text-align:center">
     <div id="key" style="display:flex;flex-direction:column;align-items:center;gap:40px">${logo(50)}<h1 style="font-size:96px">Your wine list,<br><b>learned by the<br>whole floor.</b></h1></div></div>`);
 
-// Search results: the line on the left of the safe area, a wine's card and a guest at the table on the right.
+// Search results: the header's line on the left, a wine's card and a guest at the table on the right, everything at
+// least 110px inside the safe area (x 836 to 3004, y 765 to 1795), since a small screen may crop to it.
 const search = page(3840, 2560, `
   <div class="glow" style="left:1700px;top:300px;width:2400px;height:2100px;background:radial-gradient(closest-side,rgba(201,169,110,.15),transparent)"></div>
   <div class="glow" style="left:200px;top:900px;width:1800px;height:1600px;background:radial-gradient(closest-side,rgba(139,26,47,.26),transparent)"></div>
-  <div style="position:absolute;left:836px;top:765px;width:1120px;height:1030px;display:flex;flex-direction:column;justify-content:center;gap:56px">
-    ${logo(60)}<h1 style="font-size:132px">Wine training for <b>your whole floor.</b></h1></div>
-  ${phone('04-card', { x: 2040, y: 800, w: 430, r: -3 })}
-  ${phone('08-guest', { x: 2520, y: 795, w: 430, r: 3 })}`);
+  <div style="position:absolute;left:946px;top:875px;height:810px;display:flex;align-items:center">
+    <div id="key" style="display:flex;flex-direction:column;align-items:flex-start;gap:44px">${logo(56)}<h1 style="font-size:118px">Your wine list,<br><b>learned by the<br>whole floor.</b></h1></div></div>
+  ${phone('04-card', { x: 2180, y: 892, w: 350, r: -3 })}
+  ${phone('08-guest', { x: 2525, y: 888, w: 350, r: 3 })}`);
 
 const browser = await chromium.launch();
 const errors = [];
@@ -65,6 +66,11 @@ try {
     const edge = await pg.evaluate(() => { const rs = [...document.querySelectorAll('.phone')].map((p) => p.getBoundingClientRect()); if (!rs.length) return null;
       return { left: Math.round(Math.min(...rs.map((r) => r.left))), right: Math.round(innerWidth - Math.max(...rs.map((r) => r.right))), top: Math.round(Math.min(...rs.map((r) => r.top))), bottom: Math.round(innerHeight - Math.max(...rs.map((r) => r.bottom))) }; });
     console.log(name, 'phones clear of the edges by', JSON.stringify(edge));
+    const safe = name === 'app-store-header' ? [1097, 493, 2743, 1154] : [836, 765, 3004, 1795];
+    const inside = await pg.evaluate((safe) => { const rs = [...document.querySelectorAll('.phone'), document.getElementById('key')].map((e) => e.getBoundingClientRect())
+      .filter((r) => r.left >= safe[0] - 1 && r.right <= safe[2] + 1); if (!rs.length) return null;
+      return { left: Math.round(Math.min(...rs.map((r) => r.left)) - safe[0]), right: Math.round(safe[2] - Math.max(...rs.map((r) => r.right))), top: Math.round(Math.min(...rs.map((r) => r.top)) - safe[1]), bottom: Math.round(safe[3] - Math.max(...rs.map((r) => r.bottom))) }; }, safe);
+    console.log(name, 'key art clear of the safe area\'s edges by', JSON.stringify(inside));
     await pg.screenshot({ path: raw }); await pg.close();
     // Apple refuses an alpha channel: flatten to plain RGB.
     const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-pix_fmt', 'rgb24', out]);
