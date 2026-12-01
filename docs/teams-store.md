@@ -66,6 +66,11 @@ build is ready in the repo; what's below is done once, by hand, in Apple's and G
   "You're not on a team yet", and "Join my team" with the manager code (in the review notes, made for
   that address, five uses, until 30 May 2027) puts the account back as its manager.
 - No purchase or price anywhere in the app: restaurants are billed outside it.
+- Content rights (App Store Connect → App Information): "contains third-party content" Yes, "has the rights" Yes. The
+  third-party content is each restaurant's list, menu and logo (theirs, under the terms), wine and producer names
+  (facts), Claude's writing and ElevenLabs' voice (their commercial terms), and The Larkspur's two bottle photos
+  (`team/labels/`, taken by Carey). The demo staff photos (`team/faces/`) are AI-generated (Carey, 1 Dec 2026), so no
+  real person's likeness is used; any replacement must be the same.
 - The App Review notes (App Store Connect → the version → App Review Information → Notes; Play Console's
   App access answers say the same). Fill in the two codes from the secrets and the invite, never from
   this file:
