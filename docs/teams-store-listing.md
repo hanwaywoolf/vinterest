@@ -64,6 +64,7 @@ Want to look first? Open The Larkspur, a demo restaurant, from the first screen.
 All from `npm run store:teams:shots` (`scripts/teams-store-shots.mjs`, after `npm run build`), on The Larkspur:
 
 - App Store, iPhone 6.9-inch (1320 × 2868): `assets/teams/store/iphone/`
+- App Store, iPhone 6.5-inch (1284 × 2778): `assets/teams/store/iphone-6.5/` (App Store Connect refuses the 6.9-inch files in this slot)
 - App Store, iPad 13-inch (2064 × 2752): `assets/teams/store/ipad/`
 - Google Play phone (1080 × 2160): `assets/teams/store/android/`
 - Google Play feature graphic (1024 × 500): `assets/teams/store/play-feature-graphic.png`
