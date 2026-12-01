@@ -5,12 +5,15 @@
    Seller's own (SellerLogo) top left. Booted instead of the Teams shell (SELLER_ALL in scripts/app-sources.mjs);
    seller-store.js keeps everything in memory. A bottle tapped anywhere opens its wine card over the page. */
 const SELLER_TABS=[{k:'brief',label:'Brief'},{k:'shortlist',label:'Shortlist'},{k:'practise',label:'Practise'},{k:'bring',label:'What to bring'},{k:'catalogue',label:'Catalogue'},{k:'sheet',label:'Cheat sheet'},{k:'leave',label:'Leave-behind'},{k:'visit',label:'After the visit'}];
+/* On a phone the app is four screens (docs/seller.md "On a phone"): the meeting, the shortlist, practice and what
+   happened. Everything else is laid out for a larger screen and says so at the foot. */
+const SELLER_PHONE=[{k:'sheet',label:'Meeting'},{k:'shortlist',label:'Shortlist'},{k:'practise',label:'Practise'},{k:'visit',label:'After'}];
 function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.useState('brief'), [focus,setFocus]=React.useState(null), [card,setCard]=React.useState(null), [intake,setIntake]=React.useState(false), [account,setAccount]=React.useState(false), scrollRef=React.useRef(null), [badLogo,setBadLogo]=React.useState(false);
   // The brief is drawn again when its words change hands (Vinny wrote it, or the other writer was picked).
   const [words,setWords]=React.useState(0);
   React.useEffect(()=>{ const h=()=>setWords(n=>n+1); window.addEventListener('vinterest:seller-brief',h); return ()=>window.removeEventListener('vinterest:seller-brief',h); },[]);
   const B=React.useMemo(()=>SellerMatch.brief(),[words]);
-  const phone=useLayoutSize()==='phone';
+  const phone=useLayoutSize()==='phone', askCtl=React.useState(false), at=phone&&!SELLER_PHONE.some(t=>t.k===tab)?'sheet':tab, tabs=phone?SELLER_PHONE:SELLER_TABS;
   const venue=<div data-testid="seller-venue" style={{fontFamily:C.P,minWidth:0}}>
     <div style={{fontSize:'11px',letterSpacing:'0.16em',textTransform:'uppercase',fontWeight:500,color:acc}}>Visit brief{SellerProspect.unsaved&&<span data-testid="seller-unsaved" style={{color:'#F2B84B'}}> · not saved: this browser has no room or blocks storage</span>}</div>
     <div style={{fontSize:22,fontWeight:300,color:T.ink,lineHeight:1.2,marginTop:2}}><span style={{fontWeight:500}}>{B.venue.name}</span><span style={{color:T.ink2}}> · {B.venue.city}</span></div></div>;
@@ -22,7 +25,17 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
   React.useLayoutEffect(()=>{ if(scrollRef.current&&!focus) scrollRef.current.scrollTop=0; },[tab]);
   return <DeckTheme.Provider value={T}>
     <div data-testid="seller-root" style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',background:'#000',color:T.ink}}>
-      <div style={{padding:'calc(env(safe-area-inset-top) + 14px) 24px 0',borderBottom:'1px solid rgba(255,255,255,0.09)'}}>
+      {phone&&<style>{`[data-testid="seller-root"] [data-team-btn]{min-height:38px;box-sizing:border-box;display:inline-flex;align-items:center}`}</style>}
+      {phone&&<div data-testid="seller-phone-head" style={{padding:'calc(env(safe-area-inset-top) + 10px) 14px 0',borderBottom:'1px solid rgba(255,255,255,0.09)'}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10}}>
+          <SellerLogo size={13}/>
+          <div style={{display:'flex',alignItems:'center',gap:8,minWidth:0}}>
+            <SellerProspects go={go} fresh={()=>setIntake(true)} label={B.venue.name}/>
+            <TeamBtn small primary onClick={()=>askCtl[1](true)} testid="seller-ask-open">Ask Vinny</TeamBtn></div>
+        </div>
+        <div role="tablist" style={{display:'flex',marginTop:8}}>{tabs.map(t=><div key={t.k} role="tab" aria-selected={at===t.k} data-testid={'seller-tab-'+t.k} onClick={()=>go(t.k)} style={{flex:1,textAlign:'center',padding:'11px 2px 12px',fontSize:'11px',letterSpacing:'0.1em',textTransform:'uppercase',fontWeight:500,fontFamily:C.P,color:at===t.k?T.ink:T.mid,borderBottom:`2px solid ${at===t.k?acc:'transparent'}`,cursor:'pointer',whiteSpace:'nowrap'}}>{t.label}{t.k==='shortlist'&&<span data-testid="seller-tab-count"> ({B.shortlist.length})</span>}</div>)}</div>
+      </div>}
+      {!phone&&<div style={{padding:'calc(env(safe-area-inset-top) + 14px) 24px 0',borderBottom:'1px solid rgba(255,255,255,0.09)'}}>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16}}>
           {/* Seller's own logo top left, then whose visit this is, large enough to read at a glance. On a phone the two
               logos share the top row and the visit sits on its own line under them. */}
@@ -36,14 +49,16 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
         </div>
         {phone&&<div style={{marginTop:14,display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:12}}>{venue}{fresh}</div>}
         <div role="tablist" style={{display:'flex',gap:4,marginTop:14,overflowX:'auto'}}>{SELLER_TABS.map(t=><div key={t.k} role="tab" aria-selected={tab===t.k} data-testid={'seller-tab-'+t.k} onClick={()=>go(t.k)} style={{padding:'9px 14px 11px',fontSize:'12px',letterSpacing:'0.12em',textTransform:'uppercase',fontWeight:500,fontFamily:C.P,color:tab===t.k?T.ink:T.mid,borderBottom:`2px solid ${tab===t.k?acc:'transparent'}`,cursor:'pointer',whiteSpace:'nowrap'}}>{t.label}{t.k==='shortlist'&&<span data-testid="seller-tab-count"> ({B.shortlist.length})</span>}</div>)}</div>
-      </div>
-      <div ref={scrollRef} data-scroll style={{flex:1,minHeight:0,overflowY:'auto',padding:'26px 24px calc(env(safe-area-inset-bottom) + 40px)'}}><div style={{maxWidth:1180,margin:'0 auto'}}><ScreenErrorBoundary>
-        {tab==='brief'?<SellerBrief B={B} go={go} open={setCard}/>:tab==='shortlist'?<SellerShortlist key={focus||'all'} B={B} focus={focus} open={setCard}/>:tab==='bring'?<SellerBring B={B} open={setCard}/>:tab==='catalogue'?<SellerCatalogueTab B={B} open={setCard}/>:tab==='leave'?<SellerLeaveBehind B={B} go={go}/>:tab==='visit'?<SellerVisit B={B} open={setCard}/>:tab==='practise'?<SellerPractise B={B} open={setCard} go={go}/>:<SellerSheet B={B}/>}
-      </ScreenErrorBoundary></div></div>
+      </div>}
+      <div ref={scrollRef} data-scroll style={{flex:1,minHeight:0,overflowY:'auto',padding:phone?'18px 14px calc(env(safe-area-inset-bottom) + 28px)':'26px 24px calc(env(safe-area-inset-bottom) + 40px)'}}><div style={{maxWidth:1180,margin:'0 auto'}}><ScreenErrorBoundary>
+        {phone&&at==='sheet'?<SellerMeeting B={B} open={setCard} go={go}/>:tab==='brief'?<SellerBrief B={B} go={go} open={setCard}/>:tab==='shortlist'?<SellerShortlist key={focus||'all'} B={B} focus={focus} open={setCard}/>:tab==='bring'?<SellerBring B={B} open={setCard}/>:tab==='catalogue'?<SellerCatalogueTab B={B} open={setCard}/>:tab==='leave'?<SellerLeaveBehind B={B} go={go}/>:tab==='visit'?<SellerVisit B={B} open={setCard}/>:tab==='practise'?<SellerPractise B={B} open={setCard} go={go}/>:<SellerSheet B={B}/>}
+      </ScreenErrorBoundary>
+        {phone&&<div data-testid="seller-phone-more" style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:26,paddingTop:14,borderTop:'1px solid rgba(255,255,255,0.09)'}}>The full brief, the catalogue, what to bring, the leave-behind and your account are on a larger screen.</div>}
+      </div></div>
       {account&&<ScreenErrorBoundary><SellerAccountScreen B={B} close={()=>setAccount(false)} show={id=>{ setAccount(false); setCard(id); }} start={a=>{ setAccount(false); setIntake(a); }}/></ScreenErrorBoundary>}
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
       {intake?<ScreenErrorBoundary><SellerIntakeScreen close={()=>setIntake(false)} done={built} start={typeof intake==='object'?intake:null}/></ScreenErrorBoundary>
-        :!account&&<ScreenErrorBoundary><SellerAskVinny tab={tab} card={card} show={setCard}/></ScreenErrorBoundary>}
+        :!account&&<ScreenErrorBoundary><SellerAskVinny tab={at} card={card} show={setCard} ctl={phone?askCtl:null}/></ScreenErrorBoundary>}
     </div>
   </DeckTheme.Provider>; }
 // The prospect: Seller's own file for it (seller-prospect.js), built from the list, cocktails and menu the seller gave

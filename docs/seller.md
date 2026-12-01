@@ -273,3 +273,22 @@ Not built: a like-for-like swap ranked by price, since we don't know what the re
 One thing to say to the buyer for every spirit with a place (`SellerBar.write`, `prompts/seller-bar.txt`, purpose `seller_brief`, one call): what the facts allow depends on the place. Already on their bar: say so and name the next bottle from the same house. Nothing like it: what the list has around it and what this adds. Like for like: what this bottle is beside the ones they pour, never that it is better than a brand they list, never what they pay for theirs. The lines are kept in the brief as `spirits: {id: {say, against}}` and held back when the bottle's place or price moves (`lineFor`). `clean` drops a line that talks about the buyer (`ABOUT`, which also catches a sentence opening on They, which the wine brief's rule misses), names a source, states a sale or an amount the facts never gave, runs past `WORDS`, or repeats six words of another line's phrasing once every bottle's name is set aside. The Brief's card shows each line under its bottle with a button for any unwritten, a new prospect has them written after its brief, and the leave-behind carries the line for the spirits it lists.
 
 Eloise, 1 Dec 2026, Opus 5.5: all eight written and none dropped in one call of 21 seconds, about 7,500 tokens in and 2,300 out. Saved in `data/seller-brief-eloise-vinny.json`.
+
+## On a phone
+
+A rep on a phone is minutes from the meeting, so under 768px Agency is four screens and no more (`SELLER_PHONE` in
+`seller-app.jsx`):
+
+- **Meeting** (`SellerMeeting` in `seller-extra.jsx`), where the phone opens: their list in three lines, the first five
+  openings, then each shortlisted bottle as a card with what it costs them, where it lands, the one thing to say and
+  what to pour it with. It is the cheat sheet's content as cards. "Full pitch" opens that bottle on the Shortlist.
+- **Shortlist**: every bottle a summary, the full pitch a tap away with each paragraph's label over it. Take off, put
+  back and add still work.
+- **Practise** and **After** (the visit's outcome), as on a computer.
+
+The header is one row (the logo, the prospect's name as the Prospects menu, Ask Vinny) over four equal tabs, about 100px
+against 150 before, and Ask Vinny no longer floats over the page. Pills wrap and take a thumb's height, as does every
+button. The foot of each screen says the full brief, the catalogue, what to bring, the leave-behind and the account are
+on a larger screen; a link that asks for one of those tabs lands on Meeting. `tests/seller.spec.js` ("on a phone")
+fails if anything runs off the side, a button is under 36px high or the header grows.
+

@@ -208,7 +208,7 @@ function SellerPricing({B}){ const T=useTheme(), acc=_sAcc(), P=SellerPrices, m=
   </div>; }
 
 /* ---- after the visit: what happened to each bottle ---- */
-function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), O=SellerOutcome, [,bump]=React.useState(0), rows=O.rows(B), s=O.summary(B), v=O.get(), t=O.tally();
+function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', O=SellerOutcome, [,bump]=React.useState(0), rows=O.rows(B), s=O.summary(B), v=O.get(), t=O.tally();
   React.useEffect(()=>{ const h=()=>bump(n=>n+1); window.addEventListener('vinterest:seller-outcome',h); return ()=>window.removeEventListener('vinterest:seller-outcome',h); },[]);
   const lab={..._sCaps,color:T.mid,marginBottom:6};
   return <div data-testid="seller-visit">
@@ -220,8 +220,8 @@ function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), O=SellerOutcome
     <_SCard title="Each bottle" right={`${rows.length} on the shortlist`} style={{marginBottom:18}}>
       {rows.map((x,k)=><div key={x.id} data-testid="seller-visit-row" style={{padding:'14px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
         <div style={{display:'flex',gap:12,alignItems:'baseline',flexWrap:'wrap',marginBottom:9}}><span style={{fontSize:13,fontWeight:600,fontFamily:C.P,color:_sFit(x.score)}}>{x.score}</span><span role="button" onClick={()=>open(x.id)} style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:T.ink,cursor:'pointer'}}>{x.name}</span></div>
-        <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{O.RESULTS.map(r=>{ const on=x.got&&x.got.r===r.k; return <span key={r.k} role="button" data-pill aria-pressed={!!on} data-testid={'seller-visit-'+r.k} onClick={()=>O.set(x.id,r.k)} style={{..._sCaps,padding:'6px 11px',border:`1px solid ${on?r.tone:'rgba(255,255,255,0.22)'}`,background:on?_alpha(r.tone,0.16):'transparent',color:T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{r.label}</span>; })}</div>
-        {x.got&&x.got.r==='no'&&<div data-testid="seller-visit-why" style={{display:'flex',gap:7,flexWrap:'wrap',alignItems:'center',marginTop:9}}><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Because of</span>{O.WHY.map(([k2,l])=>{ const on=x.got.why===k2; return <span key={k2} role="button" data-pill aria-pressed={on} data-testid={'seller-why-'+k2} onClick={()=>O.why(x.id,k2)} style={{..._sCaps,fontSize:'11px',padding:'5px 9px',border:`1px solid ${on?'#F58B7C':'rgba(255,255,255,0.18)'}`,background:on?'rgba(245,139,124,0.14)':'transparent',color:T.ink,cursor:'pointer'}}>{l}</span>; })}</div>}
+        <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{O.RESULTS.map(r=>{ const on=x.got&&x.got.r===r.k; return <span key={r.k} role="button" data-pill aria-pressed={!!on} data-testid={'seller-visit-'+r.k} onClick={()=>O.set(x.id,r.k)} style={{..._sCaps,padding:phone?'11px 13px':'6px 11px',border:`1px solid ${on?r.tone:'rgba(255,255,255,0.22)'}`,background:on?_alpha(r.tone,0.16):'transparent',color:T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{r.label}</span>; })}</div>
+        {x.got&&x.got.r==='no'&&<div data-testid="seller-visit-why" style={{display:'flex',gap:7,flexWrap:'wrap',alignItems:'center',marginTop:9}}><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Because of</span>{O.WHY.map(([k2,l])=>{ const on=x.got.why===k2; return <span key={k2} role="button" data-pill aria-pressed={on} data-testid={'seller-why-'+k2} onClick={()=>O.why(x.id,k2)} style={{..._sCaps,fontSize:'11px',padding:phone?'10px 11px':'5px 9px',border:`1px solid ${on?'#F58B7C':'rgba(255,255,255,0.18)'}`,background:on?'rgba(245,139,124,0.14)':'transparent',color:T.ink,cursor:'pointer'}}>{l}</span>; })}</div>}
       </div>)}
       {!rows.length&&<div style={{fontSize:14,fontFamily:C.P,color:T.mid}}>Nothing on the shortlist for this prospect yet.</div>}
     </_SCard>
@@ -334,3 +334,35 @@ function SellerBarCard({open}){ const T=useTheme(), acc=_sAcc(), S=SellerBar.sum
       <div style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:4}}>{beer.n} beer{beer.n===1?'':'s'}{beer.draft?`, ${beer.draft} on draft`:''}{beer.breweries?`, from ${beer.breweries} brewer${beer.breweries===1?'y':'ies'}`:''}.{beer.ours?beer.notes.map(n=>' '+n).join(''):''}</div>
       {!beer.ours&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:3}}>This catalogue carries no beer, so there is nothing to put against it.</div>}</div>}
   </_SCard>; }
+
+/* ---- on a phone: the meeting in one column ---- */
+/* A rep on a phone is minutes from the meeting (docs/seller.md "On a phone"), so the phone opens here and not on the
+   Brief: what to know about their list, the openings, then each shortlisted bottle with its prices, the one thing to
+   say and what to pour it with. It is the cheat sheet's content as cards, and draws nothing the sheet doesn't hold. */
+function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamData.money(Math.round(n)), can=B.openings.filter(o=>o.wines.length);
+  const gl=TeamBuyer.wines().filter(TeamData.byGlass).map(w=>SellerMatch._m(w.glass)).filter(Boolean), bt=TeamBuyer.wines().map(w=>SellerMatch._m(w.bottle)).filter(Boolean), writing=SellerVinny.writing(), unwritten=B.shortlist.filter(f=>!f.pitch.written).length;
+  const line={fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.55}, cap={..._sCaps,fontSize:'11px',color:T.mid};
+  return <div data-testid="seller-meeting">
+    <div style={{fontSize:24,lineHeight:1.2,fontWeight:300,fontFamily:C.P}}>Before you walk into <span style={{fontWeight:500,color:acc}}>{B.venue.name}</span>.</div>
+    {(writing||unwritten>0)&&<div data-testid="seller-meeting-writing" style={{fontSize:14,fontFamily:C.P,color:writing?acc:'#F2B84B',marginTop:8,lineHeight:1.5}}>{writing?'Vinny is writing the pitches… a minute or two.':`${unwritten} of ${B.shortlist.length} bottles ${unwritten===1?'has':'have'} no pitch yet. Have Vinny write ${unwritten===1?'it':'them'} on the Shortlist.`}</div>}
+    <_SCard title="Their list" style={{marginTop:16}} testid="seller-meeting-list">
+      <div style={line}>{TeamBuyer.wines().length} wines{gl.length?`, ${gl.length} by the glass (${M(Math.min(...gl))} to ${M(Math.max(...gl))})`:''}{bt.length?`; bottles from ${M(Math.min(...bt))}`:''}.</div>
+      <div style={{...line,marginTop:6}}>About {B.multiple.low.toFixed(1)}× on a {SellerCatalogue.money(20)} bottle and {B.multiple.high.toFixed(1)}× on a {SellerCatalogue.money(100)} one; a glass is the bottle ÷ {B.glassRatio.toFixed(1)}.</div>
+      {B.ours.map(o=><div key={o.item.id} style={{...line,marginTop:6,color:T.ink}}>Already ours: {TeamData.short(o.wine)} at {M(o.bottle)}.</div>)}
+    </_SCard>
+    {can.length>0&&<_SCard title="What it leaves open" right={`${can.length}`} style={{marginTop:14}} testid="seller-meeting-open">
+      {can.slice(0,5).map((o,k)=><div key={o.k} data-testid="seller-meeting-opening" style={{...line,color:T.ink,padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>{o.title}</div>)}
+      {can.length>5&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,paddingTop:8}}>And {can.length-5} more, on a larger screen.</div>}
+    </_SCard>}
+    <div data-cap style={{...cap,margin:'22px 0 10px'}}>The bottles · {B.shortlist.length}</div>
+    <div style={{display:'flex',flexDirection:'column',gap:12}}>{B.shortlist.map(f=>{ const i=f.item, sweet=['sweet','fortified'].includes(f.shape.kind), ds=f.pitch.pairings.slice(0,3).map(x=>x.dish.name);
+      return <div key={i.id} data-testid="seller-meeting-bottle" data-id={i.id} style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 14px 6px',..._sRule(T,i.type)}}>
+        <div style={{display:'flex',gap:12,alignItems:'center'}}><_SScore f={f} small/>
+          <div role="button" onClick={()=>open(i.id)} style={{flex:1,minWidth:0,cursor:'pointer'}}><div style={{fontSize:17,fontFamily:C.P,color:T.ink,lineHeight:1.25}}>{_sName(i)}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{SellerMatch.placeLine(i)}</div></div></div>
+        <div data-testid="seller-meeting-price" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.5}}>{SellerCatalogue.money(i.price,2)} to them · {sweet?`${SellerCatalogue.money(f.pitch.maths.pourCost,2)} a ${SellerMarket.get().pour.label} pour`:`about ${M(f.landing.bottle)} on their list${f.landing.glass?`, ${M(f.landing.glass)} a glass`:''}`}</div>
+        {f.pitch.say&&<div data-testid="seller-meeting-say" style={{margin:'10px 0 0',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{f.pitch.say}</div>}
+        {ds.length>0&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:10,lineHeight:1.5}}><span style={{color:T.mid}}>Pour it with </span>{ds.join(', ')}{f.pitch.pairings.length>3?` and ${f.pitch.pairings.length-3} more`:''}</div>}
+        <div role="button" tabIndex={0} data-testid="seller-meeting-pitch" onClick={()=>go('shortlist',i.id)} onKeyDown={e=>{ if(e.key==='Enter') go('shortlist',i.id); }} style={{..._sCaps,color:acc,padding:'14px 0 12px',cursor:'pointer'}}>Full pitch →</div>
+      </div>; })}</div>
+    {!B.shortlist.length&&<div style={line}>Nothing on the shortlist yet. Add a bottle on the Shortlist.</div>}
+  </div>; }

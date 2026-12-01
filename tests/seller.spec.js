@@ -7,7 +7,7 @@ async function open(page, vp) {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   if (vp) await page.setViewportSize(vp);
   await page.goto('http://localhost:4173/agency/');
-  await page.waitForSelector('[data-testid=seller-brief]');
+  await page.waitForSelector('[data-testid=seller-brief],[data-testid=seller-meeting]');
   return errors;
 }
 
@@ -64,13 +64,11 @@ test('the matching holds its rules', async ({ page }) => {
   expect(r.touched).toBe(0);
 });
 
-test('every tab draws, and a phone has no sideways scroll', async ({ page }) => {
-  const errors = await open(page, { width: 390, height: 844 });
+test('every tab draws on a computer', async ({ page }) => {
+  const errors = await open(page, { width: 1280, height: 900 });
   for (const [tab, id] of [['shortlist', 'seller-shortlist'], ['catalogue', 'seller-catalogue'], ['sheet', 'seller-sheet'], ['brief', 'seller-brief']]) {
     await page.getByTestId('seller-tab-' + tab).click();
     await expect(page.getByTestId(id)).toBeVisible();
-    const over = await page.evaluate(() => { const s = document.querySelector('[data-scroll]'); return s.scrollWidth - s.clientWidth; });
-    expect(over, tab).toBeLessThanOrEqual(1);
   }
   await page.getByTestId('seller-tab-shortlist').click();
   expect(await page.getByTestId('seller-bottle').count()).toBeGreaterThanOrEqual(5);
@@ -82,6 +80,52 @@ test('every tab draws, and a phone has no sideways scroll', async ({ page }) => 
   await page.getByTestId('seller-tab-sheet').click();
   expect(await page.getByTestId('seller-sheet-row').count()).toBeGreaterThanOrEqual(5);
   expect(await page.getByTestId('seller-sheet-fit').count()).toBeGreaterThanOrEqual(5); // each fit colour-coded
+  expect(errors).toEqual([]);
+});
+
+test('on a phone the app is four screens: the meeting, the shortlist, practice and what happened', async ({ page }) => {
+  const errors = await open(page, { width: 390, height: 844 });
+  // It opens on the meeting, not the Brief: their list, the openings, each bottle with its price and the thing to say.
+  await expect(page.getByTestId('seller-meeting')).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveCount(4);
+  for (const t of ['brief', 'bring', 'catalogue', 'leave']) await expect(page.getByTestId('seller-tab-' + t)).toHaveCount(0);
+  const n = await page.evaluate(() => SellerMatch.shortlist().length);
+  await expect(page.getByTestId('seller-meeting-bottle')).toHaveCount(n);
+  await expect(page.getByTestId('seller-meeting-say')).toHaveCount(n);
+  await expect(page.getByTestId('seller-meeting-price').first()).toContainText('to them');
+  await expect(page.getByTestId('seller-phone-more')).toContainText('larger screen');
+  // Nothing runs off the side, the header is short, and what a thumb presses is a thumb high, on every screen.
+  const fits = (name) => page.evaluate((name) => { const sc = document.querySelector('[data-scroll]'), vw = innerWidth, out = [];
+    document.querySelectorAll('[data-testid="seller-root"] *').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && r.right > vw + 1) out.push(e.dataset.testid || e.tagName); });
+    const low = [...document.querySelectorAll('[data-team-btn],[data-pill][role="button"],[role="tab"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 36; }).map((e) => e.dataset.testid || e.textContent.slice(0, 20));
+    return { name, over: [...new Set(out)], low: [...new Set(low)], head: sc.getBoundingClientRect().top <= 110, wide: sc.scrollWidth - sc.clientWidth <= 1 }; }, name);
+  expect(await fits('meeting')).toEqual({ name: 'meeting', over: [], low: [], head: true, wide: true });
+  // A bottle's full pitch is one tap from the meeting: the shortlist opens on that bottle, the others as summaries.
+  const id = await page.getByTestId('seller-meeting-bottle').first().getAttribute('data-id');
+  await page.getByTestId('seller-meeting-pitch').first().click();
+  await expect(page.locator(`[data-testid="seller-bottle"][data-id="${id}"]`)).toHaveAttribute('data-view', 'full');
+  expect(await page.locator('[data-testid="seller-bottle"][data-view="full"]').count()).toBe(1);
+  // The pitch's label sits over its paragraph, so the words have the screen's width.
+  const story = await page.getByTestId('seller-story').first().evaluate((e) => [...e.children].map((c) => Math.round(c.getBoundingClientRect().left)));
+  expect(story[0]).toBe(story[1]);
+  expect(await fits('shortlist')).toEqual({ name: 'shortlist', over: [], low: [], head: true, wide: true });
+  // Opened from its tab, every bottle is a summary.
+  await page.getByTestId('seller-tab-visit').click();
+  await expect(page.getByTestId('seller-visit-row').first()).toBeVisible();
+  expect(await fits('visit')).toEqual({ name: 'visit', over: [], low: [], head: true, wide: true });
+  await page.getByTestId('seller-tab-shortlist').click();
+  expect(await page.locator('[data-testid="seller-bottle"][data-view="full"]').count()).toBe(0);
+  await page.getByTestId('seller-tab-practise').click();
+  await expect(page.getByTestId('seller-buyer-list')).toBeVisible();
+  expect(await fits('practise')).toEqual({ name: 'practise', over: [], low: [], head: true, wide: true });
+  // Ask Vinny is in the header, never over the page; the prospects menu stays on the screen.
+  expect(await page.getByTestId('seller-ask-open').evaluate((e) => !!e.closest('[data-testid="seller-phone-head"]'))).toBe(true);
+  await page.getByTestId('seller-ask-open').click();
+  await expect(page.getByTestId('seller-ask')).toBeVisible();
+  await page.getByTestId('seller-ask-close').click();
+  await page.getByTestId('seller-prospects').click();
+  const menu = await page.getByTestId('seller-prospects-menu').boundingBox();
+  expect(menu.x).toBeGreaterThanOrEqual(0); expect(menu.x + menu.width).toBeLessThanOrEqual(390);
   expect(errors).toEqual([]);
 });
 
