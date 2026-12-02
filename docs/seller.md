@@ -248,6 +248,16 @@ New prospect takes the restaurant's website in place of files (`SellerIntake.web
 
 Tried on real sites on 29 Nov 2026, with no reading cost: Eloise, Canoe, Noble Rot and St. John were found in one to four seconds; The Barbary and Alo returned a page with no links to follow, which is what a site built by script in the browser looks like to a plain fetch. Those need the page rendered first (Cloudflare's Browser Rendering is the likely way), which isn't built. Menus posted as pictures inside a page aren't looked for either.
 
+Once the wine list is found and the site gives a name, the app goes straight on to reading; there is nothing to press.
+The name is the part of the page's title that is the site's own (`siteName`: "Canoe Restaurant" from "Menus — … |
+Canoe Restaurant | Toronto", never "Menus" or "Home"), and the city and province or state are filled from an address
+the page prints (`place`). Each file found links to where it came from.
+
+A restaurant's menu page often holds several menus and its drinks. The menu read is told to read food only and to say
+which menu each dish sits under (`menu` on a dish). The check screen then lists the menus (`SellerIntake.menus`) with
+how many dishes each has, and the rep keeps or leaves out each one; a holiday or group menu starts left out
+(`SEASONAL`). The brief is built from the dishes kept (`without`). A file with one menu shows no choice.
+
 ## Spirits and beer
 
 Wine earns the meeting; the rest of a portfolio rides on the relationship (Carey, 29 Nov 2026). Larger agencies carry spirits and beer, spirits carry the best margin, and a competitor built on pairing wine to dishes can't follow there. So this is plainer than the wine matching and makes no call beyond the reading: no fit score and no dish pairing.

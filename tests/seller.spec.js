@@ -906,11 +906,11 @@ test('the Worker reads one public page or file for Agency, and nothing it should
   } finally { global.fetch = realFetch; }
 });
 
-test('a prospect is loaded from its website: the wine list PDF, the menu page and the cocktails are found and read', async ({ page }) => {
+test('a prospect is loaded from its website: the lists are found and read straight away, and a holiday menu starts left out', async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
   const menuText = ['Dinner', 'Seared scallop $24', 'Steak frites $42', 'Roast chicken $34', 'Burrata $19', 'Tart $14', 'Linguine $28', 'Caesar $17'].join('\n');
   const pages = {
-    'https://cheztest.example.org/': { kind: 'page', url: 'https://www.cheztest.example.org/', host: 'cheztest.example.org', title: 'Chez Test | Modern bistro', text: 'Welcome to Chez Test. Open Tuesday to Sunday.', links: [
+    'https://cheztest.example.org/': { kind: 'page', url: 'https://www.cheztest.example.org/', host: 'cheztest.example.org', title: 'Chez Test | Modern bistro', text: 'Welcome to Chez Test. Open Tuesday to Sunday. 12 Main St, Ottawa, ON K1A 0B1', links: [
       { href: 'https://www.cheztest.example.org/menus', text: 'Menus' }, { href: 'https://www.cheztest.example.org/reservations', text: 'Reservations' }, { href: 'https://www.cheztest.example.org/private-dining', text: 'Private dining menu' }, { href: 'https://www.instagram.com/cheztest', text: 'Instagram' }] },
     'https://www.cheztest.example.org/menus': { kind: 'page', url: 'https://www.cheztest.example.org/menus', host: 'cheztest.example.org', title: 'Menus', text: 'Our menus', links: [
       { href: 'https://www.cheztest.example.org/menus/dinner', text: 'Dinner' }, { href: 'https://www.cheztest.example.org/menus/brunch', text: 'Brunch' }, { href: 'https://cdn.files.example.net/a/wine-list-nov.pdf', text: 'Wine List' }, { href: 'https://www.cheztest.example.org/menus/cocktails', text: 'Cocktails' }] },
@@ -922,27 +922,40 @@ test('a prospect is loaded from its website: the wine list PDF, the menu page an
   await page.route('**/agency-fetch', async (route) => { const b = route.request().postDataJSON(), u = /^https?:/.test(b.url) ? b.url : 'https://' + b.url + '/', hit = pages[u]; asked.push(u);
     await route.fulfill(hit ? { status: 200, contentType: 'application/json', body: JSON.stringify(hit) } : { status: 502, contentType: 'application/json', body: JSON.stringify({ error: "There's no page at that address.", code: 'status_404' }) }); });
   await page.evaluate(() => { window.__calls = []; window.claude = { complete: async ({ purpose, messages }) => { const c = messages[0].content, text = c.filter((b) => b.type === 'text').map((b) => b.text).join('\n'), doc = c.find((b) => b.type !== 'text');
-      window.__calls.push({ purpose, doc: doc ? doc.type : 'text', page: /as the restaurant's website shows it/.test(text), scallop: /Seared scallop \$24/.test(text), negroni: /Negroni \$17/.test(text) });
+      window.__calls.push({ purpose, doc: doc ? doc.type : 'text', food: /Read FOOD only/.test(text), page: /as the restaurant's website shows it/.test(text), scallop: /Seared scallop \$24/.test(text), negroni: /Negroni \$17/.test(text) });
       if (/"wines":\[/.test(text)) return JSON.stringify({ wines: [{ sec: 'White', p: 'Domaine Test', n: 'Chablis', v: '2023', t: 'white', r: 'Chablis', c: 'France', g: ['Chardonnay'], gb: 'label', bt: '110', gl: '23' }, { sec: 'Red', p: 'Bodega Test', n: 'Rioja Reserva', v: '2019', t: 'red', r: 'Rioja', c: 'Spain', g: ['Tempranillo'], gb: 'label', bt: '84' }] });
-      if (/"dishes":\[/.test(text)) return JSON.stringify({ dishes: [{ name: 'Seared scallop', section: 'Starters', price: '24' }, { name: 'Steak frites', section: 'Mains', price: '42' }] });
+      if (/"dishes":\[/.test(text)) return JSON.stringify({ dishes: [{ n: 'Seared scallop', sec: 'Starters', pr: '24', menu: 'Dinner' }, { n: 'Steak frites', sec: 'Mains', pr: '42', menu: 'Dinner' }, { n: 'Roast turkey', sec: '', pr: '', menu: 'Christmas Eve' }] });
       if (/"items":\[/.test(text)) return JSON.stringify({ items: [{ k: 'spirit', sec: 'Gin', n: "Hendrick's", cat: 'gin', size: '1oz', pr: '14' }, { k: 'spirit', sec: 'Gin', n: 'Tanqueray', cat: 'gin', size: '1oz', pr: '11' }, { k: 'spirit', sec: 'Whisky', n: 'Lagavulin 16', cat: 'scotch', size: '1oz', pr: '24' }, { k: 'beer', sec: 'On Tap', n: 'Steam Whistle Pilsner', cat: 'pilsner', by: 'Steam Whistle', fmt: 'draft', size: '16oz', pr: '10' }, { k: 'beer', sec: 'Cans', n: 'Guinness', cat: 'stout', by: 'Guinness', fmt: 'can', pr: '11' }, { k: 'spirit', sec: 'Gin', n: 'Tanqueray', cat: 'gin', pr: '11' }] });
       return JSON.stringify({ cocktails: [{ name: 'Negroni', price: '17', ingredients: ['gin', 'Campari', 'vermouth'] }] }); } }; });
   await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-new-prospect').click();
   await page.getByTestId('seller-intake-site').fill('cheztest.example.org');
   await page.getByTestId('seller-intake-find').click();
-  await expect(page.getByTestId('seller-intake-web-found')).toContainText('wine list, menu, cocktail list');
-  await expect(page.getByTestId('seller-intake-web-missing')).toHaveCount(0);
-  await expect(page.getByTestId('seller-intake-name')).toHaveValue('Chez Test'); // from the site's title, since none was typed
+  // With the wine list found and a name from the site, it goes straight on to reading: nothing to press.
+  await expect(page.getByTestId('seller-intake-review')).toBeVisible();
+  await expect(page.getByTestId('seller-intake-review')).toContainText('Chez Test: 2 wines, 3 dishes'); // the name from the site's title
   // It looked where a person would: the Menus page, then dinner (never brunch, reservations, private dining or Instagram).
   expect(asked.some((u) => /brunch|reserv|private|instagram/.test(u))).toBe(false);
-  await expect(page.getByTestId('seller-intake-list').getByTestId('seller-intake-file')).toContainText('Wine list from cheztest.example.org (PDF)');
-  await expect(page.getByTestId('seller-intake-menu').getByTestId('seller-intake-file')).toContainText('(web page)');
-  await page.getByTestId('seller-intake-read').click();
-  await expect(page.getByTestId('seller-intake-review')).toBeVisible();
   await expect(page.getByTestId('seller-intake-n-wines')).toContainText('2');
+  // Their page held two menus: the holiday one starts left out, and the rep can put it back.
+  await expect(page.getByTestId('seller-intake-menu-pick')).toHaveCount(2);
+  await expect(page.getByTestId('seller-intake-menus-kept')).toHaveText('2 of 3 dishes kept');
+  await expect(page.getByTestId('seller-intake-menu-pick').filter({ hasText: 'Christmas Eve' })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('seller-intake-menu-pick').filter({ hasText: 'Christmas Eve' }).click();
+  await expect(page.getByTestId('seller-intake-menus-kept')).toHaveText('3 of 3 dishes kept');
+  const h = await page.evaluate(() => { const I = SellerIntake, p = { venue: { name: 'X', city: '', currency: { code: 'CAD', sym: '$' } }, wines: [], cocktails: [], dishes: [{ name: 'a', menu: 'Dinner' }, { name: 'b', menu: 'Christmas Eve' }] };
+    return { cut: I.without(p, ['Christmas Eve']).dishes.map((d) => d.name), same: I.without(p, []) === p, one: I.menus({ dishes: [{ menu: '' }, { menu: '' }] }).length,
+      names: [['Menus — Contemporary Canadian | Canoe Restaurant | Toronto', 'canoerestaurant.com'], ['Home - The Barbary', 'thebarbary.co.uk'], ['Menus | Noble Rot', 'noblerot.co.uk']].map(([t, host]) => I.siteName(t, host)),
+      places: ['66 Wellington St W, Toronto, ON M5K 1H6', '12 King St, Chicago, IL 60601', "51 Lamb's Conduit St, London WC1N 3NB", 'no address'].map((t) => { const x = I.place(t); return x ? x.city + '|' + x.region : null; }) }; });
+  expect(h).toEqual({ cut: ['a'], same: true, one: 0, names: ['Canoe Restaurant', 'The Barbary', 'Noble Rot'], places: ['Toronto|ON', 'Chicago|IL', 'London|', null] });
+  // Back on the files, each one found links to where it came from, and the city came from the site's address.
+  await page.getByTestId('seller-intake-again').click();
+  await expect(page.getByTestId('seller-intake-city')).toHaveValue('Ottawa');
+  await expect(page.getByTestId('seller-intake-list').getByTestId('seller-intake-source')).toHaveAttribute('href', 'https://cdn.files.example.net/a/wine-list-nov.pdf');
+  await expect(page.getByTestId('seller-intake-menu').getByTestId('seller-intake-file')).toContainText('(web page)');
   const calls = await page.evaluate(() => window.__calls);
   expect(calls.filter((c) => c.purpose === 'seller_read').map((c) => c.doc).sort()).toEqual(['document', 'text', 'text', 'text']);
-  expect(calls.some((c) => c.page && c.scallop)).toBe(true); expect(calls.some((c) => c.page && c.negroni)).toBe(true);
+  expect(calls.some((c) => c.page && c.scallop && c.food)).toBe(true); expect(calls.some((c) => c.page && c.negroni)).toBe(true);
+  expect(calls.filter((c) => c.food).length).toBe(1); // only the menu is told to leave drinks out
 });
 
 test('a website with nothing readable says so and leaves the upload as it was', async ({ page }) => {

@@ -46,6 +46,8 @@ const SellerIntake={
   /* Resolves to {rows, parts:[{label,n,failed}]}. onStep(done,total) as each part lands. */
   async read(kind,files,cur,onStep){ const jobs=this.jobs(files), tpl=this._tpl(kind).replace('{{currency}}',`${cur.code} (${cur.sym})`), key=this.KINDS[kind].key, parts=[]; let done=0, next=0;
     onStep&&onStep(0,jobs.length);
+    // A restaurant's page often holds several menus and its drinks. The menu is food only, and each dish says which menu it is on, so the rep can leave a seasonal one out.
+    if(kind==='menu') jobs.forEach(j=>{ j.scope+=' Read FOOD only: leave out every drink (cocktails, wine, beer, spirits, soft drinks, coffee and tea). The page or file may hold more than one menu (lunch, dinner, a tasting menu, a holiday menu, bar snacks): add "menu" to each dish, the name of the menu it sits under as printed, or an empty string when there is only one.'; });
     const one=async(j,k)=>{ const block=j.f.kind==='text'?{type:'text',text:`The page, as the restaurant's website shows it:\n\n${j.f.data}\n\n---\n`}:j.f.kind==='pdf'?{type:'document',source:{type:'base64',media_type:'application/pdf',data:j.f.data}}:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:j.f.data}};
       let rows=null, why='';
       for(let t=0;t<this.TRIES&&!rows;t++){ try{ const got=TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:[block,{type:'text',text:tpl.replace('{{scope}}',j.scope)}]}]})); if(got&&Array.isArray(got[key])) rows=got[key]; else why="the answer couldn't be read"; }catch(e){ why=(e&&e.message)||String(e); if(e&&(e.code==='rate_limited'||e.code==='body_too_large')) break; } }
@@ -82,10 +84,10 @@ const SellerIntake={
   /* A link that says it is both (a "Drink Menu" behind "Full Wine List") is read for both. */
   _also(link,kind){ const w=(link.text+' '+link.href.replace(/%20|[-_/.+]+/g,' ')).toLowerCase(); return ['list','drinks'].filter(k=>k!==kind&&this.WORDS[k].test(w)); },
   MIN_PRICES:6,
-  /* Resolves to {name, host, found:{list:[file], menu:[file], drinks:[file]}, missing:[kind], notes:[text]}. onStep(text) says what it's doing. */
+  /* Resolves to {name, host, place:{city, region}|null, found:{list:[file], menu:[file], drinks:[file]}, missing:[kind], notes:[text]}. onStep(text) says what it's doing. */
   async web(address,onStep){ const say=t=>{ try{ onStep&&onStep(t); }catch(e){} }, found={list:[],menu:[],drinks:[]}, notes=[], L=this.KINDS;
     say('Opening their website'); const home=await this._get(address); if(home.kind!=='page'){ throw new Error('That address is a file, not a website. Download it and add it below.'); }
-    const host=home.host, pools=this.sort(home), tried=new Set(), name=String(home.title||'').split(/\s[|\-–—·:]\s/)[0].trim().slice(0,60);
+    const host=home.host, pools=this.sort(home), tried=new Set(), name=this.siteName(home.title,host), place=this.place(home.text);
     const take=async(kind,link)=>{ if(tried.has(kind+link.href)) return false; tried.add(kind+link.href); say(`Reading their ${L[kind].label.toLowerCase()}`);
       let got; const also=['list','drinks'].includes(kind)?this._also(link,kind):[]; try{ got=await this._file(link,L[kind].label,host); }catch(e){ notes.push(`${L[kind].label}: ${e.message}`); return false; }
       // A page's own links are looked through once, whether or not it was the thing itself: the menu page is where the wine list's PDF is linked.
@@ -100,7 +102,7 @@ const SellerIntake={
     // Wine printed on the drinks list or the menu, with no list of its own.
     if(!found.list.length){ const src=found.drinks[0]||found.menu[0]; if(src){ found.list.push({...src,name:src.name.replace(/^(Cocktail list|Menu)/,'Wines')}); notes.push(`No separate wine list was found, so the wines are read from their ${found.drinks[0]?'drinks list':'menu'}. If they have one, add it below.`); } }
     const missing=['list','menu','drinks'].filter(k=>!found[k].length);
-    return {name,host,found,missing,notes}; },
+    return {name,host,place,found,missing,notes}; },
 
   /* ---- readings to a prospect ---- */
   _money(s,sym){ s=String(s||'').trim(); return s&&/^[\d.,]+$/.test(s)?sym+s:s; },
@@ -118,7 +120,7 @@ const SellerIntake={
     const ids=new Set(), uid=id=>{ let x=id, n=2; while(ids.has(x)) x=`${id}-${n++}`; ids.add(x); return x; }, count={};
     kept.forEach(w=>{ const id=TeamData.wineId(w); count[id]=(count[id]||0)+1; });
     return kept.map(w=>{ const {order,...r}=w, id=TeamData.wineId(w); return {id:uid(id+(count[id]>1&&w.vintage?'-'+w.vintage:'')),...r}; }); },
-  dishes(rows,sym){ const seen=new Set(); return rows.map((r,i)=>TeamData._dish(r,i)).filter(x=>x.name).filter(x=>{ const id=TeamData.dishId(x); if(seen.has(id)) return false; seen.add(id); return true; }).map(x=>{ const {order,...r}=x; return {id:TeamData.dishId(x),...r,price:this._money(r.price,sym)}; }); },
+  dishes(rows,sym){ const seen=new Set(), s=x=>String(x||'').replace(/\s+/g,' ').trim(); return rows.map((r,i)=>({...TeamData._dish(r,i),menu:s(r&&r.menu)})).filter(x=>x.name).filter(x=>{ const id=TeamData.dishId(x); if(seen.has(id)) return false; seen.add(id); return true; }).map(x=>{ const {order,...r}=x; return {id:TeamData.dishId(x),...r,price:this._money(r.price,sym)}; }); },
   cocktails(rows,sym){ const seen=new Set(), s=x=>String(x||'').replace(/\s+/g,' ').trim();
     return rows.map(r=>({name:s(r&&r.n),section:s(r&&r.sec),spirit:s(r&&r.base),ingredients:(Array.isArray(r&&r.ing)?r.ing:[]).map(s).filter(Boolean),price:this._money(r&&r.pr,sym)})).filter(c=>c.name)
       .filter(c=>{ const id='c-'+TeamData._slug(c.name).slice(0,60); if(seen.has(id)) return false; seen.add(id); c.id=id; return true; }).map(({id,spirit,...c})=>({id,...c,...(spirit?{spirit}:{})})); },
@@ -140,6 +142,19 @@ const SellerIntake={
       const base={id:(k==='beer'?'b-':'s-')+TeamData._slug(name).slice(0,40)+'-'+i,section:s(r.sec),name,cat:s(r.cat).toLowerCase(),size:s(r.size),price:this._money(r.pr,sym)};
       if(k==='beer') out.beers.push({...base,brewery:s(r.by),origin:s(r.from),format:s(r.fmt).toLowerCase()}); else out.spirits.push({...base,maker:s(r.by),origin:s(r.from)}); });
     return out; },
+  /* The menus the dishes came from, in the order read, and which start left out: a holiday or a group menu isn't what
+     the list is poured with most nights. One menu, or none named, is no choice at all. */
+  SEASONAL:/christmas|xmas|new year|\bnye\b|valentine|easter|thanksgiving|mother'?s day|father'?s day|holiday|festive|winterlicious|summerlicious|restaurant week|group|private|banquet|catering|kids|children/i,
+  menus(p){ const out=[]; (p.dishes||[]).forEach(d=>{ const name=d.menu||''; let m=out.find(x=>x.name===name); if(!m){ m={name,n:0,off:this.SEASONAL.test(name)}; out.push(m); } m.n++; }); return out.length>1?out:[]; },
+  /* The prospect without the menus the rep left out, its sentence about the restaurant counted again. */
+  without(p,off){ const cut=new Set(off||[]); if(!cut.size) return p; const dishes=p.dishes.filter(d=>!cut.has(d.menu||'')), venue={...p.venue}; venue.about=this.about(venue,p.wines,dishes,p.cocktails); return {...p,venue,dishes}; },
+  /* Where the restaurant is, when its own page prints an address: "Toronto, ON M5K 1H6", "Chicago, IL 60601", "London W1F 0AB". */
+  place(text){ const t=String(text||''), ca=/([A-Z][A-Za-z.' -]{2,28}),\s*(ON|BC|QC|AB|MB|SK|NS|NB|NL|PE)\s+[A-Z]\d[A-Z]\s?\d[A-Z]\d/.exec(t), us=/([A-Z][A-Za-z.' -]{2,28}),\s*([A-Z]{2})\s+\d{5}\b/.exec(t), uk=/\b([A-Z][a-z]+(?: [A-Z][a-z]+)?),?\s+[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b/.exec(t), m=ca||us;
+    if(m) return {city:m[1].trim().split(/\s{2,}|\n/).pop().trim(),region:m[2]}; if(uk) return {city:uk[1],region:''}; return null; },
+  /* The restaurant's name from a page's title: the part that is the site's own name, never "Menus" or "Home". */
+  siteName(title,host){ const parts=String(title||'').split(/\s[|\-–—·:]\s/).map(x=>x.trim()).filter(Boolean), n=x=>x.toLowerCase().replace(/[^a-z0-9]/g,''), h=n(String(host||'').split('.')[0]);
+    const hit=parts.find(x=>n(x).length>3&&(h.includes(n(x))||n(x).includes(h)))||parts.find(x=>n(x.split(' ')[0]).length>3&&h.startsWith(n(x.split(' ')[0])));
+    return (hit||parts.find(x=>!/^(menus?|home|welcome|food|dinner|lunch|drinks?|wine list|our menus?)$/i.test(x))||parts[0]||'').slice(0,60); },
   /* What the rep checks before the brief is built. */
   review(p,got){ const parts=['list','menu','drinks','bar'].flatMap(k=>got[k]?got[k].parts.map(x=>({...x,kind:k})):[]);
     return {wines:p.wines.length,glass:p.wines.filter(w=>w.glass).length,dishes:p.dishes.length,cocktails:p.cocktails.length,spirits:p.bar?p.bar.spirits.length:0,beers:p.bar?p.bar.beers.length:0,unpriced:p.wines.filter(w=>!w.glass&&!w.bottle),
