@@ -1,0 +1,241 @@
+{
+ "venue": "Thistle & Rye",
+ "agency": "Copperline Wine Agency",
+ "counts": {
+  "openings": 21,
+  "answered": 19,
+  "fits": 23,
+  "ruled": 11,
+  "listings": 47,
+  "short": 8
+ },
+ "gaps": [
+  {
+   "tag": "Missing",
+   "kind": "call",
+   "title": "No New World Chardonnay on the list",
+   "fact": "Your four Chardonnays are all Burgundy: Mâcon-Villages at $82, Chablis at $98, Pouilly-Fuissé at $125 and Meursault at $240. A guest who asks for a Chardonnay from Ontario or California has to be talked into France.",
+   "bring": {
+    "name": "Stonebridge Estate Chardonnay, Beamsville Bench",
+    "score": 82
+   }
+  },
+  {
+   "tag": "By the glass",
+   "kind": "glass",
+   "title": "No Ontario wine by the glass",
+   "fact": "You list four Niagara wines and every one is bottle only. A visitor to Toronto who wants to try an Ontario wine can't do it by the glass.",
+   "bring": {
+    "name": "Stonebridge Estate Chardonnay, Beamsville Bench",
+    "score": 82
+   }
+  },
+  {
+   "tag": "Price gap",
+   "kind": "ladder",
+   "title": "Red: nothing between $105 and $165",
+   "fact": "Your reds climb in small steps from $60 to $105, then jump to the Saint-Émilion at $165. A table that would happily spend $130 on a red ends up at $105.",
+   "bring": {
+    "name": "Harlow Ridge Cabernet Sauvignon, Alexander Valley",
+    "score": 82
+   }
+  },
+  {
+   "tag": "Menu",
+   "kind": "dish",
+   "title": "Nothing to pour with Dark Chocolate Budino or Sticky Toffee Pudding",
+   "fact": "The Dark Chocolate Budino and the Sticky Toffee Pudding both want something darker and nuttier than Sauternes. Nothing on your list does that job.",
+   "bring": {
+    "name": "Quinta do Seixal Reserve Tawny Port",
+    "score": 88
+   }
+  },
+  {
+   "tag": "Missing",
+   "kind": "call",
+   "title": "No Provence rosé on the list",
+   "fact": "Your three rosés come from the Languedoc, Niagara and Tavel, at $65 to $78. Provence is the one rosé guests ask for by name, and you have none.",
+   "bring": {
+    "name": "Domaine de la Sarrière Côtes de Provence Rosé",
+    "score": 63
+   }
+  },
+  {
+   "tag": "By the glass",
+   "kind": "glass",
+   "title": "Prosecco is the only sparkling by the glass",
+   "fact": "You sell Champagne, Franciacorta and Crémant by the bottle, but the only bubbles by the glass is the Prosecco at $15.",
+   "bring": {
+    "name": "Stonebridge Estate Cuvée Brut, Traditional Method",
+    "score": 82
+   }
+  }
+ ],
+ "tags": [
+  "No New World Chardonnay on the list",
+  "No Provence rosé on the list",
+  "No New World Cabernet Sauvignon on the list",
+  "No Malbec on the list",
+  "No Port on the list",
+  "Nothing to pour with Dark Chocolate Budino or Sticky Toffee Pudding",
+  "Red: nothing between $105 and $165",
+  "White: nothing between $125 and $240",
+  "Sparkling: nothing between $78 and $120",
+  "No Ontario wine by the glass",
+  "Prosecco is the only sparkling by the glass",
+  "3 desserts, one sweet pour",
+  "Barolo starts at $210",
+  "Domaine Gilles Morand Sancerre 2019 is past its best",
+  "Italian list, no red from Sicily",
+  "Italian list, no white from Abruzzo",
+  "French list, no red from Languedoc-Roussillon",
+  "French list, no white from Alsace",
+  "A large-format section of 2",
+  "No Amarone on the list",
+  "No Icewine on the list"
+ ],
+ "pours": [
+  {
+   "id": "c-28340",
+   "name": "Stonebridge Estate Chardonnay, Beamsville Bench",
+   "vintage": 2023,
+   "score": 82,
+   "bottle": 80,
+   "glass": 19,
+   "dish": "East Coast Oysters",
+   "why": "Enough acidity for the mignonette, and the creamy texture is kind to a briny oyster."
+  },
+  {
+   "id": "c-51203",
+   "name": "Harlow Ridge Cabernet Sauvignon, Alexander Valley",
+   "vintage": 2021,
+   "score": 82,
+   "bottle": 130,
+   "glass": 30,
+   "dish": "Dry-Aged Ribeye, 14oz",
+   "why": "Firm tannin for the fat, dark fruit for the char, and cedar beside bone marrow butter."
+  },
+  {
+   "id": "c-19078",
+   "name": "Cantina Roccabruna Pecorino, Terre di Chieti",
+   "vintage": 2024,
+   "score": 68,
+   "bottle": 65,
+   "glass": 15,
+   "dish": "Burrata & Roasted Squash",
+   "why": "Sage in the wine, crispy sage on the plate."
+  }
+ ],
+ "fits": [
+  {
+   "score": 88,
+   "word": "Lead with it",
+   "name": "Quinta do Seixal Reserve Tawny Port",
+   "vintage": null,
+   "type": "fortified",
+   "answers": "No Port on the list",
+   "bottle": 70,
+   "glass": 16
+  },
+  {
+   "score": 82,
+   "word": "Lead with it",
+   "name": "Stonebridge Estate Chardonnay, Beamsville Bench",
+   "vintage": 2023,
+   "type": "white",
+   "answers": "No New World Chardonnay on the list",
+   "bottle": 80,
+   "glass": 19
+  },
+  {
+   "score": 82,
+   "word": "Lead with it",
+   "name": "Stonebridge Estate Cuvée Brut, Traditional Method",
+   "vintage": null,
+   "type": "sparkling",
+   "answers": "Sparkling: nothing between $78 and $120",
+   "bottle": 85,
+   "glass": 20
+  },
+  {
+   "score": 82,
+   "word": "Lead with it",
+   "name": "Harlow Ridge Cabernet Sauvignon, Alexander Valley",
+   "vintage": 2021,
+   "type": "red",
+   "answers": "Red: nothing between $105 and $165",
+   "bottle": 130,
+   "glass": 30
+  },
+  {
+   "score": 82,
+   "word": "Lead with it",
+   "name": "Harlow Ridge Chardonnay, Sonoma Coast",
+   "vintage": 2022,
+   "type": "white",
+   "answers": "White: nothing between $125 and $240",
+   "bottle": 150,
+   "glass": 35
+  },
+  {
+   "score": 68,
+   "word": "Worth showing",
+   "name": "Cantina Roccabruna Pecorino, Terre di Chieti",
+   "vintage": 2024,
+   "type": "white",
+   "answers": "Italian list, no white from Abruzzo",
+   "bottle": 65,
+   "glass": 15
+  },
+  {
+   "score": 66,
+   "word": "Worth showing",
+   "name": "Finca Altamora Malbec, Valle de Uco",
+   "vintage": 2023,
+   "type": "red",
+   "answers": "No Malbec on the list",
+   "bottle": 65,
+   "glass": 15
+  },
+  {
+   "score": 63,
+   "word": "Worth showing",
+   "name": "Domaine de la Sarrière Côtes de Provence Rosé",
+   "vintage": 2025,
+   "type": "rosé",
+   "answers": "No Provence rosé on the list",
+   "bottle": 75,
+   "glass": 18
+  }
+ ],
+ "say": "Your budino and your sticky toffee pudding have only the Sauternes to lean on. Seixal's Reserve Tawny is a Port you'd pour at $16 for a 2oz glass, and it was made for both.",
+ "sayOf": "Quinta do Seixal Reserve Tawny Port",
+ "kpis": [
+  [
+   "Openings",
+   "19 of 21",
+   "found on their list and menu that we can answer"
+  ],
+  [
+   "Bottles that fit",
+   "23",
+   "of 47 listings; 11 can't go on this list"
+  ],
+  [
+   "Their multiple",
+   "3.3× to 2.4×",
+   "on a $20 bottle down to a $100 one, from 34 of their wines we can price"
+  ],
+  [
+   "Their glass",
+   "Bottle ÷ 4.3",
+   "what they charge for a glass of a bottle they also sell whole"
+  ]
+ ],
+ "bring": [
+  [
+   "18 bottles"
+  ],
+  []
+ ]
+}

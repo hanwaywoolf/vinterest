@@ -75,20 +75,46 @@ test.describe('desktop', () => {
     await expect(page.locator('#scan .steps li.on h3')).toHaveText('Whether it\'s for you');
   });
 
-  test('the header links to Vinterest Teams on every page, and still fits on a small phone', async ({ page }) => {
+  test('the header links to Vinterest Teams and Vinterest Agency on every page; on a phone they fold into For business', async ({ page }) => {
     for (const path of ['/', '/privacy/', '/terms/']) {
+      await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(BASE + path);
       await expect(page.locator('.top a.teams')).toHaveAttribute('href', 'https://vinterest.team');
+      await expect(page.locator('.top a.teams')).toHaveText('For restaurants');
+      await expect(page.locator('.top a.agency')).toHaveAttribute('href', 'https://vinterest.agency');
+      await expect(page.locator('.top a.agency')).toHaveText('For agencies');
+      await expect(page.locator('.top a.teams')).toBeVisible();
+      await expect(page.locator('.top a.agency')).toBeVisible();
+      await expect(page.locator('.top .biz')).toBeHidden();
       await expect(page.locator('footer a[href="https://vinterest.team"]')).toHaveText('Vinterest Teams');
+      await expect(page.locator('footer a[href="https://vinterest.agency"]')).toHaveText('Vinterest Agency');
+      // On a phone: one link, which opens the two.
+      await page.setViewportSize({ width: 375, height: 700 });
+      await expect(page.locator('.top a.teams')).toBeHidden();
+      await expect(page.locator('.top a.agency')).toBeHidden();
+      const biz = page.locator('.top .biz');
+      await expect(biz.locator('summary')).toHaveText('For business');
+      await expect(biz.locator('.biz-menu')).toBeHidden();
+      await biz.locator('summary').click();
+      await expect(biz.locator('.biz-menu a')).toHaveCount(2);
+      await expect(biz.locator('.biz-menu a').nth(0)).toHaveAttribute('href', 'https://vinterest.team');
+      await expect(biz.locator('.biz-menu a').nth(1)).toHaveAttribute('href', 'https://vinterest.agency');
+      await expect(biz.locator('.biz-menu a').nth(1)).toBeVisible();
+      const menu = await biz.locator('.biz-menu').boundingBox();
+      expect(menu.x).toBeGreaterThanOrEqual(0);
+      expect(menu.x + menu.width).toBeLessThanOrEqual(375);
     }
     await page.goto(BASE + '/');
-    await expect(page.locator('.top a.teams')).toHaveText('For restaurants');
+    // A tap elsewhere puts the menu away.
+    await page.locator('.top .biz summary').click();
+    await page.locator('h1').click({ position: { x: 5, y: 5 } });
+    await expect(page.locator('.top .biz .biz-menu')).toBeHidden();
     for (const width of [360, 375]) {
       await page.setViewportSize({ width, height: 700 });
       const fit = await page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
-        const logo = r('.top .logo'), link = r('.top a.teams'), btn = r('.top nav .btn');
-        return { order: logo.right <= link.left && link.right <= btn.left, in: btn.right <= innerWidth, oneLine: btn.height < 50,
+        const logo = r('.top .logo'), link = r('.top .biz summary'), btn = r('.top nav .btn');
+        return { order: logo.right <= link.left && link.right <= btn.left, in: btn.right <= innerWidth, oneLine: btn.height < 50 && link.height < 50,
           shape: logo.width / logo.height, wide: document.documentElement.scrollWidth <= innerWidth };
       });
       expect(fit.order && fit.in && fit.oneLine && fit.wide, JSON.stringify(fit)).toBe(true);
@@ -168,6 +194,21 @@ test.describe('desktop', () => {
     await expect.poll(on, { timeout: 30000 }).toBe('Long');
   });
 
+  test("choosing the sommelier script's caption again never leaves it on Writing…", async ({ page }) => {
+    await page.goto(BASE + '/');
+    await show(page, 'winedna');
+    await page.waitForSelector('#winedna .phone-app > *');
+    const card = page.locator('#winedna .phone-app');
+    for (let i = 0; i < 3; i++) {
+      await jump(page, 'winedna', 3);
+      await show(page, 'winedna');
+      await expect(card).toContainText('I gravitate toward traditional Rioja', { timeout: 15000 });
+      await page.waitForTimeout(1500);   // the demo's own tap on Short has landed
+      await expect(card).toContainText('I gravitate toward traditional Rioja');
+      await expect(card).not.toContainText('Writing…');
+    }
+  });
+
   test('with reduced motion the comparison keeps its pictures', async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
@@ -193,9 +234,17 @@ test.describe('desktop', () => {
     // Six parts: the scan and its match, then WineDNA, Learn, Vinny and My Wines.
     await expect(page.locator('.hero .prog button')).toHaveCount(6);
     await expect(page.locator('.hero .stage .cap')).toHaveText("Scan any bottle's label.");
+    // At this speed a caption shows for under a second, so looking now and then can miss one on a busy machine: every caption
+    // shown is written down as it changes, and the order is read from that.
+    await page.evaluate(() => {
+      const cap = document.querySelector('.hero .stage .cap');
+      window.__caps = [cap.textContent];
+      new MutationObserver(() => { if (window.__caps[window.__caps.length - 1] !== cap.textContent) window.__caps.push(cap.textContent); }).observe(cap, { childList: true, characterData: true, subtree: true });
+    });
+    const caps = () => page.evaluate(() => window.__caps.join(' | '));
     // The first part's reading time starts once the camera has scanned the bottle (the camera keeps its own time).
-    await expect(page.locator('.hero .stage .cap')).toHaveText('A match from your own ratings.', { timeout: 14000 });
-    await expect(page.locator('.hero .stage .cap')).toHaveText('Every bottle builds your WineDNA.', { timeout: 12000 });
+    await expect.poll(caps, { timeout: 14000 }).toContain('A match from your own ratings.');
+    await expect.poll(caps, { timeout: 12000 }).toContain('A match from your own ratings. | Every bottle builds your WineDNA.');
     await expect(page.locator('.hero [data-layer="dna"]')).toContainText('WineDNA');
     await page.locator('.hero .arrow.next').click();
     const at = await page.locator('.hero .stage .cap').textContent();
@@ -495,18 +544,21 @@ test.describe('phone', () => {
     await page.evaluate(() => document.getElementById('scan').scrollIntoView({ block: 'end', behavior: 'instant' }));
     await page.evaluate(() => window.scrollBy(0, -(document.getElementById('scan').offsetHeight - 80)));
     await expect(page.locator('#scan')).not.toHaveClass(/capon/);
-    // The phone just under the header, as a reader would stop on it.
-    await page.evaluate(() => window.scrollTo({ top: document.querySelector('#scan .stage').getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' }));
-    await expect(page.locator('#scan')).toHaveClass(/capon/);
-    await expect(page.locator('#scan .steps li.on h3')).toBeVisible();
-    await page.waitForTimeout(500); // the card settles into place
-    const cap = await page.evaluate(() => { const r = document.querySelector('#scan .steps').getBoundingClientRect(); return { bottom: r.bottom, vh: window.innerHeight }; });
-    expect(cap.bottom).toBeLessThanOrEqual(cap.vh);
-    expect(cap.bottom).toBeGreaterThan(cap.vh - 60);
-    // And the phone above it is whole, clear of the header.
-    const ph = await page.evaluate(() => { const r = document.querySelector('#scan .phone').getBoundingClientRect(), c = document.querySelector('#scan .steps').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, cap: c.top }; });
-    expect(ph.top).toBeGreaterThanOrEqual(68);
-    expect(ph.bottom).toBeLessThanOrEqual(ph.cap + 1);
+    // The phone just under the header, as a reader would stop on it. The page above can still be settling on a slow machine
+    // (a demo drawing, a font landing), which moves the section after the scroll: put it back there and look again.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo({ top: document.querySelector('#scan .stage').getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' }));
+      await expect(page.locator('#scan')).toHaveClass(/capon/);
+      await expect(page.locator('#scan .steps li.on h3')).toBeVisible();
+      await page.waitForTimeout(500); // the card settles into place
+      const cap = await page.evaluate(() => { const r = document.querySelector('#scan .steps').getBoundingClientRect(); return { bottom: r.bottom, vh: window.innerHeight }; });
+      expect(cap.bottom).toBeLessThanOrEqual(cap.vh);
+      expect(cap.bottom).toBeGreaterThan(cap.vh - 60);
+      // And the phone above it is whole, clear of the header.
+      const ph = await page.evaluate(() => { const r = document.querySelector('#scan .phone').getBoundingClientRect(), c = document.querySelector('#scan .steps').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, cap: c.top }; });
+      expect(ph.top).toBeGreaterThanOrEqual(68);
+      expect(ph.bottom).toBeLessThanOrEqual(ph.cap + 1);
+    }).toPass({ timeout: 20000 });
   });
 });
 

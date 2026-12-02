@@ -1068,7 +1068,7 @@ function WineDNAScreen({nav,back,showPro}){
               {t.wines.length>0&&!generatingScript&&(
                 <div style={{display:'flex',gap:4,background:T.soft,borderRadius:6,padding:'3px 4px',border:`1px solid ${T.line}`}}>
                   {['short','long'].map(len=>(
-                    <div key={len} onClick={()=>{setScriptLength(len);Settings.setScriptLength(len);setGenScripts(s=>{const n={...s};delete n[t.key];return n;});}} style={{padding:'4px 8px',borderRadius:4,background:scriptLength===len?T.lift(C.cr):'transparent',cursor:'pointer'}}>
+                    <div key={len} onClick={()=>{ if(len===scriptLength) return; /* the one already showing: clearing it would leave the card on Writing…, since nothing asks for it again */ setScriptLength(len);Settings.setScriptLength(len);setGenScripts(s=>{const n={...s};delete n[t.key];return n;});}} style={{padding:'4px 8px',borderRadius:4,background:scriptLength===len?T.lift(C.cr):'transparent',cursor:'pointer'}}>
                       <span style={{fontSize:13,fontWeight:600,color:scriptLength===len?'#fff':T.mid,fontFamily:C.P}}>{len.charAt(0).toUpperCase()+len.slice(1)}</span>
                     </div>
                   ))}
