@@ -430,31 +430,34 @@ function _SFiles({label,need,hint,files,add,drop,testid}){ const T=useTheme(), a
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}><span style={{..._sCaps,color:T.ink}}>{label}</span><span style={{..._sCaps,fontSize:'10px',color:need?acc:T.mid}}>{need?'Needed':'If you have it'}</span></div>
     <div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>{hint}</div>
     {files.map((f,i)=><div key={i} data-testid="seller-intake-file" style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',fontSize:14,fontFamily:C.P,color:f.big?'#F2B84B':T.ink}}>
-      <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{f.name}{f.big?' · too large to read (over 4MB for two pages): send it as photos or a smaller PDF':f.parts?` · ${f.parts.length} parts`:''}</span>
+      <span style={{minWidth:0,lineHeight:1.4}}>{f.web?<a data-testid="seller-intake-source" href={f.web} target="_blank" rel="noopener noreferrer" style={{color:'inherit',textDecoration:'underline',textUnderlineOffset:3}}>{f.name}</a>:f.name}{f.big?' · too large to read (over 4MB for two pages): send it as photos or a smaller PDF':f.parts?` · ${f.parts.length} parts`:''}</span>
       <span role="button" aria-label={'Remove '+f.name} onClick={()=>drop(i)} style={{color:T.mid,cursor:'pointer',fontSize:'18px',lineHeight:1}}>×</span></div>)}
     <input ref={ref} type="file" accept="application/pdf,.pdf,image/*" multiple data-testid={testid+'-input'} style={{display:'none'}} onChange={e=>{ add([...e.target.files]); e.target.value=''; }}/>
     <div><TeamBtn onClick={()=>ref.current&&ref.current.click()} testid={testid+'-pick'}>{files.length?'Add another file':'Choose a PDF or photos'}</TeamBtn></div>
   </div>; }
 function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc(), I=SellerIntake, phone=useLayoutSize()==='phone';
   const [form,setForm]=React.useState({name:(start&&start.name)||'',city:(start&&start.city)||'',region:'',currency:SellerMarket.get().currency}), [files,setFiles]=React.useState({list:[],menu:[],drinks:[]}), [step,setStep]=React.useState('form'), [prog,setProg]=React.useState({}), [res,setRes]=React.useState(null), [err,setErr]=React.useState(null);
-  const [site,setSite]=React.useState(''), [web,setWeb]=React.useState({busy:false,step:'',err:null,got:null});
+  const [off,setOff]=React.useState([]), [site,setSite]=React.useState(''), [web,setWeb]=React.useState({busy:false,step:'',err:null,got:null});
   const fromWeb=()=>{ const a=site.trim(); if(!a||web.busy) return; setWeb({busy:true,step:'Opening their website',err:null,got:null});
-    I.web(a,t=>setWeb(w=>({...w,step:t}))).then(r=>{ setFiles(s=>({list:[...s.list,...r.found.list],menu:[...s.menu,...r.found.menu],drinks:[...s.drinks,...r.found.drinks]})); setForm(f=>({...f,name:f.name||r.name})); setWeb({busy:false,step:'',err:null,got:r}); })
+    I.web(a,t=>setWeb(w=>({...w,step:t}))).then(r=>{ const fs={list:[...files.list,...r.found.list],menu:[...files.menu,...r.found.menu],drinks:[...files.drinks,...r.found.drinks]}, fm={...form,name:form.name||r.name,city:form.city||(r.place&&r.place.city)||'',region:form.region||(r.place&&r.place.region)||''};
+        setFiles(fs); setForm(fm); setWeb({busy:false,step:'',err:null,got:r});
+        // With their wine list found and a name to call them by, there is nothing to wait for: read them.
+        if(r.found.list.length&&fm.name.trim()&&fs.list.some(f=>!f.big)) read(fs,fm); })
       .catch(e=>setWeb({busy:false,step:'',err:(e&&e.message)||"The website couldn't be read.",got:null})); };
   const add=k=>picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>I.prepare({...x,name:f.name})).catch(()=>null))).then(xs=>setFiles(s=>({...s,[k]:[...s[k],...xs.filter(Boolean)]})));
   const drop=k=>i=>setFiles(s=>({...s,[k]:s[k].filter((_,j)=>j!==i)}));
   const usable=k=>files[k].filter(f=>!f.big), ready=form.name.trim()&&usable('list').length>0;
-  const read=async()=>{ if(!ready) return; setErr(null); setStep('reading'); setProg({});
-    const cur=I.CURRENCIES.find(c=>c.code===form.currency), got={};
+  const read=async(fs,fm)=>{ const F=fs&&fs.list?fs:files, form2=fm&&fm.name?fm:form, usable=k=>F[k].filter(f=>!f.big); if(!(form2.name.trim()&&usable('list').length)) return; setErr(null); setStep('reading'); setProg({});
+    const cur=I.CURRENCIES.find(c=>c.code===form2.currency), got={};
     try{ for(const k of ['list','menu','drinks']){ if(usable(k).length) got[k]=await I.read(k,usable(k),cur,(d,t)=>setProg(p=>({...p,[k]:{d,t}}))); }
       // The back bar and the beer are on the drinks list: it is read once more for them.
       if(usable('drinks').length) got.bar=await I.read('bar',usable('drinks'),cur,(d,t)=>setProg(p=>({...p,bar:{d,t}})));
-      const p=I.prospect(form,got), r=I.review(p,got);
+      const p=I.prospect(form2,got), r=I.review(p,got);
       if(!r.wines){ const why=(got.list.parts.find(x=>x.why)||{}).why; setErr(`No wines could be read from the wine list${why?': '+why:''}. Check the file is the list itself, then try again.`); setStep('form'); return; }
-      setRes({p,r}); setStep('review'); }
+      setOff(I.menus(p).filter(m=>m.off).map(m=>m.name)); setRes({p,r}); setStep('review'); }
     catch(e){ setErr((e&&e.message)||'The files could not be read just now.'); setStep('form'); } };
   const build=async()=>{ setErr(null); setStep('building');
-    try{ const rep=await I.build(res.p); done(rep); }
+    try{ const rep=await I.build(I.without(res.p,off)); done(rep); }
     catch(e){ setErr((e&&e.message)||'The prospect could not be built just now.'); setStep('review'); } };
   const inp={background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,padding:'11px 12px',fontSize:'16px',fontFamily:C.P,outline:'none',width:'100%',minWidth:0}, lab={..._sCaps,fontSize:'10px',color:T.mid,display:'block',marginBottom:6};
   const head=(k,t)=><div style={{marginBottom:20}}><div style={{..._sCaps,color:acc}}>{k}</div><div style={{fontSize:28,fontWeight:300,fontFamily:C.P,color:T.ink,lineHeight:1.2,marginTop:6}}>{t}</div></div>;
@@ -472,7 +475,7 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
           {web.busy&&<div data-testid="seller-intake-web-step" style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:10}}>{web.step}…</div>}
           {web.err&&<div data-testid="seller-intake-web-error" style={{fontSize:14,fontFamily:C.P,color:'#F58B7C',marginTop:10,lineHeight:1.5}}>{web.err} You can still add the files below.</div>}
           {web.got&&<div data-testid="seller-intake-web-found" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.55}}>
-            {['list','menu','drinks'].filter(k=>!web.got.missing.includes(k)).length?<>Found on {web.got.host}: {['list','menu','drinks'].filter(k=>!web.got.missing.includes(k)).map(k=>I.KINDS[k].label.toLowerCase()).join(', ')}. They're added below; take out anything that isn't right.</>:<>Nothing we could read was found on {web.got.host}.</>}
+            {['list','menu','drinks'].filter(k=>!web.got.missing.includes(k)).length?<>Found on {web.got.host}: {['list','menu','drinks'].filter(k=>!web.got.missing.includes(k)).map(k=>I.KINDS[k].label.toLowerCase()).join(', ')}. Each is below with a link to where it came from. {web.got.found.list.length?'Take out anything that isn\'t right, then press Read them.':''}</>:<>Nothing we could read was found on {web.got.host}.</>}
             {web.got.missing.length>0&&<div data-testid="seller-intake-web-missing" style={{color:'#F2B84B'}}>Not found: {web.got.missing.map(k=>I.KINDS[k].label.toLowerCase()).join(', ')}. {web.got.missing.includes('list')?'Add the wine list below to go on.':'Add it below if they have one.'}</div>}
             {web.got.notes.map((n,k)=><div key={k} style={{color:T.mid}}>{n}</div>)}</div>}
           {!web.busy&&!web.err&&!web.got&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>We look for their wine list, menu and cocktail list and read them as they're published. Or add the files yourself below.</div>}
@@ -517,8 +520,13 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
           <div style={{maxHeight:340,overflow:'auto',margin:'0 -6px'}}><table data-testid="seller-intake-wines" style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>Section</th><th style={th}>Wine</th><th style={th}>Year</th><th style={{...th,textAlign:'right'}}>Glass</th><th style={{...th,textAlign:'right'}}>Bottle</th></tr></thead>
             <tbody>{res.p.wines.map(w=><tr key={w.id}><td style={{...td,color:T.mid}}>{w.section}</td><td style={td}>{[w.producer,w.name].filter(Boolean).join(' ')}<span style={{color:T.mid}}>{w.region?' · '+w.region:''}</span></td><td style={{...td,color:T.mid}}>{w.vintage||'NV'}</td><td style={{...td,textAlign:'right'}}>{w.glass}</td><td style={{...td,textAlign:'right',color:w.bottle||w.glass?T.ink:'#F2B84B'}}>{w.bottle||(w.glass?'':'no price')}</td></tr>)}</tbody></table></div>
         </_SCard>
-        {res.r.dishes>0&&<_SCard title="The menu as read" fold startShut summary={res.p.dishes.slice(0,5).map(d=>d.name).join(' · ')+(res.r.dishes>5?` · +${res.r.dishes-5} more`:'')} style={{marginTop:14}}>
-          <div style={{columns:phone?1:2,columnGap:28}}>{res.p.dishes.map(d=><div key={d.id} style={{fontSize:14,fontFamily:C.P,color:T.ink,padding:'5px 0',breakInside:'avoid',display:'flex',justifyContent:'space-between',gap:10}}><span>{d.name}<span style={{color:T.mid}}>{d.section?' · '+d.section:''}</span></span><span style={{color:T.mid}}>{d.price}</span></div>)}</div>
+        {(()=>{ const ms=I.menus(res.p); if(!ms.length) return null; const kept=res.p.dishes.filter(d=>!off.includes(d.menu||'')).length;
+          return <_SCard title="Which menus to use" right={<span data-testid="seller-intake-menus-kept" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{kept} of {res.r.dishes} dishes kept</span>} style={{marginTop:14}} testid="seller-intake-menus">
+            <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:10}}>Their page held {ms.length} menus. Bottles are paired with the dishes on the ones you keep; a holiday or group menu starts left out.</div>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{ms.map(m=>{ const on=!off.includes(m.name); return <_SPill key={m.name||'-'} on={on} onClick={()=>setOff(o=>on?[...o,m.name]:o.filter(x=>x!==m.name))} testid="seller-intake-menu-pick">{m.name||'No menu named'} · {m.n}</_SPill>; })}</div>
+          </_SCard>; })()}
+        {res.r.dishes>0&&<_SCard title="The menu as read" fold startShut summary={res.p.dishes.filter(d=>!off.includes(d.menu||'')).slice(0,5).map(d=>d.name).join(' · ')} style={{marginTop:14}}>
+          <div style={{columns:phone?1:2,columnGap:28}}>{res.p.dishes.filter(d=>!off.includes(d.menu||'')).map(d=><div key={d.id} style={{fontSize:14,fontFamily:C.P,color:T.ink,padding:'5px 0',breakInside:'avoid',display:'flex',justifyContent:'space-between',gap:10}}><span>{d.name}<span style={{color:T.mid}}>{[d.menu,d.section].filter(Boolean).length?' · '+[d.menu,d.section].filter(Boolean).join(' · '):''}</span></span><span style={{color:T.mid}}>{d.price}</span></div>)}</div>
         </_SCard>}
         {err&&<div data-testid="seller-intake-error" style={{marginTop:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>{err}</div>}
         <div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',marginTop:22}}>
