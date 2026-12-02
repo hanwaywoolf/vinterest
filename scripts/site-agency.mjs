@@ -69,6 +69,10 @@ export async function buildApp() {
   // What is left of the real names is keys and seed ids (the files above are already swapped): renamed throughout,
   // keys and the code that reads them alike, so nothing real is in what the site serves.
   js = js.replace(/eloise/g, 'thistle').replace(/Eloise/g, 'Thistle').replace(/seller-awsm/g, 'seller-portfolio');
+  // The site's pictures and its written brief (demo/brief.json) are of eight bottles. The app's own shortlist takes
+  // whatever fits, up to twelve, so here it stops at the eight the brief was written for.
+  if (!/SHORT_MAX:\s*12,/.test(js)) throw new Error('site-agency: the app no longer sets SHORT_MAX to 12; update scripts/site-agency.mjs');
+  js = js.replace(/SHORT_MAX:\s*12,/, 'SHORT_MAX: 8,');
   const min = await esbuild.transform(js, { minify: true, legalComments: 'none', charset: 'utf8' });
   const hit = REAL.exec(min.code);
   if (hit) throw new Error(`site-agency: "${hit[0]}" is in the site's bundle of the app (…${min.code.slice(Math.max(0, hit.index - 60), hit.index + 60)}…)`);
