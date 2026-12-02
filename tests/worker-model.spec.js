@@ -85,6 +85,16 @@ test('/tts: ElevenLabs when its key is set, a diner\'s voice per table, the key 
   expect(r.upstream[0].body.model_id).toBe('eleven_v4'); // the default, chosen by ear
   expect(r.upstream[0].body.text).toBe('Evening! What would you pour with the cod?');
 });
+test('/tts: Agency\'s narration takes its own model when one is set, and Teams\' voice stays as it was', async () => {
+  const env = { ELEVENLABS_API_KEY: 'k', AGENCY_TTS_MODEL: 'cheaper_model' };
+  const agency = await tts(env, { text: 'The one thing to say.', voice: 1, for: 'agency' });
+  expect(agency.upstream[0].body.model_id).toBe('cheaper_model');
+  const teams = await tts(env, { text: 'The one thing to say.', voice: 1 });
+  expect(teams.upstream[0].body.model_id).toBe('eleven_v4');
+  // Without the setting, Agency speaks with the same model as everything else; any other `for` changes nothing.
+  expect((await tts({ ELEVENLABS_API_KEY: 'k', ELEVENLABS_MODEL: 'm' }, { text: 'Hello there.', for: 'agency' })).upstream[0].body.model_id).toBe('m');
+  expect((await tts(env, { text: 'Hello again.', for: 'someone' })).upstream[0].body.model_id).toBe('eleven_v4');
+});
 test('/tts: OpenAI\'s speech model with only its key; long text cut short; other origins refused', async () => {
   const r = await tts({ OPENAI_API_KEY: 'o' }, { text: 'x'.repeat(2000), voice: 2 });
   expect(r.upstream[0].url).toBe('https://api.openai.com/v1/audio/speech');

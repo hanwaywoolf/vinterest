@@ -94,7 +94,7 @@ What to bring (`SellerMatch.bring(min)`, `SellerBring`) is the bottles to carry 
 
 ## Vinny writes the brief
 
-Vinny writes the brief (`SellerVinny` in `seller-vinny.js`, purpose `seller_brief`, `prompts/seller-brief.txt`, `SELLER_MODEL` else `TEAM_MODEL` in `_worker.js`): the same words in the same shape for whichever restaurant is open (`/agency/?venue=<Teams seed>`, Eloise by default), from the engine's facts alone (their list and menu, each opening with its facts, each shortlisted bottle's sheet, landing, neighbours on their list and the dishes it suits, a field that is our estimate said to be one). It is a few calls, never one: the restaurant and its openings sit above `[[cache-above]]` and each call writes `PER_CALL` (2) bottles, the first alone so the rest read its cache (one call for all eight ran Opus to its 24,576-token cap twice and returned nothing). `clean` never trusts the answer: only the openings, bottles and dishes asked about are kept, `against` is stamped from the engine, a piece stating an amount of money the facts never gave is dropped, and so is one repeating six words of phrasing from an earlier piece (runs holding a figure or mostly a wine's or dish's name don't count, nor does the price paragraph); a bottle whose one thing to say was dropped stays unwritten. The answer may hold no double quotation marks inside a string (the first run came back as broken JSON), so an objection's quotes are added here. The brief written in a visit is kept in memory only; `npm run seller:brief -- <seed>` (`scripts/seller-brief.mjs`, billed, `--prompt` to print the prompt with no call, `SELLER_RAW=file` to keep the raw answer and `--check file` to put one through the checks again for nothing) writes it to `data/seller-brief-<seed>-vinny.json` and prints the tokens and cost. Eloise has both (`SellerMatch.briefs()`, `writer()`, `pick()`): the hand-written one shows first and `SellerWriter` on the Brief page switches between By hand and Vinny and has Vinny write it again; nothing a customer can open says what a call costs. Measured on Eloise, 28 Nov 2026, Opus 5.5: four calls, about 60,000 tokens in (49,000 of them read from the cache) and 28,000 out, two and a half minutes, about $0.62 to $0.85.
+Vinny writes the brief (`SellerVinny` in `seller-vinny.js`, purpose `seller_brief`, `prompts/seller-brief.txt`, `SELLER_MODEL` else `TEAM_MODEL` in `_worker.js`): the same words in the same shape for whichever restaurant is open (`/agency/?venue=<Teams seed>`, Eloise by default), from the engine's facts alone (their list and menu, each opening with its facts, each shortlisted bottle's sheet, landing, neighbours on their list and the dishes it suits, a field that is our estimate said to be one). It is a few calls, never one: the restaurant and its openings sit above `[[cache-above]]` and the first call writes the openings alone, so the rest read its cache and losing it never loses a bottle, then each call writes `PER_CALL` (2) bottles; a call that fails is tried once more; the openings written about are those the shortlist answers and then the weightiest, `OPENS_MAX` (16) at most, since a real 636-wine list had over a hundred and the call that asked for a line on each returned nothing, leaving two bottles and every opening unwritten; `missing()` and `write({rest:true})` write only what a kept brief lacks (the Brief's "Write the N missing") (one call for all eight ran Opus to its 24,576-token cap twice and returned nothing). `clean` never trusts the answer: only the openings, bottles and dishes asked about are kept, `against` is stamped from the engine, a piece stating an amount of money the facts never gave is dropped, and so is one repeating six words of phrasing from an earlier piece (runs holding a figure or mostly a wine's or dish's name don't count, nor does the price paragraph); a bottle whose one thing to say was dropped stays unwritten. The answer may hold no double quotation marks inside a string (the first run came back as broken JSON), so an objection's quotes are added here. The brief written in a visit is kept in memory only; `npm run seller:brief -- <seed>` (`scripts/seller-brief.mjs`, billed, `--prompt` to print the prompt with no call, `SELLER_RAW=file` to keep the raw answer and `--check file` to put one through the checks again for nothing) writes it to `data/seller-brief-<seed>-vinny.json` and prints the tokens and cost. Eloise has both (`SellerMatch.briefs()`, `writer()`, `pick()`): the hand-written one shows first and `SellerWriter` on the Brief page switches between By hand and Vinny and has Vinny write it again; nothing a customer can open says what a call costs. Measured on Eloise, 28 Nov 2026, Opus 5.5: four calls, about 60,000 tokens in (49,000 of them read from the cache) and 28,000 out, two and a half minutes, about $0.62 to $0.85.
 
 ## What the brief may use
 
@@ -119,3 +119,200 @@ Seller and Teams are compartmentalised (Carey, 28 Nov 2026). A seller has what i
 Until then the prototype loaded Eloise through `TeamSample.load('eloise')`, which brought Eloise's Teams training with it: the style figures on its cards, its pairings and the shop prices from its buyer review all fed Seller's matching, and Ask Vinny read its cards. That is gone. `SellerProspect` (`seller-prospect.js`) loads `data/seller-prospect-eloise.json`: the printed list, menu and cocktails, and Seller's own analysis of them (`npm run seller:prospect`). Seller shares Teams' code for reading a list, never a restaurant's data.
 
 The numbers moved when the source did: with Seller's own shop prices (28 of 76 wines, since it gives none rather than guess) Eloise's mark-up reads a little higher, two bottles on the shortlist changed, and the brief was written again. The hand-written brief and the cheaper model's draft were retired with it.
+
+## Uploading a prospect
+
+Added 29 Nov 2026, as a demonstration on real lists.
+A rep makes a new prospect from their own files (`SellerIntake` in `seller-intake.js`, `SellerIntakeScreen`, the New prospect button beside whose visit it is; Carey, 29 Nov 2026: demonstrate what we can build, on a real prospect's lists, never a Teams source): the restaurant's name, city and currency, then its wine list (needed), menu and cocktail list as PDFs or photos. `read(kind, files)` reads each (purpose `seller_read`, on the quick model: `SELLER_READ_MODEL`, else Sonnet 5.5; the list and menu through Teams' own reader prompts, `prompts/team-list.txt` and `team-menu.txt`, the cocktails through `prompts/seller-read-cocktails.txt`), a PDF two pages a call (`jobs`), `AT_ONCE` (3) calls at a time, each part tried `TRIES` times; `prospect()` joins a wine read twice (its glass on the by-the-glass page, its bottle in its section), gives everything an id and writes `about` from the counts; the rep then checks what was read on one screen (`review()`: wines, by the glass, dishes, cocktails, what has no price, any part that failed or came back empty, the whole list as a table) before Build the brief, which loads it (`SellerProspect.put`, seed `upload`), runs `SellerProspect.analyse()` and opens the Brief with Vinny already writing (`SellerVinny.write`, `writing()`). It is kept on this device once built, with the brief Vinny writes for it (Carey, 29 Nov 2026: a prospect loaded in stays; `SellerProspect.keep`, `keepBrief`, `open`, `forget`, `saved`, key `vagency_prospects_v1`, through `SellerDevice` in `seller-store.js`, the one place Agency reaches the device and never through `Store`, which stays in memory so the Teams restaurant on the same browser is untouched): the one open last comes back when the page opens unless the link names a venue, the Prospects button beside whose visit it is (`SellerProspects`) lists them with the sample and New prospect, and one is removed there after a second tap. It is a stand-in for the agency's account: this browser only, not shared with a colleague, gone if the site's data is cleared, and `unsaved` says so in the header when the browser won't take it. Signed in, prospects are on the server (Carey, 29 Nov 2026: any device, and Martin sees them; `SellerCloud` in `seller-cloud.js`, the Worker's `POST /agency-api`, `handleAgency`, `docs/seller.md` "Prospects on the server"): one shared workspace behind a username and password, the `AGENCY_USERS` Cloudflare secret on the vinterest project (a JSON object of `{"username": "password"}`, Production and Preview, never in the repo; a 404 until it and the Supabase pair are set), HTTP Basic on every call, `op` login, list, save or remove. Each prospect is a row of `agency_prospects` (`supabase/migrations/0013_agency_prospects.sql`, applied 29 Nov 2026: the prospect and Agency's reading of it as `prospect`, Vinny's brief as `brief`, `agency`, `added_by`, `updated_by`; row-level security on with no policy, so only the Worker's server key reaches it). Sign in is in the Prospects menu (`seller-shared-*`), kept on the device (`vagency_login_v1`). The device copy stays the working one: `keep` and `keepBrief` send it up (`_up`), `forget` removes it there, and `sync` (when the page opens, on sign-in and each time the menu opens) brings down what is new or newer, sends up what was kept here and never sent, and drops what someone else removed; a row says who added it; the later save wins when two people save one prospect. `shared` (`off`, `ok`, `saving`, `failed`) is the menu's status line, and a prospect the server couldn't take stays on the device and goes up at the next sync. Everyone who can sign in sees every prospect: an agency's own account seeing only its own (Supabase sign-in, memberships and policies on the same table) is the next step, before a second agency uses it. A PDF is cut into two-page files as it's picked (`cut`, `prepare`: pdf-lib, bundled into Agency's build alone as `VinterestPDF`), so each call carries only the pages it reads and no reader has to count pages (told to read some pages of a whole file, a reader lost count on a long list in the Teams intake); only a part over `MAX_FILE` (4.2MB, under the Worker's 6MB body: a photo, or two pages of heavy scans) is refused on the form, and a PDF that can't be opened goes whole, as before. A web address isn't taken yet (the Worker would have to fetch it). The Worker's limit of 40 calls in five minutes from one address covers a list of about 30 pages with its brief.
+
+## Prospects on the server
+
+Set up once, in Cloudflare → Pages → vinterest → Settings → Variables and secrets, for Production and for Preview:
+
+- `AGENCY_USERS` (secret): who may sign in, as JSON, for example `{"carey": "a long password", "martin": "another long password"}`. Usernames are matched without regard to case. Until it is set the shared space answers 404 and the app keeps prospects in the browser only.
+- `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are already there for the consumer app.
+
+Then redeploy (any push does). In the app: Prospects → Sign in to share. To add or remove a person, or change a password, edit the secret and redeploy; a changed password signs that person out everywhere at their next save.
+
+The password is kept in the browser that signed in, so sign out on a shared computer.
+
+## The shortlist is the rep's to change
+
+The engine suggests the shortlist (`SellerMatch._auto`: best fit first, no more than two from one house, one bottle for
+each opening). From there it's the rep's. On the Shortlist tab every bottle has "Take off the shortlist", what was taken
+off waits under Taken off with Put back, and Add a bottle lists the next best fits or, with a name typed, any wine in the
+catalogue that can go on this prospect's list. A wine card anywhere has the same switch. "Back to the suggested
+shortlist" undoes it all.
+
+The changes are kept with the prospect as `short` {add, drop} (`SellerProspect.note`), so they follow it to another
+device and to a colleague. `SellerMatch.shortlist()` is the suggestion less `drop` plus `add`, still best fit first,
+`SHORT_CAP` (20) at most. A bottle the list rules out (too cheap for it, already ours, a spirit) can't be added. Everything
+that reads the shortlist follows: the brief Vinny writes, What to bring, the cheat sheet, practice, Ask Vinny, the visit's
+outcome and the leave-behind.
+
+An added bottle has no pitch until Vinny writes one. The Shortlist says how many are waiting and has Vinny write only
+those (`SellerVinny.write({rest:true})`, which now keeps what's already written for any prospect, the sample too). An
+added bottle that answers no opening still gets its prices, the dishes it suits and its fit score.
+
+## The leave-behind
+
+The page a rep hands or sends the buyer after the visit (`SellerLeave` in `seller-leave.js`, the Leave-behind tab). It exists because the document is where a buyer compares us with anyone else: a competitor's export is a slide per wine with a generic sentence and one flat margin. Ours is three or four bottles, each tied to the opening on the buyer's own list it answers, where it would sit on that list at the markup the list already uses (with the wines either side of it), what the buyer pays, the dishes on their menu it pours with, and a grid of those bottles against the menu.
+
+- Every bottle on the shortlist goes on it; one with no written pitch yet shows its facts and prices and no line to say. Every sentence is the brief's own (the opening's line, the one thing to say, a dish's reason), already said to the buyer; nothing is assembled for the page.
+- It never shows the fit score, an objection, stock, or anything meant for the rep.
+- It opens on the whole shortlist; the rep takes bottles off or adds others, adds their name, how to reach them and a note in their own words, and can leave off what the buyer pays. The name and contact are kept on the device (`vagency_rep_v1`).
+- Print or save as PDF from the browser. Editable Word and PowerPoint exports are not built.
+
+The Brief opens on the steps of a visit (`SellerNext`): read the pitches, pack the bottles, print the cheat sheet, leave the page with the buyer. Each opens its tab and says where it stands.
+
+It features everything on the shortlist. The rep takes a bottle off this page alone, or adds one that isn't on the
+shortlist (the next best fits, or a search of the catalogue), kept with the prospect as `leave` {add, drop}; a bottle
+taken off the shortlist leaves the page with it. A bottle nobody has written about yet goes on with what it is, where it
+lands, what they pay and the dishes it pours with, and no line to say; the setup card says how many and sends the rep to
+the Shortlist to have Vinny write them. With more than six bottles the menu grid turns its column names on their side.
+
+The page is portrait unless the rep picks Landscape on the setup card (`SellerLeave.wide`, `leaveWide` kept with the
+prospect): each bottle reads across the wider page (what it is and where it goes, then what to say and its dishes, then the price), the grid's names stay upright up to ten bottles, and the print page is set to
+match, so the PDF comes out the right way round. It never switches by itself.
+
+## Accounts and catalogue sync, as previews
+
+Both are given (Carey, 29 Nov 2026): each agency will have its own space, users and database, and its catalogue will come in by a live feed, a saved export or by hand. Neither is built. They are drawn so they can be shown (`SellerAdmin` in `seller-admin.js`, `SellerAccountScreen`, opened from the agency's logo top right), and every screen of them carries a Preview note that says so.
+
+- Team and access: the agency's space, its people with a role and a territory, an invite by email, and who sees what (owner, manager, rep). The people are samples and nothing is saved. What works today is the shared sign-in ("Prospects on the server").
+- Catalogue: the three ways in, the column matching for an export, and "Check for changes", which lists a handful of changes taken from the real catalogue (a price up, a price down, a bottle out of stock, a new vintage, a delisting). Each says what it does to the prospect that's open, and a price change's effect is true: the landing price is the engine's own at the new cost. Accept or hold; nothing is changed either way.
+
+To build them for real: Supabase sign-in with an `agency` per user and policies on `agency_prospects` (the column is already there); a catalogue table per agency in place of `data/seller-awsm.json`; and a change log that a brief checks before it shows a bottle's words, which `SellerMatch.writtenFor` already does for a moved figure.
+
+## Markets
+
+Agency is one product for every market (Carey, 29 Nov 2026: Ontario is an example, not the standard; the first three are Canada, the UK and the US). What differs by market lives in `SellerMarket` (`seller-market.js`) and nowhere else. A test fails if the matching, Vinny's facts, the leave-behind or the screens name Ontario, the LCBO, a CSPC, an ounce or a Canadian date format.
+
+A market sets:
+
+- how money and dates are written (`locale`, `currency`, `date`);
+- what local wine means (`local`: the countries, and the words: "An Ontario wine by the glass", "An English wine", "A domestic wine"), asked only of a prospect that prices in the market's currency;
+- the sweet or fortified pour and how it's said (`pour`: 2oz in Canada and the US, 50ml in the UK), which the pours per bottle and the cost of a pour follow;
+- what a menu price includes (`menuTax`: 20% VAT in the UK), said beside the multiple and on the leave-behind;
+- `shopToTrade`, what the trade pays as a share of the shop price. It is used only to estimate a restaurant's multiple from shop prices. In Ontario the LCBO's licensee price is about the shelf price, so it is 1. The UK's 0.6 and the US's 0.67 are our estimates, to be replaced by an agency's own bottles on real lists;
+- how a list price is rounded (`round`);
+- what the agency's own fields are called (`sku`, `stock`, `price`) and whether a liquor board lists the wine (`board`).
+
+The market is the agency's (`agency.market` in its catalogue). `/agency/?market=uk` (or `us`) shows the product as that market would see it, for a demo: the catalogue is still the one loaded, so its prices are still Ontario's. The account screen's Market tab shows which is set and the three side by side.
+
+Still tied to one market, and to do before a second agency goes live:
+
+- one catalogue is built in (`data/seller-awsm.json`), with one price per bottle. Price tiers, volume breaks and per-account deals, which UK and US agencies have, aren't modelled;
+- the wines guests ask for by name (`CALLS`) are one list for all three markets, and "New World" is coded as not France or Italy;
+- everything is in English.
+
+### Asked for by name, per market
+
+The wines a guest asks for by name (`SellerMatch.CALLS`) are filtered by the market's `calls` (`SellerMatch.calls()`): Icewine is Ontario's alone, Picpoul and Chablis are the UK's, Sancerre the US's, and the rest are shared. The lists are our judgment of each market, not data, and are one line each to change. "New World" is every country outside `SellerMatch.OLD` (Europe's classic wine countries), where it used to mean anything not French or Italian.
+
+## Connections, as a preview
+
+Agency is not a CRM and keeps no accounts, orders, invoices or pipeline (Carey, 29 Nov 2026). It sits beside whatever the agency runs, and three things move: customers and what each has bought come in, the visit goes back, and the catalogue comes in ("Accounts and catalogue sync, as previews"). The account screen's Connections tab draws this (`SellerAdmin.connectors`, `accounts`, `visit`; `SellerConnections`): the systems to connect, a sample customer list from which "Prepare a visit" opens New prospect with the name and city filled in, and the activity that would be written back, which is the open prospect's own visit.
+
+The order to build them in comes from the market research of 29 Nov 2026 (search summaries, not vendor pages; no market-share data exists): Xero and QuickBooks Online first, since many importers have no CRM and the ledger is their customer list; then Business Central, which the wine trade systems in three regions are built on (Bevica, Drink-IT, 365WineTrade); then Salesforce (GreatVines and Ohanafy are built on it); then a file import for systems with no API (Vinosmith, Ezfocus, Vintner). An agency's sales to a restaurant, from its own ledger, are the agency's to use; the rule that a brief never uses the restaurant's sales stands.
+
+### Local wine by state or province
+
+Local wine is a province's or a state's, never the whole country's (Carey, 29 Nov 2026: Ontario is local in Ontario, and the west coast has its own): Niagara in Toronto, Okanagan in Vancouver, Oregon in Portland. `SellerMarket.local(venue)` reads the market's `regions` (Canada: Ontario, British Columbia, Quebec, Nova Scotia; the US: California, Oregon, Washington, New York, Virginia, Texas, Michigan; each with the places that mark its wines) and finds the prospect's from its "State or province" (`venue.region`, a field on New prospect) or its city ("Portland, OR"). A market's `home` is assumed when a prospect doesn't say (Ontario, for the first agency). A US prospect we can't place falls back to "domestic". The UK goes by country.
+
+## Price tiers
+
+Where a market allows it (`tiers` on the market: the UK and US, not Ontario, where the LCBO sets one price for every licensee), a prospect is put on a tier and the tier's price is the price everywhere (`SellerPrices` in `seller-outcome.js`). `SellerCatalogue.items()` hands the engine the catalogue at the open prospect's tier, each item keeping `list`, so the landing price, the case, the pour and the leave-behind all follow; the catalogue itself is never changed. Volume breaks (`breaks(i)`) are shown to the buyer on the leave-behind. A pitch written at another tier's prices is held back, as any pitch is when its figures move. The tiers (List, Key account 5%, Group 8%) and breaks (3 and 5 cases) are samples until an agency's own come with its catalogue (`agency.tiers`, `agency.breaks`). Not modelled: a deal on one wine for one account, and in-bond against duty-paid prices. The account screen's Pricing tab sets the tier.
+
+## The visit's outcome
+
+After the meeting the rep says what happened to each shortlist bottle in one tap (`SellerOutcome`, the After the visit tab, step 5 on the Brief): listing it, pouring by the glass, thinking it over, no (with a reason: the price, not their style, has one like it, no room, not now), or not shown; plus a follow-up date and a note. It is kept with the prospect (`SellerProspect.note('visit')`: part of an uploaded prospect, so it reaches the shared space; on the sample, on the device), and `summary(B).lines` is what would be written to the agency's CRM (`SellerAdmin.visit`). It is a visit's result, not a pipeline: Agency holds no opportunity, stage or forecast. `tally()` counts bottles shown and taken across the device's prospects. Nothing is fitted to it yet; it is what the fit score will be checked against once there are enough.
+
+## Practice
+
+The Practise tab, step 2 on the Brief. Two things, both kept on the device.
+
+**Play the buyer** (`SellerPractice` in `seller-practice.js`, `prompts/seller-buyer.txt`, purpose `seller_buyer` on the quick model: `SELLER_ASK_MODEL`, else Sonnet 5.5). The rep pitches one shortlisted bottle to the prospect's buyer, played by Vinny. The buyer has the list and menu as printed (above `[[cache-above]]`, so a round reads them from the cache after its first call) and pushes back with the objections the brief already wrote for that bottle, or one that follows from their own list. The rep gets `TURNS` (3) replies, then a mark against the brief's own facts (the opening it answers, where it lands, a dish, the objection answered), what worked, what was missing and a line they could have said. The buyer's first line is one of four written openers and costs no call. A buyer's line or a "could have said" that states an amount the prompt never gave is never shown. Only a bottle with a written pitch can be practised, since the marking is against the brief. No voice yet; Teams' voice for the guest at the table would carry over.
+
+**Know the wines** (`SellerLearn`, no Claude call). A lesson and questions for any wine in the catalogue, a new listing or an old one: what it is (`SellerMatch.about`), what it's made from, what it costs them, how to talk about it (`talk`), then up to five questions built from the sheet's own fields: where it's from, what it's made from, what it tastes of, which description is it, what a bottle costs. Every wrong answer is another wine's real answer of the same kind (price aside), a question needs three of them to be asked, and one the wine's own name would answer isn't asked. A wine is learned once every question has been right at least once. This visit's bottles come first, and a learned bottle on the shortlist offers "Now pitch it to the buyer".
+
+There is no "new to the catalogue" list yet, because the catalogue has no dates: when the sync is real, new listings will land there by themselves. Until then "Not learned" is every wine the rep hasn't done.
+
+## A web address
+
+New prospect takes the restaurant's website in place of files (`SellerIntake.web`, the Worker's `POST /agency-fetch`, `handleAgencyFetch`). A competitor has this and it is the fastest way in: Eloise's wine list, menu and cocktails are found in under a second.
+
+- The Worker reads one public page or file per call and nothing else: http(s) on the default port to a named public host (never an IP address, localhost or an internal name), each redirect checked the same way, the site's robots.txt honoured, 1.5MB a page and 12MB a file, twelve seconds, and the caller's origin and rate checked as for `/claude`. It says who it is (`AGENCY_UA`). A page comes back as its title, its visible text line by line and its links; a PDF or picture as the file. Nothing is stored.
+- The app finds the three things from the site's links (`sort`: the link's words and its address, a PDF before a page, never brunch, events, reservations or social links), follows one level (the menu page is usually where the wine list's PDF is linked), and brings each back as a file for the reader that uploads use: a PDF cut two pages a call, a page as its text in pieces (`pieces`, a `text` file). A page only counts as a menu when it holds prices (`MIN_PRICES`). A link that says it is both ("Full Wine List" pointing at a drink menu) is read for wine and for cocktails. With no wine list of its own, the wines are read from the drinks list or the menu, and the form says so.
+- What it couldn't find it names, and the rep adds that file. The site's title fills in the restaurant's name.
+
+Tried on real sites on 29 Nov 2026, with no reading cost: Eloise, Canoe, Noble Rot and St. John were found in one to four seconds; The Barbary and Alo returned a page with no links to follow, which is what a site built by script in the browser looks like to a plain fetch. Those need the page rendered first (Cloudflare's Browser Rendering is the likely way), which isn't built. Menus posted as pictures inside a page aren't looked for either.
+
+## Spirits and beer
+
+Wine earns the meeting; the rest of a portfolio rides on the relationship (Carey, 29 Nov 2026). Larger agencies carry spirits and beer, spirits carry the best margin, and a competitor built on pairing wine to dishes can't follow there. So this is plainer than the wine matching and makes no call beyond the reading: no fit score and no dish pairing.
+
+**Reading.** The prospect's drinks list is read once more for its spirits and beer (`SellerIntake.read('bar')`, `prompts/seller-read-bar.txt`, the same `seller_read` purpose): each spirit or beer sold on its own, with its category, pour or pack size and price as printed, never a cocktail's ingredient. It is kept on the prospect as `bar: {spirits, beers}` (`SellerIntake.bar`, one entry a name). The form's third box is now "Drinks list", and a website's drinks PDF is read for cocktails and for this. Eloise's, read from its own site on 29 Nov 2026: 84 spirits in 12 categories and 3 beers from an 8-part PDF, 22 seconds, about 35,000 tokens in and 7,000 out on the quick model.
+
+**Where ours fit** (`SellerBar` in `seller-bar.js`). Every spirit in the catalogue gets one of these, the surest first:
+
+- `ours`: already on their bar (`sameBottle`: the same telling words once category and trade words are set aside, so Hine Rare VSOP is theirs and H by Hine VSOP is not), with what they charge for it.
+- `missing`: they list nothing in its category ("You list no bourbon among your 84 spirits.").
+- `cocktail`: a cocktail on their list is made with its category (only said when the bar hasn't been read).
+- `swap`: they pour others in its category; ours is shown beside the three cheapest with how many more.
+- `unread`: their bar hasn't been read and no cocktail uses it.
+
+Each carries what a bottle costs them and what a pour does at the market's measure (`spiritPour` on the market: 1oz in Ontario, 25ml in the UK, 1.5oz in the US). The Brief's "Beyond the wine" card draws it; the leave-behind lists up to `LEAVE` (3) with a clear place (missing, or in a cocktail) as rows with no sentences, and the rep can leave them off; Ask Vinny is given their spirits and beer as printed.
+
+**Beer** is read and counted for every prospect (how many, how many on draft, how many breweries when every beer names one) and matched only when the catalogue carries beer, which the first agency's doesn't. With beer in a catalogue the card adds what the list shows (every tap from one brewery, no non-alcoholic beer, no IPA or pale ale).
+
+Not built: a like-for-like swap ranked by price, since we don't know what the restaurant pays for the bottle it pours now, and that margin is the whole argument for a swap; Vinny writing a line for a spirit; spirits in the role-play; beer matched to anything.
+
+### Vinny's line for each spirit
+
+One thing to say to the buyer for every spirit with a place (`SellerBar.write`, `prompts/seller-bar.txt`, purpose `seller_brief`, one call): what the facts allow depends on the place. Already on their bar: say so and name the next bottle from the same house. Nothing like it: what the list has around it and what this adds. Like for like: what this bottle is beside the ones they pour, never that it is better than a brand they list, never what they pay for theirs. The lines are kept in the brief as `spirits: {id: {say, against}}` and held back when the bottle's place or price moves (`lineFor`). `clean` drops a line that talks about the buyer (`ABOUT`, which also catches a sentence opening on They, which the wine brief's rule misses), names a source, states a sale or an amount the facts never gave, runs past `WORDS`, or repeats six words of another line's phrasing once every bottle's name is set aside. The Brief's card shows each line under its bottle with a button for any unwritten, a new prospect has them written after its brief, and the leave-behind carries the line for the spirits it lists.
+
+Eloise, 1 Dec 2026, Opus 5.5: all eight written and none dropped in one call of 21 seconds, about 7,500 tokens in and 2,300 out. Saved in `data/seller-brief-eloise-vinny.json`.
+
+## On a phone
+
+A rep on a phone is minutes from the meeting, so under 768px Agency is four screens and no more (`SELLER_PHONE` in
+`seller-app.jsx`):
+
+- **Meeting** (`SellerMeeting` in `seller-extra.jsx`), where the phone opens: their list in three lines, the first five
+  openings, then each shortlisted bottle as a card with what it costs them, where it lands, the one thing to say and
+  what to pour it with. It is the cheat sheet's content as cards. "Full pitch" opens that bottle on the Shortlist.
+- **Shortlist**: every bottle a summary, the full pitch a tap away with each paragraph's label over it. Take off, put
+  back and add still work.
+- **Practise** and **After** (the visit's outcome), as on a computer.
+
+The header is one row (the logo, the prospect's name as the Prospects menu, Ask Vinny) over four equal tabs, about 100px
+against 150 before, and Ask Vinny no longer floats over the page. Pills wrap and take a thumb's height, as does every
+button. The foot of each screen says the full brief, the catalogue, what to bring, the leave-behind and the account are
+on a larger screen; a link that asks for one of those tabs lands on Meeting. `tests/seller.spec.js` ("on a phone")
+fails if anything runs off the side, a button is under 36px high or the header grows.
+
+On Meeting the openings are sorted by the fit of the best bottle we have for each, with that score beside the title.
+Tapping one opens its part of the brief in place: the line to say about it, what their list has there today, and up to
+three bottles we'd bring, each opening its full pitch (if it's on the shortlist) or its wine card. Five show, with
+"Show all N".
+
+## Podglass
+
+The brief to listen to (`SellerPod` in `seller-podglass.js`, the phone only): a rep hears the key points of each pitch
+on the way to the meeting. A bottle's running order is what it is, the opening it answers, the one thing to say, why it
+sells, how it shows at the table, the numbers, its best dish, the first thing a buyer says back, and the one thing to
+say once more. Every sentence is the brief's own or the engine's own line; Podglass adds only a spoken label and the
+figures, so only a bottle with a written pitch can be played. A bottle runs about two minutes.
+
+Meeting has "Play all" for the written shortlist in order, and each bottle's card has Listen. The player
+(`SellerPodBar`) sits at the foot of all four phone screens while something is queued: which bottle and part, a mark
+per part, back, pause, next and close, and a tap on the title shows the words being said.
+
+It is spoken by the Worker's `/tts` (the same voice route as Teams, one line a call so each is cached and can be
+skipped, the next line fetched while this one plays), else the phone's own voice. Each line is under the route's
+600-character limit. Podglass asks as `for: "agency"`, and the Worker then uses the `AGENCY_TTS_MODEL` Cloudflare
+variable when it's set (else `ELEVENLABS_MODEL`, as Teams does), so its narration can run on a cheaper ElevenLabs
+model without changing the guest's voice in Teams; the answer's `x-tts-model` header says which spoke. Not built: playing on with the screen locked (a browser may stop between clips), and a single
+downloadable file.
+

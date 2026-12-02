@@ -59,13 +59,13 @@ const TeamVoice = {
   _lang(){ return (navigator.language||'en-GB').startsWith('en')?navigator.language||'en-GB':'en-GB'; },
   /* Says text; resolves when it has been said (or couldn't be). voice: 0-3, a table's diner. */
   // pace 'slow' for a name said on its own (Say it, the names check), so it can be heard and copied.
-  async speak(text,{voice=0,cloud=true,pace}={}){
+  async speak(text,{voice=0,cloud=true,pace,use}={}){
     const t=String(text||'').trim(); if(!t) return;
     this.stop();
     if(cloud&&await this.cloudReady()){
       try{
         const key=voice+'|'+(pace||'')+'|'+t; let url=this._cache[key];
-        if(!url){ const r=await fetch(Platform.api('/tts'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:t,voice,pace})});
+        if(!url){ const r=await fetch(Platform.api('/tts'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:t,voice,pace,for:use})});
           if(r.status===404) this._cloud=false; if(!r.ok) throw new Error('tts '+r.status);
           url=URL.createObjectURL(await r.blob()); this._cache[key]=url; }
         if(!this._audio){ this._audio=new Audio(); this._audio.playsInline=true; }

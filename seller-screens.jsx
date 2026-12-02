@@ -35,14 +35,15 @@ function _STile({label,value,note,testid,col}){ const T=useTheme(); return <div 
 const _sName=i=>SellerCatalogue.label(i)+(SellerCatalogue.format(i)?' · '+SellerCatalogue.format(i):'');
 function _SWineChip({f,onClick}){ const T=useTheme(); return <span role="button" data-pill data-testid="seller-chip" onClick={onClick} style={{display:'inline-flex',alignItems:'center',gap:8,padding:'5px 10px',border:`1px solid ${_alpha(_sTypeCol(T,f.item.type),0.7)}`,fontSize:13,fontFamily:C.P,color:T.ink,cursor:'pointer',maxWidth:'100%'}}>
     <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{SellerCatalogue.short(f.item)}{SellerCatalogue.format(f.item)?' '+SellerCatalogue.format(f.item):''}</span>{!f.out&&<span style={{color:_sFit(f.score),fontWeight:600}}>{f.score}</span>}</span>; }
-function _SPill({on,onClick,children,testid}){ const T=useTheme(), acc=_sAcc(); return <span role="button" data-pill data-testid={testid} aria-pressed={on} onClick={onClick} style={{..._sCaps,padding:'6px 11px',border:`1px solid ${on?acc:'rgba(255,255,255,0.22)'}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{children}</span>; }
+function _SPill({on,onClick,children,testid}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone'; return <span role="button" data-pill data-testid={testid} aria-pressed={on} onClick={onClick} style={{..._sCaps,display:'inline-block',maxWidth:'100%',boxSizing:'border-box',lineHeight:1.35,padding:phone?'11px 13px':'6px 11px',border:`1px solid ${on?acc:'rgba(255,255,255,0.22)'}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer'}}>{children}</span>; }
 function _SLogo({height=30}){ const T=useTheme(), name=(TeamData.get().venue||{}).name||''; return <span data-testid="seller-prospect-name" style={{fontSize:Math.round(height*0.7),fontWeight:300,fontFamily:C.P,color:T.ink2,letterSpacing:'0.02em'}}>{name}</span>; }
 /* Vinterest Agency's logo, made the way Teams' is (TeamLogo in team-console.jsx, whose measurements of logo.png it
    shares): the Vinterest mark cropped to its drawing, with AGENCY spread under it from the V's point to the foot of
-   the final T, in Seller's gold. `size` is the mark's height. */
+   the final T, in Seller's gold. `size` is the mark's height. On the dark page the mark is inverted and its hue turned back,
+   so the lettering goes white and the grapes stay red (a plain invert made them teal). */
 function SellerLogo({size=20}){ const T=useTheme(), imgH=size/(_LOGO.b-_LOGO.t), imgW=imgH*_LOGO.ar, w=imgW*(_LOGO.r-_LOGO.l);
   return <div data-testid="seller-logo" role="img" aria-label="Vinterest Agency" style={{display:'inline-block',width:w,flexShrink:0}}>
-    <div style={{width:w,height:size,overflow:'hidden',position:'relative'}}><img src="/logo.png" alt="" style={{position:'absolute',left:-imgW*_LOGO.l,top:-imgH*_LOGO.t,width:imgW,height:imgH,maxWidth:'none',display:'block',filter:T.dark?'invert(1)':'none'}} onError={e=>{ e.target.style.display='none'; }}/></div>
+    <div style={{width:w,height:size,overflow:'hidden',position:'relative'}}><img src="/logo.png" alt="" style={{position:'absolute',left:-imgW*_LOGO.l,top:-imgH*_LOGO.t,width:imgW,height:imgH,maxWidth:'none',display:'block',filter:T.dark?'invert(1) hue-rotate(180deg)':'none'}} onError={e=>{ e.target.style.display='none'; }}/></div>
     <div aria-hidden="true" style={{marginLeft:w*_LOGO.wordL,width:w*(_LOGO.wordR-_LOGO.wordL),display:'flex',justifyContent:'space-between',fontSize:Math.round(size*0.55)+'px',fontWeight:700,color:_sAcc(),fontFamily:C.P,lineHeight:1,marginTop:4}}>{'AGENCY'.split('').map((ch,i)=><span key={i}>{ch}</span>)}</div>
   </div>; }
 const _sSweet=f=>['sweet','fortified'].includes(f.shape.kind);
@@ -50,19 +51,19 @@ const _sSweet=f=>['sweet','fortified'].includes(f.shape.kind);
 /* What it costs them and what it sells for: the bottle and the glass on their list, each with the multiple. */
 function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f), sup=SellerCatalogue.supply(i), A=(n)=>SellerCatalogue.money(n,2), M=n=>TeamData.money(Math.round(n)), sweet=_sSweet(f), glassy=f.fills.some(o=>o.kind==='glass');
   return <div data-testid="seller-prices" style={{display:'grid',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`,gap:0}}>
-    <_STile label="Costs them" value={A(i.price)} note={`Case of ${i.ucs}: ${A(m.cost)}`}/>
-    {sweet?<_STile testid="seller-price-pour" label="By the 2oz glass" value={`${A(m.pourCost)} a pour`} note={`${m.pours} pours to a ${i.ml}ml bottle; their dessert pour sells at $16`}/>
+    <_STile testid="seller-price-cost" label="Costs them" value={A(i.price)} note={`Case of ${i.ucs}: ${A(m.cost)}${i.list?`. ${SellerPrices.tier().name} price; list is ${A(i.list)}`:''}`}/>
+    {sweet?<_STile testid="seller-price-pour" label={`By the ${SellerMarket.get().pour.label} glass`} value={`${A(m.pourCost)} a pour`} note={`${m.pours} pours to a ${i.ml}ml bottle`}/>
       :<_STile testid="seller-price-bottle" label="Bottle on their list" value={`About ${M(L.bottle)}`} note={`${L.x.toFixed(1)}× cost${L.lifted?`, their entry price (they usually take ${L.usualX.toFixed(1)}×)`:', their usual at this price'} · ${M(m.perBottle)} a bottle to them`}/>}
     {!sweet&&(L.glass?<_STile testid="seller-price-glass" label={glassy?'By the glass':'If poured by the glass'} value={`About ${M(L.glass)}`} note={`${(L.glass/m.pourCost).toFixed(1)}× cost · a pour costs them ${A(m.pourCost)}; ${m.pours} glasses to a case`}/>:<_STile label="Format" value={SellerCatalogue.format(i)} note="sold by the bottle only"/>)}
     <_STile label="Supply" value={sup.k==='now'?`${sup.n} cases`:sup.k==='store'?'LCBO only':sup.k==='transit'?`${sup.n} on the way`:sup.line} note={sup.k==='now'?'in our warehouse':sup.k==='store'?'nothing in our warehouse':'check before the meeting'}/>
   </div>; }
 /* The pitch for one bottle at this restaurant: the one thing to say, the story, every dish with why, the counted
    reasons, and what they'll say back. Shared by the shortlist and the wine card. */
-function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), P=f.pitch, M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
+function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', P=f.pitch, M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
   const sec=(label,body,right)=><div style={{marginTop:18}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:8}}><div style={{..._sCaps,color:T.mid}}>{label}</div>{right}</div>{body}</div>;
   return <div>
     {!P.written&&<div data-testid="seller-unwritten" style={{...line,marginTop:16,color:T.mid}}>No pitch has been written for this bottle yet. Its figures, the dishes it suits and how it scores are below.</div>}
-    {P.story.length>0&&sec('The pitch',<div>{P.story.map((s,k)=><div key={k} data-testid="seller-story" style={{display:'grid',gridTemplateColumns:'minmax(0,118px) minmax(0,1fr)',gap:'4px 14px',padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
+    {P.story.length>0&&sec('The pitch',<div>{P.story.map((s,k)=><div key={k} data-testid="seller-story" style={{display:'grid',gridTemplateColumns:phone?'minmax(0,1fr)':'minmax(0,118px) minmax(0,1fr)',gap:'4px 14px',padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div><div style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{s.h}</div><div style={{marginTop:3}}><_SBasis b={s.basis}/></div></div><div style={line}>{s.t}</div></div>)}</div>)}
     {P.pairings.length>0&&sec(`Dish by dish · ${P.pairings.length} on their menu`,<div>{P.pairings.map((x,k)=><div key={x.dish.id} data-testid="seller-pairing" style={{padding:'10px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{fontSize:15,fontWeight:500,fontFamily:C.P}}>{x.dish.name}{x.dish.price&&<span style={{color:T.mid,fontWeight:400}}> · {x.dish.price}</span>}</span>{x.like&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>beside {TeamData.nick(x.like)}{x.likePrice?` (${M(x.likePrice)})`:''}</span>}</div>
@@ -79,13 +80,14 @@ function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), P=f.pitch, M=n=>Tea
 /* Who wrote the brief's words, and Vinny writing them now: one call (SellerVinny.write), a minute or two. Both stay
    to compare where a restaurant has a hand-written brief too. Nothing here says what a call costs. */
 function SellerWriter(){ const T=useTheme(), acc=_sAcc(), [state,setState]=React.useState({busy:false,err:null,note:null}), b=SellerMatch.briefs(), who=SellerMatch.writer(), cap={..._sCaps,fontSize:'10px',color:T.mid}, names={hand:'By hand',vinny:'Vinny',draft:'Vinny, faster'};
-  const write=()=>{ setState({busy:true,err:null,note:null}); SellerVinny.write().then(r=>{ SellerMatch.pick('vinny'); const d=r.report.dropped.length; setState({busy:false,err:null,note:`Written: ${r.report.bottles} of ${r.report.asked} bottles, ${r.report.openings} openings, ${r.report.dishes} dish lines${d?`. ${d} line${d===1?'':'s'} left out by the checks`:''}.`}); }).catch(e=>setState({busy:false,err:(e&&e.message)||"Vinny couldn't write the brief just now.",note:null})); };
+  const miss=SellerVinny.missing(), gaps=who==='vinny'&&(SellerProspect.uploaded()||SellerMatch.edited())&&(miss.bottles.length>0||miss.openings);
+  const write=()=>{ setState({busy:true,err:null,note:null}); SellerVinny.write(gaps?{rest:true}:{}).then(r=>{ SellerMatch.pick('vinny'); const d=r.report.dropped.length; setState({busy:false,err:null,note:`Written: ${r.report.bottles} of ${r.report.asked} bottles, ${r.report.openings} openings, ${r.report.dishes} dish lines${d?`. ${d} line${d===1?'':'s'} left out by the checks`:''}.`}); }).catch(e=>setState({busy:false,err:(e&&e.message)||"Vinny couldn't write the brief just now.",note:null})); };
   return <div data-testid="seller-writer" style={{display:'flex',gap:'10px 14px',flexWrap:'wrap',alignItems:'center',padding:'12px 16px',border:`1px solid ${_sLine}`,marginBottom:16}}>
     <span data-cap style={cap}>The words</span>
-    <span data-testid="seller-writer-who" style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{who==='vinny'?`Written by Vinny${b.vinny&&b.vinny.written?' on '+b.vinny.written:''}`:who==='draft'?'Written by Vinny on the faster, cheaper model':who==='hand'?'Written by hand for the prototype':'Not written yet: figures only'}</span>
+    <span data-testid="seller-writer-who" style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{who==='vinny'?`Written by Vinny${b.vinny&&b.vinny.written?' on '+b.vinny.written:''}${gaps&&miss.bottles.length?` · ${miss.of-miss.bottles.length} of ${miss.of} bottles so far`:''}`:who==='draft'?'Written by Vinny on the faster, cheaper model':who==='hand'?'Written by hand for the prototype':'Not written yet: figures only'}</span>
     {Object.keys(names).filter(k=>b[k]).length>1&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{Object.keys(names).filter(k=>b[k]).map(k=><_SPill key={k} on={who===k} onClick={()=>SellerMatch.pick(k)} testid={'seller-writer-'+k}>{names[k]}</_SPill>)}</div>}
     <span style={{flex:1}}/>
-    {state.busy?<span data-testid="seller-writer-busy" style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing the brief… a minute or two</span>:<TeamBtn primary onClick={write} testid="seller-writer-go">{b.vinny?'Have Vinny write it again':'Have Vinny write it'}</TeamBtn>}
+    {state.busy||SellerVinny.writing()?<span data-testid="seller-writer-busy" style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing the brief… a minute or two</span>:<TeamBtn primary onClick={write} testid="seller-writer-go">{gaps?(miss.bottles.length?`Write the ${miss.bottles.length} missing`:'Write the openings'):b.vinny?'Have Vinny write it again':'Have Vinny write it'}</TeamBtn>}
     {(state.err||state.note)&&<div data-testid={state.err?'seller-writer-error':'seller-writer-note'} style={{flexBasis:'100%',fontSize:14,fontFamily:C.P,color:state.err?'#F2B84B':T.mid}}>{state.err||state.note}</div>}
   </div>; }
 function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2Width(), two=w>=900, [kind,setKind]=React.useState('all');
@@ -99,11 +101,12 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
       </div>
       {two&&<div data-testid="seller-prospect" style={{flexShrink:0,paddingTop:6}}><_SLogo height={30}/></div>}
     </div>
+    <SellerNext B={B} go={go}/>
     <SellerWriter/>
     <div style={{display:'grid',gridTemplateColumns:`repeat(${two?4:2},minmax(0,1fr))`,gap:0,marginBottom:16}}>
       <_STile testid="seller-kpi-open" label="Openings" value={`${can.length} of ${B.openings.length}`} note="found on their list and menu that we can answer"/>
       <_STile label="Bottles that fit" value={B.fits} note={`of ${B.catalogue} listings; ${B.ruled} can't go on this list`}/>
-      <_STile label="Their multiple" value={`${B.multiple.low.toFixed(1)}× to ${B.multiple.high.toFixed(1)}×`} note={`on a ${SellerCatalogue.money(20)} bottle down to a ${SellerCatalogue.money(100)} one, from ${B.multiple.points} of their wines we can price`}/>
+      <_STile label="Their multiple" value={`${B.multiple.low.toFixed(1)}× to ${B.multiple.high.toFixed(1)}×`} note={`on a ${SellerCatalogue.money(20)} bottle down to a ${SellerCatalogue.money(100)} one, from ${B.multiple.points} of their wines we can price${SellerMarket.taxNote()?". "+SellerMarket.taxNote().replace("what you pay us","what they pay us"):""}`}/>
       <_STile label="Their glass" value={`Bottle ÷ ${B.glassRatio.toFixed(1)}`} note="what they charge for a glass of a bottle they also sell whole"/>
     </div>
     <div style={{display:'flex',flexDirection:'column',gap:16}}>
@@ -154,14 +157,15 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
       </_SCard>
 
       <div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:16,alignItems:'start'}}>
+        <SellerBarCard open={open}/>
         {(B.cocktailWines.length>0||B.backBar.some(x=>x.uses.length))&&<_SCard fold title="Their cocktails" summary="Where our prosecco and rum could be the pour" testid="seller-bar">
           {B.cocktailWines.map((x,i)=><div key={'w'+i} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:8}}><span style={{color:T.ink,fontWeight:500}}>{x.cocktail.name}</span> is made with {String(x.ingredient).toLowerCase()}: {x.wines.map((i,k)=><React.Fragment key={i.id}>{k?' or ':''}<span role="button" onClick={()=>open(i.id)} style={{color:T.ink,textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)',cursor:'pointer'}}>{SellerCatalogue.short(i)}</span></React.Fragment>)} could be the pour.</div>)}
           {B.backBar.filter(x=>x.uses.length).map(x=><div key={x.item.id} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:8}}><span style={{color:T.ink,fontWeight:500}}>{x.uses.map(u=>u.cocktail.name).join(' and ')}</span> use{x.uses.length===1?'s':''} {x.category}, and the menu names {[...new Set(x.uses.map(u=>u.ingredient))].join(' and ')}. Ours is <span role="button" onClick={()=>open(x.item.id)} style={{color:T.ink,textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)',cursor:'pointer'}}>{SellerCatalogue.short(x.item)}</span> at {SellerCatalogue.money(x.item.price,2)}.</div>)}
           <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>The brands a menu names say who supplies the back bar today.</div>
         </_SCard>}
-        {shut.length>0&&<_SCard fold title="Openings we can't answer" summary={`${shut.length} the catalogue has nothing for at their prices`} right={shut.length} testid="seller-shut">
-          {shut.map((o,i)=><div key={o.k} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,padding:'7px 0',borderTop:i?`1px solid ${_sLine}`:'none'}}>{o.title}</div>)}
-          <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:8}}>Nothing in the catalogue fits these at their prices. Worth knowing before they ask.</div>
+        {shut.length>0&&<_SCard fold startShut={shut.length>6} title="Openings we can't answer" summary={`${shut.length} the catalogue has nothing for at their prices`} right={shut.length} testid="seller-shut">
+          {shut.slice(0,12).map((o,i)=><div key={o.k} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,padding:'7px 0',borderTop:i?`1px solid ${_sLine}`:'none'}}>{o.title}</div>)}
+          <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:8}}>{shut.length>12?`And ${shut.length-12} more. `:''}Nothing in the catalogue fits these at their prices. Worth knowing before they ask.</div>
         </_SCard>}
       </div>
     </div>
@@ -170,19 +174,22 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
 /* ---- the shortlist ---- */
 /* One bottle. Summary is the one thing to say and what it sells for; Full pitch adds the story, every dish, the
    reasons and the objections. The switch says which it is showing and what the other holds. */
-function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc(), i=f.item, P=f.pitch, ref=React.useRef(null), [r2,w]=_c2Width(), cols=w>=820?4:w>=480?2:1;
+function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', i=f.item, P=f.pitch, ref=React.useRef(null), [r2,w]=_c2Width(), cols=w>=820?4:w>=480?2:1;
   React.useEffect(()=>{ if(focus&&ref.current&&ref.current.scrollIntoView) ref.current.scrollIntoView({block:'start'}); },[focus]);
   const holds=[P.story.length?`the pitch`:null,P.pairings.length?`${P.pairings.length} dish${P.pairings.length===1?'':'es'}`:null,`${f.reasons.length} reasons`,P.objections.length?`${P.objections.length} objection${P.objections.length===1?'':'s'}`:null].filter(Boolean).join(' · ');
-  const seg=(on,label,tid)=><span role="button" data-pill data-testid={tid} aria-pressed={on} onClick={()=>{ if(!on) toggle(); }} style={{..._sCaps,fontSize:'11px',padding:'6px 10px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink2,cursor:on?'default':'pointer',whiteSpace:'nowrap'}}>{label}</span>;
-  return <div ref={ref} data-testid="seller-bottle" data-id={i.id} data-view={shut?'summary':'full'} style={{border:`1px solid ${focus?_alpha(acc,0.5):_sLine}`,background:'rgba(255,255,255,0.025)',padding:'20px 22px',..._sRule(T,i.type)}}><div ref={r2}>
+  const seg=(on,label,tid)=><span role="button" data-pill data-testid={tid} aria-pressed={on} onClick={()=>{ if(!on) toggle(); }} style={{..._sCaps,fontSize:'11px',padding:phone?'11px 12px':'6px 10px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink2,cursor:on?'default':'pointer',whiteSpace:'nowrap'}}>{label}</span>;
+  return <div ref={ref} data-testid="seller-bottle" data-id={i.id} data-view={shut?'summary':'full'} style={{border:`1px solid ${focus?_alpha(acc,0.5):_sLine}`,background:'rgba(255,255,255,0.025)',padding:phone?'16px 14px':'20px 22px',..._sRule(T,i.type)}}><div ref={r2}>
     <div style={{display:'flex',gap:16,alignItems:'flex-start',flexWrap:'wrap'}}>
       <_SScore f={f}/>
       <div style={{flex:'1 1 240px',minWidth:0}}>
-        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}</div>
-        <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:5,cursor:'pointer'}}>{_sName(i)}</div>
+        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}</div>
+        <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:5,padding:phone?'5px 0':0,cursor:'pointer'}}>{_sName(i)}</div>
         <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:4,lineHeight:1.45}}>{SellerMatch.placeLine(i)}{f.shape.grapes.length?` · ${f.shape.grapes.slice(0,3).join(', ')}`:''}{i.basis.grapes==='estimate'?' (typical, not on the sheet)':''} · {i.listingLabel}</div>
       </div>
-      <div data-testid="seller-bottle-view" role="group" aria-label="How much to show" style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`,flexShrink:0}}>{seg(shut,'Summary','seller-view-summary')}{seg(!shut,'Full pitch','seller-view-full')}</div>
+      <div style={{display:'flex',flexDirection:phone?'row':'column',alignItems:phone?'center':'flex-end',justifyContent:'space-between',gap:10,flexShrink:0,flexBasis:phone?'100%':'auto'}}>
+        <div data-testid="seller-bottle-view" role="group" aria-label="How much to show" style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(shut,'Summary','seller-view-summary')}{seg(!shut,'Full pitch','seller-view-full')}</div>
+        <span role="button" tabIndex={0} data-cap data-testid="seller-bottle-remove" aria-label={`Take ${_sName(i)} off the shortlist`} onClick={()=>SellerMatch.setShort(i.id,false)} onKeyDown={e=>{ if(e.key==='Enter') SellerMatch.setShort(i.id,false); }} style={{..._sCaps,fontSize:'11px',color:T.mid,cursor:'pointer',borderBottom:`1px solid ${_sLine}`,padding:phone?'11px 0 3px':'0 0 1px'}}>{phone?'Take off':'Take off the shortlist'}</span>
+      </div>
     </div>
     {P.say&&<div data-testid="seller-say" style={{margin:'16px 0',padding:'13px 16px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07)}}><div style={{..._sCaps,fontSize:'10px',color:acc,marginBottom:5}}>One thing to say</div><div style={{fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{P.say}</div></div>}
     {!P.say&&<div style={{height:16}}/>}
@@ -194,15 +201,33 @@ function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc
       {shut&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{holds}</span>}
     </div>
   </div></div>; }
-function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), [shut,setShut]=React.useState(()=>Object.fromEntries(B.shortlist.map((f,k)=>[f.item.id,k>=1&&f.item.id!==focus]))), all=B.shortlist.every(f=>shut[f.item.id]), none=B.shortlist.every(f=>!shut[f.item.id]);
+const _sFieldS={width:'100%',boxSizing:'border-box',background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.22)',color:'#fff',padding:'10px 12px',fontSize:15,fontFamily:C.P,outline:'none'};
+function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [shut,setShut]=React.useState(()=>Object.fromEntries(B.shortlist.map((f,k)=>[f.item.id,(phone||k>=1)&&f.item.id!==focus]))), isShut=id=>shut[id]!==false, all=B.shortlist.every(f=>isShut(f.item.id)), none=B.shortlist.every(f=>!isShut(f.item.id)), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false);
+  const has=new Set(B.shortlist.map(f=>f.item.id)), more=SellerMatch.pool(has,q), back=SellerMatch.dropped(), full=SellerMatch.shortFull(), unwritten=B.shortlist.filter(f=>!f.pitch.written).length, writing=busy||SellerVinny.writing();
+  const write=()=>{ setBusy(true); SellerVinny.write({rest:true}).then(()=>SellerMatch.pick('vinny')).catch(()=>{}).then(()=>setBusy(false)); };
+  const row=(f,act)=><div key={f.item.id} data-testid="seller-short-row" data-id={f.item.id} style={{display:'flex',gap:14,alignItems:'center',padding:'11px 0',borderTop:`1px solid ${_sLine}`}}>
+    <_SScore f={f} small/>
+    <div style={{flex:1,minWidth:0}}><div role="button" onClick={()=>open(f.item.id)} style={{fontSize:15,fontFamily:C.P,color:T.ink,cursor:'pointer'}}>{_sName(f.item)}</div>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2,lineHeight:1.4}}>{f.fills.length?f.fills.filter(o=>o.kind!=='house').concat(f.fills).slice(0,1).map(o=>o.title).join(''):'Fits their prices, but answers no opening on their list'} · {TeamData.money(Math.round(f.landing.bottle))} on their list</div></div>
+    {act}</div>;
   const setAll=v=>setShut(Object.fromEntries(B.shortlist.map(f=>[f.item.id,v]))), seg=(on,label,tid,v)=><span role="button" data-pill data-testid={tid} aria-pressed={on} onClick={()=>setAll(v)} style={{..._sCaps,padding:'8px 13px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>;
   return <div data-testid="seller-shortlist">
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,flexWrap:'wrap',marginBottom:20}}>
-      <div style={{minWidth:0}}><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>{B.shortlist.length} bottles to take to <span style={{fontWeight:500,color:acc}}>{B.venue.name}</span>.</div>
-        <div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8,lineHeight:1.5}}>Best fit first, with no more than {SellerMatch.PER_HOUSE} from one house and one bottle for each opening, so the visit covers the list. A bottle's name opens its wine card.</div>
-        <div style={{marginTop:12}}><_SLegend/></div></div>
-      <div><div data-cap style={{..._sCaps,fontSize:'10px',color:T.mid,marginBottom:6}}>Show every bottle as</div><div data-testid="seller-view-all" role="group" style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(all,'Summaries','seller-all-summary',true)}{seg(none,'Full pitches','seller-all-full',false)}</div></div></div>
-    <div style={{display:'flex',flexDirection:'column',gap:16}}>{B.shortlist.map(f=><SellerBottle key={f.item.id} f={f} focus={focus===f.item.id} shut={!!shut[f.item.id]} toggle={()=>setShut(s=>({...s,[f.item.id]:!s[f.item.id]}))} open={open}/>)}</div>
+      <div style={{minWidth:0}}><div style={{fontSize:phone?24:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>{B.shortlist.length} bottles to take to <span style={{fontWeight:500,color:acc}}>{B.venue.name}</span>.</div>
+        {phone&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:6,lineHeight:1.5}}>Best fit first. Open a bottle for its full pitch.</div>}
+        {!phone&&<div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8,lineHeight:1.5}}>Best fit first. We start it with no more than {SellerMatch.PER_HOUSE} from one house and one bottle for each opening, so the visit covers the list, and it's yours to change: take a bottle off, or add your own at the foot. A bottle's name opens its wine card.</div>}
+        {unwritten>0&&<div data-testid="seller-short-unwritten" style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:12}}><span style={{fontSize:14,fontFamily:C.P,color:'#F2B84B'}}>{unwritten} {unwritten===1?'bottle has':'bottles have'} no pitch yet.</span>{writing?<span style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing… a minute or two</span>:<TeamBtn small primary onClick={write} testid="seller-short-write">Have Vinny write {unwritten===1?'it':'them'}</TeamBtn>}</div>}
+        {!phone&&<div style={{marginTop:12}}><_SLegend/></div>}</div>
+      <div style={{display:phone?'none':'block'}}><div data-cap style={{..._sCaps,fontSize:'10px',color:T.mid,marginBottom:6}}>Show every bottle as</div><div data-testid="seller-view-all" role="group" style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(all,'Summaries','seller-all-summary',true)}{seg(none,'Full pitches','seller-all-full',false)}</div></div></div>
+    <div style={{display:'flex',flexDirection:'column',gap:16}}>{B.shortlist.map(f=><SellerBottle key={f.item.id} f={f} focus={focus===f.item.id} shut={isShut(f.item.id)} toggle={()=>setShut(s=>({...s,[f.item.id]:!isShut(f.item.id)}))} open={open}/>)}</div>
+    {!B.shortlist.length&&<div data-testid="seller-short-empty" style={{fontSize:15,fontFamily:C.P,color:T.ink2,padding:'8px 0 4px'}}>Nothing on the shortlist. Add a bottle below, or go back to the one we suggested.</div>}
+    {back.length>0&&<_SCard title="Taken off" right={`${back.length}`} style={{marginTop:18}} testid="seller-short-off">
+      {back.map(f=>row(f,<TeamBtn small onClick={()=>SellerMatch.setShort(f.item.id,true)} testid="seller-short-back">Put back</TeamBtn>))}</_SCard>}
+    <_SCard title="Add a bottle" right={full?`The shortlist holds ${SellerMatch.SHORT_CAP} at most`:null} style={{marginTop:18}} testid="seller-short-add">
+      <input data-testid="seller-short-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search the catalogue by name" style={{..._sFieldS,marginBottom:6}}/>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,margin:'6px 0 4px'}}>{q.trim()?`${more.length?'Matching':'No'} wines that can go on their list`:'The next best fits'}</div>
+      {more.map(f=>row(f,<TeamBtn small primary disabled={full} onClick={()=>SellerMatch.setShort(f.item.id,true)} testid="seller-short-add-go">Add</TeamBtn>))}</_SCard>
+    {SellerMatch.edited()&&<div style={{marginTop:16,display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}><TeamBtn small onClick={()=>SellerMatch.resetShort()} testid="seller-short-reset">Back to the suggested shortlist</TeamBtn><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Undoes what you added and took off.</span></div>}
   </div>; }
 
 /* ---- the whole catalogue against this list ---- */
@@ -211,7 +236,7 @@ function SellerCatalogueTab({B,open}){ const T=useTheme(), acc=_sAcc(), all=Sell
   const rows=groups[f].filter(x=>!q||norm([x.item.producer,x.item.name,x.item.region,x.item.country,x.item.grapes.join(' '),x.item.cspc].join(' ')).includes(norm(q)));
   return <div data-testid="seller-catalogue">
     <div style={{marginBottom:18}}><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>{B.agency.name}: <span style={{fontWeight:500,color:acc}}>{groups.fit.length} of {all.length}</span> listings have a place here.</div>
-      <div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>{B.agency.market} catalogue as of {new Date(B.agency.fetched+'T12:00:00').toLocaleDateString('en-CA',{day:'numeric',month:'long',year:'numeric'})}. A row opens the wine's card.</div></div>
+      <div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>{B.agency.market} catalogue as of {SellerMarket.date(B.agency.fetched+'T12:00:00',{day:'numeric',month:'long',year:'numeric'})}. A row opens the wine's card.</div></div>
     <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:14}}>
       {[['fit','Fit'],['none','No opening'],['out','Ruled out'],['all','All']].map(([k,l])=><_SPill key={k} on={f===k} onClick={()=>setF(k)} testid={'seller-filter-'+k}>{l} {groups[k].length}</_SPill>)}
       <input data-testid="seller-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search a wine, grape or place" aria-label="Search the catalogue" style={{flex:'1 1 200px',maxWidth:320,marginLeft:'auto',background:'transparent',border:'1px solid rgba(255,255,255,0.22)',color:T.ink,padding:'8px 12px',fontSize:14,fontFamily:C.P,borderRadius:0,outline:'none'}}/>
@@ -232,7 +257,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
   React.useEffect(()=>{ if(ref.current) ref.current.scrollTop=0; setBad(false); const k=e=>{ if(e.key==='Escape') close(); }; window.addEventListener('keydown',k); return ()=>window.removeEventListener('keydown',k); },[id]);
   if(!f) return null; const i=f.item, wine=i.kind==='wine', sup=SellerCatalogue.supply(i), A=n=>SellerCatalogue.money(n,2), talk=SellerMatch.talk(i), sib=SellerMatch.siblings(i), all=SellerMatch.all();
   const line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6}, sec=(label,body,right)=><div style={{marginTop:22}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:9}}><div style={{..._sCaps,color:T.mid}}>{label}</div>{right}</div>{body}</div>;
-  const facts=[['CSPC',i.cspc],['UPC',i.upc],['Listing',i.listingLabel],['Pack',`${i.ucs} × ${i.ml}ml`],['Net of tax',i.net?A(i.net):null],['Alcohol',i.abv?`${i.abv}%`:null],['Sugar',i.sugar!=null?`${i.sugar} g/L`:null],['Acidity',i.acidity!=null?`${i.acidity} g/L`:null],['pH',i.ph],['Serve at',i.temp?`${i.temp}°C`:null],['Ageing',i.ageing],['Designation',i.designation],['Certified',i.certs.join(', ')],['Supplier',i.supplier],['Vintage',i.vintage||(wine?'Not on the sheet':null)]].filter(x=>x[1]!=null&&x[1]!=='');
+  const facts=[[SellerMarket.get().sku,i.cspc],['UPC',i.upc],['Listing',i.listingLabel],['Pack',`${i.ucs} × ${i.ml}ml`],['Net of tax',i.net?A(i.net):null],['Alcohol',i.abv?`${i.abv}%`:null],['Sugar',i.sugar!=null?`${i.sugar} g/L`:null],['Acidity',i.acidity!=null?`${i.acidity} g/L`:null],['pH',i.ph],['Serve at',i.temp?`${i.temp}°C`:null],['Ageing',i.ageing],['Designation',i.designation],['Certified',i.certs.join(', ')],['Supplier',i.supplier],['Vintage',i.vintage||(wine?'Not on the sheet':null)]].filter(x=>x[1]!=null&&x[1]!=='');
   return <div data-testid="seller-card-layer" style={{position:'absolute',inset:0,zIndex:40,display:'flex',justifyContent:'flex-end'}}>
     <div onClick={close} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.62)'}}/>
     <div ref={ref} role="dialog" aria-modal="true" aria-label={_sName(i)} data-testid="seller-card" data-id={i.id} style={{position:'relative',width:'min(100%, 680px)',height:'100%',overflowY:'auto',background:'#060606',borderLeft:`1px solid ${_sLine}`,padding:'calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 40px)',..._sRule(T,i.type)}}>
@@ -262,7 +287,10 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
         {f.out?<div style={{...line,color:T.ink}}>{f.out}.</div>:<>
           <div style={{display:'flex',gap:14,alignItems:'center'}}><_SScore f={f}/><div style={{minWidth:0}}><div style={{..._sCaps,color:_sFit(f.score)}}>{f.fills.length?f.word:'No opening'}</div><div style={{fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:4}}>{f.pitch.say||(f.fills.length?`Answers: ${f.fills.map(o=>o.title).join('; ')}.`:'It fits their prices, but fills nothing their list is missing.')}</div></div></div>
           <div style={{marginTop:14}}><_SPrices f={f} cols={2}/></div>
-          <_SPitch f={f} open={open}/></>}
+          <_SPitch f={f} open={open}/>
+          {(()=>{ const on=SellerMatch.shortlist().some(x=>x.item.id===i.id), full=!on&&SellerMatch.shortFull(); return <div style={{marginTop:16,paddingTop:14,borderTop:`1px solid ${_sLine}`,display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+            <TeamBtn small primary={!on} disabled={full} onClick={()=>SellerMatch.setShort(i.id,!on)} testid="seller-card-short">{on?'Take off the shortlist':'Add to the shortlist'}</TeamBtn>
+            <span data-testid="seller-card-short-state" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{on?'On your shortlist for this visit.':full?`The shortlist holds ${SellerMatch.SHORT_CAP} at most.`:'Not on your shortlist.'}</span></div>; })()}</>}
       </div>
 
       {wine&&i.style&&sec('Taste profile',<div style={{display:'grid',gridTemplateColumns:'auto auto minmax(0,1fr)',gap:'9px 14px',alignItems:'center'}}>{_S_TRAITS.filter(([k])=>k!=='tannin'||['red','fortified','orange'].includes(i.type)).map(([k,l,how])=><React.Fragment key={k}>
@@ -275,7 +303,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
       {sec('From the product sheet',<div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:0,border:`1px solid ${_sLine}`}}>{facts.map(([l,v],k)=><div key={l} style={{padding:'9px 13px',borderTop:k>1?`1px solid ${_sLine}`:'none',borderLeft:k%2?`1px solid ${_sLine}`:'none',minWidth:0}}><div style={{..._sCaps,fontSize:'10px',color:T.mid}}>{l}</div><div style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:2,overflowWrap:'anywhere'}}>{v}</div></div>)}</div>)}
 
       {sib.length>0&&sec('Other sizes and years',<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{sib.map(x=>{ const g=all.find(y=>y.item.id===x.id); return <span key={x.id} role="button" data-pill onClick={()=>open(x.id)} style={{padding:'6px 10px',border:'1px solid rgba(255,255,255,0.22)',fontSize:13,fontFamily:C.P,cursor:'pointer'}}>{[x.vintage,SellerCatalogue.format(x)||'750ml'].filter(Boolean).join(' · ')} · {A(x.price)}{g&&!g.out?<span style={{color:_sFit(g.score),fontWeight:600}}> {g.score}</span>:null}</span>; })}</div>)}
-      {i.lcbo&&<div style={{marginTop:22}}><a data-testid="seller-lcbo" href={i.lcbo} target="_blank" rel="noopener noreferrer" style={{..._sCaps,color:acc,textDecoration:'none',border:`1px solid ${acc}`,padding:'9px 14px',display:'inline-block'}}>See it at the LCBO</a></div>}
+      {i.lcbo&&<div style={{marginTop:22}}><a data-testid="seller-lcbo" href={i.lcbo} target="_blank" rel="noopener noreferrer" style={{..._sCaps,color:acc,textDecoration:'none',border:`1px solid ${acc}`,padding:'9px 14px',display:'inline-block'}}>See it at {(SellerMarket.get().board||{name:'the shop'}).name}</a></div>}
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:22}}>From {SellerCatalogue.agency().name}'s {SellerCatalogue.agency().market} catalogue, read {SellerCatalogue.agency().fetched}. Check price and stock before quoting them.</div>
     </div>
   </div>; }
@@ -290,7 +318,7 @@ function SellerSheet({B}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(nul
       <div><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>One page for the <span style={{fontWeight:500,color:acc}}>meeting</span>.</div><div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>What to know about their list, and each bottle with the one thing to say.</div></div>
       <TeamBtn primary onClick={print} testid="seller-print">Print</TeamBtn></div>
     <div style={{overflowX:'auto'}}><div ref={ref} data-testid="seller-paper" style={{background:'#fff',color:ink,padding:'26px 28px',minWidth:760,fontFamily:C.P}}>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,borderBottom:`2px solid ${ink}`,paddingBottom:8}}><div style={{fontSize:'20px',fontWeight:600}}>{B.venue.name} <span style={{fontWeight:300}}>· {B.venue.city}</span></div><div style={{fontSize:'10px',letterSpacing:'0.1em',textTransform:'uppercase',color:mid}}>{B.agency.name} · {new Date().toLocaleDateString('en-CA',{day:'numeric',month:'short',year:'numeric'})}</div></div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,borderBottom:`2px solid ${ink}`,paddingBottom:8}}><div style={{fontSize:'20px',fontWeight:600}}>{B.venue.name} <span style={{fontWeight:300}}>· {B.venue.city}</span></div><div style={{fontSize:'10px',letterSpacing:'0.1em',textTransform:'uppercase',color:mid}}>{B.agency.name} · {SellerMarket.date(new Date())}</div></div>
       <div style={{fontSize:'9px',letterSpacing:'0.1em',textTransform:'uppercase',color:mid,fontWeight:500,margin:'14px 0 5px'}}>Their list</div>
       <div style={{fontSize:'11px',lineHeight:1.55,color:ink}}>
         <div>{TeamBuyer.wines().length} wines, {gl.length} by the glass ({M(Math.min(...gl))} to {M(Math.max(...gl))}); bottles from {M(Math.min(...bt))}.</div>
@@ -302,9 +330,9 @@ function SellerSheet({B}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(nul
       <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={{...th,width:34}}>Fit</th><th style={{...th,width:'19%'}}>Bottle</th><th style={{...th,width:76}}>Cost</th><th style={{...th,width:88}}>On their list</th><th style={th}>One thing to say</th><th style={{...th,width:'24%'}}>Why, and what to pour it with</th></tr></thead>
         <tbody>{B.shortlist.map(f=>{ const i=f.item, sweet=_sSweet(f), col=_sFit(f.score,true), top=f.pitch.pairings[0]; return <tr key={i.id} data-testid="seller-sheet-row">
           <td style={cell}><span data-testid="seller-sheet-fit" style={{display:'inline-block',minWidth:26,textAlign:'center',padding:'3px 4px',background:col,color:'#fff',fontWeight:600}}>{f.score}</span></td>
-          <td style={cell}><div style={{fontWeight:600}}>{_sName(i)}</div><div style={{color:mid}}>{SellerMatch.placeLine(i)}</div><div style={{color:mid}}>{i.flavours.join(', ')}</div><div style={{color:mid}}>CSPC {i.cspc}</div></td>
+          <td style={cell}><div style={{fontWeight:600}}>{_sName(i)}</div><div style={{color:mid}}>{SellerMatch.placeLine(i)}</div><div style={{color:mid}}>{i.flavours.join(', ')}</div><div style={{color:mid}}>{SellerMarket.get().sku} {i.cspc}</div></td>
           <td style={cell}>{SellerCatalogue.money(i.price,2)}<div style={{color:mid}}>{i.ucs} × {SellerCatalogue.money(f.pitch.maths.cost,2)}</div><div style={{color:mid}}>{SellerCatalogue.supply(i).k==='now'?`${SellerCatalogue.supply(i).n} cs`:SellerCatalogue.supply(i).line}</div></td>
-          <td style={cell}>{sweet?<>2oz glass<div style={{color:mid}}>{SellerCatalogue.money(f.pitch.maths.pourCost,2)} a pour</div></>:<>About {M(f.landing.bottle)}<div style={{color:mid}}>{f.landing.x.toFixed(1)}× cost</div>{f.landing.glass&&<div style={{color:mid}}>{M(f.landing.glass)} a glass</div>}</>}</td>
+          <td style={cell}>{sweet?<>{SellerMarket.get().pour.label} glass<div style={{color:mid}}>{SellerCatalogue.money(f.pitch.maths.pourCost,2)} a pour</div></>:<>About {M(f.landing.bottle)}<div style={{color:mid}}>{f.landing.x.toFixed(1)}× cost</div>{f.landing.glass&&<div style={{color:mid}}>{M(f.landing.glass)} a glass</div>}</>}</td>
           <td style={{...cell,fontWeight:500}}>{f.pitch.say}</td>
           <td style={cell}>{f.fills.slice(0,2).map((o,k)=><div key={k}>{o.title}.</div>)}{top&&<div style={{marginTop:3}}><span style={{fontWeight:600}}>{top.dish.name}.</span> {top.why}</div>}{f.pitch.pairings.length>1&&<div style={{color:mid,marginTop:2}}>Also: {f.pitch.pairings.slice(1,4).map(x=>x.dish.name).join(', ')}.</div>}</td></tr>; })}</tbody></table>
       <div style={{fontSize:'9px',color:mid,marginTop:12,lineHeight:1.5}}>Fit is the reasons added up, not a forecast: green is the strongest fit, red the weakest. List prices and style are estimates; costs, pack sizes and stock are from the {B.agency.short} catalogue of {B.agency.fetched}.</div>
@@ -354,12 +382,13 @@ function SellerBring({B,open}){ const T=useTheme(), acc=_sAcc(), [min,setMin]=Re
 function _SAskWine({item,onClick}){ const T=useTheme(), f=SellerCatalogue.format(item); return <span role="button" tabIndex={0} data-pill data-testid="seller-ask-wine" data-id={item.id} onClick={onClick} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onClick(); } }}
   style={{display:'inline-flex',alignItems:'center',gap:8,padding:'6px 10px',border:`1px solid ${_alpha(_sTypeCol(T,item.type),0.75)}`,fontSize:13,fontFamily:C.P,color:T.ink,cursor:'pointer',maxWidth:'100%'}}>
     <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{SellerCatalogue.label(item)}{f?' · '+f:''}</span><span style={{color:T.mid,flexShrink:0}}>{SellerCatalogue.money(item.price,2)}</span></span>; }
-function SellerAskVinny({tab,card,show}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [log,setLog]=React.useState([]), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false), [err,setErr]=React.useState(null), boxRef=React.useRef(null), endRef=React.useRef(null), phone=useLayoutSize()==='phone';
+function SellerAskVinny({tab,card,show,ctl}){ const T=useTheme(), acc=_sAcc(), own=React.useState(false), [open,setOpen]=ctl||own, [log,setLog]=React.useState([]), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false), [err,setErr]=React.useState(null), boxRef=React.useRef(null), endRef=React.useRef(null), phone=useLayoutSize()==='phone';
   const send=text=>{ const ask=String(text||q).trim(); if(!ask||busy) return; setQ(''); setErr(null); setBusy(true); setLog(l=>[...l,{q:ask}]);
     SellerAsk.ask(ask,{focus:card||null}).then(r=>{ setLog(l=>l.map((x,i)=>i===l.length-1?{...x,...r}:x)); }).catch(e=>{ setLog(l=>l.slice(0,-1)); setErr((e&&e.message)||"Vinny couldn't answer that just now."); setQ(ask); }).finally(()=>setBusy(false)); };
   React.useEffect(()=>{ if(open&&boxRef.current) boxRef.current.focus(); },[open]);
   React.useEffect(()=>{ if(endRef.current&&endRef.current.scrollIntoView) endRef.current.scrollIntoView({block:'end'}); },[log,busy]);
   const sugs=SellerAsk.suggest(tab,card), cap={..._sCaps,fontSize:'10px',color:T.mid};
+  if(!open&&ctl) return null;
   if(!open) return <div role="button" tabIndex={0} data-testid="seller-ask-open" aria-label="Ask Vinny" onClick={()=>setOpen(true)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setOpen(true); } }}
     style={{position:'absolute',right:'calc(env(safe-area-inset-right) + 20px)',bottom:'calc(env(safe-area-inset-bottom) + 20px)',zIndex:60,..._sCaps,padding:'13px 18px',background:acc,color:inkOn(acc),cursor:'pointer',boxShadow:'0 6px 24px rgba(0,0,0,0.55)'}}>Ask Vinny</div>;
   return <div data-testid="seller-ask" role="dialog" aria-label="Ask Vinny" style={{position:'absolute',right:phone?0:'calc(env(safe-area-inset-right) + 20px)',bottom:phone?0:'calc(env(safe-area-inset-bottom) + 20px)',left:phone?0:'auto',zIndex:60,width:phone?'auto':400,maxHeight:phone?'82%':'min(640px, 80%)',display:'flex',flexDirection:'column',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)',color:T.ink}}>
@@ -392,3 +421,142 @@ function SellerAskVinny({tab,card,show}){ const T=useTheme(), acc=_sAcc(), [open
     </form>
   </div>; }
 Object.assign(window,{SellerAskVinny,SellerBring,SellerLogo,SellerBrief,SellerShortlist,SellerCatalogueTab,SellerSheet,SellerWineCard,_S_FLAT,_sFit});
+
+/* A new prospect from the rep's own files (seller-intake.js): the restaurant's name, its wine list, menu and cocktail
+   list as PDFs or photos, read while the rep watches, checked on one screen, then built into a brief. It covers the
+   page; nothing is kept beyond the visit. */
+function _SFiles({label,need,hint,files,add,drop,testid}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(null);
+  return <div data-testid={testid} style={{border:`1px solid ${files.length?_alpha(acc,0.5):_sLine}`,padding:'16px 18px',minWidth:0,display:'flex',flexDirection:'column',gap:10}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}><span style={{..._sCaps,color:T.ink}}>{label}</span><span style={{..._sCaps,fontSize:'10px',color:need?acc:T.mid}}>{need?'Needed':'If you have it'}</span></div>
+    <div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>{hint}</div>
+    {files.map((f,i)=><div key={i} data-testid="seller-intake-file" style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',fontSize:14,fontFamily:C.P,color:f.big?'#F2B84B':T.ink}}>
+      <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{f.name}{f.big?' · too large to read (over 4MB for two pages): send it as photos or a smaller PDF':f.parts?` · ${f.parts.length} parts`:''}</span>
+      <span role="button" aria-label={'Remove '+f.name} onClick={()=>drop(i)} style={{color:T.mid,cursor:'pointer',fontSize:'18px',lineHeight:1}}>×</span></div>)}
+    <input ref={ref} type="file" accept="application/pdf,.pdf,image/*" multiple data-testid={testid+'-input'} style={{display:'none'}} onChange={e=>{ add([...e.target.files]); e.target.value=''; }}/>
+    <div><TeamBtn onClick={()=>ref.current&&ref.current.click()} testid={testid+'-pick'}>{files.length?'Add another file':'Choose a PDF or photos'}</TeamBtn></div>
+  </div>; }
+function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc(), I=SellerIntake, phone=useLayoutSize()==='phone';
+  const [form,setForm]=React.useState({name:(start&&start.name)||'',city:(start&&start.city)||'',region:'',currency:SellerMarket.get().currency}), [files,setFiles]=React.useState({list:[],menu:[],drinks:[]}), [step,setStep]=React.useState('form'), [prog,setProg]=React.useState({}), [res,setRes]=React.useState(null), [err,setErr]=React.useState(null);
+  const [site,setSite]=React.useState(''), [web,setWeb]=React.useState({busy:false,step:'',err:null,got:null});
+  const fromWeb=()=>{ const a=site.trim(); if(!a||web.busy) return; setWeb({busy:true,step:'Opening their website',err:null,got:null});
+    I.web(a,t=>setWeb(w=>({...w,step:t}))).then(r=>{ setFiles(s=>({list:[...s.list,...r.found.list],menu:[...s.menu,...r.found.menu],drinks:[...s.drinks,...r.found.drinks]})); setForm(f=>({...f,name:f.name||r.name})); setWeb({busy:false,step:'',err:null,got:r}); })
+      .catch(e=>setWeb({busy:false,step:'',err:(e&&e.message)||"The website couldn't be read.",got:null})); };
+  const add=k=>picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>I.prepare({...x,name:f.name})).catch(()=>null))).then(xs=>setFiles(s=>({...s,[k]:[...s[k],...xs.filter(Boolean)]})));
+  const drop=k=>i=>setFiles(s=>({...s,[k]:s[k].filter((_,j)=>j!==i)}));
+  const usable=k=>files[k].filter(f=>!f.big), ready=form.name.trim()&&usable('list').length>0;
+  const read=async()=>{ if(!ready) return; setErr(null); setStep('reading'); setProg({});
+    const cur=I.CURRENCIES.find(c=>c.code===form.currency), got={};
+    try{ for(const k of ['list','menu','drinks']){ if(usable(k).length) got[k]=await I.read(k,usable(k),cur,(d,t)=>setProg(p=>({...p,[k]:{d,t}}))); }
+      // The back bar and the beer are on the drinks list: it is read once more for them.
+      if(usable('drinks').length) got.bar=await I.read('bar',usable('drinks'),cur,(d,t)=>setProg(p=>({...p,bar:{d,t}})));
+      const p=I.prospect(form,got), r=I.review(p,got);
+      if(!r.wines){ const why=(got.list.parts.find(x=>x.why)||{}).why; setErr(`No wines could be read from the wine list${why?': '+why:''}. Check the file is the list itself, then try again.`); setStep('form'); return; }
+      setRes({p,r}); setStep('review'); }
+    catch(e){ setErr((e&&e.message)||'The files could not be read just now.'); setStep('form'); } };
+  const build=async()=>{ setErr(null); setStep('building');
+    try{ const rep=await I.build(res.p); done(rep); }
+    catch(e){ setErr((e&&e.message)||'The prospect could not be built just now.'); setStep('review'); } };
+  const inp={background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,padding:'11px 12px',fontSize:'16px',fontFamily:C.P,outline:'none',width:'100%',minWidth:0}, lab={..._sCaps,fontSize:'10px',color:T.mid,display:'block',marginBottom:6};
+  const head=(k,t)=><div style={{marginBottom:20}}><div style={{..._sCaps,color:acc}}>{k}</div><div style={{fontSize:28,fontWeight:300,fontFamily:C.P,color:T.ink,lineHeight:1.2,marginTop:6}}>{t}</div></div>;
+  const th={..._sCaps,fontSize:'10px',color:T.mid,textAlign:'left',padding:'8px 10px',position:'sticky',top:0,background:'#0b0b0c'}, td={fontSize:14,fontFamily:C.P,color:T.ink,padding:'7px 10px',borderTop:`1px solid ${_sLine}`,verticalAlign:'top'};
+  return <div data-testid="seller-intake" role="dialog" aria-label="New prospect" style={{position:'absolute',inset:0,zIndex:50,background:'#000',overflowY:'auto',padding:'calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 40px)'}}>
+    <div style={{maxWidth:980,margin:'0 auto'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:26}}><SellerLogo size={16}/>{step!=='building'&&<TeamBtn onClick={close} testid="seller-intake-close">Cancel</TeamBtn>}</div>
+      {step==='form'&&<div>
+        {head('New prospect','Give us their website, or their wine list and menu, and get a visit brief.')}
+        <div data-testid="seller-intake-web" style={{border:`1px solid ${_alpha(acc,0.45)}`,background:_alpha(acc,0.05),padding:'16px 18px',marginBottom:18}}>
+          <label style={{...lab,color:acc}} htmlFor="si-site">Their website</label>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
+            <input id="si-site" data-testid="seller-intake-site" style={{...inp,flex:1,minWidth:220,width:'auto'}} value={site} onChange={e=>setSite(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') fromWeb(); }} placeholder="restaurant.com" autoComplete="off" inputMode="url"/>
+            <TeamBtn primary disabled={web.busy||!site.trim()} onClick={fromWeb} testid="seller-intake-find">{web.busy?'Looking…':'Find their lists'}</TeamBtn></div>
+          {web.busy&&<div data-testid="seller-intake-web-step" style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:10}}>{web.step}…</div>}
+          {web.err&&<div data-testid="seller-intake-web-error" style={{fontSize:14,fontFamily:C.P,color:'#F58B7C',marginTop:10,lineHeight:1.5}}>{web.err} You can still add the files below.</div>}
+          {web.got&&<div data-testid="seller-intake-web-found" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.55}}>
+            {['list','menu','drinks'].filter(k=>!web.got.missing.includes(k)).length?<>Found on {web.got.host}: {['list','menu','drinks'].filter(k=>!web.got.missing.includes(k)).map(k=>I.KINDS[k].label.toLowerCase()).join(', ')}. They're added below; take out anything that isn't right.</>:<>Nothing we could read was found on {web.got.host}.</>}
+            {web.got.missing.length>0&&<div data-testid="seller-intake-web-missing" style={{color:'#F2B84B'}}>Not found: {web.got.missing.map(k=>I.KINDS[k].label.toLowerCase()).join(', ')}. {web.got.missing.includes('list')?'Add the wine list below to go on.':'Add it below if they have one.'}</div>}
+            {web.got.notes.map((n,k)=><div key={k} style={{color:T.mid}}>{n}</div>)}</div>}
+          {!web.busy&&!web.err&&!web.got&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>We look for their wine list, menu and cocktail list and read them as they're published. Or add the files yourself below.</div>}
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'2fr 1.2fr 1.1fr auto',gap:14,alignItems:'end',marginBottom:18}}>
+          <div><label style={lab} htmlFor="si-name">Restaurant</label><input id="si-name" data-testid="seller-intake-name" style={inp} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Its name as you'd say it" autoComplete="off"/></div>
+          <div><label style={lab} htmlFor="si-city">City</label><input id="si-city" data-testid="seller-intake-city" style={inp} value={form.city} onChange={e=>setForm({...form,city:e.target.value})} autoComplete="off"/></div>
+          <div><label style={lab} htmlFor="si-region">State or province</label><input id="si-region" data-testid="seller-intake-region" style={inp} value={form.region} onChange={e=>setForm({...form,region:e.target.value})} placeholder="Says what local wine means" autoComplete="off"/></div>
+          <div><span style={lab}>Their prices are in</span><div style={{display:'flex',gap:6}}>{I.CURRENCIES.map(c=><_SPill key={c.code} on={form.currency===c.code} onClick={()=>setForm({...form,currency:c.code})} testid={'seller-intake-cur-'+c.code}>{c.label}</_SPill>)}</div></div>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(3, minmax(0, 1fr))',gap:14}}>
+          <_SFiles testid="seller-intake-list" label="Wine list" need hint="Every page with wines on it, by the glass and by the bottle." files={files.list} add={add('list')} drop={drop('list')}/>
+          <_SFiles testid="seller-intake-menu" label="Menu" hint="Dinner, and dessert if it's separate. It's what tells us which dishes a bottle suits." files={files.menu} add={add('menu')} drop={drop('menu')}/>
+          <_SFiles testid="seller-intake-drinks" label="Drinks list" hint="Cocktails, spirits and beer: where the rest of the portfolio fits." files={files.drinks} add={add('drinks')} drop={drop('drinks')}/>
+        </div>
+        {err&&<div data-testid="seller-intake-error" style={{marginTop:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>{err}</div>}
+        <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap',marginTop:22}}>
+          <TeamBtn primary solid={!!ready} disabled={!ready} onClick={read} testid="seller-intake-read">Read them</TeamBtn>
+          <span style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>{ready?'About a minute for a short list. You check what was read before anything is built.':'A name and the wine list are all it needs to start.'}</span>
+        </div>
+        <div style={{marginTop:26,fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.55,maxWidth:640}}>The brief is built from these files and our catalogue, nothing else. The prospect is kept, so it's here when you come back; sign in under Prospects and it's on any device and your colleagues see it too.</div>
+      </div>}
+      {step==='reading'&&<div data-testid="seller-intake-reading">
+        {head('Reading',`Reading ${form.name.trim()}'s lists…`)}
+        {['list','menu','drinks'].filter(k=>usable(k).length).map(k=>{ const p=prog[k]||{d:0,t:0}, full=p.t&&p.d>=p.t; return <div key={k} style={{display:'flex',alignItems:'center',gap:14,padding:'13px 0',borderTop:`1px solid ${_sLine}`}}>
+          <span style={{..._sCaps,color:T.ink,width:130,flexShrink:0}}>{I.KINDS[k].label}</span>
+          <div style={{flex:1,height:2,background:_sLine}}><div style={{height:2,width:(p.t?Math.round(100*p.d/p.t):0)+'%',background:acc,transition:'width .3s'}}/></div>
+          <span style={{fontSize:14,fontFamily:C.P,color:full?T.ink:T.mid,width:150,textAlign:'right',flexShrink:0}}>{p.t?(full?'Read':`${p.d} of ${p.t} parts`):'Waiting'}</span></div>; })}
+      </div>}
+      {(step==='review'||step==='building')&&res&&<div data-testid="seller-intake-review">
+        {head('Check what was read',`${res.p.venue.name}: ${res.r.wines} wines${res.r.dishes?`, ${res.r.dishes} dishes`:''}${res.r.cocktails?`, ${res.r.cocktails} cocktails`:''}${res.r.spirits?`, ${res.r.spirits} spirits`:''}${res.r.beers?`, ${res.r.beers} beers`:''}.`)}
+        <div style={{display:'grid',gridTemplateColumns:phone?'1fr 1fr':'repeat(4, minmax(0, 1fr))',gap:0,marginBottom:16}}>
+          <_STile testid="seller-intake-n-wines" label="Wines" value={res.r.wines} note={res.r.unpriced.length?`${res.r.unpriced.length} with no price read`:'every one with a price'} col={res.r.unpriced.length?'#F2B84B':null}/>
+          <_STile label="By the glass" value={res.r.glass} note={res.r.glass?'with a glass price':'none printed by the glass'}/>
+          <_STile testid="seller-intake-n-dishes" label="Dishes" value={res.r.dishes} note={res.r.dishes?'on the menu':'no menu: bottles will be matched on the list alone'} col={res.r.dishes?null:'#F2B84B'}/>
+          <_STile label="Cocktails" value={res.r.cocktails} note={res.r.cocktails?'at the bar':'none uploaded'}/>
+        </div>
+        {(res.r.failed.length>0||res.r.empty.length>0)&&<div data-testid="seller-intake-warn" style={{border:'1px solid rgba(242,184,75,0.5)',padding:'12px 16px',marginBottom:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>
+          {res.r.failed.map((x,i)=><div key={'f'+i}>{I.KINDS[x.kind].label}: {x.label} could not be read{x.why?` (${x.why})`:''}.</div>)}
+          {res.r.empty.map((x,i)=><div key={'e'+i}>{I.KINDS[x.kind].label}: nothing was found on {x.label}. Fine if that part has none.</div>)}</div>}
+        <_SCard title="The wine list as read" right={<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>Prices are what the brief stands on: check a few against the list</span>}>
+          <div style={{maxHeight:340,overflow:'auto',margin:'0 -6px'}}><table data-testid="seller-intake-wines" style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>Section</th><th style={th}>Wine</th><th style={th}>Year</th><th style={{...th,textAlign:'right'}}>Glass</th><th style={{...th,textAlign:'right'}}>Bottle</th></tr></thead>
+            <tbody>{res.p.wines.map(w=><tr key={w.id}><td style={{...td,color:T.mid}}>{w.section}</td><td style={td}>{[w.producer,w.name].filter(Boolean).join(' ')}<span style={{color:T.mid}}>{w.region?' · '+w.region:''}</span></td><td style={{...td,color:T.mid}}>{w.vintage||'NV'}</td><td style={{...td,textAlign:'right'}}>{w.glass}</td><td style={{...td,textAlign:'right',color:w.bottle||w.glass?T.ink:'#F2B84B'}}>{w.bottle||(w.glass?'':'no price')}</td></tr>)}</tbody></table></div>
+        </_SCard>
+        {res.r.dishes>0&&<_SCard title="The menu as read" fold startShut summary={res.p.dishes.slice(0,5).map(d=>d.name).join(' · ')+(res.r.dishes>5?` · +${res.r.dishes-5} more`:'')} style={{marginTop:14}}>
+          <div style={{columns:phone?1:2,columnGap:28}}>{res.p.dishes.map(d=><div key={d.id} style={{fontSize:14,fontFamily:C.P,color:T.ink,padding:'5px 0',breakInside:'avoid',display:'flex',justifyContent:'space-between',gap:10}}><span>{d.name}<span style={{color:T.mid}}>{d.section?' · '+d.section:''}</span></span><span style={{color:T.mid}}>{d.price}</span></div>)}</div>
+        </_SCard>}
+        {err&&<div data-testid="seller-intake-error" style={{marginTop:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>{err}</div>}
+        <div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',marginTop:22}}>
+          {step==='building'?<span data-testid="seller-intake-building" style={{fontSize:15,fontFamily:C.P,color:acc,lineHeight:1.5}}>Working out each wine's style and what you'd pour with each dish, then matching our catalogue… under a minute</span>
+            :<React.Fragment><TeamBtn primary solid onClick={build} testid="seller-intake-build">Build the brief</TeamBtn><TeamBtn onClick={()=>{ setRes(null); setStep('form'); }} testid="seller-intake-again">Start again</TeamBtn></React.Fragment>}
+        </div>
+      </div>}
+    </div>
+  </div>; }
+
+/* The prospects kept on this device: open one, go back to the sample, start a new one, remove one (asked twice). */
+function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
+  const [login,setLogin]=React.useState({user:'',pass:'',busy:false,err:null,show:false}), inC=SellerCloud.signedIn(), st=SellerProspect.shared;
+  React.useEffect(()=>{ if(open&&SellerCloud.signedIn()) SellerProspect.sync(); },[open]);
+  const signIn=e=>{ e&&e.preventDefault(); setLogin(l=>({...l,busy:true,err:null})); SellerCloud.signIn(login.user,login.pass).then(()=>{ setLogin({user:'',pass:'',busy:false,err:null,show:false}); return SellerProspect.sync(); }).catch(er=>setLogin(l=>({...l,busy:false,err:(er&&er.message)||'That did not work.'}))); };
+  const lin={background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,padding:'9px 10px',fontSize:'16px',fontFamily:C.P,outline:'none',width:'100%',minWidth:0};
+  const pick=id=>{ setOpen(false); setAsk(null); if(SellerProspect.open(id)) go('brief'); }, day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  const row=(id,name,note,rm)=><div key={id} data-testid="seller-prospect-row" data-id={id} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',borderTop:`1px solid ${_sLine}`,borderLeft:`2px solid ${here===id?acc:'transparent'}`}}>
+    <div role="button" tabIndex={0} onClick={()=>pick(id)} onKeyDown={e=>{ if(e.key==='Enter') pick(id); }} style={{flex:1,minWidth:0,cursor:'pointer'}}><div style={{fontSize:15,fontFamily:C.P,color:T.ink,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{name}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{note}</div></div>
+    {rm&&(ask===id?<span style={{display:'flex',gap:10,..._sCaps,fontSize:'10px'}}><span role="button" data-testid="seller-prospect-remove-yes" onClick={()=>{ SellerProspect.forget(id); setAsk(null); }} style={{color:'#F2B84B',cursor:'pointer'}}>Remove</span><span role="button" onClick={()=>setAsk(null)} style={{color:T.mid,cursor:'pointer'}}>Keep</span></span>
+      :<span role="button" aria-label={'Remove '+name} data-testid="seller-prospect-remove" onClick={()=>setAsk(id)} style={{color:T.mid,cursor:'pointer',fontSize:'18px',lineHeight:1}}>×</span>)}</div>;
+  return <div style={{position:'relative',flexShrink:0}}>
+    <TeamBtn small={!!label} onClick={()=>setOpen(o=>!o)} testid="seller-prospects">{label?<span style={{display:'inline-block',maxWidth:150,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',verticalAlign:'bottom'}}>{label} ▾</span>:<>Prospects{list.length?` (${list.length})`:''}</>}</TeamBtn>
+    {open&&<div data-testid="seller-prospects-menu" style={{position:label?'fixed':'absolute',left:label?12:0,right:label?12:'auto',top:label?'calc(env(safe-area-inset-top) + 56px)':'calc(100% + 8px)',zIndex:45,width:label?'auto':340,maxWidth:label?'none':'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
+      <div data-testid="seller-shared" style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',..._sCaps,fontSize:'10px',color:T.mid}}>
+        <span style={{color:inC&&st==='failed'?'#F2B84B':T.mid}}>{inC?(st==='failed'?'Shared space not reached: kept here for now':st==='saving'?'Saving to the shared space…':`Shared · signed in as ${SellerCloud.user()}`):list.length?'Kept in this browser only':'Nothing uploaded yet'}</span>
+        {inC?<span role="button" data-testid="seller-shared-out" onClick={()=>{ SellerCloud.signOut(); SellerProspect.shared='off'; setLogin(l=>({...l})); }} style={{cursor:'pointer',color:T.ink2}}>Sign out</span>
+          :!SellerCloud.off&&<span role="button" data-testid="seller-shared-in" onClick={()=>setLogin(l=>({...l,show:!l.show,err:null}))} style={{cursor:'pointer',color:acc}}>Sign in to share</span>}
+      </div>
+      {!inC&&login.show&&<form data-testid="seller-shared-form" onSubmit={signIn} style={{padding:'0 14px 12px',display:'flex',flexDirection:'column',gap:8}}>
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>Signed in, every prospect is on any device and your colleagues see it too.</div>
+        <input data-testid="seller-shared-user" style={lin} value={login.user} onChange={e=>setLogin({...login,user:e.target.value})} placeholder="Username" autoComplete="username" autoCapitalize="none"/>
+        <input data-testid="seller-shared-pass" style={lin} type="password" value={login.pass} onChange={e=>setLogin({...login,pass:e.target.value})} placeholder="Password" autoComplete="current-password"/>
+        {login.err&&<div data-testid="seller-shared-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',lineHeight:1.4}}>{login.err}</div>}
+        <div><TeamBtn primary disabled={login.busy} onClick={signIn} testid="seller-shared-go">{login.busy?'Signing in…':'Sign in'}</TeamBtn></div>
+      </form>}
+      {list.map(x=>row(x.id,[x.name,x.city].filter(Boolean).join(' · '),`${x.wines} wines${x.dishes?`, ${x.dishes} dishes`:''} · added ${day(x.at)}${x.by?' by '+x.by:''}${x.written?' · brief written':''}`,true))}
+      {row('eloise','Eloise · Toronto','The sample prospect',false)}
+      <div style={{padding:'12px 14px',borderTop:`1px solid ${_sLine}`}}><TeamBtn primary onClick={()=>{ setOpen(false); fresh(); }} testid="seller-new-prospect">New prospect</TeamBtn></div>
+    </div>}
+  </div>; }

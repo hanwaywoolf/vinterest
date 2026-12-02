@@ -63,7 +63,7 @@ const SellerAsk={
     const hist=this.history.slice(-this.TURNS).map(h=>`Earlier the rep asked: ${h.q}\nYou answered: ${h.a}`).join('\n');
     const text=_loadTextSync('prompts/seller-ask.txt').replace(/\{\{venue\}\}/g,v.name||'the restaurant').replace('{{agency}}',a.name||'the agency').replace('{{market}}',SellerVinny.market()).replace('{{about}}',TeamData.about())
       .replace('{{list}}',SellerVinny._list()).replace('{{menu}}',TeamData._menuFull()).replace('{{cocktails}}',TeamData.cocktails&&TeamData.cocktails().length?TeamData._drinkLines():'(none uploaded)')
-      .replace('{{catalogue}}',this._catalogue()).replace('{{visit}}',this._visit())
+      .replace('{{bar}}',SellerBar.lines()).replace('{{catalogue}}',this._catalogue()).replace('{{visit}}',this._visit())
       .replace('{{knowledge}}',got.length?got.map(u=>`[${u.src}${u.title?': '+u.title:''}] ${u.text}`).join('\n'):'(nothing we hold matches; answer from general wine knowledge)')
       .replace('{{focus}}',focus?`The rep has this bottle open: ${SellerCatalogue.label(focus)}.\n\n`:'').replace('{{history}}',hist?hist+'\n\n':'').replace('{{question}}',String(q).slice(0,this.MAX_Q));
     // "From …" under an answer names only what the question really touched (a word of it in the unit's title), three at most.

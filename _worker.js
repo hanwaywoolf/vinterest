@@ -89,6 +89,8 @@ const CLAUDE_PURPOSE_LIMITS = {
   team_special: 4096,      // team-shift.js TeamShift.read — tonight's specials from a photo of the chef's board or a typed note, each paired from the list (prompts/team-special.txt)
   // Vinterest Agency (seller-*.js, docs/seller.md), open while it's a prototype like the team purposes:
   seller_ask: 900,         // seller-ask.js SellerAsk.ask — Ask Vinny in Seller: a quick answer for a rep mid-visit, from what we hold (prompts/seller-ask.txt)
+  seller_buyer: 900,       // seller-practice.js SellerPractice.reply — the buyer role-play: the buyer's next line, or the close and the rep's mark (prompts/seller-buyer.txt)
+  seller_read: 16384,      // seller-intake.js SellerIntake.read — a prospect's wine list, menu or cocktail list (PDF or photo) -> its wines, dishes or cocktails as printed
   seller_prospect: 8192,   // seller-prospect.js SellerProspect.analyse — Seller's own reading of a prospect's printed list and menu: a style and shop price per wine, the list's pours for each dish (prompts/seller-prospect-*.txt)
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
@@ -147,7 +149,9 @@ function modelFor(purpose, env, draft) {
   if (draft && /^seller_/.test(purpose)) return env.SELLER_DRAFT_MODEL || env.TEAM_DRAFT_MODEL || TEAM_DRAFT_DEFAULT;
   if (env.TEAM_MODEL && /^team_/.test(purpose)) return env.TEAM_MODEL;
   // Ask Vinny in Seller is answered mid-meeting, so it runs on the quick model unless SELLER_ASK_MODEL says otherwise.
-  if (purpose === "seller_ask") return env.SELLER_ASK_MODEL || TEAM_DRAFT_DEFAULT;
+  if (purpose === "seller_ask" || purpose === "seller_buyer") return env.SELLER_ASK_MODEL || TEAM_DRAFT_DEFAULT;
+  // Reading an uploaded list is copying what is printed: the quick model, unless SELLER_READ_MODEL says otherwise.
+  if (purpose === "seller_read") return env.SELLER_READ_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
@@ -159,7 +163,7 @@ function modelFor(purpose, env, draft) {
 const THINKING_DOUBLED = { seller_brief: 1, seller_prospect: 1, team_list: 1, team_menu: 1, team_cards: 1, team_cocktails: 1, team_pairings: 1, team_fix: 1, team_review: 1, team_dishes: 1, team_special: 1, team_plan: 1, team_buyer: 1 };
 // The short team answers (a guest's line with its choices, Ask Vinny, a marked answer) were sized for a model that
 // doesn't think: on Opus the thinking used the whole cap and the answer came back cut off mid-JSON. They get room.
-const THINKING_FLOOR = { seller_ask: 4096, team_vinny: 4096, team_guest: 4096, team_grade: 2048 };
+const THINKING_FLOOR = { seller_ask: 4096, seller_buyer: 4096, team_vinny: 4096, team_guest: 4096, team_grade: 2048 };
 function thinkingCap(model, purpose, cap) {
   if (!/^claude-(opus|fable)-5/.test(model)) return cap;
   if (THINKING_DOUBLED[purpose]) return cap * 2;
@@ -328,6 +332,16 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleTts(request, env, ctx);
     }
+    if (url.pathname === "/agency-fetch") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleAgencyFetch(request, env);
+    }
+    if (url.pathname === "/agency-api") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleAgency(request, env);
+    }
     if (url.pathname === "/team-super") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -439,6 +453,142 @@ async function handleTeamSuper(request, env) {
   return diff === 0 ? json(200, { ok: true }) : json(403, { ok: false, error: "Not recognised." });
 }
 
+/* Vinterest Agency's shared prospects (seller-cloud.js, docs/seller.md "Prospects on the server"): one workspace behind
+   a username and password, the AGENCY_USERS secret, a JSON object of {"username": "password"} set in Cloudflare
+   (Production and Preview) and never in this repository; with no secret, or no database, the route is a 404. Each
+   prospect is a row of agency_prospects (supabase/migrations/0012), read and written with the server key. One POST
+   route, `op`: login, list, save (the prospect whole, and its brief when the call carries one), remove. Everyone who
+   can sign in sees every prospect: an agency's own account, seeing only its own, is still to come. */
+const AGENCY_MAX_BYTES = 1536 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
+function agencyUsers(env) { try { const j = JSON.parse(env.AGENCY_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
+function agencyUser(request, users) {
+  const m = /^Basic\s+([A-Za-z0-9+/=]+)$/i.exec(request.headers.get("authorization") || ""); if (!m) return null;
+  let text = ""; try { text = new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch (e) { return null; }
+  const at = text.indexOf(":"); if (at < 1) return null;
+  const name = text.slice(0, at).trim().toLowerCase(), pass = text.slice(at + 1), same = (a, b) => { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ b.charCodeAt(i); return d === 0; };
+  // Every stored password is compared, so a wrong name takes as long as a wrong password.
+  let who = null; for (const [u, p] of Object.entries(users)) if (same(pass, p) && u.toLowerCase() === name) who = u.toLowerCase();
+  return who;
+}
+/* Vinterest Agency reads a prospect's own website (seller-intake.js, docs/seller.md "A web address"): POST
+   /agency-fetch {url} fetches ONE public page or file for the rep and hands back what a reader needs: a page as its
+   visible text and its links (so the app can find the wine list, the menu and the cocktail list), a PDF or a picture
+   as the file itself. It is not a proxy for anything else: only http(s) on the default port to a named public host
+   (never an IP address, localhost or an internal name), each redirect checked the same way, the site's robots.txt
+   honoured, a size cap, a time limit, and the caller's origin and rate checked as for /claude. Nothing is stored. */
+const AGENCY_UA = "VinterestAgency/1.0 (+https://vinterest.agency; reads a restaurant's public menu for a wine rep)";
+const FETCH_MAX_PAGE = 1500000, FETCH_MAX_FILE = 12 * 1024 * 1024, FETCH_TEXT = 60000, FETCH_LINKS = 250, FETCH_MS = 12000, FETCH_HOPS = 5;
+function publicUrl(raw, base) {
+  let u; try { u = new URL(String(raw || "").trim(), base); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.port || u.username || u.password) return null;
+  const h = u.hostname.toLowerCase();
+  if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || /(^|\.)(localhost|local|internal|lan|home|corp|test|invalid|example)$/.test(h)) return null;
+  u.hash = ""; return u;
+}
+const _ent = (t) => String(t).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&eacute;/g, "é").replace(/&egrave;/g, "è").replace(/&ndash;|&mdash;/g, "-").replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(Number(n)); } catch (e) { return " "; } }).replace(/&#x([0-9a-f]+);/gi, (m, n) => { try { return String.fromCodePoint(parseInt(n, 16)); } catch (e) { return " "; } });
+/* A page as a reader would see it: its title, its visible text line by line, and where its links go. */
+function pageParts(html, base) {
+  const title = _ent((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const body = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template|head)\b[\s\S]*?<\/\1>/gi, " ");
+  const links = [], seen = new Set(), add = (href, text) => { const u = publicUrl(_ent(href), base); if (!u || seen.has(u.href) || links.length >= FETCH_LINKS) return; seen.add(u.href); links.push({ href: u.href, text: _ent(String(text || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120) }); };
+  body.replace(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (m, h, t) => { add(h, t || (/(?:aria-label|title)\s*=\s*["']([^"']+)["']/i.exec(m) || [])[1]); return m; });
+  body.replace(/<(?:iframe|embed|object)\b[^>]*?(?:src|data)\s*=\s*["']([^"']+)["']/gi, (m, h) => { add(h, "embedded"); return m; });
+  const text = _ent(body.replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/section|\/article|\/dt|\/dd)\b[^>]*>/gi, "\n").replace(/<\/(td|th|span)>/gi, " ").replace(/<[^>]+>/g, " ")).split("\n").map((l) => l.replace(/[ \t ]+/g, " ").trim()).filter(Boolean).join("\n").slice(0, FETCH_TEXT);
+  return { title, text, links };
+}
+/* Whether the site's robots.txt lets a general reader have this path (the `*` group, or one naming us). */
+function robotsAllow(txt, path) {
+  let on = false, mine = false; const rules = [];
+  String(txt || "").split(/\r?\n/).forEach((line) => { const m = /^\s*([A-Za-z-]+)\s*:\s*(.*?)\s*(?:#.*)?$/.exec(line); if (!m) return; const k = m[1].toLowerCase(), v = m[2];
+    if (k === "user-agent") { const a = v.toLowerCase(); on = a === "*" || a.includes("vinterest"); if (a.includes("vinterest")) mine = true; return; }
+    if (on && (k === "disallow" || k === "allow") && v) rules.push({ allow: k === "allow", v }); });
+  let best = null; rules.forEach((r) => { const re = new RegExp("^" + r.v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$")); if (re.test(path) && (!best || r.v.length > best.v.length)) best = r; });
+  return !best || best.allow;
+}
+async function fetchPublic(u, accept) {
+  for (let hop = 0; hop < FETCH_HOPS; hop++) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), FETCH_MS);
+    let r; try { r = await fetch(u.href, { redirect: "manual", signal: ctl.signal, headers: { "user-agent": AGENCY_UA, accept: accept || "text/html,application/pdf,image/*;q=0.9,*/*;q=0.5", "accept-language": "en" } }); } finally { clearTimeout(t); }
+    if (r.status >= 300 && r.status < 400 && r.headers.get("location")) { const next = publicUrl(r.headers.get("location"), u.href); if (!next) return { bad: true }; u = next; continue; }
+    return { r, u };
+  }
+  return { bad: true };
+}
+async function handleAgencyFetch(request, env) {
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  let b = null; try { b = JSON.parse((await request.text()).slice(0, 4000)); } catch (e) {}
+  const raw = b && typeof b.url === "string" ? b.url.trim() : "", start = publicUrl(/^[a-z]+:\/\//i.test(raw) ? raw : "https://" + raw);
+  if (!raw || !start) return json(400, { error: "That doesn't look like a website's address.", code: "bad_url" });
+  const cant = (why, code, status) => json(status || 502, { error: why, code });
+  try {
+    // The site's own word on being read by a program, where it gives one.
+    if (!b.file) { try { const rb = await fetchPublic(new URL("/robots.txt", start.href), "text/plain"); if (rb.r && rb.r.ok && /text/.test(rb.r.headers.get("content-type") || "") && !robotsAllow((await rb.r.text()).slice(0, 200000), start.pathname + start.search)) return cant("This site asks not to be read by a program. Upload the file instead.", "robots", 403); } catch (e) {} }
+    const got = await fetchPublic(start);
+    if (got.bad) return cant("That address led somewhere we can't follow.", "redirect");
+    const { r, u } = got, type = (r.headers.get("content-type") || "").toLowerCase(), len = Number(r.headers.get("content-length")) || 0;
+    if (r.status === 401 || r.status === 403) return cant("The site wouldn't let us in. Upload the file instead.", "refused");
+    if (!r.ok) return cant(r.status === 404 ? "There's no page at that address." : "The site didn't answer properly.", "status_" + r.status);
+    const isPdf = /pdf/.test(type) || /\.pdf($|\?)/i.test(u.pathname), isImg = /^image\/(jpe?g|png|webp)/.test(type);
+    if (isPdf || isImg) {
+      if (len > FETCH_MAX_FILE) return cant("That file is too large to read from the web. Download it and upload it instead.", "too_large", 413);
+      const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length > FETCH_MAX_FILE) return cant("That file is too large to read from the web. Download it and upload it instead.", "too_large", 413);
+      let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      const name = decodeURIComponent(u.pathname.split("/").pop() || "").slice(0, 80) || (isPdf ? "file.pdf" : "picture");
+      return json(200, { kind: isPdf ? "pdf" : "image", url: u.href, name, type: isPdf ? "application/pdf" : type.split(";")[0], data: btoa(bin), size: buf.length });
+    }
+    if (!/html|text\/plain|xml/.test(type)) return cant("That address isn't a page or a file we can read.", "type");
+    if (len > FETCH_MAX_PAGE) return cant("That page is too large to read.", "too_large", 413);
+    const html = (await r.text()).slice(0, FETCH_MAX_PAGE), parts = /html|xml/.test(type) || /<html|<body|<div/i.test(html) ? pageParts(html, u.href) : { title: "", text: html.slice(0, FETCH_TEXT), links: [] };
+    return json(200, { kind: "page", url: u.href, host: u.hostname.replace(/^www\./, ""), ...parts });
+  } catch (e) {
+    return cant(e && e.name === "AbortError" ? "The site took too long to answer." : "The site couldn't be reached.", "unreachable");
+  }
+}
+
+async function handleAgency(request, env) {
+  const users = agencyUsers(env);
+  // Set but unreadable is said plainly (smart quotes or a missing brace are easy to paste in): it would otherwise look switched off.
+  if (!users && String(env.AGENCY_USERS || "").trim()) return json(503, { error: "The shared space's sign-ins couldn't be read: AGENCY_USERS must be JSON like {\"name\": \"password\"}.", code: "agency_users_invalid" });
+  if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  const who = agencyUser(request, users);
+  if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
+  const raw = await request.text();
+  if (raw.length > AGENCY_MAX_BYTES) return json(413, { error: "That prospect is too large to save.", code: "body_too_large" });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
+  const fail = async (r) => json(502, { error: "The prospects couldn't be reached just now.", code: "db", detail: (await r.text().catch(() => "")).slice(0, 200) });
+  try {
+    if (b.op === "login") return json(200, { user: who });
+    if (b.op === "list") {
+      const r = await db(env, "agency_prospects?select=id,name,city,prospect,brief,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=200");
+      return r.ok ? json(200, { user: who, prospects: await r.json() }) : fail(r);
+    }
+    if (b.op === "save") {
+      const p = b.prospect, s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
+      if (!AGENCY_ID_RE.test(String(b.id || "")) || !p || typeof p !== "object" || !p.venue || !Array.isArray(p.wines)) return json(400, { error: "That isn't a prospect." });
+      const name = s(p.venue.name, 160); if (!name) return json(400, { error: "A prospect needs a name." });
+      const had = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}&select=id`);
+      if (!had.ok) return fail(had);
+      const exists = (await had.json()).length > 0, row = { name, city: s(p.venue.city, 120), prospect: p, updated_by: who, updated_at: new Date().toISOString() };
+      if ("brief" in b) row.brief = b.brief && typeof b.brief === "object" ? b.brief : null;
+      const r = exists ? await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify(row) })
+        : await db(env, "agency_prospects", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ ...row, id: b.id, added_by: who }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, id: b.id, updated_at: out.updated_at || row.updated_at, added_by: out.added_by || who });
+    }
+    if (b.op === "remove") {
+      if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "DELETE" });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+  } catch (e) { return json(502, { error: "The prospects couldn't be reached just now.", code: "db" }); }
+  return json(400, { error: "Bad request." });
+}
+
 async function handleStt(request, env) {
   if (!env.ELEVENLABS_API_KEY) return json(404, { enabled: false, error: "Speech to text isn't set up on the server.", code: "stt_off" });
   if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
@@ -480,7 +630,10 @@ async function handleTts(request, env, ctx) {
   const speed = Math.min(1.2, Math.max(0.7, Number(slow ? env.TTS_SLOW || 0.8 : env.TTS_SPEED || 0.9) || 0.9));
   const list = provider === "elevenlabs" && env.ELEVENLABS_VOICES ? String(env.ELEVENLABS_VOICES).split(",").map(x => x.trim()).filter(Boolean) : TTS_VOICES[provider];
   const voice = list[Math.abs(parseInt(body.voice, 10) || 0) % list.length];
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(provider + "|" + voice + "|" + (provider === "elevenlabs" ? (env.ELEVENLABS_MODEL || "eleven_v4") : "") + "|" + speed + "|" + spoken));
+  // Agency's Podglass asks as `for: "agency"` and takes AGENCY_TTS_MODEL when it's set, so its narration can run on a
+  // cheaper model without changing the guest's voice in Teams. The request only picks between the server's own two.
+  const elModel = (body && body.for === "agency" && env.AGENCY_TTS_MODEL) || env.ELEVENLABS_MODEL || "eleven_v4";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(provider + "|" + voice + "|" + (provider === "elevenlabs" ? elModel : "") + "|" + speed + "|" + spoken));
   // The model is in the key, so changing ELEVENLABS_MODEL is heard at once rather than after a month of old clips.
   const id = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
   const cacheKey = new Request("https://tts.cache.vinterest/" + id);
@@ -490,7 +643,7 @@ async function handleTts(request, env, ctx) {
   try {
     up = provider === "elevenlabs"
       ? await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-          body: JSON.stringify({ text: spoken, model_id: env.ELEVENLABS_MODEL || "eleven_v4", voice_settings: { stability: 0.6, similarity_boost: 0.75, speed } }) })
+          body: JSON.stringify({ text: spoken, model_id: elModel, voice_settings: { stability: 0.6, similarity_boost: 0.75, speed } }) })
       : await fetch("https://api.openai.com/v1/audio/speech", { method: "POST", headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
           body: JSON.stringify({ model: env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts", voice, input: spoken, response_format: "mp3", speed, instructions: slow ? "Say this name slowly and clearly, the way a teacher models a pronunciation, then stop." : "You are a relaxed diner at a restaurant table, talking to your server. Natural, warm, conversational and unhurried, with natural pauses; not a narrator." }) });
   } catch (e) { return json(502, { error: "The voice service couldn't be reached.", code: "tts_unreachable" }); }
@@ -499,7 +652,7 @@ async function handleTts(request, env, ctx) {
     return json(502, { error: "The voice service didn't answer.", code: "tts_failed", status: up.status, detail }); }
   const audio = await up.arrayBuffer();
   if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(cacheKey, new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=2592000" } })));
-  return cors(new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "x-tts": provider, "x-tts-model": provider === "elevenlabs" ? (env.ELEVENLABS_MODEL || "eleven_v4") : (env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts") } }));
+  return cors(new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "x-tts": provider, "x-tts-model": provider === "elevenlabs" ? elModel : (env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts") } }));
 }
 
 function originAllowed(origin) {

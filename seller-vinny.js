@@ -19,8 +19,8 @@ const SellerVinny={
   _doc:null, _busy:null, last:null,
   /* The brief written this visit for the restaurant that's open, if any. */
   held(){ const d=this._doc; return d&&d.venue===SellerMatch.venue().name?d:null; },
-  set(doc){ this._doc=doc||null; try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
-  market(){ const a=SellerCatalogue.agency()||{}; return a.market||'Ontario'; },
+  set(doc){ this._doc=doc||null; SellerProspect.keepBrief(this._doc); try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
+  market(){ return SellerMarket.get().name; },
 
   /* ---- what Vinny is told ---- */
   _opening(o){ const names=o.wines.slice(0,3).map(f=>SellerCatalogue.label(f.item)).join('; ');
@@ -33,7 +33,7 @@ const SellerVinny={
       n.food?`Producer on food: ${SellerMatch.sentences(n.food,2)}`:null, n.made?`How it's made: ${SellerMatch.sentences(n.made,3)}`:null, n.vines?`The vineyard: ${SellerMatch.sentences(n.vines,2)}`:null,
       `The restaurant pays ${M2(i.price)} a bottle, ${M2(m.cost)} for a case of ${i.ucs}. Supply: ${SellerCatalogue.supply(i).line}. ${i.listingLabel||''}`.trim(),
       `On the restaurant's list it lands at ${M(L.bottle)} a bottle${L.glass?` and ${M(L.glass)} a glass`:''}, ${L.x.toFixed(1)} times cost${L.lifted?` (the restaurant's usual ${L.usualX.toFixed(1)} times would put it under its cheapest bottle, so it goes on at the entry price)`:''}.${L.beside?` Level with it: ${TeamData.short(L.beside.w)} at ${M(L.beside.p)}.`:''}${L.below?` Just below it: ${TeamData.short(L.below.w)} at ${M(L.below.p)}.`:''}${L.above?` Just above it: ${TeamData.short(L.above.w)} at ${M(L.above.p)}.`:''}`,
-      m.sweet?`Poured by the 2oz glass: ${m.pours} pours a bottle at ${M2(m.pourCost)} cost each.`:m.pourCost&&L.glass?`By the glass: ${SellerMatch.POURS} pours a bottle, ${M2(m.pourCost)} cost a pour.`:null,
+      m.sweet?`Poured by the ${SellerMarket.get().pour.label} glass: ${m.pours} pours a bottle at ${M2(m.pourCost)} cost each.`:m.pourCost&&L.glass?`By the glass: ${SellerMatch.POURS} pours a bottle, ${M2(m.pourCost)} cost a pour.`:null,
       `Answers: ${f.fills.filter(o=>o.kind!=='house').map(o=>o.title).join('; ')||'no single opening'}`,
       `Fit ${f.score}. For it: ${f.reasons.filter(r=>r.pts>0).map(r=>r.text).join('; ')}.${f.reasons.some(r=>r.pts<0)?` Against it: ${f.reasons.filter(r=>r.pts<0).map(r=>r.text).join('; ')}.`:''}`,
       f.suits.length?'Dishes it suits (dish id | dish | description | the nearest wine on their list for it, by our pairing):':'Dishes it suits: none found',
@@ -52,7 +52,11 @@ const SellerVinny={
   voice(t){ const v=String((SellerMatch.venue()||{}).name||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); return this.VOICE.test(t)||(v?new RegExp('\\b'+v+"(('|’)s| (has|have|lists?|pours?|sells?|pays?))\\b").test(t):false); },
   /* A line that claims to know what they sell or pour: nothing the rep was given says so. */
   SALES:/\b(sell-?through|best-?sell\w*|top-?sell\w*|sales (figures|data|numbers))\b|\b(sold|sells?|mov(?:e|es|ed)|pour(?:s|ed)?) (about |around |some |only )?\d+ (glasses|bottles|cases|covers)\b|\b\d+ (glasses|bottles|covers) (of (it|this|that|the \w+) )?(sold|lately|a week|a month|a night|last (week|month))\b|\b(pour(?:s|ed)?|suggest(?:s|ed)?) (it |this |that )?(here|there) (now|today)\b|\b(does|covers) (this|that) (job|plate|dish) (now|today)\b/i,
-  ctx(){ const opens=SellerMatch.answered({plain:true}).filter(o=>o.wines.length), short=SellerMatch.shortlist(); return {opens,short}; },
+  /* What a brief is about: the shortlist, and the openings worth a line: those the shortlist answers first, then the
+     weightiest, OPENS_MAX at most (a 636-wine list had over a hundred, and asking for a line on each ran the call out). */
+  OPENS_MAX:16,
+  ctx(){ const short=SellerMatch.shortlist(), lead=new Set(short.map(f=>f.primary&&f.primary.k)), all=SellerMatch.answered({plain:true}).filter(o=>o.wines.length);
+    const opens=[...all.filter(o=>lead.has(o.k)),...all.filter(o=>!lead.has(o.k))].slice(0,this.OPENS_MAX); return {opens,short}; },
   /* The prompt for one call: everything about the restaurant and its openings above the cache mark (the same for
      every call of a brief, so the Worker's prompt cache serves it to the later ones), then this call's own bottles. */
   PER_CALL:2,
@@ -61,7 +65,9 @@ const SellerVinny={
       .replace('{{list}}',this._list()).replace('{{cocktails}}',TeamData.cocktails&&TeamData.cocktails().length?TeamData._drinkLines():'(none uploaded)').replace('{{menu}}',TeamData._menuFull()).replace('{{openings}}',c.opens.map(o=>this._opening(o)).join('\n'))
       .replace('{{ask_openings}}',p.openings?'yes, every key in the table above':'none in this call').replace('{{bottles}}',p.bottles.map(f=>this._bottle(f)).join('\n\n')||'(none in this call)'); },
   /* The calls of one brief: the openings with the first bottles, then the rest a few at a time. */
-  parts(c=this.ctx()){ const out=[]; for(let i=0;i<c.short.length;i+=this.PER_CALL) out.push({openings:i===0,bottles:c.short.slice(i,i+this.PER_CALL)}); return out.length?out:[{openings:true,bottles:[]}]; },
+  parts(c=this.ctx(),opt={}){ const out=opt.openings===false?[]:[{openings:true,bottles:[]}], bs=opt.bottles||c.short; for(let i=0;i<bs.length;i+=this.PER_CALL) out.push({openings:false,bottles:bs.slice(i,i+this.PER_CALL)}); return out; },
+  /* The shortlist's bottles with no writing yet, and whether the openings have any: what `write({rest:true})` asks for. */
+  missing(){ const d=this.held()||SellerMatch.written()||{}, short=SellerMatch.shortlist(); return {bottles:short.filter(f=>!SellerMatch.writtenFor(f)),openings:!Object.keys(d.openings||{}).length,of:short.length}; },
 
   /* ---- what comes back ---- */
   _amounts(text){ return (String(text||'').match(/[$£€]\s?\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>+x.replace(/[^\d.]/g,'')); },
@@ -98,14 +104,22 @@ const SellerVinny={
   /* A few calls: the first alone (it writes the prompt cache the others read), then the rest together. A call that
      fails or can't be read leaves its bottles unwritten; the rest still stand. Resolves to {doc, report, calls}; the
      brief is in place for the visit once it does. */
-  write(){ if(this._busy) return this._busy;
-    const run=async()=>{ const c=this.ctx(), parts=this.parts(c), calls=[], j={openings:{},bottles:{}}, hear=e=>{ if(e.detail&&e.detail.purpose===this.PURPOSE) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
-      const one=async part=>{ try{ const got=TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:this.prompt(c,part)}]})); if(got&&typeof got==='object'){ Object.assign(j.openings,got.openings||{}); Object.assign(j.bottles,got.bottles||{}); return true; } }catch(e){ this.lastError=(e&&e.message)||String(e); } return false; };
+  write(opt={}){ if(this._busy) return this._busy;
+    const run=async()=>{ const c=this.ctx(), was=opt.rest?(this.held()||SellerMatch.written()||null):null, need=was?this.missing():null, parts=was?this.parts(c,{openings:need.openings,bottles:need.bottles}):this.parts(c), calls=[], j={openings:{},bottles:{}}, hear=e=>{ if(e.detail&&e.detail.purpose===this.PURPOSE) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
+      const once=async part=>{ try{ const got=TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:this.prompt(c,part)}]})); if(got&&typeof got==='object'){ Object.assign(j.openings,got.openings||{}); Object.assign(j.bottles,got.bottles||{}); return true; } }catch(e){ this.lastError=(e&&e.message)||String(e); } return false; };
+      const one=async part=>(await once(part))||once(part);
       window.addEventListener('vinterest:claude-usage',hear);
-      try{ const first=await one(parts[0]), rest=await Promise.all(parts.slice(1).map(one)), failed=[first,...rest].filter(x=>!x).length;
+      try{ if(!parts.length) return this.last||{report:{bottles:0,asked:0,openings:0,dishes:0,dropped:[]}};
+        const first=await one(parts[0]), rest=await Promise.all(parts.slice(1).map(one)), failed=[first,...rest].filter(x=>!x).length;
         const r=this.clean(j,c,this.prompt(c)); r.report.calls=parts.length; r.report.failed=failed; r.raw=j;
+        // Writing the rest keeps what was already written and adds to it.
+        if(was){ r.doc.bottles={...was.bottles,...r.doc.bottles}; r.doc.openings={...was.openings,...r.doc.openings}; r.report.bottles=Object.keys(r.doc.bottles).length; r.report.openings=Object.keys(r.doc.openings).length; }
+        // The spirits' lines are written apart (SellerBar.write) and stay with the brief whichever way it is written again.
+        { const prev=this.held()||SellerMatch.written(); if(prev&&prev.spirits) r.doc.spirits=prev.spirits; }
         if(!r.report.bottles){ this.last={calls}; throw new Error(failed?"Vinny couldn't write the brief just now. Try again in a minute.":"Vinny's brief didn't pass its checks. Try again in a minute."); }
         this.last={...r,calls}; this.set(r.doc); return this.last; }
       finally{ window.removeEventListener('vinterest:claude-usage',hear); } };
-    this._busy=run().finally(()=>{ this._busy=null; }); return this._busy; },
+    const tell=()=>{ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} };
+    this._busy=run().finally(()=>{ this._busy=null; tell(); }); tell(); return this._busy; },
+  writing(){ return !!this._busy; },
 };
