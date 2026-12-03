@@ -4,83 +4,28 @@ One function per post, in the order someone meets them in the app. Each post is 
 
 ## The series
 
-1. **The bottle scan** — point, shoot, and what happens to the photo
-2. **The scan story** — the story that plays after every scan, slide by slide
-3. Your match — how the % is worked out from your own ratings
-4. WineDNA — your taste, written down from what you rate
-5. The sommelier script — what to say at a restaurant, with a wine-list budget
-6. Shelf and wine list scanning — the best match on a shelf or a menu
-7. Vinny — ask anything about your wines
-8. Learn — quizzes and pieces written from the bottles you drink
-9. Mastery — your knowledge, your grapes, your wine map, your palate
-10. My Wines — everything you've had, findable
+1. **The scan story** — scan a label, and what every slide of its story means
+2. Your match — how the % is worked out from your own ratings
+3. WineDNA — your taste, written down from what you rate
+4. The sommelier script — what to say at a restaurant, with a wine-list budget
+5. Shelf and wine list scanning — the best match on a shelf or a menu
+6. Vinny — ask anything about your wines
+7. Learn — quizzes and pieces written from the bottles you drink
+8. Mastery — your knowledge, your grapes, your wine map, your palate
+9. My Wines — everything you've had, findable
 
-Posts 1 and 2 are written in full below. The rest follow the same shape.
-
----
-
-## Post 1: The bottle scan
-
-**Slide 1 (cover)**
-How Vinterest works, part 1.
-**The bottle scan.**
-
-**Slide 2**
-Point your camera at the label.
-Only what's inside the red frame is read, so a busy shelf behind it doesn't confuse it.
-
-**Slide 3**
-Took a photo of the label earlier? Pick it from your gallery.
-Tap the frame to focus. On Android there's a torch for dark restaurants.
-
-**Slide 4**
-Vinterest reads the label for you:
-the producer, the wine, the vintage, the region, the grapes, and the style it's likely to have.
-
-**Slide 5**
-Not sure it read it right? It asks.
-"Is this it?" shows when the label was hard to read, and you can edit anything.
-
-**Slide 6**
-The photo isn't kept.
-It's read and dropped. What's saved is the wine, in My Wines, on your phone.
-
-**Slide 7**
-Then the story starts.
-Part 2 tomorrow: what every slide of it means.
-
-**Slide 8 (end)**
-Scan your first bottle today.
-Free on iPhone and Android. vinterest.app/get
-
-**Instagram caption**
-How Vinterest works, part 1: the bottle scan.
-
-Point your phone at a wine label and Vinterest reads it: who made it, what it's called, the year, where it's from, the grapes, and the style it's likely to have (how full, how firm, how fresh). Only what's inside the red frame is read, so you can scan a bottle on a crowded shelf.
-
-Took a photo of the label earlier? Pick it from your gallery. Hard-to-read label? It asks "Is this it?" and lets you fix anything before it carries on.
-
-The photo itself is never kept. It's read, then dropped. What's saved is the wine, in your own My Wines list.
-
-And then the story starts. That's part 2.
-
-Free on iPhone and Android: vinterest.app/get
-
-#wine #winelover #wineapp #winetasting #vinterest
-
-**TikTok caption**
-How Vinterest works, part 1: point your phone at any wine label and it reads the lot. Part 2 is what happens next 🍷 #wine #winetok #wineapp #vinterest
+Post 1 is written in full below. The rest follow the same shape.
 
 ---
 
-## Post 2: The scan story
+## Post 1: The scan story
 
 Every scan plays a short story, 20 to 40 seconds, before you rate the bottle. Each slide below is one scene of it. Tap to pause, swipe to go back or forward, or skip to the end.
 
 **Slide 1 (cover)**
-How Vinterest works, part 2.
+How Vinterest works, part 1.
 **Every wine has a story.**
-Here's what each part of yours means.
+Here's what each part means.
 
 **Slide 2: The label**
 *On screen:* the wine's name, producer, grapes and region, and a line from young to old with a marker at today.
@@ -133,9 +78,9 @@ Scan your first bottle today.
 Free on iPhone and Android. vinterest.app/get
 
 **Instagram caption**
-How Vinterest works, part 2: the scan story.
+How Vinterest works, part 1: the scan story.
 
-After every scan, Vinterest tells you the story of your bottle in about half a minute.
+Point your phone at a wine label (or pick a photo of one) and Vinterest tells you the story of your bottle in about half a minute.
 
 🏷️ The label: the wine, and where this year is in its life
 🎯 Your match: how likely you are to enjoy it, worked out from the wines you've rated, with one reason for and one against
