@@ -538,6 +538,18 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
   </div>; }
 
 /* The prospects kept on this device: open one, go back to the sample, start a new one, remove one (asked twice). */
+/* Whose catalogue is open: one workspace, a switch between the agencies loaded into it (SellerAgency). `rows` draws
+   the choices alone, for the Prospects menu on a phone; otherwise a small button beside the agency's logo. */
+function SellerAgencySwitch({rows}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), list=SellerAgency.choices(), here=SellerAgency.id();
+  if(list.length<2) return null;
+  const items=list.map(a=><div key={a.id} role="button" tabIndex={0} data-testid="seller-agency-pick" data-id={a.id} aria-current={a.id===here} onClick={()=>{ setOpen(false); SellerAgency.set(a.id); }} onKeyDown={e=>{ if(e.key==='Enter') SellerAgency.set(a.id); }}
+    style={{padding:'11px 14px',borderTop:`1px solid ${_sLine}`,borderLeft:`2px solid ${a.id===here?acc:'transparent'}`,cursor:'pointer'}}><div style={{fontSize:15,fontFamily:C.P,color:T.ink}}>{a.name}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{a.count} listings{a.market?' · '+a.market:''}{a.id===here?' · open now':''}</div></div>);
+  if(rows) return <div data-testid="seller-agency-rows"><div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Catalogue</div>{items}<div style={{borderTop:`1px solid ${_sLine}`}}/></div>;
+  return <div style={{position:'relative'}}>
+    <TeamBtn small onClick={()=>setOpen(o=>!o)} testid="seller-agency-switch">Switch ▾</TeamBtn>
+    {open&&<div data-testid="seller-agency-menu" style={{position:'absolute',right:0,top:'calc(100% + 8px)',zIndex:45,width:300,maxWidth:'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
+      <div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Whose catalogue</div>{items}</div>}
+  </div>; }
 function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
   const [login,setLogin]=React.useState({user:'',pass:'',busy:false,err:null,show:false}), inC=SellerCloud.signedIn(), st=SellerProspect.shared;
   React.useEffect(()=>{ if(open&&SellerCloud.signedIn()) SellerProspect.sync(); },[open]);
@@ -551,6 +563,7 @@ function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [op
   return <div style={{position:'relative',flexShrink:0}}>
     <TeamBtn small={!!label} onClick={()=>setOpen(o=>!o)} testid="seller-prospects">{label?<span style={{display:'inline-block',maxWidth:150,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',verticalAlign:'bottom'}}>{label} ▾</span>:<>Prospects{list.length?` (${list.length})`:''}</>}</TeamBtn>
     {open&&<div data-testid="seller-prospects-menu" style={{position:label?'fixed':'absolute',left:label?12:0,right:label?12:'auto',top:label?'calc(env(safe-area-inset-top) + 56px)':'calc(100% + 8px)',zIndex:45,width:label?'auto':340,maxWidth:label?'none':'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
+      {label&&<SellerAgencySwitch rows/>}
       <div data-testid="seller-shared" style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',..._sCaps,fontSize:'10px',color:T.mid}}>
         <span style={{color:inC&&st==='failed'?'#F2B84B':T.mid}}>{inC?(st==='failed'?'Shared space not reached: kept here for now':st==='saving'?'Saving to the shared space…':`Shared · signed in as ${SellerCloud.user()}`):list.length?'Kept in this browser only':'Nothing uploaded yet'}</span>
         {inC?<span role="button" data-testid="seller-shared-out" onClick={()=>{ SellerCloud.signOut(); SellerProspect.shared='off'; setLogin(l=>({...l})); }} style={{cursor:'pointer',color:T.ink2}}>Sign out</span>

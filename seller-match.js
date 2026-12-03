@@ -14,8 +14,26 @@
    later, and is what would let the weights be fitted). It is the reasons added up, and every reason says what it
    rests on: `list` (the restaurant's own list or menu), `sheet` (the agency's product sheet) or `estimate` (ours:
    a style figure the sheet lacks, or the price it would land at). The screens show that beside each reason. */
+/* Which agency's catalogue is open (Carey, 3 Dec 2026: one workspace and one sign-in, a switcher between Authentic
+   and its parent, each showing only the catalogue loaded for it, under its own logo). The choice is kept on the
+   device (`vagency_agency_v1`); `?agency=<id>` opens one from a link. Prospects are shared between them; a brief, a
+   shortlist and a visit's outcome are an agency's own (seller-prospect.js). Names and logos come from each
+   catalogue's file, never from here. */
+const SellerAgency = {
+  KEY:'vagency_agency_v1', DEFAULT:'awsm', IDS:['awsm','charton'], _id:null,
+  id(){ if(this._id) return this._id; let q=null; try{ q=new URLSearchParams(location.search).get('agency'); }catch(e){}
+    const ok=x=>this.IDS.includes(x); if(ok(q)) SellerDevice.set(this.KEY,q); const s=SellerDevice.get(this.KEY); return this._id=ok(q)?q:ok(s)?s:this.DEFAULT; },
+  main(){ return this.id()===this.DEFAULT; },
+  file(id){ return id==='charton'?_loadJSON('data/seller-charton.json'):_loadJSON('data/seller-awsm.json'); },
+  of(id){ const d=this.file(id)||{}, a=d.agency||{}; return {id,name:a.name||id,market:a.market||'',logo:a.logo||'/agency/brand/awsm.svg',count:(d.items||[]).length}; },
+  logo(){ return this.of(this.id()).logo; },
+  /* The agencies to switch between: one entry per name, so a build with one portfolio offers no switch. */
+  choices(){ const seen=new Set(); return this.IDS.map(id=>this.of(id)).filter(a=>a.count&&!seen.has(a.name)&&seen.add(a.name)); },
+  set(id){ if(!this.IDS.includes(id)||id===this.id()) return; SellerDevice.set(this.KEY,id);
+    try{ const u=new URL(location.href); u.searchParams.delete('agency'); location.replace(u.pathname+u.search); }catch(e){ try{ location.reload(); }catch(e2){} } },
+};
 const SellerCatalogue = {
-  data(){ return _loadJSON('data/seller-awsm.json'); },
+  data(){ return SellerAgency.file(SellerAgency.id()); },
   agency(){ return this.data().agency; },
   items(){ return SellerPrices.items(this.data().items); },
   item(id){ return this.items().find(i=>i.id===id)||null; },
@@ -90,13 +108,16 @@ const SellerMatch = {
 
   /* ---- what's already ours ---- */
   /* Catalogue wines already on their list (the same house and the same wine's name), and houses of ours on it. */
+  /* The same house: every telling word of the shorter name is in the longer, and a one-word name only when the other
+     has no more than it (Domaines Perrin is not Domaine Roger Perrin: a shared surname is not a shared house). */
+  _sameHouse(a,b){ const s=a.length<=b.length?a:b, l=s===a?b:a; return s.length>0&&s.every(t=>l.includes(t))&&(s.length>1||l.length===1); },
   ours(){ if(this._ours&&this._oursFor===TeamData.get()) return this._ours; const out=[];
     this.list().forEach(w=>{ const wp=this._tokens(w.producer), wn=this._tokens(w.name.split(',')[0]);
-      const hit=SellerCatalogue.wines().filter(i=>i.ml===750).find(i=>{ const ip=this._tokens(i.producer), inn=this._tokens(i.name); if(!ip.some(t=>wp.includes(t))) return false;
+      const hit=SellerCatalogue.wines().filter(i=>i.ml===750).find(i=>{ const ip=this._tokens(i.producer), inn=this._tokens(i.name); if(!this._sameHouse(ip,wp)) return false;
         const a=wn.length<=inn.length?wn:inn, b=a===wn?inn:wn; return a.length>0&&a.every(t=>b.includes(t)); });
       if(hit) out.push({wine:w,item:hit}); });
     this._ours=out; this._oursFor=TeamData.get(); return out; },
-  houseOn(i){ const ip=this._tokens(i.producer).concat(this._tokens(i.supplier)); return this.list().find(w=>this._tokens(w.producer).some(t=>ip.includes(t)))||null; },
+  houseOn(i){ const ip=this._tokens(i.producer), is=this._tokens(i.supplier); return this.list().find(w=>{ const wp=this._tokens(w.producer); return this._sameHouse(ip,wp)||this._sameHouse(is,wp); })||null; },
 
   /* ---- what the list leaves room for ---- */
   /* Wines a guest asks for by name. An opening when the list has none, or only well above what most of that colour costs. */
@@ -338,7 +359,7 @@ const SellerMatch = {
      held back rather than shown beside different numbers. A bottle nobody has written about shows its facts alone. */
   /* The words are Vinny's (seller-vinny.js): written this visit, or the brief the script saved for this prospect. */
   _pick:null,
-  briefs(){ const v=this.venue().name, held=typeof SellerVinny!=='undefined'?SellerVinny.held():null, saved=_loadJSON('data/seller-brief-eloise-vinny.json'); return {vinny:held||(saved&&saved.venue===v?saved:null)}; },
+  briefs(){ const v=this.venue().name, held=typeof SellerVinny!=='undefined'?SellerVinny.held():null, saved=SellerAgency.main()?_loadJSON('data/seller-brief-eloise-vinny.json'):null; return {vinny:held||(saved&&saved.venue===v?saved:null)}; },
   pick(k){ this._pick=k||null; try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   writer(){ const b=this.briefs(); return this._pick&&b[this._pick]?this._pick:b.vinny?'vinny':null; },
   written(){ const k=this.writer(); return k?this.briefs()[k]:null; },

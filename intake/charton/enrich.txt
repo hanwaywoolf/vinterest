@@ -1,0 +1,214 @@
+# Style estimates for Charton Hobbs' Ontario catalogue, where the product sheet gives none.
+# cspc | body | acidity | tannin | sweetness (each 1 to 5, the scale Teams' wine cards use) | grapes, only where the sheet
+# has none | region, only where the sheet has none | type, only where the sheet gives no colour or the wrong one
+# These are estimates written for the prototype, never Charton Hobbs's data; the app says so beside anything built on them.
+65664|4|3|3|1|Malbec|Mendoza
+28803|4|3|3|1|Malbec|Mendoza
+29280|4|3|4|1|Malbec|Mendoza
+36858|4|3|3|1|Malbec|Patagonia
+41793|2|4|1|1|Grüner Veltliner|Adelaide Hills
+48542|1|3|1|2|Pinot Grigio|South Eastern Australia
+48543|1|3|1|2|Pinot Noir|South Eastern Australia
+45346|4|3|3|1|Shiraz|Clare Valley
+925453|4|3|3|1|Shiraz|Clare Valley
+412189|4|3|3|1|Grenache, Shiraz, Mourvèdre|Clare Valley
+428342|2|5|1|1|Riesling|Clare Valley|white
+482547|3|3|2|1|Grenache|Clare Valley
+524355|3|3|3|2|Cabernet Sauvignon|South Eastern Australia
+441576|2|3|1|2|Pinot Grigio|South Eastern Australia
+325787|4|3|3|2|Shiraz|South Eastern Australia
+406868|4|3|3|2|Shiraz|South Eastern Australia
+530121|4|3|4|1|Cabernet Sauvignon|South Australia
+41356|2|4|2|1|Pinot Noir|Adelaide Hills
+12909|5|3|4|1|Shiraz|McLaren Vale
+40376|4|3|4|1|Shiraz, Cabernet Sauvignon|South Australia
+45497|3|3|1|1|Chardonnay|Margaret River
+606624|4|3|4|1|Cabernet Sauvignon|Margaret River
+173913|5|3|4|1|Cabernet Sauvignon, Carmenère, Petit Verdot, Syrah|Maipo Valley
+380419|4|3|4|1|Cabernet Sauvignon|Maipo Valley
+380435|3|3|1|1|Chardonnay|Casablanca Valley
+42725|3|3|3|1|Cabernet Sauvignon, Carmenère|Colchagua Valley
+694208|4|3|4|1|Cabernet Sauvignon|Maipo Valley
+535344|3|3|3|1|Cabernet Sauvignon|Rapel Valley
+524363|3|3|3|1|Cabernet Sauvignon|Rapel Valley
+245282|3|3|3|1|Cabernet Sauvignon, Merlot|Central Valley
+447466|3|3|3|1|Cabernet Sauvignon, Merlot|Central Valley
+389858|2|3|1|1|Chardonnay|Central Valley
+259192|2|3|1|1|Chardonnay|Central Valley
+322727|2|3|1|1|Chardonnay|Central Valley
+281864|5|3|4|1|Carmenère|Peumo
+361741|3|3|2|1|Merlot|Central Valley
+504340|3|3|2|1|Merlot|Central Valley
+42708|3|3|3|2|Cabernet Sauvignon, Syrah, Carmenère|Central Valley
+389866|4|3|4|1|Cabernet Sauvignon|Colchagua Valley
+53193|4|3|4|1|Cabernet Sauvignon|Colchagua Valley
+275925|4|3|4|1|Cabernet Sauvignon|Colchagua Valley
+278119|4|3|4|1|Cabernet Sauvignon|Colchagua Valley
+304022|3|3|1|1|Chardonnay|Central Valley
+408658|4|3|4|1|Cabernet Sauvignon|Maipo Valley
+24085|2|3|1|1|Cabernet Sauvignon, Syrah|Central Valley|rosé
+337535|2|4|1|1|Sauvignon Blanc|Leyda Valley
+278127|2|4|1|1|Sauvignon Blanc|Leyda Valley
+27279|2|4|1|1|Sauvignon Blanc|Leyda Valley
+269597|2|4|1|1|Sauvignon Blanc|Central Valley
+17560|2|4|1|1|Sauvignon Blanc|Central Valley
+816959|3|4|1|1
+220244|3|4|1|1
+53376|3|4|1|1
+524883|3|4|1|1
+150078|2|3|1|1|Sauvignon Blanc, Colombard|Vin de France
+186064|2|3|2|1|Merlot, Grenache, Syrah|Vin de France
+407551|4|3|4|1
+542340|4|3|4|1
+407544|3|3|2|1
+628289|2|3|2|1
+86710|2|3|2|1|Merlot, Grenache, Syrah|Vin de France
+711317|5|3|4|1
+986356|5|3|4|1
+977249|5|3|4|1
+818484|5|3|4|1
+883926|5|3|4|1
+385418|4|3|1|1||Côtes du Rhône
+48884|4|3|3|1
+596098|5|2|1|1
+575316|2|3|1|1|Grenache, Cinsault, Syrah
+91777|4|4|1|1
+53881|4|4|1|1
+280461|4|4|1|1
+53880|4|4|1|1
+811935|4|4|1|1|Chardonnay, Pinot Noir
+949387|4|4|1|1
+52879|4|4|1|1|Chardonnay, Pinot Noir|Champagne
+52880|4|4|1|1|Pinot Noir, Chardonnay
+650960|4|3|3|1|Grenache, Syrah, Mourvèdre|Rhône Valley|red
+906073|5|3|4|1|Grenache, Syrah
+566844|4|3|3|1|Grenache, Syrah
+926626|5|3|4|1|Grenache, Syrah, Mourvèdre|Rhône Valley
+385392|4|3|3|1|Syrah|Rhône Valley
+216092|3|3|3|1|Syrah|Rhône Valley
+385384|4|3|3|1|Syrah|Rhône Valley
+461946|3|3|2|1|Grenache, Syrah|Rhône Valley
+948059|3|3|2|1
+363457|3|3|2|1
+719062|3|3|2|1
+973453|4|3|3|1
+45661|5|3|5|1|Cabernet Sauvignon, Merlot, Cabernet Franc|Bordeaux
+672345|2|4|1|1|Sauvignon Blanc
+542548|2|5|1|1|Sauvignon Blanc
+407709|2|4|1|1|Sauvignon Blanc|Loire Valley
+300565|2|4|1|1|Sauvignon Blanc|Loire Valley
+38703|4|4|1|1|Pinot Noir, Chardonnay, Pinot Meunier
+91827|5|4|1|1|Pinot Noir
+38883|3|3|2|1
+263640|3|3|2|1
+447896|3|3|2|1
+43692|2|4|1|1|Chardonnay|Vin de France
+298505|2|3|1|1||Vin de France
+34991|2|3|1|1||Vin de France
+622134|2|3|1|1||Vin de France
+15568|2|3|1|1
+342584|2|3|1|1
+13488|2|3|1|1
+111294|3|4|1|1
+453076|3|4|1|1
+53196|3|4|1|1
+48178|3|4|1|1
+453084|3|4|1|1
+33980|3|4|1|1
+369678|3|4|1|1
+482026|3|4|1|1
+69831|4|4|1|1|Pinot Noir, Chardonnay, Pinot Meunier
+279455|3|3|1|3
+509695|3|3|1|3
+549527|3|3|1|3
+2527|2|4|1|1
+943|3|3|3|1
+319392|2|3|1|1
+62984|3|5|1|1
+662536|3|4|1|1
+11854|4|4|1|1|Chardonnay, Pinot Noir
+389056|3|4|1|1
+53197|3|4|1|1
+563338|3|4|1|1
+37069|3|4|1|1
+48177|3|4|1|1
+572586|3|4|1|1
+19661|3|4|1|1|Pinot Noir, Chardonnay, Pinot Meunier
+508614|4|4|1|1|Pinot Noir, Chardonnay, Pinot Meunier
+507889|4|4|1|1|Pinot Noir, Chardonnay, Pinot Meunier
+38802|4|5|1|1|Pinot Noir, Chardonnay
+22493|4|5|1|1|Pinot Noir, Chardonnay
+969162|4|4|1|1|Pinot Noir, Chardonnay
+43730|3|3|1|4
+588475|4|4|1|1|Pinot Noir, Chardonnay, Pinot Meunier
+32535|2|3|1|1|Chenin Blanc, Ugni Blanc|Vin de France
+233873|3|4|2|1|Barbera|Piedmont
+541283|3|4|2|1|Barbera|Piedmont
+178541|4|4|5|1
+330704|5|4|5|1
+43958|3|4|4|1|Nebbiolo|Piedmont
+277194|1|3|1|4|Moscato|Piedmont|sweet
+134940|2|3|1|1|Chardonnay|Emilia-Romagna
+572453|2|3|2|1|Merlot|Emilia-Romagna
+649723|2|3|2|1|Merlot|Emilia-Romagna
+19780|1|3|1|1|Pinot Grigio
+13602|3|3|3|1|Sangiovese, Cabernet Sauvignon|Emilia-Romagna
+290014|5|4|4|1|Sangiovese
+490144|3|4|3|1
+14200|3|4|3|1|Sangiovese
+409127|5|3|5|1|Sagrantino|Umbria
+31752|3|4|3|1|Sangiovese
+17703|2|4|1|1|Vermentino
+143361|4|4|4|1|Sangiovese|Tuscany
+289941|4|4|4|1|Sangiovese|Tuscany
+426718|5|3|4|2|Corvina, Rondinella, Molinara|Veneto
+385582|5|3|4|2|Corvina, Rondinella
+202589|5|3|4|2|Corvina, Rondinella|Veneto
+233055|4|3|3|1||Veneto
+385574|2|4|1|1|Turbiana
+27891|5|3|4|2|Corvina, Rondinella, Molinara|Veneto
+506519|3|3|3|1|Corvina, Rondinella, Molinara|Veneto
+247923|5|3|4|2|Corvina, Rondinella
+999192|4|3|3|1|Corvina, Rondinella
+334473|1|3|1|1
+19774|2|4|2|1|Corvina, Rondinella|Veneto
+337774|5|4|4|1|Sangiovese|Tuscany
+194059|3|4|3|1|Sangiovese|Tuscany
+112911|5|4|4|1|Sangiovese
+394577|2|3|1|2||Veneto
+337758|5|3|4|1|Cabernet Sauvignon, Merlot, Sangiovese
+388297|3|3|1|1|Vermentino|Tuscany
+388966|5|3|4|1|Cabernet Sauvignon, Petit Verdot
+577956|3|3|1|4|Moscato|Piedmont
+577964|3|3|1|3|Moscato|Piedmont
+372391|3|4|3|1|Sangiovese
+661116|3|4|3|1|Sangiovese
+19698|3|4|3|1|Sangiovese|Tuscany
+359513|4|4|1|1|Chardonnay|Marlborough
+304469|2|5|1|1||Marlborough
+84897|4|4|1|1|Sauvignon Blanc|Marlborough
+26132|2|5|1|1|Sauvignon Blanc|Marlborough
+15513|2|5|1|1|Sauvignon Blanc|Marlborough
+129469|2|5|1|1|Alvarinho
+141432|1|4|1|2|Loureiro, Arinto
+909720|4|3|4|1||Alentejo
+463281|2|3|1|3||Portugal
+166|2|3|1|3||Portugal
+12781|2|3|1|3||Portugal
+355643|3|4|1|1|Encruzado
+45415|3|4|1|1
+286921|3|3|3|1|Touriga Nacional, Tinta Roriz
+23366|4|3|3|5|Touriga Franca, Tinta Roriz, Tinta Barroca|Douro
+533307|4|3|2|2|Touriga Nacional, Baga, Syrah|Portugal
+34465|4|3|3|2|Touriga Nacional, Syrah|Portugal
+879114|2|4|1|1|Arinto|Lisboa
+464388|3|3|3|1|Touriga Franca, Tinta Roriz, Touriga Nacional
+13462|3|3|3|1|Tempranillo|Castilla
+73395|3|3|2|1
+332030|2|4|1|1||Penedès
+430934|4|4|1|1|Palomino|Jerez|fortified
+710426|5|3|4|1|Cabernet Sauvignon
+490580|3|4|2|1|Pinot Noir
+13186|4|3|4|1
+18631|4|3|1|1|Chardonnay
+60020|5|3|4|1|Cabernet Sauvignon

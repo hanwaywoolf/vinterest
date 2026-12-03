@@ -1032,3 +1032,40 @@ test('Vinny writes one thing to say for each spirit, and a line that breaks the 
   const held = await page.evaluate((id) => { const r = SellerBar.rows().find((x) => x.id === id); return [SellerBar.lineFor(r) != null, SellerBar.lineFor({ ...r, kind: 'swap' === r.kind ? 'missing' : 'swap' }), SellerBar.lineFor({ ...r, cost: '$1.00' })]; }, ids[0][0]);
   expect(held).toEqual([true, null, null]);
 });
+
+test('one workspace, two agencies: the switch changes the logo and the catalogue, and each keeps its own brief', async ({ page }) => {
+  const errors = await open(page, { width: 1280, height: 900 });
+  const state = () => page.evaluate(() => ({ agency: SellerMatch.brief().agency.name, n: SellerCatalogue.items().length, ids: SellerCatalogue.items().slice(0, 3).map((i) => i.id),
+    logo: document.querySelector('[data-testid=seller-agency] img').getAttribute('src'), written: SellerMatch.brief().shortlist.filter((f) => SellerMatch.writtenFor(f)).length }));
+  const a = await state();
+  expect(a.agency).toBe('Authentic Wines & Spirits'); expect(a.n).toBe(110); expect(a.written).toBeGreaterThan(0);
+  await page.click('[data-testid=seller-agency-switch]');
+  await expect(page.locator('[data-testid=seller-agency-pick]')).toHaveCount(2);
+  await Promise.all([page.waitForNavigation(), page.click('[data-testid=seller-agency-pick][data-id=charton]')]);
+  await page.waitForSelector('[data-testid=seller-brief]');
+  const c = await state();
+  expect(c.agency).toBe('Charton Hobbs'); expect(c.n).toBe(297); expect(c.logo).toContain('charton-hobbs.svg');
+  expect(c.ids.every((id) => id.startsWith('c-'))).toBe(true);
+  // Nothing from one agency's catalogue is in the other's, and Authentic's written brief never shows beside these bottles.
+  expect(c.written).toBe(0);
+  const mixed = await page.evaluate(() => { const a = SellerAgency.file('awsm').items.map((i) => i.cspc), c = new Set(SellerAgency.file('charton').items.map((i) => i.cspc)); return a.filter((x) => c.has(x)).length; });
+  expect(mixed).toBe(0);
+  // A shared surname is not a shared house: Domaines Perrin is not the Domaine Roger Perrin on this list.
+  expect(await page.evaluate(() => SellerMatch.brief().ours.length)).toBe(0);
+  // A shortlist change and a brief made here are this agency's: the other's are as they were.
+  await page.evaluate(() => { const f = SellerMatch.shortlist()[0]; SellerMatch.setShort(f.item.id, false); });
+  expect(await page.evaluate(() => SellerMatch.dropped().length)).toBe(1);
+  await page.reload(); await page.waitForSelector('[data-testid=seller-brief]');
+  expect((await state()).agency).toBe('Charton Hobbs'); // the choice is kept on the device
+  await page.goto('http://localhost:4173/agency/?agency=awsm'); await page.waitForSelector('[data-testid=seller-brief]');
+  const back = await state();
+  expect(back.agency).toBe('Authentic Wines & Spirits'); expect(back.written).toBe(a.written);
+  expect(await page.evaluate(() => SellerMatch.dropped().length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('on a phone the agency switch is in the Prospects menu', async ({ page }) => {
+  await open(page, { width: 390, height: 844 });
+  await page.click('[data-testid=seller-prospects]');
+  await expect(page.locator('[data-testid=seller-agency-rows] [data-testid=seller-agency-pick]')).toHaveCount(2);
+});

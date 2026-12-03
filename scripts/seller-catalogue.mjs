@@ -12,13 +12,14 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const rows = JSON.parse(read('intake/awsm/catalogue-on.json'));
-const enrich = Object.fromEntries(read('intake/awsm/enrich.txt').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => {
-  const [cspc, body, acid, tannin, sweet, grapes, region, type] = l.split('|').map((s) => s.trim());
-  return [cspc, { style: { body: +body, acid: +acid, tannin: +tannin, sweet: +sweet }, grapes: grapes ? grapes.split(',').map((g) => g.trim()) : null, region: region || null, type: type || null }];
-}));
+// Each agency loaded into the workspace: its intake folder, the file the app reads, the prefix of its item ids (so
+// two agencies' bottles never share one) and what the app says about it. `npm run seller:catalogue -- charton` cuts one.
+const AGENCIES = {
+  awsm: { dir: 'intake/awsm', out: 'data/seller-awsm.json', prefix: 'a-', agency: { name: 'Authentic Wines & Spirits', short: 'AWSM', market: 'Ontario', logo: '/agency/brand/awsm.svg', currency: { sym: '$', code: 'CAD' }, source: 'awsm.ca Ontario catalogue, public site', fetched: '2026-11-27' } },
+  charton: { dir: 'intake/charton', out: 'data/seller-charton.json', prefix: 'c-', agency: { name: 'Charton Hobbs', short: 'Charton Hobbs', market: 'Ontario', logo: '/agency/brand/charton-hobbs.svg', currency: { sym: '$', code: 'CAD' }, source: 'chartonhobbs.com Ontario catalogue, public site', fetched: '2026-12-03' } },
+};
+const table = (f) => (fs.existsSync(path.join(ROOT, f)) ? read(f) : '').split('\n').filter((l) => l && !l.startsWith('#'));
 
-const flavours = Object.fromEntries(read('intake/awsm/flavours.txt').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => { const [cspc, f] = l.split('|'); return [cspc.trim(), f.split(',').map((x) => x.trim()).filter(Boolean)]; }));
 // A picture the platform really has (it answers with a placeholder bottle otherwise).
 const pic = (o) => { const u = o && (o.medium || o.large || o.small); return u && !/placeholder/.test(u) ? u : null; };
 
@@ -49,18 +50,26 @@ function typeOf(x, e) {
 }
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
+function cut(key) {
+  const A = AGENCIES[key];
+  const rows = JSON.parse(read(A.dir + '/catalogue-on.json'));
+  const enrich = Object.fromEntries(table(A.dir + '/enrich.txt').map((l) => {
+    const [cspc, body, acid, tannin, sweet, grapes, region, type] = l.split('|').map((s) => s.trim());
+    return [cspc, { style: { body: +body, acid: +acid, tannin: +tannin, sweet: +sweet }, grapes: grapes ? grapes.split(',').map((g) => g.trim()) : null, region: region || null, type: type || null }];
+  }));
+  const flavours = Object.fromEntries(table(A.dir + '/flavours.txt').map((l) => { const [cspc, f] = l.split('|'); return [cspc.trim(), f.split(',').map((x) => x.trim()).filter(Boolean)]; }));
 const items = rows.map((x) => {
-  const v = x.vintage_details || {}, p = x.product_details || {}, e = enrich[x.cspc], type = typeOf(x, e), spirit = type === 'spirit';
+  const v = x.vintage_details || {}, p = x.product_details || {}, e = enrich[String(x.cspc).trim()], type = typeOf(x, e), spirit = type === 'spirit';
   const g = grapesOf(v.varietal_en), fromSheet = g.grapes.length > 0;
   const region = REGIONS[p.region_en] || p.region_en || (e && e.region) || '';
   const inv = x._inventory, transit = inv ? (inv.listing_inventories || []).filter((i) => /transit/i.test(i.po_status || '') && i.stock_available > 0).map((i) => ({ qty: i.stock_available, eta: String(i.expected_date || '').replace(/^ETA:\s*/, '') })) : null;
   return {
-    id: 'a-' + x.cspc, cspc: x.cspc, producer: clean(x.brand_name), name: clean(x.product_name), supplier: clean(v.supplier_name || ''),
+    id: A.prefix + String(x.cspc).trim(), cspc: String(x.cspc).trim(), producer: clean(x.brand_name), name: clean(x.product_name), supplier: clean(v.supplier_name || ''),
     vintage: x.vintage_year || null, kind: spirit ? 'spirit' : 'wine', type, family: spirit ? clean(p.product_type_en || p.product_family_en) : clean(p.product_family_en),
     country: clean(p.country_en), region, sub: clean(p.sub_region_en || ''), appellation: clean(p.appellation_en || ''), designation: clean(p.designation_en || ''),
     grapes: spirit ? [] : fromSheet ? g.grapes : (e && e.grapes) || [], shares: fromSheet ? g.shares : null,
-    basis: { grapes: spirit ? null : fromSheet ? 'sheet' : e && e.grapes ? 'estimate' : null, region: p.region_en ? 'sheet' : e && e.region ? 'estimate' : null, style: spirit ? null : 'estimate', flavours: flavours[x.cspc] ? (clean(v.tasting_notes_en || v.tasting_notes_short_en) ? 'sheet' : 'estimate') : null },
-    flavours: flavours[x.cspc] || [],
+    basis: { grapes: spirit ? null : fromSheet ? 'sheet' : e && e.grapes ? 'estimate' : null, region: p.region_en ? 'sheet' : e && e.region ? 'estimate' : null, style: spirit ? null : 'estimate', flavours: flavours[String(x.cspc).trim()] ? (clean(v.tasting_notes_en || v.tasting_notes_short_en) ? 'sheet' : 'estimate') : null },
+    flavours: flavours[String(x.cspc).trim()] || [],
     style: spirit ? null : e ? e.style : null,
     price: x.price, net: x.price_net_tax, reduced: x.is_price_reduced ? x.price_regular : null, ucs: x.ucs, ml: x.mlu,
     listing: x.listing_type_abbr_en, listingLabel: LISTING[x.listing_type_abbr_en] || clean(x.listing_type_en), status: x.listing_status,
@@ -74,8 +83,11 @@ const items = rows.map((x) => {
   };
 });
 const missing = items.filter((i) => i.kind === 'wine' && (!i.style || !i.flavours.length)).map((i) => i.cspc);
-if (missing.length) throw new Error('intake/awsm/enrich.txt or flavours.txt has nothing for: ' + missing.join(', '));
-const out = { agency: { name: 'Authentic Wines & Spirits', short: 'AWSM', market: 'Ontario', currency: { sym: '$', code: 'CAD' }, source: 'awsm.ca Ontario catalogue, public site', fetched: '2026-11-27' }, items };
-fs.writeFileSync(path.join(ROOT, 'data/seller-awsm.json'), JSON.stringify(out));
+if (missing.length) throw new Error(A.dir + '/enrich.txt or flavours.txt has nothing for: ' + missing.join(', '));
+const out = { agency: A.agency, items };
+fs.writeFileSync(path.join(ROOT, A.out), JSON.stringify(out));
 const n = (f) => items.filter(f).length;
-console.log(`data/seller-awsm.json: ${items.length} listings (${n((i) => i.kind === 'wine')} wines, ${n((i) => i.kind === 'spirit')} spirits), grapes from the sheet ${n((i) => i.basis.grapes === 'sheet')}, estimated ${n((i) => i.basis.grapes === 'estimate')}, none ${n((i) => i.kind === 'wine' && !i.basis.grapes)}`);
+console.log(`${A.out}: ${items.length} listings (${n((i) => i.kind === 'wine')} wines, ${n((i) => i.kind === 'spirit')} spirits), grapes from the sheet ${n((i) => i.basis.grapes === 'sheet')}, estimated ${n((i) => i.basis.grapes === 'estimate')}, none ${n((i) => i.kind === 'wine' && !i.basis.grapes)}`);
+}
+const want = process.argv.slice(2).filter((a) => AGENCIES[a]);
+(want.length ? want : Object.keys(AGENCIES)).forEach(cut);

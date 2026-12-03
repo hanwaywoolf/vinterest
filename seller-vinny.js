@@ -18,7 +18,7 @@ const SellerVinny={
   PURPOSE:'seller_brief', WORDS:{opening:60,say:55,story:90,dish:42,q:30,a:70}, BASIS:['sheet','list','guide','estimate'],
   _doc:null, _busy:null, last:null,
   /* The brief written this visit for the restaurant that's open, if any. */
-  held(){ const d=this._doc; return d&&d.venue===SellerMatch.venue().name?d:null; },
+  held(){ const d=this._doc, a=(SellerCatalogue.agency()||{}).name; return d&&d.venue===SellerMatch.venue().name&&(!d.agency||!a||d.agency===a)?d:null; },
   set(doc){ this._doc=doc||null; SellerProspect.keepBrief(this._doc); try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   market(){ return SellerMarket.get().name; },
 

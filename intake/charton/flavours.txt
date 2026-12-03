@@ -1,0 +1,213 @@
+# Three or four flavour words for each wine in Charton Hobbs' Ontario catalogue: cspc | flavours.
+# Where the product sheet has a tasting note these are taken from it; where it has none (the script knows which)
+# they are what the grape and place usually give, and the app marks them as an estimate.
+65664|plum, blackberry, violet, vanilla
+28803|ripe plum, black cherry, cocoa
+29280|blackberry, violet, dark chocolate
+36858|black cherry, plum, spice
+41793|green apple, white pepper, lime
+48542|pear, citrus, melon
+48543|strawberry, red cherry, soft spice
+45346|blackberry, plum, pepper
+925453|blackberry, pepper, toasted oak
+412189|raspberry, rose petal, liquorice
+428342|lime, lemon zest, wet stone
+482547|raspberry, red cherry, white pepper
+524355|blackcurrant, mint, vanilla
+441576|apple, pear, citrus
+325787|plum, blackberry, pepper
+406868|plum, blackberry, pepper
+530121|blackcurrant, mint, cedar
+41356|red cherry, raspberry, earth
+12909|blackberry, dark chocolate, pepper
+40376|blackberry, blackcurrant, vanilla oak
+45497|peach, citrus, toasted oak
+606624|blackcurrant, bay leaf, cedar
+173913|blackcurrant, graphite, cedar, dark chocolate
+380419|blackcurrant, black cherry, toasted oak
+380435|pineapple, citrus, vanilla
+42725|black cherry, green pepper, spice
+694208|blackcurrant, mint, tobacco
+535344|blackcurrant, plum, vanilla
+524363|blackcurrant, plum, vanilla
+245282|plum, blackcurrant, soft spice
+447466|plum, blackcurrant, soft spice
+389858|tropical fruit, apple, citrus
+259192|tropical fruit, apple, citrus
+322727|tropical fruit, apple, citrus
+281864|blackberry, roasted pepper, dark chocolate, tobacco
+361741|plum, red cherry, vanilla
+504340|plum, red cherry, vanilla
+42708|ripe plum, blackberry, mocha
+389866|blackcurrant, toasted oak, spice
+53193|blackcurrant, toasted oak, spice
+275925|blackcurrant, toasted oak, spice
+278119|blackcurrant, toasted oak, spice
+304022|peach, pineapple, vanilla
+408658|blackcurrant, cedar, tobacco
+24085|strawberry, raspberry, citrus
+337535|melon, pineapple, lime
+278127|melon, pineapple, lime
+27279|melon, pineapple, lime
+269597|grapefruit, lime, cut grass
+17560|grapefruit, lime, cut grass
+816959|pear, peach, brioche, vanilla
+220244|pear, peach, brioche, vanilla
+53376|strawberry, blackcurrant, pastry
+524883|strawberry, blackcurrant, pastry
+150078|gooseberry, citrus, white flowers
+186064|red berries, blackcurrant, soft spice
+407551|cassis, herbs, raspberry
+542340|cassis, herbs, raspberry
+407544|dark fruit, coffee, liquorice
+628289|red plum, cherry, chocolate
+86710|raspberry, red cherry, spice
+711317|black cherry, leather, liquorice, garrigue
+986356|black cherry, leather, liquorice, garrigue
+977249|black cherry, leather, liquorice, garrigue
+818484|black cherry, leather, liquorice, garrigue
+883926|black cherry, leather, liquorice, garrigue
+385418|peach, honeysuckle, almond
+48884|black cherry, garrigue, pepper
+596098|honey, apricot, roasted nuts
+575316|peach, redcurrant, citrus
+91777|wild strawberry, blood orange, toast
+53881|wild strawberry, blood orange, toast
+280461|white peach, grapefruit zest, toasted brioche
+53880|white peach, grapefruit zest, toasted brioche
+811935|white peach, citrus, toasted brioche
+949387|wild strawberry, blood orange, toast
+52879|honey, toasted almond, candied citrus
+52880|dried cherry, spice, toasted hazelnut
+650960|black cherry, garrigue, pepper
+906073|blackberry, garrigue, liquorice
+566844|black cherry, pepper, violet
+926626|black cherry, leather, spice
+385392|blackberry, black olive, pepper
+216092|blackberry, violet, pepper
+385384|black cherry, violet, smoked pepper
+461946|red berries, plum, spice
+948059|red cherry, raspberry, herbs
+363457|red cherry, blackberry, pepper
+719062|red cherry, blackberry, pepper
+973453|blackberry, liquorice, garrigue
+45661|blackcurrant, cedar, graphite, tobacco
+672345|grapefruit, gooseberry, cut grass
+542548|citrus, gooseberry, flint
+407709|grapefruit, lime, fresh herbs
+300565|grapefruit, lime, fresh herbs
+38703|rose hip, redcurrant, pink grapefruit, pastry
+91827|red apple, hazelnut, brioche, honey
+38883|red cherry, blackberry, spice
+263640|red cherry, blackberry, spice
+447896|red cherry, blackberry, spice
+43692|green apple, citrus, white flowers
+298505|white peach, citrus, white flowers
+34991|white peach, citrus, white flowers
+622134|strawberry, peach, citrus
+15568|citrus, red berries, white flowers
+342584|wild strawberry, citrus, white flowers
+13488|grapefruit, white peach, sea salt
+111294|green apple, citrus, brioche
+453076|green apple, citrus, brioche
+53196|green apple, citrus, brioche
+48178|green apple, citrus, brioche
+453084|green apple, citrus, brioche
+33980|green apple, citrus, brioche
+369678|green apple, citrus, brioche
+482026|wild strawberry, raspberry, pepper
+69831|cherry, redcurrant, toast
+279455|mango, guava, nectarine
+509695|pineapple, mango, apricot, vanilla
+549527|strawberry, raspberry, pomegranate
+2527|grapefruit, white peach, cut grass
+943|blackcurrant, plum, toasted oak
+319392|white peach, redcurrant, citrus
+62984|lemon, white peach, white flowers
+662536|raspberry, pomegranate, rose
+11854|blood orange, cinnamon, nutmeg, ginger
+389056|apple, brioche, toasted almond
+53197|apple, brioche, toasted almond
+563338|apple, brioche, toasted almond
+37069|apple, brioche, toasted almond
+48177|apple, brioche, toasted almond
+572586|apple, brioche, toasted almond
+19661|strawberry, raspberry, brioche
+508614|ripe pear, candied citrus, toasted brioche
+507889|toasted brioche, roasted hazelnut, candied citrus
+38802|citrus, white flowers, chalk
+22493|citrus, white flowers, chalk
+969162|red berries, violet, liquorice
+43730|ripe pear, pineapple, candied citrus
+588475|cherry, raspberry, toasted pastry
+32535|apple, pear, white flowers
+233873|red cherry, plum, sweet spice
+541283|red cherry, plum, sweet spice
+178541|dried cherry, rose, tar
+330704|dried cherry, leather, tobacco, spice
+43958|red cherry, rose, liquorice
+277194|peach, orange blossom, honey
+134940|apple, peach, citrus
+572453|plum, red cherry, soft herbs
+649723|plum, red cherry, soft herbs
+19780|pear, apple, citrus
+13602|cherry, plum, spice
+290014|dried cherry, leather, tobacco
+490144|red cherry, violet, herbs
+14200|cherry, leather, sweet spice
+409127|blackberry, dark chocolate, spice
+31752|red cherry, violet, tobacco
+17703|citrus, white peach, sea herbs
+143361|dark cherry, leather, cedar
+289941|cherry, violet, spice
+426718|dried cherry, raisin, chocolate
+385582|dried fig, black cherry, cocoa, spice
+202589|dried cherry, plum, dark chocolate
+233055|dried cherry, plum, sweet spice
+385574|white peach, citrus, almond
+27891|dried cherry, raisin, chocolate
+506519|ripe cherry, plum, vanilla
+247923|dried cherry, fig, cocoa
+999192|dried cherry, plum, spice
+334473|pear, green apple, citrus
+19774|sour cherry, red berries, almond
+337774|red cherry, rose, leather, tobacco
+194059|red cherry, violet, herbs
+112911|dark cherry, plum, leather
+394577|green apple, pear, white flowers
+337758|blackcurrant, Mediterranean herbs, cedar
+388297|citrus, white peach, sage
+388966|blackberry, graphite, cedar
+577956|bitter orange, clove, vanilla
+577964|citrus peel, alpine herbs, wormwood
+372391|red cherry, violet, herbs
+661116|red cherry, violet, herbs
+19698|cherry, leather, sweet spice
+359513|citrus, white peach, toasted hazelnut
+304469|passionfruit, lime, cut grass
+84897|grilled citrus, stone fruit, smoke
+26132|passionfruit, grapefruit, fresh herbs
+15513|grapefruit, lime, cut grass
+129469|lemon, white peach, orange blossom
+141432|lime, green apple, light spritz
+909720|gooseberry, black plum, spice
+463281|red berries, citrus, light spritz
+166|red berries, citrus, light spritz
+12781|red berries, citrus, light spritz
+355643|citrus, white fruit, mineral
+45415|peach, citrus, toasted oak
+286921|red berries, violet, pine
+23366|red plum, cherry, sweet spice
+533307|ripe plum, vanilla, mocha
+34465|blackberry, pepper, vanilla
+879114|lemon, green apple, mineral
+464388|ripe red fruit, plum, spice
+13462|red cherry, plum, vanilla
+73395|plum, blackberry, redcurrant
+332030|green apple, citrus, mineral
+430934|roasted hazelnut, dried orange peel, salted caramel
+710426|blackcurrant, blackberry, cedar, dark chocolate
+490580|red cherry, raspberry, forest floor
+13186|blackberry, cassis, vanilla oak
+18631|ripe pear, citrus, toasted oak
+60020|blackcurrant, plum, cedar

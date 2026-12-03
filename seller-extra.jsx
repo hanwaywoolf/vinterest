@@ -44,7 +44,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
     </_SCard>
     {D.count>0&&<div style={{overflowX:'auto'}}><div ref={ref} data-testid="seller-leave-paper" data-page={D.wide?'landscape':'portrait'} style={{background:'#fff',color:ink,padding:'30px 32px',minWidth:D.wide?900:720,maxWidth:D.wide?1120:860,margin:'0 auto',fontFamily:C.P}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,borderBottom:`2px solid ${ink}`,paddingBottom:12}}>
-        {badLogo?<div style={{...P,fontSize:'16px',fontWeight:600}}>{D.agency.name}</div>:<img src="/agency/brand/awsm.svg" alt={D.agency.name} onError={()=>setBadLogo(true)} style={{height:34,maxWidth:220,display:'block',filter:'brightness(0)'}}/>}
+        {badLogo?<div style={{...P,fontSize:'16px',fontWeight:600}}>{D.agency.name}</div>:<img src={SellerAgency.logo()} alt={D.agency.name} onError={()=>setBadLogo(true)} style={{height:34,maxWidth:220,display:'block',filter:'brightness(0)'}}/>}
         <div style={{...cap,textAlign:'right',lineHeight:1.7}}>Prepared for {D.venue.name}<br/>{D.date}</div></div>
       <div data-testid="seller-leave-title" style={{...P,fontSize:'26px',fontWeight:300,lineHeight:1.2,margin:'20px 0 4px'}}>{D.title}</div>
       {note.trim()&&<div data-testid="seller-leave-noted" style={{...P,fontSize:'12.5px',lineHeight:1.6,margin:'10px 0 0',whiteSpace:'pre-wrap'}}>{note.trim()}</div>}

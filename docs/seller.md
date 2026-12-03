@@ -25,6 +25,28 @@ Toronto, the Teams install) and one agency (Authentic Wines & Spirits, Ontario).
   printable Cheat sheet. Any bottle opens its wine card: picture, product sheet, taste profile, how to talk
   about it, and its fit and pitch at this restaurant.
 
+## Two agencies in one workspace
+
+Charton Hobbs, Authentic's parent, was loaded beside Authentic on 3 Dec 2026 (Carey: the same workspace and
+sign-in, a switcher that changes the logo and shows only the catalogue loaded for each). `SellerAgency` in
+`seller-match.js` holds which is open (`vagency_agency_v1` on the device, `?agency=awsm|charton` from a link); the
+Switch button beside the agency's logo, or the Prospects menu on a phone, changes it and reloads the page.
+
+- Charton Hobbs's Ontario catalogue is 297 listings (210 wines, 87 spirits), read from chartonhobbs.com's public
+  catalogue with the availability filter Carey linked: the list by scrolling the page in a browser, then each
+  product page for its record. None of the 297 is among Authentic's 110 (no shared product number, brand or
+  listing), so nothing was reused bottle for bottle; the reading, the cut and the app are the same.
+- Its sheets give tasting notes for 67 wines, grapes for 76 and a region for 115 of 210.
+  `intake/charton/enrich.txt` and `flavours.txt` fill the rest as estimates, written by hand per wine (167
+  distinct wines over 210 listings, since a magnum shares its 750ml's figures).
+- Prospects are shared. A brief, shortlist changes, the leave-behind and a visit's outcome belong to the agency
+  that was open: the first agency's stay where they always were, the second's are kept beside them.
+- No brief has been written for Charton Hobbs yet, on Eloise or anywhere: the Brief says so and offers to have
+  Vinny write it.
+
+The national list (over 7,000 listings) is not loaded. It is too large to ship inside the app: it needs the
+catalogue on the server, read a market at a time.
+
 ## How the catalogue was read
 
 awsm.ca is a front end on CH Group's platform (`api.chgroup.ca`); the "product sheet" PDF is drawn in the
