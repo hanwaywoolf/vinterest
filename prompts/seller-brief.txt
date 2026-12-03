@@ -36,13 +36,15 @@ Openings to write: {{ask_openings}}
 Bottles to write. Each block gives the bottle, what is known about it, where it would land on their list and the dishes it suits (with the wine already on their list that we would pair there, which is our pairing and not something they told us).
 {{bottles}}
 
+Pieces to write for each bottle in this call: {{ask_pieces}}
+
 Return ONLY valid JSON, no markdown, no code fences. Never put a double quotation mark inside a string: when you quote what someone says, or a word on a label, use single quotes.
 {"openings":{"<key>":"..."},"bottles":{"<bottle id>":{"say":"...","story":[{"h":"The wine","t":"...","basis":"sheet"},{"h":"Why it sells","t":"...","basis":"guide"},{"h":"At the table","t":"...","basis":"estimate"},{"h":"The price","t":"...","basis":"list"}],"dishes":{"<dish id>":"..."},"objections":[{"q":"...","a":"..."}]}}}
 
 - "openings": when asked for, one entry for EVERY key in the openings table above; otherwise an empty object. Two sentences at most, 45 words at most: what your list has there today (said to the buyer: "Your three Chardonnays are…"), in the buyer's own wines and prices, and what a guest therefore can't order. It describes the gap, never our wine.
 - "bottles": one entry for EVERY bottle block in this call, and no other.
   - "say": the one thing to say to the buyer about this bottle. Two sentences at most, 40 words at most. It starts from the buyer's list ("Your…"), not from the wine.
-  - "story": exactly these four parts, in this order, each two or three sentences:
+  - "story": these four parts, in this order, each two or three sentences (only the ones this call asks for):
     "The wine": what it is and what it tastes like, stated plainly.
     "Why it sells": the reason a guest orders it or a server can sell it: a name people know, a term on the label and what it means, a story the floor can tell in one line.
     "At the table": how its weight, acidity, tannin or sweetness sits against the wines they pour today, and what kind of food it suits.

@@ -306,8 +306,8 @@ test('Vinny writes the brief: a few calls, checked before it is shown', async ({
   // the facts never gave, one a sentence lifted from another bottle, and figures of its own for `against`.
   const r = await page.evaluate(async () => {
     // Every other word a number, so no two fixture lines share a run of six words unless the test means them to.
-    let calls = 0; const prompts = [], w = (words, n) => words.split(' ').map((x) => `${x} ${n}`).join(' ') + '.';
-    window.claude = { complete: async ({ purpose, messages }) => { calls++; const text = messages[0].content; prompts.push(text);
+    let calls = 0; const prompts = [], asked = [], w = (words, n) => words.split(' ').map((x) => `${x} ${n}`).join(' ') + '.';
+    window.claude = { complete: async ({ purpose, messages }) => { calls++; const text = messages[0].content; prompts.push(text); asked.push([purpose, (/Pieces to write for each bottle in this call: (ONLY "\w+|ONLY the two story parts "The wine|every)/.exec(text) || [])[1] || '']);
       const ids = [...text.split('[[cache-above]]').pop().matchAll(/^BOTTLE (a-\d+):/gm)].map((m) => m[1]), out = { openings: {}, bottles: {} };
       if (/Openings to write: yes/.test(text)) SellerVinny.ctx().opens.forEach((o, n) => { out.openings[o.k] = w('opening on their list said plainly', 9000 + n); });
       ids.forEach((id) => { const f = SellerMatch.shortlist().find((x) => x.item.id === id), n = id.slice(2);
@@ -317,15 +317,18 @@ test('Vinny writes the brief: a few calls, checked before it is shown', async ({
           objections: [{ q: `Why ${n}?`, a: w('because it is what you asked for', n) }] }; });
       return JSON.stringify(out); } };
     const res = await SellerVinny.write(), d = res.doc;
-    return { calls, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
+    return { calls, asked, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
       against: d.bottles['a-157586'].against.bottle === SellerMatch.shortlist().find((f) => f.item.id === 'a-157586').landing.bottle,
       stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
-  expect(r.calls).toBe(5); expect(r.cached).toBe(true); // the openings, then two bottles a call, the same cached head on each
+  expect(r.calls).toBe(9); expect(r.cached).toBe(true); // the openings, then two bottles a call from each writer, the same cached head on each
+  // Two writers: what is about the buyer's list on the brief's own purpose, the wine and the food on the quick one.
+  expect(r.asked[0][0]).toBe('seller_brief'); expect(r.asked.filter((a) => a[0] === 'seller_wine').length).toBe(4); expect(r.asked.filter((a) => a[0] === 'seller_wine').every((a) => /The wine/.test(a[1]))).toBe(true);
+  expect(r.asked.slice(1).filter((a) => a[0] === 'seller_brief').every((a) => /say/.test(a[1]))).toBe(true);
   expect(r.rioja).toBe(false); expect(r.report.missing).toEqual(['a-353184']); // a made-up price leaves the bottle unwritten
   expect(r.against).toBe(true); // the figures are the engine's, never the answer's
   // The openings asked about are capped, and the parts of a brief: openings alone, then the bottles; the rest alone when only some are missing.
   const parts = await page.evaluate(() => { const c = SellerVinny.ctx(); return { opens: c.opens.length <= SellerVinny.OPENS_MAX, all: SellerVinny.parts(c).map((p) => [p.openings, p.bottles.length]), rest: SellerVinny.parts(c, { openings: false, bottles: c.short.slice(0, 3) }).map((p) => [p.openings, p.bottles.length]) }; });
-  expect(parts.opens).toBe(true); expect(parts.all[0]).toEqual([true, 0]); expect(parts.all.slice(1).every((x) => x[0] === false && x[1] >= 1 && x[1] <= 2)).toBe(true); expect(parts.rest).toEqual([[false, 2], [false, 1]]);
+  expect(parts.opens).toBe(true); expect(parts.all[0]).toEqual([true, 0]); expect(parts.all.slice(1).every((x) => x[0] === false && x[1] >= 1 && x[1] <= 2)).toBe(true); expect(parts.rest).toEqual([[false, 2], [false, 2], [false, 1], [false, 1]]);
   expect(r.stories.sort()).toEqual([0, 1]); // the second use of a sentence is left out
   expect(r.stray).toBe(false); expect(r.quoted).toBe('"Why 157586?"'); expect(r.stored).toEqual([]);
   // The page now shows Vinny's, and says what the checks left out. The unwritten bottle shows its figures alone.
@@ -478,7 +481,7 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   expect(r.best).toHaveLength(3); expect(r.best).not.toContain('w-not-on-the-list'); expect(r.cocktails).toEqual(['Negroni']);
   expect(r.about).toContain('7 wines'); expect(r.about).toContain('3 are poured by the glass'); expect(r.people).toBe(0); expect(r.sales).toBe(0);
   expect(r.uploaded).toBe(true); expect(r.shortlist).toBeGreaterThan(0); expect(r.saved).toBeNull(); // Eloise's written brief never shows for another restaurant
-  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief']); expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
+  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief', 'seller_wine']); expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
   expect(r.eloise).toBe(false); expect(r.stored).toEqual([]);
   // It is kept in this browser under Agency's own key: there after a reload, with the sample a click away, until removed.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^vagency_/.test(k)))).toEqual(['vagency_prospects_v1']);
