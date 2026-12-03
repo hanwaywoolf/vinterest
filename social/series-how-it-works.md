@@ -1,6 +1,6 @@
 # How Vinterest works: a social series
 
-One function per post, in the order someone meets them in the app. Each post is an Instagram carousel (1080×1350, up to 10 slides) with a caption, plus a short TikTok caption for the same slides as a slideshow. Slide text is short enough to read in three seconds; the detail lives in the caption.
+One function per post, in the order someone meets them in the app. Each post is an Instagram carousel (1080×1350, up to 10 slides) and a TikTok photo post (the same slides at 1080×1920, kept clear of TikTok's caption and buttons), each with its own caption. Slide text is short enough to read in three seconds; the detail lives in the caption.
 
 ## The series
 
@@ -30,7 +30,7 @@ Point your camera at the label.
 Only what's inside the red frame is read, so a busy shelf behind it doesn't confuse it.
 
 **Slide 3**
-No label to hand? Pick a photo from your gallery.
+Took a photo of the label earlier? Pick it from your gallery.
 Tap the frame to focus. On Android there's a torch for dark restaurants.
 
 **Slide 4**
@@ -58,7 +58,7 @@ How Vinterest works, part 1: the bottle scan.
 
 Point your phone at a wine label and Vinterest reads it: who made it, what it's called, the year, where it's from, the grapes, and the style it's likely to have (how full, how firm, how fresh). Only what's inside the red frame is read, so you can scan a bottle on a crowded shelf.
 
-No bottle in front of you? Pick a photo from your gallery. Hard-to-read label? It asks "Is this it?" and lets you fix anything before it carries on.
+Took a photo of the label earlier? Pick it from your gallery. Hard-to-read label? It asks "Is this it?" and lets you fix anything before it carries on.
 
 The photo itself is never kept. It's read, then dropped. What's saved is the wine, in your own My Wines list.
 

@@ -1,6 +1,9 @@
-// The "How Vinterest works" carousels (social/series-how-it-works.md) as Instagram slides, 1080 x 1350: the copy from
-// that file beside the app's own screens (social/series-shots.mjs takes them into video/series/shots/).
-// Run: node social/series-slides.mjs. Writes video/series/part-1-NN.png and part-2-NN.png (git-ignored).
+// The "How Vinterest works" carousels (social/series-how-it-works.md): the copy from that file beside the app's own
+// screens (social/series-shots.mjs takes them into video/series/shots/), in two shapes: Instagram's 1080 x 1350 and
+// TikTok's 1080 x 1920, whose slides keep everything clear of TikTok's own top bar (220px), button column (150px on
+// the right) and caption (420px at the foot), as CLAUDE.md's social rule asks.
+// Run: node social/series-slides.mjs. Writes video/series/part-1-NN.png and part-2-NN.png, and the TikTok versions
+// in video/series/tiktok/ (git-ignored).
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -18,9 +21,13 @@ const phone = (n, h) => { const s = h / 878, w = Math.round(419 * s);
       <div class="isl" style="top:${Math.round(11 * s)}px;width:${Math.round(126 * s)}px;height:${Math.round(37 * s)}px"></div>
       <div class="tm" style="top:${Math.round(19 * s)}px;left:${Math.round(52 * s)}px;font-size:${Math.round(17 * s)}px">9:41</div></div></div>`; };
 
-const CSS = `${fontCss}*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
+const FORMATS = { instagram: { H: 1350, safe: { top: 0, right: 0, bottom: 0, left: 0 }, dir: '' },
+  tiktok: { H: 1920, safe: { top: 220, right: 150, bottom: 420, left: 60 }, dir: 'tiktok' } };
+let F = FORMATS.instagram;
+const tt = () => F === FORMATS.tiktok;
+const css = () => `${fontCss}*{box-sizing:border-box}html,body{margin:0;width:1080px;height:${F.H}px;overflow:hidden}
 body{font-family:Poppins,sans-serif;color:#fff;background:radial-gradient(ellipse 80% 55% at 50% 30%,#6d1526,transparent 72%),#0b0a0b;position:relative}
-.top{position:absolute;left:72px;right:72px;top:64px;display:flex;justify-content:space-between;align-items:center}
+.top{position:absolute;left:${tt() ? 80 : 72}px;right:${tt() ? 170 : 72}px;top:${tt() ? 240 : 64}px;display:flex;justify-content:space-between;align-items:center}
 .top img{height:30px;filter:brightness(0) invert(1)}.top span{font-size:22px;font-weight:600;color:rgba(255,255,255,.6);letter-spacing:.04em}
 h1{font-size:72px;line-height:1.04;font-weight:800;letter-spacing:-2px;margin:0}h1 b,h2 b{color:#ff8fa3;font-weight:800}
 h2{font-size:52px;line-height:1.06;font-weight:800;letter-spacing:-1.4px;margin:0}
@@ -34,22 +41,24 @@ p{font-size:30px;line-height:1.42;color:rgba(255,255,255,.82);margin:22px 0 0}
 const top = (part) => `<div class="top"><img src="${LOGO}"><span>How Vinterest works · ${part}</span></div>`;
 
 // A words-only slide, centred.
-const words = (part, h, p, cta) => `${top(part)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 96px">
+const words = (part, h, p, cta) => `${top(part)}<div style="position:absolute;left:0;right:0;top:${F.safe.top}px;bottom:${F.safe.bottom}px;display:flex;flex-direction:column;justify-content:center;padding:0 ${tt() ? 190 : 96}px 0 96px">
   <h1>${h}</h1>${p ? `<p>${p}</p>` : ''}${cta ? `<div><span class="cta">${cta}</span></div>` : ''}</div>`;
 // Part 1: a headline and a line over the phone.
-const above = (part, h, p, n) => `${top(part)}<div style="position:absolute;left:72px;right:72px;top:150px"><h2>${h}</h2><p>${p}</p></div>
-  <div style="position:absolute;left:0;right:0;top:360px;display:flex;justify-content:center"><div style="position:relative;width:${Math.round(419 * 1100 / 878)}px;height:1100px">${phone(n, 1100)}</div></div>`;
+const above = (part, h, p, n) => { const ph = tt() ? 860 : 1100;
+  return `${top(part)}<div style="position:absolute;left:${tt() ? 80 : 72}px;right:${tt() ? 170 : 72}px;top:${tt() ? 330 : 150}px"><h2>${h}</h2><p>${p}</p></div>
+  <div style="position:absolute;left:${F.safe.left}px;right:${F.safe.right}px;top:${tt() ? 640 : 360}px;display:flex;justify-content:center"><div style="position:relative;width:${Math.round(419 * ph / 878)}px;height:${ph}px">${phone(n, ph)}</div></div>`; };
 // Part 2: the phone on the left, what the scene means on the right.
-const beside = (part, title, rows, n) => `${top(part)}<div style="position:absolute;left:60px;top:170px;width:470px;height:1020px">${phone(n, 1020)}</div>
-  <div style="position:absolute;left:575px;right:60px;top:170px"><h2 style="font-size:54px">${title}</h2>
-  ${rows.map(([k, v]) => `<div class="k">${k}</div><div class="v">${v}</div>`).join('')}</div>`;
+const beside = (part, title, rows, n) => { const ph = tt() ? 860 : 1020, y = tt() ? 380 : 170;
+  return `${top(part)}<div style="position:absolute;left:60px;top:${y}px;width:${Math.round(419 * ph / 878)}px;height:${ph}px">${phone(n, ph)}</div>
+  <div style="position:absolute;left:${tt() ? 500 : 575}px;right:${tt() ? 160 : 60}px;top:${y}px"><h2 style="font-size:${tt() ? 48 : 54}px">${title}</h2>
+  ${rows.map(([k, v]) => `<div class="k">${k}</div><div class="v">${v}</div>`).join('')}</div>`; };
 
 const P1 = 'Part 1', P2 = 'Part 2';
-const SLIDES = {
+const slides = () => ({
   'part-1': [
     words(P1, 'The bottle <b>scan</b>.', 'Point, shoot, and what happens to the photo.'),
     above(P1, 'Point your camera at the <b>label</b>.', 'Only what\'s inside the red frame is read, so a busy shelf behind it doesn\'t confuse it.', 'camera'),
-    words(P1, 'No bottle to hand?', 'Pick a photo from your gallery. Tap the frame to focus. On Android there\'s a torch for dark restaurants.'),
+    words(P1, 'Took a photo of the label <b>earlier</b>?', 'Pick a photo from your gallery. Tap the frame to focus. On Android there\'s a torch for dark restaurants.'),
     above(P1, 'It reads the label <b>for you</b>.', 'The producer, the wine, the year, the region, the grapes and the style it\'s likely to have.', 'read'),
     above(P1, 'Not sure? It <b>asks</b>.', 'When a label is hard to read, "Is this the right wine?" lets you confirm it or fix anything.', 'is-this-it'),
     words(P1, 'The photo isn\'t <b>kept</b>.', 'It\'s read and dropped. What\'s saved is the wine, in My Wines, on your phone.'),
@@ -68,16 +77,21 @@ const SLIDES = {
     words(P2, 'Then see the full result, or <b>finish</b>.', 'Every picture in it is drawn by the app, and every fact is about your bottle.'),
     words(P2, 'Scan your first bottle <b>today</b>.', 'Free on iPhone and Android.', 'vinterest.app/get'),
   ],
-};
+});
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
-for (const [part, list] of Object.entries(SLIDES)) for (const [i, body] of list.entries()) {
-  const f = path.join(OUT, `_slide.html`);
-  fs.writeFileSync(f, `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>${body}</body></html>`);
-  await page.goto('file://' + f); await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: path.join(OUT, `${part}-${String(i + 1).padStart(2, '0')}.png`) });
-  fs.unlinkSync(f);
+for (const fmt of Object.values(FORMATS)) {
+  F = fmt;
+  const dir = path.join(OUT, F.dir); fs.mkdirSync(dir, { recursive: true });
+  const page = await browser.newPage({ viewport: { width: 1080, height: F.H } });
+  for (const [part, list] of Object.entries(slides())) for (const [i, body] of list.entries()) {
+    const f = path.join(OUT, `_slide.html`);
+    fs.writeFileSync(f, `<!doctype html><html><head><meta charset="utf-8"><style>${css()}</style></head><body>${body}</body></html>`);
+    await page.goto('file://' + f); await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: path.join(dir, `${part}-${String(i + 1).padStart(2, '0')}.png`) });
+    fs.unlinkSync(f);
+  }
+  await page.close();
 }
 await browser.close();
 console.log('Slides in video/series/');
