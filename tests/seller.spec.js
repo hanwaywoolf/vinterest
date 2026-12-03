@@ -306,27 +306,31 @@ test('Vinny writes the brief: a few calls, checked before it is shown', async ({
   // the facts never gave, one a sentence lifted from another bottle, and figures of its own for `against`.
   const r = await page.evaluate(async () => {
     // Every other word a number, so no two fixture lines share a run of six words unless the test means them to.
-    let calls = 0; const prompts = [], w = (words, n) => words.split(' ').map((x) => `${x} ${n}`).join(' ') + '.';
-    window.claude = { complete: async ({ purpose, messages }) => { calls++; const text = messages[0].content; prompts.push(text);
+    let calls = 0; const prompts = [], asked = [], w = (words, n) => words.split(' ').map((x) => `${x} ${n}`).join(' ') + '.';
+    window.claude = { complete: async ({ purpose, messages }) => { calls++; const text = messages[0].content; prompts.push(text); asked.push([purpose, (/Pieces to write for each bottle in this call: (ONLY "\w+|ONLY the two story parts "The wine|every)/.exec(text) || [])[1] || '']);
       const ids = [...text.split('[[cache-above]]').pop().matchAll(/^BOTTLE (a-\d+):/gm)].map((m) => m[1]), out = { openings: {}, bottles: {} };
       if (/Openings to write: yes/.test(text)) SellerVinny.ctx().opens.forEach((o, n) => { out.openings[o.k] = w('opening on their list said plainly', 9000 + n); });
       ids.forEach((id) => { const f = SellerMatch.shortlist().find((x) => x.item.id === id), n = id.slice(2);
         out.bottles[id] = { against: { bottle: 1 }, say: id === 'a-353184' ? 'This one lands at $4321 on your list.' : w('answers a gap only this code names', n),
-          story: [{ h: 'The wine', t: id === 'a-317057' ? 'Shared words that every single bottle would say again.' : id === 'a-616276' ? 'Shared words that every single bottle would say again.' : w('story told once for this wine alone', n), basis: 'sheet' }],
+          story: [{ h: 'Why it sells', t: w('reason a guest orders this one', n), basis: 'guide' }, { h: 'The wine', t: id === 'a-317057' ? 'Shared words that every single bottle would say again.' : id === 'a-616276' ? 'Shared words that every single bottle would say again.' : w('story told once for this wine alone', n), basis: 'sheet' }],
           dishes: Object.fromEntries(f.suits.map((s) => [s.dish.id, w('reason given for this dish only', n + s.dish.id.length)]).concat([['d-not-a-dish', 'Never kept.']])),
           objections: [{ q: `Why ${n}?`, a: w('because it is what you asked for', n) }] }; });
       return JSON.stringify(out); } };
     const res = await SellerVinny.write(), d = res.doc;
-    return { calls, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
+    return { calls, asked, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
       against: d.bottles['a-157586'].against.bottle === SellerMatch.shortlist().find((f) => f.item.id === 'a-157586').landing.bottle,
-      stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
-  expect(r.calls).toBe(5); expect(r.cached).toBe(true); // the openings, then two bottles a call, the same cached head on each
+      stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), heads: d.bottles['a-157586'].story.map((p) => p.h), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
+  expect(r.calls).toBe(9); expect(r.cached).toBe(true); // the openings, then two bottles a call from each writer, the same cached head on each
+  // Two writers: what is about the buyer's list on the brief's own purpose, the wine and the food on the quick one.
+  expect(r.asked[0][0]).toBe('seller_brief'); expect(r.asked.filter((a) => a[0] === 'seller_wine').length).toBe(4); expect(r.asked.filter((a) => a[0] === 'seller_wine').every((a) => /The wine/.test(a[1]))).toBe(true);
+  expect(r.asked.slice(1).filter((a) => a[0] === 'seller_brief').every((a) => /say/.test(a[1]))).toBe(true);
   expect(r.rioja).toBe(false); expect(r.report.missing).toEqual(['a-353184']); // a made-up price leaves the bottle unwritten
   expect(r.against).toBe(true); // the figures are the engine's, never the answer's
   // The openings asked about are capped, and the parts of a brief: openings alone, then the bottles; the rest alone when only some are missing.
   const parts = await page.evaluate(() => { const c = SellerVinny.ctx(); return { opens: c.opens.length <= SellerVinny.OPENS_MAX, all: SellerVinny.parts(c).map((p) => [p.openings, p.bottles.length]), rest: SellerVinny.parts(c, { openings: false, bottles: c.short.slice(0, 3) }).map((p) => [p.openings, p.bottles.length]) }; });
-  expect(parts.opens).toBe(true); expect(parts.all[0]).toEqual([true, 0]); expect(parts.all.slice(1).every((x) => x[0] === false && x[1] >= 1 && x[1] <= 2)).toBe(true); expect(parts.rest).toEqual([[false, 2], [false, 1]]);
-  expect(r.stories.sort()).toEqual([0, 1]); // the second use of a sentence is left out
+  expect(parts.opens).toBe(true); expect(parts.all[0]).toEqual([true, 0]); expect(parts.all.slice(1).every((x) => x[0] === false && x[1] >= 1 && x[1] <= 2)).toBe(true); expect(parts.rest).toEqual([[false, 2], [false, 2], [false, 1], [false, 1]]);
+  expect(r.stories.sort()).toEqual([1, 2]); // the second use of a sentence is left out; each half keeps only its own parts, so Why it sells is there once
+  expect(r.heads).toEqual(['The wine', 'Why it sells']);
   expect(r.stray).toBe(false); expect(r.quoted).toBe('"Why 157586?"'); expect(r.stored).toEqual([]);
   // The page now shows Vinny's, and says what the checks left out. The unwritten bottle shows its figures alone.
   await page.getByTestId('seller-tab-shortlist').click();
@@ -478,7 +482,7 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   expect(r.best).toHaveLength(3); expect(r.best).not.toContain('w-not-on-the-list'); expect(r.cocktails).toEqual(['Negroni']);
   expect(r.about).toContain('7 wines'); expect(r.about).toContain('3 are poured by the glass'); expect(r.people).toBe(0); expect(r.sales).toBe(0);
   expect(r.uploaded).toBe(true); expect(r.shortlist).toBeGreaterThan(0); expect(r.saved).toBeNull(); // Eloise's written brief never shows for another restaurant
-  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief']); expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
+  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief', 'seller_wine']); expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
   expect(r.eloise).toBe(false); expect(r.stored).toEqual([]);
   // It is kept in this browser under Agency's own key: there after a reload, with the sample a click away, until removed.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^vagency_/.test(k)))).toEqual(['vagency_prospects_v1']);
@@ -1031,4 +1035,58 @@ test('Vinny writes one thing to say for each spirit, and a line that breaks the 
   // A line written for one place is held back when the bottle's place or price changes.
   const held = await page.evaluate((id) => { const r = SellerBar.rows().find((x) => x.id === id); return [SellerBar.lineFor(r) != null, SellerBar.lineFor({ ...r, kind: 'swap' === r.kind ? 'missing' : 'swap' }), SellerBar.lineFor({ ...r, cost: '$1.00' })]; }, ids[0][0]);
   expect(held).toEqual([true, null, null]);
+});
+
+test('one workspace, two agencies: the switch changes the logo and the catalogue, and each keeps its own brief', async ({ page }) => {
+  const errors = await open(page, { width: 1280, height: 900 });
+  const state = () => page.evaluate(() => ({ agency: SellerMatch.brief().agency.name, n: SellerCatalogue.items().length, ids: SellerCatalogue.items().slice(0, 3).map((i) => i.id),
+    logo: document.querySelector('[data-testid=seller-agency] img').getAttribute('src'), written: SellerMatch.brief().shortlist.filter((f) => SellerMatch.writtenFor(f)).length }));
+  const a = await state();
+  expect(a.agency).toBe('Authentic Wines & Spirits'); expect(a.n).toBe(110); expect(a.written).toBeGreaterThan(0);
+  await page.click('[data-testid=seller-agency-switch]');
+  await expect(page.locator('[data-testid=seller-agency-pick]')).toHaveCount(2);
+  await Promise.all([page.waitForNavigation(), page.click('[data-testid=seller-agency-pick][data-id=charton]')]);
+  await page.waitForSelector('[data-testid=seller-brief]');
+  const c = await state();
+  expect(c.agency).toBe('Charton Hobbs'); expect(c.n).toBe(273); expect(c.logo).toContain('charton-hobbs.svg');
+  expect(c.ids.every((id) => id.startsWith('c-'))).toBe(true);
+  // Nothing from one agency's catalogue is in the other's, and Authentic's written brief never shows beside these bottles.
+  expect(c.written).toBe(0);
+  const mixed = await page.evaluate(() => { const a = SellerAgency.file('awsm').items.map((i) => i.cspc), c = new Set(SellerAgency.file('charton').items.map((i) => i.cspc)); return a.filter((x) => c.has(x)).length; });
+  expect(mixed).toBe(0);
+  // A shared surname is not a shared house: Domaines Perrin is not the Domaine Roger Perrin on this list.
+  expect(await page.evaluate(() => SellerMatch.brief().ours.length)).toBe(0);
+  // A shortlist change and a brief made here are this agency's: the other's are as they were.
+  await page.evaluate(() => { const f = SellerMatch.shortlist()[0]; SellerMatch.setShort(f.item.id, false); });
+  expect(await page.evaluate(() => SellerMatch.dropped().length)).toBe(1);
+  await page.reload(); await page.waitForSelector('[data-testid=seller-brief]');
+  expect((await state()).agency).toBe('Charton Hobbs'); // the choice is kept on the device
+  await page.goto('http://localhost:4173/agency/?agency=awsm'); await page.waitForSelector('[data-testid=seller-brief]');
+  const back = await state();
+  expect(back.agency).toBe('Authentic Wines & Spirits'); expect(back.written).toBe(a.written);
+  expect(await page.evaluate(() => SellerMatch.dropped().length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('spirits show once each and go in a cocktail only as the same kind of thing', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-brief]');
+  const r = await page.evaluate(() => ({ rows: SellerBar.rows().map((x) => ({ name: x.name, kind: x.kind, fact: x.fact, price: x.item.price })), lines: SellerMatch.backBarLines(), items: SellerCatalogue.items() }));
+  // One row per spirit however many sizes it comes in, and nothing with no price or sold duty free only.
+  expect(new Set(r.rows.map((x) => x.name)).size).toBe(r.rows.length);
+  expect(r.items.every((i) => i.price > 0 && i.listing !== 'Dfree')).toBe(true);
+  // A passion-fruit liqueur or a maple cream is never offered for a Margarita's orange liqueur, nor a dear bottle to mix.
+  const flat = r.lines.flatMap((g) => g.items.map((i) => g.category + ' ' + i.producer + ' ' + i.name));
+  expect(flat.join(' | ')).not.toMatch(/Aliz|Maple|Limoncello|Maraschino|Amaretto|Volcan/);
+  expect(r.lines.every((g) => g.category !== 'liqueur' && g.items.length <= 3 && g.items.every((i) => i.price * 750 / i.ml <= 80))).toBe(true);
+  // A bottle of ours the menu already names in a cocktail is said to be theirs already, and no row claims a place it can't name.
+  const bitter = r.rows.find((x) => /Bitter Bianco/.test(x.name)); expect(bitter.kind).toBe('ours'); expect(bitter.fact).toContain('made with it');
+  expect(r.rows.filter((x) => x.kind === 'other').every((x) => !x.fact)).toBe(true);
+  await expect(page.getByTestId('seller-bar-line').first()).toBeVisible();
+});
+
+test('on a phone the agency switch is in the Prospects menu', async ({ page }) => {
+  await open(page, { width: 390, height: 844 });
+  await page.click('[data-testid=seller-prospects]');
+  await expect(page.locator('[data-testid=seller-agency-rows] [data-testid=seller-agency-pick]')).toHaveCount(2);
 });

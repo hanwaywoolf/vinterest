@@ -22,8 +22,13 @@ const SellerProspect={
      is part of the prospect, so it is kept and reaches the shared space; on the sample it is kept on this device. */
   NOTES:'vagency_notes_v1',
   _notes(){ try{ const j=JSON.parse(SellerDevice.get(this.NOTES)||'{}'); return j&&typeof j==='object'?j:{}; }catch(e){ return {}; } },
-  noted(k){ if(this.uploaded()&&this._put) return this._put[k]==null?null:this._put[k]; const n=this._notes()[this.seed]||{}; return n[k]==null?null:n[k]; },
-  note(k,v){ if(this.uploaded()&&this._put){ this._put[k]=v; const id=this._put.id; if(id){ const a=this._all(), x=a.items[id]; if(x){ x.p=this._put; this._write(a); clearTimeout(this._noteT); this._noteT=setTimeout(()=>this._up(id),1500); } } return; }
+  /* A brief, a shortlist and a visit are one agency's: the second agency keeps its own beside the first's. */
+  _ag(){ return typeof SellerAgency!=='undefined'&&!SellerAgency.main()?SellerAgency.id():null; },
+  _nk(k){ const g=this._ag(); return g?k+'@'+g:k; },
+  _brief(x){ const g=this._ag(); return x?(g?(x.briefs||{})[g]||null:x.brief||null):null; },
+  _wire(x){ const o=x.briefs&&Object.keys(x.briefs).length?x.briefs:null; return o?{...(x.brief||{}),others:o}:x.brief||null; },
+  noted(k){ k=this._nk(k); if(this.uploaded()&&this._put) return this._put[k]==null?null:this._put[k]; const n=this._notes()[this.seed]||{}; return n[k]==null?null:n[k]; },
+  note(k,v){ k=this._nk(k); if(this.uploaded()&&this._put){ this._put[k]=v; const id=this._put.id; if(id){ const a=this._all(), x=a.items[id]; if(x){ x.p=this._put; this._write(a); clearTimeout(this._noteT); this._noteT=setTimeout(()=>this._up(id),1500); } } return; }
     const n=this._notes(); n[this.seed]={...(n[this.seed]||{}),[k]:v}; SellerDevice.set(this.NOTES,JSON.stringify(n)); },
   /* ---- prospects kept on this device (SellerDevice in seller-store.js), until agencies have accounts ----
      {open: id|'eloise', items: {id: {p, brief, at}}}: each uploaded prospect whole, with Seller's reading of it and the
@@ -32,12 +37,12 @@ const SellerProspect={
   KEY:'vagency_prospects_v1', unsaved:false,
   _all(){ try{ const j=JSON.parse(SellerDevice.get(this.KEY)||'null'); return j&&j.items?j:{open:null,items:{}}; }catch(e){ return {open:null,items:{}}; } },
   _write(all){ this.unsaved=!SellerDevice.set(this.KEY,JSON.stringify(all)); return !this.unsaved; },
-  saved(){ return Object.entries(this._all().items).map(([id,x])=>({id,name:x.p.venue.name,city:x.p.venue.city||'',wines:(x.p.wines||[]).length,dishes:(x.p.dishes||[]).length,at:x.at,written:!!x.brief,by:x.by||'',shared:!!x.cloud})).sort((a,b)=>b.at-a.at); },
+  saved(){ return Object.entries(this._all().items).map(([id,x])=>({id,name:x.p.venue.name,city:x.p.venue.city||'',wines:(x.p.wines||[]).length,dishes:(x.p.dishes||[]).length,at:x.at,written:!!this._brief(x),by:x.by||'',shared:!!x.cloud})).sort((a,b)=>b.at-a.at); },
   openId(){ return this.uploaded()&&this._put?this._put.id||null:this.seed; },
   lastOpen(){ const a=this._all(); return a.open&&(a.open==='eloise'||a.items[a.open])?a.open:null; },
   keep(p){ p=p||this._put; if(!p) return false; if(!p.id) p.id='p-'+TeamData._slug(p.venue.name).slice(0,40)+'-'+Date.now().toString(36);
     const a=this._all(), was=a.items[p.id]; a.items[p.id]={...(was||{}),p,brief:was?was.brief:null,at:was?was.at:Date.now()}; a.open=p.id; const ok=this._write(a); this._up(p.id); return ok; },
-  keepBrief(doc){ if(!this.uploaded()||!this._put||!this._put.id) return; const a=this._all(), x=a.items[this._put.id]; if(!x) return; const same=JSON.stringify(x.brief||null)===JSON.stringify(doc||null); x.brief=doc||null; this._write(a); if(!same) this._up(this._put.id,true); },
+  keepBrief(doc){ if(!this.uploaded()||!this._put||!this._put.id) return; const a=this._all(), x=a.items[this._put.id]; if(!x) return; const g=this._ag(), same=JSON.stringify(this._brief(x))===JSON.stringify(doc||null); if(g){ x.briefs={...(x.briefs||{})}; if(doc) x.briefs[g]=doc; else delete x.briefs[g]; } else x.brief=doc||null; this._write(a); if(!same) this._up(this._put.id,true); },
   /* ---- the shared space (SellerCloud): what's kept here goes up, what's there comes down ----
      Each kept prospect carries `cloud`, the server's stamp for the copy this device last had in step, and `by`, who
      added it. `_up` sends one (with its brief when asked); `sync` brings the server's list down: a prospect that's
@@ -48,13 +53,14 @@ const SellerProspect={
   _tell(){ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   _up(id,withBrief){ if(typeof SellerCloud==='undefined'||!SellerCloud.signedIn()) return Promise.resolve(false); const x=this._all().items[id]; if(!x) return Promise.resolve(false);
     this.shared='saving'; this._tell();
-    return SellerCloud.save({id,prospect:x.p,...(withBrief||!x.cloud?{brief:x.brief||null}:{})}).then(r=>{ const a=this._all(), y=a.items[id]; if(y){ y.cloud=r.updated_at; y.by=r.added_by||y.by; this._write(a); } this.shared='ok'; this.sharedError=null; this._tell(); return true; })
+    return SellerCloud.save({id,prospect:x.p,...(withBrief||!x.cloud?{brief:this._wire(x)}:{})}).then(r=>{ const a=this._all(), y=a.items[id]; if(y){ y.cloud=r.updated_at; y.by=r.added_by||y.by; this._write(a); } this.shared='ok'; this.sharedError=null; this._tell(); return true; })
       .catch(e=>{ this.shared=SellerCloud.off?'off':'failed'; this.sharedError=(e&&e.message)||null; this._tell(); return false; }); },
   async sync(){ if(typeof SellerCloud==='undefined'||!SellerCloud.signedIn()){ this.shared='off'; return false; }
     let rows; try{ rows=await SellerCloud.list(); }catch(e){ this.shared=SellerCloud.off?'off':'failed'; this.sharedError=(e&&e.message)||null; this._tell(); return false; }
     const a=this._all(), there=new Set(rows.map(r=>r.id)), here=this.openId(); let reopen=false;
     rows.forEach(r=>{ const x=a.items[r.id]; if(x&&x.cloud===r.updated_at) return; if(!r.prospect||!r.prospect.venue) return;
-      a.items[r.id]={p:{...r.prospect,id:r.id},brief:r.brief||null,at:Date.parse(r.created_at)||Date.now(),cloud:r.updated_at,by:r.added_by||''}; if(here===r.id) reopen=true; });
+      const rb=r.brief||null, others=rb&&rb.others&&typeof rb.others==='object'?rb.others:null, own=rb&&rb.venue?(({others:_o,...rest})=>rest)(rb):null;
+      a.items[r.id]={p:{...r.prospect,id:r.id},brief:own,...(others?{briefs:others}:{}),at:Date.parse(r.created_at)||Date.now(),cloud:r.updated_at,by:r.added_by||''}; if(here===r.id) reopen=true; });
     const gone=Object.keys(a.items).filter(id=>a.items[id].cloud&&!there.has(id)); gone.forEach(id=>{ delete a.items[id]; if(a.open===id) a.open=null; });
     this._write(a); this.shared='ok'; this.sharedError=null;
     if(gone.includes(here)) this.open('eloise'); else if(reopen&&!(typeof SellerVinny!=='undefined'&&SellerVinny.writing())) this.open(here); else this._tell();
@@ -63,7 +69,7 @@ const SellerProspect={
   open(id){ const a=this._all(), x=a.items[id]; if(id!=='eloise'&&!x) return false;
     if(x) this.put(x.p); else this.load('eloise');
     a.open=id; this._write(a); if(typeof SellerAsk!=='undefined') SellerAsk.reset();
-    if(typeof SellerVinny!=='undefined'){ SellerVinny._doc=x?x.brief||null:null; try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} }
+    if(typeof SellerVinny!=='undefined'){ SellerVinny._doc=this._brief(x); try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} }
     return true; },
   forget(id){ const a=this._all(); if(!a.items[id]) return; const here=this.openId()===id; if(a.items[id].cloud&&typeof SellerCloud!=='undefined'&&SellerCloud.signedIn()) SellerCloud.remove(id).catch(()=>{}); delete a.items[id]; if(a.open===id) a.open=null; this._write(a); if(here) this.open('eloise'); else try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   seeds(){ return ['eloise']; },

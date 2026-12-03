@@ -92,6 +92,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   seller_buyer: 900,       // seller-practice.js SellerPractice.reply — the buyer role-play: the buyer's next line, or the close and the rep's mark (prompts/seller-buyer.txt)
   seller_read: 16384,      // seller-intake.js SellerIntake.read — a prospect's wine list, menu or cocktail list (PDF or photo) -> its wines, dishes or cocktails as printed
   seller_prospect: 8192,   // seller-prospect.js SellerProspect.analyse — Seller's own reading of a prospect's printed list and menu: a style and shop price per wine, the list's pours for each dish (prompts/seller-prospect-*.txt)
+  seller_wine: 8192,       // seller-vinny.js SellerVinny.write — the brief's pieces about the wine and the food (the wine, at the table, dish lines), on the quick model (prompts/seller-brief.txt)
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
@@ -103,7 +104,7 @@ const CLAUDE_PURPOSE_LIMITS = {
    make the quiz banks' wrong answers any less obvious; the quiz prompts' own rule about them does. Refusal
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
-const PURPOSE_EFFORT = { seller_brief: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
+const PURPOSE_EFFORT = { seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
 function modelOptions(model, purpose, env) {
   if (!/^claude-(sonnet|opus|fable)-5/.test(model)) return { body: {}, betas: [] };
   const effort = env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
@@ -151,6 +152,8 @@ function modelFor(purpose, env, draft) {
   // Ask Vinny in Seller is answered mid-meeting, so it runs on the quick model unless SELLER_ASK_MODEL says otherwise.
   if (purpose === "seller_ask" || purpose === "seller_buyer") return env.SELLER_ASK_MODEL || TEAM_DRAFT_DEFAULT;
   // Reading an uploaded list is copying what is printed: the quick model, unless SELLER_READ_MODEL says otherwise.
+  // The brief's pieces about the wine and the food were preferred from the quick model (Carey's ballot, 28 Nov 2026).
+  if (purpose === "seller_wine") return env.SELLER_WINE_MODEL || TEAM_DRAFT_DEFAULT;
   if (purpose === "seller_read") return env.SELLER_READ_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;

@@ -14,8 +14,26 @@
    later, and is what would let the weights be fitted). It is the reasons added up, and every reason says what it
    rests on: `list` (the restaurant's own list or menu), `sheet` (the agency's product sheet) or `estimate` (ours:
    a style figure the sheet lacks, or the price it would land at). The screens show that beside each reason. */
+/* Which agency's catalogue is open (Carey, 3 Dec 2026: one workspace and one sign-in, a switcher between Authentic
+   and its parent, each showing only the catalogue loaded for it, under its own logo). The choice is kept on the
+   device (`vagency_agency_v1`); `?agency=<id>` opens one from a link. Prospects are shared between them; a brief, a
+   shortlist and a visit's outcome are an agency's own (seller-prospect.js). Names and logos come from each
+   catalogue's file, never from here. */
+const SellerAgency = {
+  KEY:'vagency_agency_v1', DEFAULT:'awsm', IDS:['awsm','charton'], _id:null,
+  id(){ if(this._id) return this._id; let q=null; try{ q=new URLSearchParams(location.search).get('agency'); }catch(e){}
+    const ok=x=>this.IDS.includes(x); if(ok(q)) SellerDevice.set(this.KEY,q); const s=SellerDevice.get(this.KEY); return this._id=ok(q)?q:ok(s)?s:this.DEFAULT; },
+  main(){ return this.id()===this.DEFAULT; },
+  file(id){ return id==='charton'?_loadJSON('data/seller-charton.json'):_loadJSON('data/seller-awsm.json'); },
+  of(id){ const d=this.file(id)||{}, a=d.agency||{}; return {id,name:a.name||id,market:a.market||'',logo:a.logo||'/agency/brand/awsm.svg',count:(d.items||[]).length}; },
+  logo(){ return this.of(this.id()).logo; },
+  /* The agencies to switch between: one entry per name, so a build with one portfolio offers no switch. */
+  choices(){ const seen=new Set(); return this.IDS.map(id=>this.of(id)).filter(a=>a.count&&!seen.has(a.name)&&seen.add(a.name)); },
+  set(id){ if(!this.IDS.includes(id)||id===this.id()) return; SellerDevice.set(this.KEY,id);
+    try{ const u=new URL(location.href); u.searchParams.delete('agency'); location.replace(u.pathname+u.search); }catch(e){ try{ location.reload(); }catch(e2){} } },
+};
 const SellerCatalogue = {
-  data(){ return _loadJSON('data/seller-awsm.json'); },
+  data(){ return SellerAgency.file(SellerAgency.id()); },
   agency(){ return this.data().agency; },
   items(){ return SellerPrices.items(this.data().items); },
   item(id){ return this.items().find(i=>i.id===id)||null; },
@@ -90,13 +108,16 @@ const SellerMatch = {
 
   /* ---- what's already ours ---- */
   /* Catalogue wines already on their list (the same house and the same wine's name), and houses of ours on it. */
+  /* The same house: every telling word of the shorter name is in the longer, and a one-word name only when the other
+     has no more than it (Domaines Perrin is not Domaine Roger Perrin: a shared surname is not a shared house). */
+  _sameHouse(a,b){ const s=a.length<=b.length?a:b, l=s===a?b:a; return s.length>0&&s.every(t=>l.includes(t))&&(s.length>1||l.length===1); },
   ours(){ if(this._ours&&this._oursFor===TeamData.get()) return this._ours; const out=[];
     this.list().forEach(w=>{ const wp=this._tokens(w.producer), wn=this._tokens(w.name.split(',')[0]);
-      const hit=SellerCatalogue.wines().filter(i=>i.ml===750).find(i=>{ const ip=this._tokens(i.producer), inn=this._tokens(i.name); if(!ip.some(t=>wp.includes(t))) return false;
+      const hit=SellerCatalogue.wines().filter(i=>i.ml===750).find(i=>{ const ip=this._tokens(i.producer), inn=this._tokens(i.name); if(!this._sameHouse(ip,wp)) return false;
         const a=wn.length<=inn.length?wn:inn, b=a===wn?inn:wn; return a.length>0&&a.every(t=>b.includes(t)); });
       if(hit) out.push({wine:w,item:hit}); });
     this._ours=out; this._oursFor=TeamData.get(); return out; },
-  houseOn(i){ const ip=this._tokens(i.producer).concat(this._tokens(i.supplier)); return this.list().find(w=>this._tokens(w.producer).some(t=>ip.includes(t)))||null; },
+  houseOn(i){ const ip=this._tokens(i.producer), is=this._tokens(i.supplier); return this.list().find(w=>{ const wp=this._tokens(w.producer); return this._sameHouse(ip,wp)||this._sameHouse(is,wp); })||null; },
 
   /* ---- what the list leaves room for ---- */
   /* Wines a guest asks for by name. An opening when the list has none, or only well above what most of that colour costs. */
@@ -338,7 +359,7 @@ const SellerMatch = {
      held back rather than shown beside different numbers. A bottle nobody has written about shows its facts alone. */
   /* The words are Vinny's (seller-vinny.js): written this visit, or the brief the script saved for this prospect. */
   _pick:null,
-  briefs(){ const v=this.venue().name, held=typeof SellerVinny!=='undefined'?SellerVinny.held():null, saved=_loadJSON('data/seller-brief-eloise-vinny.json'); return {vinny:held||(saved&&saved.venue===v?saved:null)}; },
+  briefs(){ const v=this.venue().name, held=typeof SellerVinny!=='undefined'?SellerVinny.held():null, saved=SellerAgency.main()?_loadJSON('data/seller-brief-eloise-vinny.json'):null; return {vinny:held||(saved&&saved.venue===v?saved:null)}; },
   pick(k){ this._pick=k||null; try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   writer(){ const b=this.briefs(); return this._pick&&b[this._pick]?this._pick:b.vinny?'vinny':null; },
   written(){ const k=this.writer(); return k?this.briefs()[k]:null; },
@@ -356,9 +377,16 @@ const SellerMatch = {
     return {written:!!W,say:W?W.say:null,story:W?W.story:[],pairings,objections:W?W.objections:[],maths:this.maths(f),primary:p}; },
 
   /* ---- the back bar ---- */
-  backBar(){ const cs=TeamData.cocktails?TeamData.cocktails():[]; return SellerCatalogue.spirits().map(i=>{ const cat=SellerBar.CATS.find(([,re])=>re.test((i.family+' '+i.name).toLowerCase())); if(!cat) return null;
-      const uses=cs.map(c=>{ const ing=(c.ingredients||[]).find(x=>cat[1].test(String(x).toLowerCase())); return ing?{cocktail:c,ingredient:ing}:null; }).filter(Boolean);
-      return {item:i,category:cat[0],uses}; }).filter(Boolean); },
+  /* Ours that one of their cocktails could be made with: the same base spirit (never a flavoured one for a plain one,
+     never a bottle too dear to mix), or for a liqueur the same kind of liqueur as the menu's ingredient names. */
+  backBar(){ const cs=TeamData.cocktails?TeamData.cocktails():[]; return SellerBar.products().map(({main:i})=>{ const text=(i.family+' '+i.name).toLowerCase(), cat=SellerBar.CATS.find(([,re])=>re.test(text)), kind=SellerBar.kind(text); if(!cat&&!kind) return null;
+      const loose=!kind&&cat&&/liqueur|amaro|vermouth|ouzo/.test(cat[0]), dear=i.price*750/i.ml>SellerBar.MIX_MAX, flavoured=/flavou?red|cream|cocktail/.test(text);
+      const uses=loose||dear||(flavoured&&!kind)?[]:cs.map(c=>{ const ing=(c.ingredients||[]).find(x=>{ const t=String(x).toLowerCase(); return kind?SellerBar.kind(t)===kind:cat[1].test(t)&&!/non-?alcoholic|0%|zero/.test(t); }); return ing?{cocktail:c,ingredient:ing}:null; }).filter(Boolean);
+      return {item:i,category:kind||cat[0],uses}; }).filter(Boolean); },
+  /* The same, a line per kind of spirit: the cocktails that use it, the brands the menu names and ours, cheapest first. */
+  backBarLines(){ const by=new Map(); this.backBar().filter(x=>x.uses.length).forEach(x=>{ const g=by.get(x.category)||by.set(x.category,{category:x.category,cocktails:new Map(),named:new Set(),items:[]}).get(x.category); x.uses.forEach(u=>{ g.cocktails.set(u.cocktail.id||u.cocktail.name,u.cocktail.name); g.named.add(String(u.ingredient)); }); g.items.push(x.item); });
+    const nm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    return [...by.values()].map(g=>({category:g.category,cocktails:[...g.cocktails.values()],named:[...g.named],items:g.items.sort((a,b)=>a.price-b.price).slice(0,3),ours:g.items.filter(i=>[...g.named].some(n=>nm(n).includes(nm(SellerCatalogue.short(i))))).map(i=>i.id)})); },
   /* Wine in their cocktails: a French 75 made with prosecco is a pour of ours if the prosecco is. */
   cocktailWines(){ const cs=TeamData.cocktails?TeamData.cocktails():[], out=[]; cs.forEach(c=>(c.ingredients||[]).forEach(x=>{ const call=this.CALLS.find(k=>new RegExp('\\b'+k.label.toLowerCase()+'\\b').test(String(x).toLowerCase())); if(!call) return;
       const wines=SellerCatalogue.wines().filter(i=>i.ml===750&&call.t(this.shape(i))).sort((a,b)=>a.price-b.price); if(wines.length) out.push({cocktail:c,ingredient:x,call,wines}); })); return out; },

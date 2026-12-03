@@ -158,10 +158,13 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
 
       <div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:16,alignItems:'start'}}>
         <SellerBarCard open={open}/>
-        {(B.cocktailWines.length>0||B.backBar.some(x=>x.uses.length))&&<_SCard fold title="Their cocktails" summary="Where our prosecco and rum could be the pour" testid="seller-bar">
+        {(B.cocktailWines.length>0||B.backBar.some(x=>x.uses.length))&&<_SCard fold title="Their cocktails" summary="Where a bottle of ours could be the pour" testid="seller-bar">
           {B.cocktailWines.map((x,i)=><div key={'w'+i} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:8}}><span style={{color:T.ink,fontWeight:500}}>{x.cocktail.name}</span> is made with {String(x.ingredient).toLowerCase()}: {x.wines.map((i,k)=><React.Fragment key={i.id}>{k?' or ':''}<span role="button" onClick={()=>open(i.id)} style={{color:T.ink,textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)',cursor:'pointer'}}>{SellerCatalogue.short(i)}</span></React.Fragment>)} could be the pour.</div>)}
-          {B.backBar.filter(x=>x.uses.length).map(x=><div key={x.item.id} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:8}}><span style={{color:T.ink,fontWeight:500}}>{x.uses.map(u=>u.cocktail.name).join(' and ')}</span> use{x.uses.length===1?'s':''} {x.category}, and the menu names {[...new Set(x.uses.map(u=>u.ingredient))].join(' and ')}. Ours is <span role="button" onClick={()=>open(x.item.id)} style={{color:T.ink,textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)',cursor:'pointer'}}>{SellerCatalogue.short(x.item)}</span> at {SellerCatalogue.money(x.item.price,2)}.</div>)}
-          <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>The brands a menu names say who supplies the back bar today.</div>
+          {SellerMatch.backBarLines().map(g=>{ const list=(xs,n)=>xs.slice(0,n).join(', ')+(xs.length>n?` and ${xs.length-n} more`:''); return <div key={g.category} data-testid="seller-bar-line" data-cat={g.category} style={{padding:'10px 0',borderTop:`1px solid ${_sLine}`}}>
+            <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:acc}}>{g.category}</span><span style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink}}>{list(g.cocktails,4)}</span></div>
+            <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:3}}>The menu names {list(g.named,3)}.</div>
+            <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6,marginTop:4}}>Ours: {g.items.map((i,k)=><React.Fragment key={i.id}>{k?' · ':''}<span role="button" onClick={()=>open(i.id)} style={{color:T.ink,textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)',cursor:'pointer'}}>{SellerCatalogue.short(i)}</span> {SellerCatalogue.money(i.price,2)}{SellerCatalogue.format(i)?' for '+SellerCatalogue.format(i):''}{g.ours.includes(i.id)?' (already the one they use)':''}</React.Fragment>)}</div></div>; })}
+          <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:8}}>The brands a menu names say who supplies the back bar today.</div>
         </_SCard>}
         {shut.length>0&&<_SCard fold startShut={shut.length>6} title="Openings we can't answer" summary={`${shut.length} the catalogue has nothing for at their prices`} right={shut.length} testid="seller-shut">
           {shut.slice(0,12).map((o,i)=><div key={o.k} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,padding:'7px 0',borderTop:i?`1px solid ${_sLine}`:'none'}}>{o.title}</div>)}
@@ -538,6 +541,18 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
   </div>; }
 
 /* The prospects kept on this device: open one, go back to the sample, start a new one, remove one (asked twice). */
+/* Whose catalogue is open: one workspace, a switch between the agencies loaded into it (SellerAgency). `rows` draws
+   the choices alone, for the Prospects menu on a phone; otherwise a small button beside the agency's logo. */
+function SellerAgencySwitch({rows}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), list=SellerAgency.choices(), here=SellerAgency.id();
+  if(list.length<2) return null;
+  const items=list.map(a=><div key={a.id} role="button" tabIndex={0} data-testid="seller-agency-pick" data-id={a.id} aria-current={a.id===here} onClick={()=>{ setOpen(false); SellerAgency.set(a.id); }} onKeyDown={e=>{ if(e.key==='Enter') SellerAgency.set(a.id); }}
+    style={{padding:'11px 14px',borderTop:`1px solid ${_sLine}`,borderLeft:`2px solid ${a.id===here?acc:'transparent'}`,cursor:'pointer'}}><div style={{fontSize:15,fontFamily:C.P,color:T.ink}}>{a.name}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{a.count} listings{a.market?' · '+a.market:''}{a.id===here?' · open now':''}</div></div>);
+  if(rows) return <div data-testid="seller-agency-rows"><div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Catalogue</div>{items}<div style={{borderTop:`1px solid ${_sLine}`}}/></div>;
+  return <div style={{position:'relative'}}>
+    <TeamBtn small onClick={()=>setOpen(o=>!o)} testid="seller-agency-switch">Switch ▾</TeamBtn>
+    {open&&<div data-testid="seller-agency-menu" style={{position:'absolute',right:0,top:'calc(100% + 8px)',zIndex:45,width:300,maxWidth:'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
+      <div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Whose catalogue</div>{items}</div>}
+  </div>; }
 function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
   const [login,setLogin]=React.useState({user:'',pass:'',busy:false,err:null,show:false}), inC=SellerCloud.signedIn(), st=SellerProspect.shared;
   React.useEffect(()=>{ if(open&&SellerCloud.signedIn()) SellerProspect.sync(); },[open]);
@@ -551,6 +566,7 @@ function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [op
   return <div style={{position:'relative',flexShrink:0}}>
     <TeamBtn small={!!label} onClick={()=>setOpen(o=>!o)} testid="seller-prospects">{label?<span style={{display:'inline-block',maxWidth:150,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',verticalAlign:'bottom'}}>{label} ▾</span>:<>Prospects{list.length?` (${list.length})`:''}</>}</TeamBtn>
     {open&&<div data-testid="seller-prospects-menu" style={{position:label?'fixed':'absolute',left:label?12:0,right:label?12:'auto',top:label?'calc(env(safe-area-inset-top) + 56px)':'calc(100% + 8px)',zIndex:45,width:label?'auto':340,maxWidth:label?'none':'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
+      {label&&<SellerAgencySwitch rows/>}
       <div data-testid="seller-shared" style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',..._sCaps,fontSize:'10px',color:T.mid}}>
         <span style={{color:inC&&st==='failed'?'#F2B84B':T.mid}}>{inC?(st==='failed'?'Shared space not reached: kept here for now':st==='saving'?'Saving to the shared space…':`Shared · signed in as ${SellerCloud.user()}`):list.length?'Kept in this browser only':'Nothing uploaded yet'}</span>
         {inC?<span role="button" data-testid="seller-shared-out" onClick={()=>{ SellerCloud.signOut(); SellerProspect.shared='off'; setLogin(l=>({...l})); }} style={{cursor:'pointer',color:T.ink2}}>Sign out</span>

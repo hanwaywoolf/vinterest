@@ -120,6 +120,14 @@ test('TEAM_MODEL moves only the staff-training purposes, with room for Opus to t
   const plain = await run({ CLAUDE_MODEL: 'claude-sonnet-5-5' }, [msg('team_cards')]);
   expect(plain.upstream[0].body).toMatchObject({ model: 'claude-sonnet-5-5', max_tokens: 12288 });
 });
+test("Agency's brief has two writers: the list's pieces on the team's model, the wine and food on the quick one", async () => {
+  const env = { CLAUDE_MODEL: 'claude-sonnet-4-6', TEAM_MODEL: 'claude-opus-5-5' };
+  const { upstream } = await run(env, [msg('seller_brief'), msg('seller_wine')]);
+  expect(upstream.map((u) => u.body.model)).toEqual(['claude-opus-5-5', 'claude-sonnet-5-5']);
+  expect(upstream[1].body).toMatchObject({ output_config: { effort: 'medium' }, max_tokens: 8192 });
+  const own = await run({ ...env, SELLER_WINE_MODEL: 'claude-opus-5-5' }, [msg('seller_wine')]);
+  expect(own.upstream[0].body.model).toBe('claude-opus-5-5');
+});
 // Prompt caching: a prompt's "[[cache-above]]" line splits it, the part above sent as a block marked for Anthropic's cache,
 // the marker never sent; a prompt without it goes as it came, and a PDF's document block is left alone.
 test('a prompt marked [[cache-above]] is sent with its unchanging part cached and without the marker', async () => {
