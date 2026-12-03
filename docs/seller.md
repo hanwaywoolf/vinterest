@@ -47,6 +47,17 @@ Switch button beside the agency's logo, or the Prospects menu on a phone, change
 The national list (over 7,000 listings) is not loaded. It is too large to ship inside the app: it needs the
 catalogue on the server, read a market at a time.
 
+## Charton Hobbs, every market (read, not yet in the app)
+
+`intake/charton/catalogue-nat.json` is Charton Hobbs's whole public catalogue as chartonhobbs.com showed it on 3 Dec 2026, read from its public pages (the all-markets list, each province's list for prices, and one product page per product and vintage). It isn't loaded by the app yet: the app still reads the Ontario cut, `data/seller-charton.json`.
+
+- `listings`: 7,049, one per product, vintage, size and province (ON 1,436, QC 1,398, BC 1,320, AB 1,317, MB 496, SK 475, NS 266, NB 134, NL 104, PE 102, NT 1). 2,215 are current, the rest marked unavailable. A price is there for 1,990: the site shows one only for a current listing, and none for Saskatchewan or PEI.
+- `products`: 2,166 (one had no page), each with the sheet's own fields and its `vintages` (grapes, alcohol, tasting and winemaking notes where the sheet has them: a tasting note for 245 wines, grapes for 451).
+- `written` on each product is Vinterest's own estimate, never Charton Hobbs's data, written by the stronger model through the Worker (purpose `seller_prospect`, 15 products a call, 145 calls): for a wine its type, body, acidity, tannin and sweetness (1 to 5), grapes, region at the level the region guide uses with the appellation as `place`, three or four flavours and how the grapes are known (`sure`); for a spirit its category, style and flavours. 1,605 wines, 545 spirits, 16 other. Against the Ontario figures written by hand (203 wines, 812 figures): 720 the same, 92 one point apart, none further.
+- `houses`: each producer's own short text and logo, once.
+
+Loading it means the app reading one market at a time from the server rather than a file in the build (2.8MB here against 0.4MB for Ontario), and a prospect's market choosing the listings and prices.
+
 ## How the catalogue was read
 
 awsm.ca is a front end on CH Group's platform (`api.chgroup.ca`); the "product sheet" PDF is drawn in the
