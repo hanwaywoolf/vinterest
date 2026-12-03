@@ -36,9 +36,9 @@ Switch button beside the agency's logo, or the Prospects menu on a phone, change
   catalogue with the availability filter Carey linked: the list by scrolling the page in a browser, then each
   product page for its record. None of the 297 is among Authentic's 110 (no shared product number, brand or
   listing), so nothing was reused bottle for bottle; the reading, the cut and the app are the same.
-- Its sheets give tasting notes for 67 wines, grapes for 76 and a region for 115 of 210.
-  `intake/charton/enrich.txt` and `flavours.txt` fill the rest as estimates, written by hand per wine (167
-  distinct wines over 210 listings, since a magnum shares its 750ml's figures).
+- The file in the build is now Ontario's cut of the all-markets read ("The catalogue on the server" below): 271
+  listings, with our own style, grapes, region and flavours written by Vinny for every product where the sheet
+  has none.
 - Prospects are shared. A brief, shortlist changes, the leave-behind and a visit's outcome belong to the agency
   that was open: the first agency's stay where they always were, the second's are kept beside them.
 - No brief has been written for Charton Hobbs yet, on Eloise or anywhere: the Brief says so and offers to have
