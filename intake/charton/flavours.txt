@@ -211,3 +211,4 @@
 13186|blackberry, cassis, vanilla oak
 18631|ripe pear, citrus, toasted oak
 60020|blackcurrant, plum, cedar
+913814|ripe apple, citrus, toasted oak

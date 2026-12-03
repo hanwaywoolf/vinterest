@@ -1048,7 +1048,7 @@ test('one workspace, two agencies: the switch changes the logo and the catalogue
   await Promise.all([page.waitForNavigation(), page.click('[data-testid=seller-agency-pick][data-id=charton]')]);
   await page.waitForSelector('[data-testid=seller-brief]');
   const c = await state();
-  expect(c.agency).toBe('Charton Hobbs'); expect(c.n).toBe(297); expect(c.logo).toContain('charton-hobbs.svg');
+  expect(c.agency).toBe('Charton Hobbs'); expect(c.n).toBe(273); expect(c.logo).toContain('charton-hobbs.svg');
   expect(c.ids.every((id) => id.startsWith('c-'))).toBe(true);
   // Nothing from one agency's catalogue is in the other's, and Authentic's written brief never shows beside these bottles.
   expect(c.written).toBe(0);
@@ -1066,6 +1066,23 @@ test('one workspace, two agencies: the switch changes the logo and the catalogue
   expect(back.agency).toBe('Authentic Wines & Spirits'); expect(back.written).toBe(a.written);
   expect(await page.evaluate(() => SellerMatch.dropped().length)).toBe(0);
   expect(errors).toEqual([]);
+});
+
+test('spirits show once each and go in a cocktail only as the same kind of thing', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-brief]');
+  const r = await page.evaluate(() => ({ rows: SellerBar.rows().map((x) => ({ name: x.name, kind: x.kind, fact: x.fact, price: x.item.price })), lines: SellerMatch.backBarLines(), items: SellerCatalogue.items() }));
+  // One row per spirit however many sizes it comes in, and nothing with no price or sold duty free only.
+  expect(new Set(r.rows.map((x) => x.name)).size).toBe(r.rows.length);
+  expect(r.items.every((i) => i.price > 0 && i.listing !== 'Dfree')).toBe(true);
+  // A passion-fruit liqueur or a maple cream is never offered for a Margarita's orange liqueur, nor a dear bottle to mix.
+  const flat = r.lines.flatMap((g) => g.items.map((i) => g.category + ' ' + i.producer + ' ' + i.name));
+  expect(flat.join(' | ')).not.toMatch(/Aliz|Maple|Limoncello|Maraschino|Amaretto|Volcan/);
+  expect(r.lines.every((g) => g.category !== 'liqueur' && g.items.length <= 3 && g.items.every((i) => i.price * 750 / i.ml <= 80))).toBe(true);
+  // A bottle of ours the menu already names in a cocktail is said to be theirs already, and no row claims a place it can't name.
+  const bitter = r.rows.find((x) => /Bitter Bianco/.test(x.name)); expect(bitter.kind).toBe('ours'); expect(bitter.fact).toContain('made with it');
+  expect(r.rows.filter((x) => x.kind === 'other').every((x) => !x.fact)).toBe(true);
+  await expect(page.getByTestId('seller-bar-line').first()).toBeVisible();
 });
 
 test('on a phone the agency switch is in the Prospects menu', async ({ page }) => {

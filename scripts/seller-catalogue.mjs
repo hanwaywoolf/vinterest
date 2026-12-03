@@ -41,7 +41,8 @@ const REGIONS = { 'Vallée du Rhône': 'Rhône Valley', 'Porto/Douro': 'Douro', 
 const LISTING = { Core: 'LCBO general list', Vint: 'Vintages', VE: 'Vintages Essentials', CONS: 'Consignment', SPCHS: 'Specialty', SLQ: 'Specialty spirits', HVC: 'Consignment (high value)', SEAS: 'Seasonal', MISC: 'Private order', GRY: 'Half bottle', XMAS: 'Holiday' };
 function typeOf(x, e) {
   const p = x.product_details, fam = p.product_family_en || '', col = (p.color_en || '').toLowerCase();
-  if (x.product_details.product_nature_en !== 'Wine') return 'spirit';
+  // A sheet with no nature is a wine when we wrote a style for it (two of Charton Hobbs's wines come that way).
+  if ((p.product_nature_en || (x._list || {}).product_nature_en || (e ? 'Wine' : '')) !== 'Wine') return 'spirit';
   if (/fortified/i.test(fam)) return 'fortified';
   if (/effervescent/i.test(fam)) return 'sparkling';
   if (/icewine|late harvest/i.test(x.product_name)) return 'sweet';
@@ -58,7 +59,9 @@ function cut(key) {
     return [cspc, { style: { body: +body, acid: +acid, tannin: +tannin, sweet: +sweet }, grapes: grapes ? grapes.split(',').map((g) => g.trim()) : null, region: region || null, type: type || null }];
   }));
   const flavours = Object.fromEntries(table(A.dir + '/flavours.txt').map((l) => { const [cspc, f] = l.split('|'); return [cspc.trim(), f.split(',').map((x) => x.trim()).filter(Boolean)]; }));
-const items = rows.map((x) => {
+// A listing with no price can't be quoted, and a duty-free listing can't be sold to a restaurant: neither is offered.
+  const sellable = rows.filter((x) => Number(x.price) > 0 && x.listing_type_abbr_en !== 'Dfree');
+const items = sellable.map((x) => {
   const v = x.vintage_details || {}, p = x.product_details || {}, e = enrich[String(x.cspc).trim()], type = typeOf(x, e), spirit = type === 'spirit';
   const g = grapesOf(v.varietal_en), fromSheet = g.grapes.length > 0;
   const region = REGIONS[p.region_en] || p.region_en || (e && e.region) || '';
@@ -87,7 +90,8 @@ if (missing.length) throw new Error(A.dir + '/enrich.txt or flavours.txt has not
 const out = { agency: A.agency, items };
 fs.writeFileSync(path.join(ROOT, A.out), JSON.stringify(out));
 const n = (f) => items.filter(f).length;
-console.log(`${A.out}: ${items.length} listings (${n((i) => i.kind === 'wine')} wines, ${n((i) => i.kind === 'spirit')} spirits), grapes from the sheet ${n((i) => i.basis.grapes === 'sheet')}, estimated ${n((i) => i.basis.grapes === 'estimate')}, none ${n((i) => i.kind === 'wine' && !i.basis.grapes)}`);
+if (sellable.length < rows.length) console.log(`${A.out}: left out ${rows.length - sellable.length} listings with no price or sold duty free only`);
+  console.log(`${A.out}: ${items.length} listings (${n((i) => i.kind === 'wine')} wines, ${n((i) => i.kind === 'spirit')} spirits), grapes from the sheet ${n((i) => i.basis.grapes === 'sheet')}, estimated ${n((i) => i.basis.grapes === 'estimate')}, none ${n((i) => i.kind === 'wine' && !i.basis.grapes)}`);
 }
 const want = process.argv.slice(2).filter((a) => AGENCIES[a]);
 (want.length ? want : Object.keys(AGENCIES)).forEach(cut);

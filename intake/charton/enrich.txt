@@ -212,3 +212,4 @@
 13186|4|3|4|1
 18631|4|3|1|1|Chardonnay
 60020|5|3|4|1|Cabernet Sauvignon
+913814|3|3|1|1|Chardonnay|Piedmont|white

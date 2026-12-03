@@ -324,7 +324,7 @@ function SellerBarCard({open}){ const T=useTheme(), acc=_sAcc(), S=SellerBar.sum
       <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span role="button" onClick={()=>open(r.id)} style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink,cursor:'pointer'}}>{r.name}</span><_STag text={r.cat}/><_STag text={SellerBar.LABEL[r.kind]} tone={tone[r.kind]}/></div>
       {r.fact&&<div data-testid="seller-beyond-fact" style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:5}}>{r.fact}</div>}
       {SellerBar.lineFor(r)&&<div data-testid="seller-beyond-say" style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:7,paddingLeft:10,borderLeft:`3px solid ${acc}`}}>{SellerBar.lineFor(r)}</div>}
-      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:3}}>{r.cost} a bottle{r.pourLine?` · ${r.pourLine}`:''}</div></div>)}
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:3}}>{r.cost} a bottle{r.pourLine?` · ${r.pourLine}`:''}{r.sizes&&r.sizes.length?` · also in ${r.sizes.join(', ')}`:''}</div></div>)}
     {(rows.length>5&&!all||todo>0||busy||st.err||st.note)&&<div style={{borderTop:`1px solid ${_sLine}`,paddingTop:10,display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
       {rows.length>5&&!all&&<TeamBtn small onClick={()=>setAll(true)}>Show all {rows.length}</TeamBtn>}
       {(todo>0||busy)&&<TeamBtn small primary disabled={busy} onClick={write} testid="seller-beyond-write">{busy?'Vinny is writing…':`Have Vinny write what to say · ${todo}`}</TeamBtn>}

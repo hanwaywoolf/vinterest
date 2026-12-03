@@ -377,9 +377,16 @@ const SellerMatch = {
     return {written:!!W,say:W?W.say:null,story:W?W.story:[],pairings,objections:W?W.objections:[],maths:this.maths(f),primary:p}; },
 
   /* ---- the back bar ---- */
-  backBar(){ const cs=TeamData.cocktails?TeamData.cocktails():[]; return SellerCatalogue.spirits().map(i=>{ const cat=SellerBar.CATS.find(([,re])=>re.test((i.family+' '+i.name).toLowerCase())); if(!cat) return null;
-      const uses=cs.map(c=>{ const ing=(c.ingredients||[]).find(x=>cat[1].test(String(x).toLowerCase())); return ing?{cocktail:c,ingredient:ing}:null; }).filter(Boolean);
-      return {item:i,category:cat[0],uses}; }).filter(Boolean); },
+  /* Ours that one of their cocktails could be made with: the same base spirit (never a flavoured one for a plain one,
+     never a bottle too dear to mix), or for a liqueur the same kind of liqueur as the menu's ingredient names. */
+  backBar(){ const cs=TeamData.cocktails?TeamData.cocktails():[]; return SellerBar.products().map(({main:i})=>{ const text=(i.family+' '+i.name).toLowerCase(), cat=SellerBar.CATS.find(([,re])=>re.test(text)), kind=SellerBar.kind(text); if(!cat&&!kind) return null;
+      const loose=!kind&&cat&&/liqueur|amaro|vermouth|ouzo/.test(cat[0]), dear=i.price*750/i.ml>SellerBar.MIX_MAX, flavoured=/flavou?red|cream|cocktail/.test(text);
+      const uses=loose||dear||(flavoured&&!kind)?[]:cs.map(c=>{ const ing=(c.ingredients||[]).find(x=>{ const t=String(x).toLowerCase(); return kind?SellerBar.kind(t)===kind:cat[1].test(t)&&!/non-?alcoholic|0%|zero/.test(t); }); return ing?{cocktail:c,ingredient:ing}:null; }).filter(Boolean);
+      return {item:i,category:kind||cat[0],uses}; }).filter(Boolean); },
+  /* The same, a line per kind of spirit: the cocktails that use it, the brands the menu names and ours, cheapest first. */
+  backBarLines(){ const by=new Map(); this.backBar().filter(x=>x.uses.length).forEach(x=>{ const g=by.get(x.category)||by.set(x.category,{category:x.category,cocktails:new Map(),named:new Set(),items:[]}).get(x.category); x.uses.forEach(u=>{ g.cocktails.set(u.cocktail.id||u.cocktail.name,u.cocktail.name); g.named.add(String(u.ingredient)); }); g.items.push(x.item); });
+    const nm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    return [...by.values()].map(g=>({category:g.category,cocktails:[...g.cocktails.values()],named:[...g.named],items:g.items.sort((a,b)=>a.price-b.price).slice(0,3),ours:g.items.filter(i=>[...g.named].some(n=>nm(n).includes(nm(SellerCatalogue.short(i))))).map(i=>i.id)})); },
   /* Wine in their cocktails: a French 75 made with prosecco is a pour of ours if the prosecco is. */
   cocktailWines(){ const cs=TeamData.cocktails?TeamData.cocktails():[], out=[]; cs.forEach(c=>(c.ingredients||[]).forEach(x=>{ const call=this.CALLS.find(k=>new RegExp('\\b'+k.label.toLowerCase()+'\\b').test(String(x).toLowerCase())); if(!call) return;
       const wines=SellerCatalogue.wines().filter(i=>i.ml===750&&call.t(this.shape(i))).sort((a,b)=>a.price-b.price); if(wines.length) out.push({cocktail:c,ingredient:x,call,wines}); })); return out; },
