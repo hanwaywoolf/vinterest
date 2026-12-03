@@ -24,8 +24,35 @@ const SellerAgency = {
   id(){ if(this._id) return this._id; let q=null; try{ q=new URLSearchParams(location.search).get('agency'); }catch(e){}
     const ok=x=>this.IDS.includes(x); if(ok(q)) SellerDevice.set(this.KEY,q); const s=SellerDevice.get(this.KEY); return this._id=ok(q)?q:ok(s)?s:this.DEFAULT; },
   main(){ return this.id()===this.DEFAULT; },
-  file(id){ return id==='charton'?_loadJSON('data/seller-charton.json'):_loadJSON('data/seller-awsm.json'); },
-  of(id){ const d=this.file(id)||{}, a=d.agency||{}; return {id,name:a.name||id,market:a.market||'',logo:a.logo||'/agency/brand/awsm.svg',count:(d.items||[]).length}; },
+  _file(id){ return id==='charton'?_loadJSON('data/seller-charton.json'):_loadJSON('data/seller-awsm.json'); },
+  /* The catalogue open: the market's own from the server once `ensure` has it, else the one in the build. */
+  file(id){ return (id===this._id&&this._cur)||this._file(id); },
+  /* ---- one catalogue per market, from the server (docs/seller.md "The catalogue on the server") ----
+     Signed in to the shared space, an agency loaded across several markets shows the market the prospect is in: the
+     one the rep picked for this prospect, else the prospect's own province or state (SellerMarket.area), else the
+     market in the build. `refresh` asks which markets are loaded (kept on the device, `vagency_markets_v1`, so the
+     menu has them at once next time); `ensure` puts the wanted market's catalogue in place, fetching it once a
+     visit, and says so on `vinterest:seller-brief`. Signed out, or before anything is loaded, it is the build's. */
+  MKEY:'vagency_markets_v1', _cur:null, _docs:{}, _run:0, loading:null, error:null,
+  markets(id){ id=id||this.id(); try{ const j=JSON.parse(SellerDevice.get(this.MKEY)||'null'); return (j&&Array.isArray(j[id])&&j[id])||[]; }catch(e){ return []; } },
+  built(){ return (this._file(this.id()).agency||{}).marketCode||null; },
+  market(){ return (this.file(this.id()).agency||{}).marketCode||null; },
+  want(){ if(typeof SellerCloud==='undefined'||!SellerCloud.signedIn()) return null; const ms=this.markets(), has=c=>!!c&&ms.some(m=>m.market===c); if(!ms.length) return null;
+    let pick=null, here=null; try{ pick=SellerProspect.noted('market'); here=SellerMarket.area(TeamData.get().venue,ms.map(m=>m.market)); }catch(e){}
+    return has(pick)?pick:has(here)?here:has(this.built())?this.built():null; },
+  _tell(){ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
+  ensure(){ const id=this.id(), w=this.want(), run=++this._run, was=this._cur; this.error=null;
+    if(!w){ this._cur=null; this.loading=null; if(was) this._tell(); return Promise.resolve(false); }
+    const k=id+':'+w, have=this._docs[k]; if(have){ this._cur=have; this.loading=null; if(was!==have) this._tell(); return Promise.resolve(true); }
+    this._cur=null; this.loading=(this.markets().find(m=>m.market===w)||{}).name||w; this._tell();
+    return SellerCloud.catalogue(id,w).then(d=>{ if(d&&d.agency&&Array.isArray(d.items)&&d.items.length) this._docs[k]={agency:d.agency,items:d.items}; else throw new Error('That catalogue came back empty.');
+        if(run!==this._run) return false; this._cur=this._docs[k]; this.loading=null; this._tell(); return true; })
+      .catch(e=>{ if(run!==this._run) return false; this.loading=null; this.error=(e&&e.message)||'The catalogue could not be loaded.'; this._tell(); return false; }); },
+  refresh(){ if(typeof SellerCloud==='undefined'||!SellerCloud.signedIn()) return this.ensure();
+    return SellerCloud.markets().then(rows=>{ const by={}; rows.forEach(r=>{ (by[r.agency]=by[r.agency]||[]).push({market:r.market,name:r.name,items:r.items}); }); SellerDevice.set(this.MKEY,JSON.stringify(by)); }).catch(()=>{}).then(()=>this.ensure()); },
+  /* The rep's own choice of market for this prospect (kept with it), or back to where the prospect is. */
+  pick(code){ try{ SellerProspect.note('market',code||null); }catch(e){} return this.ensure(); },
+  of(id){ const d=this._file(id)||{}, a=d.agency||{}; return {id,name:a.name||id,market:a.market||'',logo:a.logo||'/agency/brand/awsm.svg',count:(d.items||[]).length}; },
   logo(){ return this.of(this.id()).logo; },
   /* The agencies to switch between: one entry per name, so a build with one portfolio offers no switch. */
   choices(){ const seen=new Set(); return this.IDS.map(id=>this.of(id)).filter(a=>a.count&&!seen.has(a.name)&&seen.add(a.name)); },

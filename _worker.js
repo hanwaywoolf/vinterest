@@ -463,6 +463,7 @@ async function handleTeamSuper(request, env) {
    route, `op`: login, list, save (the prospect whole, and its brief when the call carries one), remove. Everyone who
    can sign in sees every prospect: an agency's own account, seeing only its own, is still to come. */
 const AGENCY_MAX_BYTES = 1536 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
+const AGENCY_CATALOGUE_MAX = 20000; // the most listings one market's catalogue is read to
 function agencyUsers(env) { try { const j = JSON.parse(env.AGENCY_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
 function agencyUser(request, users) {
   const m = /^Basic\s+([A-Za-z0-9+/=]+)$/i.exec(request.headers.get("authorization") || ""); if (!m) return null;
@@ -582,6 +583,28 @@ async function handleAgency(request, env) {
       if (!r.ok) return fail(r);
       const out = (await r.json())[0] || {};
       return json(200, { ok: true, id: b.id, updated_at: out.updated_at || row.updated_at, added_by: out.added_by || who });
+    }
+    // The agency's catalogues, one per market (agency_catalogues, agency_catalogue_items; filled by
+    // scripts/agency-catalogue-load.mjs): which markets there are, and one market's catalogue as the app reads it.
+    if (b.op === "markets") {
+      const r = await db(env, "agency_catalogues?select=agency,market,name,items,wines,spirits,updated_at&order=items.desc&limit=400");
+      return r.ok ? json(200, { markets: await r.json() }) : fail(r);
+    }
+    if (b.op === "catalogue") {
+      const agency = String(b.agency || ""), market = String(b.market || "");
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !/^[A-Z0-9-]{1,12}$/.test(market)) return json(400, { error: "Bad request." });
+      const head = await db(env, `agency_catalogues?agency=eq.${agency}&market=eq.${market}&select=meta,updated_at`);
+      if (!head.ok) return fail(head);
+      const row = (await head.json())[0];
+      if (!row) return json(404, { error: "That catalogue isn't loaded.", code: "no_catalogue" });
+      const items = [];
+      for (let from = 0; from < AGENCY_CATALOGUE_MAX; from += 1000) {
+        const r = await db(env, `agency_catalogue_items?agency=eq.${agency}&market=eq.${market}&select=item&order=id&limit=1000&offset=${from}`);
+        if (!r.ok) return fail(r);
+        const page = await r.json(); page.forEach((x) => items.push(x.item));
+        if (page.length < 1000) break;
+      }
+      return json(200, { agency: row.meta, items, updated_at: row.updated_at });
     }
     if (b.op === "remove") {
       if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });

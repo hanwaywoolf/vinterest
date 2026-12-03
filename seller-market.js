@@ -31,10 +31,21 @@ const SellerMarket={
       regions:{California:['CA',/california|napa|sonoma|paso robles|santa barbara|central coast|mendocino|lodi|russian river|santa cruz|monterey|anderson valley/],Oregon:['OR',/oregon|willamette|dundee|rogue valley/],Washington:['WA',/washington|columbia valley|walla walla|yakima|red mountain/],'New York':['NY',/new york|finger lakes|long island|hudson valley|north fork/],Virginia:['VA',/virginia|monticello/],Texas:['TX',/texas|hill country/],Michigan:['MI',/michigan|leelanau|old mission/]},
       sku:'SKU',stock:'our warehouse',price:'Wholesale price',board:null},
   },
-  NAMES:{ontario:'ca-on',canada:'ca-on',uk:'uk','the uk':'uk','united kingdom':'uk',us:'us','the us':'us',usa:'us','united states':'us'},
+  /* Canada's other provinces share the first market's settings and differ in three things: the name said, whose wine
+     is local, and the board that sets the price. `AREAS` is how a prospect is placed in one: its province as written,
+     its abbreviation, or a city in it. */
+  PROVINCES:{'Quebec':{board:'the SAQ'},'British Columbia':{board:'the BC Liquor Distribution Branch'},'Alberta':{board:'the AGLC'},'Manitoba':{board:'Manitoba Liquor & Lotteries'},'Saskatchewan':{board:'the SLGA'},'Nova Scotia':{board:'the NSLC'},'New Brunswick':{board:'ANBL'},'Newfoundland and Labrador':{board:'the NLC'},'Prince Edward Island':{board:'the PEILCC'}},
+  AREAS:{ON:['Ontario',/toronto|ottawa|hamilton|mississauga|niagara|kingston|london, on|guelph|waterloo|kitchener|windsor|oakville|burlington|collingwood|muskoka|prince edward county/],QC:['Quebec',/qu[eé]bec|montr[eé]al|laval|gatineau|sherbrooke|trois-rivi[eè]res|mont-tremblant/],BC:['British Columbia',/vancouver|victoria|kelowna|whistler|okanagan|burnaby|surrey|richmond, b|penticton|nanaimo|tofino|squamish/],
+    AB:['Alberta',/calgary|edmonton|banff|canmore|jasper|lethbridge|red deer|lake louise/],MB:['Manitoba',/winnipeg|brandon/],SK:['Saskatchewan',/saskatoon|regina/],NS:['Nova Scotia',/halifax|dartmouth|lunenburg|wolfville|cape breton/],NB:['New Brunswick',/moncton|fredericton|saint john/],NL:['Newfoundland and Labrador',/st\.? john's|newfoundland|labrador|corner brook/],PE:['Prince Edward Island',/charlottetown|summerside/]},
+  area(v,codes){ const r=String((v&&v.region)||'').trim(), c=String((v&&v.city)||''), both=(r+' '+c).toLowerCase();
+    return (codes||Object.keys(this.AREAS)).find(k=>{ const a=this.AREAS[k]; return a&&(r.toUpperCase()===k||both.includes(a[0].toLowerCase())||new RegExp(',\\s*'+k+'\\b').test(c)||a[1].test(both)); })||null; },
+  NAMES:{ontario:'ca-on',canada:'ca-on',quebec:'ca-on','british columbia':'ca-on',alberta:'ca-on',manitoba:'ca-on',saskatchewan:'ca-on','nova scotia':'ca-on','new brunswick':'ca-on','newfoundland and labrador':'ca-on','prince edward island':'ca-on',uk:'uk','the uk':'uk','united kingdom':'uk',us:'us','the us':'us',usa:'us','united states':'us'},
   _over(){ try{ if(typeof window==='undefined') return null; const q=window.VINTEREST_MARKET||new URLSearchParams(location.search).get('market'); return q&&this.MARKETS[String(q).toLowerCase()]?String(q).toLowerCase():null; }catch(e){ return null; } },
   key(){ const o=this._over(); if(o) return o; const a=(typeof SellerCatalogue!=='undefined'&&SellerCatalogue.agency())||{}; return this.NAMES[String(a.market||'').toLowerCase()]||'ca-on'; },
-  get(){ return this.MARKETS[this.key()]; },
+  _prov:{},
+  get(){ const m=this.MARKETS[this.key()]; if(m.key!=='ca-on'||this._over()) return m;
+    const a=String(((typeof SellerCatalogue!=='undefined'&&SellerCatalogue.agency())||{}).market||''), p=this.PROVINCES[a]; if(!p) return m;
+    return this._prov[a]||(this._prov[a]={...m,name:a,home:m.regions[a]?a:null,board:{name:p.board,note:`${p.board.replace(/^the /,'The ')} sets one price for every licensee.`}}); },
   all(){ return Object.values(this.MARKETS); },
   /* Local wine is a province's or a state's, never the whole country's: Ontario wine in Toronto, Okanagan wine in
      Vancouver, Oregon wine in Portland. Each market that goes by region lists its own (`regions`: the name, its

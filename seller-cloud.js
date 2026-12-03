@@ -17,6 +17,8 @@ const SellerCloud={
     let res; try{ res=await fetch(Platform.api('/agency-api'),{method:'POST',headers:{'content-type':'application/json',authorization:this._basic(cred.user,cred.pass)},body:JSON.stringify(body)}); }
     catch(e){ throw Object.assign(new Error("The shared space can't be reached just now."),{status:0}); }
     let j=null; try{ j=await res.json(); }catch(e){}
+    // A 404 with a code is an answer (a catalogue that isn't loaded); a bare one means the shared space isn't there.
+    if(res.status===404&&j&&j.code) throw Object.assign(new Error(j.error||'Not found.'),{status:404,code:j.code});
     if(res.status===404){ this.off=true; throw Object.assign(new Error("The shared space isn't set up yet."),{status:404}); }
     if(res.status===401){ throw Object.assign(new Error((j&&j.error)||'That username and password were not recognised.'),{status:401}); }
     if(!res.ok) throw Object.assign(new Error((j&&j.error)||'The shared space answered with an error.'),{status:res.status});
@@ -27,4 +29,7 @@ const SellerCloud={
   list(){ return this._call({op:'list'}).then(r=>r.prospects||[]); },
   save(row){ return this._call({op:'save',...row}); },
   remove(id){ return this._call({op:'remove',id}); },
+  /* The agency's catalogues on the server: which markets are loaded, and one market's catalogue as the app reads it. */
+  markets(){ return this._call({op:'markets'}).then(r=>r.markets||[]); },
+  catalogue(agency,market){ return this._call({op:'catalogue',agency,market}); },
 };

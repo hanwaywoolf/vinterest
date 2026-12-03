@@ -544,14 +544,22 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
 /* Whose catalogue is open: one workspace, a switch between the agencies loaded into it (SellerAgency). `rows` draws
    the choices alone, for the Prospects menu on a phone; otherwise a small button beside the agency's logo. */
 function SellerAgencySwitch({rows}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), list=SellerAgency.choices(), here=SellerAgency.id();
-  if(list.length<2) return null;
+  // Signed in, an agency loaded in several markets also offers its markets: the prospect's own is picked for it, and
+  // the rep can show another's catalogue for this prospect.
+  const ms=SellerCloud.signedIn()?SellerAgency.markets():[], now=SellerAgency.market(), picked=ms.length>1?SellerProspect.noted('market'):null;
+  if(list.length<2&&ms.length<2) return null;
+  const mrow=(m)=><div key={m.market} role="button" tabIndex={0} data-testid="seller-market-pick" data-market={m.market} aria-current={m.market===now} onClick={()=>{ setOpen(false); SellerAgency.pick(m.market); }} onKeyDown={e=>{ if(e.key==='Enter'){ setOpen(false); SellerAgency.pick(m.market); } }}
+    style={{padding:'8px 14px 8px 26px',borderLeft:`2px solid ${m.market===now?acc:'transparent'}`,cursor:'pointer',display:'flex',justifyContent:'space-between',gap:10,fontSize:14,fontFamily:C.P,color:m.market===now?T.ink:T.ink2}}><span>{m.name}</span><span style={{color:T.mid,fontSize:13}}>{m.items}</span></div>;
+  const markets=ms.length>1&&<div data-testid="seller-markets" style={{borderTop:`1px solid ${_sLine}`,padding:'6px 0 8px'}}>
+    <div style={{padding:'6px 14px 4px',..._sCaps,fontSize:'10px',color:T.mid}}>Market for this prospect</div>{ms.map(mrow)}
+    {picked&&<div role="button" tabIndex={0} data-testid="seller-market-auto" onClick={()=>{ setOpen(false); SellerAgency.pick(null); }} style={{padding:'8px 14px 2px 26px',fontSize:13,fontFamily:C.P,color:acc,cursor:'pointer'}}>Back to where the prospect is</div>}</div>;
   const items=list.map(a=><div key={a.id} role="button" tabIndex={0} data-testid="seller-agency-pick" data-id={a.id} aria-current={a.id===here} onClick={()=>{ setOpen(false); SellerAgency.set(a.id); }} onKeyDown={e=>{ if(e.key==='Enter') SellerAgency.set(a.id); }}
     style={{padding:'11px 14px',borderTop:`1px solid ${_sLine}`,borderLeft:`2px solid ${a.id===here?acc:'transparent'}`,cursor:'pointer'}}><div style={{fontSize:15,fontFamily:C.P,color:T.ink}}>{a.name}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{a.count} listings{a.market?' · '+a.market:''}{a.id===here?' · open now':''}</div></div>);
-  if(rows) return <div data-testid="seller-agency-rows"><div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Catalogue</div>{items}<div style={{borderTop:`1px solid ${_sLine}`}}/></div>;
+  if(rows) return <div data-testid="seller-agency-rows"><div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Catalogue</div>{list.length>1&&items}{markets}<div style={{borderTop:`1px solid ${_sLine}`}}/></div>;
   return <div style={{position:'relative'}}>
-    <TeamBtn small onClick={()=>setOpen(o=>!o)} testid="seller-agency-switch">Switch ▾</TeamBtn>
+    <TeamBtn small onClick={()=>setOpen(o=>!o)} testid="seller-agency-switch">{ms.length>1&&now?(ms.find(m=>m.market===now)||{}).name||'Switch':'Switch'} ▾</TeamBtn>
     {open&&<div data-testid="seller-agency-menu" style={{position:'absolute',right:0,top:'calc(100% + 8px)',zIndex:45,width:300,maxWidth:'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
-      <div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Whose catalogue</div>{items}</div>}
+      <div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Whose catalogue</div>{items}{markets}</div>}
   </div>; }
 function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
   const [login,setLogin]=React.useState({user:'',pass:'',busy:false,err:null,show:false}), inC=SellerCloud.signedIn(), st=SellerProspect.shared;
@@ -569,7 +577,7 @@ function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [op
       {label&&<SellerAgencySwitch rows/>}
       <div data-testid="seller-shared" style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',..._sCaps,fontSize:'10px',color:T.mid}}>
         <span style={{color:inC&&st==='failed'?'#F2B84B':T.mid}}>{inC?(st==='failed'?'Shared space not reached: kept here for now':st==='saving'?'Saving to the shared space…':`Shared · signed in as ${SellerCloud.user()}`):list.length?'Kept in this browser only':'Nothing uploaded yet'}</span>
-        {inC?<span role="button" data-testid="seller-shared-out" onClick={()=>{ SellerCloud.signOut(); SellerProspect.shared='off'; setLogin(l=>({...l})); }} style={{cursor:'pointer',color:T.ink2}}>Sign out</span>
+        {inC?<span role="button" data-testid="seller-shared-out" onClick={()=>{ SellerCloud.signOut(); SellerProspect.shared='off'; SellerAgency.ensure(); setLogin(l=>({...l})); }} style={{cursor:'pointer',color:T.ink2}}>Sign out</span>
           :!SellerCloud.off&&<span role="button" data-testid="seller-shared-in" onClick={()=>setLogin(l=>({...l,show:!l.show,err:null}))} style={{cursor:'pointer',color:acc}}>Sign in to share</span>}
       </div>
       {!inC&&login.show&&<form data-testid="seller-shared-form" onSubmit={signIn} style={{padding:'0 14px 12px',display:'flex',flexDirection:'column',gap:8}}>
