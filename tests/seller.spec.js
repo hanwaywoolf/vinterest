@@ -312,14 +312,14 @@ test('Vinny writes the brief: a few calls, checked before it is shown', async ({
       if (/Openings to write: yes/.test(text)) SellerVinny.ctx().opens.forEach((o, n) => { out.openings[o.k] = w('opening on their list said plainly', 9000 + n); });
       ids.forEach((id) => { const f = SellerMatch.shortlist().find((x) => x.item.id === id), n = id.slice(2);
         out.bottles[id] = { against: { bottle: 1 }, say: id === 'a-353184' ? 'This one lands at $4321 on your list.' : w('answers a gap only this code names', n),
-          story: [{ h: 'The wine', t: id === 'a-317057' ? 'Shared words that every single bottle would say again.' : id === 'a-616276' ? 'Shared words that every single bottle would say again.' : w('story told once for this wine alone', n), basis: 'sheet' }],
+          story: [{ h: 'Why it sells', t: w('reason a guest orders this one', n), basis: 'guide' }, { h: 'The wine', t: id === 'a-317057' ? 'Shared words that every single bottle would say again.' : id === 'a-616276' ? 'Shared words that every single bottle would say again.' : w('story told once for this wine alone', n), basis: 'sheet' }],
           dishes: Object.fromEntries(f.suits.map((s) => [s.dish.id, w('reason given for this dish only', n + s.dish.id.length)]).concat([['d-not-a-dish', 'Never kept.']])),
           objections: [{ q: `Why ${n}?`, a: w('because it is what you asked for', n) }] }; });
       return JSON.stringify(out); } };
     const res = await SellerVinny.write(), d = res.doc;
     return { calls, asked, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
       against: d.bottles['a-157586'].against.bottle === SellerMatch.shortlist().find((f) => f.item.id === 'a-157586').landing.bottle,
-      stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
+      stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), heads: d.bottles['a-157586'].story.map((p) => p.h), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
   expect(r.calls).toBe(9); expect(r.cached).toBe(true); // the openings, then two bottles a call from each writer, the same cached head on each
   // Two writers: what is about the buyer's list on the brief's own purpose, the wine and the food on the quick one.
   expect(r.asked[0][0]).toBe('seller_brief'); expect(r.asked.filter((a) => a[0] === 'seller_wine').length).toBe(4); expect(r.asked.filter((a) => a[0] === 'seller_wine').every((a) => /The wine/.test(a[1]))).toBe(true);
@@ -329,7 +329,8 @@ test('Vinny writes the brief: a few calls, checked before it is shown', async ({
   // The openings asked about are capped, and the parts of a brief: openings alone, then the bottles; the rest alone when only some are missing.
   const parts = await page.evaluate(() => { const c = SellerVinny.ctx(); return { opens: c.opens.length <= SellerVinny.OPENS_MAX, all: SellerVinny.parts(c).map((p) => [p.openings, p.bottles.length]), rest: SellerVinny.parts(c, { openings: false, bottles: c.short.slice(0, 3) }).map((p) => [p.openings, p.bottles.length]) }; });
   expect(parts.opens).toBe(true); expect(parts.all[0]).toEqual([true, 0]); expect(parts.all.slice(1).every((x) => x[0] === false && x[1] >= 1 && x[1] <= 2)).toBe(true); expect(parts.rest).toEqual([[false, 2], [false, 2], [false, 1], [false, 1]]);
-  expect(r.stories.sort()).toEqual([0, 1]); // the second use of a sentence is left out
+  expect(r.stories.sort()).toEqual([1, 2]); // the second use of a sentence is left out; each half keeps only its own parts, so Why it sells is there once
+  expect(r.heads).toEqual(['The wine', 'Why it sells']);
   expect(r.stray).toBe(false); expect(r.quoted).toBe('"Why 157586?"'); expect(r.stored).toEqual([]);
   // The page now shows Vinny's, and says what the checks left out. The unwritten bottle shows its figures alone.
   await page.getByTestId('seller-tab-shortlist').click();

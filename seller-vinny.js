@@ -20,7 +20,7 @@ const SellerVinny={
      the stronger model, purpose seller_brief; the pieces about the wine and the food (the wine, at the table, the dish
      lines), where the quicker model's shorter, plainer lines were preferred, on purpose seller_wine. Each bottle is
      therefore two calls, joined before the checks, which run over the whole brief as before. */
-  WINE:'seller_wine', STORY:['The wine','Why it sells','At the table','The price'],
+  WINE:'seller_wine', STORY:['The wine','Why it sells','At the table','The price'], HALF:{list:['Why it sells','The price'],wine:['The wine','At the table']},
   ASK:{all:'every piece described below.',
     list:'ONLY "say", the two story parts "Why it sells" and "The price" (in that order), and "objections". Leave out "The wine", "At the table" and "dishes": another call writes those, so do not cover what the wine tastes like or which food it suits.',
     wine:'ONLY the two story parts "The wine" and "At the table" (in that order), and "dishes". Leave out "say", "Why it sells", "The price" and "objections": another call writes those, so do not argue the price or where the bottle sits on the list.'},
@@ -118,7 +118,9 @@ const SellerVinny={
     const run=async()=>{ const c=this.ctx(), was=opt.rest?(this.held()||SellerMatch.written()||null):null, need=was?this.missing():null, parts=was?this.parts(c,{openings:need.openings,bottles:need.bottles}):this.parts(c), calls=[], j={openings:{},bottles:{}}, hear=e=>{ if(e.detail&&(e.detail.purpose===this.PURPOSE||e.detail.purpose===this.WINE)) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
       const once=async part=>{ try{ const got=TeamData._json(await window.claude.complete({purpose:part.pieces==='wine'?this.WINE:this.PURPOSE,messages:[{role:'user',content:this.prompt(c,part)}]})); if(got&&typeof got==='object'){ Object.assign(j.openings,got.openings||{});
           // A bottle's two halves come from two calls: joined piece by piece, neither replacing the other.
-          Object.entries(got.bottles||{}).forEach(([id,b])=>{ if(!b||typeof b!=='object') return; const o=j.bottles[id]||{}; j.bottles[id]={...o,...b,story:[...(Array.isArray(o.story)?o.story:[]),...(Array.isArray(b.story)?b.story:[])],dishes:{...(o.dishes||{}),...(b.dishes||{})},objections:[...(Array.isArray(o.objections)?o.objections:[]),...(Array.isArray(b.objections)?b.objections:[])]}; });
+          // Each half keeps only its own pieces, whatever else the writer sent (the quick model wrote a second Why it sells).
+          Object.entries(got.bottles||{}).forEach(([id,b])=>{ if(!b||typeof b!=='object') return; const o=j.bottles[id]||{}, mine=this.HALF[part.pieces], st=(Array.isArray(b.story)?b.story:[]).filter(p=>!mine||mine.some(h=>h.toLowerCase()===String((p&&p.h)||'').trim().toLowerCase()));
+            const w=part.pieces==='wine', l=part.pieces==='list'; j.bottles[id]={...o,...(w?{}:{say:b.say,objections:b.objections}),...(l?{}:{dishes:{...(o.dishes||{}),...(b.dishes||{})}}),story:[...(Array.isArray(o.story)?o.story:[]),...st]}; });
           return true; } }catch(e){ this.lastError=(e&&e.message)||String(e); } return false; };
       const one=async part=>(await once(part))||once(part);
       window.addEventListener('vinterest:claude-usage',hear);
