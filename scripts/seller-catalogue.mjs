@@ -93,5 +93,57 @@ const n = (f) => items.filter(f).length;
 if (sellable.length < rows.length) console.log(`${A.out}: left out ${rows.length - sellable.length} listings with no price or sold duty free only`);
   console.log(`${A.out}: ${items.length} listings (${n((i) => i.kind === 'wine')} wines, ${n((i) => i.kind === 'spirit')} spirits), grapes from the sheet ${n((i) => i.basis.grapes === 'sheet')}, estimated ${n((i) => i.basis.grapes === 'estimate')}, none ${n((i) => i.kind === 'wine' && !i.basis.grapes)}`);
 }
-const want = process.argv.slice(2).filter((a) => AGENCIES[a]);
-(want.length ? want : Object.keys(AGENCIES)).forEach(cut);
+// ---- an agency read across every market (intake/<agency>/catalogue-nat.json): one catalogue per market ----
+// The file holds the agency's products once (the sheet's fields, and `written`: our own style, grapes, region and
+// flavours for each) and a listing per product, vintage, size and market with that market's price. `cutMarket`
+// makes the catalogue the app reads for one market, in the shape above; the file in the build is the home market's,
+// and scripts/agency-catalogue-load.mjs puts every market's in Supabase (agency_catalogue_items).
+export const NATIONAL = { charton: { file: 'intake/charton/catalogue-nat.json', home: 'ON' } };
+export const MARKET_NAMES = { ON: 'Ontario', QC: 'Quebec', BC: 'British Columbia', AB: 'Alberta', MB: 'Manitoba', SK: 'Saskatchewan', NS: 'Nova Scotia', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', PE: 'Prince Edward Island' };
+const _nat = {};
+const national = (key) => _nat[key] || (_nat[key] = JSON.parse(read(NATIONAL[key].file)));
+// A listing with no price can't be quoted, and a duty-free listing can't be sold to a restaurant: neither is offered.
+const offered = (l) => Number(l.price) > 0 && l.listing !== 'Dfree' && !/duty.?free/i.test(l.listingLabel || '');
+export function marketsOf(key) {
+  const n = {}; national(key).listings.filter(offered).forEach((l) => { n[l.market] = (n[l.market] || 0) + 1; });
+  return Object.keys(n).filter((m) => MARKET_NAMES[m]).sort((a, b) => n[b] - n[a]);
+}
+export function cutMarket(key, market) {
+  const A = AGENCIES[key], N = national(key), P = new Map(N.products.map((p) => [p.id, p])), seen = new Set(), items = [];
+  const rank = { available: 0, 'warehouse-only': 1, 'store-only': 2, 'on-order': 3 };
+  N.listings.filter((l) => l.market === market && offered(l)).sort((a, b) => (rank[a.status] ?? 4) - (rank[b.status] ?? 4) || (b.vintage || 0) - (a.vintage || 0)).forEach((l) => {
+    const p = P.get(l.product), w = p && p.written, cspc = String(l.cspc || '').trim();
+    if (!p || !w || !cspc || seen.has(cspc) || (w.kind !== 'wine' && w.kind !== 'spirit')) return;
+    seen.add(cspc);
+    const spirit = w.kind === 'spirit', vs = p.vintages || [], v = vs.find((x) => String(x.year || '') === String(l.vintage || '')) || vs.find((x) => x.taste) || vs[0] || {};
+    const g = grapesOf(v.grapes || (vs.find((x) => x.grapes) || {}).grapes), fromSheet = g.grapes.length > 0, h = (N.houses || {})[p.brand] || {};
+    items.push({
+      id: A.prefix + cspc, cspc, producer: clean(p.producer), name: clean(p.name), supplier: clean(p.supplier || ''),
+      vintage: l.vintage || null, kind: spirit ? 'spirit' : 'wine', type: spirit ? 'spirit' : w.type || 'red', family: spirit ? clean(p.kind || p.family || title(w.category || '')) : clean(p.family || ''),
+      ...(spirit ? { category: w.category || null, barStyle: w.style || '' } : {}),
+      country: clean(p.country), region: REGIONS[p.region] || p.region || w.region || '', sub: clean(p.sub || w.place || ''), appellation: clean(p.appellation || ''), designation: clean(p.designation || ''),
+      grapes: spirit ? [] : fromSheet ? g.grapes : w.grapes || [], shares: fromSheet ? g.shares : null,
+      basis: { grapes: spirit ? null : fromSheet ? 'sheet' : (w.grapes || []).length ? 'estimate' : null, region: p.region ? 'sheet' : w.region ? 'estimate' : null, style: spirit ? null : 'estimate', flavours: (w.flavours || []).length ? (v.taste ? 'sheet' : 'estimate') : null },
+      flavours: w.flavours || [],
+      style: spirit ? null : { body: w.body, acid: w.acid, tannin: w.tannin, sweet: w.sweet },
+      price: l.price, net: l.net ?? null, reduced: l.reduced ?? null, ucs: l.ucs, ml: l.ml,
+      listing: l.listing, listingLabel: (market === 'ON' && LISTING[l.listing]) || clean(l.listingLabel), status: l.status,
+      stock: { warehouse: l.warehouse || 0, store: l.store || 0 },
+      upc: l.upc || null, abv: v.abv || null, sugar: v.sugar ?? null, acidity: v.acidity ?? null, ph: v.ph ?? null, temp: v.temp ?? null, ageing: clean(v.ageing || ''), certs: l.certs || [],
+      notes: { taste: clean(v.taste), food: clean(v.food), made: clean(v.made), vines: clean(v.vines) },
+      house: clean(h.about || '').slice(0, 700), img: p.img || null, houseLogo: h.logo || null,
+      lcbo: market === 'ON' && l.link ? `https://www.lcbo.com/en/catalogsearch/result/#q=${encodeURIComponent(cspc)}&t=Products&sort=relevancy&layout=card` : null,
+    });
+  });
+  const name = MARKET_NAMES[market] || market;
+  return { agency: { ...A.agency, market: name, marketCode: market, source: `${A.agency.source.replace(/ Ontario catalogue/, ' catalogue')}, ${name}`, fetched: N.fetched }, items };
+}
+function cutHome(key) {
+  const A = AGENCIES[key], out = cutMarket(key, NATIONAL[key].home), items = out.items, n = (f) => items.filter(f).length;
+  fs.writeFileSync(path.join(ROOT, A.out), JSON.stringify(out));
+  console.log(`${A.out}: ${items.length} listings in ${out.agency.market} (${n((i) => i.kind === 'wine')} wines, ${n((i) => i.kind === 'spirit')} spirits), grapes from the sheet ${n((i) => i.basis.grapes === 'sheet')}, estimated ${n((i) => i.basis.grapes === 'estimate')}; other markets: ${marketsOf(key).filter((m) => m !== NATIONAL[key].home).map((m) => m + ' ' + cutMarket(key, m).items.length).join(', ')}`);
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const want = process.argv.slice(2).filter((a) => AGENCIES[a]);
+  (want.length ? want : Object.keys(AGENCIES)).forEach((k) => (NATIONAL[k] ? cutHome(k) : cut(k)));
+}

@@ -1,0 +1,35 @@
+# Loads Vinterest Agency's catalogues into Supabase, one per market (scripts/agency-catalogue-load.mjs), so the app
+# reads the market a prospect is in. On demand (Actions → Agency catalogue → Run workflow) and on a claude/ branch
+# commit whose message has [agency-catalogue] (loads) or [agency-catalogue-report] (only says what would be loaded).
+# Secrets: SUPABASE_URL and SUPABASE_FEEDS_KEY (the Supabase secret key the feed jobs use). The result is posted on
+# the commit.
+name: Agency catalogue
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+jobs:
+  load:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[agency-catalogue]') || contains(github.event.head_commit.message, '[agency-catalogue-report]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to post the result as a comment on the commit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Load the catalogues
+        run: node scripts/agency-catalogue-load.mjs ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[agency-catalogue-report]')) && '--report' || '--sync' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_FEEDS_KEY: ${{ secrets.SUPABASE_FEEDS_KEY }}
+      - name: Post the result on the commit
+        if: always() && hashFiles('agency-catalogue-report.md') != ''
+        run: |
+          node -e "const fs=require('fs');fs.writeFileSync('c.json',JSON.stringify({body:fs.readFileSync('agency-catalogue-report.md','utf8').slice(0,60000)}))"
+          curl -sS -X POST -H "authorization: Bearer $GH_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -d @c.json > /dev/null
+        env:
+          GH_TOKEN: ${{ github.token }}

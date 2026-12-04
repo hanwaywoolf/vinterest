@@ -57,6 +57,7 @@ const SellerProspect={
       .catch(e=>{ this.shared=SellerCloud.off?'off':'failed'; this.sharedError=(e&&e.message)||null; this._tell(); return false; }); },
   async sync(){ if(typeof SellerCloud==='undefined'||!SellerCloud.signedIn()){ this.shared='off'; return false; }
     let rows; try{ rows=await SellerCloud.list(); }catch(e){ this.shared=SellerCloud.off?'off':'failed'; this.sharedError=(e&&e.message)||null; this._tell(); return false; }
+    try{ if(typeof SellerAgency!=='undefined') SellerAgency.refresh(); }catch(e){}
     const a=this._all(), there=new Set(rows.map(r=>r.id)), here=this.openId(); let reopen=false;
     rows.forEach(r=>{ const x=a.items[r.id]; if(x&&x.cloud===r.updated_at) return; if(!r.prospect||!r.prospect.venue) return;
       const rb=r.brief||null, others=rb&&rb.others&&typeof rb.others==='object'?rb.others:null, own=rb&&rb.venue?(({others:_o,...rest})=>rest)(rb):null;
@@ -83,7 +84,10 @@ const SellerProspect={
     Object.entries(a.pairings||{}).forEach(([id,pr])=>{ if(d.dishes[id]) d.pairings[id]={...pr,at:now}; });
     return d; },
   load(seed){ const p=this.file(seed); if(!p) return false; this.seed=seed;
-    TeamData.save(this.build(p)); TeamBuyer.save(p.analysis&&p.analysis.retail?{at:p.analysis.at||Date.now(),retail:p.analysis.retail}:{}); return true; },
+    TeamData.save(this.build(p)); TeamBuyer.save(p.analysis&&p.analysis.retail?{at:p.analysis.at||Date.now(),retail:p.analysis.retail}:{});
+    // The catalogue follows the prospect: its own market's, where the agency is loaded in several (SellerAgency.ensure).
+    try{ if(typeof SellerAgency!=='undefined') SellerAgency.ensure(); }catch(e){}
+    return true; },
   analysed(){ const p=this.file(this.seed); return !!(p&&p.analysis&&Object.keys(p.analysis.styles||{}).length); },
 
   /* ---- Seller's own reading of the list and menu ---- */

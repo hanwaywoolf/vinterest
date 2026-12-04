@@ -587,6 +587,71 @@ test('a prospect loaded on one device is there on another, and for a colleague, 
   expect(await a.evaluate(() => ({ in: SellerCloud.signedIn(), keys: Object.keys(localStorage).filter((k) => /^vagency_/.test(k)).sort() }))).toEqual({ in: false, keys: ['vagency_prospects_v1'] });
 });
 
+// ---- the catalogue on the server: one per market, and the prospect's own market is the one shown ----
+test('the Worker serves an agency\'s markets and one market\'s catalogue, behind the same sign-in', async () => {
+  const path = require('path'), fs = require('fs');
+  const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-catalogue-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
+  const realFetch = global.fetch, seen = [], rows = Array.from({ length: 1203 }, (_, i) => ({ item: { id: 'c-' + i, price: 10 + i } }));
+  global.fetch = async (url, init = {}) => { const u = new URL(url), q = u.searchParams; seen.push(u.pathname.split('/').pop() + '?' + u.search.slice(1));
+    const ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (u.pathname.endsWith('/agency_catalogues')) return ok(q.get('market') ? (q.get('market') === 'eq.BC' && q.get('agency') === 'eq.charton' ? [{ meta: { name: 'Charton Hobbs', market: 'British Columbia', marketCode: 'BC' }, updated_at: 't1' }] : []) : [{ agency: 'charton', market: 'BC', name: 'British Columbia', items: 1203, wines: 900, spirits: 303, updated_at: 't1' }]);
+    if (u.pathname.endsWith('/agency_catalogue_items')) { const from = Number(q.get('offset')); return ok(rows.slice(from, from + Number(q.get('limit')))); }
+    return new Response('no', { status: 500 }); };
+  const env = { AGENCY_USERS: JSON.stringify({ carey: 'grape-press-1' }), SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'server-key' };
+  const call = async (body, auth) => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(body) }), env); return { status: r.status, j: await r.json() }; };
+  try {
+    expect((await call({ op: 'markets' })).status).toBe(401); expect((await call({ op: 'catalogue', agency: 'charton', market: 'BC' })).status).toBe(401); expect(seen).toEqual([]);
+    const m = await call({ op: 'markets' }, 'carey:grape-press-1'); expect(m.j.markets.map((x) => [x.agency, x.market, x.name, x.items])).toEqual([['charton', 'BC', 'British Columbia', 1203]]);
+    for (const bad of [{ agency: 'charton', market: 'bc' }, { agency: 'Charton', market: 'BC' }, { agency: 'charton&select=*', market: 'BC' }, { agency: 'charton' }]) expect((await call({ op: 'catalogue', ...bad }, 'carey:grape-press-1')).status).toBe(400);
+    expect((await call({ op: 'catalogue', agency: 'charton', market: 'YT' }, 'carey:grape-press-1')).status).toBe(404);
+    // A market over a thousand listings is read in pages and comes back whole, as the app's own document.
+    const c = await call({ op: 'catalogue', agency: 'charton', market: 'BC' }, 'carey:grape-press-1');
+    expect(c.status).toBe(200); expect(c.j.agency.marketCode).toBe('BC'); expect(c.j.items.length).toBe(1203); expect(c.j.items[1202]).toEqual({ id: 'c-1202', price: 1212 });
+    expect(seen.filter((s) => s.startsWith('agency_catalogue_items')).map((s) => /offset=(\d+)/.exec(s)[1])).toEqual(['0', '1000']);
+  } finally { global.fetch = realFetch; }
+});
+
+test('signed in, the catalogue is the prospect\'s own market: its prices, its listings, and the rep can show another', async ({ browser }) => {
+  test.setTimeout(60000);
+  const { cutMarket, marketsOf } = await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'scripts', 'seller-catalogue.mjs')).href);
+  const docs = Object.fromEntries(marketsOf('charton').map((m) => [m, cutMarket('charton', m)])), asked = [];
+  // The file in the build is the home market's cut of the same source, so signed out and signed in agree there.
+  expect(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'seller-charton.json'), 'utf8'))).toEqual(JSON.parse(JSON.stringify(docs.ON)));
+  expect(Object.keys(docs).length).toBeGreaterThanOrEqual(6); expect(docs.BC.agency.market).toBe('British Columbia'); expect(docs.BC.items.every((i) => i.price > 0 && !i.lcbo && /^c-/.test(i.id))).toBe(true);
+  const serve = async (route) => { const b = JSON.parse(route.request().postData() || '{}'), out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
+    if (!/^Basic /.test(route.request().headers().authorization || '')) return out(401, { error: 'no' });
+    if (b.op === 'login') return out(200, { user: 'carey' }); if (b.op === 'list') return out(200, { prospects: [] }); if (b.op === 'save') return out(200, { ok: true, updated_at: 't', added_by: 'carey' });
+    if (b.op === 'markets') return out(200, { markets: Object.keys(docs).map((m) => ({ agency: 'charton', market: m, name: docs[m].agency.market, items: docs[m].items.length })) });
+    if (b.op === 'catalogue') { asked.push(b.agency + ':' + b.market); return docs[b.market] && b.agency === 'charton' ? out(200, docs[b.market]) : out(404, { error: 'That catalogue isn\'t loaded.', code: 'no_catalogue' }); } return out(400, {}); };
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
+  await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
+  const state = () => page.evaluate(() => ({ market: SellerCatalogue.agency().market, code: SellerAgency.market(), n: SellerCatalogue.items().length, said: SellerMarket.get().name, board: SellerMarket.get().board.name, short: SellerMatch.shortlist().length, ids: SellerCatalogue.items().slice(0, 3).map((i) => i.id) }));
+  // Signed out: the build's catalogue, nothing asked of the server.
+  let s = await state(); expect([s.market, s.n]).toEqual(['Ontario', docs.ON.items.length]); expect(asked).toEqual([]);
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-shared-in').click(); await page.getByTestId('seller-shared-user').fill('carey'); await page.getByTestId('seller-shared-pass').fill('x'); await page.getByTestId('seller-shared-go').click();
+  // Eloise is in Toronto: the home market's catalogue, now the server's copy.
+  await expect.poll(() => asked).toEqual(['charton:ON']); s = await state(); expect([s.market, s.code, s.n]).toEqual(['Ontario', 'ON', docs.ON.items.length]);
+  // A prospect in Vancouver brings British Columbia's catalogue: its listings, its prices, its board, no LCBO link.
+  await page.evaluate((p) => { SellerProspect.put(p); SellerProspect.keep(p); }, { ...PROSPECT(), id: 'p-west-1', venue: { ...PROSPECT().venue, name: 'West Coast Bistro', city: 'Vancouver' } });
+  await expect.poll(async () => (await state()).code).toBe('BC'); s = await state();
+  expect([s.market, s.n, s.said, s.board]).toEqual(['British Columbia', docs.BC.items.length, 'British Columbia', 'the BC Liquor Distribution Branch']); expect(s.short).toBeGreaterThan(0);
+  await expect(page.getByTestId('seller-venue')).toContainText('West Coast Bistro'); await expect(page.getByTestId('seller-catalogue-loading')).toHaveCount(0);
+  await expect(page.getByTestId('seller-agency-switch')).toContainText('British Columbia');
+  // The rep shows Alberta's for this prospect, then goes back to where the prospect is; each market is fetched once.
+  await page.getByTestId('seller-agency-switch').click(); await expect(page.getByTestId('seller-market-pick')).toHaveCount(Object.keys(docs).length);
+  await page.locator('[data-testid=seller-market-pick][data-market=AB]').click(); await expect.poll(async () => (await state()).code).toBe('AB'); expect((await state()).n).toBe(docs.AB.items.length);
+  await page.getByTestId('seller-agency-switch').click(); await page.getByTestId('seller-market-auto').click(); await expect.poll(async () => (await state()).code).toBe('BC');
+  expect(asked).toEqual(['charton:ON', 'charton:BC', 'charton:AB']);
+  // Back on Eloise it is Ontario's again; the other agency has no markets on the server and keeps its own file.
+  await page.evaluate(() => SellerProspect.open('eloise')); expect((await state()).code).toBe('ON');
+  // A market that can't be loaded says so and shows the build's catalogue.
+  delete docs.BC.items; docs.QC = null; await page.evaluate(() => SellerAgency.pick('QC')); await expect(page.getByTestId('seller-catalogue-error')).toContainText('Ontario'); expect((await state()).n).toBe(docs.ON.items.length);
+  // Signed out, it is the build's and nothing more is asked.
+  await page.evaluate(() => SellerAgency.pick(null)); const before = asked.length; if (!(await page.getByTestId('seller-shared-out').isVisible())) await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-shared-out').click();
+  s = await state(); expect([s.market, s.n]).toEqual(['Ontario', docs.ON.items.length]); expect(asked.length).toBe(before);
+  await ctx.close();
+});
+
 test('the leave-behind is the buyer\'s page: the whole shortlist, where each lands, the menu grid, and nothing meant for the rep', async ({ page }) => {
   await open(page, { width: 1280, height: 900 });
   // The Brief says what to do next, and its last step opens the leave-behind.
@@ -1048,7 +1113,7 @@ test('one workspace, two agencies: the switch changes the logo and the catalogue
   await Promise.all([page.waitForNavigation(), page.click('[data-testid=seller-agency-pick][data-id=charton]')]);
   await page.waitForSelector('[data-testid=seller-brief]');
   const c = await state();
-  expect(c.agency).toBe('Charton Hobbs'); expect(c.n).toBe(273); expect(c.logo).toContain('charton-hobbs.svg');
+  expect(c.agency).toBe('Charton Hobbs'); expect(c.n).toBe(271); expect(c.logo).toContain('charton-hobbs.svg');
   expect(c.ids.every((id) => id.startsWith('c-'))).toBe(true);
   // Nothing from one agency's catalogue is in the other's, and Authentic's written brief never shows beside these bottles.
   expect(c.written).toBe(0);

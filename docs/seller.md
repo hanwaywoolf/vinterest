@@ -36,9 +36,9 @@ Switch button beside the agency's logo, or the Prospects menu on a phone, change
   catalogue with the availability filter Carey linked: the list by scrolling the page in a browser, then each
   product page for its record. None of the 297 is among Authentic's 110 (no shared product number, brand or
   listing), so nothing was reused bottle for bottle; the reading, the cut and the app are the same.
-- Its sheets give tasting notes for 67 wines, grapes for 76 and a region for 115 of 210.
-  `intake/charton/enrich.txt` and `flavours.txt` fill the rest as estimates, written by hand per wine (167
-  distinct wines over 210 listings, since a magnum shares its 750ml's figures).
+- The file in the build is now Ontario's cut of the all-markets read ("The catalogue on the server" below): 271
+  listings, with our own style, grapes, region and flavours written by Vinny for every product where the sheet
+  has none.
 - Prospects are shared. A brief, shortlist changes, the leave-behind and a visit's outcome belong to the agency
   that was open: the first agency's stay where they always were, the second's are kept beside them.
 - No brief has been written for Charton Hobbs yet, on Eloise or anywhere: the Brief says so and offers to have
@@ -47,16 +47,31 @@ Switch button beside the agency's logo, or the Prospects menu on a phone, change
 The national list (over 7,000 listings) is not loaded. It is too large to ship inside the app: it needs the
 catalogue on the server, read a market at a time.
 
-## Charton Hobbs, every market (read, not yet in the app)
+## The catalogue on the server
 
-`intake/charton/catalogue-nat.json` is Charton Hobbs's whole public catalogue as chartonhobbs.com showed it on 3 Dec 2026, read from its public pages (the all-markets list, each province's list for prices, and one product page per product and vintage). It isn't loaded by the app yet: the app still reads the Ontario cut, `data/seller-charton.json`.
+An agency read across several markets has one catalogue per market, kept in Supabase, and the app shows the market the prospect is in. Charton Hobbs is the first: eight provinces with prices (Quebec 464 listings, Alberta 443, British Columbia 396, Ontario 271, Manitoba 143, Nova Scotia 118, Newfoundland and Labrador 73, New Brunswick 63).
 
-- `listings`: 7,049, one per product, vintage, size and province (ON 1,436, QC 1,398, BC 1,320, AB 1,317, MB 496, SK 475, NS 266, NB 134, NL 104, PE 102, NT 1). 2,215 are current, the rest marked unavailable. A price is there for 1,990: the site shows one only for a current listing, and none for Saskatchewan or PEI.
-- `products`: 2,166 (one had no page), each with the sheet's own fields and its `vintages` (grapes, alcohol, tasting and winemaking notes where the sheet has them: a tasting note for 245 wines, grapes for 451).
-- `written` on each product is Vinterest's own estimate, never Charton Hobbs's data, written by the stronger model through the Worker (purpose `seller_prospect`, 15 products a call, 145 calls): for a wine its type, body, acidity, tannin and sweetness (1 to 5), grapes, region at the level the region guide uses with the appellation as `place`, three or four flavours and how the grapes are known (`sure`); for a spirit its category, style and flavours. 1,605 wines, 545 spirits, 16 other. Against the Ontario figures written by hand (203 wines, 812 figures): 720 the same, 92 one point apart, none further.
+**The source.** `intake/charton/catalogue-nat.json` is Charton Hobbs's whole public catalogue as chartonhobbs.com showed it on 3 Dec 2026, read from its public pages (the all-markets list, each province's list for prices, one product page per product and vintage).
+
+- `listings`: 7,049, one per product, vintage, size and province. 2,215 are current, the rest marked unavailable. A price is there for 1,990: the site shows one only for a current listing, and none for Saskatchewan or PEI, so those two have no catalogue.
+- `products`: 2,166, each with the sheet's own fields and its `vintages` (a tasting note for 245 wines, grapes for 451).
+- `written` on each product is Vinterest's own estimate, never Charton Hobbs's data, written by the stronger model through the Worker (purpose `seller_prospect`, 15 products a call, 145 calls, about $10.50 in all): for a wine its type, body, acidity, tannin and sweetness, grapes, region at the level the region guide uses with the appellation as `place`, flavours and how the grapes are known; for a spirit its category, style and flavours. 1,605 wines, 545 spirits, 16 other (left out of every catalogue).
 - `houses`: each producer's own short text and logo, once.
 
-Loading it means the app reading one market at a time from the server rather than a file in the build (2.8MB here against 0.4MB for Ontario), and a prospect's market choosing the listings and prices.
+**The cut.** `cutMarket(agency, market)` in `scripts/seller-catalogue.mjs` makes one market's catalogue in the shape the app reads: a listing with a price that isn't duty free, its product's sheet fields, the estimates where the sheet has none (each field's `basis` says which), that market's price and stock, and the LCBO link in Ontario only. `npm run seller:catalogue -- charton` writes the home market's (Ontario) to `data/seller-charton.json`, the file in the build, so signed out and signed in show the same Ontario catalogue.
+
+**The tables** (`supabase/migrations/0014_agency_catalogue.sql`, applied 3 Dec 2026; row-level security on with no policy, so only the Worker's and the loader's server key reach them):
+
+- `agency_catalogues`: a row per agency and market, with the market's name, the catalogue's `agency` block as `meta`, and its counts.
+- `agency_catalogue_items`: a row per listing in a market, `item` being the listing exactly as the app reads it, with its kind, producer, name, price and status beside it for queries.
+
+**Loading them.** `scripts/agency-catalogue-load.mjs --sync` cuts every market and upserts it, then removes the rows that load didn't have, and removes a market the agency no longer has. It runs in the Agency catalogue workflow (Actions, Run workflow, or a commit on a `claude/` branch with `[agency-catalogue]` in its message; `[agency-catalogue-report]` only says what would be loaded), with the `SUPABASE_URL` and `SUPABASE_FEEDS_KEY` secrets the feed jobs use, and posts what it loaded on the commit. A live feed from an agency would write the same rows.
+
+**The Worker.** `/agency-api`, behind the same sign-in as prospects: `op: "markets"` lists the catalogues loaded, `op: "catalogue"` with an `agency` and a `market` returns that market's `{agency, items}`, read a thousand rows at a time; a market that isn't loaded is a 404 with `code: "no_catalogue"`.
+
+**The app** (`SellerAgency` in `seller-match.js`). Signed in, `refresh` asks which markets are loaded (kept on the device as `vagency_markets_v1`, so the menu has them at once next time) and `ensure` puts the wanted market's catalogue in place: the one the rep picked for this prospect (`note('market')`, kept with the prospect), else the prospect's own province (`SellerMarket.area`: its province as written, the abbreviation, or a city in it), else the market in the build. A market's catalogue is fetched once a visit and held in memory, never on the device. While it loads the page says so; if it can't be loaded the build's catalogue shows with a line saying which. The switch beside the agency's logo names the market and lists the others under "Market for this prospect". Signed out, or for an agency with nothing on the server (Authentic), it is the file in the build. In another province `SellerMarket.get()` keeps Ontario's settings and changes the name said, whose wine is local and the board that sets the price (`PROVINCES`).
+
+Not done: an agency's own account (everyone who signs in sees every market), a catalogue outside Canada, and stock for a listing the province's public page doesn't show.
 
 ## How the catalogue was read
 
