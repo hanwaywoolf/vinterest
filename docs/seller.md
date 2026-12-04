@@ -53,6 +53,10 @@ For Vinterest's own team, and only while signed in to the shared space. A right 
 
 Each note is a row of `agency_feedback` (`supabase/migrations/0015_agency_feedback.sql`; row-level security on with no policy, so only the Worker's server key reaches it) with what's needed to find the place again: the tab, the test ids from the element outwards (`target`), the words under the pointer (`snippet`; a click on a word or two takes the line it sits in), and in `context` the bottle a row or card is about, the prospect, the agency and market open, the screen's size and the address. The Worker's `/agency-api` writes and reads them behind the same sign-in (`feedback_add`, `feedback_list`, `feedback_set`), stamping who left it and who marked it done.
 
+Every note says where it belongs in three labelled parts, Tab (by its name on screen, `tabName`), Prospect and Agency with its market (`SellerFeedback.place`): on the box as it's written, on each row of the list and in the copied text.
+
+An open note also shows on the page as a small gold mark where it was left (`SellerFeedbackMarks`; `SellerFeedback.here`, `find`, `spot`), only while the same tab, prospect and agency are open. The mark sits where the pointer was inside the element (`fx`, `fy` in the note's context; the element's top right corner for a note older than that), follows it as the page scrolls, hides while something covers it, and notes left close together share one mark with their count. A tap shows the notes there with Done, which removes the mark. The list has a switch to hide the marks, kept on the device (`vagency_feedback_marks_v1`).
+
 Feedback in the Prospects menu opens the list: open notes newest first, Done on each (and Reopen), and "Copy the open ones", which puts them on the clipboard as numbered text. `SellerFeedback` (`seller-feedback.js`) decides what a note holds; `seller-feedback.jsx` draws the box and the list.
 
 ## The catalogue on the server

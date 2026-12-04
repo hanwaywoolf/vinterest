@@ -1138,7 +1138,12 @@ test('feedback: signed in, a right click or a long hold opens a box, the note is
   const box = await page.getByTestId('seller-feedback-note').boundingBox(); expect(box.height).toBeGreaterThanOrEqual(300);
   await page.getByTestId('seller-feedback-note').fill('The city should be on its own line.'); await page.getByTestId('seller-feedback-save').click();
   await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0); expect(sent).toHaveLength(1);
-  expect(sent[0].note).toBe('The city should be on its own line.'); expect(sent[0].tab).toBe('brief'); expect(sent[0].target).toContain('seller-venue'); expect(sent[0].snippet).toContain('Eloise'); expect(sent[0].context.prospect).toBe('Eloise'); expect(sent[0].context.screen).toBe('1440×900');
+  expect(sent[0].note).toBe('The city should be on its own line.'); expect(sent[0].tab).toBe('brief'); expect(sent[0].target).toContain('seller-venue'); expect(sent[0].snippet).toContain('Eloise'); expect(sent[0].context.prospect).toBe('Eloise'); expect(sent[0].context.screen).toBe('1440×900'); expect(sent[0].context.tabName).toBe('Brief'); expect(Number(sent[0].context.fx)).toBeGreaterThan(0);
+  // The note shows as a mark on the venue's name, on this tab only; a tap on it shows the note.
+  await expect(page.getByTestId('seller-feedback-mark')).toHaveCount(1); const mk = await page.getByTestId('seller-feedback-mark').boundingBox(), vn = await page.getByTestId('seller-venue').boundingBox();
+  expect(mk.x + 9).toBeGreaterThanOrEqual(vn.x - 1); expect(mk.x + 9).toBeLessThanOrEqual(vn.x + vn.width + 1); expect(mk.y + 9).toBeGreaterThanOrEqual(vn.y - 1); expect(mk.y + 9).toBeLessThanOrEqual(vn.y + vn.height + 1);
+  await page.getByTestId('seller-feedback-mark').click(); await expect(page.getByTestId('seller-feedback-pop')).toContainText('The city should be on its own line.'); await page.getByTestId('seller-feedback-pop-close').click();
+  await page.getByTestId('seller-venue').click({ button: 'right' }); await expect(page.getByTestId('seller-feedback-place')).toContainText('Brief'); await expect(page.getByTestId('seller-feedback-place')).toContainText('Eloise'); await expect(page.getByTestId('seller-feedback-place')).toContainText('Authentic'); await page.getByTestId('seller-feedback-cancel').click();
   // A field being typed in keeps the browser's menu, and Shift with a right click does too.
   await page.getByTestId('seller-tab-catalogue').click(); await page.getByTestId('seller-search').click({ button: 'right' }); await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0);
   await page.getByTestId('seller-row').first().click({ button: 'right', modifiers: ['Shift'] }); await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0);
@@ -1152,9 +1157,15 @@ test('feedback: signed in, a right click or a long hold opens a box, the note is
   // The list: both notes open, newest first; Done moves one across, and the open ones copy as text.
   await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-feedback-menu').click();
   await expect(page.getByTestId('seller-feedback-row')).toHaveCount(2); await expect(page.getByTestId('seller-feedback-row').first()).toContainText('Show the vintage here.'); await expect(page.getByTestId('seller-feedback-row').first()).toContainText('martin');
+  await expect(page.getByTestId('seller-feedback-row-place').first()).toContainText('Catalogue'); await expect(page.getByTestId('seller-feedback-row-place').first()).toContainText('Eloise'); await expect(page.getByTestId('seller-feedback-row-place').first()).toContainText('Authentic');
   await page.getByTestId('seller-feedback-flip').first().click(); await expect(page.getByTestId('seller-feedback-row')).toHaveCount(1); expect(rows.find((r) => r.note === 'Show the vintage here.').status).toBe('done');
   await page.getByTestId('seller-feedback-done').click(); await expect(page.getByTestId('seller-feedback-row')).toHaveCount(1); await expect(page.getByTestId('seller-feedback-row')).toContainText('Show the vintage here.');
-  expect(await page.evaluate(() => SellerFeedback.list().then((r) => SellerFeedback.text(r)))).toMatch(/^1\. The city should be on its own line\.\n   martin · 2026-12-04 · on brief · Eloise/);
+  expect(await page.evaluate(() => SellerFeedback.list().then((r) => SellerFeedback.text(r)))).toMatch(/^1\. The city should be on its own line\.\n   Tab: Brief · Prospect: Eloise · Agency: Authentic[^\n]*\n   martin · 2026-12-04/);
+  // Marks: the venue's note is still marked on the Brief (the header shows on every tab, but the note belongs to one); hidden when switched off, gone once done.
+  await page.getByTestId('seller-feedback-close').click(); await expect(page.getByTestId('seller-feedback-mark')).toHaveCount(0);
+  await page.getByTestId('seller-tab-brief').click(); await expect(page.getByTestId('seller-feedback-mark')).toHaveCount(1);
+  await page.evaluate(() => SellerFeedback.setMarks(false)); await expect(page.getByTestId('seller-feedback-mark')).toHaveCount(0); await page.evaluate(() => SellerFeedback.setMarks(true)); await expect(page.getByTestId('seller-feedback-mark')).toHaveCount(1);
+  await page.getByTestId('seller-feedback-mark').click(); await page.getByTestId('seller-feedback-pop-done').click(); await expect(page.getByTestId('seller-feedback-mark')).toHaveCount(0); expect(rows.every((r) => r.status === 'done')).toBe(true);
   await ctx.close();
 });
 
