@@ -46,6 +46,42 @@ const SellerPractice={
   result(id){ return this._all()[id]||null; },
   WORD:{strong:'Strong',partly:'Partly there',weak:'Not yet'},
 };
+/* The story behind a wine, for the rep to learn (docs/seller.md "The story"; Martin, 4 Dec 2026: for a restaurant
+   like Canoe the harvest, the terroir and how it's made are selling points, and a good story sells a bottle). One
+   call a wine, when the rep asks for it on the lesson (purpose `seller_story`, prompts/seller-story.txt, on the
+   writing model): the house, the year, the place, how it's made, three selling points and a question a sommelier
+   might ask. It comes from what the model knows of the house and the year, with the listing's fields and the
+   knowledge base's checked lines beside it, and is told to give null for what it doesn't know; `clean` keeps only
+   whole pieces that don't hedge, name a source, or state a score, an award or an amount. Kept on the device per wine
+   and year (`vagency_story_v1`, the newest KEEP). These are not checked facts, and the lesson says so. */
+const SellerStory={
+  KEY:'vagency_story_v1', KEEP:120, PURPOSE:'seller_story', MAX:700,
+  PARTS:[['story','The story'],['vintage','The year'],['place','The place'],['making','How it is made']],
+  HEDGE:/\b(reportedly|allegedly|supposedly|presumably|probably|possibly|perhaps|i (think|believe|don't|do not|am not|cannot|can't)|(is|are|was|were) (said|thought|believed|rumou?red) to|it is (said|believed|thought)|may (have|be)|might (have|be)|not (sure|certain|known)|unknown|no (reliable |public )?information|as an ai)\b/i,
+  CLAIM:/\b\d{2,3}\s?(\+\s?)?(points?|pts)\b|\b(gold|silver|bronze|double gold) medal\b|\baward[- ]winning\b|\bwon (a|an|the|best)\b|[$£€]\s?\d/i,
+  _all(){ try{ const j=JSON.parse(SellerDevice.get(this.KEY)||'{}'); return j&&typeof j==='object'?j:{}; }catch(e){ return {}; } },
+  key(i){ return i.id+'|'+(i.vintage||'nv'); },
+  get(i){ const x=this._all()[this.key(i)]; return x&&x.v?x.v:null; },
+  _keep(i,v){ const a=this._all(); a[this.key(i)]={at:Date.now(),v}; const ks=Object.keys(a).sort((x,y)=>(a[y].at||0)-(a[x].at||0)); ks.slice(this.KEEP).forEach(k=>delete a[k]); SellerDevice.set(this.KEY,JSON.stringify(a)); },
+  facts(i){ const n=i.notes||{}, line=(k,v)=>v?`${k}: ${String(v).replace(/\s+/g,' ').slice(0,420)}`:null;
+    return [line('Producer',i.producer),line('Wine',SellerCatalogue.label(i)),line('Vintage',i.vintage),line('From',SellerMatch.placeLine(i)),line('Designation',i.designation),line('Grapes',(i.grapes||[]).join(', ')),line('Alcohol',i.abv?i.abv+'%':null),line('Ageing',i.ageing),line('Certified',(i.certs||[]).join(', ')),
+      ...Object.entries(n).map(([k,v])=>typeof v==='string'?line(k[0].toUpperCase()+k.slice(1),v):null)].filter(Boolean).join('\n')||'(nothing beyond its name)'; },
+  prompt(i){ const a=SellerCatalogue.agency()||{}, guide=SellerMatch.talk(i).filter(t=>t.basis==='guide').map(t=>`${t.label}: ${t.text}`).join('\n')||'(none)';
+    return _loadTextSync('prompts/seller-story.txt').replace('{{agency}}',a.name||'the agency').replace('{{market}}',SellerVinny.market()).replace('{{wine}}',SellerCatalogue.label(i)+(i.vintage?' '+i.vintage:'')+', '+SellerMatch.placeLine(i)).replace('{{facts}}',this.facts(i)).replace('{{guide}}',guide); },
+  /* What an answer is allowed to show: whole sentences that don't hedge, name a source or claim a score, an award or a price. */
+  _ok(t){ return typeof t==='string'&&t.trim().length>=30&&t.length<=this.MAX&&/[.!?]$/.test(t.trim())&&!this.HEDGE.test(t)&&!this.CLAIM.test(t)&&!SellerVinny.SOURCE.test(t); },
+  clean(j,i){ const s=x=>typeof x==='string'?x.replace(/\s+/g,' ').replace(/\s[—–]\s/g,', ').trim():'', out={}; if(!j||typeof j!=='object') return null;
+    this.PARTS.forEach(([k])=>{ const t=s(j[k]); if(this._ok(t)&&(k!=='vintage'||i.vintage)) out[k]=t; });
+    const sell=(Array.isArray(j.sell)?j.sell:[]).map(s).filter(t=>t.length>=15&&t.length<=260&&!this.HEDGE.test(t)&&!this.CLAIM.test(t)&&!SellerVinny.SOURCE.test(t)).slice(0,3); if(sell.length) out.sell=sell;
+    const q=j.ask&&s(j.ask.q), a=j.ask&&s(j.ask.a); if(q&&q.length<=200&&this._ok(a)) out.ask={q,a};
+    return Object.keys(out).length?out:null; },
+  _busy:{},
+  writing(i){ return !!this._busy[this.key(i)]; },
+  write(i){ const k=this.key(i); if(this._busy[k]) return this._busy[k];
+    const p=window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:this.prompt(i)}]}).then(raw=>{ let j=null; try{ j=TeamData._json(raw); }catch(e){} const v=this.clean(j,i);
+      if(!v) throw new Error('Vinny has nothing he would stand behind on this one yet.'); this._keep(i,v); return v; });
+    this._busy[k]=p; const done=()=>{ delete this._busy[k]; }; p.then(done,done); return p; },
+};
 const SellerLearn={
   KEY:'vagency_learn_v1',
   _all(){ try{ const j=JSON.parse(SellerDevice.get(this.KEY)||'{}'); return j&&typeof j==='object'?j:{}; }catch(e){ return {}; } },

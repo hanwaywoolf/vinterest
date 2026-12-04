@@ -301,6 +301,7 @@ function SellerLesson({item,back,pitch}){ const T=useTheme(), acc=_sAcc(), L=Sel
           <_STile label="Made from" value={(i.grapes||[]).slice(0,3).join(', ')||'Not on the sheet'}/><_STile label="Costs them" value={M(i.price,2)} note={`Case of ${i.ucs}: ${M(SellerCatalogue.caseCost(i),2)}`}/></div>
         {talk.map((t,k)=><div key={k} style={{marginTop:14}}><div style={{..._sCaps,color:T.mid}}>{t.label}</div><div style={{fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.55,marginTop:3}}>{t.text}</div></div>)}
       </_SCard>
+      <SellerStoryCard item={i}/>
       <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}><TeamBtn primary onClick={begin} testid="seller-lesson-begin">{st.done?'Go through the questions again':`${qs.length} questions`}</TeamBtn><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{st.done?'You have this one.':st.right?`${st.right} of ${st.of} right so far.`:'About a minute.'}</span></div></>}
     {q&&<_SCard title={`Question ${step+1} of ${qs.length}`} testid="seller-lesson-q">
       <div data-testid="seller-lesson-ask" style={{fontSize:20,fontWeight:400,fontFamily:C.P,color:T.ink,lineHeight:1.35,marginBottom:14}}>{q.ask}</div>
@@ -445,4 +446,18 @@ function SellerRetail({slim}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutS
     <span style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{R.short} wines <span style={{color:T.mid}}>({R.n} of ours)</span></span>
     <span style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(!R.out,'Include','seller-retail-in',true)}{seg(R.out,'Leave out','seller-retail-out',false)}</span>
     {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Spirits stay.':R.note+'.'}</span>}</div>; }
-Object.assign(window,{SellerCarry,SellerRetail});
+/* The story behind a wine on its lesson (seller-practice.js SellerStory): asked for once, then kept on the device. */
+function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,setV]=React.useState(()=>SellerStory.get(i)), [busy,setBusy]=React.useState(SellerStory.writing(i)), [err,setErr]=React.useState('');
+  const write=()=>{ setBusy(true); setErr(''); SellerStory.write(i).then(x=>{ setV(x); setBusy(false); }).catch(e=>{ setBusy(false); setErr((e&&e.message)||'That could not be written just now.'); }); };
+  const cap={..._sCaps,color:T.mid}, body={fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.6,marginTop:3};
+  return <_SCard feat title="The story" style={{marginBottom:18}} testid="seller-story">
+    {!v&&<div><div style={{fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.55}}>The house, {i.vintage?'the '+i.vintage+' season, ':''}the place and how it's made, with three things that sell it. What a sommelier will want you to know.</div>
+      <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:12}}>{busy?<span data-testid="seller-story-busy" style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing… about half a minute</span>:<TeamBtn primary small onClick={write} testid="seller-story-write">Have Vinny write it</TeamBtn>}
+        {err&&<span data-testid="seller-story-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B'}}>{err}</span>}</div></div>}
+    {v&&<div data-testid="seller-story-text">
+      {v.sell&&<div style={{marginBottom:16}}><div style={{...cap,color:acc}}>What sells it</div>{v.sell.map((s,k)=><div key={k} data-testid="seller-story-sell" style={{display:'flex',gap:10,alignItems:'baseline',marginTop:7}}><span style={{...cap,color:acc}}>{k+1}</span><span style={{fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{s}</span></div>)}</div>}
+      {SellerStory.PARTS.filter(([k])=>v[k]).map(([k,label],n)=><div key={k} data-testid={'seller-story-'+k} style={{marginTop:n||v.sell?14:0}}><div style={cap}>{k==='vintage'&&i.vintage?'The '+i.vintage+' season':label}</div><div style={body}>{v[k]}</div></div>)}
+      {v.ask&&<div data-testid="seller-story-ask" style={{marginTop:16,borderTop:`1px solid ${_sLine}`,paddingTop:12}}><div style={cap}>A sommelier might ask</div><div style={{fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:3,fontWeight:500}}>{v.ask.q}</div><div style={body}>{v.ask.a}</div></div>}
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:14}}>Written by Vinny from what is widely known of the house and the year. Check anything you plan to lean on, and add what the winemaker told you.</div></div>}
+  </_SCard>; }
+Object.assign(window,{SellerCarry,SellerRetail,SellerStoryCard});

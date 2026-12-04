@@ -290,15 +290,22 @@ const SellerMatch = {
   fit(i){ const out=this.ruledOut(i), sh=this.shape(i), L=this.landing(i), M=n=>TeamData.money(Math.round(n)), nick=w=>TeamData.nick(w), reasons=[], fills=[];
     if(out) return {item:i,out,score:0,reasons:[],fills:[],landing:L,shape:sh,suits:[]};
     const add=(pts,text,basis,o)=>{ reasons.push({pts,text,basis}); if(o) fills.push(o); }, sweet=['sweet','fortified'].includes(sh.kind), std=i.ml===750;
-    const suits=this.suits(i), opens=this.openings();
+    const suits=this.suits(i), opens=this.openings(), G=this.glassFirst();
     opens.forEach(o=>{
-      if(o.kind==='ladder'&&std&&sh.colour===o.colour&&L.bottle>o.lo*1.08&&L.bottle<o.hi*0.92) add(o.pts,o.title,'estimate',o);
+      // A gap counts for what sells there: in full up to the middle of that colour's prices, less the further above it
+      // (a gap at the very top of a list is a bottle or two a year), never under GAP_MIN of its points.
+      if(o.kind==='ladder'&&std&&sh.colour===o.colour&&L.bottle>o.lo*1.08&&L.bottle<o.hi*0.92){ const mid=L.lane.length?L.lane[Math.floor(L.lane.length/2)].p:0; add(Math.round(o.pts*(G&&mid&&L.bottle>mid?Math.max(this.GAP_MIN,mid/L.bottle):1)),o.title,'estimate',o); }
       if(o.kind==='call'&&o.call.t(sh)&&(std||sweet)){ if(!o.under) add(o.pts,o.title,'sheet',o); else if(L.bottle<o.under*0.85) add(o.pts,o.title,'estimate',o); }
       if(o.kind==='glass'&&o.t(sh)&&(std||sweet)){ const g=sweet?null:L.glass, again=fills.some(x=>x.kind==='glass'); if(sweet||(g<=o.room&&g>=o.floor*0.9)) add(again?o.pts/2:o.pts,o.title,sweet?'sheet':'estimate',o); }
       if(o.kind==='dish'&&o.t(sh)) add(o.pts,o.title,'sheet',o);
       if(o.kind==='mix'&&std&&sh.country===o.country&&sh.region===o.region&&sh.colour===o.colour) add(o.pts,o.title,'sheet',o);
       if(o.kind==='format'&&i.ml>=1500) add(o.pts,o.title,'sheet',o);
     });
+    // By the glass first (Martin, 4 Dec 2026: that is where the money is made, so it's where a visit should lead). A
+    // bottle whose glass would sit inside the glasses they already pour is a pour to offer, one a colour, whether or
+    // not their glass list has a named gap for it.
+    const {gls,gmin,gmax,p90}=this._listStats();
+    if(G&&std&&!sweet&&gls.length&&L.glass>=gmin*0.9&&L.glass<=gmax&&!fills.some(o=>o.kind==='glass')) add(this.POUR_PTS,`Could pour by the glass at about ${M(L.glass)}: their glasses run ${M(gmin)} to ${M(gmax)}`,'estimate',{k:'pour:'+sh.kind+':'+sh.colour,kind:'glass',pour:true,pts:this.POUR_PTS,tag:'By the glass',title:`${sh.colour||'A wine'} by the glass at about ${M(L.glass)}`});
     if(L.lifted) add(4,`Earns ${L.x.toFixed(1)}× at their entry price; their usual is ${L.usualX.toFixed(1)}×`,'estimate');
     // A house they already buy: the conversation is half had.
     const house=this.houseOn(i), mine=house&&this.ours().find(o=>o.wine.id===house.id);
@@ -313,10 +320,22 @@ const SellerMatch = {
     if(std&&!sweet&&!fills.some(o=>['call','glass','dish'].includes(o.kind))){ const pile=L.lane.filter(y=>Math.abs(y.p-L.bottle)/L.bottle<=0.08); if(pile.length>=3) add(-6,`Crowded price: ${pile.length} bottles near ${M(L.bottle)}`,'estimate'); }
     const sup=SellerCatalogue.supply(i); if(sup.k==='now') add(sup.n>=5?6:3,sup.line,'sheet'); else if(sup.k==='transit') add(1,sup.line,'sheet'); else if(sup.k==='store') add(-2,'LCBO stores only: nothing in the agency warehouse','sheet'); else add(-8,sup.line,'sheet');
     if(i.basis.grapes!=='sheet'&&!sh.lead) add(-4,'The sheet gives no grapes, so less of this could be checked','sheet');
+    // A price few guests reach: above nine in ten of their bottles.
+    if(G&&std&&!sweet&&p90&&L.bottle>p90) add(-this.TOP_PTS,`Lands above nine in ten of their bottles, a price few guests reach`,'list');
+    // Only a wine that can be poured by the glass is one to lead with, where they pour by the glass at all.
+    const raw=30+reasons.reduce((a,r)=>a+r.pts,0); if(G&&fills.length&&gls.length&&!sweet&&!fills.some(o=>o.kind==='glass')&&raw>=this.LEAD) add(this.LEAD-1-Math.min(99,raw),'Not a by-the-glass wine here, so not one to lead with','list');
     const openPts=reasons.filter(r=>r.pts>0).reduce((a,r)=>a+r.pts,0), score=fills.length?Math.max(0,Math.min(99,30+reasons.reduce((a,r)=>a+r.pts,0))):Math.max(0,Math.min(45,20+reasons.reduce((a,r)=>a+r.pts,0)));
     return {item:i,out:null,score,word:this.word(score),reasons:reasons.sort((a,b)=>b.pts-a.pts),fills,landing:L,shape:sh,suits,supply:sup,house}; },
   _a(word){ return /^[aeiou]/i.test(word)?'An':'A'; },
-  LEAD:70, SHOW:55,
+  LEAD:70, SHOW:55, POUR_PTS:14, GAP_MIN:0.25, TOP_PTS:10,
+  /* By the glass first is on for a prospect a rep loaded, whose words Vinny writes live. The built-in sample and the
+     website's demo keep the earlier scoring until their written briefs are redone for the next fit (Martin's criteria
+     are coming), since moving their scores now would leave shortlisted bottles with no words. GLASS_FIRST forces it. */
+  /* Their glass prices and the price nine in ten of their bottles sit under, worked out once a prospect. */
+  _listStats(){ if(this._ls&&this._same(this._lsFor)) return this._ls; const gls=this.list().filter(TeamData.byGlass).map(w=>this._m(w.glass)).filter(Boolean), every=this.list().map(w=>this._m(w.bottle)).filter(Boolean).sort((a,b)=>a-b);
+    this._ls={gls,gmin:gls.length?Math.min(...gls):0,gmax:gls.length?Math.max(...gls):0,p90:every.length>=10?every[Math.floor(every.length*0.9)]:0}; this._lsFor=this._stamp(); return this._ls; },
+  GLASS_FIRST:null,
+  glassFirst(){ if(this.GLASS_FIRST!=null) return !!this.GLASS_FIRST; try{ return !!SellerProspect.uploaded(); }catch(e){ return false; } },
   word(score){ return score>=this.LEAD?'Lead with it':score>=this.SHOW?'Worth showing':'Back pocket'; },
   all(){ if(this._all&&this._same(this._allFor)) return this._all; this._all=SellerCatalogue.items().map(i=>this.fit(i)).sort((a,b)=>b.score-a.score||a.item.price-b.item.price); this._allFor=this._stamp(); return this._all; },
   /* The bottles to take to the meeting: best fit first, but no more than PER_HOUSE from one house or PER_OPEN for one
