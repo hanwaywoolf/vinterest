@@ -47,6 +47,14 @@ Switch button beside the agency's logo, or the Prospects menu on a phone, change
 The national list (over 7,000 listings) is not loaded. It is too large to ship inside the app: it needs the
 catalogue on the server, read a market at a time.
 
+## Feedback
+
+For Vinterest's own team, and only while signed in to the shared space. A right click on any part of Agency (a hold of about two thirds of a second on a phone) opens a large box asking what should change there; Save keeps the note on the server. Signed out nothing happens and the browser's own menu shows. A field being typed in keeps the browser's menu (paste, spelling), and Shift with a right click always does.
+
+Each note is a row of `agency_feedback` (`supabase/migrations/0015_agency_feedback.sql`; row-level security on with no policy, so only the Worker's server key reaches it) with what's needed to find the place again: the tab, the test ids from the element outwards (`target`), the words under the pointer (`snippet`; a click on a word or two takes the line it sits in), and in `context` the bottle a row or card is about, the prospect, the agency and market open, the screen's size and the address. The Worker's `/agency-api` writes and reads them behind the same sign-in (`feedback_add`, `feedback_list`, `feedback_set`), stamping who left it and who marked it done.
+
+Feedback in the Prospects menu opens the list: open notes newest first, Done on each (and Reopen), and "Copy the open ones", which puts them on the clipboard as numbered text. `SellerFeedback` (`seller-feedback.js`) decides what a note holds; `seller-feedback.jsx` draws the box and the list.
+
 ## The catalogue on the server
 
 An agency read across several markets has one catalogue per market, kept in Supabase, and the app shows the market the prospect is in. Charton Hobbs is the first: eight provinces with prices (Quebec 464 listings, Alberta 443, British Columbia 396, Ontario 271, Manitoba 143, Nova Scotia 118, Newfoundland and Labrador 73, New Brunswick 63).

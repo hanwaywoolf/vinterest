@@ -606,6 +606,26 @@ async function handleAgency(request, env) {
       }
       return json(200, { agency: row.meta, items, updated_at: row.updated_at });
     }
+    // The team's own feedback on the interface (seller-feedback.js, agency_feedback): a note and where it was left.
+    if (b.op === "feedback_add") {
+      const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n), note = String(b.note || "").trim().slice(0, 6000);
+      if (!note) return json(400, { error: "Write a note first." });
+      const ctx = b.context && typeof b.context === "object" && !Array.isArray(b.context) ? Object.fromEntries(Object.entries(b.context).slice(0, 12).map(([k, v]) => [s(k, 30), s(v, 200)]).filter(([k, v]) => k && v)) : {};
+      const r = await db(env, "agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: s(b.tab, 40), target: s(b.target, 400), snippet: s(b.snippet, 400), context: ctx, added_by: who }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, id: out.id, created_at: out.created_at });
+    }
+    if (b.op === "feedback_list") {
+      const r = await db(env, "agency_feedback?select=id,note,status,tab,target,snippet,context,added_by,done_by,created_at,done_at&order=created_at.desc&limit=500");
+      return r.ok ? json(200, { feedback: await r.json() }) : fail(r);
+    }
+    if (b.op === "feedback_set") {
+      const done = b.status === "done";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(b.id || "")) || (!done && b.status !== "open")) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_feedback?id=eq.${b.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ status: done ? "done" : "open", done_by: done ? who : "", done_at: done ? new Date().toISOString() : null }) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
     if (b.op === "remove") {
       if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });
       const r = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "DELETE" });

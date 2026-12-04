@@ -32,4 +32,8 @@ const SellerCloud={
   /* The agency's catalogues on the server: which markets are loaded, and one market's catalogue as the app reads it. */
   markets(){ return this._call({op:'markets'}).then(r=>r.markets||[]); },
   catalogue(agency,market){ return this._call({op:'catalogue',agency,market}); },
+  /* The team's own feedback on the interface (seller-feedback.js): leave a note, list them, mark one done or open. */
+  feedbackAdd(row){ return this._call({op:'feedback_add',...row}); },
+  feedbackList(){ return this._call({op:'feedback_list'}).then(r=>r.feedback||[]); },
+  feedbackSet(id,status){ return this._call({op:'feedback_set',id,status}); },
 };

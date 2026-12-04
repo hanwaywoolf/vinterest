@@ -563,7 +563,7 @@ function SellerAgencySwitch({rows}){ const T=useTheme(), acc=_sAcc(), [open,setO
     {open&&<div data-testid="seller-agency-menu" style={{position:'absolute',right:0,top:'calc(100% + 8px)',zIndex:45,width:300,maxWidth:'86vw',background:'#0c0c0d',border:`1px solid ${_alpha(acc,0.5)}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)'}}>
       <div style={{padding:'10px 14px 8px',..._sCaps,fontSize:'10px',color:T.mid}}>Whose catalogue</div>{items}{markets}</div>}
   </div>; }
-function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
+function SellerProspects({go,fresh,label,notes}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
   const [login,setLogin]=React.useState({user:'',pass:'',busy:false,err:null,show:false}), inC=SellerCloud.signedIn(), st=SellerProspect.shared;
   React.useEffect(()=>{ if(open&&SellerCloud.signedIn()) SellerProspect.sync(); },[open]);
   const signIn=e=>{ e&&e.preventDefault(); setLogin(l=>({...l,busy:true,err:null})); SellerCloud.signIn(login.user,login.pass).then(()=>{ setLogin({user:'',pass:'',busy:false,err:null,show:false}); return SellerProspect.sync(); }).catch(er=>setLogin(l=>({...l,busy:false,err:(er&&er.message)||'That did not work.'}))); };
@@ -582,6 +582,7 @@ function SellerProspects({go,fresh,label}){ const T=useTheme(), acc=_sAcc(), [op
         {inC?<span role="button" data-testid="seller-shared-out" onClick={()=>{ SellerCloud.signOut(); SellerProspect.shared='off'; SellerAgency.ensure(); setLogin(l=>({...l})); }} style={{cursor:'pointer',color:T.ink2}}>Sign out</span>
           :!SellerCloud.off&&<span role="button" data-testid="seller-shared-in" onClick={()=>setLogin(l=>({...l,show:!l.show,err:null}))} style={{cursor:'pointer',color:acc}}>Sign in to share</span>}
       </div>
+      {inC&&notes&&<div role="button" tabIndex={0} data-testid="seller-feedback-menu" onClick={()=>{ setOpen(false); notes(); }} onKeyDown={e=>{ if(e.key==='Enter'){ setOpen(false); notes(); } }} style={{padding:'10px 14px',borderTop:`1px solid ${_sLine}`,cursor:'pointer',fontSize:14,fontFamily:C.P,color:T.ink}}>Feedback <span style={{color:T.mid,fontSize:13}}>· right click anything to leave a note</span></div>}
       {!inC&&login.show&&<form data-testid="seller-shared-form" onSubmit={signIn} style={{padding:'0 14px 12px',display:'flex',flexDirection:'column',gap:8}}>
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.45}}>Signed in, every prospect is on any device and your colleagues see it too.</div>
         <input data-testid="seller-shared-user" style={lin} value={login.user} onChange={e=>setLogin({...login,user:e.target.value})} placeholder="Username" autoComplete="username" autoCapitalize="none"/>
