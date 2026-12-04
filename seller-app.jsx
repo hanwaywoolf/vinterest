@@ -63,7 +63,8 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
       {intake?<ScreenErrorBoundary><SellerIntakeScreen close={()=>setIntake(false)} done={built} start={typeof intake==='object'?intake:null}/></ScreenErrorBoundary>
         :!account&&<ScreenErrorBoundary><SellerAskVinny tab={at} card={card} show={setCard} ctl={phone?askCtl:null}/></ScreenErrorBoundary>}
-      <ScreenErrorBoundary><SellerFeedbackLayer tab={at} card={card}/></ScreenErrorBoundary>
+      <ScreenErrorBoundary><SellerFeedbackLayer tab={at} tabName={(tabs.find(t=>t.k===at)||{}).label} card={card}/></ScreenErrorBoundary>
+      <ScreenErrorBoundary><SellerFeedbackMarks tab={at}/></ScreenErrorBoundary>
       {notes&&<ScreenErrorBoundary><SellerFeedbackList close={()=>setNotes(false)}/></ScreenErrorBoundary>}
     </div>
   </DeckTheme.Provider>; }
