@@ -97,12 +97,14 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:20,marginBottom:22}}>
       <div style={{minWidth:0}}>
         <div data-testid="seller-fact" style={{fontSize:two?38:28,lineHeight:1.15,fontWeight:300,letterSpacing:'-0.015em',fontFamily:C.P}}>{B.venue.name}'s list leaves <span style={{fontWeight:500,color:acc}}>{can.length} openings</span> this catalogue can answer.</div>
-        <div style={{display:'flex',gap:'6px 26px',flexWrap:'wrap',marginTop:10}}>{[`${lead.length} bottle${lead.length===1?'':'s'} to lead with`,`${B.ours.length} of ours already on their list`,`${B.ruled} of ${B.catalogue} listings ruled out before the meeting`].map((t,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:8}}><span style={{width:6,height:6,background:acc}}/><span style={{fontSize:15,fontWeight:300,color:T.ink2,fontFamily:C.P}}>{t}</span></div>)}</div>
+        <div style={{display:'flex',gap:'6px 26px',flexWrap:'wrap',marginTop:10}}>{[`${lead.length} bottle${lead.length===1?'':'s'} to lead with`,`${B.ours.length+SellerBar.carried().length} of ours already on their list`,`${B.ruled} of ${B.catalogue} listings ruled out before the meeting`].map((t,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:8}}><span style={{width:6,height:6,background:acc}}/><span style={{fontSize:15,fontWeight:300,color:T.ink2,fontFamily:C.P}}>{t}</span></div>)}</div>
       </div>
       {two&&<div data-testid="seller-prospect" style={{flexShrink:0,paddingTop:6}}><_SLogo height={30}/></div>}
     </div>
+    <SellerCarry B={B} open={open}/>
     <SellerNext B={B} go={go}/>
     <SellerWriter/>
+    <SellerRetail/>
     <div style={{display:'grid',gridTemplateColumns:`repeat(${two?4:2},minmax(0,1fr))`,gap:0,marginBottom:16}}>
       <_STile testid="seller-kpi-open" label="Openings" value={`${can.length} of ${B.openings.length}`} note="found on their list and menu that we can answer"/>
       <_STile label="Bottles that fit" value={B.fits} note={`of ${B.catalogue} listings; ${B.ruled} can't go on this list`}/>
@@ -119,13 +121,6 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
           </div>)}
         </_SCard>
         <div style={{display:'flex',flexDirection:'column',gap:16,minWidth:0}}>
-          {B.ours.length>0&&<_SCard fold title="Already on their list" summary={B.ours.map(o=>TeamData.short(o.wine)).join(', ')} testid="seller-ours">
-            {B.ours.map(o=><div key={o.item.id}>
-              <div role="button" onClick={()=>open(o.item.id)} style={{fontSize:16,fontWeight:500,fontFamily:C.P,cursor:'pointer'}}>{TeamData.label(o.wine)}</div>
-              <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:4}}>On their list at {TeamData.money(o.bottle)}. It's {SellerCatalogue.money(o.item.price,2)} from us, so they put {o.x.toFixed(1)}× on it: the one multiple here that isn't an estimate.</div>
-              {o.next.length>0&&<div style={{marginTop:10}}><div style={{..._sCaps,color:T.mid,marginBottom:7}}>Next from the same house</div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{o.next.map(f=><_SWineChip key={f.item.id} f={f} onClick={()=>open(f.item.id)}/>)}</div></div>}
-            </div>)}
-          </_SCard>}
           <_SCard fold startShut={two} title="How to read the fit" summary="The reasons for a bottle added up, from red at 0 to green at 100; not a forecast of a sale" testid="seller-how">
             <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.55}}>Fit is the reasons for a bottle added up, less what counts against it. It is not a forecast of a sale: there is no sales history behind it yet.</div>
             <div style={{height:10,margin:'12px 0 4px',background:`linear-gradient(90deg, ${[0,25,50,75,100].map(s=>_sFit(s)).join(', ')})`}}/>
@@ -219,6 +214,7 @@ function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), phone
       <div style={{minWidth:0}}><div style={{fontSize:phone?24:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>{B.shortlist.length} bottles to take to <span style={{fontWeight:500,color:acc}}>{B.venue.name}</span>.</div>
         {phone&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:6,lineHeight:1.5}}>Best fit first. Open a bottle for its full pitch.</div>}
         {!phone&&<div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8,lineHeight:1.5}}>Best fit first. We start it with no more than {SellerMatch.PER_HOUSE} from one house and one bottle for each opening, so the visit covers the list, and it's yours to change: take a bottle off, or add your own at the foot. A bottle's name opens its wine card.</div>}
+        <SellerRetail slim/>
         {unwritten>0&&<div data-testid="seller-short-unwritten" style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:12}}><span style={{fontSize:14,fontFamily:C.P,color:'#F2B84B'}}>{unwritten} {unwritten===1?'bottle has':'bottles have'} no pitch yet.</span>{writing?<span style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing… a minute or two</span>:<TeamBtn small primary onClick={write} testid="seller-short-write">Have Vinny write {unwritten===1?'it':'them'}</TeamBtn>}</div>}
         {!phone&&<div style={{marginTop:12}}><_SLegend/></div>}</div>
       <div style={{display:phone?'none':'block'}}><div data-cap style={{..._sCaps,fontSize:'10px',color:T.mid,marginBottom:6}}>Show every bottle as</div><div data-testid="seller-view-all" role="group" style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(all,'Summaries','seller-all-summary',true)}{seg(none,'Full pitches','seller-all-full',false)}</div></div></div>

@@ -47,6 +47,16 @@ Switch button beside the agency's logo, or the Prospects menu on a phone, change
 The national list (over 7,000 listings) is not loaded. It is too large to ship inside the app: it needs the
 catalogue on the server, read a market at a time.
 
+## Martin's first notes (4 Dec 2026)
+
+Three changes from Martin's first read of Canoe, with the rest of his notes still to do (a rep's own pick and team incentives, reading what kind of list it is, swaps as well as gaps, points and awards, cross-sell).
+
+A bottle past its drinking window is no longer an opening or a reason for a fit: no buyer drops a wine to make room for ours.
+
+The retail general list can be left out for a prospect. Higher-end restaurants lean away from what the shops carry, so `SellerRetail` (on the Brief and the Shortlist, shown only where the catalogue has such wines) switches the market's general list in or out: `SellerMarket.retail()` names it and its listing codes (Ontario: General List and Vintages Essentials), `SellerMatch.retail()` counts ours on it, and `setRetail` keeps the choice with the prospect (`note('retail')`, each agency's own). Left out, those wines are ruled out with the reason said, so none is on the shortlist, answers an opening or can be added. Spirits stay, since a spirit on the shelf still belongs on a back bar. Another province's board has its own codes, which we don't hold yet, so there is no switch there.
+
+What they already carry of ours is its own section (`SellerCarry`, `seller-ours`), straight under the Brief's headline and on the phone's Meeting screen, shown only when there is something in it. A card each: a wine with their price, ours and the multiple that isn't an estimate, and what else that house makes; a spirit (`SellerBar.carried`) with where it is on their bar or in which cocktail, its price from us and what a pour costs them. It loads no bottle pictures, so the Brief asks nothing of another host.
+
 ## Feedback
 
 For Vinterest's own team, and only while signed in to the shared space. A right click on any part of Agency (a hold of about two thirds of a second on a phone) opens a large box asking what should change there; Save keeps the note on the server. Signed out nothing happens and the browser's own menu shows. A field being typed in keeps the browser's menu (paste, spelling), and Shift with a right click always does.

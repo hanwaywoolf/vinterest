@@ -18,7 +18,8 @@ const SellerMarket={
       pour:{ml:59,label:'2oz'},spiritPour:{ml:30,label:'1oz'},menuTax:null,shopToTrade:1,round:{under:200,small:5,large:10},
       calls:['champagne','prosecco','nzsb','pg','chard','provrose','pinot','cab','malbec','rioja','amarone','barolo','port','icewine'],ledgers:['qbo'],tiers:false,home:'Ontario',
       regions:{Ontario:['ON',/ontario|niagara|prince edward county|lake erie|twenty mile|beamsville|short hills|pelee/],'British Columbia':['BC',/british columbia|okanagan|similkameen|vancouver island|fraser valley|naramata|kelowna/,'BC'],Quebec:['QC',/qu[eé]bec/],'Nova Scotia':['NS',/nova scotia|annapolis|tidal bay|gaspereau/]},
-      sku:'CSPC',stock:'our warehouse',price:'Licensee price',board:{name:'the LCBO',note:'The LCBO sets one price for every licensee.'}},
+      sku:'CSPC',stock:'our warehouse',price:'Licensee price',board:{name:'the LCBO',note:'The LCBO sets one price for every licensee.'},
+      retail:{codes:['Core','VE'],label:'the LCBO General List',short:'LCBO General List',note:'General List and Vintages Essentials: on the shelf at the shops'}},
     'uk':{key:'uk',name:'the UK',country:'United Kingdom',locale:'en-GB',currency:'GBP',
       local:{countries:['England','Wales','United Kingdom'],word:'English',a:'An English',adj:'English'},
       pour:{ml:50,label:'50ml'},spiritPour:{ml:25,label:'25ml'},menuTax:{rate:0.2,word:'VAT'},shopToTrade:0.6,round:{under:100,small:1,large:5},
@@ -47,6 +48,9 @@ const SellerMarket={
     const a=String(((typeof SellerCatalogue!=='undefined'&&SellerCatalogue.agency())||{}).market||''), p=this.PROVINCES[a]; if(!p) return m;
     return this._prov[a]||(this._prov[a]={...m,name:a,home:m.regions[a]?a:null,board:{name:p.board,note:`${p.board.replace(/^the /,'The ')} sets one price for every licensee.`}}); },
   all(){ return Object.values(this.MARKETS); },
+  /* The retail shops' general list, where the market has one and the catalogue open is that market's own (another
+     province's board has its own codes, which we don't hold yet). */
+  retail(){ const m=this.get(); return m.retail&&m.board&&m.board.name==='the LCBO'?m.retail:null; },
   /* Local wine is a province's or a state's, never the whole country's: Ontario wine in Toronto, Okanagan wine in
      Vancouver, Oregon wine in Portland. Each market that goes by region lists its own (`regions`: the name, its
      abbreviation, the places that mark its wines, and a short word where the name is long), and `home` is the one
