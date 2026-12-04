@@ -57,6 +57,24 @@ The retail general list can be left out for a prospect. Higher-end restaurants l
 
 What they already carry of ours is its own section (`SellerCarry`, `seller-ours`), straight under the Brief's headline and on the phone's Meeting screen, shown only when there is something in it. A card each: a wine with their price, ours and the multiple that isn't an estimate, and what else that house makes; a spirit (`SellerBar.carried`) with where it is on their bar or in which cocktail, its price from us and what a pour costs them. It loads no bottle pictures, so the Brief asks nothing of another host.
 
+## By the glass first (4 Dec 2026, ahead of fit 2.0)
+
+Martin's note on Canoe, where a Dom Pérignon P2 led the shortlist for filling a price gap: a list might sell one such bottle a year, the money is by the glass, and that is where a visit should lead. He is writing criteria for the next fit; until then three rules, in `SellerMatch.fit`:
+
+- A bottle whose glass would sit inside the glasses they already pour is a pour to offer, whether or not their glass list has a named gap for it (`POUR_PTS`, a fill of kind `glass` with `pour`, keyed by colour so the shortlist takes one a colour).
+- A price gap counts for what sells there: in full up to the middle of that colour's prices, less the further above it, never under `GAP_MIN` of its points. A bottle landing above nine in ten of their bottles loses `TOP_PTS`.
+- Only a wine that can be poured by the glass (or a sweet one) is one to lead with, where they pour by the glass at all: anything else stops one short of `LEAD`, and the ledger says why.
+
+The glass range is the prospect's own, not a fixed figure. It is on for a prospect a rep loaded (`glassFirst()`), whose words Vinny writes live. The built-in sample and the website's demo keep the earlier scoring until their written briefs are redone for fit 2.0, since moving their scores would leave shortlisted bottles with no words; `GLASS_FIRST` forces it either way for a test.
+
+## The story
+
+Martin, 4 Dec 2026: learning should be fuller, as the restaurants' training is. For a list like Canoe's the harvest, the terroir and how a wine is made are selling points, and a good story sells a bottle.
+
+A wine's lesson has a card, The story (`SellerStoryCard`), written once when the rep asks (`SellerStory` in `seller-practice.js`, purpose `seller_story`, `prompts/seller-story.txt`, on the writing model, kept on the device per wine and year as `vagency_story_v1`): three things that sell it, the house, the season for its year, the place, how it's made, and a question a sommelier might ask with its answer.
+
+It is written from what the model knows of the house and the year, beside the listing's own fields and the knowledge base's checked lines, and told to give null for anything it wouldn't stake a rep's reputation on. `clean` shows only whole pieces that don't hedge, name a source, or state a score, a medal, an award or an amount; a wine with no year gets no season. These are not checked facts and the card says so. Points and awards need a checked source and are not written from memory. A winemaker's own stories, the kind an agency hears first hand, have nowhere to go yet: a field for the agency's own notes per wine is the next step, with spirits and questions built from the story.
+
 ## Feedback
 
 For Vinterest's own team, and only while signed in to the shared space. A right click on any part of Agency (a hold of about two thirds of a second on a phone) opens a large box asking what should change there; Save keeps the note on the server. Signed out nothing happens and the browser's own menu shows. A field being typed in keeps the browser's menu (paste, spelling), and Shift with a right click always does.

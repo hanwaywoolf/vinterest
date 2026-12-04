@@ -626,7 +626,7 @@ test('signed in, the catalogue is the prospect\'s own market: its prices, its li
   const serve = async (route) => { const b = JSON.parse(route.request().postData() || '{}'), out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
     if (!/^Basic /.test(route.request().headers().authorization || '')) return out(401, { error: 'no' });
     if (b.op === 'login') return out(200, { user: 'carey' }); if (b.op === 'list') return out(200, { prospects: [] }); if (b.op === 'save') return out(200, { ok: true, updated_at: 't', added_by: 'carey' });
-    if (b.op === 'markets') return out(200, { markets: Object.keys(docs).map((m) => ({ agency: 'charton', market: m, name: docs[m].agency.market, items: docs[m].items.length })) });
+    if (b.op === 'markets') return out(200, { markets: Object.keys(docs).filter((m) => docs[m]).map((m) => ({ agency: 'charton', market: m, name: docs[m].agency.market, items: (docs[m].items || []).length })) });
     if (b.op === 'catalogue') { asked.push(b.agency + ':' + b.market); return docs[b.market] && b.agency === 'charton' ? out(200, docs[b.market]) : out(404, { error: 'That catalogue isn\'t loaded.', code: 'no_catalogue' }); } return out(400, {}); };
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
   await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
@@ -650,6 +650,8 @@ test('signed in, the catalogue is the prospect\'s own market: its prices, its li
   expect(await page.getByTestId('seller-market-pick').last().getAttribute('data-market')).toBe('ALL'); await page.getByTestId('seller-market-pick').last().click();
   await expect.poll(async () => (await state()).code).toBe('ALL'); expect((await state()).n).toBe(N.length); await expect(page.getByTestId('seller-agency-switch')).toContainText('National');
   // Its Catalogue opens on every wine, not only the ones that fit this prospect.
+  // The Prospects menu has been open since sign-in and can sit over the tabs: close it first.
+  await page.getByTestId('seller-prospects').click(); await expect(page.getByTestId('seller-prospects-menu')).toHaveCount(0);
   await page.getByTestId('seller-tab-catalogue').click(); await expect(page.getByTestId('seller-filter-all')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByTestId('seller-row')).toHaveCount(N.length);
   // The prospect is in Vancouver: a bottle British Columbia lists is priced as it is there, whatever the home market asks.
   const bc = N.find((i) => i.where[0].market === 'ON' && i.where.some((w) => w.market === 'BC' && w.price !== i.price)), bcw = bc.where.find((w) => w.market === 'BC');
@@ -1276,4 +1278,40 @@ test("Martin's first notes: no past-their-best opening, the general list can be 
   // Another market has no such list, so no switch.
   expect(await page.evaluate(() => { window.VINTEREST_MARKET = 'uk'; return SellerMarket.retail(); })).toBeNull();
   expect(errors).toEqual([]);
+});
+
+test('by the glass first: a bottle that can be poured by the glass leads, and a gap at the top of the list counts for little', async ({ page }) => {
+  await page.route('**chgwebmedia**', (r) => r.abort()); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-brief]');
+  const r = await page.evaluate(() => { const was = SellerMatch.all().map((f) => [f.item.id, f.score]);
+    SellerMatch.GLASS_FIRST = true; SellerMatch._all = null; const all = SellerMatch.all().filter((f) => !f.out), gl = SellerMatch.list().filter(TeamData.byGlass).map((w) => SellerMatch._m(w.glass)), gmax = Math.max(...gl);
+    const sweet = (f) => ['sweet', 'fortified'].includes(f.shape.kind), glassy = (f) => f.fills.some((o) => o.kind === 'glass');
+    const out = { on: SellerMatch.glassFirst(), leads: all.filter((f) => f.score >= SellerMatch.LEAD).map((f) => glassy(f) || sweet(f)), pours: all.filter((f) => f.fills.some((o) => o.pour)).map((f) => f.landing.glass <= gmax),
+      top: all.filter((f) => f.reasons.some((x) => /nine in ten/.test(x.text))).length, sums: all.every((f) => !f.fills.length || f.score === Math.max(0, Math.min(99, 30 + f.reasons.reduce((a, x) => a + x.pts, 0)))), short: SellerMatch.shortlist().slice(0, 4).map((f) => glassy(f) || sweet(f)) };
+    SellerMatch.GLASS_FIRST = null; SellerMatch._all = null; out.off = SellerMatch.glassFirst(); out.back = JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score])) === JSON.stringify(was); return out; });
+  expect(r.on).toBe(true); expect(r.leads.length).toBeGreaterThan(0); expect(r.leads.every(Boolean)).toBe(true); expect(r.pours.length).toBeGreaterThan(0); expect(r.pours.every(Boolean)).toBe(true);
+  expect(r.top).toBeGreaterThan(0); expect(r.sums).toBe(true); expect(r.short.every(Boolean)).toBe(true);
+  // The sample keeps the earlier scoring until its written brief is redone.
+  expect(r.off).toBe(false); expect(r.back).toBe(true);
+});
+
+test("the story: Vinny writes a wine's house, year, place and selling points once, and a piece that hedges or claims a score is never shown", async ({ page }) => {
+  await open(page, { width: 1280, height: 900 });
+  await page.evaluate(() => { window.__sent = []; window.claude = { complete: (o) => { window.__sent.push({ purpose: o.purpose, text: o.messages[0].content });
+    return Promise.resolve(JSON.stringify({ story: 'The family has farmed these slopes for five generations, and the youngest now makes the wine.', vintage: 'A warm, dry season gave small berries and ripe tannins across the region.',
+      place: 'The vineyard reportedly sits on old river gravel, which is said to drain fast.', making: 'It scored 95 points after eighteen months in French oak.',
+      sell: ['It comes from a single hillside farmed by one family.', 'It won a gold medal last year.', 'The oak is old, so the fruit leads.'], ask: { q: 'Is it filtered?', a: 'It is bottled without filtration, so a little sediment is normal.' } })); } }; });
+  await page.getByTestId('seller-next-practise').click(); await page.getByTestId('seller-learn-start').first().click();
+  await expect(page.getByTestId('seller-story')).toBeVisible(); await expect(page.getByTestId('seller-story-text')).toHaveCount(0);
+  await page.getByTestId('seller-story-write').click(); await expect(page.getByTestId('seller-story-text')).toBeVisible();
+  await expect(page.getByTestId('seller-story-story')).toContainText('five generations'); await expect(page.getByTestId('seller-story-ask')).toContainText('Is it filtered?');
+  // A hedged piece, a score and an award are dropped whole.
+  await expect(page.getByTestId('seller-story-place')).toHaveCount(0); await expect(page.getByTestId('seller-story-making')).toHaveCount(0); await expect(page.getByTestId('seller-story-sell')).toHaveCount(2);
+  await expect(page.getByTestId('seller-story-text')).not.toContainText(/points|medal|reportedly/);
+  const sent = await page.evaluate(() => window.__sent); expect(sent.map((s) => s.purpose)).toEqual(['seller_story']); expect(sent[0].text).toContain('Never state a critic'); expect(sent[0].text).not.toMatch(/\{\{/);
+  // A wine with no year gets no season; kept on the device, so going back in asks nothing more.
+  expect(await page.evaluate(() => { const i = SellerCatalogue.wines().find((w) => !w.vintage) || { id: 'x', vintage: null }; return !!(SellerStory.clean({ vintage: 'A warm, dry season gave small berries and ripe tannins.' }, i) || {}).vintage; })).toBe(false);
+  await page.reload(); await page.waitForSelector('[data-testid=seller-brief]'); await page.evaluate(() => { window.__sent = []; window.claude = { complete: () => { window.__sent.push(1); return Promise.reject(new Error('no')); } }; });
+  await page.getByTestId('seller-next-practise').click(); await page.getByTestId('seller-learn-start').first().click(); await expect(page.getByTestId('seller-story-story')).toContainText('five generations');
+  expect(await page.evaluate(() => window.__sent.length)).toBe(0);
 });

@@ -89,6 +89,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   team_special: 4096,      // team-shift.js TeamShift.read — tonight's specials from a photo of the chef's board or a typed note, each paired from the list (prompts/team-special.txt)
   // Vinterest Agency (seller-*.js, docs/seller.md), open while it's a prototype like the team purposes:
   seller_ask: 900,         // seller-ask.js SellerAsk.ask — Ask Vinny in Seller: a quick answer for a rep mid-visit, from what we hold (prompts/seller-ask.txt)
+  seller_story: 2000,      // seller-practice.js SellerStory.write — a wine's story for the rep to learn: the house, the year, the place, how it's made, selling points (prompts/seller-story.txt)
   seller_buyer: 900,       // seller-practice.js SellerPractice.reply — the buyer role-play: the buyer's next line, or the close and the rep's mark (prompts/seller-buyer.txt)
   seller_read: 16384,      // seller-intake.js SellerIntake.read — a prospect's wine list, menu or cocktail list (PDF or photo) -> its wines, dishes or cocktails as printed
   seller_prospect: 8192,   // seller-prospect.js SellerProspect.analyse — Seller's own reading of a prospect's printed list and menu: a style and shop price per wine, the list's pours for each dish (prompts/seller-prospect-*.txt)
@@ -104,7 +105,7 @@ const CLAUDE_PURPOSE_LIMITS = {
    make the quiz banks' wrong answers any less obvious; the quiz prompts' own rule about them does. Refusal
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
-const PURPOSE_EFFORT = { seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
+const PURPOSE_EFFORT = { seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
 function modelOptions(model, purpose, env) {
   if (!/^claude-(sonnet|opus|fable)-5/.test(model)) return { body: {}, betas: [] };
   const effort = env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
@@ -166,7 +167,7 @@ function modelFor(purpose, env, draft) {
 const THINKING_DOUBLED = { seller_brief: 1, seller_prospect: 1, team_list: 1, team_menu: 1, team_cards: 1, team_cocktails: 1, team_pairings: 1, team_fix: 1, team_review: 1, team_dishes: 1, team_special: 1, team_plan: 1, team_buyer: 1 };
 // The short team answers (a guest's line with its choices, Ask Vinny, a marked answer) were sized for a model that
 // doesn't think: on Opus the thinking used the whole cap and the answer came back cut off mid-JSON. They get room.
-const THINKING_FLOOR = { seller_ask: 4096, seller_buyer: 4096, team_vinny: 4096, team_guest: 4096, team_grade: 2048 };
+const THINKING_FLOOR = { seller_story: 6144, seller_ask: 4096, seller_buyer: 4096, team_vinny: 4096, team_guest: 4096, team_grade: 2048 };
 function thinkingCap(model, purpose, cap) {
   if (!/^claude-(opus|fable)-5/.test(model)) return cap;
   if (THINKING_DOUBLED[purpose]) return cap * 2;
