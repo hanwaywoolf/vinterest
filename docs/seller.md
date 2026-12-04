@@ -60,6 +60,8 @@ An agency read across several markets has one catalogue per market, kept in Supa
 
 **The cut.** `cutMarket(agency, market)` in `scripts/seller-catalogue.mjs` makes one market's catalogue in the shape the app reads: a listing with a price that isn't duty free, its product's sheet fields, the estimates where the sheet has none (each field's `basis` says which), that market's price and stock, and the LCBO link in Ontario only. `npm run seller:catalogue -- charton` writes the home market's (Ontario) to `data/seller-charton.json`, the file in the build, so signed out and signed in show the same Ontario catalogue.
 
+**Every market together.** Beside the provinces is a national catalogue (market code `ALL`, "National (all)", `cutAll`): each product, year and size once, 1,130 of them, whichever provinces list it. One figure has to stand as its price, so it is the home market's where that lists the bottle, else the largest market's that does, and `where` on the item names every province listing it with its price there; the wine card shows that as "Listed in". It is the last choice in the switch and only ever the rep's pick for a prospect: a prospect is never placed in it by where it is. An agency's listing count leaves it out, since it holds the same bottles once.
+
 **The tables** (`supabase/migrations/0014_agency_catalogue.sql`, applied 3 Dec 2026; row-level security on with no policy, so only the Worker's and the loader's server key reach them):
 
 - `agency_catalogues`: a row per agency and market, with the market's name, the catalogue's `agency` block as `meta`, and its counts.

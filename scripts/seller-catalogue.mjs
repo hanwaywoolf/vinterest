@@ -108,11 +108,37 @@ export function marketsOf(key) {
   const n = {}; national(key).listings.filter(offered).forEach((l) => { n[l.market] = (n[l.market] || 0) + 1; });
   return Object.keys(n).filter((m) => MARKET_NAMES[m]).sort((a, b) => n[b] - n[a]);
 }
+// Every market together (market code ALL): one entry for each product, year and size, whichever provinces list it.
+// Its price and stock are the home market's where that lists it, else the largest market's that does, and `where`
+// names every province listing it with its price there, so the one figure shown is never taken for a national price.
+export const ALL = 'ALL', ALL_NAME = 'National (all)';
+const RANK = { available: 0, 'warehouse-only': 1, 'store-only': 2, 'on-order': 3 };
+function cutAll(key) {
+  const A = AGENCIES[key], N = national(key), order = [NATIONAL[key].home, ...marketsOf(key)], at = (m) => { const k = order.indexOf(m); return k < 0 ? 99 : k; };
+  const groups = new Map();
+  N.listings.filter((l) => MARKET_NAMES[l.market] && offered(l)).forEach((l) => { const k = `${l.product}|${l.vintage || ''}|${l.ml}`; (groups.get(k) || groups.set(k, []).get(k)).push(l); });
+  const lead = [], where = new Map();
+  groups.forEach((ls) => {
+    ls.sort((a, b) => at(a.market) - at(b.market) || (RANK[a.status] ?? 4) - (RANK[b.status] ?? 4));
+    const seen = new Set(), w = ls.filter((l) => !seen.has(l.market) && seen.add(l.market)).map((l) => ({ market: l.market, name: MARKET_NAMES[l.market], price: l.price, status: l.status }));
+    lead.push(ls[0]); where.set(ls[0], w);
+  });
+  const out = cutListings(key, lead, (l) => l.market);
+  out.items.forEach((i) => { i.where = where.get(i._l); delete i._l; });
+  return { agency: { ...A.agency, market: ALL_NAME, marketCode: ALL, source: `${A.agency.source.replace(/ Ontario catalogue/, ' catalogue')}, every market`, fetched: N.fetched }, items: out.items };
+}
 export function cutMarket(key, market) {
+  if (market === ALL) return cutAll(key);
+  const A = AGENCIES[key], N = national(key), out = cutListings(key, N.listings.filter((l) => l.market === market && offered(l)), () => market);
+  out.items.forEach((i) => { delete i._l; });
+  const name = MARKET_NAMES[market] || market;
+  return { agency: { ...A.agency, market: name, marketCode: market, source: `${A.agency.source.replace(/ Ontario catalogue/, ' catalogue')}, ${name}`, fetched: N.fetched }, items: out.items };
+}
+function cutListings(key, listings, marketOf) {
   const A = AGENCIES[key], N = national(key), P = new Map(N.products.map((p) => [p.id, p])), seen = new Set(), items = [];
-  const rank = { available: 0, 'warehouse-only': 1, 'store-only': 2, 'on-order': 3 };
-  N.listings.filter((l) => l.market === market && offered(l)).sort((a, b) => (rank[a.status] ?? 4) - (rank[b.status] ?? 4) || (b.vintage || 0) - (a.vintage || 0)).forEach((l) => {
-    const p = P.get(l.product), w = p && p.written, cspc = String(l.cspc || '').trim();
+  const rank = RANK;
+  listings.slice().sort((a, b) => (rank[a.status] ?? 4) - (rank[b.status] ?? 4) || (b.vintage || 0) - (a.vintage || 0)).forEach((l) => {
+    const p = P.get(l.product), w = p && p.written, cspc = String(l.cspc || '').trim(), market = marketOf(l);
     if (!p || !w || !cspc || seen.has(cspc) || (w.kind !== 'wine' && w.kind !== 'spirit')) return;
     seen.add(cspc);
     const spirit = w.kind === 'spirit', vs = p.vintages || [], v = vs.find((x) => String(x.year || '') === String(l.vintage || '')) || vs.find((x) => x.taste) || vs[0] || {};
@@ -133,10 +159,10 @@ export function cutMarket(key, market) {
       notes: { taste: clean(v.taste), food: clean(v.food), made: clean(v.made), vines: clean(v.vines) },
       house: clean(h.about || '').slice(0, 700), img: p.img || null, houseLogo: h.logo || null,
       lcbo: market === 'ON' && l.link ? `https://www.lcbo.com/en/catalogsearch/result/#q=${encodeURIComponent(cspc)}&t=Products&sort=relevancy&layout=card` : null,
+      _l: l,
     });
   });
-  const name = MARKET_NAMES[market] || market;
-  return { agency: { ...A.agency, market: name, marketCode: market, source: `${A.agency.source.replace(/ Ontario catalogue/, ' catalogue')}, ${name}`, fetched: N.fetched }, items };
+  return { items };
 }
 function cutHome(key) {
   const A = AGENCIES[key], out = cutMarket(key, NATIONAL[key].home), items = out.items, n = (f) => items.filter(f).length;

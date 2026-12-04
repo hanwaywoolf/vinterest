@@ -34,7 +34,9 @@ const SellerAgency = {
      menu has them at once next time); `ensure` puts the wanted market's catalogue in place, fetching it once a
      visit, and says so on `vinterest:seller-brief`. Signed out, or before anything is loaded, it is the build's. */
   MKEY:'vagency_markets_v1', _cur:null, _docs:{}, _run:0, loading:null, error:null,
-  markets(id){ id=id||this.id(); try{ const j=JSON.parse(SellerDevice.get(this.MKEY)||'null'); return (j&&Array.isArray(j[id])&&j[id])||[]; }catch(e){ return []; } },
+  ALL:'ALL',
+  /* The markets loaded for an agency: each province or state, then every market together (ALL) last. */
+  markets(id){ id=id||this.id(); try{ const j=JSON.parse(SellerDevice.get(this.MKEY)||'null'), ms=(j&&Array.isArray(j[id])&&j[id])||[]; return [...ms.filter(m=>m.market!==this.ALL),...ms.filter(m=>m.market===this.ALL)]; }catch(e){ return []; } },
   built(){ return (this._file(this.id()).agency||{}).marketCode||null; },
   market(){ return (this.file(this.id()).agency||{}).marketCode||null; },
   want(){ if(typeof SellerCloud==='undefined'||!SellerCloud.signedIn()) return null; const ms=this.markets(), has=c=>!!c&&ms.some(m=>m.market===c); if(!ms.length) return null;
@@ -53,8 +55,8 @@ const SellerAgency = {
   /* The rep's own choice of market for this prospect (kept with it), or back to where the prospect is. */
   pick(code){ try{ SellerProspect.note('market',code||null); }catch(e){} return this.ensure(); },
   /* An agency as the switch names it. Signed in with several markets loaded, its count is every market's listings
-     together and it says how many markets, since the file in the build is only one of them. */
-  of(id){ const d=this._file(id)||{}, a=d.agency||{}, ms=typeof SellerCloud!=='undefined'&&SellerCloud.signedIn()?this.markets(id):[], many=ms.length>1;
+     together (the national catalogue aside, which holds the same bottles once) and it says how many markets, since the file in the build is only one of them. */
+  of(id){ const d=this._file(id)||{}, a=d.agency||{}, ms=(typeof SellerCloud!=='undefined'&&SellerCloud.signedIn()?this.markets(id):[]).filter(m=>m.market!==this.ALL), many=ms.length>1;
     return {id,name:a.name||id,market:many?`${ms.length} markets`:a.market||'',logo:a.logo||'/agency/brand/awsm.svg',count:many?ms.reduce((n,m)=>n+(m.items||0),0):(d.items||[]).length}; },
   logo(){ return this.of(this.id()).logo; },
   /* The agencies to switch between: one entry per name, so a build with one portfolio offers no switch. */

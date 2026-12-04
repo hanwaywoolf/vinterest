@@ -614,10 +614,15 @@ test('the Worker serves an agency\'s markets and one market\'s catalogue, behind
 test('signed in, the catalogue is the prospect\'s own market: its prices, its listings, and the rep can show another', async ({ browser }) => {
   test.setTimeout(60000);
   const { cutMarket, marketsOf } = await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'scripts', 'seller-catalogue.mjs')).href);
-  const docs = Object.fromEntries(marketsOf('charton').map((m) => [m, cutMarket('charton', m)])), asked = [];
+  // The server lists the national catalogue first (it is the largest); the menu puts it after the provinces.
+  const provinces = marketsOf('charton'), docs = Object.fromEntries(['ALL', ...provinces].map((m) => [m, cutMarket('charton', m)])), asked = [];
+  // Every market together: each bottle once, with every province that lists it and its price there.
+  const N = docs.ALL.items, sold = new Set(provinces.flatMap((m) => docs[m].items.map((i) => i.id)));
+  expect(docs.ALL.agency.marketCode).toBe('ALL'); expect(new Set(N.map((i) => i.id)).size).toBe(N.length); expect(N.length).toBeGreaterThan(docs.QC.items.length); expect(N.every((i) => sold.has(i.id) && i.where.length && i.where.every((w) => w.price > 0 && w.name))).toBe(true);
+  expect(N.filter((i) => i.where.some((w) => w.market === 'ON')).every((i) => i.where[0].market === 'ON' && i.price === i.where[0].price)).toBe(true); expect(N.some((i) => i.where.length > 2)).toBe(true);
   // The file in the build is the home market's cut of the same source, so signed out and signed in agree there.
   expect(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'seller-charton.json'), 'utf8'))).toEqual(JSON.parse(JSON.stringify(docs.ON)));
-  expect(Object.keys(docs).length).toBeGreaterThanOrEqual(6); expect(docs.BC.agency.market).toBe('British Columbia'); expect(docs.BC.items.every((i) => i.price > 0 && !i.lcbo && /^c-/.test(i.id))).toBe(true);
+  expect(provinces.length).toBeGreaterThanOrEqual(6); expect(docs.BC.agency.market).toBe('British Columbia'); expect(docs.BC.items.every((i) => i.price > 0 && !i.lcbo && /^c-/.test(i.id))).toBe(true);
   const serve = async (route) => { const b = JSON.parse(route.request().postData() || '{}'), out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
     if (!/^Basic /.test(route.request().headers().authorization || '')) return out(401, { error: 'no' });
     if (b.op === 'login') return out(200, { user: 'carey' }); if (b.op === 'list') return out(200, { prospects: [] }); if (b.op === 'save') return out(200, { ok: true, updated_at: 't', added_by: 'carey' });
@@ -640,10 +645,15 @@ test('signed in, the catalogue is the prospect\'s own market: its prices, its li
   // The rep shows Alberta's for this prospect, then goes back to where the prospect is; each market is fetched once.
   await page.getByTestId('seller-agency-switch').click(); await expect(page.getByTestId('seller-market-pick')).toHaveCount(Object.keys(docs).length);
   // The agency's own line counts every market's listings, not only the one in the build.
-  const all = Object.values(docs).reduce((n, d) => n + d.items.length, 0); await expect(page.locator('[data-testid=seller-agency-pick][data-id=charton]')).toContainText(`${all.toLocaleString('en-CA')} listings · ${Object.keys(docs).length} markets`);
+  const all = provinces.reduce((n, m) => n + docs[m].items.length, 0); await expect(page.locator('[data-testid=seller-agency-pick][data-id=charton]')).toContainText(`${all.toLocaleString('en-CA')} listings · ${provinces.length} markets`);
+  // The national catalogue is the last choice, after the provinces; picked, it is every market's bottles and a wine's card says where it's listed.
+  expect(await page.getByTestId('seller-market-pick').last().getAttribute('data-market')).toBe('ALL'); await page.getByTestId('seller-market-pick').last().click();
+  await expect.poll(async () => (await state()).code).toBe('ALL'); expect((await state()).n).toBe(N.length); await expect(page.getByTestId('seller-agency-switch')).toContainText('National');
+  const wide = N.find((i) => i.where.length > 2); expect(await page.evaluate((id) => SellerCatalogue.items().find((i) => i.id === id).where.map((w) => w.market), wide.id)).toEqual(wide.where.map((w) => w.market));
+  await page.getByTestId('seller-agency-switch').click();
   await page.locator('[data-testid=seller-market-pick][data-market=AB]').click(); await expect.poll(async () => (await state()).code).toBe('AB'); expect((await state()).n).toBe(docs.AB.items.length);
   await page.getByTestId('seller-agency-switch').click(); await page.getByTestId('seller-market-auto').click(); await expect.poll(async () => (await state()).code).toBe('BC');
-  expect(asked).toEqual(['charton:ON', 'charton:BC', 'charton:AB']);
+  expect(asked).toEqual(['charton:ON', 'charton:BC', 'charton:ALL', 'charton:AB']);
   // Back on Eloise it is Ontario's again; the other agency has no markets on the server and keeps its own file.
   await page.evaluate(() => SellerProspect.open('eloise')); expect((await state()).code).toBe('ON');
   // A market that can't be loaded says so and shows the build's catalogue.
