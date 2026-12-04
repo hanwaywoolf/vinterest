@@ -8,7 +8,7 @@ const SELLER_TABS=[{k:'brief',label:'Brief'},{k:'shortlist',label:'Shortlist'},{
 /* On a phone the app is four screens (docs/seller.md "On a phone"): the meeting, the shortlist, practice and what
    happened. Everything else is laid out for a larger screen and says so at the foot. */
 const SELLER_PHONE=[{k:'sheet',label:'Meeting'},{k:'shortlist',label:'Shortlist'},{k:'practise',label:'Practise'},{k:'visit',label:'After'}];
-function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.useState('brief'), [focus,setFocus]=React.useState(null), [card,setCard]=React.useState(null), [intake,setIntake]=React.useState(false), [account,setAccount]=React.useState(false), scrollRef=React.useRef(null), [badLogo,setBadLogo]=React.useState(false);
+function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.useState('brief'), [focus,setFocus]=React.useState(null), [card,setCard]=React.useState(null), [intake,setIntake]=React.useState(false), [account,setAccount]=React.useState(false), [notes,setNotes]=React.useState(false), scrollRef=React.useRef(null), [badLogo,setBadLogo]=React.useState(false);
   // The brief is drawn again when its words change hands (Vinny wrote it, or the other writer was picked).
   const [words,setWords]=React.useState(0);
   React.useEffect(()=>{ const h=()=>setWords(n=>n+1); window.addEventListener('vinterest:seller-brief',h); return ()=>window.removeEventListener('vinterest:seller-brief',h); },[]);
@@ -20,7 +20,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
   const go=(k,id)=>{ setCard(null); setFocus(id||null); setTab(k); };
   // A prospect built from the rep's files opens on its brief, and Vinny starts writing it straight away.
   const built=()=>{ setIntake(false); go('brief'); SellerVinny.write().catch(()=>{}).then(()=>{ if(SellerBar.unwritten().length) return SellerBar.write(); }).catch(()=>{}); };
-  const fresh=<SellerProspects go={go} fresh={()=>setIntake(true)}/>;
+  const fresh=<SellerProspects go={go} fresh={()=>setIntake(true)} notes={()=>setNotes(true)}/>;
   // A tab opens at its top, unless it was opened on a bottle (which scrolls itself into view).
   React.useLayoutEffect(()=>{ if(scrollRef.current&&!focus) scrollRef.current.scrollTop=0; },[tab]);
   return <DeckTheme.Provider value={T}>
@@ -30,7 +30,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10}}>
           <SellerLogo size={13}/>
           <div style={{display:'flex',alignItems:'center',gap:8,minWidth:0}}>
-            <SellerProspects go={go} fresh={()=>setIntake(true)} label={B.venue.name}/>
+            <SellerProspects go={go} fresh={()=>setIntake(true)} notes={()=>setNotes(true)} label={B.venue.name}/>
             <TeamBtn small primary onClick={()=>askCtl[1](true)} testid="seller-ask-open">Ask Vinny</TeamBtn></div>
         </div>
         <div role="tablist" style={{display:'flex',marginTop:8}}>{tabs.map(t=><div key={t.k} role="tab" aria-selected={at===t.k} data-testid={'seller-tab-'+t.k} onClick={()=>go(t.k)} style={{flex:1,textAlign:'center',padding:'11px 2px 12px',fontSize:'11px',letterSpacing:'0.1em',textTransform:'uppercase',fontWeight:500,fontFamily:C.P,color:at===t.k?T.ink:T.mid,borderBottom:`2px solid ${at===t.k?acc:'transparent'}`,cursor:'pointer',whiteSpace:'nowrap'}}>{t.label}{t.k==='shortlist'&&<span data-testid="seller-tab-count"> ({B.shortlist.length})</span>}</div>)}</div>
@@ -63,6 +63,8 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
       {intake?<ScreenErrorBoundary><SellerIntakeScreen close={()=>setIntake(false)} done={built} start={typeof intake==='object'?intake:null}/></ScreenErrorBoundary>
         :!account&&<ScreenErrorBoundary><SellerAskVinny tab={at} card={card} show={setCard} ctl={phone?askCtl:null}/></ScreenErrorBoundary>}
+      <ScreenErrorBoundary><SellerFeedbackLayer tab={at} card={card}/></ScreenErrorBoundary>
+      {notes&&<ScreenErrorBoundary><SellerFeedbackList close={()=>setNotes(false)}/></ScreenErrorBoundary>}
     </div>
   </DeckTheme.Provider>; }
 // The prospect: Seller's own file for it (seller-prospect.js), built from the list, cocktails and menu the seller gave

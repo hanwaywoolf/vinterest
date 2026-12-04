@@ -1119,6 +1119,66 @@ test('Vinny writes one thing to say for each spirit, and a line that breaks the 
   expect(held).toEqual([true, null, null]);
 });
 
+test('feedback: signed in, a right click or a long hold opens a box, the note is saved with where it was left, and the list marks it done', async ({ browser }) => {
+  const rows = [], sent = [];
+  const serve = async (route) => { const b = JSON.parse(route.request().postData() || '{}'), out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
+    if (!/^Basic /.test(route.request().headers().authorization || '')) return out(401, { error: 'no' });
+    if (b.op === 'login') return out(200, { user: 'martin' }); if (b.op === 'list') return out(200, { prospects: [] }); if (b.op === 'markets') return out(200, { markets: [] });
+    if (b.op === 'feedback_add') { sent.push(b); rows.unshift({ id: '00000000-0000-4000-8000-00000000000' + rows.length, note: b.note, status: 'open', tab: b.tab, target: b.target, snippet: b.snippet, context: b.context, added_by: 'martin', created_at: '2026-12-04T10:00:00Z' }); return out(200, { ok: true }); }
+    if (b.op === 'feedback_list') return out(200, { feedback: rows });
+    if (b.op === 'feedback_set') { const r = rows.find((x) => x.id === b.id); r.status = b.status; return out(200, { ok: true }); } return out(200, { ok: true }); };
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true }), page = await ctx.newPage(); await page.route('**/agency-api', serve);
+  await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-root]');
+  // Signed out, a right click is the browser's own and nothing opens.
+  await page.getByTestId('seller-venue').click({ button: 'right' }); await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0);
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-shared-in').click(); await page.getByTestId('seller-shared-user').fill('martin'); await page.getByTestId('seller-shared-pass').fill('x'); await page.getByTestId('seller-shared-go').click();
+  await expect(page.getByTestId('seller-feedback-menu')).toBeVisible(); await page.getByTestId('seller-prospects').click(); await expect(page.getByTestId('seller-feedback-menu')).toHaveCount(0);
+  // Signed in: a right click on the venue's name opens the box, which says where it is; Save sends the note with its place.
+  await page.getByTestId('seller-venue').click({ button: 'right' }); await expect(page.getByTestId('seller-feedback-box')).toBeVisible(); await expect(page.getByTestId('seller-feedback-where')).toContainText('seller-venue');
+  const box = await page.getByTestId('seller-feedback-note').boundingBox(); expect(box.height).toBeGreaterThanOrEqual(300);
+  await page.getByTestId('seller-feedback-note').fill('The city should be on its own line.'); await page.getByTestId('seller-feedback-save').click();
+  await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0); expect(sent).toHaveLength(1);
+  expect(sent[0].note).toBe('The city should be on its own line.'); expect(sent[0].tab).toBe('brief'); expect(sent[0].target).toContain('seller-venue'); expect(sent[0].snippet).toContain('Eloise'); expect(sent[0].context.prospect).toBe('Eloise'); expect(sent[0].context.screen).toBe('1440×900');
+  // A field being typed in keeps the browser's menu, and Shift with a right click does too.
+  await page.getByTestId('seller-tab-catalogue').click(); await page.getByTestId('seller-search').click({ button: 'right' }); await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0);
+  await page.getByTestId('seller-row').first().click({ button: 'right', modifiers: ['Shift'] }); await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0);
+  // A long hold on a row opens it too, filed under the row's bottle; a short touch or a drag doesn't.
+  const hold = (ms, dx) => page.evaluate(async ([ms, dx]) => { const el = document.querySelector('[data-testid=seller-row]'), r = el.getBoundingClientRect(), T = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: r.top + 10 });
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [T(r.left + 60)] })); if (dx) el.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [T(r.left + 60 + dx)] }));
+    await new Promise((res) => setTimeout(res, ms)); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [] })); }, [ms, dx]);
+  await hold(200); await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0); await hold(800, 40); await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0);
+  await hold(800); await expect(page.getByTestId('seller-feedback-box')).toBeVisible(); await page.getByTestId('seller-feedback-note').fill('Show the vintage here.'); await page.keyboard.press('Control+Enter');
+  await expect(page.getByTestId('seller-feedback-box')).toHaveCount(0); expect(sent).toHaveLength(2); expect(sent[1].tab).toBe('catalogue'); expect(sent[1].target).toContain('seller-row'); expect(sent[1].context.wine).toMatch(/\S/);
+  // The list: both notes open, newest first; Done moves one across, and the open ones copy as text.
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-feedback-menu').click();
+  await expect(page.getByTestId('seller-feedback-row')).toHaveCount(2); await expect(page.getByTestId('seller-feedback-row').first()).toContainText('Show the vintage here.'); await expect(page.getByTestId('seller-feedback-row').first()).toContainText('martin');
+  await page.getByTestId('seller-feedback-flip').first().click(); await expect(page.getByTestId('seller-feedback-row')).toHaveCount(1); expect(rows.find((r) => r.note === 'Show the vintage here.').status).toBe('done');
+  await page.getByTestId('seller-feedback-done').click(); await expect(page.getByTestId('seller-feedback-row')).toHaveCount(1); await expect(page.getByTestId('seller-feedback-row')).toContainText('Show the vintage here.');
+  expect(await page.evaluate(() => SellerFeedback.list().then((r) => SellerFeedback.text(r)))).toMatch(/^1\. The city should be on its own line\.\n   martin · 2026-12-04 · on brief · Eloise/);
+  await ctx.close();
+});
+
+test('the Worker keeps feedback behind the shared sign-in and checks what it is sent', async () => {
+  const path = require('path'), fs = require('fs');
+  const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-feedback-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
+  const seen = [], real = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => { seen.push({ path: String(u).split('/rest/v1/')[1], method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
+    return new Response(JSON.stringify(init.method === 'POST' ? [{ id: '11111111-2222-4333-8444-555555555555', created_at: 't' }] : []), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  const env = { AGENCY_USERS: '{"carey":"grape-press-1"}', SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
+  const call = async (b, auth) => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(b) }), env, { waitUntil() {} }); return { status: r.status, j: await r.json() }; };
+  try {
+    expect((await call({ op: 'feedback_add', note: 'x' })).status).toBe(401); expect((await call({ op: 'feedback_list' })).status).toBe(401); expect(seen).toEqual([]);
+    expect((await call({ op: 'feedback_add', note: '   ' }, 'carey:grape-press-1')).status).toBe(400);
+    const a = await call({ op: 'feedback_add', note: ' Two lines\nkept. ', tab: 'brief', target: 'seller-venue', snippet: 'Eloise  ·  Toronto', context: { prospect: 'Eloise', nested: { a: 1 }, empty: '' }, added_by: 'someone-else' }, 'carey:grape-press-1');
+    expect(a.status).toBe(200); const row = seen[seen.length - 1];
+    expect(row.path).toBe('agency_feedback'); expect(row.body).toEqual({ note: 'Two lines\nkept.', tab: 'brief', target: 'seller-venue', snippet: 'Eloise · Toronto', context: { prospect: 'Eloise', nested: '[object Object]' }, added_by: 'carey' });
+    for (const bad of [{ id: 'nope', status: 'done' }, { id: '11111111-2222-4333-8444-555555555555', status: 'gone' }, { id: "11111111-2222-4333-8444-555555555555&x=1", status: 'done' }]) expect((await call({ op: 'feedback_set', ...bad }, 'carey:grape-press-1')).status).toBe(400);
+    expect((await call({ op: 'feedback_set', id: '11111111-2222-4333-8444-555555555555', status: 'done' }, 'carey:grape-press-1')).status).toBe(200);
+    const set = seen[seen.length - 1]; expect(set.method).toBe('PATCH'); expect(set.path).toBe('agency_feedback?id=eq.11111111-2222-4333-8444-555555555555'); expect(set.body.status).toBe('done'); expect(set.body.done_by).toBe('carey');
+    expect((await call({ op: 'feedback_list' }, 'carey:grape-press-1')).j.feedback).toEqual([]);
+  } finally { globalThis.fetch = real; }
+});
+
 test('a bottle on their list is matched to ours of the same colour and the nearest name, never the first that shares its words', async ({ page }) => {
   await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
   const p = PROSPECT(); p.id = 'p-rhone-1';
