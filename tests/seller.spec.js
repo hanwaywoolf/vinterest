@@ -639,6 +639,8 @@ test('signed in, the catalogue is the prospect\'s own market: its prices, its li
   await expect(page.getByTestId('seller-agency-switch')).toContainText('British Columbia');
   // The rep shows Alberta's for this prospect, then goes back to where the prospect is; each market is fetched once.
   await page.getByTestId('seller-agency-switch').click(); await expect(page.getByTestId('seller-market-pick')).toHaveCount(Object.keys(docs).length);
+  // The agency's own line counts every market's listings, not only the one in the build.
+  const all = Object.values(docs).reduce((n, d) => n + d.items.length, 0); await expect(page.locator('[data-testid=seller-agency-pick][data-id=charton]')).toContainText(`${all.toLocaleString('en-CA')} listings · ${Object.keys(docs).length} markets`);
   await page.locator('[data-testid=seller-market-pick][data-market=AB]').click(); await expect.poll(async () => (await state()).code).toBe('AB'); expect((await state()).n).toBe(docs.AB.items.length);
   await page.getByTestId('seller-agency-switch').click(); await page.getByTestId('seller-market-auto').click(); await expect.poll(async () => (await state()).code).toBe('BC');
   expect(asked).toEqual(['charton:ON', 'charton:BC', 'charton:AB']);

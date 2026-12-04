@@ -52,7 +52,10 @@ const SellerAgency = {
     return SellerCloud.markets().then(rows=>{ const by={}; rows.forEach(r=>{ (by[r.agency]=by[r.agency]||[]).push({market:r.market,name:r.name,items:r.items}); }); SellerDevice.set(this.MKEY,JSON.stringify(by)); }).catch(()=>{}).then(()=>this.ensure()); },
   /* The rep's own choice of market for this prospect (kept with it), or back to where the prospect is. */
   pick(code){ try{ SellerProspect.note('market',code||null); }catch(e){} return this.ensure(); },
-  of(id){ const d=this._file(id)||{}, a=d.agency||{}; return {id,name:a.name||id,market:a.market||'',logo:a.logo||'/agency/brand/awsm.svg',count:(d.items||[]).length}; },
+  /* An agency as the switch names it. Signed in with several markets loaded, its count is every market's listings
+     together and it says how many markets, since the file in the build is only one of them. */
+  of(id){ const d=this._file(id)||{}, a=d.agency||{}, ms=typeof SellerCloud!=='undefined'&&SellerCloud.signedIn()?this.markets(id):[], many=ms.length>1;
+    return {id,name:a.name||id,market:many?`${ms.length} markets`:a.market||'',logo:a.logo||'/agency/brand/awsm.svg',count:many?ms.reduce((n,m)=>n+(m.items||0),0):(d.items||[]).length}; },
   logo(){ return this.of(this.id()).logo; },
   /* The agencies to switch between: one entry per name, so a build with one portfolio offers no switch. */
   choices(){ const seen=new Set(); return this.IDS.map(id=>this.of(id)).filter(a=>a.count&&!seen.has(a.name)&&seen.add(a.name)); },
