@@ -109,8 +109,9 @@ export function marketsOf(key) {
   return Object.keys(n).filter((m) => MARKET_NAMES[m]).sort((a, b) => n[b] - n[a]);
 }
 // Every market together (market code ALL): one entry for each product, year and size, whichever provinces list it.
-// Its price and stock are the home market's where that lists it, else the largest market's that does, and `where`
-// names every province listing it with its price there, so the one figure shown is never taken for a national price.
+// As loaded, its price and stock are the home market's where that lists it, else the largest market's that does, and
+// `where` names every province listing it with its price, code and stock there; the app then leads with the open
+// prospect's own province wherever that lists the bottle (SellerAgency._led).
 export const ALL = 'ALL', ALL_NAME = 'National (all)';
 const RANK = { available: 0, 'warehouse-only': 1, 'store-only': 2, 'on-order': 3 };
 function cutAll(key) {
@@ -120,7 +121,7 @@ function cutAll(key) {
   const lead = [], where = new Map();
   groups.forEach((ls) => {
     ls.sort((a, b) => at(a.market) - at(b.market) || (RANK[a.status] ?? 4) - (RANK[b.status] ?? 4));
-    const seen = new Set(), w = ls.filter((l) => !seen.has(l.market) && seen.add(l.market)).map((l) => ({ market: l.market, name: MARKET_NAMES[l.market], price: l.price, status: l.status }));
+    const seen = new Set(), w = ls.filter((l) => !seen.has(l.market) && seen.add(l.market)).map((l) => ({ market: l.market, name: MARKET_NAMES[l.market], price: l.price, net: l.net ?? null, reduced: l.reduced ?? null, status: l.status, cspc: String(l.cspc || '').trim(), stock: { warehouse: l.warehouse || 0, store: l.store || 0 } }));
     lead.push(ls[0]); where.set(ls[0], w);
   });
   const out = cutListings(key, lead, (l) => l.market);

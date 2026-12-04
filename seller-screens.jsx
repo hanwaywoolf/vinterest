@@ -234,14 +234,16 @@ function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), phone
   </div>; }
 
 /* ---- the whole catalogue against this list ---- */
-function SellerCatalogueTab({B,open}){ const T=useTheme(), acc=_sAcc(), all=SellerMatch.all(), [f,setF]=React.useState('fit'), [q,setQ]=React.useState('');
+function SellerCatalogueTab({B,open}){ const T=useTheme(), acc=_sAcc(), all=SellerMatch.all(), nat=SellerAgency.market()===SellerAgency.ALL, [f,setF]=React.useState(nat?'all':'fit'), [q,setQ]=React.useState('');
+  // Every market together opens on every wine, best fit first; a single market opens on what fits this prospect.
+  React.useEffect(()=>{ setF(nat?'all':'fit'); },[nat]);
   const groups={fit:all.filter(x=>!x.out&&x.fills.length),none:all.filter(x=>!x.out&&!x.fills.length),out:all.filter(x=>x.out),all}, norm=s=>SellerMatch._norm(s);
   const rows=groups[f].filter(x=>!q||norm([x.item.producer,x.item.name,x.item.region,x.item.country,x.item.grapes.join(' '),x.item.cspc].join(' ')).includes(norm(q)));
   return <div data-testid="seller-catalogue">
     <div style={{marginBottom:18}}><div style={{fontSize:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>{B.agency.name}: <span style={{fontWeight:500,color:acc}}>{groups.fit.length} of {all.length}</span> listings have a place here.</div>
       <div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8}}>{B.agency.market} catalogue as of {SellerMarket.date(B.agency.fetched+'T12:00:00',{day:'numeric',month:'long',year:'numeric'})}. A row opens the wine's card.</div></div>
     <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:14}}>
-      {[['fit','Fit'],['none','No opening'],['out','Ruled out'],['all','All']].map(([k,l])=><_SPill key={k} on={f===k} onClick={()=>setF(k)} testid={'seller-filter-'+k}>{l} {groups[k].length}</_SPill>)}
+      {(nat?[['all','All'],['fit','Fit'],['none','No opening'],['out','Ruled out']]:[['fit','Fit'],['none','No opening'],['out','Ruled out'],['all','All']]).map(([k,l])=><_SPill key={k} on={f===k} onClick={()=>setF(k)} testid={'seller-filter-'+k}>{l} {groups[k].length}</_SPill>)}
       <input data-testid="seller-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search a wine, grape or place" aria-label="Search the catalogue" style={{flex:'1 1 200px',maxWidth:320,marginLeft:'auto',background:'transparent',border:'1px solid rgba(255,255,255,0.22)',color:T.ink,padding:'8px 12px',fontSize:14,fontFamily:C.P,borderRadius:0,outline:'none'}}/>
     </div>
     <div style={{border:`1px solid ${_sLine}`}}>{rows.map((x,k)=>{ const i=x.item, sup=SellerCatalogue.supply(i);
@@ -260,7 +262,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
   React.useEffect(()=>{ if(ref.current) ref.current.scrollTop=0; setBad(false); const k=e=>{ if(e.key==='Escape') close(); }; window.addEventListener('keydown',k); return ()=>window.removeEventListener('keydown',k); },[id]);
   if(!f) return null; const i=f.item, wine=i.kind==='wine', sup=SellerCatalogue.supply(i), A=n=>SellerCatalogue.money(n,2), talk=SellerMatch.talk(i), sib=SellerMatch.siblings(i), all=SellerMatch.all();
   const line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6}, sec=(label,body,right)=><div style={{marginTop:22}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:9}}><div style={{..._sCaps,color:T.mid}}>{label}</div>{right}</div>{body}</div>;
-  const facts=[[SellerMarket.get().sku,i.cspc],['UPC',i.upc],['Listing',i.listingLabel],['Listed in',i.where&&i.where.length?i.where.map(w=>`${w.name} ${A(w.price)}`).join(' · '):null],['Pack',`${i.ucs} × ${i.ml}ml`],['Net of tax',i.net?A(i.net):null],['Alcohol',i.abv?`${i.abv}%`:null],['Sugar',i.sugar!=null?`${i.sugar} g/L`:null],['Acidity',i.acidity!=null?`${i.acidity} g/L`:null],['pH',i.ph],['Serve at',i.temp?`${i.temp}°C`:null],['Ageing',i.ageing],['Designation',i.designation],['Certified',i.certs.join(', ')],['Supplier',i.supplier],['Vintage',i.vintage||(wine?'Not on the sheet':null)]].filter(x=>x[1]!=null&&x[1]!=='');
+  const facts=[[SellerMarket.get().sku,i.cspc],['UPC',i.upc],['Listing',i.listingLabel],['Price shown',i.priced||null],['Listed in',i.where&&i.where.length?i.where.map(w=>`${w.name} ${A(w.price)}`).join(' · '):null],['Pack',`${i.ucs} × ${i.ml}ml`],['Net of tax',i.net?A(i.net):null],['Alcohol',i.abv?`${i.abv}%`:null],['Sugar',i.sugar!=null?`${i.sugar} g/L`:null],['Acidity',i.acidity!=null?`${i.acidity} g/L`:null],['pH',i.ph],['Serve at',i.temp?`${i.temp}°C`:null],['Ageing',i.ageing],['Designation',i.designation],['Certified',i.certs.join(', ')],['Supplier',i.supplier],['Vintage',i.vintage||(wine?'Not on the sheet':null)]].filter(x=>x[1]!=null&&x[1]!=='');
   return <div data-testid="seller-card-layer" style={{position:'absolute',inset:0,zIndex:40,display:'flex',justifyContent:'flex-end'}}>
     <div onClick={close} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.62)'}}/>
     <div ref={ref} role="dialog" aria-modal="true" aria-label={_sName(i)} data-testid="seller-card" data-id={i.id} style={{position:'relative',width:'min(100%, 680px)',height:'100%',overflowY:'auto',background:'#060606',borderLeft:`1px solid ${_sLine}`,padding:'calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 40px)',..._sRule(T,i.type)}}>

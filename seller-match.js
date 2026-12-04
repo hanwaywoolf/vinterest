@@ -24,7 +24,9 @@ const SellerAgency = {
   id(){ if(this._id) return this._id; let q=null; try{ q=new URLSearchParams(location.search).get('agency'); }catch(e){}
     const ok=x=>this.IDS.includes(x); if(ok(q)) SellerDevice.set(this.KEY,q); const s=SellerDevice.get(this.KEY); return this._id=ok(q)?q:ok(s)?s:this.DEFAULT; },
   main(){ return this.id()===this.DEFAULT; },
-  _file(id){ return id==='charton'?_loadJSON('data/seller-charton.json'):_loadJSON('data/seller-awsm.json'); },
+  /* The file in the build, read once: everything worked out from a catalogue is kept by its identity. */
+  _files:{},
+  _file(id){ return this._files[id]||(this._files[id]=id==='charton'?_loadJSON('data/seller-charton.json'):_loadJSON('data/seller-awsm.json')); },
   /* The catalogue open: the market's own from the server once `ensure` has it, else the one in the build. */
   file(id){ return (id===this._id&&this._cur)||this._file(id); },
   /* ---- one catalogue per market, from the server (docs/seller.md "The catalogue on the server") ----
@@ -45,11 +47,21 @@ const SellerAgency = {
   _tell(){ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   ensure(){ const id=this.id(), w=this.want(), run=++this._run, was=this._cur; this.error=null;
     if(!w){ this._cur=null; this.loading=null; if(was) this._tell(); return Promise.resolve(false); }
-    const k=id+':'+w, have=this._docs[k]; if(have){ this._cur=have; this.loading=null; if(was!==have) this._tell(); return Promise.resolve(true); }
+    const k=id+':'+w, have=this._docs[k]; if(have){ this._cur=this._led(k,have); this.loading=null; if(was!==this._cur) this._tell(); return Promise.resolve(true); }
     this._cur=null; this.loading=(this.markets().find(m=>m.market===w)||{}).name||w; this._tell();
     return SellerCloud.catalogue(id,w).then(d=>{ if(d&&d.agency&&Array.isArray(d.items)&&d.items.length) this._docs[k]={agency:d.agency,items:d.items}; else throw new Error('That catalogue came back empty.');
-        if(run!==this._run) return false; this._cur=this._docs[k]; this.loading=null; this._tell(); return true; })
+        if(run!==this._run) return false; this._cur=this._led(k,this._docs[k]); this.loading=null; this._tell(); return true; })
       .catch(e=>{ if(run!==this._run) return false; this.loading=null; this.error=(e&&e.message)||'The catalogue could not be loaded.'; this._tell(); return false; }); },
+  /* Every market together leads with the prospect's own: where the province the prospect is in lists a bottle, that
+     listing's price, code, status and stock are the bottle's, and `priced` says whose price each one is. Kept per
+     province, so the catalogue keeps one identity while the prospect stays where it is. */
+  _leds:{},
+  _led(k,doc){ if((doc.agency||{}).marketCode!==this.ALL) return doc;
+    let area=null; try{ area=SellerMarket.area(TeamData.get().venue,this.markets().map(m=>m.market).filter(c=>c!==this.ALL)); }catch(e){}
+    const kk=k+':'+(area||''), have=this._leds[kk]; if(have&&have.from===doc) return have.doc;
+    const items=doc.items.map(i=>{ const ws=i.where||[], w=(area&&ws.find(x=>x.market===area))||ws[0]; if(!w) return i;
+      return {...i,price:w.price,net:w.net??null,reduced:w.reduced??null,status:w.status,cspc:w.cspc||i.cspc,stock:w.stock||i.stock,priced:w.name,where:[w,...ws.filter(x=>x!==w)]}; });
+    const out={agency:doc.agency,items}; this._leds[kk]={from:doc,doc:out}; return out; },
   refresh(){ if(typeof SellerCloud==='undefined'||!SellerCloud.signedIn()) return this.ensure();
     return SellerCloud.markets().then(rows=>{ const by={}; rows.forEach(r=>{ (by[r.agency]=by[r.agency]||[]).push({market:r.market,name:r.name,items:r.items}); }); SellerDevice.set(this.MKEY,JSON.stringify(by)); }).catch(()=>{}).then(()=>this.ensure()); },
   /* The rep's own choice of market for this prospect (kept with it), or back to where the prospect is. */
@@ -116,9 +128,13 @@ const SellerMatch = {
      of ours). Lists mark up cheap bottles more than dear ones, so one multiple for the whole list would put a $20
      wine too low and a $100 wine too high. */
   K_NEAR:7, X_DEFAULT:3, COLOUR_FAR:0.35,
-  _points(){ if(this._pts&&this._ptsFor===TeamData.get()) return this._pts; const own=Object.fromEntries(this.ours().map(o=>[o.wine.id,o.item.price]));
+  /* What a kept result was worked out from: the prospect's document and the catalogue open. Either changing (a new
+     prospect, or another market's catalogue for the same one) makes it stale. */
+  _stamp(){ return [TeamData.get(),SellerCatalogue.data()]; },
+  _same(s){ return !!s&&s[0]===TeamData.get()&&s[1]===SellerCatalogue.data(); },
+  _points(){ if(this._pts&&this._same(this._ptsFor)) return this._pts; const own=Object.fromEntries(this.ours().map(o=>[o.wine.id,o.item.price]));
     const pts=this.list().map(w=>{ const b=this._m(w.bottle), colour=this.colour(TeamLearn.kindOf(w)); if(!b) return null; if(own[w.id]) return {w,colour,cost:own[w.id],x:b/own[w.id],exact:true}; const mk=TeamBuyer.markup(w); const k=SellerMarket.get().shopToTrade; return mk&&mk.source==='estimate'?(k===1?{w,colour,cost:mk.retail,x:mk.x}:{w,colour,cost:mk.retail*k,x:b/(mk.retail*k)}):null; }).filter(Boolean);
-    this._pts=pts; this._ptsFor=TeamData.get(); return pts; },
+    this._pts=pts; this._ptsFor=this._stamp(); return pts; },
   multipleAt(cost,colour){ const pts=this._points(); if(pts.length<3) return {x:this.X_DEFAULT,n:0};
     // Nearest in cost, a bottle of another colour counting as a little further off (COLOUR_FAR): sparkling is marked up less than still wine on most lists.
     const d=p=>Math.abs(Math.log(p.cost/cost))+(colour&&p.colour!==colour?this.COLOUR_FAR:0), near=[...pts].sort((a,b)=>d(a)-d(b)).slice(0,this.K_NEAR).map(p=>p.x).sort((a,b)=>a-b);
@@ -142,13 +158,21 @@ const SellerMatch = {
   /* Catalogue wines already on their list (the same house and the same wine's name), and houses of ours on it. */
   /* The same house: every telling word of the shorter name is in the longer, and a one-word name only when the other
      has no more than it (Domaines Perrin is not Domaine Roger Perrin: a shared surname is not a shared house). */
+  COLOUR_WORDS:new Set(['rouge','blanc','blanche','rose','white','tinto','rosso','bianco','rosado','rosato']),
   _sameHouse(a,b){ const s=a.length<=b.length?a:b, l=s===a?b:a; return s.length>0&&s.every(t=>l.includes(t))&&(s.length>1||l.length===1); },
-  ours(){ if(this._ours&&this._oursFor===TeamData.get()) return this._ours; const out=[];
+  ours(){ if(this._ours&&this._same(this._oursFor)) return this._ours; const out=[];
     this.list().forEach(w=>{ const wp=this._tokens(w.producer), wn=this._tokens(w.name.split(',')[0]);
-      const hit=SellerCatalogue.wines().filter(i=>i.ml===750).find(i=>{ const ip=this._tokens(i.producer), inn=this._tokens(i.name); if(!this._sameHouse(ip,wp)) return false;
-        const a=wn.length<=inn.length?wn:inn, b=a===wn?inn:wn; return a.length>0&&a.every(t=>b.includes(t)); });
-      if(hit) out.push({wine:w,item:hit}); });
-    this._ours=out; this._oursFor=TeamData.get(); return out; },
+      // A house's wines share words (its red and its old-vine white are both a Châteauneuf-du-Pape), so a bottle of
+      // another colour is never the same wine, and of those left the nearest name wins: fewest words the other
+      // lacks, then the same year, then the current release (no year on the sheet), then the nearest year.
+      const wc=this.shape(w).colour, wy=Number(w.vintage)||0, cands=[];
+      SellerCatalogue.wines().filter(i=>i.ml===750).forEach(i=>{ const ip=this._tokens(i.producer), inn=this._tokens(i.name); if(!this._sameHouse(ip,wp)) return;
+        const ic=this.shape(i).colour; if(wc&&ic&&wc!==ic) return;
+        const a=wn.length<=inn.length?wn:inn, b=a===wn?inn:wn; if(!(a.length>0&&a.every(t=>b.includes(t)))) return;
+        const iy=Number(i.vintage)||0; cands.push({i,extra:b.filter(t=>!a.includes(t)&&!this.COLOUR_WORDS.has(t)).length,year:wy&&iy===wy?0:!iy?1:2,gap:wy&&iy?Math.abs(wy-iy):0}); });
+      cands.sort((x,y)=>x.extra-y.extra||x.year-y.year||x.gap-y.gap);
+      if(cands.length) out.push({wine:w,item:cands[0].i}); });
+    this._ours=out; this._oursFor=this._stamp(); return out; },
   houseOn(i){ const ip=this._tokens(i.producer), is=this._tokens(i.supplier); return this.list().find(w=>{ const wp=this._tokens(w.producer); return this._sameHouse(ip,wp)||this._sameHouse(is,wp); })||null; },
 
   /* ---- what the list leaves room for ---- */
@@ -186,7 +210,7 @@ const SellerMatch = {
     if(h[0]==='sweet'){ const sw=ws.filter(w=>['sweet','fortified'].includes(S(w).kind)); return sw.length?`Your only sweet wine is ${sw.map(w=>TeamData.nick(w)).join(', ')}${sw[0].glass?` at ${sw[0].glass} a glass`:''}. There is no ${c.label}.`:`There is nothing sweet or fortified on the list, and no ${c.label}.`; }
     if(h[0]){ const same=ws.filter(w=>S(w).kind===h[0]); if(same.length) return `Your ${same.length} ${h[0]==='rosé'?'rosés':h[0]+' wines'} are from ${[...new Set(same.map(w=>S(w).region||w.country))].slice(0,4).join(', ')}, at ${span(same)}. None is ${this._a(c.label).toLowerCase()} ${c.label}.`; }
     return `Guests ask for ${c.label} by name, and there isn't one on the list.`; },
-  openings(){ if(this._open&&this._openFor===TeamData.get()) return this._open;
+  openings(){ if(this._open&&this._same(this._openFor)) return this._open;
     const out=[], M=n=>TeamData.money(Math.round(n)), ws=this.list(), sh=new Map(ws.map(w=>[w.id,this.shape(w)])), S=w=>sh.get(w.id), bottles=ws.filter(w=>this._m(w.bottle)), pours=ws.filter(TeamData.byGlass);
     const med=xs=>{ const s=[...xs].sort((a,b)=>a-b); return s.length?s[Math.floor(s.length/2)]:0; }, nick=w=>TeamData.nick(w), home=this.home();
     // 1. A gap in a colour's prices: the next bottle up costs half as much again or more.
@@ -229,7 +253,7 @@ const SellerMatch = {
     // 7. Large formats: they sell them, so a magnum has a place.
     const large=ws.filter(w=>/large|magnum/i.test(w.section||''));
     if(large.length) out.push({k:'format',kind:'format',pts:8,tag:'Format',title:`A large-format section of ${large.length}`,fact:`You list ${large.length} large-format bottle${large.length===1?'':'s'} (${large.slice(0,this.NAMES).map(nick).join(', ')}${large.length>this.NAMES?` and ${large.length-this.NAMES} more`:''}), so a magnum has somewhere to go.`,basis:'list'});
-    this._open=out; this._openFor=TeamData.get(); return out; },
+    this._open=out; this._openFor=this._stamp(); return out; },
 
   /* ---- pairing ---- */
   /* The dishes a catalogue wine would suit, by the restaurant's own pairings: the dish already takes a wine of its
@@ -296,7 +320,7 @@ const SellerMatch = {
   _a(word){ return /^[aeiou]/i.test(word)?'An':'A'; },
   LEAD:70, SHOW:55,
   word(score){ return score>=this.LEAD?'Lead with it':score>=this.SHOW?'Worth showing':'Back pocket'; },
-  all(){ if(this._all&&this._allFor===TeamData.get()) return this._all; this._all=SellerCatalogue.items().map(i=>this.fit(i)).sort((a,b)=>b.score-a.score||a.item.price-b.item.price); this._allFor=TeamData.get(); return this._all; },
+  all(){ if(this._all&&this._same(this._allFor)) return this._all; this._all=SellerCatalogue.items().map(i=>this.fit(i)).sort((a,b)=>b.score-a.score||a.item.price-b.item.price); this._allFor=this._stamp(); return this._all; },
   /* The bottles to take to the meeting: best fit first, but no more than PER_HOUSE from one house or PER_OPEN for one
      opening, so the visit covers the list rather than making one point six times. */
   SHORT_MAX:12, SHORT_MIN:3, SHORT_CAP:20, MORE:8, NAMES:3, PER_HOUSE:2, PER_OPEN:1,
