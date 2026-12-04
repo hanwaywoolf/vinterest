@@ -649,7 +649,12 @@ test('signed in, the catalogue is the prospect\'s own market: its prices, its li
   // The national catalogue is the last choice, after the provinces; picked, it is every market's bottles and a wine's card says where it's listed.
   expect(await page.getByTestId('seller-market-pick').last().getAttribute('data-market')).toBe('ALL'); await page.getByTestId('seller-market-pick').last().click();
   await expect.poll(async () => (await state()).code).toBe('ALL'); expect((await state()).n).toBe(N.length); await expect(page.getByTestId('seller-agency-switch')).toContainText('National');
-  const wide = N.find((i) => i.where.length > 2); expect(await page.evaluate((id) => SellerCatalogue.items().find((i) => i.id === id).where.map((w) => w.market), wide.id)).toEqual(wide.where.map((w) => w.market));
+  // Its Catalogue opens on every wine, not only the ones that fit this prospect.
+  await page.getByTestId('seller-tab-catalogue').click(); await expect(page.getByTestId('seller-filter-all')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByTestId('seller-row')).toHaveCount(N.length);
+  // The prospect is in Vancouver: a bottle British Columbia lists is priced as it is there, whatever the home market asks.
+  const bc = N.find((i) => i.where[0].market === 'ON' && i.where.some((w) => w.market === 'BC' && w.price !== i.price)), bcw = bc.where.find((w) => w.market === 'BC');
+  expect(await page.evaluate((id) => { const i = SellerCatalogue.items().find((x) => x.id === id); return [i.price, i.priced, i.where[0].market, i.cspc]; }, bc.id)).toEqual([bcw.price, 'British Columbia', 'BC', bcw.cspc]);
+  const wide = N.find((i) => i.where.length > 2); expect(await page.evaluate((id) => SellerCatalogue.items().find((i) => i.id === id).where.map((w) => w.market).sort(), wide.id)).toEqual(wide.where.map((w) => w.market).sort());
   await page.getByTestId('seller-agency-switch').click();
   await page.locator('[data-testid=seller-market-pick][data-market=AB]').click(); await expect.poll(async () => (await state()).code).toBe('AB'); expect((await state()).n).toBe(docs.AB.items.length);
   await page.getByTestId('seller-agency-switch').click(); await page.getByTestId('seller-market-auto').click(); await expect.poll(async () => (await state()).code).toBe('BC');
@@ -1112,6 +1117,16 @@ test('Vinny writes one thing to say for each spirit, and a line that breaks the 
   // A line written for one place is held back when the bottle's place or price changes.
   const held = await page.evaluate((id) => { const r = SellerBar.rows().find((x) => x.id === id); return [SellerBar.lineFor(r) != null, SellerBar.lineFor({ ...r, kind: 'swap' === r.kind ? 'missing' : 'swap' }), SellerBar.lineFor({ ...r, cost: '$1.00' })]; }, ids[0][0]);
   expect(held).toEqual([true, null, null]);
+});
+
+test('a bottle on their list is matched to ours of the same colour and the nearest name, never the first that shares its words', async ({ page }) => {
+  await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
+  const p = PROSPECT(); p.id = 'p-rhone-1';
+  p.wines.push({ id: 'w-beaucastel-cdp', producer: 'Château de Beaucastel', name: 'Châteauneuf-du-Pape', vintage: 2022, type: 'red', region: 'Rhône', country: 'France', grapes: ['Grenache'], section: 'Red', bottle: '$250' });
+  p.analysis.styles['w-beaucastel-cdp'] = { body: 4, acid: 3, tannin: 4, sweet: 1 };
+  const hit = await page.evaluate((p) => { SellerProspect.put(p); const o = SellerMatch.ours().find((x) => x.wine.id === 'w-beaucastel-cdp'), whites = SellerCatalogue.wines().filter((i) => /Beaucastel/.test(i.producer) && /Roussanne/.test(i.name)).length; return o && { type: o.item.type, name: o.item.name, vintage: o.item.vintage, whites }; }, p);
+  // The house's old-vine white is also a Châteauneuf-du-Pape, and is in this catalogue: the red on their list is our red, the current release.
+  expect(hit.whites).toBeGreaterThan(0); expect(hit.type).toBe('red'); expect(hit.name).toMatch(/Rouge/); expect(hit.vintage).toBeNull();
 });
 
 test('one workspace, two agencies: the switch changes the logo and the catalogue, and each keeps its own brief', async ({ page }) => {
