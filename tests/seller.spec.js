@@ -1253,3 +1253,27 @@ test('on a phone the agency switch is in the Prospects menu', async ({ page }) =
   await page.click('[data-testid=seller-prospects]');
   await expect(page.locator('[data-testid=seller-agency-rows] [data-testid=seller-agency-pick]')).toHaveCount(2);
 });
+
+test("Martin's first notes: no past-their-best opening, the general list can be left out, and what they carry of ours is its own section", async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-brief]');
+  // A bottle past its window is never an opening or a reason for a fit.
+  const r = await page.evaluate(() => ({ kinds: [...new Set(SellerMatch.openings().map((o) => o.kind))], reasons: SellerMatch.all().flatMap((f) => f.reasons.map((x) => x.text)).filter((t) => /past (its|their) (best|peak)/i.test(t)).length }));
+  expect(r.kinds).not.toContain('window'); expect(r.reasons).toBe(0);
+  // Already carrying: its own section at the head of the Brief, a card a bottle with their price, ours and the multiple.
+  const ours = page.getByTestId('seller-ours'); await expect(ours).toContainText('already carries'); await expect(ours.getByTestId('seller-carry-item').first()).toContainText('Their multiple');
+  const n = await page.evaluate(() => SellerMatch.brief().ours.length + SellerBar.carried().length); await expect(ours.getByTestId('seller-carry-item')).toHaveCount(n);
+  const top = await ours.boundingBox(), lead = await page.getByTestId('seller-lead').boundingBox(); expect(top.y).toBeLessThan(lead.y);
+  // The general list: in by default; left out, none of its wines is on the shortlist or answers an opening, spirits stay, and it comes back.
+  const before = await page.evaluate(() => { const R = SellerMatch.retail(); return { n: R.n, out: R.out, codes: R.codes, ruled: SellerMatch.all().filter((f) => f.out).length, spirits: SellerBar.rows().length }; });
+  expect(before.n).toBeGreaterThan(0); expect(before.out).toBe(false); await expect(page.getByTestId('seller-retail-in')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('seller-retail-out').click(); await expect(page.getByTestId('seller-retail-out')).toHaveAttribute('aria-pressed', 'true');
+  const after = await page.evaluate((codes) => ({ short: SellerMatch.shortlist().filter((f) => codes.includes(f.item.listing)).length, answers: SellerMatch.answered().flatMap((o) => o.wines).filter((f) => codes.includes(f.item.listing)).length,
+    why: (SellerMatch.all().find((f) => f.item.kind === 'wine' && codes.includes(f.item.listing) && /left out/.test(f.out || '')) || {}).out, ruled: SellerMatch.all().filter((f) => f.out).length, spirits: SellerBar.rows().length }), before.codes);
+  expect(after.short).toBe(0); expect(after.answers).toBe(0); expect(after.why).toMatch(/General List, left out for this visit/); expect(after.ruled).toBeGreaterThan(before.ruled); expect(after.spirits).toBe(before.spirits);
+  await page.getByTestId('seller-tab-shortlist').click(); await expect(page.getByTestId('seller-retail-out')).toHaveAttribute('aria-pressed', 'true'); await page.getByTestId('seller-retail-in').click();
+  expect(await page.evaluate(() => SellerMatch.all().filter((f) => f.out).length)).toBe(before.ruled);
+  // Another market has no such list, so no switch.
+  expect(await page.evaluate(() => { window.VINTEREST_MARKET = 'uk'; return SellerMarket.retail(); })).toBeNull();
+  expect(errors).toEqual([]);
+});

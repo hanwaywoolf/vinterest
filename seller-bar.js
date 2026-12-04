@@ -43,6 +43,8 @@ const SellerBar={
       return {item:i,id:i.id,name:SellerCatalogue.label(i)+(SellerCatalogue.format(i)?' '+SellerCatalogue.format(i):''),sizes,cat:kd||cat,kind,mine,same,uses:use,pour,fact,cost:A(i.price),pourLine:pour.cost?`${A(pour.cost)} a ${pour.label} pour to you, ${pour.n} pours a bottle`:null}; });
     const order={ours:0,missing:1,cocktail:2,swap:3,unread:4,other:5}; rows.sort((a,b)=>order[a.kind]-order[b.kind]||(b.uses.length-a.uses.length)||a.item.price-b.item.price);
     this._rows=rows; this._for=SellerMatch._stamp(); this._tier=SellerPrices.tier().k; return rows; },
+  /* Ours already on their bar or in their cocktails, for the Brief's Already carrying section. */
+  carried(){ return this.rows().filter(r=>r.kind==='ours').map(r=>({...r,where:r.mine?`On their bar${r.mine.p?` at ${TeamData.money(Math.round(r.mine.p))}${r.mine.size?` for ${r.mine.size}`:''}`:''}`:'In a cocktail on their menu'})); },
   LABEL:{other:'No clear place',ours:'Already on their bar',missing:'Not on their bar',swap:'Like for like',cocktail:'In a cocktail',unread:'Bar not read'},
   /* Their beer list in a few facts, and whether we have beer to offer against it. */
   beer(){ const T=this.theirs(); if(!T||!T.beers.length) return null; const bs=T.beers, draft=bs.filter(b=>/draft|draught|tap/i.test(b.format||'')), named=bs.every(b=>String(b.brewery||'').trim()), by=named?[...new Set(bs.map(b=>String(b.brewery).trim().toLowerCase()))]:[], ours=SellerCatalogue.beers(), has=c=>bs.some(b=>b.cat===c), notes=[];

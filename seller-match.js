@@ -6,7 +6,7 @@
 
      openings   what the list and menu leave room for: a gap in a colour's price ladder, a wine guests ask for by name
                 that isn't there (or only far up the list), something missing by the glass, a dish with no good
-                pairing, a bottle near the end of its drinking window, a house already on the list, large formats.
+                pairing, a house already on the list, large formats.
      fit        each catalogue wine against those openings, as counted reasons that add up to a fit score.
      shortlist  the bottles to lead with, spread over openings and producers, each with where it lands on their list.
 
@@ -130,8 +130,14 @@ const SellerMatch = {
   K_NEAR:7, X_DEFAULT:3, COLOUR_FAR:0.35,
   /* What a kept result was worked out from: the prospect's document and the catalogue open. Either changing (a new
      prospect, or another market's catalogue for the same one) makes it stale. */
-  _stamp(){ return [TeamData.get(),SellerCatalogue.data()]; },
-  _same(s){ return !!s&&s[0]===TeamData.get()&&s[1]===SellerCatalogue.data(); },
+  _stamp(){ return [TeamData.get(),SellerCatalogue.data(),this._retailKey()]; },
+  /* Wines the market's retail shops carry on their general list (SellerMarket.retail: its codes and its name). A
+     restaurant that wants what the shops don't have rules them out, so the rep can leave them out for a prospect:
+     kept with the prospect, wines only (a spirit on the shelf at every shop still belongs on a back bar). */
+  _retailKey(){ try{ return String(SellerProspect.noted('retail')||''); }catch(e){ return ''; } },
+  retail(){ const R=SellerMarket.retail(); if(!R) return null; const n=SellerCatalogue.wines().filter(i=>R.codes.includes(i.listing)).length; return n?{...R,n,out:this._retailKey()==='out'}:null; },
+  setRetail(keep){ SellerProspect.note('retail',keep?null:'out'); this._tell(); },
+  _same(s){ return !!s&&s[0]===TeamData.get()&&s[1]===SellerCatalogue.data()&&s[2]===this._retailKey(); },
   _points(){ if(this._pts&&this._same(this._ptsFor)) return this._pts; const own=Object.fromEntries(this.ours().map(o=>[o.wine.id,o.item.price]));
     const pts=this.list().map(w=>{ const b=this._m(w.bottle), colour=this.colour(TeamLearn.kindOf(w)); if(!b) return null; if(own[w.id]) return {w,colour,cost:own[w.id],x:b/own[w.id],exact:true}; const mk=TeamBuyer.markup(w); const k=SellerMarket.get().shopToTrade; return mk&&mk.source==='estimate'?(k===1?{w,colour,cost:mk.retail,x:mk.x}:{w,colour,cost:mk.retail*k,x:b/(mk.retail*k)}):null; }).filter(Boolean);
     this._pts=pts; this._ptsFor=this._stamp(); return pts; },
@@ -238,12 +244,7 @@ const SellerMatch = {
     const review=(TeamBuyer.reviewed()||{}).weak||[];
     if(dark.length&&!ws.some(w=>S(w).kind==='fortified')) out.push({k:'dish:dark',kind:'dish',pts:18,tag:'Menu',dishes:dark,t:s=>s.kind==='fortified',title:`Nothing to pour with ${dark.map(d=>d.name).join(' or ')}`,
       fact:`${dark.map(d=>d.name).join(' and ')} want a fortified wine, and the list has none: the nearest pours on your list for ${dark.length>1?'them':'it'} are a Sauternes and a dry wine.`,vinny:review.filter(r=>dark.some(d=>d.id===r.dish)).map(r=>r.why),basis:'list'});
-    // 5. Bottles near or past the end of their drinking window.
-    const win=TeamBuyer.windows(), yr=new Date().getFullYear(), past=[...win.past.map(w=>[w,'past its best']),...win.soon.filter(w=>{ const x=TeamData.window(w); return x&&x.to<yr; }).map(w=>[w,'past its peak'])].filter(([w])=>this._m(w.bottle));
-    // The window is worked out from the vintage and the style, so it is said as likely, once, never as a bracket on every line.
-    if(past.length===1){ const [w,word]=past[0]; out.push({k:'window:'+w.id,kind:'window',pts:12,tag:'Window',wines:[w],title:`${nick(w)} ${w.vintage} is ${word}`,fact:`${TeamData.label(w)} at ${M(this._m(w.bottle))} is likely ${word}, going by its vintage and style. It needs a successor at about that price.`,basis:'estimate'}); }
-    else if(past.length>1){ const ws=past.map(x=>x[0]).sort((a,b)=>(a.vintage||0)-(b.vintage||0)), name=w=>`${nick(w)} ${w.vintage} (${M(this._m(w.bottle))})`, more=ws.length-this.NAMES;
-      out.push({k:'window',kind:'window',pts:12,tag:'Window',wines:ws,title:`${ws.length} bottles likely past their best`,fact:`Going by vintage and style, ${ws.length} of your bottles are likely past their best: ${ws.slice(0,this.NAMES).map(name).join(', ')}${more>0?` and ${more} more`:''}. Each needs a successor at about its price.`,basis:'estimate'}); }
+    // (Bottles past their drinking window are not an opening: no buyer drops a wine to make room for ours. Martin, 4 Dec 2026.)
     // 6. A country they plainly buy from, with one of its regions missing in a colour the catalogue has.
     const byC={}; ws.forEach(w=>{ (byC[w.country]||(byC[w.country]=[])).push(w); });
     Object.entries(byC).filter(([c,xs])=>c&&xs.length/ws.length>=this.MIX_SHARE).forEach(([c,xs])=>{ const have=new Set(xs.map(w=>S(w).region+'|'+S(w).colour)), seen=new Set();
@@ -276,6 +277,7 @@ const SellerMatch = {
   ruledOut(i){ const sh=this.shape(i), L=this.landing(i), opens=this.openings();
     if(i.kind!=='wine') return 'A spirit: see the back bar';
     if(this.ours().some(o=>o.item.id===i.id)) return 'Already on their list';
+    const R=this.retail(); if(R&&R.out&&R.codes.includes(i.listing)) return `On ${R.label}, left out for this visit`;
     if(i.ml>=3000) return 'Too large a format for this list';
     if(i.ml>=1500&&!opens.some(o=>o.kind==='format')) return 'They list no large formats';
     if(i.ml<750&&!['sweet','fortified'].includes(sh.kind)) return 'They list no half bottles';
@@ -294,10 +296,6 @@ const SellerMatch = {
       if(o.kind==='call'&&o.call.t(sh)&&(std||sweet)){ if(!o.under) add(o.pts,o.title,'sheet',o); else if(L.bottle<o.under*0.85) add(o.pts,o.title,'estimate',o); }
       if(o.kind==='glass'&&o.t(sh)&&(std||sweet)){ const g=sweet?null:L.glass, again=fills.some(x=>x.kind==='glass'); if(sweet||(g<=o.room&&g>=o.floor*0.9)) add(again?o.pts/2:o.pts,o.title,sweet?'sheet':'estimate',o); }
       if(o.kind==='dish'&&o.t(sh)) add(o.pts,o.title,'sheet',o);
-      if(o.kind==='window'&&std&&sh.style){ const follows=o.wines.some(w=>{ const ws=this.shape(w), p=this._m(w.bottle); if(ws.kind!==sh.kind||!ws.style) return false;
-          const gap=Math.abs(sh.style.body-ws.style.body)+Math.abs((sh.style.tannin||0)-(ws.style.tannin||0))+Math.abs((sh.style.sweet||0)-(ws.style.sweet||0)), like=(ws.lead&&ws.lead===sh.lead)||(ws.region&&ws.region===sh.region)||gap===0;
-          return gap<=1&&like&&Math.abs((sh.style.acid||0)-(ws.style.acid||0))<=1&&L.bottle>=p*0.7&&L.bottle<=p*1.3; });
-        if(follows) add(o.pts+(/long|1\d|2\d|3\d/i.test(i.ageing||'')?4:0),o.title,'estimate',o); }
       if(o.kind==='mix'&&std&&sh.country===o.country&&sh.region===o.region&&sh.colour===o.colour) add(o.pts,o.title,'sheet',o);
       if(o.kind==='format'&&i.ml>=1500) add(o.pts,o.title,'sheet',o);
     });

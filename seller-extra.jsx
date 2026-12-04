@@ -350,8 +350,8 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
     <_SCard title="Their list" style={{marginTop:16}} testid="seller-meeting-list">
       <div style={line}>{TeamBuyer.wines().length} wines{gl.length?`, ${gl.length} by the glass (${M(Math.min(...gl))} to ${M(Math.max(...gl))})`:''}{bt.length?`; bottles from ${M(Math.min(...bt))}`:''}.</div>
       <div style={{...line,marginTop:6}}>About {B.multiple.low.toFixed(1)}× on a {SellerCatalogue.money(20)} bottle and {B.multiple.high.toFixed(1)}× on a {SellerCatalogue.money(100)} one; a glass is the bottle ÷ {B.glassRatio.toFixed(1)}.</div>
-      {B.ours.map(o=><div key={o.item.id} style={{...line,marginTop:6,color:T.ink}}>Already ours: {TeamData.short(o.wine)} at {M(o.bottle)}.</div>)}
     </_SCard>
+    <SellerCarry B={B} open={open} style={{marginTop:14}}/>
     {can.length>0&&<_SCard title="What it leaves open" right={`${can.length}`} style={{marginTop:14}} testid="seller-meeting-open">
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:4}}>Best fit first. Tap one for what to say and what we'd bring.</div>
       {(all?can:can.slice(0,5)).map((o,k)=>{ const on=at===o.k, top=o.wines[0]; return <div key={o.k} data-testid="seller-meeting-opening" data-k={o.k} data-fit={top.score} style={{borderTop:k?`1px solid ${_sLine}`:'none'}}>
@@ -407,3 +407,42 @@ function SellerPodBar({B}){ const T=useTheme(), acc=_sAcc(), [,bump]=React.useSt
         <div style={{fontSize:14,fontFamily:C.P,color:T.ink,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginTop:2}}>{s.name}</div></div>
       {btn('Back','seller-pod-back',()=>SellerPod.step(B,-1))}{btn(s.playing?'Pause':'Play','seller-pod-toggle',()=>SellerPod.toggle(B),true)}{btn('Next','seller-pod-next',()=>SellerPod.step(B,1))}{btn('Close','seller-pod-close',()=>SellerPod.close())}
     </div></div>; }
+
+/* What the prospect already carries of ours: its own section at the head of the Brief (and the phone's Meeting), shown
+   only when there is something in it, since walking in without knowing it is the one mistake a rep can't make. Wines
+   from SellerMatch.ours (their price, ours, and the multiple that isn't an estimate, with what else that house makes),
+   spirits from SellerBar.carried. Each opens its card. No bottle pictures: the Brief loads nothing from another host. */
+function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', spirits=SellerBar.carried(), n=B.ours.length+spirits.length; if(!n) return null;
+  const A=x=>SellerCatalogue.money(x,2), M=x=>TeamData.money(Math.round(x)), cap={..._sCaps,fontSize:'10px',color:T.mid};
+  const fig=(label,value,strong)=><div style={{minWidth:0}}><div style={cap}>{label}</div><div style={{fontSize:16,fontWeight:strong?500:400,fontFamily:C.P,color:strong?acc:T.ink,marginTop:2,whiteSpace:'nowrap'}}>{value}</div></div>;
+  const card=(key,item,kind,col,title,sub,figs,foot)=><div key={key} data-testid="seller-carry-item" data-id={item.id} style={{border:`1px solid ${_sLine}`,borderLeft:`3px solid ${col}`,background:'rgba(0,0,0,0.35)',padding:'14px 16px',minWidth:0}}>
+    <div style={{display:'flex',gap:14,alignItems:'flex-start'}}>
+      <div style={{flex:1,minWidth:0}}><div style={{...cap,color:col}}>{kind}</div>
+        <div role="button" tabIndex={0} onClick={()=>open(item.id)} onKeyDown={e=>{ if(e.key==='Enter') open(item.id); }} style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:T.ink,cursor:'pointer',marginTop:3,lineHeight:1.3}}>{title}</div>
+        {sub&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:3,lineHeight:1.4}}>{sub}</div>}</div></div>
+    <div style={{display:'flex',gap:'8px 22px',flexWrap:'wrap',marginTop:12}}>{figs}</div>
+    {foot}</div>;
+  const parts=[B.ours.length&&`${B.ours.length} wine${B.ours.length===1?'':'s'}`,spirits.length&&`${spirits.length} spirit${spirits.length===1?'':'s'}`].filter(Boolean).join(' · ');
+  return <div data-testid="seller-ours" style={{border:`1px solid ${_alpha(acc,0.45)}`,background:_alpha(acc,0.06),padding:phone?'16px 14px':'20px 22px',marginBottom:16,...style}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,flexWrap:'wrap'}}>
+      <div><div style={{..._sCaps,color:acc}}>Already carrying</div>
+        <div style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{B.venue.name} already carries <span style={{fontWeight:500,color:acc}}>{n} of ours</span>.</div></div>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{parts}</div></div>
+    <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:6}}>Know these before you walk in.{B.ours.length?" Their price against ours is the one multiple here that isn't an estimate.":''}</div>
+    <div style={{display:'grid',gridTemplateColumns:phone?'minmax(0,1fr)':'repeat(auto-fill,minmax(300px,1fr))',gap:12,marginTop:14}}>
+      {B.ours.map(o=>card('w'+o.item.id,o.item,'Wine',_sTypeCol(T,o.item.type),TeamData.label(o.wine),SellerCatalogue.short(o.item)!==TeamData.short(o.wine)?`Ours: ${_sName(o.item)}`:null,
+        <React.Fragment>{fig('On their list',M(o.bottle))}{fig('From us',A(o.item.price))}{fig('Their multiple',o.x.toFixed(1)+'×',true)}</React.Fragment>,
+        !phone&&o.next.length>0&&<div style={{marginTop:12}}><div style={{...cap,marginBottom:6}}>Next from the same house</div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{o.next.slice(0,4).map(f=><_SWineChip key={f.item.id} f={f} onClick={()=>open(f.item.id)}/>)}</div></div>))}
+      {spirits.map(r=>card('s'+r.id,r.item,'Spirit · '+r.cat,acc,r.name,r.where,
+        <React.Fragment>{r.mine&&r.mine.p?fig('On their bar',M(r.mine.p)+(r.mine.size?' / '+r.mine.size:'')):null}{fig('From us',r.cost)}{r.pour&&r.pour.cost?fig('A pour costs them',A(r.pour.cost),true):null}</React.Fragment>,null))}
+    </div></div>; }
+
+/* Whether wines on the retail shops' general list are in or out for this prospect (SellerMatch.retail): a restaurant
+   that wants what the shops don't sell rules them out. Shown only where the catalogue has some. */
+function SellerRetail({slim}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', R=SellerMatch.retail(); if(!R) return null;
+  const seg=(on,label,tid,keep)=><span role="button" tabIndex={0} data-pill data-testid={tid} aria-pressed={on} onClick={()=>SellerMatch.setRetail(keep)} onKeyDown={e=>{ if(e.key==='Enter') SellerMatch.setRetail(keep); }} style={{..._sCaps,lineHeight:1.35,padding:phone?'12px 14px':'7px 12px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>;
+  return <div data-testid="seller-retail" style={{display:'flex',gap:'8px 14px',alignItems:'center',flexWrap:'wrap',margin:slim?'12px 0 0':'0 0 16px'}}>
+    <span style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{R.short} wines <span style={{color:T.mid}}>({R.n} of ours)</span></span>
+    <span style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(!R.out,'Include','seller-retail-in',true)}{seg(R.out,'Leave out','seller-retail-out',false)}</span>
+    {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Spirits stay.':R.note+'.'}</span>}</div>; }
+Object.assign(window,{SellerCarry,SellerRetail});
