@@ -8,7 +8,7 @@
 // rows are upserted, then the ones this load didn't have are removed, so the table is never empty part-way through.
 // Run by .github/workflows/agency-catalogue.yml, which holds the key; the result is written to agency-catalogue-report.md.
 import fs from 'node:fs';
-import { NATIONAL, marketsOf, cutMarket } from './seller-catalogue.mjs';
+import { NATIONAL, ALL, marketsOf, cutMarket } from './seller-catalogue.mjs';
 
 const sync = process.argv.includes('--sync'), lines = [], say = (s) => { lines.push(s); console.log(s); };
 const base = process.env.SUPABASE_URL, key = process.env.SUPABASE_FEEDS_KEY;
@@ -18,7 +18,7 @@ const call = async (path, init) => { const r = await fetch(`${base}/rest/v1/${pa
 
 let failed = false;
 for (const agency of Object.keys(NATIONAL)) {
-  const markets = marketsOf(agency), stamp = new Date().toISOString();
+  const markets = [...marketsOf(agency), ALL], stamp = new Date().toISOString();
   say(`${agency}: ${markets.length} markets`);
   for (const market of markets) {
     const doc = cutMarket(agency, market), items = doc.items, n = (k) => items.filter((i) => i.kind === k).length;
