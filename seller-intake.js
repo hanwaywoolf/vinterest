@@ -161,8 +161,9 @@ const SellerIntake={
       failed:parts.filter(x=>x.failed),empty:parts.filter(x=>!x.failed&&!x.n),parts}; },
   /* Loads the prospect, has Seller read it, loads it again with that reading. Resolves to analyse()'s report. */
   async build(p){ SellerProspect.put(p);
-    const r=await SellerProspect.analyse(); p.analysis=r.analysis; SellerProspect.put(p); SellerProspect.keep(p); // kept on this device from here on
+    let r; try{ r=await SellerProspect.analyse(); }catch(e){ SellerNotice.buildFailed(e); throw e; } p.analysis=r.analysis; SellerProspect.put(p); SellerProspect.keep(p); // kept on this device from here on
     if(typeof SellerAsk!=='undefined') SellerAsk.reset();
     if(typeof SellerVinny!=='undefined') SellerVinny.set(null); // also tells the page the prospect changed
+    SellerNotice.built((p.venue||{}).name,r.report);
     return r.report; },
 };

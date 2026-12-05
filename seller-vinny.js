@@ -137,6 +137,9 @@ const SellerVinny={
         this.last={...r,calls}; this.set(r.doc); return this.last; }
       finally{ window.removeEventListener('vinterest:claude-usage',hear); } };
     const tell=()=>{ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} };
-    this._busy=run().finally(()=>{ this._busy=null; tell(); }); tell(); return this._busy; },
+    this._busy=run().finally(()=>{ this._busy=null; tell(); }); tell();
+    // Vinny says so when it's done, wherever the rep now is (SellerNotice). Nothing to say when there was nothing to write.
+    this._busy.then(r=>{ if(r&&r.report&&(r.report.calls||r.report.bottles)) SellerNotice.brief(r); },e=>SellerNotice.briefFailed(e));
+    return this._busy; },
   writing(){ return !!this._busy; },
 };

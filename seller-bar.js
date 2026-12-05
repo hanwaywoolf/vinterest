@@ -92,6 +92,7 @@ const SellerBar={
       const r=this.clean(j,rows,p), v=SellerMatch.venue(), base=this._doc()||{venue:v.name,agency:(SellerCatalogue.agency()||{}).name,written:new Date().toISOString().slice(0,10),by:'Vinny',openings:{},bottles:{}};
       if(!Object.keys(r.spirits).length) throw new Error("Vinny's lines didn't pass their checks. Try again in a minute.");
       SellerVinny.set({...base,spirits:{...(base.spirits||{}),...r.spirits}}); return {written:Object.keys(r.spirits).length,asked:rows.length,dropped:r.dropped}; })().finally(()=>{ this._busy=null; tell(); });
+    this._busy.then(r=>SellerNotice.bar(r),e=>SellerNotice.barFailed(e));
     tell(); return this._busy; },
   writing(){ return !!this._busy; },
   /* For the leave-behind: the few with a clear place (nothing like it on their bar, or a cocktail that uses it). */

@@ -1466,3 +1466,45 @@ test("the restaurant's DNA: the Brief reads how the buyer buys from the list and
   await page.getByTestId('seller-dna-more').click(); await expect(page.getByTestId('seller-dna-country')).toContainText('Italy'); await expect(page.getByTestId('seller-dna-philosophy')).toHaveCount(0); await page.getByTestId('seller-dna-long').click(); await expect(page.getByTestId('seller-dna-philosophy')).toContainText('benchmark names');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('[data-testid=seller-dna] *')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
 });
+
+test("Vinny says when something the rep waited for is done: a notice pops up, goes by itself or is dismissed, and stays in the chat", async ({ page }) => {
+  const errors = await open(page, { width: 1440, height: 900 });
+  await expect(page.getByTestId('seller-notice')).toHaveCount(0);
+  // A process that finishes says so itself: Vinny's read of the list, here answered at once.
+  await page.evaluate(() => { SellerNotice.MS = 1500;
+    window.claude = { complete: async () => JSON.stringify({ line: 'A list built on growers.', philosophy: 'They buy from growers.', producers: 'Small estates.', yes: [{ t: 'Grower Champagne', why: 'fits the list' }], no: [{ t: 'Big brands', why: 'none on the list' }] }) };
+    return SellerDNA.write().catch(() => null); });
+  const first = page.getByTestId('seller-notice').first();
+  await expect(first).toBeVisible(); await expect(first).toContainText('Vinny');
+  const text = await first.getByTestId('seller-notice-text').innerText(); expect(text.length).toBeGreaterThan(10);
+  // It sits clear of the Ask Vinny button, bottom right.
+  const nb = await first.boundingBox(), ab = await page.getByTestId('seller-ask-open').boundingBox();
+  expect(nb.y + nb.height).toBeLessThanOrEqual(ab.y); expect(nb.x + nb.width).toBeGreaterThan(1300);
+  // It goes by itself.
+  await expect(page.getByTestId('seller-notice')).toHaveCount(0, { timeout: 5000 });
+  // One that failed says why and stays until dismissed; a finished one can link to where the result is.
+  await page.evaluate(() => { SellerNotice.MS = 60000; SellerNotice.WARN_MS = 60000; SellerNotice.briefFailed(new Error("Vinny couldn't write the brief just now. Try again in a minute."));
+    SellerNotice.brief({ report: { bottles: 6, asked: 6, calls: 4 } }); });
+  await expect(page.getByTestId('seller-notice')).toHaveCount(2);
+  await expect(page.locator('[data-testid=seller-notice][data-warn="1"]')).toContainText("couldn't write the brief");
+  await page.locator('[data-testid=seller-notice][data-warn="1"]').getByTestId('seller-notice-close').click();
+  await expect(page.getByTestId('seller-notice')).toHaveCount(1);
+  const done = page.getByTestId('seller-notice'); await expect(done).toContainText('The pitches for Eloise are written');
+  // Nothing a notice says is a cost, a token count or a model.
+  for (const n of await page.evaluate(() => SellerNotice.list().map((x) => x.text))) expect(n).not.toMatch(/\$\d|token|model|opus|sonnet|cents?\b/i);
+  await done.getByTestId('seller-notice-go').click();
+  await expect(page.getByTestId('seller-tab-shortlist')).toHaveAttribute('aria-selected', 'true'); await expect(page.getByTestId('seller-notice')).toHaveCount(0);
+  // The chat keeps what Vinny said this visit; Clear takes it away. Nothing is written to the device for it.
+  await page.getByTestId('seller-ask-open').click();
+  expect(await page.getByTestId('seller-ask-said').count()).toBeGreaterThanOrEqual(2);
+  await expect(page.getByTestId('seller-ask-said').last()).toContainText('The pitches for Eloise are written');
+  await page.getByTestId('seller-ask-clear').click(); await expect(page.getByTestId('seller-ask-said')).toHaveCount(0);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /notice/i.test(k)))).toEqual([]);
+  expect(errors).toEqual([]);
+  // On a phone it comes down from the top, and a link to a page the phone doesn't have isn't offered.
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForSelector('[data-testid=seller-phone-head]');
+  await page.evaluate(() => { SellerNotice.catalogue('Ontario', 271); });
+  const pn = page.getByTestId('seller-notice'); await expect(pn).toBeVisible(); const pb = await pn.boundingBox();
+  expect(pb.y).toBeLessThan(120); expect(pb.x).toBeGreaterThanOrEqual(0); expect(pb.x + pb.width).toBeLessThanOrEqual(390);
+  await expect(pn.getByTestId('seller-notice-go')).toHaveCount(0);
+});

@@ -487,3 +487,30 @@ Built in steps so Martin can check each:
 
 Not possible from what Agency holds: targeting a competitor's placement (who supplies each wine on a list), seasonal
 placements (no dates), points and awards (no checked source).
+
+## Vinny's notices
+
+Carey, 5 Dec 2026: when the pitches are written, a list is imported, or anything else the rep had to wait for
+finishes, Vinny says so in a message that pops up, then goes by itself or is dismissed.
+
+`SellerNotice` (`seller-notice.js`) holds them in memory for the visit and owns every word. Each process calls it
+when it ends, so it doesn't matter which screen started the work or where the rep has gone since:
+
+| Process | Says |
+| --- | --- |
+| The lists read (`SellerIntakeScreen`'s read) | how many wines, by the glass, dishes and cocktails, and any part that failed |
+| A prospect built (`SellerIntake.build`) | it's read and scored, and the pitches are being written |
+| The pitches (`SellerVinny.write`) | how many bottles are written and any still to write, with a link to the Shortlist |
+| The spirits' lines (`SellerBar.write`) | how many are written |
+| The restaurant's DNA (`SellerDNA.write`) | the read is ready |
+| A wine's story (`SellerStory.write`) | the story is written |
+| A market's catalogue on a switch (`SellerAgency.ensure`) | which market and how many listings |
+
+A failure is said in the error's own words, in amber, and stays longer. `SellerNotices` (`seller-screens.jsx`) draws
+up to three at once: bottom right above Ask Vinny on a computer, down from the top on a phone, over the intake form
+and the account screen too. A notice goes after 9 seconds (14 for a failure), a pointer or a finger on it keeps it
+up, and its × dismisses it. The last few are at the head of the Ask Vinny chat until Clear. Nothing is written to
+the device, and no notice says what a call cost.
+
+Not done: a notice when the rep is on another browser tab or the phone is locked (that needs push), and one for a
+prospect another person added to the shared space.

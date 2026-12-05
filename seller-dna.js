@@ -71,5 +71,5 @@ const SellerDNA = {
   write(){ if(this._busy) return this._busy; const n=SellerMatch.list().length;
     const p=window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:this.prompt()}]}).then(raw=>{ let j=null; try{ j=TeamData._json(raw); }catch(e){} const v=this.clean(j);
       if(!v) throw new Error('Vinny could not read this list just now.'); SellerProspect.note('dna',{at:Date.now(),n,v}); SellerMatch._tell(); return v; });
-    this._busy=p; const done=()=>{ this._busy=null; }; p.then(done,done); return p; },
+    this._busy=p; const done=()=>{ this._busy=null; }; p.then(done,done); p.then(()=>SellerNotice.dna(),e=>SellerNotice.dnaFailed(e)); return p; },
 };
