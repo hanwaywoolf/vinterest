@@ -33,7 +33,7 @@ const SellerFit = {
   WEIGHTS:{volume:[25,35,20,5,5,10],casual:[28,30,20,8,7,7],modern:[30,25,20,10,10,5],premium:[32,20,20,10,13,5],fine:[33,15,20,10,17,5]},
   ALIGN:{country:0.25,region:0.2,grape:0.2,house:0.15,position:0.2},
   ABOVE:[1,0.85,0.55,0.3,0.3], BELOW:[1,0.6,0.2,0,0],
-  SWAP:0.7, GLASS_SWAP:0.65, POUR:0.5, STEP_UP:0.6, GROW:0.6, GROW_OURS:0.75, ADDITION:0.15, ALSO:0.1, DISHES:8, STEP_X:1.25, OPEN_FULL:18, STORY_MIN:40, LAST:1, LAST_PTS:12, THIN:4, THIN_POUR:6, THIN_PTS:6,
+  SWAP:0.7, GLASS_SWAP:0.65, POUR:0.5, STEP_UP:0.6, GROW:0.6, GROW_OURS:0.75, ADDITION:0.15, ALSO:0.1, DISHES:8, STEP_X:1.25, OPEN_FULL:18, LAST:1, LAST_PTS:12, THIN:4, THIN_POUR:6, THIN_PTS:6,
   kind(){ return SellerDNA.kind(); },
   weights(){ return this.WEIGHTS[this.kind().id]||this.WEIGHTS.modern; },
   /* What their list is made of, counted once a prospect: wines by country, region and lead grape, and what a bottle earns them. */
@@ -115,7 +115,7 @@ const SellerFit = {
     if((i.certs||[]).length) add('sell',0.4,1,`Certified ${i.certs.join(', ').toLowerCase()}`,'sheet');
     // A story is words the rep can tell, and the line carries them (`more`), so the score never points at a story
     // that isn't shown (Carey, 5 Dec 2026). A house field that is only the producer's name is not one.
-    { const story=[['The house',i.house],['How it is made',N.made],['In the vineyard',N.vines]].map(([h,t])=>({h,t:String(t||'').trim()})).filter(x=>x.t.length>=this.STORY_MIN);
+    { const story=M.story(i);
       if(story.length){ const names=story.map(x=>x.h.toLowerCase()); add('sell',0.3,1,`A story to tell: ${names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]}`,'sheet'); P.sell.lines[P.sell.lines.length-1].more=story; } }
     if(N.taste) add('sell',0.3,1,"The producer's own tasting note",'sheet');
     if(!P.sell.lines.length) add('sell',1,0,'The sheet gives little to tell beyond the label','sheet');

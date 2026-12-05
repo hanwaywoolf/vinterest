@@ -72,12 +72,15 @@ function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f)
 /* The pitch for one bottle at this restaurant: the one thing to say, the story, every dish with why, the counted
    reasons, and what they'll say back. Shared by the shortlist and the wine card. */
 const _S_DISHES=3;
-function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [allD,setAllD]=React.useState(false), P=f.pitch, M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
+function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [allD,setAllD]=React.useState(false), P=f.pitch, story=SellerMatch.story(f.item), M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
   const sec=(label,body,right)=><div style={{marginTop:18}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:8}}><div style={{..._sCaps,color:T.mid}}>{label}</div>{right}</div>{body}</div>;
   return <div>
     {!P.written&&<div data-testid="seller-unwritten" style={{...line,marginTop:16,color:T.mid}}>No pitch has been written for this bottle yet. Its figures, the dishes it suits and how it scores are below.</div>}
     {P.story.length>0&&sec('The pitch',<div>{P.story.map((s,k)=><div key={k} data-testid="seller-story" style={{display:'grid',gridTemplateColumns:phone?'minmax(0,1fr)':'minmax(0,118px) minmax(0,1fr)',gap:'4px 14px',padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div><div style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{s.h}</div><div style={{marginTop:3}}><_SBasis b={s.basis}/></div></div><div style={line}>{s.t}</div></div>)}</div>)}
+    {/* The story the sheet tells, in full and with nothing to tap (Carey, 5 Dec 2026): its own section, when there is one. */}
+    {story.length>0&&sec('The story',<div data-testid="seller-sheet-story">{story.map((x,k)=><div key={k} data-testid="seller-sheet-story-part" style={{display:'grid',gridTemplateColumns:phone?'minmax(0,1fr)':'minmax(0,118px) minmax(0,1fr)',gap:'4px 14px',padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
+      <div style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{x.h}</div><div style={line}>{x.t}</div></div>)}</div>,<_SBasis b="sheet"/>)}
     {P.pairings.length>0&&sec(P.pairings.length>_S_DISHES&&!allD?`Dish by dish · the best ${_S_DISHES} of ${P.pairings.length}`:`Dish by dish · ${P.pairings.length} on their menu`,<div>{(allD?P.pairings:P.pairings.slice(0,_S_DISHES)).map((x,k)=><div key={x.dish.id} data-testid="seller-pairing" style={{padding:'10px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{fontSize:15,fontWeight:500,fontFamily:C.P}}>{x.dish.name}{x.dish.price&&<span style={{color:T.mid,fontWeight:400}}> · {x.dish.price}</span>}</span>{x.like&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>beside {TeamData.nick(x.like)}{x.likePrice?` (${M(x.likePrice)})`:''}</span>}</div>
       {x.dish.desc&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{x.dish.desc}</div>}
@@ -93,7 +96,7 @@ function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize
 
 /* The next fit's ledger (SellerFit): six components, each a row with what it earned out of its weight and its strongest
    line, opening on a tap to every line under it. A glance says where the score comes from; the detail is one tap. */
-function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(null), [more,setMore]=React.useState(null), line={fontSize:14,fontFamily:C.P,lineHeight:1.5};
+function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(null), line={fontSize:14,fontFamily:C.P,lineHeight:1.5};
   const pt=n=><span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:n>0?'#6FD79C':n<0?'#F58B7C':T.mid}}>{n>0?'+':n<0?'−':''}{Math.abs(n)}</span>;
   return <div data-testid="seller-parts">
     <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:8}}>Weighed for a {String(f.kind.label).toLowerCase()} restaurant.</div>
@@ -107,8 +110,8 @@ function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.use
             <span aria-hidden="true" style={{flex:'0 0 12px',color:T.mid,fontSize:13,fontFamily:C.P}}>{on?'−':'+'}</span></div>
           {!on&&top&&<div style={{...line,fontSize:13,color:T.mid,marginTop:3}}>{top.text}{p.lines.length>1?` · ${p.lines.length-1} more`:''}</div>}</button>
         {on&&<div style={{paddingBottom:8}}>{p.lines.map((r,j)=><div key={j} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'5px 0'}}>
-          {pt(r.pts)}<span style={{flex:'1 1 220px',minWidth:0,...line,color:r.pts?T.ink:T.mid}}>{r.text}{r.more&&<span role="button" tabIndex={0} data-testid="seller-reason-more" aria-expanded={more===p.id+j} onClick={()=>setMore(more===p.id+j?null:p.id+j)} onKeyDown={e=>{ if(e.key==='Enter') setMore(more===p.id+j?null:p.id+j); }} style={{..._sCaps,fontSize:'11px',color:acc,cursor:'pointer',marginLeft:10,whiteSpace:'nowrap'}}>{more===p.id+j?'Hide it':'Read it'}</span>}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span>
-          {r.more&&more===p.id+j&&<div data-testid="seller-reason-story" style={{flex:'1 1 100%',margin:'6px 0 4px',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07)}}>{r.more.map((x,q)=><div key={q} style={{marginTop:q?10:0}}><div data-cap style={{..._sCaps,fontSize:'10px',color:acc}}>{x.h}</div><div style={{...line,color:T.ink,marginTop:3}}>{x.t}</div></div>)}</div>}</div>)}</div>}</div>; })}
+          {pt(r.pts)}<span style={{flex:'1 1 220px',minWidth:0,...line,color:r.pts?T.ink:T.mid}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span>
+          {r.more&&<div data-testid="seller-reason-story" style={{flex:'1 1 100%',margin:'6px 0 4px',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07)}}>{r.more.map((x,q)=><div key={q} style={{marginTop:q?10:0}}><div data-cap style={{..._sCaps,fontSize:'10px',color:acc}}>{x.h}</div><div style={{...line,color:T.ink,marginTop:3}}>{x.t}</div></div>)}</div>}</div>)}</div>}</div>; })}
     {f.minus.map((r,j)=><div key={j} data-testid="seller-minus" style={{display:'flex',gap:10,alignItems:'baseline',padding:'9px 0',borderTop:`1px solid ${_sLine}`}}>{pt(r.pts)}<span style={{flex:1,minWidth:0,...line,color:T.ink}}>{r.text}</span></div>)}
   </div>; }
 

@@ -533,3 +533,22 @@ is ("A story to tell: the house and how it is made") and carries the words (`mor
 `notes.made` and `notes.vines`), which How it scores opens under Read it. A house field under `STORY_MIN` (40)
 characters is a producer's name, not a story, and earns nothing.
 
+The same day: "just show the story, don't make me click on it, it should also be part of the brief, in its own
+section, when available." So there is no Read it: the words sit under the line in How it scores, and every bottle's
+pitch has The story as its own section after The pitch (`SellerMatch.story(i)`, `seller-sheet-story`), in the sheet's
+own words and in full, only when the sheet has one. Vinny's facts for a bottle now include the house as well as how
+it's made and the vineyard, so a pitch written from here on can draw on it.
+
+What else the sheets hold, as of that day (Charton Hobbs Ontario, 271 listings / Authentic, 110):
+
+| Field | Filled | Used today | Could do |
+| --- | --- | --- | --- |
+| Producer's food and serving note | 82 / 67 | Vinny's facts, the wine card | show the producer's own pairing beside Dish by dish |
+| Measured sugar, acidity, pH | 26, 6, 6 / 50, 31, 31 | shown on the wine card only | ground the style figures (ours are estimates), which feeds pairing and fit |
+| Ageing potential | 34 / 30 | Vinny's facts, lessons | a "drink from, hold until" line in the pitch |
+| Serving temperature | 21 / 54 | the wine card | on the cheat sheet and What to bring, beside Chill |
+| Designation (classification) | 140 / 79 | the wine card | a selling point where it is a real classification |
+| The house's logo | 224 / 93 | nowhere | the wine card and the leave-behind |
+| Certifications | 16 / 10 | fit and Vinny | nothing more |
+| Vintage | 27 / 16 | everywhere | mostly missing from the sheets themselves |
+

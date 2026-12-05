@@ -416,6 +416,10 @@ const SellerMatch = {
     return `${this._a(lead)} ${lead} from ${/^(Douro|Rhône Valley|Niagara Peninsula|Valle Central|Peloponnese)$/.test(where.split(',')[0])?'the ':''}${where}${taste}.`; },
   /* What a seller can say about a wine before any restaurant comes into it: each line with where it comes from
      (the product sheet, Vinterest's checked grape and region notes, or an estimate). */
+  /* The story the agency's sheet tells about a bottle, in its own words and in full: the house, how the wine is made,
+     the vineyard. Only what is long enough to be a story (a house field that is only a name is not one). */
+  STORY_MIN:40,
+  story(i){ const N=(i&&i.notes)||{}; return [['The house',i&&i.house],['How it is made',N.made],['In the vineyard',N.vines]].map(([h,t])=>({h,t:String(t||'').trim()})).filter(x=>x.t.length>=this.STORY_MIN); },
   talk(i){ const out=[], K=typeof KNOWLEDGE!=='undefined'?KNOWLEDGE:{grapes:{},regions:{}}, sh=this.shape(i), add=(label,text,basis)=>{ if(text) out.push({label,text,basis}); };
     if(i.kind==='wine') add('In a sentence',this.about(i),'estimate');
     add('How it tastes',this.sentences(i.notes.taste,3),'sheet');

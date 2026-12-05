@@ -1523,11 +1523,15 @@ test("a fit's story line carries the story itself, and a house that is only a na
   const r = await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
     const fits = SellerCatalogue.wines().map((i) => SellerMatch.fit(i)).filter((f) => f && f.parts);
     const lines = fits.flatMap((f) => f.parts.flatMap((p) => p.lines).filter((l) => /^A story to tell/.test(l.text)));
-    return { n: lines.length, bad: lines.filter((l) => !l.more || !l.more.length || l.more.some((x) => x.t.length < SellerFit.STORY_MIN)).length, old: fits.flatMap((f) => f.parts.flatMap((p) => p.lines)).filter((l) => /on the sheet/.test(l.text)).length }; });
+    return { n: lines.length, bad: lines.filter((l) => !l.more || !l.more.length || l.more.some((x) => x.t.length < SellerMatch.STORY_MIN)).length, old: fits.flatMap((f) => f.parts.flatMap((p) => p.lines)).filter((l) => /on the sheet/.test(l.text)).length }; });
   expect(r.n).toBeGreaterThan(5); expect(r.bad).toBe(0); expect(r.old).toBe(0);
-  // On the shortlist the line opens to the words themselves.
+  // On the shortlist the words are simply there: under the line in How it scores, and as the pitch's own section.
   await page.getByTestId('seller-tab-shortlist').click();
+  const sec = page.getByTestId('seller-sheet-story').first(); await expect(sec).toBeVisible(); expect((await sec.innerText()).length).toBeGreaterThan(60);
+  await expect(page.getByTestId('seller-reason-more')).toHaveCount(0);
   const part = page.getByTestId('seller-part').filter({ hasText: 'story to tell' }).first(); await expect(part).toBeVisible();
-  await part.locator('button').first().click(); await part.getByTestId('seller-reason-more').first().click();
+  await part.locator('button').first().click();
   const story = part.getByTestId('seller-reason-story'); await expect(story).toBeVisible(); expect((await story.innerText()).length).toBeGreaterThan(60);
+  // A bottle whose sheet has no story has no such section.
+  expect(await page.evaluate(() => SellerMatch.story({ house: 'Grattamacco', notes: {} }).length)).toBe(0);
 });
