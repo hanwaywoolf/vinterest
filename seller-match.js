@@ -76,10 +76,27 @@ const SellerAgency = {
   set(id){ if(!this.IDS.includes(id)||id===this.id()) return; SellerDevice.set(this.KEY,id);
     try{ const u=new URL(location.href); u.searchParams.delete('agency'); location.replace(u.pathname+u.search); }catch(e){ try{ location.reload(); }catch(e2){} } },
 };
+/* What the lab measured on the sheet (docs/seller.md "What the sheets hold"): a wine's style figures are our estimate,
+   and where the sheet gives sugar or pH the figure follows the measure. Sugar in g/L sets sweetness outright. pH moves
+   acidity one step at most towards what it implies: a lab figure isn't how a wine tastes, and total acidity is left
+   out because producers report it in two units. The item says which figures were measured (`measured`). */
+const SellerMeasure={
+  _memo:new WeakMap(), _lists:new WeakMap(),
+  sweet(g,type){ const sp=type==='sparkling'; return g<=(sp?12:5)?1:g<=(sp?17:12)?2:g<=45?3:g<=120?4:5; },
+  acid(ph){ return ph<=3.1?5:ph<=3.3?4:ph<=3.55?3:ph<=3.75?2:1; },
+  item(i){ if(!i||i.kind!=='wine'||!i.style) return i; const g=Number(i.sugar), ph=Number(i.ph), hasG=i.sugar!=null&&i.sugar!==''&&isFinite(g)&&g>=0, hasP=i.ph!=null&&i.ph!==''&&isFinite(ph)&&ph>=2.6&&ph<=4.3; if(!hasG&&!hasP) return i;
+    const have=this._memo.get(i); if(have) return have; const st={...i.style}, measured={};
+    if(hasG){ st.sweet=this.sweet(g,i.type); measured.sweet=`${g} g/L sugar`; }
+    if(hasP){ const to=this.acid(ph), was=st.acid||3; st.acid=was+Math.sign(to-was); measured.acid=`pH ${ph}`; }
+    const out={...i,style:st,measured,estimated:i.style}; this._memo.set(i,out); return out; },
+  items(list){ const have=this._lists.get(list); if(have) return have; const out=list.map(i=>this.item(i)); this._lists.set(list,out); return out; },
+};
 const SellerCatalogue = {
   data(){ return SellerAgency.file(SellerAgency.id()); },
   agency(){ return this.data().agency; },
-  items(){ return SellerPrices.items(this.data().items); },
+  // The measured figures move pairings and scores, so they apply where fit 2.0 does: a prospect a rep loaded. The sample
+  // and the website's demo keep the estimates their written briefs were written against, until those are rewritten.
+  items(){ const xs=SellerPrices.items(this.data().items); return SellerMatch.v2()?SellerMeasure.items(xs):xs; },
   item(id){ return this.items().find(i=>i.id===id)||null; },
   wines(){ return this.items().filter(i=>i.kind==='wine'); },
   spirits(){ return this.items().filter(i=>i.kind==='spirit'); },
@@ -416,6 +433,20 @@ const SellerMatch = {
     return `${this._a(lead)} ${lead} from ${/^(Douro|Rhône Valley|Niagara Peninsula|Valle Central|Peloponnese)$/.test(where.split(',')[0])?'the ':''}${where}${taste}.`; },
   /* What a seller can say about a wine before any restaurant comes into it: each line with where it comes from
      (the product sheet, Vinterest's checked grape and region notes, or an estimate). */
+  /* Serving and keeping, from the sheet: the temperature to pour it at and how long it keeps, in a few words each. */
+  keep(i){ const a=String((i&&i.ageing)||'').trim().replace(/\.$/,''); if(!a) return null;
+    if(/^(ready to (drink|serve)|drink now)$/i.test(a)) return 'Drink now';
+    const m=/^drink now or keep (\d+) years/i.exec(a); if(m) return `Drink now, or keep ${m[1]} years from the vintage`;
+    if(/^\d[\d\s\-to]*years?$/i.test(a)) return `Keeps ${a.replace(/\s*-\s*/,' to ')}`;
+    if(/^long age?ing/i.test(a)) return 'Long ageing potential';
+    return a.charAt(0).toUpperCase()+a.slice(1); },
+  serve(i){ return [i&&i.temp?`Serve at about ${i.temp}°C`:null,this.keep(i)].filter(Boolean); },
+  /* What the producer pours it with, in the sheet's own words. */
+  producerFood(i){ return this.sentences(((i&&i.notes)||{}).food,2)||null; },
+  /* A classification worth saying: the appellation tiers a buyer knows by their letters. A table wine, a country wine
+     or a regional indication is not one. */
+  CLASSES:[[/\bDOCG\b/,'DOCG','top'],[/\bDOCa\b/,'DOCa','top'],[/\bAOC\b|\bAOP\b/,'AOC','app'],[/\bDOP\b|\bDOC\b|Denomina[cç][aã]o de origem controlada/i,'DOC','app'],[/Denominaci[oó]n de origen|\bDO\b/,'DO','app'],[/\bPDO\b/,'PDO','app'],[/\bVQA\b/,'VQA','app']],
+  classed(i){ const d=String((i&&i.designation)||''); if(!d) return null; const hit=this.CLASSES.find(c=>c[0].test(d)); return hit?{label:hit[1],top:hit[2]==='top',place:(i.appellation||i.sub||'').trim()||null}:null; },
   /* The story the agency's sheet tells about a bottle, in its own words and in full: the house, how the wine is made,
      the vineyard. Only what is long enough to be a story (a house field that is only a name is not one). */
   STORY_MIN:40,

@@ -552,3 +552,27 @@ What else the sheets hold, as of that day (Charton Hobbs Ontario, 271 listings /
 | Certifications | 16 / 10 | fit and Vinny | nothing more |
 | Vintage | 27 / 16 | everywhere | mostly missing from the sheets themselves |
 
+## What the sheets hold, put to use
+
+Carey, 5 Dec 2026, on the table above: "build all of them."
+
+- **The producer's pairing.** A pitch has The producer pours it with (`SellerMatch.producerFood`, the sheet's food
+  note, two sentences) just above Dish by dish, so the rep has the producer's word beside ours.
+- **Measured sugar and pH** (`SellerMeasure` in `seller-match.js`). A wine's style figures are our estimate. Where
+  the sheet gives sugar in g/L, sweetness follows it outright (dry to 5 g/L, 12 for a sparkling wine; off-dry to 12;
+  then 45 and 120). Where it gives pH, acidity moves one step at most towards what the pH implies, since a lab figure
+  isn't how a wine tastes. Total acidity is left out: producers report it as tartaric or as sulphuric acid and the
+  sheet doesn't say which. The item carries `measured` and `estimated`, and the wine card's taste profile says which
+  traits were measured. This moves pairings and scores, so it applies where fit 2.0 does (a prospect a rep loaded);
+  the sample and the website's demo keep the estimates their briefs were written against until those are rewritten.
+- **Ageing and serving.** `SellerMatch.keep(i)` puts the sheet's ageing note in a few words ("Drink now, or keep 6
+  years from the vintage", "Keeps 2 to 3 years") and `serve(i)` joins it with the temperature. It is Serving and
+  keeping in the pitch, a line under the bottle on the cheat sheet and a line on the phone's Meeting card. What to
+  bring already showed the temperature.
+- **Classification.** `SellerMatch.classed(i)` reads the designation: DOCG and DOCa are the top tier, AOC/AOP, DOC,
+  DO, PDO and VQA are appellation wines, and a table wine, a country wine, an IGP or an AVA is nothing to say. It is a
+  line in a fit's selling points (fit 2.0 only).
+- **The producer's logo** (`houseLogo`) is on the wine card's paper head and over each bottle's name on the
+  leave-behind, hidden if the picture doesn't load or is the same file as the bottle shot. Not checked by eye: the
+  agency's image host can't be reached from the build environment.
+

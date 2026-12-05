@@ -72,7 +72,7 @@ function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f)
 /* The pitch for one bottle at this restaurant: the one thing to say, the story, every dish with why, the counted
    reasons, and what they'll say back. Shared by the shortlist and the wine card. */
 const _S_DISHES=3;
-function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [allD,setAllD]=React.useState(false), P=f.pitch, story=SellerMatch.story(f.item), M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
+function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [allD,setAllD]=React.useState(false), P=f.pitch, story=SellerMatch.story(f.item), pfood=SellerMatch.producerFood(f.item), serve=SellerMatch.serve(f.item), M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
   const sec=(label,body,right)=><div style={{marginTop:18}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:8}}><div style={{..._sCaps,color:T.mid}}>{label}</div>{right}</div>{body}</div>;
   return <div>
     {!P.written&&<div data-testid="seller-unwritten" style={{...line,marginTop:16,color:T.mid}}>No pitch has been written for this bottle yet. Its figures, the dishes it suits and how it scores are below.</div>}
@@ -81,6 +81,8 @@ function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize
     {/* The story the sheet tells, in full and with nothing to tap (Carey, 5 Dec 2026): its own section, when there is one. */}
     {story.length>0&&sec('The story',<div data-testid="seller-sheet-story">{story.map((x,k)=><div key={k} data-testid="seller-sheet-story-part" style={{display:'grid',gridTemplateColumns:phone?'minmax(0,1fr)':'minmax(0,118px) minmax(0,1fr)',gap:'4px 14px',padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{x.h}</div><div style={line}>{x.t}</div></div>)}</div>,<_SBasis b="sheet"/>)}
+    {serve.length>0&&sec('Serving and keeping',<div data-testid="seller-serve" style={{...line,color:T.ink}}>{serve.join(' · ')}</div>,<_SBasis b="sheet"/>)}
+    {pfood&&sec('The producer pours it with',<div data-testid="seller-producer-food" style={{...line,color:T.ink}}>{pfood}</div>,<_SBasis b="sheet"/>)}
     {P.pairings.length>0&&sec(P.pairings.length>_S_DISHES&&!allD?`Dish by dish · the best ${_S_DISHES} of ${P.pairings.length}`:`Dish by dish · ${P.pairings.length} on their menu`,<div>{(allD?P.pairings:P.pairings.slice(0,_S_DISHES)).map((x,k)=><div key={x.dish.id} data-testid="seller-pairing" style={{padding:'10px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{fontSize:15,fontWeight:500,fontFamily:C.P}}>{x.dish.name}{x.dish.price&&<span style={{color:T.mid,fontWeight:400}}> · {x.dish.price}</span>}</span>{x.like&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>beside {TeamData.nick(x.like)}{x.likePrice?` (${M(x.likePrice)})`:''}</span>}</div>
       {x.dish.desc&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{x.dish.desc}</div>}
@@ -323,6 +325,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
       <div data-testid="seller-card-head" style={{display:'flex',gap:22,alignItems:'center',background:'linear-gradient(135deg,#F6F2EA,#E9E2D4)',color:'#15110A',padding:'22px 24px',margin:'0 -24px',borderTop:`3px solid ${_TYPE_COLORS[{rosé:'rose',sweet:'dessert'}[i.type]||i.type]||_TYPE_COLORS.red}`}}>
         {i.img&&!bad&&<img data-testid="seller-card-img" src={i.img} alt={`${_sName(i)} bottle`} onError={()=>setBad(true)} style={{width:112,height:250,flexShrink:0,objectFit:'contain',display:'block',mixBlendMode:'multiply',filter:'drop-shadow(0 10px 12px rgba(21,17,10,0.22))'}}/>}
         <div style={{flex:1,minWidth:0}}>
+          {i.houseLogo&&i.houseLogo!==i.img&&<img data-testid="seller-card-logo" src={i.houseLogo} alt={`${i.producer} logo`} onError={e=>{ e.target.style.display='none'; }} style={{maxWidth:120,maxHeight:44,objectFit:'contain',objectPosition:'left center',display:'block',mixBlendMode:'multiply',marginBottom:8}}/>}
           <div style={{fontSize:14,fontFamily:C.P,color:'#5c5448',fontWeight:500}}>{i.producer}</div>
           <div data-testid="seller-card-name" style={{fontSize:28,fontWeight:300,fontFamily:C.P,lineHeight:1.15,marginTop:3,color:'#15110A'}}>{i.name}{i.vintage?` ${i.vintage}`:''}{SellerCatalogue.format(i)?` · ${SellerCatalogue.format(i)}`:''}</div>
           <div style={{fontSize:14,fontFamily:C.P,color:'#3d372e',lineHeight:1.6,marginTop:8}}>{SellerMatch.placeLine(i)}</div>
@@ -351,7 +354,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
       {wine&&i.style&&sec('Taste profile',<div style={{display:'grid',gridTemplateColumns:'auto auto minmax(0,1fr)',gap:'9px 14px',alignItems:'center'}}>{_S_TRAITS.filter(([k])=>k!=='tannin'||['red','fortified','orange'].includes(i.type)).map(([k,l,how])=><React.Fragment key={k}>
           <span style={{fontSize:14,fontWeight:500,fontFamily:C.P}}>{l}</span>
           <span aria-label={`${i.style[k]} out of 5`} style={{display:'inline-flex',gap:4}}>{[1,2,3,4,5].map(n=><span key={n} style={{width:10,height:10,borderRadius:5,background:n<=i.style[k]?_sTypeCol(T,i.type):'rgba(255,255,255,0.14)'}}/>)}</span>
-          <span style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.4}}>{how}</span></React.Fragment>)}</div>,<_SBasis b="estimate"/>)}
+          <span style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.4}}>{how}{i.measured&&i.measured[k]&&<span data-testid="seller-measured" style={{color:'#6FD79C'}}> · measured: {i.measured[k]}</span>}</span></React.Fragment>)}</div>,<_SBasis b={i.measured?'sheet':'estimate'}/>)}
 
       {talk.length>0&&sec('How to talk about it',<div>{talk.map((x,k)=><div key={k} data-testid="seller-talk" style={{padding:'10px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline'}}><span style={{fontSize:14,fontWeight:500,fontFamily:C.P}}>{x.label}</span><_SBasis b={x.basis}/></div><div style={{...line,marginTop:3}}>{x.text}</div></div>)}</div>)}
 
@@ -385,7 +388,7 @@ function SellerSheet({B}){ const T=useTheme(), acc=_sAcc(), ref=React.useRef(nul
       <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={{...th,width:34}}>Fit</th><th style={{...th,width:'19%'}}>Bottle</th><th style={{...th,width:76}}>Cost</th><th style={{...th,width:88}}>On their list</th><th style={th}>One thing to say</th><th style={{...th,width:'24%'}}>Why, and what to pour it with</th></tr></thead>
         <tbody>{B.shortlist.map(f=>{ const i=f.item, sweet=_sSweet(f), col=_sFit(f.score,true), top=f.pitch.pairings[0]; return <tr key={i.id} data-testid="seller-sheet-row">
           <td style={cell}><span data-testid="seller-sheet-fit" style={{display:'inline-block',minWidth:26,textAlign:'center',padding:'3px 4px',background:col,color:'#fff',fontWeight:600}}>{f.score}</span></td>
-          <td style={cell}><div style={{fontWeight:600}}>{_sName(i)}</div><div style={{color:mid}}>{SellerMatch.placeLine(i)}</div><div style={{color:mid}}>{i.flavours.join(', ')}</div><div style={{color:mid}}>{SellerMarket.get().sku} {i.cspc}</div></td>
+          <td style={cell}><div style={{fontWeight:600}}>{_sName(i)}</div><div style={{color:mid}}>{SellerMatch.placeLine(i)}</div><div style={{color:mid}}>{i.flavours.join(', ')}</div><div style={{color:mid}}>{SellerMarket.get().sku} {i.cspc}</div>{SellerMatch.serve(i).length>0&&<div data-testid="seller-sheet-serve" style={{color:ink,marginTop:2}}>{SellerMatch.serve(i).join(' · ')}</div>}</td>
           <td style={cell}>{SellerCatalogue.money(i.price,2)}<div style={{color:mid}}>{i.ucs} × {SellerCatalogue.money(f.pitch.maths.cost,2)}</div><div style={{color:mid}}>{SellerCatalogue.supply(i).k==='now'?`${SellerCatalogue.supply(i).n} cs`:SellerCatalogue.supply(i).line}</div></td>
           <td style={cell}>{sweet?<>{SellerMarket.get().pour.label} glass<div style={{color:mid}}>{SellerCatalogue.money(f.pitch.maths.pourCost,2)} a pour</div></>:<>About {M(f.landing.bottle)}<div style={{color:mid}}>{f.landing.x.toFixed(1)}× cost</div>{f.landing.glass&&<div style={{color:mid}}>{M(f.landing.glass)} a glass</div>}</>}</td>
           <td style={{...cell,fontWeight:500}}>{f.pitch.say}</td>

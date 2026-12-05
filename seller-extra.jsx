@@ -51,6 +51,7 @@ function SellerLeaveBehind({B,go}){ const T=useTheme(), acc=_sAcc(), ref=React.u
       {D.bottles.map(b=><div key={b.id} data-testid="seller-leave-bottle" style={{display:'flex',gap:D.wide?22:18,padding:D.wide?'16px 0':'20px 0',borderTop:`1px solid ${rule}`,marginTop:D.wide?14:18,breakInside:'avoid'}}>
         {b.item.img&&<img src={b.item.img} alt="" style={{width:54,height:150,objectFit:'contain',flexShrink:0,mixBlendMode:'multiply'}} onError={e=>{ e.target.style.display='none'; }}/>}
         <div style={{flex:1,minWidth:0,display:D.wide?'flex':'block',gap:26}}><div style={{flex:1,minWidth:0}}>
+          {b.item.houseLogo&&b.item.houseLogo!==b.item.img&&<img data-testid="seller-leave-logo" src={b.item.houseLogo} alt="" onError={e=>{ e.target.style.display='none'; }} style={{maxWidth:96,maxHeight:32,objectFit:'contain',objectPosition:'left center',display:'block',mixBlendMode:'multiply',marginBottom:6}}/>}
           <div style={{...P,fontSize:'16px',fontWeight:600,lineHeight:1.25}}>{b.name}{b.format&&<span style={{fontWeight:400,color:mid}}> · {b.format}</span>}</div>
           <div style={{...P,fontSize:'11px',color:mid,marginTop:2}}>{b.place}</div>
           <div style={{...P,fontSize:'12px',lineHeight:1.55,marginTop:8}}>{b.about}</div>
@@ -385,6 +386,7 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
         {why===i.id&&<_SWhy f={f}/>}
         <div data-testid="seller-meeting-price" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.5}}>{SellerCatalogue.money(i.price,2)} to them · {sweet?`${SellerCatalogue.money(f.pitch.maths.pourCost,2)} a ${SellerMarket.get().pour.label} pour`:`about ${M(f.landing.bottle)} on their list${f.landing.glass?`, ${M(f.landing.glass)} a glass`:''}`}</div>
         {f.pitch.say&&<div data-testid="seller-meeting-say" style={{margin:'10px 0 0',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{f.pitch.say}</div>}
+        {SellerMatch.serve(i).length>0&&<div data-testid="seller-meeting-serve" style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:10,lineHeight:1.5}}>{SellerMatch.serve(i).join(' · ')}</div>}
         {ds.length>0&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:10,lineHeight:1.5}}><span style={{color:T.mid}}>Pour it with </span>{ds.join(', ')}{f.pitch.pairings.length>3?` and ${f.pitch.pairings.length-3} more`:''}</div>}
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}>
           <div role="button" tabIndex={0} data-testid="seller-meeting-pitch" onClick={()=>go('shortlist',i.id)} onKeyDown={e=>{ if(e.key==='Enter') go('shortlist',i.id); }} style={{..._sCaps,color:acc,padding:'14px 0 12px',cursor:'pointer'}}>Full pitch →</div>
