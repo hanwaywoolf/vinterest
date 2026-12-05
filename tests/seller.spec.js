@@ -1346,4 +1346,9 @@ test("the restaurant's DNA: the Brief reads how the buyer buys from the list and
   const sent = await page.evaluate(() => window.__sent); expect(sent.map((s) => s.purpose)).toEqual(['seller_dna']); expect(sent[0].text).toContain('Never state a price'); expect(sent[0].text).not.toMatch(/\{\{/);
   // Nothing here moves a fit score yet.
   expect(await page.evaluate(() => SellerMatch.shortlist().map((f) => f.item.id + ':' + f.score).join())).toBe(r.scores);
+  // On a phone it is on the Meeting screen, one line until opened, with nothing wider than the screen.
+  await page.setViewportSize({ width: 390, height: 844 }); await page.reload(); await page.waitForSelector('[data-testid=seller-meeting]');
+  await expect(page.getByTestId('seller-dna-line')).toContainText(`${r.n} wines`); await expect(page.getByTestId('seller-dna-country')).toHaveCount(0);
+  await page.getByTestId('seller-dna-fold').click(); await expect(page.getByTestId('seller-dna-country')).toContainText('Italy'); await expect(page.getByTestId('seller-dna-philosophy')).toContainText('benchmark names');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('[data-testid=seller-dna] *')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
 });
