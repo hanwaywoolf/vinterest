@@ -1,0 +1,23 @@
+{
+  "note": "How each producer is positioned: volume (big brand), value (everyday), estate, premium, icon. Written once as an estimate from general knowledge of the houses; an agency corrects any of them in the app. A producer not here is placed by the middle price of its wines.",
+  "producers": {
+    "Santa Carolina": "volume", "McGuigan": "volume", "Australian Vintage": "volume", "Cantine Caviro": "volume", "B&G": "volume", "B&G Partager": "volume", "BG Cuvée Spéciale": "volume", "BG Passeport": "volume",
+    "Mouton Cadet": "volume", "Baron Philippe de Rothschild Pays d'Oc": "volume", "La Vieille Ferme": "volume", "Mateus": "volume", "Gazela": "volume", "Listel": "volume", "Veuve du Vernay": "volume",
+    "Castillo de Monseran": "volume", "Cono Sur Bicicleta": "volume", "Cono Sur Tocornal": "volume", "Masi Modello": "volume", "Finca Flichman": "volume", "Leonardo da Vinci": "volume", "Silk & Spice": "volume",
+    "Private Label": "volume", "Ochagavia": "volume", "Casablanca": "volume", "San Valero": "volume", "Vila Regia": "volume", "Giordano Vini S.p.A": "volume", "The Seeker": "volume", "Sweet Sippin'": "volume", "Forbidden Red": "volume",
+    "MontGras": "value", "Perez Cruz": "value", "Finca el Origen": "value", "Cono Sur Organic": "value", "Cono Sur Fine Wines": "value", "Pascual Toso": "value", "Anciano": "value", "Louis Bernard": "value",
+    "Domaines Paul Mas": "value", "Côté Mas": "value", "Casa Bianchi": "value", "Sebastiani": "value", "Wente Family Estates": "value", "Giesen": "value", "Dashwood": "value", "Marisco": "value", "Two Rivers": "value",
+    "Quarisa": "value", "Ringbolt": "value", "Berton": "value", "Cavino": "value", "Cantine Ermes": "value", "Mare Magnum": "value", "Tenute Orestiadi": "value", "Bodegas Olarra": "value", "Ijalba": "value",
+    "Escudo Rojo": "value", "Sogrape": "value", "Azevedo": "value", "Sandeman": "value", "Ferreira Porto": "value", "Offley": "value", "Fiol": "value", "Pierre Chainier": "value", "Terrazas": "value", "Caposaldo": "value",
+    "Vinedos de la Patagonia": "value", "Masi Argentina": "value", "ASV Wines": "value", "Acrobat": "value", "Poema": "value", "Saint-Verny": "value",
+    "Château des Charmes": "estate", "Masi": "estate", "Masi Estates": "estate", "Michele Chiarlo": "estate", "Batasiolo": "estate", "Casa Cecchi": "estate", "Cesari": "estate", "Domaines Perrin": "estate",
+    "Delas Frères": "estate", "Château Mont-Redon": "estate", "Henri Bourgeois": "estate", "Framingham": "estate", "Kilikanoon": "estate", "Quinta dos Carvalhais": "estate", "Herdade do Peso": "estate",
+    "Collemassari": "estate", "Miraval": "estate", "Chateau Minuty": "estate", "Régine Sumeire": "estate", "Château de Maligny": "estate", "King Estate": "estate", "Clos Henri": "estate", "Chalk Hill": "estate",
+    "St-Francis": "estate", "Roth Estate": "estate", "Lincourt": "estate", "The Four Graces": "estate", "Hill Smith Estate": "estate", "Heggies Vineyard": "estate", "Domaine de la Bégude": "estate",
+    "Château La Gordonne": "estate", "Pierre & Bertrand Couly": "estate", "Apollonio": "estate", "Substance Wine": "estate",
+    "Domaines Ott": "premium", "Roederer": "premium", "Veuve Clicquot": "premium", "Moët & Chandon": "premium", "Ruinart": "premium", "Cloudy Bay": "premium", "Cakebread": "premium", "Sequoia Grove": "premium",
+    "Joseph Phelps": "premium", "Newton": "premium", "Silverado Vineyards": "premium", "Tenuta Sette Ponti": "premium", "Casa Ferreirinha Wines": "premium", "Grattamacco": "premium", "Château de Beaucastel": "premium",
+    "Numanthia": "premium", "Tablas Creek": "premium", "Vasse Felix": "premium", "Cape Mentelle": "premium", "Domaine la Moussière": "premium", "Moulin Touchais": "premium", "Poggio di Sotto": "premium", "Henschke": "premium",
+    "Dom Pérignon": "icon", "Krug": "icon", "Armand de Brignac": "icon", "Don Melchor": "icon", "Ao Yun": "icon"
+  }
+}

@@ -439,8 +439,36 @@ Built in steps so Martin can check each:
    with the prospect. No score moves.
    The card opens as a summary (the kind of place, one sentence, six figures with their ranges, the colour mix, the top
    countries, regions and grapes, the houses they go deep with, and yes and no labels each with a few words of why) with the full read one tap away; the choice is kept on the device. A phone has a shorter summary of its own (one line a fact, the top two colours, countries and grapes, yes and no as pills with no reasons) and always opens on it. In the full read Vinny's paragraphs are "The longer read", closed until tapped, under his one sentence and the yes and no labels: everything shown must be easy to take in and act on at a glance.
-2. Rescore in the six components, with swaps and the evidence ledger under those headings. Needs a positioning for each
-   catalogue producer (Vinny's classification, correctable by the agency).
+2. **The six components** (built). `SellerFit` in `seller-fit.js` scores a bottle for a prospect a rep loaded
+   (`SellerMatch.v2()`; the sample and the website's demo keep the earlier `fit1` until step 4, since their written briefs
+   are pinned to its figures). Each component earns up to its weight and the six add to 100; the weights follow the kind
+   of restaurant (`WEIGHTS`: Martin's 30/25/20/10/10/5 for contemporary, price heavier for casual, alignment and
+   exclusivity heavier for fine dining).
+   - List alignment: wines on their list from the same country, region and lead grape (against their most common), a house
+     already on the list, and the producer's positioning against the kind of restaurant.
+   - Price and profit: where it lands in that colour's prices (the middle half scores in full, above nine in ten of their
+     bottles hardly at all), whether its glass sits inside the glasses they pour, and what a bottle earns them against
+     their middle bottle.
+   - Placement: the best of an opening it answers, a swap (the same grape and place within a quarter of the price), a glass
+     swap (one of their pours of the same kind and style, at their price or under), a step up from a house wine, or more of
+     a house they list; anything else is an addition. A second reason adds a little. Carrying the style already never
+     counts against a bottle, so "Doubles up", "already listed" and "Crowded price" are gone.
+   - Style and food: the dishes it would be poured with, eight for full marks.
+   - Exclusivity: not on the shop shelves in full, limited releases half, the retail general list a tenth; a market with
+     no retail list to check gives a middling mark.
+   - Selling points: certifications, a story and the producer's own tasting note on the sheet.
+   Supply only ever counts against and sits outside the six until Agency Priority takes it. Only a wine that can be
+   poured by the glass leads, as before. Worth showing starts at 62 in this scoring (`SHOW2`), since most bottles that fit
+   the prices earn a middling mark. The ledger on a bottle shows the six as rows (earned out of weight, a bar, the
+   strongest line), each opening to its lines on a tap.
+   Producer positioning is `SellerPosition`: five steps beside the five kinds of restaurant (big brand, everyday, estate,
+   premium, icon). The agency's correction comes first (on the wine card, kept on the device per agency until agencies
+   have accounts, applying to every wine from that producer), then the classification written once in
+   `data/seller-positions.json` (about 140 houses across both catalogues, an estimate), then the middle price of the
+   producer's wines against the market's cuts (`position` in `SellerMarket`). The website's bundle swaps that file for an
+   empty one, so no real producer list is public.
+   Still open in this step for Martin to check: the weights by kind, the positions file, and whether a vermouth belongs
+   beside dessert (it no longer answers the Port or sweet-pour openings).
 3. Agency Priority and the selling objectives. Brand priorities, profitability and incentives are the agency's to enter.
 4. Rewrite the Eloise and website-demo briefs, retake the site's pictures; by-the-glass-first folds into 2.
 

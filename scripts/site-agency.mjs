@@ -41,6 +41,7 @@ const SWAP = {
   'data/seller-charton.json': 'site/agency/demo/portfolio.json', // the second agency: the same invented portfolio, so the app offers no switch
   'data/seller-prospect-eloise.json': 'site/agency/demo/prospect.json',
   'data/seller-brief-eloise-vinny.json': 'site/agency/demo/brief.json',
+  'data/seller-positions.json': 'site/agency/demo/positions.json', // the real agencies' producers, classified: never in the public bundle
 };
 // Names that must not reach the public bundle: the prototype's real prospect and agency.
 const REAL = /authentic wines|awsm|charton|eloise/i;

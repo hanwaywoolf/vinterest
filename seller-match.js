@@ -130,14 +130,17 @@ const SellerMatch = {
   K_NEAR:7, X_DEFAULT:3, COLOUR_FAR:0.35,
   /* What a kept result was worked out from: the prospect's document and the catalogue open. Either changing (a new
      prospect, or another market's catalogue for the same one) makes it stale. */
-  _stamp(){ return [TeamData.get(),SellerCatalogue.data(),this._retailKey()]; },
+  _stamp(){ return [TeamData.get(),SellerCatalogue.data(),this._retailKey(),this._fitKey()]; },
+  /* What the next fit also turns on: the kind of restaurant (the rep's word or Vinny's; the figures' own follows the
+     list) and the producers' positions as corrected. */
+  _fitKey(){ if(!this.v2()) return ''; try{ const d=SellerProspect.noted('dna'); return [SellerProspect.noted('kind')||'',(d&&d.v&&d.v.kind)||'',typeof SellerPosition!=='undefined'?SellerPosition.rev:0].join('|'); }catch(e){ return ''; } },
   /* Wines the market's retail shops carry on their general list (SellerMarket.retail: its codes and its name). A
      restaurant that wants what the shops don't have rules them out, so the rep can leave them out for a prospect:
      kept with the prospect, wines only (a spirit on the shelf at every shop still belongs on a back bar). */
   _retailKey(){ try{ return String(SellerProspect.noted('retail')||''); }catch(e){ return ''; } },
   retail(){ const R=SellerMarket.retail(); if(!R) return null; const n=SellerCatalogue.wines().filter(i=>R.codes.includes(i.listing)).length; return n?{...R,n,out:this._retailKey()==='out'}:null; },
   setRetail(keep){ SellerProspect.note('retail',keep?null:'out'); this._tell(); },
-  _same(s){ return !!s&&s[0]===TeamData.get()&&s[1]===SellerCatalogue.data()&&s[2]===this._retailKey(); },
+  _same(s){ return !!s&&s[0]===TeamData.get()&&s[1]===SellerCatalogue.data()&&s[2]===this._retailKey()&&s[3]===this._fitKey(); },
   _points(){ if(this._pts&&this._same(this._ptsFor)) return this._pts; const own=Object.fromEntries(this.ours().map(o=>[o.wine.id,o.item.price]));
     const pts=this.list().map(w=>{ const b=this._m(w.bottle), colour=this.colour(TeamLearn.kindOf(w)); if(!b) return null; if(own[w.id]) return {w,colour,cost:own[w.id],x:b/own[w.id],exact:true}; const mk=TeamBuyer.markup(w); const k=SellerMarket.get().shopToTrade; return mk&&mk.source==='estimate'?(k===1?{w,colour,cost:mk.retail,x:mk.x}:{w,colour,cost:mk.retail*k,x:b/(mk.retail*k)}):null; }).filter(Boolean);
     this._pts=pts; this._ptsFor=this._stamp(); return pts; },
@@ -199,7 +202,7 @@ const SellerMatch = {
     {k:'picpoul',label:'Picpoul',t:s=>s.kind==='white'&&/picpoul|piquepoul/.test(s.text)},
     {k:'chablis',label:'Chablis',t:s=>s.kind==='white'&&/chablis/.test(s.text)},
     {k:'sancerre',label:'Sancerre',t:s=>s.kind==='white'&&/sancerre/.test(s.text)},
-    {k:'port',label:'Port',t:s=>s.kind==='fortified'},
+    {k:'port',label:'Port',t:s=>s.kind==='fortified'&&!/vermouth|vermut/.test(s.text)},
     {k:'icewine',label:'Icewine',t:s=>s.kind==='sweet'&&/icewine|ice wine/.test(s.text)},
   ],
   OLD:['France','Italy','Spain','Portugal','Germany','Austria','Greece','Hungary','Switzerland','Slovenia','Croatia','Georgia'],
@@ -237,12 +240,12 @@ const SellerMatch = {
       if(fizz.length&&fizz.every(w=>S(w).lead==='Glera')&&ws.some(w=>S(w).kind==='sparkling'&&S(w).lead!=='Glera')) out.push({k:'glass:fizz',kind:'glass',pts:16,tag:'By the glass',say:'A traditional-method sparkling by the glass',t:s=>s.kind==='sparkling'&&(s.region==='Champagne'||/traditionnelle|traditional|classico|franciacorta|cremant|\bcava\b/.test(s.text)),room,floor:gmin,title:'Prosecco is the only sparkling by the glass',
         fact:`You sell ${ws.filter(w=>S(w).kind==='sparkling'&&S(w).lead!=='Glera').length} Champagnes and traditional-method sparkling wines by the bottle, but the only bubbles by the glass is ${nick(fizz[0])} at ${fizz[0].glass}.`,basis:'list'});
       const desserts=TeamData.dishes().filter(d=>/dessert|pudding|sweet/i.test(d.section||'')), sweetPours=pours.filter(w=>['sweet','fortified'].includes(S(w).kind));
-      if(desserts.length>=2&&sweetPours.length<2) out.push({k:'glass:sweet',kind:'glass',pts:16,tag:'By the glass',t:s=>['sweet','fortified'].includes(s.kind),room,sweet:true,title:`${desserts.length} desserts, ${sweetPours.length?'one sweet pour':'no sweet pour'}`,
+      if(desserts.length>=2&&sweetPours.length<2) out.push({k:'glass:sweet',kind:'glass',pts:16,tag:'By the glass',t:s=>['sweet','fortified'].includes(s.kind)&&!/vermouth|vermut/.test(s.text),room,sweet:true,title:`${desserts.length} desserts, ${sweetPours.length?'one sweet pour':'no sweet pour'}`,
         fact:`There are ${desserts.length} desserts and ${sweetPours.length?`one sweet wine by the glass (${nick(sweetPours[0])})`:'nothing sweet by the glass'}, so there's no second thing to offer after dinner.`,basis:'list'}); }
     // 4. Desserts the list can't pour for: chocolate, coffee and caramel want a fortified wine, and there is none.
     const dark=TeamData.dishes().filter(d=>/dessert|pudding|sweet/i.test(d.section||'')&&/chocolate|coffee|caramel|toffee|nut/i.test([d.name,d.desc,d.main,(d.flav||[]).join(' ')].join(' ')));
     const review=(TeamBuyer.reviewed()||{}).weak||[];
-    if(dark.length&&!ws.some(w=>S(w).kind==='fortified')) out.push({k:'dish:dark',kind:'dish',pts:18,tag:'Menu',dishes:dark,t:s=>s.kind==='fortified',title:`Nothing to pour with ${dark.map(d=>d.name).join(' or ')}`,
+    if(dark.length&&!ws.some(w=>S(w).kind==='fortified')) out.push({k:'dish:dark',kind:'dish',pts:18,tag:'Menu',dishes:dark,t:s=>s.kind==='fortified'&&!/vermouth|vermut/.test(s.text),title:`Nothing to pour with ${dark.map(d=>d.name).join(' or ')}`,
       fact:`${dark.map(d=>d.name).join(' and ')} want a fortified wine, and the list has none: the nearest pours on your list for ${dark.length>1?'them':'it'} are a Sauternes and a dry wine.`,vinny:review.filter(r=>dark.some(d=>d.id===r.dish)).map(r=>r.why),basis:'list'});
     // (Bottles past their drinking window are not an opening: no buyer drops a wine to make room for ours. Martin, 4 Dec 2026.)
     // 6. A country they plainly buy from, with one of its regions missing in a colour the catalogue has.
@@ -265,7 +268,7 @@ const SellerMatch = {
   suits(i){ const sh=this.shape(i), st=sh.style; if(!st) return [];
     return TeamData.dishes().map(d=>{ const pr=TeamData.pairing(d.id)||{}, dessert=/dessert|pudding|sweet/i.test(d.section||'');
       if(dessert){ const darkish=/chocolate|coffee|caramel|toffee|nut/i.test([d.name,d.desc,d.main,(d.flav||[]).join(' ')].join(' '));
-        if(sh.kind==='fortified'&&darkish) return {dish:d,gap:0,rule:'dark'}; if(sh.kind==='sweet'&&!darkish&&st.acid>=4) return {dish:d,gap:0,rule:'fruit'}; return null; }
+        if(sh.kind==='fortified'&&darkish&&!/vermouth|vermut/.test(sh.text)) return {dish:d,gap:0,rule:'dark'}; if(sh.kind==='sweet'&&!darkish&&st.acid>=4) return {dish:d,gap:0,rule:'fruit'}; return null; }
       if(['sweet','fortified'].includes(sh.kind)) return null;
       const picks=[...(pr.best||[]).map(b=>b.id),pr.glass&&pr.glass.id].filter(Boolean).map(id=>TeamData.wine(id)).filter(Boolean); let best=null;
       picks.forEach(w=>{ const ps=this.shape(w); if(ps.kind!==sh.kind||!ps.style) return; const gap=Math.abs(st.body-ps.style.body)+Math.abs((st.tannin||0)-(ps.style.tannin||0))+Math.abs((st.sweet||0)-(ps.style.sweet||0)); if(Math.abs((st.acid||3)-(ps.style.acid||3))>this.ACID_GAP) return; if(!best||gap<best.gap) best={dish:d,gap,like:w}; });
@@ -287,7 +290,11 @@ const SellerMatch = {
     if(L.per750<L.entry*this.FLOOR) return `Too cheap for this list: about ${TeamData.money(L.bottle)}${i.ml!==750?` for a ${SellerCatalogue.format(i)}`:''} at their usual multiple, and their cheapest ${sh.colour.toLowerCase()} bottle is ${TeamData.money(L.entry)}`;
     if(L.bottle>top) return `Would land at about ${TeamData.money(L.bottle)}, above anything on their list`;
     return null; },
-  fit(i){ const out=this.ruledOut(i), sh=this.shape(i), L=this.landing(i), M=n=>TeamData.money(Math.round(n)), nick=w=>TeamData.nick(w), reasons=[], fills=[];
+  /* Two scorings: the next fit (SellerFit, six weighed components) for a prospect a rep loaded, the earlier one for
+     the sample and the website's demo until their written briefs are redone. */
+  v2(){ return this.glassFirst(); },
+  fit(i){ return this.v2()&&typeof SellerFit!=='undefined'?SellerFit.fit(i):this.fit1(i); },
+  fit1(i){ const out=this.ruledOut(i), sh=this.shape(i), L=this.landing(i), M=n=>TeamData.money(Math.round(n)), nick=w=>TeamData.nick(w), reasons=[], fills=[];
     if(out) return {item:i,out,score:0,reasons:[],fills:[],landing:L,shape:sh,suits:[]};
     const add=(pts,text,basis,o)=>{ reasons.push({pts,text,basis}); if(o) fills.push(o); }, sweet=['sweet','fortified'].includes(sh.kind), std=i.ml===750;
     const suits=this.suits(i), opens=this.openings(), G=this.glassFirst();
@@ -327,7 +334,8 @@ const SellerMatch = {
     const openPts=reasons.filter(r=>r.pts>0).reduce((a,r)=>a+r.pts,0), score=fills.length?Math.max(0,Math.min(99,30+reasons.reduce((a,r)=>a+r.pts,0))):Math.max(0,Math.min(45,20+reasons.reduce((a,r)=>a+r.pts,0)));
     return {item:i,out:null,score,word:this.word(score),reasons:reasons.sort((a,b)=>b.pts-a.pts),fills,landing:L,shape:sh,suits,supply:sup,house}; },
   _a(word){ return /^[aeiou]/i.test(word)?'An':'A'; },
-  LEAD:70, SHOW:55, POUR_PTS:14, GAP_MIN:0.25, TOP_PTS:10,
+  /* Worth showing starts higher in the next fit, whose six components give most bottles that fit the prices a middling mark. */
+  LEAD:70, SHOW1:55, SHOW2:62, get SHOW(){ return this.v2()?this.SHOW2:this.SHOW1; }, POUR_PTS:14, GAP_MIN:0.25, TOP_PTS:10,
   /* By the glass first is on for a prospect a rep loaded, whose words Vinny writes live. The built-in sample and the
      website's demo keep the earlier scoring until their written briefs are redone for the next fit (Martin's criteria
      are coming), since moving their scores now would leave shortlisted bottles with no words. GLASS_FIRST forces it. */
