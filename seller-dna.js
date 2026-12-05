@@ -52,9 +52,12 @@ const SellerDNA = {
     ['buys','avoids'].forEach(k=>{ const xs=(Array.isArray(j[k])?j[k]:[]).map(s).filter(t=>this._ok(t,240)).slice(0,3); if(xs.length) out[k]=xs; });
     // The quick look: one sentence and a few short tags, under the same rules as the long read.
     const l=s(j.line); if(this._ok(l,170)) out.line=l;
-    ['yes','no'].forEach(k=>{ const xs=(Array.isArray(j[k])?j[k]:[]).map(s).map(t=>t.replace(/[.!?]+$/,'')).filter(t=>this._tag(t)).slice(0,3); if(xs.length) out[k]=xs; });
+    // Each tag is a label and, where Vinny gave one that passes, a few words of why ({t, why}; a bare string from an earlier read is a label alone).
+    ['yes','no'].forEach(k=>{ const xs=(Array.isArray(j[k])?j[k]:[]).map(x=>{ const o=x&&typeof x==='object'?x:{label:x}, t=s(o.label||o.t).replace(/[.!?]+$/,''), w=s(o.why).replace(/[.!?]+$/,'');
+      return this._tag(t)?{t,why:w&&this._tag(w,90,16)?w:''}:null; }).filter(Boolean).slice(0,3); if(xs.length) out[k]=xs; });
     if(!out.philosophy&&!out.buys) return null; if(this.label(j.kind)) out.kind=j.kind; return out; },
-  _tag(t){ return t.length>=4&&t.length<=44&&t.split(' ').length<=6&&!/\d/.test(t)&&!SellerStory.HEDGE.test(t)&&!this.MONEY.test(t)&&!SellerVinny.SALES.test(t)&&!SellerVinny.SOURCE.test(t); },
+  tags(v,k){ return ((v&&v[k])||[]).map(x=>typeof x==='string'?{t:x,why:''}:x).filter(x=>x&&x.t); },
+  _tag(t,max,words){ return t.length>=4&&t.length<=(max||44)&&t.split(' ').length<=(words||6)&&!/\d/.test(t)&&!SellerStory.HEDGE.test(t)&&!this.MONEY.test(t)&&!SellerVinny.SALES.test(t)&&!SellerVinny.SOURCE.test(t); },
   /* One sentence for the summary view: Vinny's own, else the first sentence of his longer read (a read kept before the summary existed). */
   line(v){ v=v||this.vinny(); if(!v) return ''; if(v.line) return v.line; const m=/^.*?[.!?](?=\s|$)/.exec(v.philosophy||''); return m?m[0]:''; },
   /* Summary or the full read, the rep's choice, kept on this device once they change it. */

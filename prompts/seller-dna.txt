@@ -20,10 +20,10 @@ Write for the rep, about the restaurant ("they", "their list"), in plain sentenc
 - producers: two sentences on the kind of producers they choose (benchmark houses, small growers, well-known commercial brands, natural or low-intervention names), naming up to four producers from the list as the evidence. Name only producers that are on the list above.
 - buys: three sentences, each one kind of wine this buyer is likely to say yes to, and why the list shows it.
 - avoids: two sentences, each one kind of wine this buyer is unlikely to list, and why the list shows it.
-- yes: the same three kinds of wine as buys, each as a label of two to five words with no figure in it (for example: Benchmark Piedmont houses).
-- no: the same two kinds of wine as avoids, each as a label of two to five words with no figure in it.
+- yes: the same three kinds of wine as buys, each as a label of two to five words (for example: Benchmark Piedmont houses) and a why of at most twelve words saying what on the list shows it. No figure in either.
+- no: the same two kinds of wine as avoids, each as a label and a why in the same form.
 
 Rules. Work only from the list and menu above and what you know of the producers on it. Never state a price or any amount of money; the rep has the figures. Never say what the restaurant sells, how much of anything it sells, or what is poured with which dish: nobody outside the restaurant knows. Never mention a sheet, a source or a missing detail. Do not hedge ("probably", "perhaps", "may be"): say what the list shows, and give null for a piece the list does not let you judge. A wine being old is never a reason for them to replace it. Carrying a grape or a region already is never a reason they would refuse another of it.
 
 Answer with JSON only, in this shape:
-{"kind": "...", "line": "..." or null, "philosophy": "..." or null, "producers": "..." or null, "buys": ["...", "...", "..."] or null, "avoids": ["...", "..."] or null, "yes": ["...", "...", "..."] or null, "no": ["...", "..."] or null}
+{"kind": "...", "line": "..." or null, "philosophy": "..." or null, "producers": "..." or null, "buys": ["...", "...", "..."] or null, "avoids": ["...", "..."] or null, "yes": [{"label": "...", "why": "..."}, ...] or null, "no": [{"label": "...", "why": "..."}, ...] or null}
