@@ -341,7 +341,7 @@ function SellerBarCard({open}){ const T=useTheme(), acc=_sAcc(), S=SellerBar.sum
    Brief: what to know about their list, the openings, then each shortlisted bottle with its prices, the one thing to
    say and what to pour it with. It is the cheat sheet's content as cards, and draws nothing the sheet doesn't hold. */
 function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamData.money(Math.round(n)), can=B.openings.filter(o=>o.wines.length).slice().sort((a,b)=>b.wines[0].score-a.wines[0].score||b.pts-a.pts);
-  const [at,setAt]=React.useState(null), [all,setAll]=React.useState(false), [,bump]=React.useState(0), short=new Set(B.shortlist.map(f=>f.item.id)), pods=SellerPod.can(B), pod=SellerPod.state();
+  const [at,setAt]=React.useState(null), [why,setWhy]=React.useState(null), [all,setAll]=React.useState(false), [,bump]=React.useState(0), short=new Set(B.shortlist.map(f=>f.item.id)), pods=SellerPod.can(B), pod=SellerPod.state();
   React.useEffect(()=>{ const h=()=>bump(n=>n+1); window.addEventListener('vinterest:seller-pod',h); return ()=>window.removeEventListener('vinterest:seller-pod',h); },[]);
   const gl=TeamBuyer.wines().filter(TeamData.byGlass).map(w=>SellerMatch._m(w.glass)).filter(Boolean), bt=TeamBuyer.wines().map(w=>SellerMatch._m(w.bottle)).filter(Boolean), writing=SellerVinny.writing(), unwritten=B.shortlist.filter(f=>!f.pitch.written).length;
   const line={fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.55}, cap={..._sCaps,fontSize:'11px',color:T.mid};
@@ -380,8 +380,9 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
     <div data-cap style={{...cap,margin:'22px 0 10px'}}>The bottles · {B.shortlist.length}</div>
     <div style={{display:'flex',flexDirection:'column',gap:12}}>{B.shortlist.map(f=>{ const i=f.item, sweet=['sweet','fortified'].includes(f.shape.kind), ds=f.pitch.pairings.slice(0,3).map(x=>x.dish.name);
       return <div key={i.id} data-testid="seller-meeting-bottle" data-id={i.id} style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 14px 6px',..._sRule(T,i.type)}}>
-        <div style={{display:'flex',gap:12,alignItems:'center'}}><_SScore f={f} small/>
+        <div style={{display:'flex',gap:12,alignItems:'center'}}><_SScore f={f} small onTap={()=>setWhy(why===i.id?null:i.id)} on={why===i.id}/>
           <div role="button" onClick={()=>open(i.id)} style={{flex:1,minWidth:0,cursor:'pointer'}}><div style={{fontSize:17,fontFamily:C.P,color:T.ink,lineHeight:1.25}}>{_sName(i)}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{SellerMatch.placeLine(i)}</div></div></div>
+        {why===i.id&&<_SWhy f={f}/>}
         <div data-testid="seller-meeting-price" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.5}}>{SellerCatalogue.money(i.price,2)} to them · {sweet?`${SellerCatalogue.money(f.pitch.maths.pourCost,2)} a ${SellerMarket.get().pour.label} pour`:`about ${M(f.landing.bottle)} on their list${f.landing.glass?`, ${M(f.landing.glass)} a glass`:''}`}</div>
         {f.pitch.say&&<div data-testid="seller-meeting-say" style={{margin:'10px 0 0',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{f.pitch.say}</div>}
         {ds.length>0&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:10,lineHeight:1.5}}><span style={{color:T.mid}}>Pour it with </span>{ds.join(', ')}{f.pitch.pairings.length>3?` and ${f.pitch.pairings.length-3} more`:''}</div>}

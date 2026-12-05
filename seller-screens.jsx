@@ -24,9 +24,21 @@ function _SCard({title,right,children,testid,feat,style,id,fold,summary,startShu
     {shut?summary&&<div role="button" onClick={()=>setShut(false)} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.45,marginTop:6,marginLeft:19,cursor:'pointer'}}>{summary}</div>:children}</div>; }
 function _SBasis({b}){ const x=_S_BASIS[b]; if(!x) return null; return <span data-cap title={x.label} style={{display:'inline-flex',alignItems:'center',gap:5,..._sCaps,fontSize:'10px',color:'rgba(255,255,255,0.5)',whiteSpace:'nowrap'}}><span style={{width:6,height:6,background:x.col,flexShrink:0}}/>{x.label}</span>; }
 function _SLegend(){ return <div data-testid="seller-legend" style={{display:'flex',gap:'6px 18px',flexWrap:'wrap'}}>{Object.keys(_S_BASIS).map(k=><_SBasis key={k} b={k}/>)}</div>; }
-function _SScore({f,small}){ const T=useTheme(), col=_sFit(f.score), s=small?46:68;
-  return <div data-testid="seller-score" data-score={f.score} aria-label={`Fit ${f.score} out of 100: ${f.word}`} style={{width:s,height:s,flexShrink:0,border:`1px solid ${col}`,background:col.replace('hsl','hsla').replace(')',',0.12)'),display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1}}>
-    <span style={{fontSize:small?'19px':'27px',fontWeight:500,fontFamily:C.P,color:col,lineHeight:1}}>{f.score}</span>{!small&&<span style={{..._sCaps,fontSize:'9px',color:T.mid}}>Fit</span>}</div>; }
+/* The fit score. Given onTap it is the way in to how the score was reached (a phone has no room to keep the
+   working open, so the score itself opens it in place): a button that says Why under the number. */
+function _SScore({f,small,onTap,on}){ const T=useTheme(), col=_sFit(f.score), s=small?(onTap?54:46):68, key=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onTap(); } };
+  return <div data-testid="seller-score" data-score={f.score} aria-label={onTap?`Fit ${f.score} out of 100: ${f.word}. ${on?'Hide':'Show'} how it scores`:`Fit ${f.score} out of 100: ${f.word}`} {...(onTap?{role:'button',tabIndex:0,'aria-expanded':!!on,onClick:onTap,onKeyDown:key}:{})} style={{width:s,height:s,flexShrink:0,border:`1px solid ${col}`,background:col.replace('hsl','hsla').replace(')',on?',0.24)':',0.12)'),display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:onTap?3:1,cursor:onTap?'pointer':'default'}}>
+    <span style={{fontSize:small?'19px':'27px',fontWeight:500,fontFamily:C.P,color:col,lineHeight:1}}>{f.score}</span>{onTap?<span data-testid="seller-score-why" style={{..._sCaps,fontSize:'9px',color:T.ink2}}>{on?'Hide':'Why'}</span>:!small&&<span style={{..._sCaps,fontSize:'9px',color:T.mid}}>Fit</span>}</div>; }
+/* How a score was reached, on its own: the six weighed parts for the next fit, the plain ledger for the earlier one. */
+function _SHow({f}){ const T=useTheme(), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
+  if(f.v2) return <div><_SParts f={f}/><_SPosition f={f}/></div>;
+  return <div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
+      <span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:r.pts>0?'#6FD79C':'#F58B7C'}}>{r.pts>0?'+':'−'}{Math.abs(r.pts)}</span>
+      <span style={{flex:'1 1 220px',minWidth:0,...line,color:T.ink}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span></div>)}</div>; }
+/* The working opened from a score, in place. */
+function _SWhy({f}){ const T=useTheme();
+  return <div data-testid="seller-why" style={{margin:'12px 0 2px',padding:'12px 12px 8px',border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.03)'}}>
+    <div style={{..._sCaps,color:T.mid,marginBottom:6}}>How it scores · {f.score} of 100</div><_SHow f={f}/></div>; }
 function _STag({text,tone}){ const col=tone||'#FFFFFF'; return <span data-pill style={{..._sCaps,fontSize:'11px',padding:'3px 8px',border:`1px solid ${_alpha(col,0.5)}`,background:_alpha(col,0.1),color:'#fff',whiteSpace:'nowrap'}}>{text}</span>; }
 const _S_TONE={swap:'#C9A6F5',ladder:'#9CC9F5',call:'#F2B84B',glass:'#6FD79C',dish:'#F58B7C',window:'#C9A6F5',mix:'#9CC9F5',format:'#8C8C92',house:'#D4A84B'};
 const _S_KIND={call:'Missing',ladder:'Price gaps',glass:'By the glass',dish:'Menu',mix:'Regions',window:'Windows',format:'Formats'};
@@ -70,9 +82,7 @@ function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize
       {x.dish.desc&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{x.dish.desc}</div>}
       {x.why&&<div style={{...line,color:T.ink,marginTop:5}}>{x.why}</div>}
     </div>)}</div>,<_SBasis b="estimate"/>)}
-    {f.v2?sec('How it scores',<div><_SParts f={f}/><_SPosition f={f}/></div>):sec('How it scores',<div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
-      <span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:r.pts>0?'#6FD79C':'#F58B7C'}}>{r.pts>0?'+':'−'}{Math.abs(r.pts)}</span>
-      <span style={{flex:'1 1 220px',minWidth:0,...line,color:T.ink}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span></div>)}</div>)}
+    {sec('How it scores',<_SHow f={f}/>)}
     {P.objections.length>0&&sec('If they push back',<div>{P.objections.map((o,k)=><div key={k} data-testid="seller-objection" style={{padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}><div style={{...line,color:T.ink,fontWeight:500}}>{o.q}</div><div style={{...line,marginTop:2}}>{o.a}</div></div>)}</div>)}
   </div>; }
 
@@ -206,13 +216,13 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
 /* ---- the shortlist ---- */
 /* One bottle. Summary is the one thing to say and what it sells for; Full pitch adds the story, every dish, the
    reasons and the objections. The switch says which it is showing and what the other holds. */
-function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', i=f.item, P=f.pitch, ref=React.useRef(null), [r2,w]=_c2Width(), cols=w>=820?4:w>=480?2:1;
+function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [why,setWhy]=React.useState(false), i=f.item, P=f.pitch, ref=React.useRef(null), [r2,w]=_c2Width(), cols=w>=820?4:w>=480?2:1;
   React.useEffect(()=>{ if(focus&&ref.current&&ref.current.scrollIntoView) ref.current.scrollIntoView({block:'start'}); },[focus]);
   const holds=[P.story.length?`the pitch`:null,P.pairings.length?`${P.pairings.length} dish${P.pairings.length===1?'':'es'}`:null,`${f.reasons.length} reasons`,P.objections.length?`${P.objections.length} objection${P.objections.length===1?'':'s'}`:null].filter(Boolean).join(' · ');
   const seg=(on,label,tid)=><span role="button" data-pill data-testid={tid} aria-pressed={on} onClick={()=>{ if(!on) toggle(); }} style={{..._sCaps,fontSize:'11px',padding:phone?'11px 12px':'6px 10px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink2,cursor:on?'default':'pointer',whiteSpace:'nowrap'}}>{label}</span>;
   return <div ref={ref} data-testid="seller-bottle" data-id={i.id} data-view={shut?'summary':'full'} style={{border:`1px solid ${focus?_alpha(acc,0.5):_sLine}`,background:'rgba(255,255,255,0.025)',padding:phone?'16px 14px':'20px 22px',..._sRule(T,i.type)}}><div ref={r2}>
     <div style={{display:'flex',gap:16,alignItems:'flex-start',flexWrap:'wrap'}}>
-      <_SScore f={f}/>
+      {phone&&shut?<_SScore f={f} onTap={()=>setWhy(v=>!v)} on={why}/>:<_SScore f={f}/>}
       <div style={{flex:'1 1 240px',minWidth:0}}>
         <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}</div>
         <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:5,padding:phone?'5px 0':0,cursor:'pointer'}}>{_sName(i)}</div>
@@ -223,6 +233,7 @@ function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc
         <span role="button" tabIndex={0} data-cap data-testid="seller-bottle-remove" aria-label={`Take ${_sName(i)} off the shortlist`} onClick={()=>SellerMatch.setShort(i.id,false)} onKeyDown={e=>{ if(e.key==='Enter') SellerMatch.setShort(i.id,false); }} style={{..._sCaps,fontSize:'11px',color:T.mid,cursor:'pointer',borderBottom:`1px solid ${_sLine}`,padding:phone?'11px 0 3px':'0 0 1px'}}>{phone?'Take off':'Take off the shortlist'}</span>
       </div>
     </div>
+    {phone&&shut&&why&&<_SWhy f={f}/>}
     {P.say&&<div data-testid="seller-say" style={{margin:'16px 0',padding:'13px 16px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07)}}><div style={{..._sCaps,fontSize:'10px',color:acc,marginBottom:5}}>One thing to say</div><div style={{fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{P.say}</div></div>}
     {!P.say&&<div style={{height:16}}/>}
     <_SPrices f={f} cols={cols}/>

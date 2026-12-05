@@ -129,6 +129,25 @@ test('on a phone the app is four screens: the meeting, the shortlist, practice a
   expect(errors).toEqual([]);
 });
 
+test('on a phone a tap on a fit score opens how it scored, on the meeting and the shortlist', async ({ page }) => {
+  await open(page, { width: 390, height: 844 });
+  const card = page.getByTestId('seller-meeting-bottle').first(), score = card.getByTestId('seller-score');
+  await expect(score.getByTestId('seller-score-why')).toHaveText(/why/i);
+  await expect(card.getByTestId('seller-why')).toHaveCount(0);
+  await score.click();
+  await expect(card.getByTestId('seller-why')).toContainText('How it scores');
+  expect(await card.getByTestId('seller-reason').count()).toBeGreaterThan(1);
+  await score.click();
+  await expect(card.getByTestId('seller-why')).toHaveCount(0);
+  // The next fit's six parts show the same way on a prospect a rep loaded.
+  await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell(); });
+  await page.getByTestId('seller-tab-shortlist').click();
+  const b = page.getByTestId('seller-bottle').first();
+  await b.getByTestId('seller-score').click();
+  await expect(b.getByTestId('seller-why').getByTestId('seller-part')).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test('on a phone an opening opens its part of the brief, best fit first', async ({ page }) => {
   await open(page, { width: 390, height: 844 });
   const rows = page.getByTestId('seller-meeting-opening');
