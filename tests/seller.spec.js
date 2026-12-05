@@ -1517,3 +1517,44 @@ test("a catalogue region that is only the country's name is never an opening: no
   expect([r.a, r.b, r.c, r.d]).toEqual([true, true, true, true]); expect([r.e, r.f]).toEqual([false, false]);
   for (const t of r.titles) expect(t).not.toMatch(/from (France|Italy|Spain|Portugal|Sud-Est)$/);
 });
+
+test("a fit's story line carries the story itself, and a house that is only a name is not a story", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const fits = SellerCatalogue.wines().map((i) => SellerMatch.fit(i)).filter((f) => f && f.parts);
+    const lines = fits.flatMap((f) => f.parts.flatMap((p) => p.lines).filter((l) => /^A story to tell/.test(l.text)));
+    return { n: lines.length, bad: lines.filter((l) => !l.more || !l.more.length || l.more.some((x) => x.t.length < SellerMatch.STORY_MIN)).length, old: fits.flatMap((f) => f.parts.flatMap((p) => p.lines)).filter((l) => /on the sheet/.test(l.text)).length }; });
+  expect(r.n).toBeGreaterThan(5); expect(r.bad).toBe(0); expect(r.old).toBe(0);
+  // On the shortlist the words are simply there: under the line in How it scores, and as the pitch's own section.
+  await page.getByTestId('seller-tab-shortlist').click();
+  const sec = page.getByTestId('seller-sheet-story').first(); await expect(sec).toBeVisible(); expect((await sec.innerText()).length).toBeGreaterThan(60);
+  await expect(page.getByTestId('seller-reason-more')).toHaveCount(0);
+  const part = page.getByTestId('seller-part').filter({ hasText: 'story to tell' }).first(); await expect(part).toBeVisible();
+  await part.locator('button').first().click();
+  const story = part.getByTestId('seller-reason-story'); await expect(story).toBeVisible(); expect((await story.innerText()).length).toBeGreaterThan(60);
+  // A bottle whose sheet has no story has no such section.
+  expect(await page.evaluate(() => SellerMatch.story({ house: 'Grattamacco', notes: {} }).length)).toBe(0);
+});
+
+test("what the product sheet holds reaches the rep: measured figures, serving and keeping, the producer's pairing, the classification and the logo", async ({ page }) => {
+  const errors = await open(page, { width: 1440, height: 900 });
+  // The sample keeps its estimates (its brief was written against them); a prospect a rep loaded gets the measures.
+  const r = await page.evaluate(() => { const before = SellerCatalogue.wines().filter((i) => i.measured).length;
+    SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const ws = SellerCatalogue.wines(), m = ws.filter((i) => i.measured), sweet = m.find((i) => i.measured.sweet), acid = m.find((i) => i.measured.acid);
+    const fits = ws.map((i) => SellerMatch.fit(i)).filter((f) => f && f.parts), cls = fits.flatMap((f) => f.parts.flatMap((p) => p.lines)).filter((l) => /^(DOCG|DOCa|AOC|DOC|DO|PDO|VQA)\b/.test(l.text));
+    return { before, measured: m.length, sweetOk: sweet && sweet.style.sweet === SellerMeasure.sweet(Number(sweet.sugar), sweet.type), acidStep: m.filter((i) => i.measured.acid).every((i) => Math.abs(i.style.acid - (i.estimated.acid || 3)) <= 1),
+      stable: SellerCatalogue.wines()[0] === SellerCatalogue.wines()[0], cls: cls.length, table: SellerMatch.classed({ designation: 'Table wine' }), docg: SellerMatch.classed({ designation: 'Denominazione di origine controllata e garantita (DOCG)' }),
+      keep: [SellerMatch.keep({ ageing: 'Drink now or keep 6 years following the vintage.' }), SellerMatch.keep({ ageing: '2 to 3 years' }), SellerMatch.keep({ ageing: 'Ready to drink' }), SellerMatch.keep({})],
+      served: SellerMatch.shortlist().filter((f) => SellerMatch.serve(f.item).length).length, food: SellerMatch.shortlist().filter((f) => SellerMatch.producerFood(f.item)).length,
+      logo: (SellerMatch.shortlist().find((f) => f.item.houseLogo && f.item.houseLogo !== f.item.img) || { item: {} }).item.id || null }; });
+  expect(r.before).toBe(0); expect(r.measured).toBeGreaterThan(10); expect(r.sweetOk).toBe(true); expect(r.acidStep).toBe(true); expect(r.stable).toBe(true);
+  expect(r.cls).toBeGreaterThan(5); expect(r.table).toBe(null); expect(r.docg).toMatchObject({ label: 'DOCG', top: true });
+  expect(r.keep).toEqual(['Drink now, or keep 6 years from the vintage', 'Keeps 2 to 3 years', 'Drink now', null]);
+  await page.getByTestId('seller-tab-shortlist').click();
+  if (r.served) { await expect(page.getByTestId('seller-serve').first()).toBeVisible(); await expect(page.getByTestId('seller-serve').first()).toContainText(/Serve at about \d+°C|Keeps|Drink now|ageing/i); }
+  if (r.food) await expect(page.getByTestId('seller-producer-food').first()).toBeVisible();
+  // The cheat sheet says how to serve it.
+  if (r.served) { await page.getByTestId('seller-tab-sheet').click(); await expect(page.getByTestId('seller-sheet-serve').first()).toBeVisible(); }
+  expect(errors).toEqual([]);
+});

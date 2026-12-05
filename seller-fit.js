@@ -113,7 +113,11 @@ const SellerFit = {
     // 6. Selling points: what the rep has to tell from the sheet.
     const N=i.notes||{};
     if((i.certs||[]).length) add('sell',0.4,1,`Certified ${i.certs.join(', ').toLowerCase()}`,'sheet');
-    if(N.made||N.vines||i.house) add('sell',0.3,1,'A story on the sheet: the house and how it is made','sheet');
+    { const cl=M.classed(i); if(cl) add('sell',cl.top?0.3:0.2,1,`${cl.label}${cl.place?' '+cl.place:''}: ${cl.top?'the top tier of its appellation rules':'an appellation wine, not a table wine'}`,'sheet'); }
+    // A story is words the rep can tell, and the line carries them (`more`), so the score never points at a story
+    // that isn't shown (Carey, 5 Dec 2026). A house field that is only the producer's name is not one.
+    { const story=M.story(i);
+      if(story.length){ const names=story.map(x=>x.h.toLowerCase()); add('sell',0.3,1,`A story to tell: ${names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]}`,'sheet'); P.sell.lines[P.sell.lines.length-1].more=story; } }
     if(N.taste) add('sell',0.3,1,"The producer's own tasting note",'sheet');
     if(!P.sell.lines.length) add('sell',1,0,'The sheet gives little to tell beyond the label','sheet');
 

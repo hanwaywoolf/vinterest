@@ -525,3 +525,54 @@ that is the country's own name, any Old World country's name, or a catch-all (`V
 Australia, Vin de France and the like) is never a region a list can be missing. Those bottles still score on price,
 by the glass and the dishes they suit.
 
+## The story behind a fit's story line
+
+Carey, 5 Dec 2026: "+2 A story on the sheet: the house and how it is made. Where is the story?" The selling-points
+part gave points for a product sheet that has something to tell and never showed it. The line now names what there
+is ("A story to tell: the house and how it is made") and carries the words (`more` on the line, from `i.house`,
+`notes.made` and `notes.vines`), which How it scores opens under Read it. A house field under `STORY_MIN` (40)
+characters is a producer's name, not a story, and earns nothing.
+
+The same day: "just show the story, don't make me click on it, it should also be part of the brief, in its own
+section, when available." So there is no Read it: the words sit under the line in How it scores, and every bottle's
+pitch has The story as its own section after The pitch (`SellerMatch.story(i)`, `seller-sheet-story`), in the sheet's
+own words and in full, only when the sheet has one. Vinny's facts for a bottle now include the house as well as how
+it's made and the vineyard, so a pitch written from here on can draw on it.
+
+What else the sheets hold, as of that day (Charton Hobbs Ontario, 271 listings / Authentic, 110):
+
+| Field | Filled | Used today | Could do |
+| --- | --- | --- | --- |
+| Producer's food and serving note | 82 / 67 | Vinny's facts, the wine card | show the producer's own pairing beside Dish by dish |
+| Measured sugar, acidity, pH | 26, 6, 6 / 50, 31, 31 | shown on the wine card only | ground the style figures (ours are estimates), which feeds pairing and fit |
+| Ageing potential | 34 / 30 | Vinny's facts, lessons | a "drink from, hold until" line in the pitch |
+| Serving temperature | 21 / 54 | the wine card | on the cheat sheet and What to bring, beside Chill |
+| Designation (classification) | 140 / 79 | the wine card | a selling point where it is a real classification |
+| The house's logo | 224 / 93 | nowhere | the wine card and the leave-behind |
+| Certifications | 16 / 10 | fit and Vinny | nothing more |
+| Vintage | 27 / 16 | everywhere | mostly missing from the sheets themselves |
+
+## What the sheets hold, put to use
+
+Carey, 5 Dec 2026, on the table above: "build all of them."
+
+- **The producer's pairing.** A pitch has The producer pours it with (`SellerMatch.producerFood`, the sheet's food
+  note, two sentences) just above Dish by dish, so the rep has the producer's word beside ours.
+- **Measured sugar and pH** (`SellerMeasure` in `seller-match.js`). A wine's style figures are our estimate. Where
+  the sheet gives sugar in g/L, sweetness follows it outright (dry to 5 g/L, 12 for a sparkling wine; off-dry to 12;
+  then 45 and 120). Where it gives pH, acidity moves one step at most towards what the pH implies, since a lab figure
+  isn't how a wine tastes. Total acidity is left out: producers report it as tartaric or as sulphuric acid and the
+  sheet doesn't say which. The item carries `measured` and `estimated`, and the wine card's taste profile says which
+  traits were measured. This moves pairings and scores, so it applies where fit 2.0 does (a prospect a rep loaded);
+  the sample and the website's demo keep the estimates their briefs were written against until those are rewritten.
+- **Ageing and serving.** `SellerMatch.keep(i)` puts the sheet's ageing note in a few words ("Drink now, or keep 6
+  years from the vintage", "Keeps 2 to 3 years") and `serve(i)` joins it with the temperature. It is Serving and
+  keeping in the pitch, a line under the bottle on the cheat sheet and a line on the phone's Meeting card. What to
+  bring already showed the temperature.
+- **Classification.** `SellerMatch.classed(i)` reads the designation: DOCG and DOCa are the top tier, AOC/AOP, DOC,
+  DO, PDO and VQA are appellation wines, and a table wine, a country wine, an IGP or an AVA is nothing to say. It is a
+  line in a fit's selling points (fit 2.0 only).
+- **The producer's logo** (`houseLogo`) is on the wine card's paper head and over each bottle's name on the
+  leave-behind, hidden if the picture doesn't load or is the same file as the bottle shot. Not checked by eye: the
+  agency's image host can't be reached from the build environment.
+
