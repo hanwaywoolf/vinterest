@@ -376,6 +376,9 @@ Eloise, 1 Dec 2026, Opus 5.5: all eight written and none dropped in one call of 
 
 ## On a phone
 
+The fit score is a button on a phone. A tap on it, on Meeting or on a Shortlist summary, opens How it scores under the bottle's name (the six weighed parts for a prospect a rep loaded, the plain ledger for the sample) and a second tap closes it, so the working is one tap from the number on any prospect.
+
+
 A rep on a phone is minutes from the meeting, so under 768px Agency is four screens and no more (`SELLER_PHONE` in
 `seller-app.jsx`):
 
