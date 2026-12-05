@@ -1,7 +1,7 @@
 /* The restaurant's DNA: what its list and menu say about how it buys, read before any bottle is scored (Martin,
    5 Dec 2026: the list drives the pitch, not its gaps). Everything in read() is counted from the list and menu as
    printed, with no call. What takes judgement (how its producers are positioned, what it is likely to buy and not) is
-   Vinny's read, one call when the rep asks, kept with the prospect. Nothing here moves a fit score yet. */
+   Vinny's read, one call when the rep asks, kept with the prospect. The kind of restaurant sets the weights of the next fit (SellerFit); nothing else here moves a score. */
 const SellerDNA = {
   PURPOSE:'seller_dna', AGED:8, DEEP:3, TOP:5,
   KINDS:[['volume','High-volume casual'],['casual','Casual'],['modern','Contemporary'],['premium','Premium'],['fine','Fine dining']],

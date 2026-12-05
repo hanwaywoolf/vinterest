@@ -28,7 +28,7 @@ function _SScore({f,small}){ const T=useTheme(), col=_sFit(f.score), s=small?46:
   return <div data-testid="seller-score" data-score={f.score} aria-label={`Fit ${f.score} out of 100: ${f.word}`} style={{width:s,height:s,flexShrink:0,border:`1px solid ${col}`,background:col.replace('hsl','hsla').replace(')',',0.12)'),display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1}}>
     <span style={{fontSize:small?'19px':'27px',fontWeight:500,fontFamily:C.P,color:col,lineHeight:1}}>{f.score}</span>{!small&&<span style={{..._sCaps,fontSize:'9px',color:T.mid}}>Fit</span>}</div>; }
 function _STag({text,tone}){ const col=tone||'#FFFFFF'; return <span data-pill style={{..._sCaps,fontSize:'11px',padding:'3px 8px',border:`1px solid ${_alpha(col,0.5)}`,background:_alpha(col,0.1),color:'#fff',whiteSpace:'nowrap'}}>{text}</span>; }
-const _S_TONE={ladder:'#9CC9F5',call:'#F2B84B',glass:'#6FD79C',dish:'#F58B7C',window:'#C9A6F5',mix:'#9CC9F5',format:'#8C8C92',house:'#D4A84B'};
+const _S_TONE={swap:'#C9A6F5',ladder:'#9CC9F5',call:'#F2B84B',glass:'#6FD79C',dish:'#F58B7C',window:'#C9A6F5',mix:'#9CC9F5',format:'#8C8C92',house:'#D4A84B'};
 const _S_KIND={call:'Missing',ladder:'Price gaps',glass:'By the glass',dish:'Menu',mix:'Regions',window:'Windows',format:'Formats'};
 function _STile({label,value,note,testid,col}){ const T=useTheme(); return <div data-testid={testid} style={{border:`1px solid ${_sLine}`,padding:'13px 15px',minWidth:0}}>
     <div style={{..._sCaps,color:T.mid}}>{label}</div><div style={{fontSize:23,fontWeight:300,fontFamily:C.P,color:col||T.ink,marginTop:5,lineHeight:1.15}}>{value}</div>{note&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:4,lineHeight:1.4}}>{note}</div>}</div>; }
@@ -70,10 +70,43 @@ function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize
       {x.dish.desc&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{x.dish.desc}</div>}
       {x.why&&<div style={{...line,color:T.ink,marginTop:5}}>{x.why}</div>}
     </div>)}</div>,<_SBasis b="estimate"/>)}
-    {sec('How it scores',<div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
+    {f.v2?sec('How it scores',<div><_SParts f={f}/><_SPosition f={f}/></div>):sec('How it scores',<div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:r.pts>0?'#6FD79C':'#F58B7C'}}>{r.pts>0?'+':'−'}{Math.abs(r.pts)}</span>
       <span style={{flex:'1 1 220px',minWidth:0,...line,color:T.ink}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span></div>)}</div>)}
     {P.objections.length>0&&sec('If they push back',<div>{P.objections.map((o,k)=><div key={k} data-testid="seller-objection" style={{padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}><div style={{...line,color:T.ink,fontWeight:500}}>{o.q}</div><div style={{...line,marginTop:2}}>{o.a}</div></div>)}</div>)}
+  </div>; }
+
+/* The next fit's ledger (SellerFit): six components, each a row with what it earned out of its weight and its strongest
+   line, opening on a tap to every line under it. A glance says where the score comes from; the detail is one tap. */
+function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(null), line={fontSize:14,fontFamily:C.P,lineHeight:1.5};
+  const pt=n=><span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:n>0?'#6FD79C':n<0?'#F58B7C':T.mid}}>{n>0?'+':n<0?'−':''}{Math.abs(n)}</span>;
+  return <div data-testid="seller-parts">
+    <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:8}}>Weighed for a {String(f.kind.label).toLowerCase()} restaurant.</div>
+    {f.parts.map((p,k)=>{ const on=open===p.id, share=p.max?p.pts/p.max:0, col=_sFit(Math.round(share*100)), top=p.lines[0];
+      return <div key={p.id} data-testid="seller-part" data-part={p.id} style={{borderTop:k?`1px solid ${_sLine}`:'none'}}>
+        <button type="button" aria-expanded={on} onClick={()=>setOpen(on?null:p.id)} style={{display:'block',width:'100%',textAlign:'left',background:'none',border:'none',padding:'9px 0',cursor:'pointer',color:T.ink}}>
+          <div style={{display:'flex',gap:10,alignItems:'center'}}>
+            <span data-cap style={{..._sCaps,flex:'0 0 132px',color:T.ink}}>{p.label}</span>
+            <span aria-hidden="true" style={{flex:1,minWidth:30,height:6,background:'rgba(255,255,255,0.1)'}}><span style={{display:'block',height:6,width:`${Math.round(share*100)}%`,background:col}}/></span>
+            <span data-testid="seller-part-pts" style={{flex:'0 0 58px',textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:T.ink}}>{p.pts}<span style={{color:T.mid,fontWeight:400}}> / {p.max}</span></span>
+            <span aria-hidden="true" style={{flex:'0 0 12px',color:T.mid,fontSize:13,fontFamily:C.P}}>{on?'−':'+'}</span></div>
+          {!on&&top&&<div style={{...line,fontSize:13,color:T.mid,marginTop:3}}>{top.text}{p.lines.length>1?` · ${p.lines.length-1} more`:''}</div>}</button>
+        {on&&<div style={{paddingBottom:8}}>{p.lines.map((r,j)=><div key={j} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'5px 0'}}>
+          {pt(r.pts)}<span style={{flex:'1 1 220px',minWidth:0,...line,color:r.pts?T.ink:T.mid}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span></div>)}</div>}</div>; })}
+    {f.minus.map((r,j)=><div key={j} data-testid="seller-minus" style={{display:'flex',gap:10,alignItems:'baseline',padding:'9px 0',borderTop:`1px solid ${_sLine}`}}>{pt(r.pts)}<span style={{flex:1,minWidth:0,...line,color:T.ink}}>{r.text}</span></div>)}
+  </div>; }
+
+/* How the producer is positioned, and the agency's own word on it: one line, with the five steps a tap away. */
+function _SPosition({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), pos=SellerPosition.of(f.item), by={agency:'Set by you',vinny:"Vinny's estimate",figures:'Placed by its prices'}[pos.by];
+  return <div data-testid="seller-position" style={{marginTop:14,paddingTop:12,borderTop:`1px solid ${_sLine}`}}>
+    <div style={{display:'flex',gap:'6px 12px',alignItems:'baseline',flexWrap:'wrap'}}>
+      <span data-cap style={{..._sCaps,color:T.mid}}>Producer</span><span data-testid="seller-position-now" style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{pos.label}</span>
+      <span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{by}</span>
+      <button type="button" data-testid="seller-position-change" aria-expanded={open} onClick={()=>setOpen(!open)} style={{marginLeft:'auto',background:'none',border:'none',padding:0,cursor:'pointer',fontSize:13,fontFamily:C.P,color:acc}}>{open?'Close':'Change'}</button></div>
+    {open&&<div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>{SellerPosition.TIERS.map(([id,label])=><button key={id} type="button" data-pill data-testid={'seller-position-'+id} aria-pressed={pos.id===id} onClick={()=>SellerPosition.set(f.item,id)}
+        style={{..._sCaps,padding:'6px 10px',cursor:'pointer',border:`1px solid ${pos.id===id?acc:_sLine}`,background:pos.id===id?acc:'none',color:pos.id===id?inkOn(acc):T.ink}}>{label}</button>)}
+      {pos.by==='agency'&&<button type="button" data-testid="seller-position-undo" onClick={()=>SellerPosition.set(f.item,null)} style={{background:'none',border:'none',cursor:'pointer',fontSize:13,fontFamily:C.P,color:T.mid}}>Undo</button>}
+      <div style={{flexBasis:'100%',fontSize:13,fontFamily:C.P,color:T.mid}}>Applies to every wine from {f.item.producer} and is part of List alignment.</div></div>}
   </div>; }
 
 /* ---- the brief ---- */
@@ -123,7 +156,7 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
         </_SCard>
         <div style={{display:'flex',flexDirection:'column',gap:16,minWidth:0}}>
           <_SCard fold startShut={two} title="How to read the fit" summary="The reasons for a bottle added up, from red at 0 to green at 100; not a forecast of a sale" testid="seller-how">
-            <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.55}}>Fit is the reasons for a bottle added up, less what counts against it. It is not a forecast of a sale: there is no sales history behind it yet.</div>
+            <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.55}}>{SellerMatch.v2()?`Fit weighs a bottle six ways against their own list: how alike it is, price and profit, where it would go, food, exclusivity and what there is to tell. Weighed for a ${String(SellerDNA.kind().label).toLowerCase()} restaurant.`:'Fit is the reasons for a bottle added up, less what counts against it.'} It is not a forecast of a sale: there is no sales history behind it yet.</div>
             <div style={{height:10,margin:'12px 0 4px',background:`linear-gradient(90deg, ${[0,25,50,75,100].map(s=>_sFit(s)).join(', ')})`}}/>
             <div style={{display:'flex',justifyContent:'space-between',fontSize:12,fontFamily:C.P,color:T.mid}}><span>0</span><span>{SellerMatch.SHOW} worth showing</span><span>{SellerMatch.LEAD} lead with it</span><span>100</span></div>
             <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.55,margin:'12px 0 10px'}}>Every line is marked with what it rests on. Where a bottle lands on their list, and its body and tannin, are our estimates.</div>

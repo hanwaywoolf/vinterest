@@ -1,0 +1,129 @@
+/* Fit 2.0 (Martin, 5 Dec 2026; docs/seller.md "Fit 2.0"): the restaurant's own list drives the score, not its gaps.
+   A bottle is weighed in six components, each out of its weight, and the weights follow the kind of restaurant
+   (SellerDNA.kind). Everything here is arithmetic over what the list, the menu and the catalogue say: the same
+   bottle at the same restaurant scores the same every time, and every point is a line in the ledger under the
+   component it belongs to. Judgement comes in once, from outside: the kind of restaurant (Vinny's read or the rep's
+   word) and how each producer is positioned (SellerPosition). The weights are hand-set until results can fit them,
+   and the score is never a chance of a sale. */
+
+/* How a producer is positioned, on five steps that run beside the five kinds of restaurant. Three sources, the first
+   that has one: the agency's own correction (kept on this device per agency until agencies have accounts), the
+   classification written once for the catalogue (data/seller-positions.json, an estimate), then the figures: the
+   middle price of the producer's wines in the catalogue open, against the market's cuts. */
+const SellerPosition = {
+  TIERS:[['volume','Big brand'],['value','Everyday'],['estate','Estate'],['premium','Premium'],['icon','Icon']],
+  KEY:'vagency_positions_v1', rev:0, _own:null, _mid:null, _midFor:null, _wr:null,
+  label(id){ const t=this.TIERS.find(x=>x[0]===id); return t?t[1]:''; },
+  at(id){ return this.TIERS.findIndex(x=>x[0]===id); },
+  key(i){ return SellerMatch._norm(i.producer||i.supplier||''); },
+  written(){ if(!this._wr){ const src=_loadJSON('data/seller-positions.json')||{}, out={}; Object.entries(src.producers||{}).forEach(([name,t])=>{ if(this.label(t)) out[SellerMatch._norm(name)]=t; }); this._wr=out; } return this._wr; },
+  own(){ if(!this._own){ let j=null; try{ j=JSON.parse(SellerDevice.get(this.KEY)||'null'); }catch(e){} this._own=(j&&typeof j==='object'&&j)||{}; } return this._own[SellerAgency.id()]||{}; },
+  figured(i){ const data=SellerCatalogue.data(); if(this._midFor!==data){ const by={}; SellerCatalogue.wines().forEach(x=>{ const k=this.key(x); if(x.price) (by[k]=by[k]||[]).push(x.price*750/x.ml); });
+      this._mid=Object.fromEntries(Object.entries(by).map(([k,ps])=>{ ps.sort((a,b)=>a-b); return [k,ps[Math.floor(ps.length/2)]]; })); this._midFor=data; }
+    const p=this._mid[this.key(i)]||(i.price?i.price*750/i.ml:0), cuts=SellerMarket.get().position||[14,22,45,110]; return this.TIERS[cuts.filter(c=>p>=c).length][0]; },
+  of(i){ const k=this.key(i), mine=this.own()[k], wr=this.written()[k], id=this.label(mine)?mine:wr||this.figured(i);
+    return {id,at:this.at(id),label:this.label(id),by:this.label(mine)?'agency':wr?'vinny':'figures'}; },
+  set(i,id){ this.own(); const a=SellerAgency.id(), all={...this._own}, mine={...(all[a]||{})}; if(this.label(id)) mine[this.key(i)]=id; else delete mine[this.key(i)];
+    all[a]=mine; this._own=all; SellerDevice.set(this.KEY,JSON.stringify(all)); this.rev++; SellerMatch._tell(); },
+};
+
+const SellerFit = {
+  PARTS:[['align','List alignment'],['price','Price and profit'],['place','Placement'],['food','Style and food'],['excl','Exclusivity'],['sell','Selling points']],
+  /* The weights for each kind of restaurant, in PARTS' order, each row adding to 100. Contemporary is Martin's own. */
+  WEIGHTS:{volume:[25,35,20,5,5,10],casual:[28,30,20,8,7,7],modern:[30,25,20,10,10,5],premium:[32,20,20,10,13,5],fine:[33,15,20,10,17,5]},
+  ALIGN:{country:0.25,region:0.2,grape:0.2,house:0.15,position:0.2},
+  ABOVE:[1,0.85,0.55,0.3,0.3], BELOW:[1,0.6,0.2,0,0],
+  SWAP:0.7, GLASS_SWAP:0.65, POUR:0.5, STEP_UP:0.6, GROW:0.6, GROW_OURS:0.75, ADDITION:0.15, ALSO:0.1, DISHES:8, STEP_X:1.25, OPEN_FULL:18,
+  kind(){ return SellerDNA.kind(); },
+  weights(){ return this.WEIGHTS[this.kind().id]||this.WEIGHTS.modern; },
+  /* What their list is made of, counted once a prospect: wines by country, region and lead grape, and what a bottle earns them. */
+  stats(){ const M=SellerMatch; if(this._s&&this._sFor===TeamData.get()&&this._sCat===SellerCatalogue.data()) return this._s; const c={}, r={}, g={}, inc=(o,k)=>{ if(k) o[k]=(o[k]||0)+1; };
+    M.list().forEach(w=>{ const s=M.shape(w); inc(c,s.country); inc(r,s.region); inc(g,s.lead); });
+    const top=o=>Math.max(1,...Object.values(o)), ms=M._points().map(p=>M._m(p.w.bottle)-p.cost).filter(x=>x>0).sort((a,b)=>a-b);
+    this._s={n:M.list().length,c,r,g,topC:top(c),topR:top(r),topG:top(g),margin:ms.length>=3?ms[Math.floor(ms.length/2)]:0}; this._sFor=TeamData.get(); this._sCat=SellerCatalogue.data(); return this._s; },
+  _q(xs,p){ return xs.length?xs[Math.min(xs.length-1,Math.floor(xs.length*p))]:0; },
+  fit(i){ const M=SellerMatch, out=M.ruledOut(i), sh=M.shape(i), L=M.landing(i), $=n=>TeamData.money(Math.round(n)), nick=w=>TeamData.nick(w);
+    if(out) return {item:i,out,score:0,reasons:[],fills:[],landing:L,shape:sh,suits:[]};
+    const W=this.weights(), parts=this.PARTS.map(([id,label],k)=>({id,label,max:W[k],pts:0,lines:[]})), P=Object.fromEntries(parts.map(p=>[p.id,p])), fills=[], S=this.stats();
+    const add=(part,share,v,text,basis,o)=>{ const p=P[part]; p.lines.push({pts:Math.round(p.max*share*Math.max(0,Math.min(1,v))),text,basis,part:p.label}); if(o) fills.push(o); };
+    const sweet=['sweet','fortified'].includes(sh.kind), std=i.ml===750, low=s=>String(s||'').toLowerCase(), plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+    // 1. List alignment: how much this bottle looks like what the buyer already buys.
+    const A=this.ALIGN, rel=(n,top)=>n?0.25+0.75*Math.sqrt(n/top):0, nc=S.c[sh.country]||0, nr=S.r[sh.region]||0, ng=S.g[sh.lead]||0;
+    if(sh.country) add('align',A.country,rel(nc,S.topC),nc?`${plural(nc,'wine')} on their list ${nc===1?'is':'are'} from ${sh.country}`:`Nothing on their list is from ${sh.country}`,'list');
+    if(sh.region) add('align',A.region,rel(nr,S.topR),nr?`${plural(nr,'wine')} from ${sh.region}`:`No ${sh.region} on their list`,'list');
+    if(sh.lead) add('align',A.grape,rel(ng,S.topG),ng?`${plural(ng,'wine')} led by ${sh.lead}`:`No ${sh.lead} on their list`,'list');
+    const house=M.houseOn(i), mine=house&&M.ours().find(o=>o.wine.id===house.id);
+    if(house) add('align',A.house,1,`Same house as ${TeamData.short(house)}, already on their list`,'list',{k:'house:'+M._tokens(i.producer)[0],kind:'house',pts:mine?16:12,tag:'Relationship',wine:house,title:`${i.supplier||i.producer} is already on the list`});
+    const pos=SellerPosition.of(i), K=this.kind(), ka=SellerDNA.KINDS.findIndex(k=>k[0]===K.id), d=pos.at-ka, pv=d>=0?this.ABOVE[d]:this.BELOW[-d];
+    add('align',A.position,pv,`${M._a(pos.label)} ${low(pos.label)} producer${Math.abs(d)<=1?', in step with':' on'} a ${low(K.label)} list`,'estimate');
+
+    // 2. Price and profit: where it lands among their bottles, the glass that goes with it, and what a bottle earns them.
+    const {gls,gmin,gmax,p90}=M._listStats(), lane=(L.lane.length>=6?L.lane.map(y=>y.p):M.list().map(w=>M._m(w.bottle)).filter(Boolean).sort((a,b)=>a-b)), q1=this._q(lane,0.25), q3=this._q(lane,0.75), col=L.lane.length>=6?low(sh.colour)+' bottles':'bottles';
+    const pours=gls.length>0&&std&&!sweet, sh1=sweet?0.75:pours?0.5:0.65, sh3=sweet?0.25:pours?0.25:0.35, at=L.per750;
+    if(sweet) add('price',sh1,0.8,'Sold by the small pour, so the bottle ladder does not apply','list');
+    else if(p90&&at>p90) add('price',sh1,0.15,`Lands at ${$(L.bottle)}, above nine in ten of their bottles, a price few guests reach`,'estimate');
+    else if(at>=q1&&at<=q3) add('price',sh1,1,`Lands at ${$(L.bottle)}, where half their ${col} sit (${$(q1)} to ${$(q3)})`,'estimate');
+    else add('price',sh1,at<q1?0.55:0.4,`Lands at ${$(L.bottle)}, in the ${at<q1?'lower':'upper'} quarter of their ${col}`,'estimate');
+    if(pours){ const g=L.glass; if(g>=gmin*0.9&&g<=gmax) add('price',0.25,1,`Pours at about ${$(g)} a glass; theirs run ${$(gmin)} to ${$(gmax)}`,'estimate'); else add('price',0.25,g<gmin?0.6:0.2,`About ${$(g)} a glass, ${g<gmin?'under their cheapest':'above their dearest'} pour`,'estimate'); }
+    const earn=(L.bottle-i.price)*(std?1:750/i.ml);
+    if(L.lifted) add('price',sh3,1,`Earns ${L.x.toFixed(1)}× at their entry price; their usual is ${L.usualX.toFixed(1)}×`,'estimate');
+    else if(S.margin) add('price',sh3,Math.max(0.3,Math.min(1,0.6*earn/S.margin)),`Earns them about ${$(earn)} a bottle; their middle bottle earns ${$(S.margin)}`,'estimate');
+    else add('price',sh3,0.7,`Earns them about ${$(earn)} a bottle at ${L.x.toFixed(1)}×`,'estimate');
+
+    // 3. Placement or replacement: a gap, a swap, a glass substitution, a step up, or more of a house they buy.
+    // Carrying the style already never counts against a bottle here: it makes it a swap.
+    const cands=[], opens=M.openings(), cand=(v,text,basis,o)=>cands.push({v,text,basis,o});
+    opens.forEach(o=>{ const full=Math.min(1,o.pts/this.OPEN_FULL);
+      if(o.kind==='ladder'&&std&&sh.colour===o.colour&&L.bottle>o.lo*1.08&&L.bottle<o.hi*0.92){ const mid=L.lane.length?L.lane[Math.floor(L.lane.length/2)].p:0; cand(full*(mid&&L.bottle>mid?Math.max(M.GAP_MIN,mid/L.bottle):1),o.title,'estimate',o); }
+      if(o.kind==='call'&&o.call.t(sh)&&(std||sweet)){ if(!o.under) cand(full,o.title,'sheet',o); else if(L.bottle<o.under*0.85) cand(full,o.title,'estimate',o); }
+      if(o.kind==='glass'&&o.t(sh)&&(std||sweet)){ const g=sweet?null:L.glass; if(sweet||(g<=o.room&&g>=o.floor*0.9)) cand(full,o.title,sweet?'sheet':'estimate',o); }
+      if(o.kind==='dish'&&o.t(sh)) cand(full,o.title,'sheet',o);
+      if(o.kind==='mix'&&std&&sh.country===o.country&&sh.region===o.region&&sh.colour===o.colour) cand(full,o.title,'sheet',o);
+      if(o.kind==='format'&&i.ml>=1500) cand(full,o.title,'sheet',o); });
+    const glassy=()=>cands.some(c=>c.o&&c.o.kind==='glass');
+    if(pours&&!glassy()){ // a glass substitution: one of their pours of the same kind and about the same style, at their price or under
+      const st=sh.style, near=M.list().filter(TeamData.byGlass).map(w=>{ const s=M.shape(w), g=M._m(w.glass); if(s.kind!==sh.kind||!g||L.glass>g*1.05||L.glass<gmin*0.9) return null;
+        const gap=st&&s.style?Math.abs(st.body-s.style.body)+Math.abs((st.tannin||0)-(s.style.tannin||0))+Math.abs((st.sweet||0)-(s.style.sweet||0)):(sh.lead&&s.lead===sh.lead?0:9); return gap<=1?{w,g,gap}:null; }).filter(Boolean).sort((a,b)=>a.gap-b.gap||b.g-a.g)[0];
+      if(near) cand(this.GLASS_SWAP,`A glass swap for ${nick(near.w)} (${$(near.g)} a glass)`,'estimate',{k:'swap:glass:'+near.w.id,kind:'glass',swap:true,pour:true,pts:16,tag:'Glass swap',wine:near.w,title:`A glass swap for ${nick(near.w)}`});
+      else if(L.glass>=gmin*0.9&&L.glass<=gmax) cand(this.POUR,`Could pour by the glass at about ${$(L.glass)}`,'estimate',{k:'pour:'+sh.kind+':'+sh.colour,kind:'glass',pour:true,pts:M.POUR_PTS,tag:'By the glass',title:`${sh.colour||'A wine'} by the glass at about ${$(L.glass)}`}); }
+    const same=M.list().filter(w=>{ const s=M.shape(w); return s.kind===sh.kind&&sh.lead&&s.lead===sh.lead&&(s.region&&sh.region?s.region===sh.region:s.country===sh.country); }).map(w=>({w,p:M._m(w.bottle)})).filter(x=>x.p&&(!house||x.w.id!==house.id));
+    const swap=std?same.filter(x=>Math.abs(x.p-L.bottle)/L.bottle<=M.DUP_NEAR).sort((a,b)=>Math.abs(a.p-L.bottle)-Math.abs(b.p-L.bottle))[0]:null;
+    if(swap) cand(this.SWAP+(L.bottle<=swap.p?0.05:0),`A swap for ${nick(swap.w)} (${$(swap.p)}): the same grape and place at about ${$(L.bottle)}`,'list',{k:'swap:'+swap.w.id,kind:'swap',swap:true,pts:14,tag:'Swap',wine:swap.w,title:`A swap for ${nick(swap.w)}`});
+    if(house){ const hp=M._m(house.bottle), up=std&&hp&&M.shape(house).colour===sh.colour&&L.bottle>=hp*this.STEP_X;
+      if(up) cand(this.STEP_UP,`A step up from ${nick(house)} (${$(hp)}), the same house`,'list'); cand(mine?this.GROW_OURS:this.GROW,mine?'They already buy this house from us: room to grow':'A house they already list: more of what works','list'); }
+    cands.sort((a,b)=>b.v-a.v);
+    if(!cands.length) add('place',1,this.ADDITION,'No gap or swap: it would go on as an addition','list');
+    else { let left=1; cands.forEach((c,k)=>{ const v=Math.min(left,k?this.ALSO:c.v); left-=v; add('place',1,v,c.text,c.basis,c.o); }); }
+    const order=o=>o.kind==='house'?2:o.swap?1:0; fills.sort((a,b)=>order(a)-order(b));
+
+    // 4. Style and food: the dishes it would be poured with.
+    const suits=M.suits(i), savoury=suits.filter(s=>!s.rule), ruled=suits.filter(s=>s.rule);
+    if(ruled.length) add('food',1,1,`A ${sh.kind==='fortified'?'fortified':'sweet'} pour for ${ruled.slice(0,2).map(s=>s.dish.name).join(' and ')}`,'estimate');
+    else if(savoury.length) add('food',1,savoury.length/this.DISHES,`${savoury.length} dish${savoury.length===1?'':'es'} on the menu`,'estimate');
+    else add('food',1,0,sh.style?'No dish on the menu it is the natural pour for':'No style figures to set beside the menu','estimate');
+
+    // 5. Exclusivity: whether a guest can buy it at the shops. Where the market has no retail list to check, a middling mark.
+    const R=SellerMarket.retail();
+    if(!R) add('excl',1,0.7,'Sold through the trade','sheet');
+    else if(R.codes.includes(i.listing)) add('excl',1,0.1,`On ${R.label}: on the shelf at the shops`,'sheet');
+    else if((R.limited||[]).includes(i.listing)) add('excl',1,0.5,`In the shops in limited releases (${i.listingLabel||i.listing})`,'sheet');
+    else add('excl',1,1,`Not on the shop shelves${i.listingLabel?` (${i.listingLabel})`:''}`,'sheet');
+
+    // 6. Selling points: what the rep has to tell from the sheet.
+    const N=i.notes||{};
+    if((i.certs||[]).length) add('sell',0.4,1,`Certified ${i.certs.join(', ').toLowerCase()}`,'sheet');
+    if(N.made||N.vines||i.house) add('sell',0.3,1,'A story on the sheet: the house and how it is made','sheet');
+    if(N.taste) add('sell',0.3,1,"The producer's own tasting note",'sheet');
+    if(!P.sell.lines.length) add('sell',1,0,'The sheet gives little to tell beyond the label','sheet');
+
+    parts.forEach(p=>{ p.pts=Math.min(p.max,p.lines.reduce((a,l)=>a+l.pts,0)); p.lines.sort((a,b)=>b.pts-a.pts); });
+    // Supply stays outside the six until Agency Priority takes it: it only ever counts against.
+    const sup=SellerCatalogue.supply(i), minus=[]; if(sup.k==='store') minus.push({pts:-2,text:'In the shops only: nothing in the warehouse',basis:'sheet',part:'Supply'}); else if(sup.k!=='now'&&sup.k!=='transit') minus.push({pts:-8,text:sup.line,basis:'sheet',part:'Supply'});
+    let score=parts.reduce((a,p)=>a+p.pts,0)+minus.reduce((a,l)=>a+l.pts,0);
+    // Only a wine that can be poured by the glass is one to lead with, where they pour by the glass at all.
+    if(gls.length&&!sweet&&!fills.some(o=>o.kind==='glass')&&score>=M.LEAD){ minus.push({pts:M.LEAD-1-score,text:'Not a by-the-glass wine here, so not one to lead with',basis:'list',part:'Placement'}); score=M.LEAD-1; }
+    score=Math.max(0,Math.min(99,score));
+    const reasons=[...parts.flatMap(p=>p.lines),...minus].filter(r=>r.pts!==0).sort((a,b)=>b.pts-a.pts);
+    return {item:i,out:null,score,word:M.word(score),reasons,fills,landing:L,shape:sh,suits,supply:sup,house,v2:true,parts,minus,position:pos,kind:K}; },
+};

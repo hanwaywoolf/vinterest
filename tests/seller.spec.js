@@ -1286,6 +1286,42 @@ test("Martin's first notes: no past-their-best opening, the general list can be 
   expect(errors).toEqual([]);
 });
 
+test('fit 2.0: six weighed components, swaps instead of penalties, and a producer the agency can reposition', async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**chgwebmedia**', (r) => r.abort()); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-brief]');
+  const r = await page.evaluate(() => { const keys = () => Object.keys(localStorage).filter((k) => k.startsWith('vagency_')).sort().join(), before = keys(), was = JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score]));
+    const v1 = SellerMatch.all().some((f) => f.v2);
+    SellerMatch.GLASS_FIRST = true; SellerMatch._tell(); const all = SellerMatch.all().filter((f) => !f.out), again = JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score]));
+    SellerMatch._all = null; const twice = JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score])) === again;
+    const W = SellerFit.WEIGHTS, swap = all.find((f) => f.fills.some((o) => o.swap && o.kind === 'swap')), f0 = SellerMatch.shortlist()[0], p0 = SellerPosition.of(f0.item);
+    const out = { v1, before, twice, weights: Object.values(W).every((w) => w.length === 6 && w.reduce((a, b) => a + b, 0) === 100), modern: W.modern.join(),
+      parts: all.every((f) => f.v2 && f.parts.length === 6 && f.parts.every((p) => p.pts >= 0 && p.pts <= p.max) && f.parts.reduce((a, p) => a + p.max, 0) === 100),
+      sums: all.every((f) => f.score === Math.max(0, Math.min(99, f.parts.reduce((a, p) => a + p.pts, 0) + f.minus.reduce((a, l) => a + l.pts, 0)))),
+      noPenalty: all.every((f) => !f.reasons.some((x) => /Doubles up|Crowded price|already listed/.test(x.text))), swap: swap ? swap.reasons.find((x) => /^A swap for/.test(x.text)).pts : 0,
+      chance: all.every((f) => !f.reasons.some((x) => /chance|likel|probab/i.test(x.text))), leads: all.filter((f) => f.score >= SellerMatch.LEAD).length, shows: all.filter((f) => f.score >= SellerMatch.SHOW).length, n: all.length,
+      short: SellerMatch.shortlist().length, id: f0.item.id, producer: f0.item.producer, score: f0.score, by: p0.by, label: p0.label, to: p0.at >= 2 ? 'volume' : 'icon', same: keys() === before };
+    // The kind of restaurant moves the weights, and so the score.
+    SellerDNA.setKind('fine'); const fine = SellerMatch.all().find((f) => f.item.id === f0.item.id); out.fine = [fine.kind.id, fine.parts.map((p) => p.max).join()]; SellerDNA.clearKind();
+    out.back = SellerMatch.all().find((f) => f.item.id === f0.item.id).score === f0.score; return { ...out, was }; });
+  expect(r.v1).toBe(false); expect(r.twice).toBe(true); expect(r.weights).toBe(true); expect(r.modern).toBe('30,25,20,10,10,5'); expect(r.parts).toBe(true); expect(r.sums).toBe(true);
+  expect(r.noPenalty).toBe(true); expect(r.swap).toBeGreaterThan(8); expect(r.chance).toBe(true); expect(r.leads).toBeGreaterThan(0); expect(r.leads).toBeLessThan(r.n / 4); expect(r.shows).toBeLessThan(r.n * 0.7);
+  expect(r.short).toBeGreaterThanOrEqual(3); expect(r.by).not.toBe('agency'); expect(r.same).toBe(true); expect(r.fine).toEqual(['fine', '33,15,20,10,17,5']); expect(r.back).toBe(true);
+  // The ledger on the wine card: six rows at a glance, a row's lines one tap away, and the producer's position to correct.
+  await page.locator('[data-testid=seller-tab-shortlist]').click(); await page.locator('[data-testid=seller-bottle-name]').first().click();
+  const card = page.locator(`[data-testid=seller-card][data-id="${r.id}"]`); await expect(card.locator('[data-testid=seller-part]')).toHaveCount(6); await expect(card.locator('[data-testid=seller-reason]')).toHaveCount(0);
+  await card.locator('[data-testid=seller-part][data-part=align] button').click(); expect(await card.locator('[data-testid=seller-reason]').count()).toBeGreaterThan(1);
+  await expect(card.locator('[data-testid=seller-position-now]')).toHaveText(r.label); await card.locator('[data-testid=seller-position-change]').click(); await card.locator('[data-testid=seller-position-' + r.to + ']').click();
+  await expect(card.locator('[data-testid=seller-position-now]')).toHaveText(r.to === 'volume' ? 'Big brand' : 'Icon');
+  const after = await page.evaluate((id) => { const f = SellerMatch.all().find((x) => x.item.id === id); return { score: f.score, by: f.position.by, key: !!localStorage.getItem('vagency_positions_v1'), others: SellerMatch.all().filter((x) => !x.out && x.item.producer === f.item.producer).every((x) => x.position.by === 'agency') }; }, r.id);
+  expect(after.score).not.toBe(r.score); expect(after.by).toBe('agency'); expect(after.key).toBe(true); expect(after.others).toBe(true);
+  await card.locator('[data-testid=seller-position-undo]').click(); await expect(card.locator('[data-testid=seller-position-now]')).toHaveText(r.label);
+  expect(await page.evaluate((id) => SellerMatch.all().find((x) => x.item.id === id).score, r.id)).toBe(r.score);
+  // The sample keeps the earlier scoring once the switch is off.
+  expect(await page.evaluate(() => { SellerMatch.GLASS_FIRST = null; SellerMatch._tell(); return JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score])); })).toBe(r.was);
+  expect(errors).toEqual([]);
+});
+
 test('by the glass first: a bottle that can be poured by the glass leads, and a gap at the top of the list counts for little', async ({ page }) => {
   await page.route('**chgwebmedia**', (r) => r.abort()); await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-brief]');
@@ -1293,7 +1329,7 @@ test('by the glass first: a bottle that can be poured by the glass leads, and a 
     SellerMatch.GLASS_FIRST = true; SellerMatch._all = null; const all = SellerMatch.all().filter((f) => !f.out), gl = SellerMatch.list().filter(TeamData.byGlass).map((w) => SellerMatch._m(w.glass)), gmax = Math.max(...gl);
     const sweet = (f) => ['sweet', 'fortified'].includes(f.shape.kind), glassy = (f) => f.fills.some((o) => o.kind === 'glass');
     const out = { on: SellerMatch.glassFirst(), leads: all.filter((f) => f.score >= SellerMatch.LEAD).map((f) => glassy(f) || sweet(f)), pours: all.filter((f) => f.fills.some((o) => o.pour)).map((f) => f.landing.glass <= gmax),
-      top: all.filter((f) => f.reasons.some((x) => /nine in ten/.test(x.text))).length, sums: all.every((f) => !f.fills.length || f.score === Math.max(0, Math.min(99, 30 + f.reasons.reduce((a, x) => a + x.pts, 0)))), short: SellerMatch.shortlist().slice(0, 4).map((f) => glassy(f) || sweet(f)) };
+      top: all.filter((f) => f.reasons.some((x) => /nine in ten/.test(x.text))).length, sums: all.every((f) => f.score === Math.max(0, Math.min(99, f.parts.reduce((a, x) => a + x.pts, 0) + f.minus.reduce((a, x) => a + x.pts, 0)))), short: SellerMatch.shortlist().slice(0, 4).map((f) => glassy(f) || sweet(f)) };
     SellerMatch.GLASS_FIRST = null; SellerMatch._all = null; out.off = SellerMatch.glassFirst(); out.back = JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score])) === JSON.stringify(was); return out; });
   expect(r.on).toBe(true); expect(r.leads.length).toBeGreaterThan(0); expect(r.leads.every(Boolean)).toBe(true); expect(r.pours.length).toBeGreaterThan(0); expect(r.pours.every(Boolean)).toBe(true);
   expect(r.top).toBeGreaterThan(0); expect(r.sums).toBe(true); expect(r.short.every(Boolean)).toBe(true);
