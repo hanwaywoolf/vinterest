@@ -525,3 +525,11 @@ that is the country's own name, any Old World country's name, or a catch-all (`V
 Australia, Vin de France and the like) is never a region a list can be missing. Those bottles still score on price,
 by the glass and the dishes they suit.
 
+## The story behind a fit's story line
+
+Carey, 5 Dec 2026: "+2 A story on the sheet: the house and how it is made. Where is the story?" The selling-points
+part gave points for a product sheet that has something to tell and never showed it. The line now names what there
+is ("A story to tell: the house and how it is made") and carries the words (`more` on the line, from `i.house`,
+`notes.made` and `notes.vines`), which How it scores opens under Read it. A house field under `STORY_MIN` (40)
+characters is a producer's name, not a story, and earns nothing.
+

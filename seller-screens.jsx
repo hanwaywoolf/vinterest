@@ -93,7 +93,7 @@ function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize
 
 /* The next fit's ledger (SellerFit): six components, each a row with what it earned out of its weight and its strongest
    line, opening on a tap to every line under it. A glance says where the score comes from; the detail is one tap. */
-function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(null), line={fontSize:14,fontFamily:C.P,lineHeight:1.5};
+function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(null), [more,setMore]=React.useState(null), line={fontSize:14,fontFamily:C.P,lineHeight:1.5};
   const pt=n=><span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:n>0?'#6FD79C':n<0?'#F58B7C':T.mid}}>{n>0?'+':n<0?'−':''}{Math.abs(n)}</span>;
   return <div data-testid="seller-parts">
     <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:8}}>Weighed for a {String(f.kind.label).toLowerCase()} restaurant.</div>
@@ -107,7 +107,8 @@ function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.use
             <span aria-hidden="true" style={{flex:'0 0 12px',color:T.mid,fontSize:13,fontFamily:C.P}}>{on?'−':'+'}</span></div>
           {!on&&top&&<div style={{...line,fontSize:13,color:T.mid,marginTop:3}}>{top.text}{p.lines.length>1?` · ${p.lines.length-1} more`:''}</div>}</button>
         {on&&<div style={{paddingBottom:8}}>{p.lines.map((r,j)=><div key={j} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'5px 0'}}>
-          {pt(r.pts)}<span style={{flex:'1 1 220px',minWidth:0,...line,color:r.pts?T.ink:T.mid}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span></div>)}</div>}</div>; })}
+          {pt(r.pts)}<span style={{flex:'1 1 220px',minWidth:0,...line,color:r.pts?T.ink:T.mid}}>{r.text}{r.more&&<span role="button" tabIndex={0} data-testid="seller-reason-more" aria-expanded={more===p.id+j} onClick={()=>setMore(more===p.id+j?null:p.id+j)} onKeyDown={e=>{ if(e.key==='Enter') setMore(more===p.id+j?null:p.id+j); }} style={{..._sCaps,fontSize:'11px',color:acc,cursor:'pointer',marginLeft:10,whiteSpace:'nowrap'}}>{more===p.id+j?'Hide it':'Read it'}</span>}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span>
+          {r.more&&more===p.id+j&&<div data-testid="seller-reason-story" style={{flex:'1 1 100%',margin:'6px 0 4px 44px',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07)}}>{r.more.map((x,q)=><div key={q} style={{marginTop:q?10:0}}><div data-cap style={{..._sCaps,fontSize:'10px',color:acc}}>{x.h}</div><div style={{...line,color:T.ink,marginTop:3}}>{x.t}</div></div>)}</div>}</div>)}</div>}</div>; })}
     {f.minus.map((r,j)=><div key={j} data-testid="seller-minus" style={{display:'flex',gap:10,alignItems:'baseline',padding:'9px 0',borderTop:`1px solid ${_sLine}`}}>{pt(r.pts)}<span style={{flex:1,minWidth:0,...line,color:T.ink}}>{r.text}</span></div>)}
   </div>; }
 

@@ -1517,3 +1517,17 @@ test("a catalogue region that is only the country's name is never an opening: no
   expect([r.a, r.b, r.c, r.d]).toEqual([true, true, true, true]); expect([r.e, r.f]).toEqual([false, false]);
   for (const t of r.titles) expect(t).not.toMatch(/from (France|Italy|Spain|Portugal|Sud-Est)$/);
 });
+
+test("a fit's story line carries the story itself, and a house that is only a name is not a story", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const fits = SellerCatalogue.wines().map((i) => SellerMatch.fit(i)).filter((f) => f && f.parts);
+    const lines = fits.flatMap((f) => f.parts.flatMap((p) => p.lines).filter((l) => /^A story to tell/.test(l.text)));
+    return { n: lines.length, bad: lines.filter((l) => !l.more || !l.more.length || l.more.some((x) => x.t.length < SellerFit.STORY_MIN)).length, old: fits.flatMap((f) => f.parts.flatMap((p) => p.lines)).filter((l) => /on the sheet/.test(l.text)).length }; });
+  expect(r.n).toBeGreaterThan(5); expect(r.bad).toBe(0); expect(r.old).toBe(0);
+  // On the shortlist the line opens to the words themselves.
+  await page.getByTestId('seller-tab-shortlist').click();
+  const part = page.getByTestId('seller-part').filter({ hasText: 'story to tell' }).first(); await expect(part).toBeVisible();
+  await part.locator('button').first().click(); await part.getByTestId('seller-reason-more').first().click();
+  const story = part.getByTestId('seller-reason-story'); await expect(story).toBeVisible(); expect((await story.innerText()).length).toBeGreaterThan(60);
+});
