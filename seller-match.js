@@ -50,8 +50,8 @@ const SellerAgency = {
     const k=id+':'+w, have=this._docs[k]; if(have){ this._cur=this._led(k,have); this.loading=null; if(was!==this._cur) this._tell(); return Promise.resolve(true); }
     this._cur=null; this.loading=(this.markets().find(m=>m.market===w)||{}).name||w; this._tell();
     return SellerCloud.catalogue(id,w).then(d=>{ if(d&&d.agency&&Array.isArray(d.items)&&d.items.length) this._docs[k]={agency:d.agency,items:d.items}; else throw new Error('That catalogue came back empty.');
-        if(run!==this._run) return false; this._cur=this._led(k,this._docs[k]); this.loading=null; this._tell(); return true; })
-      .catch(e=>{ if(run!==this._run) return false; this.loading=null; this.error=(e&&e.message)||'The catalogue could not be loaded.'; this._tell(); return false; }); },
+        if(run!==this._run) return false; const nm=this.loading; this._cur=this._led(k,this._docs[k]); this.loading=null; this._tell(); if(was) SellerNotice.catalogue(nm,this._docs[k].items.length); return true; })
+      .catch(e=>{ if(run!==this._run) return false; const nm=this.loading; this.loading=null; this.error=(e&&e.message)||'The catalogue could not be loaded.'; this._tell(); SellerNotice.catalogueFailed(nm,e); return false; }); },
   /* Every market together leads with the prospect's own: where the province the prospect is in lists a bottle, that
      listing's price, code, status and stock are the bottle's, and `priced` says whose price each one is. Kept per
      province, so the catalogue keeps one identity while the prospect stays where it is. */

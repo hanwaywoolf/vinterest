@@ -80,7 +80,7 @@ const SellerStory={
   write(i){ const k=this.key(i); if(this._busy[k]) return this._busy[k];
     const p=window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:this.prompt(i)}]}).then(raw=>{ let j=null; try{ j=TeamData._json(raw); }catch(e){} const v=this.clean(j,i);
       if(!v) throw new Error('Vinny has nothing he would stand behind on this one yet.'); this._keep(i,v); return v; });
-    this._busy[k]=p; const done=()=>{ delete this._busy[k]; }; p.then(done,done); return p; },
+    this._busy[k]=p; const done=()=>{ delete this._busy[k]; }; p.then(done,done); p.then(()=>SellerNotice.story(i),e=>SellerNotice.storyFailed(e)); return p; },
 };
 const SellerLearn={
   KEY:'vagency_learn_v1',

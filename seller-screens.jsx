@@ -433,12 +433,35 @@ function SellerBring({B,open}){ const T=useTheme(), acc=_sAcc(), [min,setMin]=Re
 function _SAskWine({item,onClick}){ const T=useTheme(), f=SellerCatalogue.format(item); return <span role="button" tabIndex={0} data-pill data-testid="seller-ask-wine" data-id={item.id} onClick={onClick} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onClick(); } }}
   style={{display:'inline-flex',alignItems:'center',gap:8,padding:'6px 10px',border:`1px solid ${_alpha(_sTypeCol(T,item.type),0.75)}`,fontSize:13,fontFamily:C.P,color:T.ink,cursor:'pointer',maxWidth:'100%'}}>
     <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{SellerCatalogue.label(item)}{f?' · '+f:''}</span><span style={{color:T.mid,flexShrink:0}}>{SellerCatalogue.money(item.price,2)}</span></span>; }
+/* Vinny's notices (SellerNotice): what finished while the rep waited, said in one line that pops up over whatever is
+   open (bottom right above Ask Vinny; down from the top on a phone), goes by itself after a few seconds or on its ×,
+   and can carry one link to where the result is. A pointer or a finger resting on one keeps it up. */
+function _SNotice({n,go,can,phone}){ const T=useTheme(), acc=_sAcc(), [hold,setHold]=React.useState(false), col=n.warn?'#F2B84B':acc;
+  React.useEffect(()=>{ if(hold) return; const t=setTimeout(()=>SellerNotice.dismiss(n.id),SellerNotice.ms(n)); return ()=>clearTimeout(t); },[hold,n.id]);
+  return <div data-testid="seller-notice" data-warn={n.warn?'1':'0'} role="status" onMouseEnter={()=>setHold(true)} onMouseLeave={()=>setHold(false)} onTouchStart={()=>setHold(true)}
+    style={{pointerEvents:'auto',display:'flex',gap:12,alignItems:'flex-start',padding:'12px 12px 12px 14px',background:'#0c0c0d',border:`1px solid ${_alpha(col,0.55)}`,borderLeft:`3px solid ${col}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)',color:T.ink,animation:`${phone?'sNoticeDown':'sNoticeUp'} .28s ease both`}}>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{..._sCaps,fontSize:'10px',color:col}}>Vinny</div>
+      <div data-testid="seller-notice-text" style={{fontSize:14,fontFamily:C.P,lineHeight:1.45,marginTop:4}}>{n.text}</div>
+      {go&&n.go&&(!can||can(n.go))&&<div role="button" tabIndex={0} data-testid="seller-notice-go" onClick={()=>{ go(n.go); SellerNotice.dismiss(n.id); }} onKeyDown={e=>{ if(e.key==='Enter'){ go(n.go); SellerNotice.dismiss(n.id); } }} style={{..._sCaps,fontSize:'11px',color:acc,cursor:'pointer',marginTop:8,display:'inline-block'}}>{n.label||'Show me'} →</div>}
+    </div>
+    <span role="button" tabIndex={0} aria-label="Dismiss" data-testid="seller-notice-close" onClick={()=>SellerNotice.dismiss(n.id)} onKeyDown={e=>{ if(e.key==='Enter') SellerNotice.dismiss(n.id); }} style={{fontSize:'22px',lineHeight:'18px',color:T.ink2,cursor:'pointer',fontFamily:C.P,padding:'0 4px'}}>×</span>
+  </div>; }
+function SellerNotices({go,can,phone,lift}){ const [,tick]=React.useState(0);
+  React.useEffect(()=>{ const f=()=>tick(x=>x+1); window.addEventListener('vinterest:seller-notice',f); return ()=>window.removeEventListener('vinterest:seller-notice',f); },[]);
+  const up=SellerNotice.up(); if(!up.length) return null;
+  return <div data-testid="seller-notices" aria-live="polite" style={{position:'absolute',zIndex:70,pointerEvents:'none',display:'flex',flexDirection:'column',gap:8,
+      ...(phone?{top:'calc(env(safe-area-inset-top) + 8px)',left:10,right:10}:{right:'calc(env(safe-area-inset-right) + 20px)',bottom:`calc(env(safe-area-inset-bottom) + ${lift?78:20}px)`,width:360})}}>
+    <style>{'@keyframes sNoticeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes sNoticeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-testid=seller-notice]{animation:none!important}}'}</style>
+    {up.map(n=><_SNotice key={n.id} n={n} go={go} can={can} phone={phone}/>)}
+  </div>; }
 function SellerAskVinny({tab,card,show,ctl}){ const T=useTheme(), acc=_sAcc(), own=React.useState(false), [open,setOpen]=ctl||own, [log,setLog]=React.useState([]), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false), [err,setErr]=React.useState(null), boxRef=React.useRef(null), endRef=React.useRef(null), phone=useLayoutSize()==='phone';
   const send=text=>{ const ask=String(text||q).trim(); if(!ask||busy) return; setQ(''); setErr(null); setBusy(true); setLog(l=>[...l,{q:ask}]);
     SellerAsk.ask(ask,{focus:card||null}).then(r=>{ setLog(l=>l.map((x,i)=>i===l.length-1?{...x,...r}:x)); }).catch(e=>{ setLog(l=>l.slice(0,-1)); setErr((e&&e.message)||"Vinny couldn't answer that just now."); setQ(ask); }).finally(()=>setBusy(false)); };
   React.useEffect(()=>{ if(open&&boxRef.current) boxRef.current.focus(); },[open]);
   React.useEffect(()=>{ if(endRef.current&&endRef.current.scrollIntoView) endRef.current.scrollIntoView({block:'end'}); },[log,busy]);
-  const sugs=SellerAsk.suggest(tab,card), cap={..._sCaps,fontSize:'10px',color:T.mid};
+  const [,ntick]=React.useState(0); React.useEffect(()=>{ const f=()=>ntick(x=>x+1); window.addEventListener('vinterest:seller-notice',f); return ()=>window.removeEventListener('vinterest:seller-notice',f); },[]);
+  const sugs=SellerAsk.suggest(tab,card), cap={..._sCaps,fontSize:'10px',color:T.mid}, said=SellerNotice.list().slice(-4);
   if(!open&&ctl) return null;
   if(!open) return <div role="button" tabIndex={0} data-testid="seller-ask-open" aria-label="Ask Vinny" onClick={()=>setOpen(true)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setOpen(true); } }}
     style={{position:'absolute',right:'calc(env(safe-area-inset-right) + 20px)',bottom:'calc(env(safe-area-inset-bottom) + 20px)',zIndex:60,..._sCaps,padding:'13px 18px',background:acc,color:inkOn(acc),cursor:'pointer',boxShadow:'0 6px 24px rgba(0,0,0,0.55)'}}>Ask Vinny</div>;
@@ -447,10 +470,11 @@ function SellerAskVinny({tab,card,show,ctl}){ const T=useTheme(), acc=_sAcc(), o
       <div style={{minWidth:0}}><div style={{..._sCaps,color:acc}}>Ask Vinny</div>
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{card&&SellerCatalogue.item(card)?`About ${SellerCatalogue.short(SellerCatalogue.item(card))}, or anything else`:`About ${SellerMatch.venue().name}, our wines, or wine at large`}</div></div>
       <div style={{display:'flex',gap:14,alignItems:'center',flexShrink:0}}>
-        {log.length>0&&<span role="button" data-testid="seller-ask-clear" onClick={()=>{ SellerAsk.reset(); setLog([]); setErr(null); }} style={{...cap,cursor:'pointer'}}>Clear</span>}
+        {(log.length>0||said.length>0)&&<span role="button" data-testid="seller-ask-clear" onClick={()=>{ SellerAsk.reset(); SellerNotice.clear(); setLog([]); setErr(null); }} style={{...cap,cursor:'pointer'}}>Clear</span>}
         <span role="button" aria-label="Close" data-testid="seller-ask-close" onClick={()=>setOpen(false)} style={{fontSize:'22px',lineHeight:1,color:T.ink2,cursor:'pointer',fontFamily:C.P}}>×</span></div>
     </div>
     <div style={{flex:1,minHeight:0,overflowY:'auto',padding:'14px 16px'}}>
+      {said.map(n=><div key={'n'+n.id} data-testid="seller-ask-said" style={{marginBottom:12,padding:'10px 12px',borderLeft:`3px solid ${n.warn?'#F2B84B':acc}`,background:_alpha(n.warn?'#F2B84B':acc,0.07),fontSize:14,fontFamily:C.P,lineHeight:1.45}}><span style={{...cap,color:n.warn?'#F2B84B':acc,marginRight:8}}>Vinny · {new Date(n.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>{n.text}</div>)}
       {!log.length&&<div><div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:12}}>A quick answer you can say out loud, from what we hold on this list, our catalogue and wine itself.</div>
         <div style={cap}>Try</div>
         <div style={{display:'flex',flexDirection:'column',gap:8,marginTop:8}}>{sugs.map((x,i)=><div key={i} role="button" data-testid="seller-ask-suggest" onClick={()=>send(x)} style={{fontSize:14,fontFamily:C.P,color:T.ink,padding:'10px 12px',border:`1px solid ${_sLine}`,cursor:'pointer',lineHeight:1.4}}>{x}</div>)}</div></div>}
@@ -505,8 +529,8 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
       if(usable('drinks').length) got.bar=await I.read('bar',usable('drinks'),cur,(d,t)=>setProg(p=>({...p,bar:{d,t}})));
       const p=I.prospect(form2,got), r=I.review(p,got);
       if(!r.wines){ const why=(got.list.parts.find(x=>x.why)||{}).why; setErr(`No wines could be read from the wine list${why?': '+why:''}. Check the file is the list itself, then try again.`); setStep('form'); return; }
-      setOff(I.menus(p).filter(m=>m.off).map(m=>m.name)); setRes({p,r}); setStep('review'); }
-    catch(e){ setErr((e&&e.message)||'The files could not be read just now.'); setStep('form'); } };
+      setOff(I.menus(p).filter(m=>m.off).map(m=>m.name)); setRes({p,r}); setStep('review'); SellerNotice.read(form2.name.trim(),r); }
+    catch(e){ setErr((e&&e.message)||'The files could not be read just now.'); setStep('form'); SellerNotice.readFailed(e); } };
   const build=async()=>{ setErr(null); setStep('building');
     try{ const rep=await I.build(I.without(res.p,off)); done(rep); }
     catch(e){ setErr((e&&e.message)||'The prospect could not be built just now.'); setStep('review'); } };
