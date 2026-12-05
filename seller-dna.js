@@ -50,7 +50,17 @@ const SellerDNA = {
   clean(j){ if(!j||typeof j!=='object') return null; const s=x=>typeof x==='string'?x.replace(/\s+/g,' ').replace(/\s[—–]\s/g,', ').trim():'', out={};
     ['philosophy','producers'].forEach(k=>{ const t=s(j[k]); if(this._ok(t,600)) out[k]=t; });
     ['buys','avoids'].forEach(k=>{ const xs=(Array.isArray(j[k])?j[k]:[]).map(s).filter(t=>this._ok(t,240)).slice(0,3); if(xs.length) out[k]=xs; });
+    // The quick look: one sentence and a few short tags, under the same rules as the long read.
+    const l=s(j.line); if(this._ok(l,170)) out.line=l;
+    ['yes','no'].forEach(k=>{ const xs=(Array.isArray(j[k])?j[k]:[]).map(s).map(t=>t.replace(/[.!?]+$/,'')).filter(t=>this._tag(t)).slice(0,3); if(xs.length) out[k]=xs; });
     if(!out.philosophy&&!out.buys) return null; if(this.label(j.kind)) out.kind=j.kind; return out; },
+  _tag(t){ return t.length>=4&&t.length<=44&&t.split(' ').length<=6&&!/\d/.test(t)&&!SellerStory.HEDGE.test(t)&&!this.MONEY.test(t)&&!SellerVinny.SALES.test(t)&&!SellerVinny.SOURCE.test(t); },
+  /* One sentence for the summary view: Vinny's own, else the first sentence of his longer read (a read kept before the summary existed). */
+  line(v){ v=v||this.vinny(); if(!v) return ''; if(v.line) return v.line; const m=/^.*?[.!?](?=\s|$)/.exec(v.philosophy||''); return m?m[0]:''; },
+  /* Summary or the full read, the rep's choice, kept on this device once they change it. */
+  VIEW:'vagency_dna_view_v1', _view:null,
+  view(){ if(!this._view) this._view=SellerDevice.get(this.VIEW)==='full'?'full':'summary'; return this._view; },
+  setView(x){ this._view=x==='full'?'full':'summary'; SellerDevice.set(this.VIEW,this._view); SellerMatch._tell(); },
   _busy:null,
   reading(){ return !!this._busy; },
   write(){ if(this._busy) return this._busy; const n=SellerMatch.list().length;
