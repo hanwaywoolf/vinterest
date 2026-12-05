@@ -353,6 +353,7 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
       <div style={{...line,marginTop:6}}>About {B.multiple.low.toFixed(1)}× on a {SellerCatalogue.money(20)} bottle and {B.multiple.high.toFixed(1)}× on a {SellerCatalogue.money(100)} one; a glass is the bottle ÷ {B.glassRatio.toFixed(1)}.</div>
     </_SCard>
     <SellerCarry B={B} open={open} style={{marginTop:14}}/>
+    <SellerDNACard B={B} phone style={{marginTop:14}}/>
     {can.length>0&&<_SCard title="What it leaves open" right={`${can.length}`} style={{marginTop:14}} testid="seller-meeting-open">
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:4}}>Best fit first. Tap one for what to say and what we'd bring.</div>
       {(all?can:can.slice(0,5)).map((o,k)=>{ const on=at===o.k, top=o.wines[0]; return <div key={o.k} data-testid="seller-meeting-opening" data-k={o.k} data-fit={top.score} style={{borderTop:k?`1px solid ${_sLine}`:'none'}}>
@@ -461,7 +462,7 @@ function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,se
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:14}}>Written by Vinny from what is widely known of the house and the year. Check anything you plan to lean on, and add what the winemaker told you.</div></div>}
   </_SCard>; }
 /* The restaurant's DNA on the Brief: how this buyer buys, read from the list and menu before any bottle is suggested. */
-function SellerDNACard({B}){ const T=useTheme(), acc=_sAcc(), r=SellerDNA.read(), k=SellerDNA.kind(), v=SellerDNA.vinny(), [busy,setBusy]=React.useState(SellerDNA.reading()), [err,setErr]=React.useState('');
+function SellerDNACard({B,phone,style}){ const [shut,setShut]=React.useState(!!phone), T=useTheme(), acc=_sAcc(), r=SellerDNA.read(), k=SellerDNA.kind(), v=SellerDNA.vinny(), [busy,setBusy]=React.useState(SellerDNA.reading()), [err,setErr]=React.useState('');
   if(!r.n) return null; const M=x=>TeamData.money(Math.round(x)), pc=x=>Math.round(x*100)+'%', cap={..._sCaps,fontSize:'10px',color:T.mid};
   const read=()=>{ setBusy(true); setErr(''); SellerDNA.write().then(()=>setBusy(false),e=>{ setBusy(false); setErr((e&&e.message)||'That did not work.'); }); };
   const bars=(title,xs,testid)=>xs.length?<div data-testid={testid} style={{minWidth:0}}><div style={cap}>{title}</div>
@@ -469,14 +470,18 @@ function SellerDNACard({B}){ const T=useTheme(), acc=_sAcc(), r=SellerDNA.read()
       <div style={{height:3,background:'rgba(255,255,255,0.08)',marginTop:4}}><div style={{height:3,width:Math.max(2,Math.round(x.share*100))+'%',background:acc}}/></div></div>)}</div>:null;
   const lines=(title,xs,testid)=>xs&&xs.length?<div data-testid={testid} style={{minWidth:0}}><div style={cap}>{title}</div>{xs.map((t,i)=><div key={i} style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:7,paddingLeft:11,borderLeft:`2px solid ${_alpha(acc,0.5)}`}}>{t}</div>)}</div>:null;
   const by={rep:'Your pick',vinny:'Vinny’s read',figures:'From the list’s own figures, an estimate'}[k.by];
-  return <div data-testid="seller-dna" style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:'20px 22px',marginBottom:16}}>
-    <div style={{..._sCaps,color:acc}}>The restaurant’s DNA</div>
-    <div style={{fontSize:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{B.venue.name} buys like a <span data-testid="seller-dna-kind" data-kind={k.id} style={{fontWeight:500,color:acc}}>{k.label.toLowerCase()}</span> list.</div>
+  // On a phone it is one line under the meeting's head until opened: the Meeting screen is read at the table.
+  const line=[`${r.n} wines`,r.price&&`${M(r.price.q1)} to ${M(r.price.q3)}`,r.glass.n&&`${r.glass.n} by the glass`,r.country[0]&&`${r.country[0].name} ${pc(r.country[0].share)}`].filter(Boolean).join(' · ');
+  return <div data-testid="seller-dna" style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:phone?'16px 14px':'20px 22px',marginBottom:16,...style}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12}}><div style={{..._sCaps,color:acc}}>The restaurant’s DNA</div>
+      {phone&&<span role="button" tabIndex={0} data-testid="seller-dna-fold" aria-expanded={!shut} onClick={()=>setShut(x=>!x)} onKeyDown={e=>{ if(e.key==='Enter') setShut(x=>!x); }} style={{..._sCaps,fontSize:'11px',color:acc,cursor:'pointer',padding:'12px 0 12px 16px',margin:'-12px 0'}}>{shut?'Open':'Close'}</span>}</div>
+    <div style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{B.venue.name} buys like a <span data-testid="seller-dna-kind" data-kind={k.id} style={{fontWeight:500,color:acc}}>{k.label.toLowerCase()}</span> list.</div>
+    {shut?<div data-testid="seller-dna-line" role="button" onClick={()=>setShut(false)} style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.45,marginTop:6,cursor:'pointer'}}>{line}{v&&v.philosophy?<span style={{display:'block',color:T.ink2,marginTop:6}}>{v.philosophy}</span>:null}</div>:<>
     <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:12}}>
       {SellerDNA.KINDS.map(([id,label])=><span key={id} role="button" tabIndex={0} data-pill data-testid="seller-dna-pick" data-kind={id} aria-pressed={k.id===id} onClick={()=>SellerDNA.setKind(id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setKind(id); }}
-        style={{..._sCaps,fontSize:'11px',padding:'6px 10px',cursor:'pointer',border:`1px solid ${k.id===id?acc:_sLine}`,background:k.id===id?acc:'transparent',color:k.id===id?inkOn(acc):T.ink}}>{label}</span>)}
+        style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${k.id===id?acc:_sLine}`,background:k.id===id?acc:'transparent',color:k.id===id?inkOn(acc):T.ink}}>{label}</span>)}
       <span data-testid="seller-dna-by" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{by}{k.by==='rep'&&<> · <span role="button" data-testid="seller-dna-clear" onClick={()=>SellerDNA.clearKind()} style={{textDecoration:'underline',cursor:'pointer'}}>Undo</span></>}</span></div>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:10,marginTop:16}}>
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr 1fr':'repeat(auto-fit,minmax(170px,1fr))',gap:10,marginTop:16}}>
       <_STile testid="seller-dna-size" label="The list" value={`${r.n} wines`} note={`${r.houses} producers · ${r.countries} ${r.countries===1?'country':'countries'}`}/>
       {r.price&&<_STile testid="seller-dna-price" label="Bottles" value={`${M(r.price.q1)} to ${M(r.price.q3)}`} note={`Half the list sits here · from ${M(r.price.entry)} to ${M(r.price.top)}`}/>}
       <_STile testid="seller-dna-glass" label="By the glass" value={r.glass.n?`${r.glass.n} pours`:'None'} note={r.glass.n?`${M(r.glass.lo)} to ${M(r.glass.hi)} a glass · ${pc(r.glass.share)} of the list`:'Nothing printed by the glass'}/>
@@ -496,5 +501,5 @@ function SellerDNACard({B}){ const T=useTheme(), acc=_sAcc(), r=SellerDNA.read()
           <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12}}>A read of the list and menu as printed, not checked with the buyer. <span role="button" data-testid="seller-dna-again" onClick={busy?undefined:read} style={{textDecoration:'underline',cursor:'pointer'}}>{busy?'Reading…':'Read it again'}</span></div></div>
         :<div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap'}}><TeamBtn onClick={busy?undefined:read} testid="seller-dna-read" disabled={busy}>{busy?'Vinny is reading the list…':'Have Vinny read the list'}</TeamBtn>
           <span style={{fontSize:13,fontFamily:C.P,color:T.mid,flex:1,minWidth:220}}>The figures above are counted from the list. Vinny adds what takes judgement: the kind of producers they choose, and what this buyer is likely to say yes to.</span></div>}
-      {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div></div>; }
+      {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div></>}</div>; }
 Object.assign(window,{SellerCarry,SellerRetail,SellerStoryCard,SellerDNACard});
