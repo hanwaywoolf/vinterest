@@ -82,6 +82,19 @@ const Regions = {
    it, where they stand with it in Mastery, and every bottle of theirs from it (WineDNA.region, so
    a Châteauneuf-du-Pape counts for the Rhône), best score first. Like GrapeInfo for a grape. */
 const RegionInfo = {
+  // Whether the guide has the region: a rule, row or link only offers a region's own page when it does.
+  listed(name){ return !!(name&&typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions&&KNOWLEDGE.regions[name]); },
+  /* A region the guide doesn't have yet (one of their label regions, grouped by WineDNA.region): no facts, quiz
+     or pin, only their own bottles from it, best first, and the country those bottles name. The region's page
+     shows this instead of a dead end, so a link to it from anywhere still lands on something real. */
+  unlisted(name,wines){
+    wines=wines||WineHistory.getAll();
+    const when=w=>new Date(w.last_scanned||w.scanned_at||0).getTime()||0;
+    const mine=wines.filter(w=>WineDNA.region(w)===name).sort((a,b)=>(b.rating||0)-(a.rating||0)||when(b)-when(a));
+    const scored=mine.filter(w=>w.rating>0);
+    const country=(mine.find(w=>w.country)||{}).country||'';
+    return {name,country,mine:{count:mine.length,wines:mine,scored:scored.length,avg:scored.length?Math.round(scored.reduce((a,w)=>a+w.rating,0)/scored.length):null}};
+  },
   get(name,wines){
     const K=typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions&&KNOWLEDGE.regions[name];
     if(!K) return null;

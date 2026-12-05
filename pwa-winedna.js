@@ -545,9 +545,9 @@ const WineDNA = {
     const pts=x=>`${x.count} bottles, average rating ${x.avg}: ${Math.abs(x.lift)>=1?Math.round(Math.abs(x.lift)):1} point${Math.round(Math.abs(x.lift))===1?'':'s'} ${x.lift>0?'above':'below'} your average ${lv&&lv.usual}.`;
     if(lv&&lv.ready){
       const up=lv.up.find(named), upPrice=lv.up.find(x=>x.kind==='Price');
-      if(up) out.push({kind:'reach',lead:`Reach for ${up.kind==='Producer'?up.name+"'s bottles":up.name}${upPrice?`, ${band(upPrice)}`:''}`,why:pts(up),name:up.name,link:up.kind==='Region'?{region:up.name}:null});
+      if(up) out.push({kind:'reach',lead:`Reach for ${up.kind==='Producer'?up.name+"'s bottles":up.name}${upPrice?`, ${band(upPrice)}`:''}`,why:pts(up),name:up.name,link:up.kind==='Region'&&RegionInfo.listed(up.name)?{region:up.name}:null});
       const down=lv.down.find(named), downPrice=lv.down.find(x=>x.kind==='Price');
-      if(down) out.push({kind:'skip',lead:`Skip ${down.kind==='Producer'?down.name+"'s bottles":down.name}`,why:pts(down),name:down.name,link:down.kind==='Region'?{region:down.name}:null});
+      if(down) out.push({kind:'skip',lead:`Skip ${down.kind==='Producer'?down.name+"'s bottles":down.name}`,why:pts(down),name:down.name,link:down.kind==='Region'&&RegionInfo.listed(down.name)?{region:down.name}:null});
       else if(downPrice) out.push({kind:'skip',lead:`Skip ${L} ${band(downPrice)}`,why:pts(downPrice),name:downPrice.name,link:null});
     }
     const pick=explore&&explore.picks&&explore.picks[0];
