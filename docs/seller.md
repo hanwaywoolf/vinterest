@@ -374,6 +374,16 @@ One thing to say to the buyer for every spirit with a place (`SellerBar.write`, 
 
 Eloise, 1 Dec 2026, Opus 5.5: all eight written and none dropped in one call of 21 seconds, about 7,500 tokens in and 2,300 out. Saved in `data/seller-brief-eloise-vinny.json`.
 
+## Stock, food only and long dish lists
+
+From Carey's read of Canoe, 5 Dec 2026.
+
+A listing needs cases behind it. A last case in the warehouse takes 12 points off a fit and can't be a bottle to lead with unless more is on the way; under four cases (six for a glass pour) takes 6. Deep stock earns nothing: supply only counts against until Agency Priority.
+
+A prospect's dishes are food only. A menu read can return the cocktail page as dishes, so `SellerProspect.food` leaves out anything named on the cocktail list, under a drinks heading (spirit forward, spirit free), with two spirits in it or a spirit as its first ingredient. Bar bites stay. A holiday menu read as a section (Christmas Eve, NYE) is left out as a holiday menu is. A set menu's price ("115. per person (three courses)") is the menu's, so it is never shown as a dish's price.
+
+Dish by dish opens on the best three pairings, names the next four, and Show all N dishes opens the rest.
+
 ## On a phone
 
 The fit score is a button on a phone. A tap on it, on Meeting or on a Shortlist summary, opens How it scores under the bottle's name (the six weighed parts for a prospect a rep loaded, the plain ledger for the sample) and a second tap closes it, so the working is one tap from the number on any prospect.

@@ -133,7 +133,7 @@ const SellerIntake={
       `Prices are in ${v.currency.code}, exactly as the list prints them.`].filter(Boolean).join(' '); },
   /* form: {name, city, currency}; got: {list, menu, drinks} as read() returned them (menu and drinks may be absent). */
   prospect(form,got){ const cur=this.CURRENCIES.find(c=>c.code===form.currency)||this.CURRENCIES[0], s=x=>String(x||'').replace(/\s+/g,' ').trim();
-    const ws=this.wines((got.list&&got.list.rows)||[],cur.sym), ds=this.dishes((got.menu&&got.menu.rows)||[],cur.sym), cs=this.cocktails((got.drinks&&got.drinks.rows)||[],cur.sym);
+    const ws=this.wines((got.list&&got.list.rows)||[],cur.sym); let ds=this.dishes((got.menu&&got.menu.rows)||[],cur.sym), cs=this.cocktails((got.drinks&&got.drinks.rows)||[],cur.sym), ds0=ds; ds=SellerProspect.food({dishes:ds0,cocktails:cs});
     const venue={name:s(form.name),city:s(form.city),region:s(form.region),country:cur.country,style:'',currency:{sym:cur.sym,code:cur.code}}; venue.about=this.about(venue,ws,ds,cs);
     return {rev:1,venue,source:{note:'Read from files the rep uploaded in the app.',at:Date.now()},wines:ws,dishes:ds,cocktails:cs,...(got.bar?{bar:this.bar(got.bar.rows,cur.sym)}:{})}; },
   /* The back bar and the beer as printed: a spirit or a beer once, by its name. */
