@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>Get Vinterest | Vinterest</title>
+<meta name="description" content="Get the Vinterest download link by email."/>
+<!-- The ads' download-link form: linked from nowhere on the site and kept out of search. -->
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="icon" href="/icons/icon-192.png" type="image/png"/>
+<link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="stylesheet" href="/fonts/fonts.css"/>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b0a0b;color:#fff;font-family:Poppins,system-ui,sans-serif}
+body{background:radial-gradient(ellipse 90% 55% at 50% 18%,#6d1526,transparent 72%),#0b0a0b;min-height:100svh;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 32px)}
+.logo{height:24px;filter:brightness(0) invert(1);display:block;margin-bottom:34px}
+h1{font-size:36px;line-height:1.08;font-weight:800;letter-spacing:-1px;margin:0}
+h1 b{color:#ff8fa3;font-weight:800}
+.lead{font-size:17px;line-height:1.5;color:rgba(255,255,255,.78);margin:14px 0 28px}
+label{display:block;font-size:14px;font-weight:600;color:rgba(255,255,255,.85);margin:0 0 6px}
+input[type=text],input[type=email]{width:100%;font:inherit;font-size:17px;color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:13px 14px;margin-bottom:16px;outline:none}
+input:focus{border-color:#ff8fa3}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button{width:100%;font:inherit;font-size:17px;font-weight:700;color:#fff;background:#8B1A2F;border:0;border-radius:12px;padding:15px;cursor:pointer;margin-top:4px}
+button[disabled]{opacity:.6}
+.small{font-size:13px;line-height:1.5;color:rgba(255,255,255,.6);margin-top:14px}
+.small a{color:#ff8fa3}
+.err{color:#ff9b9b;font-size:14px;min-height:20px;margin-top:10px}
+.done{display:none}
+.sent .form{display:none}.sent .done{display:block}
+.stores{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.stores a{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:600;border:1.5px solid rgba(255,255,255,.3);border-radius:12px;padding:13px}
+</style>
+</head>
+<body>
+<main id="m">
+  <img class="logo" src="/logo.png" alt="Vinterest" width="115" height="24"/>
+  <div class="form">
+    <h1>The wine app built just for <b>you</b>.</h1>
+    <p class="lead">Scan a label and see if you'll like it, from your own ratings. Tell us where to send the download link.</p>
+    <form id="f" novalidate>
+      <label for="first">First name</label>
+      <input id="first" name="first_name" type="text" autocomplete="given-name" maxlength="80" required/>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required/>
+      <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"/></div>
+      <button type="submit" id="go">Send me the link</button>
+      <div class="err" id="err" role="alert"></div>
+      <p class="small">We'll send one email with the download link, and nothing else. See our <a href="/privacy/">privacy notice</a>.</p>
+    </form>
+  </div>
+  <div class="done" aria-live="polite">
+    <h1>Check your <b>inbox</b>.</h1>
+    <p class="lead" id="doneLine">The download link is on its way.</p>
+    <p class="small" style="margin-top:0">On your phone now? Get it straight away:</p>
+    <div class="stores"><a href="%%IOS_URL%%">Download on the App Store</a><a href="%%ANDROID_URL%%">Get it on Google Play</a></div>
+  </div>
+</main>
+<script>
+(function () {
+  var f = document.getElementById('f'), go = document.getElementById('go'), err = document.getElementById('err');
+  var q = new URLSearchParams(location.search);
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.textContent = '';
+    var first = f.first_name.value.trim(), email = f.email.value.trim();
+    if (!first) { err.textContent = 'Add your first name.'; f.first_name.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = "That email address doesn't look right."; f.email.focus(); return; }
+    go.disabled = true; go.textContent = 'Sending…';
+    fetch('/api/app-link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+      first_name: first, email: email, website: f.website.value,
+      source: { referrer: document.referrer, utm_source: q.get('utm_source') || '', utm_medium: q.get('utm_medium') || '', utm_campaign: q.get('utm_campaign') || '' }
+    }) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, b: b }; }); })
+      .then(function (x) {
+        if (!x.ok) throw new Error(x.b.error || 'Something went wrong. Please try again.');
+        document.getElementById('doneLine').textContent = 'We’ve sent the download link to ' + email + '.';
+        document.getElementById('m').className = 'sent';
+      })
+      .catch(function (e) { err.textContent = e.message || 'Something went wrong. Please try again.'; go.disabled = false; go.textContent = 'Send me the link'; });
+  });
+})();
+</script>
+</body>
+</html>

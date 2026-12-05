@@ -51,7 +51,7 @@ const Vinny = Object.assign(_accountStore('vinterest_vinny_v1'), {
       if(best.length) bits.push(`top ratings: ${best.join(', ')}`);
       if(p.favourites.disliked.length) bits.push(`rated under 80: ${p.favourites.disliked.map(w=>w.name).join(', ')}`);
       if(p.favourites.buyAgain.length) bits.push(`would buy again: ${p.favourites.buyAgain.map(w=>w.name).join(', ')}`);
-      const b=SommelierScript.budget(p.wines,rc); if(b) bits.push(`usual spend: ${b}`);
+      const b=SommelierScript.spendLine(p.wines,rc); if(b) bits.push(`usual spend: ${b}`);
       lines.push(`${p.label}: ${bits.join('; ')}.`);
     });
     // Every scan, saved-for-later ones too, newest first, each with what someone would describe it

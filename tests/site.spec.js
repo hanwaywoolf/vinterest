@@ -962,3 +962,62 @@ test.describe('the sign-up Worker', () => {
     expect(statuses[7]).toBe(429);
   });
 });
+
+// The ads' download-link form (/app-link/): first name and email, one email with the store links, and
+// requests older than 90 days deleted as the privacy notice says.
+test.describe('the download-link form', () => {
+  const post = (body, headers = {}) => new Request('https://vinterest.app/api/app-link', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.app', ...headers }, body: JSON.stringify(body) });
+  const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SECRET_KEY: 'secret', RESEND_API_KEY: 're_test' };
+
+  test('saves the name and email, emails the store links once, and deletes old requests', async () => {
+    const { handleAppLink } = await load();
+    const realFetch = globalThis.fetch;
+    const calls = [];
+    let inserted = true;
+    globalThis.fetch = async (url, init) => {
+      calls.push({ url: String(url), init });
+      if (String(url).includes('supabase') && init.method === 'POST') return new Response(JSON.stringify(inserted ? [{ email: 'ada@example.com' }] : []), { status: 201 });
+      return new Response('{}', { status: 200 });
+    };
+    try {
+      let res = await handleAppLink(post({ first_name: ' Ada ', email: ' Ada@Example.COM ', source: { utm_source: 'TikTok', utm_campaign: 'match' } }, { 'cf-connecting-ip': '5.5.5.1' }), env);
+      expect(res.status).toBe(200);
+      const save = calls.find((c) => c.url.startsWith('https://x.supabase.co/rest/v1/app_link_requests?on_conflict=email') && c.init.method === 'POST');
+      expect(JSON.parse(save.init.body)).toEqual({ first_name: 'Ada', email: 'ada@example.com', utm_source: 'tiktok', utm_campaign: 'match' });
+      expect(save.init.headers.prefer).toContain('ignore-duplicates');
+      const del = calls.find((c) => c.init.method === 'DELETE');
+      expect(del.url).toMatch(/app_link_requests\?created_at=lt\./);
+      const mail = JSON.parse(calls.find((c) => c.url === 'https://api.resend.com/emails').init.body);
+      expect(mail.to).toEqual(['ada@example.com']);
+      expect(mail.subject).toBe('Your Vinterest download link');
+      for (const link of ['https://apps.apple.com/app/id6819741453', 'https://play.google.com/store/apps/details?id=app.vinterest']) { expect(mail.text).toContain(link); expect(mail.html).toContain(link); }
+      // Asking again with the same address sends nothing more.
+      calls.length = 0; inserted = false;
+      res = await handleAppLink(post({ first_name: 'Ada', email: 'ada@example.com' }, { 'cf-connecting-ip': '5.5.5.2' }), env);
+      expect(res.status).toBe(200);
+      expect(calls.some((c) => c.url.includes('resend'))).toBe(false);
+      // A missing name or a bad address is refused before anything is saved.
+      calls.length = 0;
+      expect((await handleAppLink(post({ first_name: '', email: 'a@b.co' }, { 'cf-connecting-ip': '5.5.5.3' }), env)).status).toBe(400);
+      expect((await handleAppLink(post({ first_name: 'Ada', email: 'nope' }, { 'cf-connecting-ip': '5.5.5.4' }), env)).status).toBe(400);
+      expect(calls).toHaveLength(0);
+    } finally { globalThis.fetch = realFetch; }
+  });
+
+  test('the page sends the form and shows the store buttons, is kept out of search, and isn\'t linked from the site', async ({ page }) => {
+    const sent = [];
+    await page.route('**/api/app-link', (r) => { sent.push(JSON.parse(r.request().postData())); r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
+    await page.goto(`${BASE}/app-link/?utm_source=tiktok&utm_campaign=learn`);
+    expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
+    await expect(page.locator('a[href="/privacy/"]')).toBeVisible();
+    await page.fill('#first', 'Ada');
+    await page.fill('#email', 'ada@example.com');
+    await page.click('#go');
+    await expect(page.getByText('Check your inbox')).toBeVisible();
+    await expect(page.locator('.stores a').first()).toHaveAttribute('href', /apps\.apple\.com/);
+    expect(sent[0]).toMatchObject({ first_name: 'Ada', email: 'ada@example.com', source: { utm_source: 'tiktok', utm_campaign: 'learn' } });
+    await page.goto(`${BASE}/`);
+    expect(await page.locator('a[href*="app-link"]').count()).toBe(0);
+    expect(await (await page.request.get(`${BASE}/sitemap.xml`)).text()).not.toContain('app-link');
+  });
+});

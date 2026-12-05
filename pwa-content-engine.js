@@ -271,7 +271,7 @@ const SommelierScript = {
   WAIT_MS:35000,
   // The script is cached until the wines behind it change: a new scan, a score, a price paid
   // or a "buy again" all write a new one (a script written at scan time used to outlive the score).
-  key(length,typeKey,sig,code){ return `vinterest_script_${length}_${typeKey}_${sig}_${code}_v5`; },
+  key(length,typeKey,sig,code){ return `vinterest_script_${length}_${typeKey}_${sig}_${code}_v6`; },
   sig(wines){
     const extra=wines.map(w=>`${(w.price_paid&&w.price_paid.amount)||''}|${w.buy_again?1:0}|${w.price_usd||''}|${(w.shop_price&&w.shop_price.amount)||''}`).join(';');
     let h=0; for(let i=0;i<extra.length;i++) h=(h*31+extra.charCodeAt(i))|0;
@@ -283,11 +283,21 @@ const SommelierScript = {
      shelf checks they didn't buy and wines they scored below 80 (a bottle they didn't enjoy isn't
      a budget to aim for). One priced wine gives "around £90"; more give the middle half of their
      prices. Only with no priced wine at all does the usual spend from onboarding stand in. */
-  budget(wines,rc){
-    const ps=wines.filter(w=>WineDNA.chosen(w)&&!(w.rating>0&&w.rating<ParkerScale.DISLIKED))
-      .map(w=>WineDNA.priceOf(w,rc)).filter(p=>p>0).sort((a,b)=>a-b);
-    const step=v=>v<50?5:v<200?10:50;
-    if(!ps.length){ const b=UserPrefs.budget(rc); return !b?null:b.max==null?`${rc.base}${b.min} and up ${rc.code}`:b.min===0?`under ${rc.base}${b.max} ${rc.code}`:`${rc.base}${b.min}–${rc.base}${b.max} ${rc.code}`; }
+  /* Their prices for these wines, cheapest first, leaving out shelf checks they didn't buy and
+     wines rated under 80. `place` 'shop' is what the bottles cost in a shop: what they paid, unless
+     they paid it on a wine list (WineDNA.hadOut), then the shop price or label estimate. 'out' is
+     only what they paid on a wine list. */
+  _prices(wines,rc,place){
+    const ok=wines.filter(w=>WineDNA.chosen(w)&&!(w.rating>0&&w.rating<ParkerScale.DISLIKED));
+    const ps=place==='out'
+      ?ok.filter(w=>WineDNA.hadOut(w)&&w.price_paid&&w.price_paid.amount>0).map(w=>WineDNA.priceOf(w,rc))
+      :ok.map(w=>WineDNA.shopPriceOf(w,rc));
+    return ps.filter(p=>p>0).sort((a,b)=>a-b);
+  },
+  _step(v){ return v<50?5:v<200?10:50; },
+  // One price gives "around £90"; more give the middle half of their prices, rounded outward.
+  _range(ps,rc){
+    const step=this._step;
     if(ps.length===1){ const v=Math.max(step(ps[0]),Math.round(ps[0]/step(ps[0]))*step(ps[0])); return `around ${rc.base}${v} ${rc.code}`; }
     const at=q=>ps[Math.min(ps.length-1,Math.max(0,Math.round(q*(ps.length-1))))];
     const lo=Math.max(step(at(0.25)),Math.floor(at(0.25)/step(at(0.25)))*step(at(0.25)));
@@ -295,10 +305,70 @@ const SommelierScript = {
     if(hi<=lo) hi=lo+step(lo);
     return `${rc.base}${lo}–${rc.base}${hi} ${rc.code}`;
   },
-  cached(length,typeKey,wines){ return Store.get(this.key(length,typeKey,this.sig(wines),Regional.current().code)); },
-  // Calls onReady(text) once the script exists (immediately if cached), or onReady(null, error) on failure.
+  _prefRange(b,rc){ return !b?null:b.max==null?`${rc.base}${b.min} and up ${rc.code}`:b.min===0?`under ${rc.base}${b.max} ${rc.code}`:`${rc.base}${b.min}–${rc.base}${b.max} ${rc.code}`; },
+  /* The typical spend for these wines in a shop, in local currency, rounded to friendly steps. Their own
+     wines come first: what they paid where they said (not on a wine list), otherwise the shop price the
+     Price tab found (shop_price), otherwise the label's rough estimate. Only with no priced wine at all
+     does the usual spend from onboarding stand in. Value, the guides and the articles read this one. */
+  budget(wines,rc){
+    const ps=this._prices(wines,rc,'shop');
+    return ps.length?this._range(ps,rc):this._prefRange(UserPrefs.budget(rc),rc);
+  },
+  /* What the same bottles cost on a restaurant's wine list: the multiple of the shop price restaurants
+     usually charge, highest on cheap bottles and lowest on dear ones ([shop price in USD, multiple],
+     straight lines between). Canada's shop prices (the LCBO's) already carry most of the tax, so its
+     restaurants charge a smaller multiple of them. An estimate, and the script's note says so. */
+  LIST_MARKUP:{ default:[[0,3.2],[20,3],[50,2.5],[120,2],[400,1.7]], CAD:[[0,2.4],[20,2.2],[50,1.9],[120,1.7],[400,1.5]] },
+  toList(price,rc){
+    const curve=this.LIST_MARKUP[rc.code]||this.LIST_MARKUP.default, usd=price/(USD_FX[rc.code]||1);
+    let x=curve[curve.length-1][1];
+    for(let i=1;i<curve.length;i++){ const [a,ma]=curve[i-1],[b,mb]=curve[i]; if(usd<=b){ x=ma+(mb-ma)*Math.max(0,usd-a)/(b-a); break; } }
+    return price*x;
+  },
+  // Bottles they've had out with a price paid, before their own list prices take over from the markup.
+  OUT_MIN:2,
+  /* The wine-list budget: what they've paid on wine lists once there are OUT_MIN such bottles, else
+     their shop prices raised by toList, else their onboarding spend raised the same way.
+     {text, from: 'out'|'markup'|'prefs', n, shop}. */
+  listBudget(wines,rc){
+    const out=this._prices(wines,rc,'out');
+    if(out.length>=this.OUT_MIN) return {text:this._range(out,rc),from:'out',n:out.length};
+    const ps=this._prices(wines,rc,'shop');
+    if(ps.length) return {text:this._range(ps.map(p=>this.toList(p,rc)).sort((a,b)=>a-b),rc),from:'markup',shop:this._range(ps,rc)};
+    const b=UserPrefs.budget(rc); if(!b) return null;
+    const up=v=>{ const l=this.toList(v,rc), st=this._step(l); return Math.round(l/st)*st; };
+    return {text:this._prefRange({min:b.min?up(b.min):0,max:b.max==null?null:up(b.max)},rc),from:'prefs',shop:this._prefRange(b,rc)};
+  },
+  /* Where the script is for: 'list' (a restaurant's wine list, the default) or 'shop'. Picked above the
+     script and kept as a setting. */
+  place(){ return Settings.scriptPlace(); },
+  // The budget the script says, for the place picked, and one line saying where the figure comes from.
+  spend(wines,rc,place){
+    place=place||this.place();
+    if(place==='shop'){ const b=this.budget(wines,rc); return b?{text:b,note:'From what your bottles cost in shops.'}:null; }
+    const l=this.listBudget(wines,rc); if(!l) return null;
+    const note=l.from==='out'?`From the ${l.n} bottles you've paid for on wine lists.`
+      :`Your usual ${l.shop.replace(/ [A-Z]{3}$/,'')} in shops, at a restaurant's usual markup.`;
+    return {text:l.text,note};
+  },
+  // Both figures, for Vinny and the article brief: "£20–£30 GBP in shops, about £55–£80 GBP on a wine list".
+  spendLine(wines,rc){
+    const s=this.budget(wines,rc), l=this.listBudget(wines,rc);
+    return s&&l?`${s} in shops, ${l.from==='out'?'':'about '}${l.text} on a wine list`:s;
+  },
+  // The script is written with a {{budget}} gap; the phone fills it for the place picked, so switching costs no call.
+  BUDGET_RE:/\{\{\s*budget\s*\}\}/gi,
+  fill(text,wines,rc,place){
+    if(!text) return text;
+    const s=this.spend(wines,rc||Regional.current(),place);
+    return text.replace(this.BUDGET_RE,s?s.text:'my usual budget');
+  },
+  cached(length,typeKey,wines){ return this.fill(Store.get(this.key(length,typeKey,this.sig(wines),Regional.current().code)),wines); },
+  // Calls onReady(text) once the script exists (immediately if cached), with its budget filled in for the
+  // place picked, or onReady(null, error) on failure.
   get(length,typeKey,label,wines,onReady){
     const rc=Regional.current();
+    const ready=onReady; onReady=(t,e)=>ready(t?this.fill(t,wines,rc):t,e);
     const sig=this.sig(wines);
     const kLong=this.key('long',typeKey,sig,rc.code), kShort=this.key('short',typeKey,sig,rc.code);
     const want=length==='short'?kShort:kLong;
@@ -322,17 +392,16 @@ const SommelierScript = {
       const ranked=[...wines].sort((a,b)=>(b.buy_again?1:0)-(a.buy_again?1:0)||(b.rating||0)-(a.rating||0));
       const clean=v=>String(v||'').replace(/[\u0000-\u001f"“”]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70); // a stray quote or line break in a label shouldn't reach the prompt
       const wineList=ranked.slice(0,8).map(w=>`${clean(w.name)}${w.vintage>0?' '+w.vintage:''} from ${clean(w.region||w.country)||'unknown'}${w.rating?' (rated '+w.rating+'/100)':''}${w.buy_again?', would buy again':''}`).join('; ');
-      const budget=this.budget(wines,rc);
-      const budgetInst=budget
-        ?`Include my typical budget, written exactly as "${budget}" — do not change the numbers, symbol or currency code.`
+      const budgetInst=this.spend(wines,rc,'shop')
+        ?'Include my typical budget: where the amount goes, write exactly {{budget}} (an amount is filled in later, for a wine list or a shop), e.g. "somewhere around {{budget}}". Never write a number, price or currency yourself.'
         :'Do not mention a budget or price.';
-      return ask(`I've scanned these ${label.toLowerCase()} wines: ${wineList}. Based ONLY on the wines I've chosen and their regions, write a 2 sentences max natural first-person sommelier script I could say to a restaurant sommelier. Reflect my apparent style and preferred regions. ${budgetInst} Return ONLY the script text in double quotes — nothing else.`)
+      return ask(`I've scanned these ${label.toLowerCase()} wines: ${wineList}. Based ONLY on the wines I've chosen and their regions, write a 2 sentences max natural first-person script I could say to a sommelier at a restaurant or to the staff in a wine shop, so never mention a list, menu, restaurant or shop. Reflect my apparent style and preferred regions. ${budgetInst} Return ONLY the script text in double quotes — nothing else.`)
         .then(t=>{ Store.set(kLong,t); return t; });
     };
     makeLong()
       .then(longText=>{
         if(length!=='short') return longText;
-        return ask(`Condense this sommelier script into ONE ultra-concise sentence (under 20 words), keeping the SAME style, regions and budget — copy any budget range exactly as written, never change or invent one. Script: ${longText} Return ONLY the condensed script text in double quotes — nothing else.`)
+        return ask(`Condense this sommelier script into ONE ultra-concise sentence (under 20 words), keeping the SAME style, regions and budget: keep {{budget}} exactly as written if it's there, never write a number or price of your own, and never mention a list, menu, restaurant or shop. Script: ${longText} Return ONLY the condensed script text in double quotes — nothing else.`)
           .then(t=>{ Store.set(kShort,t); return t; });
       })
       .then(done)
@@ -873,7 +942,7 @@ const ContentEngine = {
       const p=WineDNA.profile(k,wines,this._typeLabel(k));
       if(!p.wines.length) return false;
       out.push(`${heading||`Their WineDNA for ${p.label.toLowerCase()}`}:\n`+WineDNA.summaryFacts(p));
-      const budget=SommelierScript.budget(p.wines,rc); if(budget) out.push(`What they usually spend on ${p.label.toLowerCase()}: ${budget}.`);
+      const budget=SommelierScript.spendLine(p.wines,rc); if(budget) out.push(`What they usually spend on ${p.label.toLowerCase()}: ${budget}.`);
       return true;
     };
     if(typeKey&&!dna(typeKey)) out.push(`They haven't had any ${this._typeLabel(typeKey).toLowerCase()} yet, so there's no WineDNA for it.`);

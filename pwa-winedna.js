@@ -589,6 +589,14 @@ const WineDNA = {
 
   /* A wine's price in the user's currency: what they paid when they told us, otherwise Claude's
      shop-price estimate from the scan. */
+  // Had at a restaurant or bar (TastingExtras' had_at), so what they paid was a wine-list price.
+  hadOut(w){ return !!w&&(w.had_at==='restaurant'||w.had_at==='bar'); },
+  /* What the bottle costs in a shop: priceOf, except that a price paid on a wine list is passed over
+     for the shop price or the label's estimate. The sommelier script's shop budget reads it. */
+  shopPriceOf(w,rc){
+    if(!this.hadOut(w)) return this.priceOf(w,rc);
+    return this.priceOf({...w,price_paid:null},rc);
+  },
   priceOf(w,rc){
     rc=rc||Regional.current(); const fx=USD_FX[rc.code]||1;
     const pp=w.price_paid;

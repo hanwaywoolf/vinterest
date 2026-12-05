@@ -1,0 +1,136 @@
+{
+  "slug": "brunello",
+  "rating": 93,
+  "intro": [
+    {
+      "html": "A red that isn't sold for <b>five</b> years.",
+      "sub": "Brunello di Montalcino must be 100% Sangiovese and can't be released until five years after the harvest, two of them in oak.",
+      "hold": 5.5
+    },
+    {
+      "html": "From the <b>Frescobaldi</b> family.",
+      "sub": "CastelGiocondo is their estate in Montalcino. The family has made wine in Tuscany for over 700 years.",
+      "hold": 5
+    }
+  ],
+  "wine": {
+    "name": "Brunello di Montalcino",
+    "confidence": "high",
+    "alternative": "",
+    "producer": "Tenuta CastelGiocondo",
+    "vintage": 2021,
+    "region": "Brunello di Montalcino",
+    "sub_region": null,
+    "country": "Italy",
+    "type": "red",
+    "grapes": [
+      "Sangiovese"
+    ],
+    "blend": false,
+    "grapes_basis": "label",
+    "body": 0.74,
+    "tannins": 0.72,
+    "acidity": 0.72,
+    "sweetness": 0.04,
+    "texture": null,
+    "effervescence": null,
+    "abv": 14.5,
+    "tasting_notes": [
+      "Cherry",
+      "Leather",
+      "Tobacco"
+    ],
+    "food_pairings": [
+      "Bistecca alla fiorentina",
+      "Wild boar ragù",
+      "Pecorino"
+    ],
+    "price_usd": 60,
+    "description": "Frescobaldi's Brunello di Montalcino from their CastelGiocondo estate: 100% Sangiovese."
+  },
+  "gen": {
+    "fact": "Brunello means 'little brown one', the old local name for the Sangiovese grown around Montalcino.",
+    "talk": [
+      "The 2021 came out in January 2026, the earliest the rules allow."
+    ]
+  },
+  "extraWines": [
+    {
+      "name": "Chianti Classico Riserva",
+      "producer": "Fèlsina",
+      "vintage": 2019,
+      "region": "Chianti Classico",
+      "country": "Italy",
+      "type": "red",
+      "grapes": [
+        "Sangiovese"
+      ],
+      "grapes_basis": "label",
+      "body": 0.66,
+      "tannins": 0.66,
+      "acidity": 0.72,
+      "sweetness": 0.03,
+      "tasting_notes": [
+        "Cherry",
+        "Violet",
+        "Leather"
+      ],
+      "rating": 92,
+      "price_usd": 40,
+      "scan_intent": "tasted",
+      "times_consumed": 1,
+      "buy_again": true
+    },
+    {
+      "name": "Rosso di Montalcino",
+      "producer": "Il Poggione",
+      "vintage": 2022,
+      "region": "Montalcino",
+      "country": "Italy",
+      "type": "red",
+      "grapes": [
+        "Sangiovese"
+      ],
+      "grapes_basis": "label",
+      "body": 0.6,
+      "tannins": 0.6,
+      "acidity": 0.7,
+      "sweetness": 0.03,
+      "tasting_notes": [
+        "Red cherry",
+        "Herbs"
+      ],
+      "rating": 90,
+      "price_usd": 30,
+      "scan_intent": "tasted",
+      "times_consumed": 1,
+      "buy_again": false
+    },
+    {
+      "name": "Tignanello",
+      "producer": "Antinori",
+      "vintage": 2019,
+      "region": "Toscana",
+      "country": "Italy",
+      "type": "red",
+      "grapes": [
+        "Sangiovese"
+      ],
+      "grapes_basis": "label",
+      "body": 0.78,
+      "tannins": 0.7,
+      "acidity": 0.66,
+      "sweetness": 0.03,
+      "tasting_notes": [
+        "Black cherry",
+        "Tobacco",
+        "Cedar"
+      ],
+      "rating": 94,
+      "price_usd": 140,
+      "scan_intent": "tasted",
+      "times_consumed": 1,
+      "buy_again": true
+    }
+  ]
+}
