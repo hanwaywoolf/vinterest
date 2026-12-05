@@ -462,7 +462,7 @@ function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,se
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:14}}>Written by Vinny from what is widely known of the house and the year. Check anything you plan to lean on, and add what the winemaker told you.</div></div>}
   </_SCard>; }
 /* The restaurant's DNA on the Brief: how this buyer buys, read from the list and menu before any bottle is suggested. */
-function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(false), full=phone?open:SellerDNA.view()==='full', T=useTheme(), acc=_sAcc(), r=SellerDNA.read(), k=SellerDNA.kind(), v=SellerDNA.vinny(), [busy,setBusy]=React.useState(SellerDNA.reading()), [err,setErr]=React.useState('');
+function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(false), [long,setLong]=React.useState(false), full=phone?open:SellerDNA.view()==='full', T=useTheme(), acc=_sAcc(), r=SellerDNA.read(), k=SellerDNA.kind(), v=SellerDNA.vinny(), [busy,setBusy]=React.useState(SellerDNA.reading()), [err,setErr]=React.useState('');
   if(!r.n) return null; const M=x=>TeamData.money(Math.round(x)), pc=x=>Math.round(x*100)+'%', cap={..._sCaps,fontSize:'10px',color:T.mid};
   const read=()=>{ setBusy(true); setErr(''); SellerDNA.write().then(()=>setBusy(false),e=>{ setBusy(false); setErr((e&&e.message)||'That did not work.'); }); };
   const bars=(title,xs,testid)=>xs.length?<div data-testid={testid} style={{minWidth:0}}><div style={cap}>{title}</div>
@@ -545,9 +545,14 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
       {r.deep.length>0&&<><span style={{...cap,marginLeft:4}}>Goes deep with</span>{r.deep.slice(0,8).map(d=><span key={d.name} data-pill data-testid="seller-dna-house" style={{fontSize:13,fontFamily:C.P,color:T.ink,padding:'4px 9px',border:`1px solid ${_sLine}`}}>{d.name} · {d.n}</span>)}</>}</div>}
     <div style={{borderTop:`1px solid ${_sLine}`,marginTop:18,paddingTop:16}}>
       {v?<div data-testid="seller-dna-vinny"><div style={cap}>How this buyer buys · Vinny’s read of the list</div>
-          {v.philosophy&&<div data-testid="seller-dna-philosophy" style={{fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.55,marginTop:8,maxWidth:860}}>{v.philosophy}</div>}
+          {/* At a glance first: one sentence, then what they say yes and no to as a label and a few words. The paragraphs are the longer read, one tap away. */}
+          {one&&<div data-testid="seller-dna-full-line" style={{fontSize:phone?15:16,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:8,maxWidth:860}}>{one}</div>}
+          {(yes.length>0||no.length>0)&&<div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?'14px':'10px 32px',marginTop:14}}>{says('Says yes to',yes,'seller-dna-full-yes','#3DDC84')}{says('Unlikely to list',no,'seller-dna-full-no','#F2B84B')}</div>}
+          {(v.philosophy||v.producers||(v.buys||[]).length>0||(v.avoids||[]).length>0)&&<div style={{marginTop:12}}><span role="button" tabIndex={0} data-testid="seller-dna-long" aria-expanded={long} onClick={()=>setLong(!long)} onKeyDown={e=>{ if(e.key==='Enter') setLong(!long); }} style={{fontSize:13,fontFamily:C.P,color:acc,cursor:'pointer',padding:'6px 0',display:'inline-block'}}>{long?'Hide the longer read':'The longer read →'}</span></div>}
+          {long&&<div>
+          {v.philosophy&&<div data-testid="seller-dna-philosophy" style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.55,marginTop:6,maxWidth:860}}>{v.philosophy}</div>}
           {v.producers&&<div data-testid="seller-dna-producers" style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.55,marginTop:8,maxWidth:860}}>{v.producers}</div>}
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:'16px 28px',marginTop:14}}>{lines('Likely to say yes to',v.buys,'seller-dna-buys')}{lines('Unlikely to list',v.avoids,'seller-dna-avoids')}</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:'16px 28px',marginTop:14}}>{lines('Likely to say yes to',v.buys,'seller-dna-buys')}{lines('Unlikely to list',v.avoids,'seller-dna-avoids')}</div></div>}
           <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12}}>A read of the list and menu as printed, not checked with the buyer. <span role="button" data-testid="seller-dna-again" onClick={busy?undefined:read} style={{textDecoration:'underline',cursor:'pointer'}}>{busy?'Reading…':'Read it again'}</span></div></div>
         :<div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap'}}><TeamBtn onClick={busy?undefined:read} testid="seller-dna-read" disabled={busy}>{busy?'Vinny is reading the list…':'Have Vinny read the list'}</TeamBtn>
           <span style={{fontSize:13,fontFamily:C.P,color:T.mid,flex:1,minWidth:220}}>The figures above are counted from the list. Vinny adds what takes judgement: the kind of producers they choose, and what this buyer is likely to say yes to.</span></div>}
