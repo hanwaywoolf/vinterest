@@ -1333,7 +1333,8 @@ test("the restaurant's DNA: the Brief reads how the buyer buys from the list and
   // It opens as a summary for a quick look: four figures and where the list leans, with every count one tap away.
   await expect(page.getByTestId('seller-dna')).toHaveAttribute('data-view', 'summary'); await expect(page.getByTestId('seller-dna-lean')).toContainText('Italy');
   await expect(page.getByTestId('seller-dna-country')).toHaveCount(0); await expect(page.getByTestId('seller-dna-pick')).toHaveCount(0); await expect(page.getByTestId('seller-dna-read')).toBeVisible();
-  expect(await page.evaluate(() => document.querySelector('[data-testid=seller-dna]').getBoundingClientRect().height)).toBeLessThan(330);
+  expect(await page.evaluate(() => document.querySelector('[data-testid=seller-dna]').getBoundingClientRect().height)).toBeLessThan(470);
+  await expect(page.getByTestId('seller-dna-glass')).toContainText('a glass'); await expect(page.getByTestId('seller-dna-mix')).toContainText('Red'); await expect(page.getByTestId('seller-dna-lean-region')).toBeVisible();
   await page.getByTestId('seller-dna-fold').click(); await expect(page.getByTestId('seller-dna')).toHaveAttribute('data-view', 'full');
   await expect(page.locator('[data-testid=seller-dna-pick][aria-pressed=true]')).toHaveCount(1); await expect(page.getByTestId('seller-dna-country')).toContainText('Italy');
   // The rep's own word for the place wins, and can be undone.
@@ -1343,7 +1344,7 @@ test("the restaurant's DNA: the Brief reads how the buyer buys from the list and
   await page.evaluate(() => { window.__sent = []; window.claude = { complete: (o) => { window.__sent.push({ purpose: o.purpose, text: o.messages[0].content });
     return Promise.resolve(JSON.stringify({ kind: 'premium', philosophy: 'The list is built around Italy and France, with benchmark names beside a few smaller growers. It reads as a buyer who wants bottles guests recognise.', producers: 'They probably choose established houses first.',
       buys: ['A classic appellation from a house guests know, because most of the list is exactly that.', 'A white under $90, since that is where it is thin.', 'They sold 40 bottles of Barolo last month, so another Nebbiolo.'], avoids: ['A supermarket brand, because nothing on the list is one.'],
-      line: 'A classic buyer who lists names guests already know.', yes: ['Benchmark Italian houses.', 'Whites under $90', 'Probably more Nebbiolo', 'Small French growers'], no: ['Supermarket brands'] })); } }; });
+      line: 'A classic buyer who lists names guests already know.', yes: [{ label: 'Benchmark Italian houses.', why: 'Most of the list is exactly that' }, 'Whites under $90', { label: 'Probably more Nebbiolo', why: 'x' }, { label: 'Small French growers', why: 'They sold 40 bottles of it last month' }], no: ['Supermarket brands'] })); } }; });
   await page.getByTestId('seller-dna-read').click(); await expect(page.getByTestId('seller-dna-philosophy')).toContainText('benchmark names');
   await expect(page.getByTestId('seller-dna-buys')).toContainText('classic appellation'); await expect(page.getByTestId('seller-dna-buys')).not.toContainText('$90'); await expect(page.getByTestId('seller-dna-buys')).not.toContainText('40 bottles');
   await expect(page.getByTestId('seller-dna-producers')).toHaveCount(0); await expect(page.getByTestId('seller-dna-avoids')).toContainText('supermarket');
@@ -1355,6 +1356,7 @@ test("the restaurant's DNA: the Brief reads how the buyer buys from the list and
   // Back in the summary, his read is one sentence and short tags; a tag with a figure or a hedge is dropped.
   await page.getByTestId('seller-dna-fold').click(); await expect(page.getByTestId('seller-dna-line')).toHaveText('A classic buyer who lists names guests already know.');
   await expect(page.getByTestId('seller-dna-yes')).toContainText('Benchmark Italian houses'); await expect(page.getByTestId('seller-dna-yes')).toContainText('Small French growers');
+  await expect(page.getByTestId('seller-dna-yes')).toContainText('Most of the list is exactly that'); await expect(page.getByTestId('seller-dna-yes')).not.toContainText('40 bottles');
   await expect(page.getByTestId('seller-dna-yes')).not.toContainText('$90'); await expect(page.getByTestId('seller-dna-yes')).not.toContainText('Probably'); await expect(page.getByTestId('seller-dna-no')).toContainText('Supermarket brands');
   await expect(page.getByTestId('seller-dna-philosophy')).toHaveCount(0); await expect(page.getByTestId('seller-dna-read')).toHaveCount(0);
   // A read kept before the summary existed shows its first sentence.
