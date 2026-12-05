@@ -71,17 +71,22 @@ function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f)
   </div>; }
 /* The pitch for one bottle at this restaurant: the one thing to say, the story, every dish with why, the counted
    reasons, and what they'll say back. Shared by the shortlist and the wine card. */
-function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', P=f.pitch, M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
+const _S_DISHES=3;
+function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [allD,setAllD]=React.useState(false), P=f.pitch, M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
   const sec=(label,body,right)=><div style={{marginTop:18}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:8}}><div style={{..._sCaps,color:T.mid}}>{label}</div>{right}</div>{body}</div>;
   return <div>
     {!P.written&&<div data-testid="seller-unwritten" style={{...line,marginTop:16,color:T.mid}}>No pitch has been written for this bottle yet. Its figures, the dishes it suits and how it scores are below.</div>}
     {P.story.length>0&&sec('The pitch',<div>{P.story.map((s,k)=><div key={k} data-testid="seller-story" style={{display:'grid',gridTemplateColumns:phone?'minmax(0,1fr)':'minmax(0,118px) minmax(0,1fr)',gap:'4px 14px',padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div><div style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{s.h}</div><div style={{marginTop:3}}><_SBasis b={s.basis}/></div></div><div style={line}>{s.t}</div></div>)}</div>)}
-    {P.pairings.length>0&&sec(`Dish by dish · ${P.pairings.length} on their menu`,<div>{P.pairings.map((x,k)=><div key={x.dish.id} data-testid="seller-pairing" style={{padding:'10px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
+    {P.pairings.length>0&&sec(P.pairings.length>_S_DISHES&&!allD?`Dish by dish · the best ${_S_DISHES} of ${P.pairings.length}`:`Dish by dish · ${P.pairings.length} on their menu`,<div>{(allD?P.pairings:P.pairings.slice(0,_S_DISHES)).map((x,k)=><div key={x.dish.id} data-testid="seller-pairing" style={{padding:'10px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{fontSize:15,fontWeight:500,fontFamily:C.P}}>{x.dish.name}{x.dish.price&&<span style={{color:T.mid,fontWeight:400}}> · {x.dish.price}</span>}</span>{x.like&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>beside {TeamData.nick(x.like)}{x.likePrice?` (${M(x.likePrice)})`:''}</span>}</div>
       {x.dish.desc&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{x.dish.desc}</div>}
       {x.why&&<div style={{...line,color:T.ink,marginTop:5}}>{x.why}</div>}
-    </div>)}</div>,<_SBasis b="estimate"/>)}
+    </div>)}
+      {P.pairings.length>_S_DISHES&&<div style={{borderTop:`1px solid ${_sLine}`,paddingTop:10}}>
+        {!allD&&<div data-testid="seller-pairing-rest" style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginBottom:6}}>Also {P.pairings.slice(_S_DISHES,_S_DISHES+4).map(x=>x.dish.name).join(', ')}{P.pairings.length>_S_DISHES+4?` and ${P.pairings.length-_S_DISHES-4} more`:''}</div>}
+        <span role="button" tabIndex={0} data-cap data-testid="seller-pairing-all" aria-expanded={allD} onClick={()=>setAllD(v=>!v)} onKeyDown={e=>{ if(e.key==='Enter') setAllD(v=>!v); }} style={{..._sCaps,color:acc,cursor:'pointer',display:'inline-block',padding:'8px 0'}}>{allD?`Show the best ${_S_DISHES}`:`Show all ${P.pairings.length} dishes`}</span></div>}
+    </div>,<_SBasis b="estimate"/>)}
     {sec('How it scores',<_SHow f={f}/>)}
     {P.objections.length>0&&sec('If they push back',<div>{P.objections.map((o,k)=><div key={k} data-testid="seller-objection" style={{padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}><div style={{...line,color:T.ink,fontWeight:500}}>{o.q}</div><div style={{...line,marginTop:2}}>{o.a}</div></div>)}</div>)}
   </div>; }

@@ -74,11 +74,26 @@ const SellerProspect={
     return true; },
   forget(id){ const a=this._all(); if(!a.items[id]) return; const here=this.openId()===id; if(a.items[id].cloud&&typeof SellerCloud!=='undefined'&&SellerCloud.signedIn()) SellerCloud.remove(id).catch(()=>{}); delete a.items[id]; if(a.open===id) a.open=null; this._write(a); if(here) this.open('eloise'); else try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   seeds(){ return ['eloise']; },
+  /* The dishes a wine is poured with: food only. A menu read can hand back the cocktail page as dishes (Canoe's did), so
+     anything named on the cocktail list, under a drinks heading or made of spirits is left out (two spirits in it, or its first ingredient is one: "tromba blanco tequila, …", never a
+     bourbon glaze), bar bites stay, a holiday menu read as a section goes as a holiday menu does, here so a prospect kept
+     before this is put right too. A set menu's price ("115. per person (three courses)") is the menu's, not each
+     dish's, so it is dropped from the dish; a price loses a stray full stop. */
+  DRINK_SEC:/cocktail|zero.?proof|spirit|\bbeers?\b|\bdrinks?\b|aperitif|digestif|libation/i, FOOD_SEC:/bites?|snacks?|food|plates?/i,
+  BOOZE:/\b(vodka|gin|tequila|mezcal|rum|bourbon|rye|whisk(?:e)?y|scotch|cognac|brandy|aperol|campari|vermouth|amaro|bitters|liqueur|cr[eè]me de \w+|cointreau|chartreuse|cocchi|prosecco|pisco|absinthe)\b/ig,
+  SET_PRICE:/per\s+(person|guest|head)|\bpp\b|courses?|tasting|prix|set menu/i,
+  _key(n){ return String(n||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').trim(); },
+  isDrink(x,names){ if(names.has(this._key(x.name))) return true; const sec=`${x.section||''} ${x.menu||''}`; if(this.DRINK_SEC.test(sec)&&!this.FOOD_SEC.test(sec)) return true;
+    const d=String(x.desc||''), first=d.split(/[,;(]/)[0].trim().split(/\s+/).pop()||''; this.BOOZE.lastIndex=0;
+    return (d.match(this.BOOZE)||[]).length>=2||(this.BOOZE.lastIndex=0,this.BOOZE.test(first)); },
+  food(p){ const names=new Set((p.cocktails||[]).map(c=>this._key(c.name)));
+    const off=x=>!x.menu&&SellerIntake.SEASONAL.test(x.section||'');
+    return (p.dishes||[]).filter(x=>!this.isDrink(x,names)&&!off(x)).map(x=>{ const pr=String(x.price||''); return {...x,price:this.SET_PRICE.test(pr)?'':pr.replace(/\.\s*$/,'')}; }); },
   /* The restaurant document, from the prospect's file and nothing else. */
   build(p){ const now=Date.now(), d=TeamData._empty(), a=p.analysis||{}, v=p.venue||{};
     d.venue={name:v.name,city:v.city,region:v.region||'',country:v.country,style:v.style,currency:v.currency,about:v.about,created:now,sample:'seller'};
     (p.wines||[]).forEach((w,i)=>{ d.wines[w.id]={...w,onList:true,order:i,addedAt:now}; });
-    (p.dishes||[]).forEach((x,i)=>{ d.dishes[x.id]={...x,onMenu:true,order:i,addedAt:now}; });
+    this.food(p).forEach((x,i)=>{ d.dishes[x.id]={...x,onMenu:true,order:i,addedAt:now}; });
     (p.cocktails||[]).forEach((c,i)=>{ d.cocktails[c.id]={...c,onList:true,order:i,addedAt:now}; });
     Object.entries(a.styles||{}).forEach(([id,st])=>{ if(d.wines[id]) d.cards[id]={id,style:st,at:now}; });
     Object.entries(a.pairings||{}).forEach(([id,pr])=>{ if(d.dishes[id]) d.pairings[id]={...pr,at:now}; });

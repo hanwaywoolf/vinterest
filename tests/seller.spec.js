@@ -148,6 +148,38 @@ test('on a phone a tap on a fit score opens how it scored, on the meeting and th
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test('thin stock counts against a fit, cocktails are never dishes, and a long dish list folds', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const f0 = SellerMatch.shortlist()[0], i = f0.item, was = i.stock;
+    i.stock = { warehouse: 40 }; SellerMatch._tell(); const deep = SellerMatch.fit(i);
+    i.stock = { warehouse: 1 }; SellerMatch._tell(); const last = SellerMatch.fit(i);
+    i.stock = { warehouse: 3 }; SellerMatch._tell(); const thin = SellerMatch.fit(i);
+    i.stock = was; SellerMatch.GLASS_FIRST = false; SellerMatch._tell();
+    const food = SellerProspect.food({ cocktails: [{ name: 'Risky Business' }], dishes: [
+      { id: 'a', name: 'risky business', price: '$24.' },
+      { id: 'b', name: 'yellow dogwood', desc: 'tromba blanco tequila, cinnamon, sage, lime, chilies; amaro', price: '$24.' },
+      { id: 'c', name: 'grandma\'s hands', section: 'Cocktails', price: '$24.' },
+      { id: 'd', name: 'roasted tomato soup', desc: 'sun-dried tomato, basil oil, crouton', price: '115. per person (three courses)' },
+      { id: 'e', name: 'short rib', desc: 'bourbon glaze, mash', price: '$48.' },
+      { id: 'f', name: 'flora', desc: 'tromba blanco tequila, cinnamon, sage', price: '$24.' },
+      { id: 'g', name: 'shrimp cocktail', section: 'bar bites', desc: 'poached shrimp, cocktail sauce', price: '$21.' },
+      { id: 'h', name: 'halibut', section: 'nye 2027', desc: 'artichoke, caviar' },
+      { id: 'i', name: 'lemon ginger', section: 'spirit free', desc: 'ginger beer, maple lemonade', price: '$13.' }] });
+    return { deep: deep.score, last: last.score, thin: thin.score, lastLine: last.minus.map((m) => m.text).join(' | '), lead: SellerMatch.LEAD,
+      food: food.map((x) => x.id + ':' + x.price) };
+  });
+  expect(r.last).toBeLessThan(r.thin); expect(r.thin).toBeLessThan(r.deep);
+  expect(r.last).toBeLessThan(r.lead); expect(r.lastLine).toMatch(/Only 1 case in the warehouse/);
+  expect(r.food).toEqual(['d:', 'e:$48', 'g:$21']);
+  // A long list of dishes opens on the best few.
+  await page.getByTestId('seller-tab-shortlist').click();
+  const n = await page.evaluate(() => SellerMatch.brief().shortlist[0].pitch.pairings.length);
+  const b = page.getByTestId('seller-bottle').first();
+  if (n > 3) { await expect(b.getByTestId('seller-pairing')).toHaveCount(3); await b.getByTestId('seller-pairing-all').click(); await expect(b.getByTestId('seller-pairing')).toHaveCount(n); }
+});
+
 test('on a phone an opening opens its part of the brief, best fit first', async ({ page }) => {
   await open(page, { width: 390, height: 844 });
   const rows = page.getByTestId('seller-meeting-opening');
@@ -237,7 +269,7 @@ test('a bottle anywhere opens its wine card: the sheet, a taste profile, how to 
   expect(await card.getByTestId('seller-talk').count()).toBeGreaterThanOrEqual(3);
   // Here: what it sells for by the bottle and the glass, each dish with why, and what they'll say back.
   await expect(card.getByTestId('seller-price-bottle')).toContainText('× cost'); await expect(card.getByTestId('seller-price-glass')).toContainText('a pour costs them');
-  expect(await card.getByTestId('seller-pairing').count()).toBeGreaterThanOrEqual(3);
+  expect(await card.getByTestId('seller-pairing').count()).toBeGreaterThanOrEqual(1);
   expect(await card.getByTestId('seller-objection').count()).toBeGreaterThanOrEqual(2);
   // A bottle nobody has written about shows its figures and dishes, and says no pitch is written: no filled-in phrases.
   await page.getByTestId('seller-card-close').click();

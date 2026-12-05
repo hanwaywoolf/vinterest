@@ -33,7 +33,7 @@ const SellerFit = {
   WEIGHTS:{volume:[25,35,20,5,5,10],casual:[28,30,20,8,7,7],modern:[30,25,20,10,10,5],premium:[32,20,20,10,13,5],fine:[33,15,20,10,17,5]},
   ALIGN:{country:0.25,region:0.2,grape:0.2,house:0.15,position:0.2},
   ABOVE:[1,0.85,0.55,0.3,0.3], BELOW:[1,0.6,0.2,0,0],
-  SWAP:0.7, GLASS_SWAP:0.65, POUR:0.5, STEP_UP:0.6, GROW:0.6, GROW_OURS:0.75, ADDITION:0.15, ALSO:0.1, DISHES:8, STEP_X:1.25, OPEN_FULL:18,
+  SWAP:0.7, GLASS_SWAP:0.65, POUR:0.5, STEP_UP:0.6, GROW:0.6, GROW_OURS:0.75, ADDITION:0.15, ALSO:0.1, DISHES:8, STEP_X:1.25, OPEN_FULL:18, LAST:1, LAST_PTS:12, THIN:4, THIN_POUR:6, THIN_PTS:6,
   kind(){ return SellerDNA.kind(); },
   weights(){ return this.WEIGHTS[this.kind().id]||this.WEIGHTS.modern; },
   /* What their list is made of, counted once a prospect: wines by country, region and lead grape, and what a bottle earns them. */
@@ -119,11 +119,16 @@ const SellerFit = {
 
     parts.forEach(p=>{ p.pts=Math.min(p.max,p.lines.reduce((a,l)=>a+l.pts,0)); p.lines.sort((a,b)=>b.pts-a.pts); });
     // Supply stays outside the six until Agency Priority takes it: it only ever counts against.
-    const sup=SellerCatalogue.supply(i), minus=[]; if(sup.k==='store') minus.push({pts:-2,text:'In the shops only: nothing in the warehouse',basis:'sheet',part:'Supply'}); else if(sup.k!=='now'&&sup.k!=='transit') minus.push({pts:-8,text:sup.line,basis:'sheet',part:'Supply'});
+    const sup=SellerCatalogue.supply(i), minus=[], pour=fills.some(o=>o.kind==='glass'), way=((i.stock||{}).transit||[]).reduce((a,x)=>a+x.qty,0), more=way>0?`, ${way} more on the way`:'';
+    // A listing needs cases behind it (Martin): a last case can't carry a placement, and a glass pour drinks through a few fast.
+    if(sup.k==='now'&&sup.n<=this.LAST) minus.push({pts:way>0?-this.THIN_PTS:-this.LAST_PTS,text:`Only ${sup.n} case${sup.n===1?'':'s'} in the warehouse${more}: not enough to list on`,basis:'sheet',part:'Supply'});
+    else if(sup.k==='now'&&sup.n<(pour?this.THIN_POUR:this.THIN)) minus.push({pts:-this.THIN_PTS,text:`Only ${sup.n} cases in the warehouse${more}${pour?': thin for a glass pour':''}`,basis:'sheet',part:'Supply'});
+    else if(sup.k==='store') minus.push({pts:-2,text:'In the shops only: nothing in the warehouse',basis:'sheet',part:'Supply'}); else if(sup.k!=='now'&&sup.k!=='transit') minus.push({pts:-8,text:sup.line,basis:'sheet',part:'Supply'});
     let score=parts.reduce((a,p)=>a+p.pts,0)+minus.reduce((a,l)=>a+l.pts,0);
     // Only a wine that can be poured by the glass is one to lead with, where they pour by the glass at all.
     if(gls.length&&!sweet&&!fills.some(o=>o.kind==='glass')&&score>=M.LEAD){ minus.push({pts:M.LEAD-1-score,text:'Not a by-the-glass wine here, so not one to lead with',basis:'list',part:'Placement'}); score=M.LEAD-1; }
     score=Math.max(0,Math.min(99,score));
     const reasons=[...parts.flatMap(p=>p.lines),...minus].filter(r=>r.pts!==0).sort((a,b)=>b.pts-a.pts);
+    if(sup.k==='now'&&sup.n<=this.LAST&&!way&&score>=M.LEAD){ minus.push({pts:M.LEAD-1-score,text:'Too little stock to lead with',basis:'sheet',part:'Supply'}); score=M.LEAD-1; }
     return {item:i,out:null,score,word:M.word(score),reasons,fills,landing:L,shape:sh,suits,supply:sup,house,v2:true,parts,minus,position:pos,kind:K}; },
 };
