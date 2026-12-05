@@ -107,6 +107,8 @@ const SellerMatch = {
   HOUSE_STOP:new Set(['tenuta','tenute','domaine','domaines','chateau','bodegas','bodega','cantine','cantina','casa','wines','wine','estates','estate','family','vineyards','the','di','de','del','des','les','la','le','et','and','vins','vini','porto','cognac','distilling','liquor','corp']),
   _tokens(s){ return this._norm(s).split(' ').filter(t=>t.length>3&&!this.HOUSE_STOP.has(t)); },
   venue(){ return TeamData.get().venue||{}; },
+  VAGUE:/^(sud[- ]est|south[- ]eastern australia|vin de france|vino d'italia|vino de espa[nñ]a|various|multi[- ]region(al)?|other)$/i,
+  vague(region,country){ const n=x=>String(x||'').trim().toLowerCase(), r=n(region); return !r||r===n(country)||this.VAGUE.test(r)||(this.OLD||[]).some(c=>n(c)===r); },
   /* What counts as local wine here: the market's own (SellerMarket), and only where the prospect is in that market. */
   home(){ const m=SellerMarket.get(); return TeamData.currency().code===m.currency?SellerMarket.local(this.venue()):null; },
   /* Forget what was worked out (the tier changed, so every price did). */
@@ -249,9 +251,11 @@ const SellerMatch = {
       fact:`${dark.map(d=>d.name).join(' and ')} want a fortified wine, and the list has none: the nearest pours on your list for ${dark.length>1?'them':'it'} are a Sauternes and a dry wine.`,vinny:review.filter(r=>dark.some(d=>d.id===r.dish)).map(r=>r.why),basis:'list'});
     // (Bottles past their drinking window are not an opening: no buyer drops a wine to make room for ours. Martin, 4 Dec 2026.)
     // 6. A country they plainly buy from, with one of its regions missing in a colour the catalogue has.
+    // A catalogue region that is only the country's name or a catch-all (France for a Vin de France, Sud-Est, South Eastern
+    // Australia) is not a region a list can be missing: it once read "French list, no red from France" (Carey, 5 Dec 2026).
     const byC={}; ws.forEach(w=>{ (byC[w.country]||(byC[w.country]=[])).push(w); });
     Object.entries(byC).filter(([c,xs])=>c&&xs.length/ws.length>=this.MIX_SHARE).forEach(([c,xs])=>{ const have=new Set(xs.map(w=>S(w).region+'|'+S(w).colour)), seen=new Set();
-      SellerCatalogue.wines().filter(i=>i.country===c&&i.ml===750).forEach(i=>{ const s=this.shape(i), key=s.region+'|'+s.colour; if(!s.region||have.has(key)||seen.has(key)||!['Red','White'].includes(s.colour)) return; seen.add(key);
+      SellerCatalogue.wines().filter(i=>i.country===c&&i.ml===750).forEach(i=>{ const s=this.shape(i), key=s.region+'|'+s.colour; if(!s.region||this.vague(s.region,c)||have.has(key)||seen.has(key)||!['Red','White'].includes(s.colour)) return; seen.add(key);
         out.push({k:'mix:'+key,kind:'mix',pts:10,tag:'Region',country:c,region:s.region,colour:s.colour,title:`${c==='Italy'?'Italian':c==='France'?'French':c} list, no ${s.colour.toLowerCase()} from ${s.region}`,
           fact:`${xs.length} of your ${ws.length} wines are from ${c}, across ${new Set(xs.map(w=>S(w).region)).size} regions, and there is no ${s.colour.toLowerCase()} from ${s.region}.`,basis:'list'}); }); });
     // 7. Large formats: they sell them, so a magnum has a place.

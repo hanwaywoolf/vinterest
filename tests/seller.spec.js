@@ -1508,3 +1508,12 @@ test("Vinny says when something the rep waited for is done: a notice pops up, go
   expect(pb.y).toBeLessThan(120); expect(pb.x).toBeGreaterThanOrEqual(0); expect(pb.x + pb.width).toBeLessThanOrEqual(390);
   await expect(pn.getByTestId('seller-notice-go')).toHaveCount(0);
 });
+
+test("a catalogue region that is only the country's name is never an opening: no 'French list, no red from France'", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => ({ a: SellerMatch.vague('France', 'France'), b: SellerMatch.vague('Sud-Est', 'France'), c: SellerMatch.vague('South Eastern Australia', 'Australia'), d: SellerMatch.vague('Italy', 'Italy'),
+    e: SellerMatch.vague('Rhône Valley', 'France'), f: SellerMatch.vague('California', 'United States'),
+    titles: SellerMatch.openings().filter((o) => o.kind === 'mix').map((o) => o.title) }));
+  expect([r.a, r.b, r.c, r.d]).toEqual([true, true, true, true]); expect([r.e, r.f]).toEqual([false, false]);
+  for (const t of r.titles) expect(t).not.toMatch(/from (France|Italy|Spain|Portugal|Sud-Est)$/);
+});

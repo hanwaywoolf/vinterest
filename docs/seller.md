@@ -514,3 +514,14 @@ the device, and no notice says what a call cost.
 
 Not done: a notice when the rep is on another browser tab or the phone is locked (that needs push), and one for a
 prospect another person added to the shared space.
+
+## A region that is only a country's name
+
+Carey, 5 Dec 2026, on Canoe: the Brief said "French list, no red from France" and "no white from France" for a list
+with plenty of both. The region opening compares the regions on their list with the regions in the catalogue, and a
+catalogue wine sold as a Vin de France has "France" as its region (Charton Hobbs's Ontario cut has nine, with Italy,
+Spain and Portugal the same way, and "Sud-Est"). `SellerMatch.vague(region, country)` now leaves those out: a region
+that is the country's own name, any Old World country's name, or a catch-all (`VAGUE`: Sud-Est, South Eastern
+Australia, Vin de France and the like) is never a region a list can be missing. Those bottles still score on price,
+by the glass and the dishes they suit.
+
