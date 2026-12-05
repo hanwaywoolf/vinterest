@@ -462,7 +462,7 @@ function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,se
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:14}}>Written by Vinny from what is widely known of the house and the year. Check anything you plan to lean on, and add what the winemaker told you.</div></div>}
   </_SCard>; }
 /* The restaurant's DNA on the Brief: how this buyer buys, read from the list and menu before any bottle is suggested. */
-function SellerDNACard({B,phone,style}){ const full=SellerDNA.view()==='full', T=useTheme(), acc=_sAcc(), r=SellerDNA.read(), k=SellerDNA.kind(), v=SellerDNA.vinny(), [busy,setBusy]=React.useState(SellerDNA.reading()), [err,setErr]=React.useState('');
+function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(false), full=phone?open:SellerDNA.view()==='full', T=useTheme(), acc=_sAcc(), r=SellerDNA.read(), k=SellerDNA.kind(), v=SellerDNA.vinny(), [busy,setBusy]=React.useState(SellerDNA.reading()), [err,setErr]=React.useState('');
   if(!r.n) return null; const M=x=>TeamData.money(Math.round(x)), pc=x=>Math.round(x*100)+'%', cap={..._sCaps,fontSize:'10px',color:T.mid};
   const read=()=>{ setBusy(true); setErr(''); SellerDNA.write().then(()=>setBusy(false),e=>{ setBusy(false); setErr((e&&e.message)||'That did not work.'); }); };
   const bars=(title,xs,testid)=>xs.length?<div data-testid={testid} style={{minWidth:0}}><div style={cap}>{title}</div>
@@ -472,7 +472,8 @@ function SellerDNACard({B,phone,style}){ const full=SellerDNA.view()==='full', T
   const by={rep:'Your pick',vinny:'Vinny’s read',figures:'From the list’s own figures, an estimate'}[k.by];
   // Summary first, on every screen: the kind of place, one sentence, four figures, where the list leans and what the buyer says yes and no to.
   // The full read (every count, the bars and Vinny's paragraphs) is one tap away, and the choice is kept on the device.
-  const flip=()=>SellerDNA.setView(full?'summary':'full'), one=SellerDNA.line(v);
+  // A phone always opens on its own short summary, whatever a larger screen last chose: one line a fact, the tags as pills, no reasons.
+  const flip=()=>phone?setOpen(!open):SellerDNA.setView(full?'summary':'full'), one=SellerDNA.line(v);
   const fig=(label,value,note,testid)=><div data-testid={testid} style={{minWidth:0,borderLeft:`1px solid ${_sLine}`,paddingLeft:12}}><div style={cap}>{label}</div><div style={{fontSize:phone?16:18,fontWeight:400,fontFamily:C.P,color:T.ink,lineHeight:1.25,marginTop:3}}>{value}</div>{note&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.35,marginTop:2}}>{note}</div>}</div>;
   const HUE={red:'#C2384F',white:'#D8B65A',rose:'#E09AAA',sparkling:'#7FB3CC',orange:'#D9813F',sweet:'#B07A45',dessert:'#B07A45',fortified:'#8E4A38'}, hue=n=>HUE[String(n).toLowerCase().replace('é','e')]||'#8A8A8A';
   const mix=r.colour.length?<div data-testid="seller-dna-mix" style={{marginTop:14}}><div style={{display:'flex',height:6,gap:2}}>{r.colour.map(c=><div key={c.name} style={{flex:`${Math.max(c.share,0.015)} 0 0`,background:hue(c.name)}}/>)}</div>
@@ -484,11 +485,29 @@ function SellerDNACard({B,phone,style}){ const full=SellerDNA.view()==='full', T
   const says=(title,xs,testid,tone)=>xs.length?<div data-testid={testid} style={{minWidth:0}}><div style={cap}>{title}</div>
     {xs.map((x,i)=><div key={i} style={{marginTop:7,paddingLeft:10,borderLeft:`2px solid ${tone}`,fontFamily:C.P,lineHeight:1.4}}><div style={{fontSize:14,fontWeight:500,color:T.ink}}>{x.t}</div>{x.why&&<div style={{fontSize:13,color:T.mid}}>{x.why}</div>}</div>)}</div>:null;
   const yes=SellerDNA.tags(v,'yes'), no=SellerDNA.tags(v,'no');
+  const row=(label,value,testid)=>value?<div data-testid={testid} style={{display:'flex',alignItems:'baseline',gap:10,padding:'6px 0',borderTop:`1px solid ${_sLine}`}}><span style={{...cap,flex:'0 0 92px'}}>{label}</span><span style={{flex:1,minWidth:0,fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.35}}>{value}</span></div>:null;
+  const two=xs=>xs.slice(0,2).map(x=>`${x.name} ${pc(x.share)}`).join(' · ');
+  const pills=(title,xs,testid,tone)=>xs.length?<div data-testid={testid} style={{marginTop:10}}><div style={cap}>{title}</div><div style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:5}}>{xs.map((x,i)=><span key={i} style={{fontSize:13,fontFamily:C.P,color:T.ink,lineHeight:1.3,padding:'4px 8px',border:`1px solid ${_alpha(tone,0.55)}`,background:_alpha(tone,0.08)}}>{x.t.replace(/[.]$/,'')}</span>)}</div></div>:null;
+  const small=<div data-testid="seller-dna-summary">
+    {one&&<div data-testid="seller-dna-line" style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.45,marginTop:6}}>{one}</div>}
+    <div style={{marginTop:10,borderBottom:`1px solid ${_sLine}`}}>
+      {row('The list',`${r.n} wines · ${r.houses} producers`,'seller-dna-size')}
+      {r.price&&row('Most bottles',`${M(r.price.q1)} to ${M(r.price.q3)}`,'seller-dna-price')}
+      {row('By the glass',r.glass.n?`${r.glass.n} pours · ${M(r.glass.lo)} to ${M(r.glass.hi)}`:'None printed','seller-dna-glass')}
+      {r.multiple&&row('Multiple',`about ${r.multiple.x.toFixed(1)}× · estimated`,'seller-dna-multiple')}
+      {r.colour.length>0&&row('Colours',two(r.colour),'seller-dna-mix')}
+      {r.country.length>0&&row('Countries',two(r.country),'seller-dna-lean-country')}
+      {r.grape.length>0&&row('Grapes',two(r.grape),'seller-dna-lean-grape')}</div>
+    {pills('Says yes to',yes,'seller-dna-yes','#3DDC84')}{pills('Unlikely to list',no,'seller-dna-no','#F2B84B')}
+    <div style={{display:'flex',gap:'8px 16px',flexWrap:'wrap',alignItems:'center',marginTop:12}}>
+      {!v&&<TeamBtn onClick={busy?undefined:read} testid="seller-dna-read" disabled={busy}>{busy?'Vinny is reading the list…':'Have Vinny read the list'}</TeamBtn>}
+      <span role="button" tabIndex={0} data-testid="seller-dna-more" onClick={flip} onKeyDown={e=>{ if(e.key==='Enter') flip(); }} style={{fontSize:13,fontFamily:C.P,color:acc,cursor:'pointer',padding:'6px 0'}}>Full read →</span></div>
+    {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div>;
   return <div data-testid="seller-dna" data-view={full?'full':'summary'} style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:phone?'16px 14px':'20px 22px',marginBottom:16,...style}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12}}><div style={{..._sCaps,color:acc}}>The restaurant’s DNA</div>
       <span role="button" tabIndex={0} data-testid="seller-dna-fold" aria-expanded={full} onClick={flip} onKeyDown={e=>{ if(e.key==='Enter') flip(); }} style={{..._sCaps,fontSize:'11px',color:acc,cursor:'pointer',padding:'12px 0 12px 16px',margin:'-12px 0',whiteSpace:'nowrap'}}>{full?'Summary':'Full read'}</span></div>
     <div style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{B.venue.name} buys like a <span data-testid="seller-dna-kind" data-kind={k.id} style={{fontWeight:500,color:acc}}>{k.label.toLowerCase()}</span> list.</div>
-    {!full?<div data-testid="seller-dna-summary">
+    {!full&&phone?small:!full?<div data-testid="seller-dna-summary">
       {one&&<div data-testid="seller-dna-line" style={{fontSize:phone?14:15,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:6,maxWidth:760}}>{one}</div>}
       <div style={{display:'grid',gridTemplateColumns:phone?'1fr 1fr':'repeat(auto-fit,minmax(150px,1fr))',gap:phone?'14px 10px':'14px 18px',marginTop:16}}>
         {fig('The list',`${r.n} wines`,`${r.houses} producers · ${r.countries} ${r.countries===1?'country':'countries'}`,'seller-dna-size')}

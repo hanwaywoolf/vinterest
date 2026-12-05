@@ -1362,7 +1362,13 @@ test("the restaurant's DNA: the Brief reads how the buyer buys from the list and
   // A read kept before the summary existed shows its first sentence.
   expect(await page.evaluate(() => SellerDNA.line({ philosophy: 'They buy the classics. Nothing else gets in.' }))).toBe('They buy the classics.');
   // On a phone it is on the Meeting screen as the same summary, the full read one tap away, with nothing wider than the screen.
+  // A phone opens on its own short summary even when a larger screen was left on the full read: a line a fact, the tags without their reasons.
+  await page.evaluate(() => SellerDNA.setView('full'));
   await page.setViewportSize({ width: 390, height: 844 }); await page.reload(); await page.waitForSelector('[data-testid=seller-meeting]');
+  await expect(page.getByTestId('seller-dna')).toHaveAttribute('data-view', 'summary');
+  expect((await page.getByTestId('seller-dna').boundingBox()).height).toBeLessThan(660);
+  await expect(page.getByTestId('seller-dna-glass')).toContainText('pours'); await expect(page.getByTestId('seller-dna-lean-country')).toContainText('Italy');
+  await expect(page.getByTestId('seller-dna-yes')).not.toContainText('Most of the list'); await expect(page.getByTestId('seller-dna-philosophy')).toHaveCount(0);
   await expect(page.getByTestId('seller-dna-size')).toContainText(`${r.n} wines`); await expect(page.getByTestId('seller-dna-yes')).toContainText('Benchmark'); await expect(page.getByTestId('seller-dna-country')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('[data-testid=seller-dna] *')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
   await page.getByTestId('seller-dna-more').click(); await expect(page.getByTestId('seller-dna-country')).toContainText('Italy'); await expect(page.getByTestId('seller-dna-philosophy')).toContainText('benchmark names');
