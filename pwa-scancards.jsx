@@ -1129,6 +1129,7 @@ function TastingExtras({wine,curr}){ const T=useTheme();
   const entry=WineHistory.find(wine)||wine;
   const [paid,setPaid]=React.useState(()=>entry.price_paid&&entry.price_paid.amount?String(entry.price_paid.amount):'');
   const [where,setWhere]=React.useState(()=>entry.where_had||'');
+  const [kind,setKind]=React.useState(()=>entry.had_at||null);
   const [again,setAgain]=React.useState(entry.buy_again===true);
   const save=patch=>{ const e=WineHistory.find(wine); if(e) WineHistory.setTasting(e.name,e.vintage,patch); };
   React.useEffect(()=>{ const t=ScanFlow.tastedFromBlindCall(entry); if(!entry.tasted&&t&&Object.keys(t).length) save({tasted:t}); },[]);
@@ -1152,12 +1153,23 @@ function TastingExtras({wine,curr}){ const T=useTheme();
           onChange={e=>{ const v=e.target.value.replace(/[^0-9.]/g,''); setPaid(v); const n=Number(v); save({price_paid:n>0?{amount:n,code:curr.code}:null}); }}
           style={field}/>
       </div>
-      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:4}}>Sets your usual spend and shows which bottles are good value for you.</div>
+      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:4}}>Sets your usual spend, in shops or on a wine list if you had it out, and shows which bottles are good value for you.</div>
     </div>
     <div>
       <div style={lab}>Where did you have it? (optional)</div>
+      {/* The kind of place: a price paid at a restaurant or bar is a wine-list price, which sets the
+          sommelier script's restaurant budget rather than the shop one (WineDNA.hadOut). */}
+      <div role="radiogroup" aria-label="Kind of place" data-testid="had-at" style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:8}}>
+        {[['home','At home'],['restaurant','Restaurant'],['bar','Bar'],['friend',"A friend's"]].map(([k,l])=>{ const on=kind===k;
+          return <div key={k} role="radio" aria-checked={on} tabIndex={0} data-kind={k}
+            onClick={()=>{ const v=on?null:k; setKind(v); save({had_at:v}); }}
+            onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); const v=on?null:k; setKind(v); save({had_at:v}); } }}
+            style={{padding:'6px 12px',borderRadius:16,cursor:'pointer',border:`1.5px solid ${on?T.lift(C.cr):T.line}`,background:on?T.crSoft:T.card}}>
+            <span style={{fontSize:14,fontWeight:on?700:500,color:T.ink,fontFamily:C.P}}>{l}</span>
+          </div>; })}
+      </div>
       <div style={box}>
-        <input value={where} maxLength={80} placeholder="A restaurant, a shop, a friend's…" aria-label="Where did you have it"
+        <input value={where} maxLength={80} placeholder="Name of the place" aria-label="Where did you have it"
           onChange={e=>{ setWhere(e.target.value); save({where_had:e.target.value.trim()||null}); }}
           style={field}/>
       </div>

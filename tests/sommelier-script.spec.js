@@ -13,9 +13,10 @@ test('Home links to the red script in WineDNA, with the budget from their own pr
     claudeText: (body) => {
       if (body.purpose !== 'sommelier_script') return '';
       const prompt = body.messages[0].content;
-      const budget = (/written exactly as "([^"]+)"/.exec(prompt) || [])[1];
-      if (prompt.startsWith('Condense')) return `"Short: ${(/budget.*?"([^"]*\d[^"]*)"/.exec(prompt) || [])[1] || budget || ''}"`;
-      return `"I love structured reds; I usually spend ${budget}."`;
+      // The script leaves a {{budget}} gap that the phone fills for a wine list or a shop.
+      expect(prompt).not.toMatch(/£\d/);
+      if (prompt.startsWith('Condense')) return '"Short: around {{budget}}."';
+      return '"I love structured reds; I usually spend {{budget}}."';
     },
   });
   await makeDeterministic(page);
@@ -23,14 +24,21 @@ test('Home links to the red script in WineDNA, with the budget from their own pr
   const errors = collectErrors(page);
 
   await page.goto(`${BASE}/?demo=1#home`);
-  const expected = await page.evaluate(() => {
+  const { list, shop } = await page.evaluate(() => {
     const reds = WineHistory.getAll().filter((w) => (w.type || '').toLowerCase() === 'red');
-    return SommelierScript.budget(reds, Regional.current());
+    return { list: SommelierScript.listBudget(reds, Regional.current()).text, shop: SommelierScript.budget(reds, Regional.current()) };
   });
-  expect(expected).toMatch(/^£\d+–£\d+ GBP$/);
+  expect(shop).toMatch(/^£\d+–£\d+ GBP$/);
+  expect(list).toMatch(/^£\d+–£\d+ GBP$/);
   await page.locator('#root').getByText('Your red sommelier script', { exact: true }).click();
   const dnaScript = page.locator('#root').getByText(/I love structured reds/);
-  await expect(dnaScript).toContainText(expected);
+  // A restaurant's wine list by default, the shop price a tap away, with the same words.
+  await expect(dnaScript).toContainText(list);
+  await expect(page.getByTestId('script-spend-note')).toContainText("at a restaurant's usual markup");
+  await page.getByTestId('script-place').locator('[data-place="shop"]').click();
+  await expect(page.locator('#root').getByText(/I love structured reds/)).toContainText(shop);
+  await expect(page.getByTestId('script-spend-note')).toContainText('in shops');
+  expect(await page.evaluate(() => Settings.scriptPlace())).toBe('shop');
   // Generated once and shared, not once per screen.
   expect(claudeRequests.filter((r) => r.purpose === 'sommelier_script' && !r.messages[0].content.startsWith('Condense') && /scanned these reds? wines/.test(r.messages[0].content))).toHaveLength(1);
   expect(errors).toEqual([]);
@@ -124,4 +132,36 @@ test('a script request that never answers times out into Try again', async ({ co
   await page.evaluate(() => { SommelierScript.WAIT_MS = 300; });
   await page.locator('#root').getByText('Your red sommelier script', { exact: true }).click();
   await expect(page.getByTestId('script-error')).toContainText('took too long', { timeout: 15000 });
+});
+
+// The script is said at a restaurant, so its budget is a wine-list price: the shop price raised by the
+// usual restaurant multiple, or what they've paid on wine lists once there are two such bottles.
+test('the wine-list budget: shop prices marked up, then their own restaurant prices', async ({ page }) => {
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const rc = { base: '£', code: 'GBP' };
+    const fx = USD_FX.GBP;
+    const shop = (p) => ({ price_usd: p / fx, rating: 90 });
+    const out = (p) => ({ price_usd: 25 / fx, rating: 90, had_at: 'restaurant', price_paid: { amount: p, code: 'GBP' } });
+    return {
+      markup: SommelierScript.listBudget([shop(20), shop(30)], rc),
+      // A bottle bought on a wine list doesn't count at its list price in the shop budget.
+      shopBudget: SommelierScript.budget([shop(20), out(70)], rc),
+      oneOut: SommelierScript.listBudget([shop(20), out(70)], rc).from,
+      ownList: SommelierScript.listBudget([shop(20), out(60), out(80)], rc),
+      dearer: Math.round(SommelierScript.toList(200, rc) / 200 * 10) / 10,
+      cheaper: Math.round(SommelierScript.toList(10, rc) / 10 * 10) / 10,
+      canada: Math.round(SommelierScript.toList(30, { base: '$', code: 'CAD' }) / 30 * 10) / 10,
+      filled: SommelierScript.fill('"Around {{budget}}."', [shop(20), shop(30)], rc, 'shop'),
+    };
+  });
+  expect(out.markup.from).toBe('markup');
+  expect(out.markup.shop).toBe('£20–£30 GBP');
+  expect(out.markup.text).toMatch(/^£(5\d|6\d)–£(7\d|8\d|9\d) GBP$/);
+  expect(out.shopBudget).toBe('£20–£25 GBP');
+  expect(out.oneOut).toBe('markup');
+  expect(out.ownList).toEqual({ text: '£60–£80 GBP', from: 'out', n: 2 });
+  expect(out.cheaper).toBeGreaterThan(out.dearer);
+  expect(out.canada).toBeLessThan(2.5);
+  expect(out.filled).toBe('"Around £20–£30 GBP."');
 });

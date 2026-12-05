@@ -590,6 +590,7 @@ function WineDNAScreen({nav,back,showPro}){
   const [scriptTry,setScriptTry]=React.useState(0); // Try again bumps it, which re-runs the effect
   const [copied,setCopied]=React.useState(null);
   const [scriptLength,setScriptLength]=React.useState(Settings.scriptLength());
+  const [scriptPlace,setScriptPlace]=React.useState(Settings.scriptPlace());
   const [collapsed,setCollapsed]=React.useState(()=>{
     // Below Everything (DetailLevel) the longer sections start folded to their one-line summary.
     const fold=!DetailLevel.at('everything');
@@ -685,7 +686,7 @@ function WineDNAScreen({nav,back,showPro}){
       if(text) setGenScripts(g=>({...g,[typeKey]:text}));
       else setScriptErr(e=>({...e,[typeKey]:(err&&err.message)||'Something went wrong.'}));
     });
-  },[typeIdx,allWines.length,scriptLength,scriptTry]);
+  },[typeIdx,allWines.length,scriptLength,scriptTry,scriptPlace]);
 
   /* Swipe */
   function onTouchStart(e){touchX.current=e.touches[0].clientX;touchY.current=e.touches[0].clientY;}
@@ -1075,6 +1076,17 @@ function WineDNAScreen({nav,back,showPro}){
                 </div>
               )}
             </div>
+            {/* Where it's for: the budget on a restaurant's wine list (the default) or in a shop. The words stay
+                the same; SommelierScript.fill swaps the amount, so switching costs no call. */}
+            <div role="tablist" aria-label="Where you'll use it" data-testid="script-place" style={{display:'flex',gap:6,marginBottom:10}}>
+              {[['list','At a restaurant'],['shop','In a shop']].map(([k,lab])=>{ const on=scriptPlace===k;
+                return <div key={k} role="tab" aria-selected={on} tabIndex={0} data-place={k}
+                  onClick={()=>{ setScriptPlace(k); Settings.setScriptPlace(k); }}
+                  onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setScriptPlace(k); Settings.setScriptPlace(k); } }}
+                  style={{padding:'5px 11px',borderRadius:14,cursor:'pointer',border:`1px solid ${on?t.col:T.line}`,background:on?_alpha(t.col,T.dark?0.22:0.12):'transparent'}}>
+                  <span style={{fontSize:13,fontWeight:on?700:500,color:on?T.ink:T.mid,fontFamily:C.P}}>{lab}</span>
+                </div>; })}
+            </div>
             {generatingScript===t.key?(
               <div style={{display:'flex',alignItems:'center',gap:8}}>
                 <div style={{width:14,height:14,borderRadius:7,border:`2px solid ${T.line}`,borderTopColor:t.col,animation:'dnaSpin .8s linear infinite',flexShrink:0}}/>
@@ -1089,6 +1101,7 @@ function WineDNAScreen({nav,back,showPro}){
                     <Btn primary small style={{background:t.col}} onClick={()=>setScriptTry(n=>n+1)}>Try again</Btn>
                   </div>
                   :<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,fontStyle:'italic',lineHeight:1.65}}>Writing…</div>}
+                {genScripts[t.key]&&(s=>s?<div data-testid="script-spend-note" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginBottom:10}}>{s.note}</div>:null)(SommelierScript.spend(t.wines,Regional.current(),scriptPlace))}
                 {genScripts[t.key]&&(
                   <Btn primary small style={{background:t.col,boxShadow:`0 3px 12px ${t.col}40`,marginTop:4}} onClick={()=>{
                     try{navigator.clipboard.writeText((genScripts[t.key]||'').replace(/"/g,''));setCopied(t.key);setTimeout(()=>setCopied(null),2000);}catch(e){}
