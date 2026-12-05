@@ -2,6 +2,29 @@
   "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new.",
   "versions": [
     {
+      "v": "1.11.6",
+      "items": [
+        {
+          "icon": "wine",
+          "title": "A budget for the wine list",
+          "text": "Your sommelier script now gives a restaurant price, worked out from what you spend in shops, with a tap to switch to the shop price.",
+          "open": { "screen": "profile", "label": "See my script" }
+        },
+        {
+          "icon": "star",
+          "title": "Had it at a restaurant?",
+          "text": "After a rating, tap where you had it: Home, Restaurant, Bar or a friend's. Prices paid out set your wine-list budget.",
+          "open": null
+        },
+        {
+          "icon": "map",
+          "title": "Umbria joins the region guide",
+          "text": "Orvieto, Montefalco and Cervaro now have their own region, with a page, a quiz and a pin on your wine map.",
+          "open": null
+        }
+      ]
+    },
+    {
       "v": "1.11.5",
       "items": [
         {
