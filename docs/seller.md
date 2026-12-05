@@ -416,3 +416,31 @@ variable when it's set (else `ELEVENLABS_MODEL`, as Teams does), so its narratio
 model without changing the guest's voice in Teams; the answer's `x-tts-model` header says which spoke. Not built: playing on with the screen locked (a browser may stop between clips), and a single
 downloadable file.
 
+
+## Fit 2.0 (from 5 Dec 2026)
+
+Martin's criteria (5 Dec 2026): the restaurant's existing list drives the pitch, not its gaps. Vinny first establishes the
+restaurant's DNA from its producers, appellations, price points, styles, exclusivity, sophistication and menu, and that says
+what it is likely to buy. His weighting, to be hand-set until outcomes can fit it: list alignment 30%, price and
+profitability 25%, placement or replacement 20% (gaps, swaps, glass substitutions, trade-ups, growing existing business; never
+ruled out for carrying the style already), style and food 10%, exclusivity and retail availability 10% (adjustable,
+different for spirits), selling attributes 5%. Weights shift with the kind of restaurant. A separate Agency Priority score
+(stock, brand priorities, profitability, incentives, the rep's own picks) is 15% of the recommendation against 85% fit,
+above a minimum fit. Selling objectives: pitch one wine, find a glass replacement, grow existing business, target a
+competitor's placement, agency incentives. The score stays explainable and the same every time: Vinny reads and judges
+once, the engine does the arithmetic.
+
+Built in steps so Martin can check each:
+
+1. **The restaurant's DNA** (built). `SellerDNA` in `seller-dna.js`, the card on the Brief. `read()` is counted from the list
+   and menu with no call. The kind of restaurant is an index from the median bottle against the median main, the list's
+   size, the share of dated wines eight or more years old, the share by the glass and how far the top of the list runs
+   above its middle; the rep's pick overrides it, and so does Vinny's read. Vinny's read is one call (`seller_dna`) kept
+   with the prospect. No score moves.
+2. Rescore in the six components, with swaps and the evidence ledger under those headings. Needs a positioning for each
+   catalogue producer (Vinny's classification, correctable by the agency).
+3. Agency Priority and the selling objectives. Brand priorities, profitability and incentives are the agency's to enter.
+4. Rewrite the Eloise and website-demo briefs, retake the site's pictures; by-the-glass-first folds into 2.
+
+Not possible from what Agency holds: targeting a competitor's placement (who supplies each wine on a list), seasonal
+placements (no dates), points and awards (no checked source).
