@@ -438,7 +438,7 @@ Built in steps so Martin can check each:
    above its middle; the rep's pick overrides it, and so does Vinny's read. Vinny's read is one call (`seller_dna`) kept
    with the prospect. No score moves.
    The card opens as a summary (the kind of place, one sentence, six figures with their ranges, the colour mix, the top
-   countries, regions and grapes, the houses they go deep with, and yes and no labels each with a few words of why) with the full read one tap away; the choice is kept on the device. A phone has a shorter summary of its own (one line a fact, the top two colours, countries and grapes, yes and no as pills with no reasons) and always opens on it.
+   countries, regions and grapes, the houses they go deep with, and yes and no labels each with a few words of why) with the full read one tap away; the choice is kept on the device. A phone has a shorter summary of its own (one line a fact, the top two colours, countries and grapes, yes and no as pills with no reasons) and always opens on it. In the full read Vinny's paragraphs are "The longer read", closed until tapped, under his one sentence and the yes and no labels: everything shown must be easy to take in and act on at a glance.
 2. Rescore in the six components, with swaps and the evidence ledger under those headings. Needs a positioning for each
    catalogue producer (Vinny's classification, correctable by the agency).
 3. Agency Priority and the selling objectives. Brand priorities, profitability and incentives are the agency's to enter.

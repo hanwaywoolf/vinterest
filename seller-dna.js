@@ -56,7 +56,9 @@ const SellerDNA = {
     ['yes','no'].forEach(k=>{ const xs=(Array.isArray(j[k])?j[k]:[]).map(x=>{ const o=x&&typeof x==='object'?x:{label:x}, t=s(o.label||o.t).replace(/[.!?]+$/,''), w=s(o.why).replace(/[.!?]+$/,'');
       return this._tag(t)?{t,why:w&&this._tag(w,90,16)?w:''}:null; }).filter(Boolean).slice(0,3); if(xs.length) out[k]=xs; });
     if(!out.philosophy&&!out.buys) return null; if(this.label(j.kind)) out.kind=j.kind; return out; },
-  tags(v,k){ return ((v&&v[k])||[]).map(x=>typeof x==='string'?{t:x,why:''}:x).filter(x=>x&&x.t); },
+  // A read written before the short labels has only sentences: its lead clause stands as the label and its "because" as the why.
+  tags(v,k){ const xs=((v&&v[k])||[]).map(x=>typeof x==='string'?{t:x,why:''}:x).filter(x=>x&&x.t); return xs.length?xs:((v&&v[k==='yes'?'buys':'avoids'])||[]).map(t=>this.brief(t)).filter(x=>x.t); },
+  brief(t){ t=String(t||'').trim(); const m=/^(.*?)(?:,\s*|\s+)(?:because|since)\s+(.*)$/i.exec(t); let head=(m?m[1]:t).replace(/\s+(?:are|is)\s+an?\s+\w+\s+yes$/i,'').replace(/\s+(?:are|is)\s+unlikely$/i,'').replace(/\s+(?:suits?|fits?)\s+(?:them|well|the list)(?:\s+well)?$/i,'').replace(/[.]$/,''), why=m?m[2].replace(/[.]$/,''):''; return {t:head,why:why?why[0].toUpperCase()+why.slice(1):''}; },
   _tag(t,max,words){ return t.length>=4&&t.length<=(max||44)&&t.split(' ').length<=(words||6)&&!/\d/.test(t)&&!SellerStory.HEDGE.test(t)&&!this.MONEY.test(t)&&!SellerVinny.SALES.test(t)&&!SellerVinny.SOURCE.test(t); },
   /* One sentence for the summary view: Vinny's own, else the first sentence of his longer read (a read kept before the summary existed). */
   line(v){ v=v||this.vinny(); if(!v) return ''; if(v.line) return v.line; const m=/^.*?[.!?](?=\s|$)/.exec(v.philosophy||''); return m?m[0]:''; },
