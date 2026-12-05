@@ -1253,7 +1253,13 @@ test('spirits show once each and go in a cocktail only as the same kind of thing
 test('on a phone the agency switch is in the Prospects menu', async ({ page }) => {
   await open(page, { width: 390, height: 844 });
   await page.click('[data-testid=seller-prospects]');
+  // Folded to one line, so the prospects under it are on the screen; it opens to the choices.
+  await expect(page.getByTestId('seller-agency-fold')).toContainText('Authentic'); await expect(page.locator('[data-testid=seller-agency-pick]')).toHaveCount(0);
+  await expect(page.locator('[data-testid=seller-prospect-row]').first()).toBeInViewport();
+  await page.getByTestId('seller-agency-fold').click();
   await expect(page.locator('[data-testid=seller-agency-rows] [data-testid=seller-agency-pick]')).toHaveCount(2);
+  // The menu scrolls inside the screen however long it gets.
+  expect(await page.getByTestId('seller-prospects-menu').evaluate((e) => getComputedStyle(e).overflowY === 'auto' && e.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
 });
 
 test("Martin's first notes: no past-their-best opening, the general list can be left out, and what they carry of ours is its own section", async ({ page }) => {
