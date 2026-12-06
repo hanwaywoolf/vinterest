@@ -506,7 +506,23 @@ Built in steps so Martin can check each:
    empty one, so no real producer list is public.
    Still open in this step for Martin to check: the weights by kind, the positions file, and whether a vermouth belongs
    beside dessert (it no longer answers the Port or sweet-pour openings).
-3. Agency Priority and the selling objectives. Brand priorities, profitability and incentives are the agency's to enter.
+3. **Agency Priority and the aim of the visit** (built, 6 Dec 2026; `seller-priority.js`). Neither moves a fit score:
+   they put the shortlist in order, among bottles that already fit (the shortlist's own minimum).
+   - `SellerPriority` is a wine's priority out of 100: brand priority 30 (every wine from that producer), on incentive
+     25, strong margin for us 15, the rep's own pick 15, and stock to move 15 (cases in the warehouse, full at 20). The
+     first four are switches on a wine card, since Agency holds none of them; stock is counted. Brand priorities,
+     incentives and margins are shared with colleagues when signed in (`agency_notes` kind `priority`, migration
+     `0018`: `b:<producer>` true, `w:<wine id>` `{incentive, margin}`); a rep's picks stay on their device.
+   - The order is 85% fit and 15% priority (`SHARE`).
+   - `SellerAim` is what the visit is for, chosen per prospect on the Brief and the Shortlist (`note('aim')`, each
+     agency's own): Best fit; A glass pour (a glass swap +15, a possible pour +10); Grow what they buy (a house they
+     buy from us +15, a house on their list +10); Our priorities (priority counts 40%); One wine (the rep's choice from
+     a wine card, else the top bottle, with two in reserve).
+   - A shortlisted bottle carries tags for why it is where it is (Brand priority, On incentive, A glass swap). None of
+     it is on the leave-behind.
+   - The supply penalties stay in the fit as they were, so a last case still can't lead.
+   Still open for Martin: the five weights, the 15% and 40% shares, the bonuses, and whether profitability should be a
+   figure from the agency's own costs once a catalogue feed carries them. Vinny's words don't yet follow the aim.
 4. Rewrite the Eloise and website-demo briefs, retake the site's pictures; by-the-glass-first folds into 2.
 
 Not possible from what Agency holds: targeting a competitor's placement (who supplies each wine on a list), seasonal

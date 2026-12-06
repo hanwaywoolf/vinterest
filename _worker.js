@@ -714,7 +714,9 @@ async function handleAgency(request, env) {
     if (b.op === "notes_save") {
       const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;
       const fits = kind === "story" ? v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 12000
-        : kind === "position" ? v === null || AGENCY_TIERS.includes(v) : false;
+        : kind === "position" ? v === null || AGENCY_TIERS.includes(v)
+        // Agency Priority (seller-priority.js): a brand priority is b:<producer> and true; a wine's flags are w:<id> and {incentive, margin}. Null takes it back.
+        : kind === "priority" ? v === null || (key.startsWith("b:") ? v === true : key.startsWith("w:") && typeof v === "object" && !Array.isArray(v) && Object.keys(v).every((k) => ["incentive", "margin"].includes(k) && v[k] === 1)) : false;
       if (!/^[a-z0-9-]{1,40}$/.test(agency) || !key || key.length > 200 || !fits) return json(400, { error: "Bad request." });
       const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" },
         body: JSON.stringify({ agency, kind, key, value: v, updated_by: who, updated_at: new Date().toISOString() }) });

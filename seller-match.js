@@ -370,8 +370,12 @@ const SellerMatch = {
   /* The bottles to take to the meeting: best fit first, but no more than PER_HOUSE from one house or PER_OPEN for one
      opening, so the visit covers the list rather than making one point six times. */
   SHORT_MAX:12, SHORT_MIN:3, SHORT_CAP:20, MORE:8, NAMES:3, PER_HOUSE:2, PER_OPEN:1,
-  _auto(n=this.SHORT_MAX){ const picked=[], house={}, open={};
-    this.all().filter(f=>!f.out&&f.fills.length&&f.score>=this.SHOW-10).forEach(f=>{ if(picked.length>=n||(f.score<this.SHOW&&picked.length>=this.SHORT_MIN)) return; const h=f.item.supplier||f.item.producer, first=f.fills.find(o=>o.kind!=='house')||f.fills[0];
+  /* The bottles that could be suggested, in the order they are offered: by fit alone for the earlier scoring, and for
+     a prospect a rep loaded by fit and Agency Priority in their shares, then what the visit's aim adds (seller-priority.js). */
+  _ranked(aim){ const xs=this.all().filter(f=>!f.out&&f.fills.length&&f.score>=this.SHOW-10); if(!this.v2()||typeof SellerAim==='undefined') return xs;
+    const a=aim||SellerAim.get(), r=new Map(xs.map(f=>[f,SellerAim.rank(f,a).rank])); return xs.slice().sort((x,y)=>r.get(y)-r.get(x)||y.score-x.score); },
+  _auto(n=this.SHORT_MAX){ const picked=[], house={}, open={}; if(this.v2()&&typeof SellerAim!=='undefined'&&SellerAim.get().id==='one') n=Math.min(n,SellerAim.ONE);
+    this._ranked().forEach(f=>{ if(picked.length>=n||(f.score<this.SHOW&&picked.length>=this.SHORT_MIN)) return; const h=f.item.supplier||f.item.producer, first=f.fills.find(o=>o.kind!=='house')||f.fills[0];
       if((house[h]||0)>=this.PER_HOUSE||(open[first.k]||0)>=this.PER_OPEN) return; if(picked.some(p=>p.item.producer===f.item.producer&&p.item.name===f.item.name)) return; if(picked.some(p=>(p.item.supplier||p.item.producer)===h&&p.primary.k===first.k)) return; // one house answers an opening once
       house[h]=(house[h]||0)+1; open[first.k]=(open[first.k]||0)+1; picked.push({...f,primary:first}); });
     return picked; },
@@ -381,6 +385,9 @@ const SellerMatch = {
   edits(){ const e=SellerProspect.noted('short'), a=x=>Array.isArray(x)?x.filter(s=>typeof s==='string'):[]; return {add:a(e&&e.add),drop:a(e&&e.drop)}; },
   shortlist(n=this.SHORT_MAX){ const e=this.edits(), drop=new Set(e.drop), out=this._auto(n).filter(f=>!drop.has(f.item.id)), has=new Set(out.map(f=>f.item.id));
     e.add.forEach(id=>{ if(has.has(id)||out.length>=this.SHORT_CAP) return; const f=this.all().find(x=>x.item.id===id); if(!f||f.out) return; has.add(id); out.push({...f,primary:f.fills.find(o=>o.kind!=='house')||f.fills[0]||null,added:true}); });
+    if(this.v2()&&typeof SellerAim!=='undefined'){ const aim=SellerAim.get(), one=SellerAim.theOne();
+      if(one&&!has.has(one)&&!drop.has(one)){ const f=this.all().find(x=>x.item.id===one); if(f&&!f.out) out.push({...f,primary:f.fills.find(o=>o.kind!=='house')||f.fills[0]||null}); }
+      const r=new Map(out.map(f=>[f,SellerAim.rank(f,{...aim,wine:one}).rank])); return out.sort((x,y)=>r.get(y)-r.get(x)||y.score-x.score); }
     return out.sort((a,b)=>b.score-a.score); },
   _tell(){ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
   canShort(id){ const f=this.all().find(x=>x.item.id===id); return !!f&&!f.out; },

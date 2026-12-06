@@ -1628,6 +1628,9 @@ test('the Worker keeps shared stories and positioning behind the sign-in and che
     expect((await call({ op: 'notes_list' })).status).toBe(401); expect((await call({ op: 'notes_save', agency: 'awsm', kind: 'position', key: 'x', value: 'icon' })).status).toBe(401); expect(seen).toEqual([]);
     for (const bad of [{ agency: 'AWSM', kind: 'position', key: 'x', value: 'icon' }, { agency: 'awsm', kind: 'other', key: 'x', value: 'icon' }, { agency: 'awsm', kind: 'position', key: '', value: 'icon' }, { agency: 'awsm', kind: 'position', key: 'x', value: 'grand' }, { agency: 'awsm', kind: 'story', key: 'x', value: 'text' }, { agency: 'awsm', kind: 'story', key: 'x', value: { story: 'y'.repeat(13000) } }])
       expect((await call({ op: 'notes_save', ...bad }, me)).status).toBe(400);
+    for (const bad of [{ key: 'b:casa', value: { incentive: 1 } }, { key: 'w:a-1', value: true }, { key: 'w:a-1', value: { incentive: 1, other: 1 } }, { key: 'x:a-1', value: true }]) expect((await call({ op: 'notes_save', agency: 'awsm', kind: 'priority', ...bad }, me)).status).toBe(400);
+    for (const ok of [{ key: 'b:casa', value: true }, { key: 'w:a-1', value: { incentive: 1, margin: 1 } }, { key: 'w:a-1', value: null }]) expect((await call({ op: 'notes_save', agency: 'awsm', kind: 'priority', ...ok }, me)).status).toBe(200);
+    seen.length = 0;
     expect(seen).toEqual([]);
     const ok = await call({ op: 'notes_save', agency: 'awsm', kind: 'position', key: 'house', value: 'icon', updated_by: 'someone-else' }, me); expect(ok.status).toBe(200); expect(ok.j.updated_at).toBe('t1');
     expect(seen[0].path).toBe('agency_notes?on_conflict=agency,kind,key'); expect(seen[0].body).toMatchObject({ agency: 'awsm', kind: 'position', key: 'house', value: 'icon', updated_by: 'carey' });
@@ -1723,4 +1726,45 @@ test("the Worker's score search keeps only a known critic, this year's wine and 
     const second = await call({ op: 'acclaim_find', agency: 'awsm', key: 'a-1|2021', wine }, me); expect(second.j.cached).toBe(true); expect(asked).toBe(1); expect(second.j.value.items).toEqual(first.j.value.items);
     const list = await call({ op: 'notes_list' }, me); expect(JSON.stringify(list.j)).not.toContain('usage');
   } finally { globalThis.fetch = real; }
+});
+
+test('Agency Priority and the aim of the visit put the shortlist in order and never move a fit score', async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**chgwebmedia**', (r) => r.abort()); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-brief]');
+  // The sample keeps the earlier scoring: no aim to choose, the shortlist by fit alone.
+  expect(await page.locator('[data-testid=seller-aim]').count()).toBe(0);
+  expect(await page.evaluate(() => { const s = SellerMatch.shortlist().map((f) => f.score); return SellerAim.on() === false && s.every((x, k) => !k || s[k - 1] >= x); })).toBe(true);
+  const r = await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const scores = () => JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score])), ids = () => SellerMatch.shortlist().map((f) => f.item.id), was = scores(), base = ids();
+    const last = SellerMatch.shortlist().slice(-1)[0], i = last.item, p0 = SellerPriority.of(i);
+    ['brand', 'incentive', 'margin', 'pick'].forEach((k) => SellerPriority.set(i, k, true)); const p1 = SellerPriority.of(i), sib = SellerCatalogue.wines().find((x) => x.id !== i.id && x.producer === i.producer);
+    SellerAim.set('push'); const pushed = ids(), same1 = scores() === was;
+    SellerAim.set('glass'); const g = SellerMatch.shortlist(), glassAny = g.some((f) => f.fills.some((o) => o.kind === 'glass')), glassFirst = g[0].fills.some((o) => o.kind === 'glass');
+    SellerAim.set('grow'); const gr = SellerMatch.shortlist(), growAny = gr.some((f) => f.house), growFirst = !!gr[0].house;
+    const pickId = SellerMatch.all().filter((f) => !f.out && !base.includes(f.item.id))[0].item.id; SellerAim.set('one', pickId); const one = ids(), theOne = SellerAim.theOne();
+    const local = SellerPriority.local(); SellerPriority.take(SellerAgency.id(), 'w:' + i.id, null); SellerPriority.take(SellerAgency.id(), 'b:' + SellerPriority.bkey(i), null); const after = SellerPriority.flags(i);
+    SellerAim.set('fit'); SellerPriority.set(i, 'pick', false);
+    return { same1, same2: scores() === was, base, id: i.id, p0: p0.score, p1: p1.score, stock: p0.lines.find((l) => l.id === 'stock').pts, sibBrand: sib ? SellerPriority.flags(sib).brand : true, sibInc: sib ? SellerPriority.flags(sib).incentive : false,
+      pushed, glassAny, glassFirst, growAny, growFirst, one, pickId, theOne, local, after, back: ids().join() === base.join(), line: SellerAim.order() }; });
+  expect(r.same1).toBe(true); expect(r.same2).toBe(true);                                 // no flag and no aim rescored anything
+  expect(r.p0).toBe(r.stock); expect(r.p1).toBe(r.stock + 85);                            // unset, a wine earns only its stock; the four switches add 30, 25, 15 and 15
+  expect(r.sibBrand).toBe(true); expect(r.sibInc).toBe(false);                            // a brand priority is the producer's, an incentive the wine's
+  expect(r.pushed.indexOf(r.id)).toBeGreaterThanOrEqual(0); expect(r.pushed.indexOf(r.id)).toBeLessThan(r.base.indexOf(r.id)); // the last bottle moves up when our priorities lead
+  if (r.glassAny) expect(r.glassFirst).toBe(true); if (r.growAny) expect(r.growFirst).toBe(true);
+  expect(r.one[0]).toBe(r.pickId); expect(r.theOne).toBe(r.pickId); expect(r.one.length).toBeLessThanOrEqual(4); // the one to place, the reserve, and it
+  expect(r.local.some((x) => x.kind === 'priority' && x.key === 'w:' + r.id && x.value.incentive === 1 && x.value.margin === 1)).toBe(true); expect(r.local.some((x) => x.key.startsWith('b:') && x.value === true)).toBe(true);
+  expect(r.local.some((x) => /pick/.test(JSON.stringify(x)))).toBe(false);                 // a rep's own picks stay on their device
+  expect(r.after).toMatchObject({ brand: false, incentive: false, margin: false });       // a colleague taking one back takes it back here
+  expect(r.back).toBe(true); expect(r.line).toBe('Best fit first.');
+  // On screen: the aim on the Brief, the switches on a wine card, the tags on the shortlist.
+  await expect(page.locator('[data-testid=seller-aim]').first()).toBeVisible();
+  await page.click('[data-testid=seller-aim-glass]'); await expect(page.locator('[data-testid=seller-aim]').first()).toHaveAttribute('data-aim', 'glass');
+  await page.click('[data-testid=seller-aim-fit]');
+  await page.click('[data-testid=seller-tab-shortlist]'); await page.locator('[data-testid=seller-bottle-name]').first().click();
+  const card = page.locator('[data-testid=seller-card]'); await expect(card.locator('[data-testid=seller-priority]')).toBeVisible();
+  await card.locator('[data-testid=seller-priority-incentive]').click(); await expect(card.locator('[data-testid=seller-priority-incentive]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('[data-testid=seller-card-close]');
+  await expect(page.locator('[data-testid=seller-bottle]').first().locator('[data-testid=seller-priority-tags]')).toContainText('On incentive');
+  expect(errors).toEqual([]);
 });
