@@ -569,9 +569,14 @@ Carey, 5 Dec 2026, on the table above: "build all of them."
   years from the vintage", "Keeps 2 to 3 years") and `serve(i)` joins it with the temperature. It is Serving and
   keeping in the pitch, a line under the bottle on the cheat sheet and a line on the phone's Meeting card. What to
   bring already showed the temperature.
-- **Classification.** `SellerMatch.classed(i)` reads the designation: DOCG and DOCa are the top tier, AOC/AOP, DOC,
-  DO, PDO and VQA are appellation wines, and a table wine, a country wine, an IGP or an AVA is nothing to say. It is a
-  line in a fit's selling points (fit 2.0 only).
+- **Classification.** `SellerMatch.classed(i)` reads the designation by its country (`CLASS_BY`), since the same
+  letters mean different things: France's AOC/AOP, Italy's DOCG, Spain's DOCa (Rioja and Priorat, whatever the sheet
+  prints), Portugal's DOC, a Greek or UK PDO and Canada's VQA are the country's highest classification; Italy's DOC
+  and Spain's DO are protected appellations one step under it and earn a little less. An IGP, IGT, Vin de France, a
+  US AVA, a Chilean DO or a table wine only says where the grapes grew and earns nothing; nothing is ever counted
+  against a wine for its designation (plenty of serious wines are IGT). The line says what the tier is ("AOC
+  Champagne: France's highest classification"), never what the wine isn't (Carey, 6 Dec 2026). It is a line in a
+  fit's selling points (fit 2.0 only).
 - **The producer's logo** (`houseLogo`) is on the wine card's paper head and over each bottle's name on the
   leave-behind, hidden if the picture doesn't load or is the same file as the bottle shot. Not checked by eye: the
   agency's image host can't be reached from the build environment.

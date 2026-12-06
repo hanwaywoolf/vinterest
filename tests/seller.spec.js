@@ -1544,12 +1544,25 @@ test("what the product sheet holds reaches the rep: measured figures, serving an
     const ws = SellerCatalogue.wines(), m = ws.filter((i) => i.measured), sweet = m.find((i) => i.measured.sweet), acid = m.find((i) => i.measured.acid);
     const fits = ws.map((i) => SellerMatch.fit(i)).filter((f) => f && f.parts), cls = fits.flatMap((f) => f.parts.flatMap((p) => p.lines)).filter((l) => /^(DOCG|DOCa|AOC|DOC|DO|PDO|VQA)\b/.test(l.text));
     return { before, measured: m.length, sweetOk: sweet && sweet.style.sweet === SellerMeasure.sweet(Number(sweet.sugar), sweet.type), acidStep: m.filter((i) => i.measured.acid).every((i) => Math.abs(i.style.acid - (i.estimated.acid || 3)) <= 1),
-      stable: SellerCatalogue.wines()[0] === SellerCatalogue.wines()[0], cls: cls.length, table: SellerMatch.classed({ designation: 'Table wine' }), docg: SellerMatch.classed({ designation: 'Denominazione di origine controllata e garantita (DOCG)' }),
+      stable: SellerCatalogue.wines()[0] === SellerCatalogue.wines()[0], cls: cls.length, table: SellerMatch.classed({ designation: 'Table wine' }), docg: SellerMatch.classed({ country: 'Italy', designation: 'Denominazione di origine controllata e garantita (DOCG)' }),
+      aoc: SellerMatch.classed({ country: 'France', designation: '(AOC/AOP) Appellation origine controlée/protégée', appellation: 'Champagne' }),
+      itDoc: SellerMatch.classed({ country: 'Italy', designation: 'DOP/DOC Denominazione di orgine controllata / protetta' }),
+      ptDoc: SellerMatch.classed({ country: 'Portugal', designation: 'Denominação de origem controlada (DOC)' }),
+      rioja: SellerMatch.classed({ country: 'Spain', designation: 'Denominación de origen (DO)', appellation: 'Rioja' }),
+      esDo: SellerMatch.classed({ country: 'Spain', designation: 'Denominación de origen (DO)', appellation: 'Rueda' }),
+      none: [{ country: 'France', designation: '(VDP/IGP) Vin de pays/Indication géographique protégée' }, { country: 'France', designation: 'Wine of France' }, { country: 'Italy', designation: 'IGP/IGT Indicazione Geografica protetta / tipica' },
+        { country: 'Chile', designation: 'Denominación de origen (DO)' }, { country: 'United States', designation: 'American Viticultural Areas (AVA)' }, { country: 'United Kingdom', designation: 'Protected geographical indication (PGI)' }].map((x) => SellerMatch.classed(x)),
+      faint: cls.filter((l) => /not a table wine/i.test(l.text)).length,
       keep: [SellerMatch.keep({ ageing: 'Drink now or keep 6 years following the vintage.' }), SellerMatch.keep({ ageing: '2 to 3 years' }), SellerMatch.keep({ ageing: 'Ready to drink' }), SellerMatch.keep({})],
       served: SellerMatch.shortlist().filter((f) => SellerMatch.serve(f.item).length).length, food: SellerMatch.shortlist().filter((f) => SellerMatch.producerFood(f.item)).length,
       logo: (SellerMatch.shortlist().find((f) => f.item.houseLogo && f.item.houseLogo !== f.item.img) || { item: {} }).item.id || null }; });
   expect(r.before).toBe(0); expect(r.measured).toBeGreaterThan(10); expect(r.sweetOk).toBe(true); expect(r.acidStep).toBe(true); expect(r.stable).toBe(true);
   expect(r.cls).toBeGreaterThan(5); expect(r.table).toBe(null); expect(r.docg).toMatchObject({ label: 'DOCG', top: true });
+  // A designation is read by its country: AOC is France's top step, DOC Italy's second and Portugal's first.
+  expect(r.aoc).toMatchObject({ label: 'AOC', top: true, place: 'Champagne' }); expect(r.aoc.what).toMatch(/France's highest classification/);
+  expect(r.itDoc).toMatchObject({ label: 'DOC', top: false }); expect(r.itDoc.what).toMatch(/one step under DOCG/); expect(r.ptDoc).toMatchObject({ label: 'DOC', top: true });
+  expect(r.rioja).toMatchObject({ label: 'DOCa', top: true }); expect(r.esDo).toMatchObject({ label: 'DO', top: false });
+  expect(r.none.every((x) => x === null)).toBe(true); expect(r.faint).toBe(0);
   expect(r.keep).toEqual(['Drink now, or keep 6 years from the vintage', 'Keeps 2 to 3 years', 'Drink now', null]);
   await page.getByTestId('seller-tab-shortlist').click();
   if (r.served) { await expect(page.getByTestId('seller-serve').first()).toBeVisible(); await expect(page.getByTestId('seller-serve').first()).toContainText(/Serve at about \d+°C|Keeps|Drink now|ageing/i); }
