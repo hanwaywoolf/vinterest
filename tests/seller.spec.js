@@ -1707,13 +1707,14 @@ test("the Worker's score search keeps only a known critic, this year's wine and 
     const p = u.split('/rest/v1/')[1]; seen.push({ path: p, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
     if (init.method === 'POST') { stored = JSON.parse(init.body); return new Response('', { status: 201 }); }
     return new Response(JSON.stringify(stored && p.includes('kind=eq.acclaim') ? [{ value: stored.value, updated_at: 't' }] : stored ? [stored] : []), { status: 200, headers: { 'content-type': 'application/json' } }); };
-  const env = { AGENCY_USERS: '{"carey":"grape-press-1"}', SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ANTHROPIC_API_KEY: 'sk', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
+  const env = { AGENCY_USERS: '{"carey":"grape-press-1"}', SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ANTHROPIC_API_KEY: 'sk', ACCLAIM_SEARCH: '1', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
   const call = async (b, auth) => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(b) }), env, { waitUntil() {} }); return { status: r.status, j: await r.json() }; };
   const me = 'carey:grape-press-1', wine = { producer: 'Casa Example', name: 'Rosso', vintage: '2021', country: 'Italy', type: 'red' };
   try {
     expect((await call({ op: 'acclaim_find', agency: 'awsm', key: 'a-1|2021', wine })).status).toBe(401); expect(asked).toBe(0);
     expect((await call({ op: 'acclaim_find', agency: 'awsm', key: '', wine }, me)).status).toBe(400);
     expect((await call({ op: 'notes_save', agency: 'awsm', kind: 'acclaim', key: 'a-1|2021', value: { items: [] } }, me)).status).toBe(400); // only the server writes these
+    env.ACCLAIM_SEARCH = ''; const held = await call({ op: 'acclaim_find', agency: 'awsm', key: 'a-1|2021', wine }, me); expect(held.j.off).toBe(true); expect(asked).toBe(0); expect(stored).toBeFalsy(); env.ACCLAIM_SEARCH = '1'; // held: no search, nothing stored
     const first = await call({ op: 'acclaim_find', agency: 'awsm', key: 'a-1|2021', wine }, me);
     expect(first.status).toBe(200); expect(first.j.cached).toBe(false); expect(asked).toBe(1);
     expect(first.j.value.items).toEqual([{ by: 'James Suckling', points: '94', url: 'https://www.jamessuckling.com/x' }, { by: 'Decanter World Wine Awards', award: 'Gold medal', year: '2023', url: 'https://decanter.com/a' }]);

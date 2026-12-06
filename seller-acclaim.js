@@ -38,13 +38,13 @@ const SellerAcclaim={
   best(i){ const xs=this.of(i).filter(x=>x.award||+x.points>=this.GOOD||(/^\d{2}(\.\d)?$/.test(x.points)&&+x.points<=20&&+x.points>=17)); return xs.sort((a,b)=>(+b.points||0)-(+a.points||0))[0]||null; },
   can(){ return typeof SellerCloud!=='undefined'&&SellerCloud.signedIn(); },
   /* Look one wine up, once: the shared space answers from its own record when another rep's brief already asked. */
-  find(i){ if(!this.can()||!i||i.type==='spirit'||i.type==='beer'||this.searched(i)) return Promise.resolve(false);
+  find(i){ if(this._off||!this.can()||!i||i.type==='spirit'||i.type==='beer'||this.searched(i)) return Promise.resolve(false);
     const ag=SellerAgency.id(), k=this.key(i), id=this._id(ag,k); if(this._busy[id]) return this._busy[id];
     const wine={producer:i.producer||'',name:i.name||'',vintage:i.vintage||'',region:i.region||'',country:i.country||'',type:i.type||'',appellation:i.appellation||i.sub||''};
-    this._busy[id]=SellerCloud.acclaim(ag,k,wine).then(r=>{ this.take(ag,k,r&&r.value,true); return true; },()=>false).finally(()=>{ delete this._busy[id]; });
+    this._busy[id]=SellerCloud.acclaim(ag,k,wine).then(r=>{ if(r&&r.off){ this._off=true; return false; } this.take(ag,k,r&&r.value,true); return true; },()=>false).finally(()=>{ delete this._busy[id]; });
     return this._busy[id]; },
   /* A shortlist's worth, a few at a time. Resolves to how many were looked up; never rejects. */
-  async findFor(items){ const todo=(items||[]).filter(i=>i&&!this.searched(i)&&i.type!=='spirit'&&i.type!=='beer'); if(!this.can()||!todo.length) return 0; let next=0, n=0;
+  async findFor(items){ const todo=(items||[]).filter(i=>i&&!this.searched(i)&&i.type!=='spirit'&&i.type!=='beer'); if(this._off||!this.can()||!todo.length) return 0; let next=0, n=0;
     const worker=async()=>{ while(next<todo.length){ const i=todo[next++]; if(await this.find(i)) n++; } };
     await Promise.all(Array.from({length:Math.min(this.AT_ONCE,todo.length)},worker)); if(n){ try{ SellerMatch._tell(); }catch(e){} } return n; },
 };

@@ -700,6 +700,8 @@ async function handleAgency(request, env) {
       if (!had.ok) return fail(had);
       const row = (await had.json())[0], pub = (v) => ({ items: (v && v.items) || [], at: (v && v.at) || null });
       if (row && row.value && Date.now() - (Number(row.value.at) || 0) < ACCLAIM_FRESH_MS) return json(200, { value: pub(row.value), cached: true });
+      // The web search is off unless ACCLAIM_SEARCH is "1" (Carey, 6 Dec 2026: held while testing). What was found before is still served.
+      if (env.ACCLAIM_SEARCH !== "1") return json(200, row && row.value ? { value: pub(row.value), cached: true } : { off: true });
       if (!env.ANTHROPIC_API_KEY) return json(503, { error: "The search isn't set up.", code: "no_key" });
       const found = await acclaimSearch(w, env);
       if (found.error) return json(502, { error: "The search couldn't be run just now.", code: "search_failed" });
