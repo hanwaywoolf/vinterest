@@ -52,6 +52,8 @@ try {
       for (const d of R.dropped) console.log(`  left out: ${d.where}: ${d.why}`);
       if (R.missing.length) console.log(`  not written: ${R.missing.join(', ')}`);
       console.log(line(t, r.calls.length));
+      // Two writers (seller_brief and seller_wine) can run on two models: what each one cost.
+      { const by = {}; for (const c of r.calls) (by[c.model] = by[c.model] || []).push(c); if (Object.keys(by).length > 1) for (const m of Object.keys(by)) console.log('  ' + line(sum(by[m]), by[m].length).trim()); }
       if (process.env.SELLER_RAW) fs.writeFileSync(process.env.SELLER_RAW, JSON.stringify(r.raw, null, 1));
       const file = out || `data/seller-brief-${seed}-vinny.json`;
       fs.writeFileSync(file, JSON.stringify({ ...r.doc, model, usage: u }, null, 1) + '\n'); console.log(`  written to ${file}`);

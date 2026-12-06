@@ -566,7 +566,7 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
 function SellerAimCard({slim,style}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [busy,setBusy]=React.useState(false); if(!SellerAim.on()) return null; const aim=SellerAim.get(), info=SellerAim.info(), one=SellerAim.theOne(), f=one&&SellerMatch.all().find(x=>x.item.id===one);
   // The pitches were written for another aim: say so once, with the rewrite one tap away (SellerVinny.stale).
   const stale=SellerMatch.writer()==='vinny'?SellerVinny.stale():null, writing=busy||SellerVinny.writing();
-  const rewrite=()=>{ setBusy(true); SellerVinny.write().then(()=>SellerMatch.pick('vinny')).catch(()=>{}).then(()=>setBusy(false)); };
+  const rewrite=()=>{ setBusy(true); SellerVinny.write({aim:true}).then(()=>SellerMatch.pick('vinny')).catch(()=>{}).then(()=>setBusy(false)); };
   const pill=([id,label])=>{ const on=aim.id===id; return <span key={id} role="button" tabIndex={0} data-pill data-testid={'seller-aim-'+id} aria-pressed={on} onClick={()=>SellerAim.set(id)} onKeyDown={e=>{ if(e.key==='Enter') SellerAim.set(id); }} style={{..._sCaps,lineHeight:1.35,padding:phone?'12px 13px':'7px 12px',border:`1px solid ${on?acc:_sLine}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>; };
   return <div data-testid="seller-aim" data-aim={aim.id} style={{margin:slim?'12px 0 0':'0 0 16px',...style}}>
     <div data-cap style={{..._sCaps,color:T.mid,marginBottom:8}}>What is this visit for?</div>
