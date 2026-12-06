@@ -465,6 +465,60 @@ async function handleTeamSuper(request, env) {
    route, `op`: login, list, save (the prospect whole, and its brief when the call carries one), remove. Everyone who
    can sign in sees every prospect: an agency's own account, seeing only its own, is still to come. */
 const AGENCY_TIERS = ["volume", "value", "estate", "premium", "icon"];
+/* Critics' scores and awards for one wine, by one web search (the /agency-api op acclaim_find). The prompt is
+   written here from the wine's fields, never by the client. What comes back is kept only when it names a critic or
+   competition on ACCLAIM_KNOWN (a shop's own "95 points" never counts), is for this wine's year, and points at a
+   page the search really returned. A record is good for ACCLAIM_FRESH_MS, then a new brief may look again. */
+const ACCLAIM_FRESH_MS = 180 * 86400000, ACCLAIM_MAX_TOKENS = 1500, ACCLAIM_UPSTREAM_MS = 45000;
+const ACCLAIM_KNOWN = /\b(wine spectator|wine advocate|robert parker|parker|james suckling|suckling|decanter( world wine awards)?|vinous|antonio galloni|wine enthusiast|jancis robinson|jeb dunnuck|wine (&|and) spirits|falstaff|gambero rosso|gu[ií]a pe[nñ][ií]n|pe[nñ][ií]n|tim atkin|platter'?s?|halliday|bob campbell|winealign|wine align|iwsc|international wine (&|and) spirit competition|iwc|international wine challenge|concours mondial( de bruxelles)?|mundus vini|wine access|natalie maclean|bibenda|doctor wine|veronelli|luca maroni|la revue du vin de france|rvf|bettane ?(\+|&|et) ?desseauve|guide hachette)\b/i;
+function acclaimClean(items, content, vintage) {
+  const hosts = new Set();
+  for (const b of content || []) { const rs = b && b.type === "web_search_tool_result" && Array.isArray(b.content) ? b.content : []; for (const r of rs) { try { hosts.add(new URL(r.url).host.replace(/^www\./, "")); } catch (e) {} } }
+  const out = [];
+  for (const x of Array.isArray(items) ? items : []) {
+    if (!x || typeof x !== "object") continue;
+    const by = _clean(x.by, 60); if (!by || !ACCLAIM_KNOWN.test(by)) continue;
+    let u; try { u = new URL(String(x.url)); } catch (e) { continue; }
+    if (u.protocol !== "https:" || !hosts.has(u.host.replace(/^www\./, ""))) continue;
+    const v = String(x.vintage || "").trim(); if (vintage ? v !== vintage : /^(19|20)\d{2}$/.test(v)) continue;
+    const n = Number(x.points), points = n >= 80 && n <= 100 ? String(Math.round(n)) : n >= 14 && n <= 20 ? String(Math.round(n * 2) / 2) : "", award = _clean(x.award, 80);
+    if (!points && !award) continue;
+    if (out.some((o) => o.by.toLowerCase() === by.toLowerCase())) continue;
+    out.push({ by, ...(points ? { points } : {}), ...(award ? { award } : {}), ...(/^(19|20)\d{2}$/.test(String(x.year || "")) ? { year: String(x.year) } : {}), url: u.href.slice(0, 500) });
+    if (out.length === 4) break;
+  }
+  return out;
+}
+async function acclaimSearch(w, env) {
+  const model = env.ACCLAIM_MODEL || env.PRICE_MODEL || "claude-sonnet-4-6", tool = { type: "web_search_20250305", name: "web_search", max_uses: 2 };
+  const vintage = /^(19|20)\d{2}$/.test(String(w.vintage || "")) ? String(w.vintage) : "";
+  const prompt =
+    `Find critics' scores and competition awards for this exact wine${vintage ? " and vintage" : ""}.\n` +
+    `Wine: ${_clean(w.producer)} ${_clean(w.name)} ${vintage || "(non-vintage)"}. ${_clean(w.appellation)} ${_clean(w.region)}, ${_clean(w.country, 40)}. Type: ${_clean(w.type, 20)}.\n` +
+    `Count only a score from a named wine critic or publication (Wine Spectator, Wine Advocate, James Suckling, Decanter, Vinous, Wine Enthusiast, Jancis Robinson, Jeb Dunnuck, Falstaff, Gambero Rosso, Guía Peñín, Tim Atkin, Halliday, WineAlign and the like) or a medal or trophy from a named competition (Decanter World Wine Awards, IWSC, International Wine Challenge, Concours Mondial de Bruxelles, Mundus Vini). ` +
+    `Never a shop's own rating, a crowd rating (Vivino, CellarTracker) or a score for another wine of the same house. ${vintage ? `Only the ${vintage} vintage: a score for another year does not count.` : "It has no vintage, so only scores given to the non-vintage wine."} Each one needs the page you found it on.\n` +
+    `Return ONLY JSON, no markdown: {"found":true,"items":[{"by":"the critic, publication or competition","points":NUMBER or null,"award":"e.g. Gold medal" or null,"vintage":"${vintage || "NV"}","year":"the year of the competition, or null","url":"the page you found it on"}]}\n` +
+    `If you find none you are sure of, return {"found":false}.`;
+  const messages = [{ role: "user", content: prompt }], abort = new AbortController(), timer = setTimeout(() => abort.abort(), ACCLAIM_UPSTREAM_MS);
+  const usage = { model, input: 0, output: 0, searches: 0 };
+  try {
+    let data = null;
+    for (let turn = 0; turn < 2; turn++) {
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: abort.signal,
+        headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({ model, max_tokens: ACCLAIM_MAX_TOKENS, messages, tools: [tool] }) });
+      data = await r.json();
+      if (!r.ok) return { error: true };
+      const u = data.usage || {}; usage.input += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); usage.output += u.output_tokens || 0;
+      usage.searches += (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
+      if (data.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: data.content });
+    }
+    const text = (data.content || []).filter((x) => x.type === "text").map((x) => x.text).join(""), s = text.indexOf("{"), e = text.lastIndexOf("}");
+    let parsed = null; try { parsed = s >= 0 && e > s ? JSON.parse(text.slice(s, e + 1)) : null; } catch (err) {}
+    return { items: parsed && parsed.found !== false ? acclaimClean(parsed.items, data.content, vintage) : [], usage };
+  } catch (e) { return { error: true }; } finally { clearTimeout(timer); }
+}
 const AGENCY_MAX_BYTES = 1536 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
 const AGENCY_CATALOGUE_MAX = 20000; // the most listings one market's catalogue is read to
 function agencyUsers(env) { try { const j = JSON.parse(env.AGENCY_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
@@ -633,7 +687,27 @@ async function handleAgency(request, env) {
     // a wine's story and a producer's positioning, one row per agency, kind and key, the later save winning.
     if (b.op === "notes_list") {
       const r = await db(env, "agency_notes?select=agency,kind,key,value,updated_by,updated_at&order=updated_at.desc&limit=5000");
-      return r.ok ? json(200, { notes: await r.json() }) : fail(r);
+      if (!r.ok) return fail(r);
+      // What a search cost is Vinterest's own business: it never leaves the Worker.
+      return json(200, { notes: (await r.json()).map((n) => (n.kind === "acclaim" && n.value ? { ...n, value: { items: n.value.items || [], at: n.value.at || null } } : n)) });
+    }
+    // A wine's critics' scores and awards (seller-acclaim.js): the shared record when there is one, else one web
+    // search, cleaned and stored, found or not, so the next rep's brief has it with no search.
+    if (b.op === "acclaim_find") {
+      const agency = String(b.agency || ""), key = String(b.key || ""), w = b.wine && typeof b.wine === "object" ? b.wine : {};
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !key || key.length > 200 || !_clean(w.name) && !_clean(w.producer)) return json(400, { error: "Bad request." });
+      const had = await db(env, `agency_notes?agency=eq.${agency}&kind=eq.acclaim&key=eq.${encodeURIComponent(key)}&select=value,updated_at`);
+      if (!had.ok) return fail(had);
+      const row = (await had.json())[0], pub = (v) => ({ items: (v && v.items) || [], at: (v && v.at) || null });
+      if (row && row.value && Date.now() - (Number(row.value.at) || 0) < ACCLAIM_FRESH_MS) return json(200, { value: pub(row.value), cached: true });
+      if (!env.ANTHROPIC_API_KEY) return json(503, { error: "The search isn't set up.", code: "no_key" });
+      const found = await acclaimSearch(w, env);
+      if (found.error) return json(502, { error: "The search couldn't be run just now.", code: "search_failed" });
+      const value = { items: found.items, at: Date.now(), usage: found.usage };
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ agency, kind: "acclaim", key, value, updated_by: who, updated_at: new Date().toISOString() }) });
+      if (!r.ok) return fail(r);
+      return json(200, { value: pub(value), cached: false });
     }
     if (b.op === "notes_save") {
       const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;

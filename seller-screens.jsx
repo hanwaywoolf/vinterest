@@ -11,7 +11,7 @@ const _sCaps={fontFamily:C.P,fontWeight:500,textTransform:'uppercase',letterSpac
 const _sFit=(score,paper)=>`hsl(${Math.round(Math.max(0,Math.min(100,score))*1.25)},${paper?'78%':'92%'},${paper?'33%':'54%'})`;
 /* What a line rests on: the restaurant's own list, the agency's product sheet, Vinterest's checked grape and region
    notes, or an estimate of ours. */
-const _S_BASIS={list:{label:'Their list',col:'#FFFFFF'},sheet:{label:'Product sheet',col:'#D4A84B'},guide:{label:'Vinterest guide',col:'#9CC9F5'},estimate:{label:'Our estimate',col:'#8C8C92'}};
+const _S_BASIS={list:{label:'Their list',col:'#FFFFFF'},sheet:{label:'Product sheet',col:'#D4A84B'},guide:{label:'Vinterest guide',col:'#9CC9F5'},estimate:{label:'Our estimate',col:'#8C8C92'},web:{label:'Found online',col:'#7FD1AE'}};
 const _sTypeCol=(T,type)=>T.lift(_TYPE_COLORS[{rosé:'rose',sweet:'dessert'}[type]||type]||_TYPE_COLORS.red);
 const _sRule=(T,type)=>({boxShadow:`inset 3px 0 0 ${_sTypeCol(T,type)}`});
 const _sChev=(shut,col)=><svg width="11" height="11" viewBox="0 0 10 10" style={{flexShrink:0,transform:shut?'rotate(-90deg)':'none',transition:'transform .15s'}}><path d="M1.5 3.2 5 6.8l3.5-3.6" fill="none" stroke={col} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
@@ -23,6 +23,14 @@ function _SCard({title,right,children,testid,feat,style,id,fold,summary,startShu
       {right&&!shut&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{right}</div>}</div>}
     {shut?summary&&<div role="button" onClick={()=>setShut(false)} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.45,marginTop:6,marginLeft:19,cursor:'pointer'}}>{summary}</div>:children}</div>; }
 function _SBasis({b}){ const x=_S_BASIS[b]; if(!x) return null; return <span data-cap title={x.label} style={{display:'inline-flex',alignItems:'center',gap:5,..._sCaps,fontSize:'10px',color:'rgba(255,255,255,0.5)',whiteSpace:'nowrap'}}><span style={{width:6,height:6,background:x.col,flexShrink:0}}/>{x.label}</span>; }
+/* A wine's critics' scores and awards, one line each: the score large, who gave it, and where we have it from. One
+   found online links the page it was found on, since a rep should check it before quoting it. */
+function _SAcclaim({item}){ const T=useTheme(), acc=_sAcc(), xs=SellerAcclaim.of(item); if(!xs.length) return null;
+  return <div data-testid="seller-acclaim" style={{display:'flex',flexDirection:'column',gap:8}}>{xs.map((x,k)=><div key={k} data-testid="seller-acclaim-line" style={{display:'flex',gap:'4px 12px',alignItems:'baseline',flexWrap:'wrap'}}>
+    {x.points&&<span style={{fontSize:18,fontFamily:C.P,fontWeight:500,color:acc}}>{x.points}</span>}
+    <span style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.45}}>{x.points?x.by+(x.year?' '+x.year:''):SellerAcclaim.line(x)}</span>
+    <_SBasis b={x.basis}/>
+    {x.url&&<a data-testid="seller-acclaim-source" href={x.url} target="_blank" rel="noopener noreferrer" style={{fontSize:13,fontFamily:C.P,color:T.mid,textDecoration:'underline'}}>Check the source</a>}</div>)}</div>; }
 function _SLegend(){ return <div data-testid="seller-legend" style={{display:'flex',gap:'6px 18px',flexWrap:'wrap'}}>{Object.keys(_S_BASIS).map(k=><_SBasis key={k} b={k}/>)}</div>; }
 /* The fit score. Given onTap it is the way in to how the score was reached (a phone has no room to keep the
    working open, so the score itself opens it in place): a button that says Why under the number. */
@@ -72,7 +80,7 @@ function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f)
 /* The pitch for one bottle at this restaurant: the one thing to say, the story, every dish with why, the counted
    reasons, and what they'll say back. Shared by the shortlist and the wine card. */
 const _S_DISHES=3;
-function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [allD,setAllD]=React.useState(false), P=f.pitch, story=SellerMatch.story(f.item), pfood=SellerMatch.producerFood(f.item), serve=SellerMatch.serve(f.item), M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
+function _SPitch({f,open,card}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [allD,setAllD]=React.useState(false), P=f.pitch, story=SellerMatch.story(f.item), pfood=SellerMatch.producerFood(f.item), serve=SellerMatch.serve(f.item), M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
   const sec=(label,body,right)=><div style={{marginTop:18}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:8}}><div style={{..._sCaps,color:T.mid}}>{label}</div>{right}</div>{body}</div>;
   return <div>
     {!P.written&&<div data-testid="seller-unwritten" style={{...line,marginTop:16,color:T.mid}}>No pitch has been written for this bottle yet. Its figures, the dishes it suits and how it scores are below.</div>}
@@ -82,6 +90,7 @@ function _SPitch({f,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize
     {story.length>0&&sec('The story',<div data-testid="seller-sheet-story">{story.map((x,k)=><div key={k} data-testid="seller-sheet-story-part" style={{display:'grid',gridTemplateColumns:phone?'minmax(0,1fr)':'minmax(0,118px) minmax(0,1fr)',gap:'4px 14px',padding:'9px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{x.h}</div><div style={line}>{x.t}</div></div>)}</div>,<_SBasis b="sheet"/>)}
     {serve.length>0&&sec('Serving and keeping',<div data-testid="seller-serve" style={{...line,color:T.ink}}>{serve.join(' · ')}</div>,<_SBasis b="sheet"/>)}
+    {!card&&SellerAcclaim.of(f.item).length>0&&sec('Scores and awards',<_SAcclaim item={f.item}/>)}
     {pfood&&sec('The producer pours it with',<div data-testid="seller-producer-food" style={{...line,color:T.ink}}>{pfood}</div>,<_SBasis b="sheet"/>)}
     {P.pairings.length>0&&sec(P.pairings.length>_S_DISHES&&!allD?`Dish by dish · the best ${_S_DISHES} of ${P.pairings.length}`:`Dish by dish · ${P.pairings.length} on their menu`,<div>{(allD?P.pairings:P.pairings.slice(0,_S_DISHES)).map((x,k)=><div key={x.dish.id} data-testid="seller-pairing" style={{padding:'10px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{fontSize:15,fontWeight:500,fontFamily:C.P}}>{x.dish.name}{x.dish.price&&<span style={{color:T.mid,fontWeight:400}}> · {x.dish.price}</span>}</span>{x.like&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>beside {TeamData.nick(x.like)}{x.likePrice?` (${M(x.likePrice)})`:''}</span>}</div>
@@ -345,7 +354,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
         {f.out?<div style={{...line,color:T.ink}}>{f.out}.</div>:<>
           <div style={{display:'flex',gap:14,alignItems:'center'}}><_SScore f={f}/><div style={{minWidth:0}}><div style={{..._sCaps,color:_sFit(f.score)}}>{f.fills.length?f.word:'No opening'}</div><div style={{fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:4}}>{f.pitch.say||(f.fills.length?`Answers: ${f.fills.map(o=>o.title).join('; ')}.`:'It fits their prices, but fills nothing their list is missing.')}</div></div></div>
           <div style={{marginTop:14}}><_SPrices f={f} cols={2}/></div>
-          <_SPitch f={f} open={open}/>
+          <_SPitch f={f} open={open} card/>
           {(()=>{ const on=SellerMatch.shortlist().some(x=>x.item.id===i.id), full=!on&&SellerMatch.shortFull(); return <div style={{marginTop:16,paddingTop:14,borderTop:`1px solid ${_sLine}`,display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
             <TeamBtn small primary={!on} disabled={full} onClick={()=>SellerMatch.setShort(i.id,!on)} testid="seller-card-short">{on?'Take off the shortlist':'Add to the shortlist'}</TeamBtn>
             <span data-testid="seller-card-short-state" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{on?'On your shortlist for this visit.':full?`The shortlist holds ${SellerMatch.SHORT_CAP} at most.`:'Not on your shortlist.'}</span></div>; })()}</>}
@@ -356,6 +365,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
           <span aria-label={`${i.style[k]} out of 5`} style={{display:'inline-flex',gap:4}}>{[1,2,3,4,5].map(n=><span key={n} style={{width:10,height:10,borderRadius:5,background:n<=i.style[k]?_sTypeCol(T,i.type):'rgba(255,255,255,0.14)'}}/>)}</span>
           <span style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.4}}>{how}{i.measured&&i.measured[k]&&<span data-testid="seller-measured" style={{color:'#6FD79C'}}> · measured: {i.measured[k]}</span>}</span></React.Fragment>)}</div>,<_SBasis b={i.measured?'sheet':'estimate'}/>)}
 
+      {SellerAcclaim.of(i).length>0&&sec('Scores and awards',<_SAcclaim item={i}/>)}
       {talk.length>0&&sec('How to talk about it',<div>{talk.map((x,k)=><div key={k} data-testid="seller-talk" style={{padding:'10px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline'}}><span style={{fontSize:14,fontWeight:500,fontFamily:C.P}}>{x.label}</span><_SBasis b={x.basis}/></div><div style={{...line,marginTop:3}}>{x.text}</div></div>)}</div>)}
 
       {sec('From the product sheet',<div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:0,border:`1px solid ${_sLine}`}}>{facts.map(([l,v],k)=><div key={l} style={{padding:'9px 13px',borderTop:k>1?`1px solid ${_sLine}`:'none',borderLeft:k%2?`1px solid ${_sLine}`:'none',minWidth:0}}><div style={{..._sCaps,fontSize:'10px',color:T.mid}}>{l}</div><div style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:2,overflowWrap:'anywhere'}}>{v}</div></div>)}</div>)}

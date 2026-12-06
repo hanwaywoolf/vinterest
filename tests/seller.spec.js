@@ -1636,3 +1636,90 @@ test('the Worker keeps shared stories and positioning behind the sign-in and che
     expect((await call({ op: 'notes_list' }, me)).j.notes).toEqual([]);
   } finally { globalThis.fetch = real; }
 });
+
+// ---- scores and awards: the sheet's own, and one web search a wine, shared ----
+test("a score quoted on the sheet is read with its critic, and a shop's own never counts", async ({ page }) => {
+  const errors = await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => ({
+    a: SellerAcclaim.fromSheet({ notes: { taste: 'Persistent finish. 90 Points Decanter - This pretty pink sparkling is good.' } }),
+    b: SellerAcclaim.fromSheet({ notes: { taste: 'Yellow fruits. 92 Points, Vinous Magazine “An average of five years' } }),
+    c: SellerAcclaim.fromSheet({ notes: { taste: 'Sea spray. 94 Points Wine Enthusiast & Top 100 Wines of 2020' } }),
+    d: SellerAcclaim.fromSheet({ notes: { taste: 'Honey. 90 Points, IWSC 2019 "Aromatic"' } }),
+    none: [SellerAcclaim.fromSheet({ notes: { taste: 'Rated 95 Points by Our Shop staff.' } }), SellerAcclaim.fromSheet({ notes: { taste: '90-95 Points Whisky Advocate - dry' } }), SellerAcclaim.fromSheet({ notes: { taste: 'Aged 18 months.' } })],
+    real: SellerCatalogue.data().items.filter((i) => SellerAcclaim.fromSheet(i).length).length,
+    line: SellerAcclaim.line({ by: 'Decanter', points: '90' }), award: SellerAcclaim.line({ by: 'Decanter World Wine Awards', award: 'Gold medal', year: '2023' }),
+    best: [SellerAcclaim.best({ id: 'x', notes: { taste: 'Fine. 88 Points Decanter - ok' } }), SellerAcclaim.best({ id: 'y', notes: { taste: 'Fine. 93 Points Decanter - ok' } })] }));
+  expect(r.a).toEqual([{ by: 'Decanter', points: '90', basis: 'sheet' }]); expect(r.b).toEqual([{ by: 'Vinous', points: '92', basis: 'sheet' }]);
+  expect(r.c).toEqual([{ by: 'Wine Enthusiast', points: '94', basis: 'sheet' }]); expect(r.d).toEqual([{ by: 'IWSC', points: '90', year: '2019', basis: 'sheet' }]);
+  expect(r.none).toEqual([[], [], []]); expect(r.real).toBeGreaterThan(2);
+  expect(r.line).toBe('90 points, Decanter'); expect(r.award).toBe('Gold medal, Decanter World Wine Awards');
+  expect(r.best[0]).toBe(null); expect(r.best[1]).toMatchObject({ points: '93' });
+  // On a wine card, as its own line saying where it is from.
+  const id = await page.evaluate(() => SellerCatalogue.wines().find((i) => SellerAcclaim.fromSheet(i).length).id);
+  await page.evaluate((id) => window.dispatchEvent(new CustomEvent('vinterest:seller-open', { detail: id })), id).catch(() => {});
+  expect(errors).toEqual([]);
+});
+
+test('scores found on the web for one rep are there for a colleague with no second search, and count in the fit', async ({ browser }) => {
+  const rows = new Map(), users = { carey: 'grape-press-1', martin: 'cellar-door-2' }; let searches = 0;
+  const serve = async (route) => { const req = route.request(), who = (() => { const [u, p] = Buffer.from((req.headers().authorization || '').replace(/^Basic /, ''), 'base64').toString().split(':'); return users[u] === p ? u : null; })(), b = JSON.parse(req.postData() || '{}');
+    const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
+    if (!who) return out(401, { error: 'no' });
+    if (b.op === 'login') return out(200, { user: who });
+    if (b.op === 'list') return out(200, { prospects: [] });
+    if (b.op === 'notes_list') return out(200, { notes: [...rows.values()] });
+    if (b.op === 'acclaim_find') { const id = [b.agency, 'acclaim', b.key].join('|'); if (!rows.has(id)) { searches++; rows.set(id, { agency: b.agency, kind: 'acclaim', key: b.key, updated_by: who, updated_at: 's' + searches,
+        value: { at: 1, items: searches === 1 ? [{ by: 'James Suckling', points: '94', url: 'https://example.com/review' }, { by: 'Corner Shop', points: '99', url: 'https://example.com/shop' }] : [] } }); }
+      return out(200, { value: rows.get(id).value, cached: false }); }
+    return out(400, {}); };
+  const device = async () => { const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
+    await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-root]'); return page; };
+  const a = await device(), b = await device();
+  // Signed out, nothing is searched.
+  expect(await a.evaluate(() => SellerAcclaim.findFor(SellerCatalogue.wines().slice(0, 2)))).toBe(0); expect(searches).toBe(0);
+  const got = await a.evaluate(async () => { await SellerCloud.signIn('carey', 'grape-press-1'); SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const ws = SellerMatch.all().filter((f) => f.parts && !SellerAcclaim.fromSheet(f.item).length).map((f) => f.item).slice(0, 2), n = await SellerAcclaim.findFor(ws), again = await SellerAcclaim.findFor(ws);
+    const f = SellerMatch.fit(ws[0]), lines = f.parts.flatMap((p) => p.lines);
+    return { n, again, of: SellerAcclaim.of(ws[0]), none: SellerAcclaim.of(ws[1]), searched: SellerAcclaim.searched(ws[1]), line: lines.find((l) => /94 points, James Suckling/.test(l.text)), id: ws[0].id, key: !!localStorage.getItem('vagency_acclaim_v1') }; });
+  expect(got.n).toBe(2); expect(got.again).toBe(0); expect(searches).toBe(2);
+  expect(got.of).toEqual([{ by: 'James Suckling', points: '94', url: 'https://example.com/review', basis: 'web' }]); expect(got.none).toEqual([]); expect(got.searched).toBe(true);
+  expect(got.line).toMatchObject({ basis: 'web' }); expect(got.key).toBe(true);
+  // Martin signs in: the record comes down with the sync, and his brief asks for no search.
+  const m = await b.evaluate(async (id) => { await SellerCloud.signIn('martin', 'cellar-door-2'); await SellerShared.sync(); const i = SellerCatalogue.wines().find((x) => x.id === id); return { of: SellerAcclaim.of(i), n: await SellerAcclaim.findFor([i]) }; }, got.id);
+  expect(m.of).toEqual(got.of); expect(m.n).toBe(0); expect(searches).toBe(2);
+  await a.context().close(); await b.context().close();
+});
+
+test("the Worker's score search keeps only a known critic, this year's wine and a page the search returned, and never searches twice", async () => {
+  const path = require('path'), fs = require('fs');
+  const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-acclaim-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
+  const seen = [], real = globalThis.fetch; let stored = null, asked = 0;
+  const answer = { found: true, items: [
+    { by: 'James Suckling', points: 94, vintage: '2021', url: 'https://www.jamessuckling.com/x' },
+    { by: 'Wine Spectator', points: 92, vintage: '2020', url: 'https://www.jamessuckling.com/y' },      // another year
+    { by: 'Corner Shop', points: 99, vintage: '2021', url: 'https://www.jamessuckling.com/z' },           // not a critic
+    { by: 'Decanter', points: 95, vintage: '2021', url: 'https://made-up.example/d' },                    // a page the search never returned
+    { by: 'Decanter World Wine Awards', award: 'Gold medal', vintage: '2021', year: '2023', url: 'https://decanter.com/a' }] };
+  globalThis.fetch = async (u, init = {}) => { u = String(u);
+    if (u.includes('api.anthropic.com')) { asked++; const body = JSON.parse(init.body); seen.push({ anthropic: body });
+      return new Response(JSON.stringify({ stop_reason: 'end_turn', usage: { input_tokens: 9000, output_tokens: 300, server_tool_use: { web_search_requests: 1 } }, content: [
+        { type: 'web_search_tool_result', content: [{ url: 'https://www.jamessuckling.com/x' }, { url: 'https://decanter.com/a' }] }, { type: 'text', text: JSON.stringify(answer) }] }), { status: 200 }); }
+    const p = u.split('/rest/v1/')[1]; seen.push({ path: p, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
+    if (init.method === 'POST') { stored = JSON.parse(init.body); return new Response('', { status: 201 }); }
+    return new Response(JSON.stringify(stored && p.includes('kind=eq.acclaim') ? [{ value: stored.value, updated_at: 't' }] : stored ? [stored] : []), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  const env = { AGENCY_USERS: '{"carey":"grape-press-1"}', SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ANTHROPIC_API_KEY: 'sk', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
+  const call = async (b, auth) => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(b) }), env, { waitUntil() {} }); return { status: r.status, j: await r.json() }; };
+  const me = 'carey:grape-press-1', wine = { producer: 'Casa Example', name: 'Rosso', vintage: '2021', country: 'Italy', type: 'red' };
+  try {
+    expect((await call({ op: 'acclaim_find', agency: 'awsm', key: 'a-1|2021', wine })).status).toBe(401); expect(asked).toBe(0);
+    expect((await call({ op: 'acclaim_find', agency: 'awsm', key: '', wine }, me)).status).toBe(400);
+    expect((await call({ op: 'notes_save', agency: 'awsm', kind: 'acclaim', key: 'a-1|2021', value: { items: [] } }, me)).status).toBe(400); // only the server writes these
+    const first = await call({ op: 'acclaim_find', agency: 'awsm', key: 'a-1|2021', wine }, me);
+    expect(first.status).toBe(200); expect(first.j.cached).toBe(false); expect(asked).toBe(1);
+    expect(first.j.value.items).toEqual([{ by: 'James Suckling', points: '94', url: 'https://www.jamessuckling.com/x' }, { by: 'Decanter World Wine Awards', award: 'Gold medal', year: '2023', url: 'https://decanter.com/a' }]);
+    expect(first.j.value.usage).toBeUndefined(); expect(stored.value.usage).toMatchObject({ input: 9000, output: 300, searches: 1 }); expect(stored.updated_by).toBe('carey');
+    const prompt = seen.find((x) => x.anthropic).anthropic; expect(prompt.messages[0].content).toContain('Casa Example Rosso 2021'); expect(prompt.tools[0]).toMatchObject({ type: 'web_search_20250305', max_uses: 2 });
+    const second = await call({ op: 'acclaim_find', agency: 'awsm', key: 'a-1|2021', wine }, me); expect(second.j.cached).toBe(true); expect(asked).toBe(1); expect(second.j.value.items).toEqual(first.j.value.items);
+    const list = await call({ op: 'notes_list' }, me); expect(JSON.stringify(list.j)).not.toContain('usage');
+  } finally { globalThis.fetch = real; }
+});

@@ -38,6 +38,7 @@ const SellerVinny={
     const lines=[`BOTTLE ${i.id}: ${SellerCatalogue.label(i)}${i.vintage&&!SellerCatalogue.label(i).includes(String(i.vintage))?' '+i.vintage:''}, ${SellerCatalogue.format(i)||'750ml'}`,
       `What it is: ${SellerMatch.about(i)}${b.flavours&&b.flavours!=='sheet'?' (flavours inferred from the grape and style)':''}`,
       `From: ${SellerMatch.placeLine(i)}${est('region')}. Grapes: ${SellerMatch.grapeLine(i)||'not given'}${est('grapes')}. Style: ${SellerMatch.styleWords(i)}${est('style')}.${i.abv?` ${i.abv}% alcohol.`:''}${i.sugar!=null?` Sugar ${i.sugar} g/L.`:''}${i.ageing?` Ageing: ${i.ageing}.`:''}${(i.certs||[]).length?` ${i.certs.join(', ')}.`:''}`,
+      SellerAcclaim.of(i).length?`Critics and awards (quote exactly as written, with the name, or not at all): ${SellerAcclaim.of(i).map(x=>SellerAcclaim.line(x)).join('; ')}.`:null,
       n.taste?`Producer's tasting note: ${SellerMatch.sentences(n.taste,3)}`:null,
       n.food?`Producer on food: ${SellerMatch.sentences(n.food,2)}`:null, n.made?`How it's made: ${SellerMatch.sentences(n.made,3)}`:null, String(i.house||'').trim().length>=SellerMatch.STORY_MIN?`The house: ${SellerMatch.sentences(i.house,3)}`:null, n.vines?`The vineyard: ${SellerMatch.sentences(n.vines,2)}`:null,
       `The restaurant pays ${M2(i.price)} a bottle, ${M2(m.cost)} for a case of ${i.ucs}. Supply: ${SellerCatalogue.supply(i).line}. ${i.listingLabel||''}`.trim(),
@@ -124,9 +125,13 @@ const SellerVinny={
           return true; } }catch(e){ this.lastError=(e&&e.message)||String(e); } return false; };
       const one=async part=>(await once(part))||once(part);
       window.addEventListener('vinterest:claude-usage',hear);
+      const acclaim=SellerAcclaim.findFor(c.short.map(f=>f.item)).catch(()=>0);
       try{ if(!parts.length) return this.last||{report:{bottles:0,asked:0,openings:0,dishes:0,dropped:[]}};
         // The first call of each writer goes alone, since it writes the prompt cache that writer's other calls read.
-        const first=await one(parts[0]), later=parts.slice(1), wine=later.filter(p=>p.pieces==='wine'), main=later.filter(p=>p.pieces!=='wine');
+        // Scores and awards for the shortlist are looked up while the first call writes (seller-acclaim.js): whatever
+        // has arrived is in each bottle's facts, and a slow search never holds the brief for long.
+        const wait=ms=>Promise.race([acclaim,new Promise(ok=>setTimeout(ok,ms))]); if(parts[0].bottles&&parts[0].bottles.length) await wait(25000);
+        const first=await one(parts[0]); await wait(15000); const later=parts.slice(1), wine=later.filter(p=>p.pieces==='wine'), main=later.filter(p=>p.pieces!=='wine');
         const rest=(await Promise.all([Promise.all(main.map(one)),(async()=>wine.length?[await one(wine[0]),...(await Promise.all(wine.slice(1).map(one)))]:[])()])).flat(), failed=[first,...rest].filter(x=>!x).length;
         const r=this.clean(j,c,this.prompt(c)); r.report.calls=parts.length; r.report.failed=failed; r.raw=j;
         // Writing the rest keeps what was already written and adds to it.

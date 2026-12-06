@@ -152,7 +152,7 @@ const SellerMatch = {
   _stamp(){ return [TeamData.get(),SellerCatalogue.data(),this._retailKey(),this._fitKey()]; },
   /* What the next fit also turns on: the kind of restaurant (the rep's word or Vinny's; the figures' own follows the
      list) and the producers' positions as corrected. */
-  _fitKey(){ if(!this.v2()) return ''; try{ const d=SellerProspect.noted('dna'); return [SellerProspect.noted('kind')||'',(d&&d.v&&d.v.kind)||'',typeof SellerPosition!=='undefined'?SellerPosition.rev:0].join('|'); }catch(e){ return ''; } },
+  _fitKey(){ if(!this.v2()) return ''; try{ const d=SellerProspect.noted('dna'); return [SellerProspect.noted('kind')||'',(d&&d.v&&d.v.kind)||'',typeof SellerPosition!=='undefined'?SellerPosition.rev:0,typeof SellerAcclaim!=='undefined'?SellerAcclaim.rev:0].join('|'); }catch(e){ return ''; } },
   /* Wines the market's retail shops carry on their general list (SellerMarket.retail: its codes and its name). A
      restaurant that wants what the shops don't have rules them out, so the rep can leave them out for a prospect:
      kept with the prospect, wines only (a spirit on the shelf at every shop still belongs on a back bar). */
