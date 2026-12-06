@@ -580,7 +580,8 @@ Carey, 5 Dec 2026, on the table above: "build all of them."
 - **The step above the appellation.** `SellerMatch.step(i)` reads the wine's name and appellation for a word the
   country's law defines (`STEP_BY`), only on a wine `classed` already counts: in France a Cru Classé or Grand Cru
   (+2) and a Premier Cru (+1); in Italy Gran Selezione (+2), Classico, Superiore and Riserva (+1); in Spain Gran
-  Reserva (+2) and Reserva (+1). It is its own line under the classification, saying what the word means ("Riserva:
+  Reserva (+2) and Reserva (+1); in Portugal Grande Reserva (+2) and Reserva (+1); in Greece Grande Reserve (+2) and
+  Reserve (+1). It is its own line under the classification, saying what the word means ("Riserva:
   aged longer than the appellation asks, by law"). "Réserve" in France, "Reserva" in Chile or Argentina and
   "Reserve" anywhere else are the producer's own word and earn nothing.
 - **The producer's logo** (`houseLogo`) is on the wine card's paper head and over each bottle's name on the
