@@ -58,6 +58,7 @@ const SellerProspect={
   async sync(){ if(typeof SellerCloud==='undefined'||!SellerCloud.signedIn()){ this.shared='off'; return false; }
     let rows; try{ rows=await SellerCloud.list(); }catch(e){ this.shared=SellerCloud.off?'off':'failed'; this.sharedError=(e&&e.message)||null; this._tell(); return false; }
     try{ if(typeof SellerAgency!=='undefined') SellerAgency.refresh(); }catch(e){}
+    try{ if(typeof SellerShared!=='undefined') SellerShared.sync(); }catch(e){}
     const a=this._all(), there=new Set(rows.map(r=>r.id)), here=this.openId(); let reopen=false;
     rows.forEach(r=>{ const x=a.items[r.id]; if(x&&x.cloud===r.updated_at) return; if(!r.prospect||!r.prospect.venue) return;
       const rb=r.brief||null, others=rb&&rb.others&&typeof rb.others==='object'?rb.others:null, own=rb&&rb.venue?(({others:_o,...rest})=>rest)(rb):null;

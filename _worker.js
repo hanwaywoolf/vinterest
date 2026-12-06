@@ -464,6 +464,7 @@ async function handleTeamSuper(request, env) {
    prospect is a row of agency_prospects (supabase/migrations/0012), read and written with the server key. One POST
    route, `op`: login, list, save (the prospect whole, and its brief when the call carries one), remove. Everyone who
    can sign in sees every prospect: an agency's own account, seeing only its own, is still to come. */
+const AGENCY_TIERS = ["volume", "value", "estate", "premium", "icon"];
 const AGENCY_MAX_BYTES = 1536 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
 const AGENCY_CATALOGUE_MAX = 20000; // the most listings one market's catalogue is read to
 function agencyUsers(env) { try { const j = JSON.parse(env.AGENCY_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
@@ -627,6 +628,23 @@ async function handleAgency(request, env) {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(b.id || "")) || (!done && b.status !== "open")) return json(400, { error: "Bad request." });
       const r = await db(env, `agency_feedback?id=eq.${b.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ status: done ? "done" : "open", done_by: done ? who : "", done_at: done ? new Date().toISOString() : null }) });
       return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+    // What the team adds about an agency's own wines and houses (agency_notes; SellerShared in seller-cloud.js):
+    // a wine's story and a producer's positioning, one row per agency, kind and key, the later save winning.
+    if (b.op === "notes_list") {
+      const r = await db(env, "agency_notes?select=agency,kind,key,value,updated_by,updated_at&order=updated_at.desc&limit=5000");
+      return r.ok ? json(200, { notes: await r.json() }) : fail(r);
+    }
+    if (b.op === "notes_save") {
+      const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;
+      const fits = kind === "story" ? v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 12000
+        : kind === "position" ? v === null || AGENCY_TIERS.includes(v) : false;
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !key || key.length > 200 || !fits) return json(400, { error: "Bad request." });
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify({ agency, kind, key, value: v, updated_by: who, updated_at: new Date().toISOString() }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, updated_at: out.updated_at || null });
     }
     if (b.op === "remove") {
       if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });

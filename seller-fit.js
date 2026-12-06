@@ -24,7 +24,7 @@ const SellerPosition = {
   of(i){ const k=this.key(i), mine=this.own()[k], wr=this.written()[k], id=this.label(mine)?mine:wr||this.figured(i);
     return {id,at:this.at(id),label:this.label(id),by:this.label(mine)?'agency':wr?'vinny':'figures'}; },
   set(i,id){ this.own(); const a=SellerAgency.id(), all={...this._own}, mine={...(all[a]||{})}; if(this.label(id)) mine[this.key(i)]=id; else delete mine[this.key(i)];
-    all[a]=mine; this._own=all; SellerDevice.set(this.KEY,JSON.stringify(all)); this.rev++; SellerMatch._tell(); },
+    all[a]=mine; this._own=all; SellerDevice.set(this.KEY,JSON.stringify(all)); this.rev++; try{ SellerShared.changed(a,'position',this.key(i),this.label(id)?id:null); }catch(e){} SellerMatch._tell(); },
 };
 
 const SellerFit = {

@@ -36,4 +36,48 @@ const SellerCloud={
   feedbackAdd(row){ return this._call({op:'feedback_add',...row}); },
   feedbackList(){ return this._call({op:'feedback_list'}).then(r=>r.feedback||[]); },
   feedbackSet(id,status){ return this._call({op:'feedback_set',id,status}); },
+  /* What the team adds about an agency's wines and houses (SellerShared below). */
+  notes(){ return this._call({op:'notes_list'}).then(r=>r.notes||[]); },
+  noteSave(row){ return this._call({op:'notes_save',...row}); },
+};
+
+/* What a rep adds about the agency's own wines, shared with everyone signed in (docs/seller.md "Stories and
+   positioning, shared"): a wine's story from its lesson (SellerStory) and a producer's positioning corrected on a wine
+   card (SellerPosition). Both stay on the device as before and work signed out; signed in, a change goes up as it is
+   made and `sync` (with the prospects' own: when the page opens, on sign-in, each time the Prospects menu opens)
+   brings down what a colleague added or changed and sends up what was made here before sharing or while offline.
+
+   The later save wins. `vagency_shared_v1` is this device's ledger: `seen` is the server's stamp of each row as last
+   in step here, `dirty` what changed here and hasn't gone up, so a change made offline is never overwritten by the
+   older row it replaces. A correction taken back travels as a null, so it is taken back for everyone. */
+const SellerShared={
+  KEY:'vagency_shared_v1', _busy:null,
+  _st(){ try{ const j=JSON.parse(SellerDevice.get(this.KEY)||'null'); if(j&&typeof j==='object') return {seen:j.seen||{},dirty:j.dirty||{}}; }catch(e){} return {seen:{},dirty:{}}; },
+  _put(st){ SellerDevice.set(this.KEY,JSON.stringify(st)); },
+  id(agency,kind,key){ return agency+'|'+kind+'|'+key; },
+  on(){ return typeof SellerCloud!=='undefined'&&SellerCloud.signedIn(); },
+  /* Something changed here: note it, and send it now when signed in. */
+  changed(agency,kind,key,value){ if(!this.on()) return; const st=this._st(); st.dirty[this.id(agency,kind,key)]=1; this._put(st); this._send(agency,kind,key,value); },
+  async _send(agency,kind,key,value){ try{ const r=await SellerCloud.noteSave({agency,kind,key,value}); const st=this._st(), id=this.id(agency,kind,key); delete st.dirty[id]; st.seen[id]=r.updated_at||'sent'; this._put(st); return true; }catch(e){ return false; } },
+  _local(){ const out={};
+    Object.entries(SellerStory._all()).forEach(([k,x])=>{ if(x&&x.v&&x.a) out[this.id(x.a,'story',k)]={agency:x.a,kind:'story',key:k,value:x.v}; });
+    SellerPosition.own(); Object.entries(SellerPosition._own||{}).forEach(([a,m])=>Object.entries(m||{}).forEach(([k,t])=>{ out[this.id(a,'position',k)]={agency:a,kind:'position',key:k,value:t}; }));
+    return out; },
+  sync(){ if(!this.on()) return Promise.resolve(false); if(this._busy) return this._busy;
+    this._busy=(async()=>{ let rows; try{ rows=await SellerCloud.notes(); }catch(e){ return false; }
+      SellerStory.adopt(); const st=this._st(), stories=SellerStory._all(); SellerPosition.own(); const pos=JSON.parse(JSON.stringify(SellerPosition._own||{})); let got=false, posGot=false; const there={};
+      rows.forEach(r=>{ const id=this.id(r.agency,r.kind,r.key); there[id]=1; if(st.dirty[id]||st.seen[id]===r.updated_at) return;
+        if(r.kind==='story'&&r.value){ stories[r.key]={at:Date.parse(r.updated_at)||Date.now(),v:r.value,a:r.agency}; got=true; }
+        if(r.kind==='position'){ const m=pos[r.agency]=pos[r.agency]||{}; if(r.value) m[r.key]=r.value; else delete m[r.key]; posGot=true; }
+        st.seen[id]=r.updated_at; });
+      if(got) SellerStory._write(stories);
+      if(posGot){ SellerPosition._own=pos; SellerDevice.set(SellerPosition.KEY,JSON.stringify(pos)); SellerPosition.rev++; }
+      this._put(st);
+      // What was made here and the server doesn't have: changed since, or from before sharing.
+      const mine=this._local(), up=Object.keys(mine).filter(id=>st.dirty[id]||(!there[id]&&!st.seen[id]));
+      Object.keys(st.dirty).filter(id=>!mine[id]&&id.split('|')[1]==='position').forEach(id=>{ const [agency,kind,...k]=id.split('|'); mine[id]={agency,kind,key:k.join('|'),value:null}; up.push(id); });
+      for(const id of up){ const m=mine[id]; await this._send(m.agency,m.kind,m.key,m.value); }
+      if(got||posGot){ try{ SellerMatch._tell(); }catch(e){} }
+      return true; })().finally(()=>{ this._busy=null; });
+    return this._busy; },
 };
