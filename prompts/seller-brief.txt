@@ -31,6 +31,9 @@ What their list leaves open, and what we have for each (key | kind | the opening
 
 In this call, write only what is asked for here.
 
+What the rep is going in for (the aim of this visit): {{aim}}
+The aim changes what the words lead with, never the facts: every figure, wine and dish still comes from what is given. The aim is ours: never say it to the buyer, and never mention the agency's priorities, incentives, margins or targets, or that one bottle matters more to us than another.
+
 Openings to write: {{ask_openings}}
 
 Bottles to write. Each block gives the bottle, what is known about it, where it would land on their list and the dishes it suits (with the wine already on their list that we would pair there, which is our pairing and not something they told us).

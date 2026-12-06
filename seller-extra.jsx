@@ -563,12 +563,18 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
       {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div></>}</div>; }
 /* What the visit is for (seller-priority.js SellerAim): one row of choices and one line saying what the choice does.
    It puts the shortlist in order and rescores nothing. */
-function SellerAimCard({slim,style}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone'; if(!SellerAim.on()) return null; const aim=SellerAim.get(), info=SellerAim.info(), one=SellerAim.theOne(), f=one&&SellerMatch.all().find(x=>x.item.id===one);
+function SellerAimCard({slim,style}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [busy,setBusy]=React.useState(false); if(!SellerAim.on()) return null; const aim=SellerAim.get(), info=SellerAim.info(), one=SellerAim.theOne(), f=one&&SellerMatch.all().find(x=>x.item.id===one);
+  // The pitches were written for another aim: say so once, with the rewrite one tap away (SellerVinny.stale).
+  const stale=SellerMatch.writer()==='vinny'?SellerVinny.stale():null, writing=busy||SellerVinny.writing();
+  const rewrite=()=>{ setBusy(true); SellerVinny.write().then(()=>SellerMatch.pick('vinny')).catch(()=>{}).then(()=>setBusy(false)); };
   const pill=([id,label])=>{ const on=aim.id===id; return <span key={id} role="button" tabIndex={0} data-pill data-testid={'seller-aim-'+id} aria-pressed={on} onClick={()=>SellerAim.set(id)} onKeyDown={e=>{ if(e.key==='Enter') SellerAim.set(id); }} style={{..._sCaps,lineHeight:1.35,padding:phone?'12px 13px':'7px 12px',border:`1px solid ${on?acc:_sLine}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>; };
   return <div data-testid="seller-aim" data-aim={aim.id} style={{margin:slim?'12px 0 0':'0 0 16px',...style}}>
     <div data-cap style={{..._sCaps,color:T.mid,marginBottom:8}}>What is this visit for?</div>
     <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{SellerAim.AIMS.map(pill)}</div>
-    <div data-testid="seller-aim-line" style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:8}}>{info.line}{aim.id==='one'&&f?<span> Now: <span style={{color:T.ink,fontWeight:500}}>{_sName(f.item)}</span>. Change it from any wine card.</span>:null}{aim.id!=='fit'&&<span style={{color:T.mid}}> Fit scores stay as they are.</span>}</div></div>; }
+    <div data-testid="seller-aim-line" style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:8}}>{info.line}{aim.id==='one'&&f?<span> Now: <span style={{color:T.ink,fontWeight:500}}>{_sName(f.item)}</span>. Change it from any wine card.</span>:null}{aim.id!=='fit'&&<span style={{color:T.mid}}> Fit scores stay as they are.</span>}</div>
+    {(stale||writing)&&<div data-testid="seller-aim-stale" style={{display:'flex',gap:'8px 14px',flexWrap:'wrap',alignItems:'center',marginTop:10,padding:'10px 12px',border:'1px solid #F2B84B55'}}>
+      <span style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.45,flex:'1 1 220px'}}>{writing?'Vinny is writing the pitches for this visit… a minute or two.':`The pitches were written for ${stale.was}, not ${stale.now}.`}</span>
+      {!writing&&<TeamBtn primary onClick={rewrite} testid="seller-aim-rewrite">Rewrite for this visit</TeamBtn>}</div>}</div>; }
 /* Agency Priority on a wine card (SellerPriority): what the agency wants sold, as switches, and what the wine earns. */
 function SellerPriorityCard({item}){ const T=useTheme(), acc=_sAcc(); if(!SellerPriority.on()||item.kind!=='wine') return null; const P=SellerPriority.of(item), aim=SellerAim.get(), isOne=SellerAim.theOne()===item.id, can=SellerMatch.canShort(item.id);
   return <div data-testid="seller-priority" data-score={P.score} style={{marginTop:22}}>

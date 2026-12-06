@@ -522,7 +522,15 @@ Built in steps so Martin can check each:
      it is on the leave-behind.
    - The supply penalties stay in the fit as they were, so a last case still can't lead.
    Still open for Martin: the five weights, the 15% and 40% shares, the bonuses, and whether profitability should be a
-   figure from the agency's own costs once a catalogue feed carries them. Vinny's words don't yet follow the aim.
+   figure from the agency's own costs once a catalogue feed carries them. Vinny's words follow the aim (`SellerVinny._aim`,
+   `prompts/seller-brief.txt`): each call is told what the visit is for and which of its bottles that bears on, below
+   the cache mark so the cached part never changes. A glass pour: a marked bottle's one thing to say and its price
+   paragraph lead with the glass. Grow what they buy: a marked bottle starts from the wine of that house already on
+   the list. One wine: the marked bottle's line is the ask, its objections the ways the buyer says no, and the reserve
+   never mentions it. Our priorities changes the order only, so its words are best fit's, and the prompt forbids
+   saying the aim, an incentive or a priority to the buyer. A brief keeps the aim it was written for (`aim`); when the
+   visit's aim is another, the pitches still show (the figures haven't moved) and the aim card says so with "Rewrite
+   for this visit" (`SellerVinny.stale`, `seller-aim-stale`).
 4. Rewrite the Eloise and website-demo briefs, retake the site's pictures; by-the-glass-first folds into 2.
 
 Not possible from what Agency holds: targeting a competitor's placement (who supplies each wine on a list), seasonal
