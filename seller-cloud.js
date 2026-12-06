@@ -39,6 +39,8 @@ const SellerCloud={
   /* What the team adds about an agency's wines and houses (SellerShared below). */
   notes(){ return this._call({op:'notes_list'}).then(r=>r.notes||[]); },
   noteSave(row){ return this._call({op:'notes_save',...row}); },
+  /* A wine's critics' scores and awards: the shared record, or one web search that makes it (seller-acclaim.js). */
+  acclaim(agency,key,wine){ return this._call({op:'acclaim_find',agency,key,wine}); },
 };
 
 /* What a rep adds about the agency's own wines, shared with everyone signed in (docs/seller.md "Stories and
@@ -67,6 +69,7 @@ const SellerShared={
     this._busy=(async()=>{ let rows; try{ rows=await SellerCloud.notes(); }catch(e){ return false; }
       SellerStory.adopt(); const st=this._st(), stories=SellerStory._all(); SellerPosition.own(); const pos=JSON.parse(JSON.stringify(SellerPosition._own||{})); let got=false, posGot=false; const there={};
       rows.forEach(r=>{ const id=this.id(r.agency,r.kind,r.key); there[id]=1; if(st.dirty[id]||st.seen[id]===r.updated_at) return;
+        if(r.kind==='acclaim'){ try{ SellerAcclaim.take(r.agency,r.key,r.value,true); }catch(e){} got=true; }
         if(r.kind==='story'&&r.value){ stories[r.key]={at:Date.parse(r.updated_at)||Date.now(),v:r.value,a:r.agency}; got=true; }
         if(r.kind==='position'){ const m=pos[r.agency]=pos[r.agency]||{}; if(r.value) m[r.key]=r.value; else delete m[r.key]; posGot=true; }
         st.seen[id]=r.updated_at; });
@@ -76,6 +79,7 @@ const SellerShared={
       // What was made here and the server doesn't have: changed since, or from before sharing.
       const mine=this._local(), up=Object.keys(mine).filter(id=>st.dirty[id]||(!there[id]&&!st.seen[id]));
       Object.keys(st.dirty).filter(id=>!mine[id]&&id.split('|')[1]==='position').forEach(id=>{ const [agency,kind,...k]=id.split('|'); mine[id]={agency,kind,key:k.join('|'),value:null}; up.push(id); });
+      // (A wine's scores and awards are only ever written by the server, after its own search: never sent from here.)
       for(const id of up){ const m=mine[id]; await this._send(m.agency,m.kind,m.key,m.value); }
       if(got||posGot){ try{ SellerMatch._tell(); }catch(e){} }
       return true; })().finally(()=>{ this._busy=null; });

@@ -328,6 +328,18 @@ Carey, 6 Dec 2026: what a rep adds about the agency's own wines should reach a c
 
 Still on the device only: practice results and what a rep has learned (they are one person's), the DNA card's summary or full view, and the rep's own name and contact for the leave-behind.
 
+## Scores and awards
+
+Carey, 6 Dec 2026. `SellerAcclaim` (`seller-acclaim.js`) holds a wine's critics' scores and competition awards from two sources, each line saying which it is. Nothing is ever written by a model from memory.
+
+**The sheet.** There is no scores field on either catalogue; about ten products quote one in the tasting note ("92 Points, Vinous Magazine", "90 Points, IWSC 2019"). `fromSheet` reads those and keeps only a critic or competition on `KNOWN`, so a shop's own "95 points" or a range never counts.
+
+**The web.** While a brief is written (`SellerVinny.write`), each shortlisted wine with no record is looked up once (`findFor`, three at a time, started with the first call so it rarely adds to the wait; a brief never waits more than 15 seconds on it). The Worker's `/agency-api` op `acclaim_find` answers from the shared record when there is one; otherwise it runs one web search (`acclaimSearch`: the prompt written by the Worker from the wine's fields, the basic search tool, two searches at most, `ACCLAIM_MODEL` else `PRICE_MODEL`), and `acclaimClean` keeps a line only when it names a known critic or competition, is for this wine's year, and points at a page the search really returned. The answer is stored in `agency_notes` as kind `acclaim` (migration `0017`), found or not, so no wine is searched twice; a record is good for 180 days. Every device brings the rows down with the prospects' sync (`SellerShared`), so the next rep's brief has them with no call. Only the Worker writes this kind (`notes_save` refuses it). Signed out, nothing is searched. Spirits and beer are not searched.
+
+What a search used (tokens and searches) is kept in the row as `usage` for Vinterest's own costing and never leaves the Worker.
+
+**Where it shows.** "Scores and awards" on a wine card and in a full pitch (`_SAcclaim`): the score, who gave it, Product sheet or Found online, and for one found online "Check the source", the page it came from. In fit 2.0 the best one (an award, or 90 points and up) is a selling-point line. Vinny is given them as a bottle's "Critics and awards" and may quote one exactly as written with its name; he still never states any other.
+
 ## Practice
 
 The Practise tab, step 2 on the Brief. Two things, both kept on the device.
