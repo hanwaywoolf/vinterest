@@ -23,6 +23,7 @@ const SellerVinny={
   WINE:'seller_wine', STORY:['The wine','Why it sells','At the table','The price'], HALF:{list:['Why it sells','The price'],wine:['The wine','At the table']},
   ASK:{all:'every piece described below.',
     list:'ONLY "say", the two story parts "Why it sells" and "The price" (in that order), and "objections". Leave out "The wine", "At the table" and "dishes": another call writes those, so do not cover what the wine tastes like or which food it suits.',
+    say:'ONLY "say" for each bottle in this call: one new line. Leave out "story", "dishes" and "objections", which are already written.',
     wine:'ONLY the two story parts "The wine" and "At the table" (in that order), and "dishes". Leave out "say", "Why it sells", "The price" and "objections": another call writes those, so do not argue the price or where the bottle sits on the list.'},
   PURPOSE:'seller_brief', WORDS:{opening:60,say:55,story:90,dish:42,q:30,a:70}, BASIS:['sheet','list','guide','estimate'],
   _doc:null, _busy:null, last:null,
@@ -105,7 +106,7 @@ const SellerVinny={
   prompt(c=this.ctx(),part=null){ const v=SellerMatch.venue(), a=SellerCatalogue.agency()||{}, p=part||{openings:true,bottles:c.short};
     return _loadTextSync('prompts/seller-brief.txt').replace(/\{\{venue\}\}/g,v.name||'the restaurant').replace('{{agency}}',a.name||'the agency').replace('{{market}}',this.market()).replace('{{about}}',TeamData.about())
       .replace('{{list}}',this._list()).replace('{{cocktails}}',TeamData.cocktails&&TeamData.cocktails().length?TeamData._drinkLines():'(none uploaded)').replace('{{menu}}',TeamData._menuFull()).replace('{{openings}}',c.opens.map(o=>this._opening(o)).join('\n'))
-      .replace('{{ask_openings}}',p.openings?'yes, every key in the table above':'none in this call').replace('{{ask_pieces}}',this.ASK[p.pieces||'all']).replace('{{aim}}',this._aim(p.bottles)).replace('{{bottles}}',p.bottles.map(f=>this._bottle(f)).join('\n\n')||'(none in this call)'); },
+      .replace('{{ask_openings}}',p.openings?'yes, every key in the table above':'none in this call').replace('{{ask_pieces}}',this.ASK[p.pieces||'all']+(p.avoid&&p.avoid.length?' The line written before could not be used, so say it another way, with no phrase from the old one: '+p.avoid.map(x=>`BOTTLE ${x.id}: ${x.why}`).join('; ')+'.':'')).replace('{{aim}}',this._aim(p.bottles)).replace('{{bottles}}',p.bottles.map(f=>this._bottle(f)).join('\n\n')||'(none in this call)'); },
   /* The calls of one brief: the openings with the first bottles, then the rest a few at a time. */
   parts(c=this.ctx(),opt={}){ const out=opt.openings===false?[]:[{openings:true,bottles:[]}], bs=opt.bottles||c.short; for(let i=0;i<bs.length;i+=this.PER_CALL){ const b=bs.slice(i,i+this.PER_CALL); out.push({openings:false,bottles:b,pieces:'list'},{openings:false,bottles:b,pieces:'wine'}); } return out; },
   /* The shortlist's bottles with no writing yet, and whether the openings have any: what `write({rest:true})` asks for. */
@@ -154,7 +155,7 @@ const SellerVinny={
       const once=async part=>{ try{ const got=TeamData._json(await window.claude.complete({purpose:part.pieces==='wine'?this.WINE:this.PURPOSE,messages:[{role:'user',content:this.prompt(c,part)}]})); if(got&&typeof got==='object'){ Object.assign(j.openings,got.openings||{});
           // A bottle's two halves come from two calls: joined piece by piece, neither replacing the other.
           // Each half keeps only its own pieces, whatever else the writer sent (the quick model wrote a second Why it sells).
-          Object.entries(got.bottles||{}).forEach(([id,b])=>{ if(!b||typeof b!=='object') return; const o=j.bottles[id]||{}, mine=this.HALF[part.pieces], st=(Array.isArray(b.story)?b.story:[]).filter(p=>!mine||mine.some(h=>h.toLowerCase()===String((p&&p.h)||'').trim().toLowerCase()));
+          Object.entries(got.bottles||{}).forEach(([id,b])=>{ if(!b||typeof b!=='object') return; if(part.pieces==='say'){ if(typeof b.say==='string'&&b.say.trim()&&j.bottles[id]) j.bottles[id]={...j.bottles[id],say:b.say}; return; } const o=j.bottles[id]||{}, mine=this.HALF[part.pieces], st=(Array.isArray(b.story)?b.story:[]).filter(p=>!mine||mine.some(h=>h.toLowerCase()===String((p&&p.h)||'').trim().toLowerCase()));
             const w=part.pieces==='wine', l=part.pieces==='list'; j.bottles[id]={...o,...(w?{}:{say:b.say,objections:b.objections}),...(l?{}:{dishes:{...(o.dishes||{}),...(b.dishes||{})}}),story:[...(Array.isArray(o.story)?o.story:[]),...st]}; });
           return true; } }catch(e){ this.lastError=(e&&e.message)||String(e); } return false; };
       const one=async part=>(await once(part))||once(part);
@@ -170,7 +171,12 @@ const SellerVinny={
         const first=await one(parts[0]); await wait(15000); const later=parts.slice(1), wine=later.filter(p=>p.pieces==='wine'), main=later.filter(p=>p.pieces!=='wine');
         const rest=(await Promise.all([Promise.all(main.map(one)),(async()=>wine.length?[await one(wine[0]),...(await Promise.all(wine.slice(1).map(one)))]:[])()])).flat(), failed=[first,...rest].filter(x=>!x).length;
         if(tch&&failed===parts.length){ this.last={calls}; throw new Error("Vinny couldn't rewrite the pitches just now. Try again in a minute."); }
-        const r=this.clean(j,c,this.prompt(c)); r.report.calls=parts.length; r.report.failed=failed; r.raw=j;
+        let r=this.clean(j,c,this.prompt(c));
+        // A bottle whose one thing to say the checks left out would go unwritten for that one line (it once cost a
+        // whole pitch for six repeated words): the line alone is asked for again, once, told why the first failed.
+        const lost=r.report.dropped.filter(d=>/ say$/.test(d.where)).map(d=>({id:d.where.replace(/ say$/,''),why:d.why})).filter(x=>j.bottles[x.id]); let again=0;
+        if(lost.length){ again=1; if(await one({openings:false,bottles:c.short.filter(f=>lost.some(x=>x.id===f.item.id)),pieces:'say',avoid:lost})){ r=this.clean(j,c,this.prompt(c)); r.report.retried=lost.length; } }
+        r.report.calls=parts.length+again; r.report.failed=failed; r.raw=j;
         // Writing the rest keeps what was already written and adds to it.
         if(was){ // A bottle written again for the aim keeps its old words for whatever this run didn't write (the wine, at the table, its dish lines; a list piece the checks left out).
           Object.entries(r.doc.bottles).forEach(([id,b])=>{ const o=was.bottles&&was.bottles[id]; if(!tch||!o) return; const part=(x,h)=>(x.story||[]).find(p=>String(p.h).toLowerCase()===h.toLowerCase());
