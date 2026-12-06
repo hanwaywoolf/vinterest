@@ -64,6 +64,7 @@ const SellerShared={
   _local(){ const out={};
     Object.entries(SellerStory._all()).forEach(([k,x])=>{ if(x&&x.v&&x.a) out[this.id(x.a,'story',k)]={agency:x.a,kind:'story',key:k,value:x.v}; });
     SellerPosition.own(); Object.entries(SellerPosition._own||{}).forEach(([a,m])=>Object.entries(m||{}).forEach(([k,t])=>{ out[this.id(a,'position',k)]={agency:a,kind:'position',key:k,value:t}; }));
+    try{ SellerPriority.local().forEach(r=>{ out[this.id(r.agency,'priority',r.key)]=r; }); }catch(e){}
     return out; },
   sync(){ if(!this.on()) return Promise.resolve(false); if(this._busy) return this._busy;
     this._busy=(async()=>{ let rows; try{ rows=await SellerCloud.notes(); }catch(e){ return false; }
@@ -71,6 +72,7 @@ const SellerShared={
       rows.forEach(r=>{ const id=this.id(r.agency,r.kind,r.key); there[id]=1; if(st.dirty[id]||st.seen[id]===r.updated_at) return;
         if(r.kind==='acclaim'){ try{ SellerAcclaim.take(r.agency,r.key,r.value,true); }catch(e){} got=true; }
         if(r.kind==='story'&&r.value){ stories[r.key]={at:Date.parse(r.updated_at)||Date.now(),v:r.value,a:r.agency}; got=true; }
+        if(r.kind==='priority'){ try{ SellerPriority.take(r.agency,r.key,r.value); }catch(e){} got=true; }
         if(r.kind==='position'){ const m=pos[r.agency]=pos[r.agency]||{}; if(r.value) m[r.key]=r.value; else delete m[r.key]; posGot=true; }
         st.seen[id]=r.updated_at; });
       if(got) SellerStory._write(stories);
@@ -78,7 +80,7 @@ const SellerShared={
       this._put(st);
       // What was made here and the server doesn't have: changed since, or from before sharing.
       const mine=this._local(), up=Object.keys(mine).filter(id=>st.dirty[id]||(!there[id]&&!st.seen[id]));
-      Object.keys(st.dirty).filter(id=>!mine[id]&&id.split('|')[1]==='position').forEach(id=>{ const [agency,kind,...k]=id.split('|'); mine[id]={agency,kind,key:k.join('|'),value:null}; up.push(id); });
+      Object.keys(st.dirty).filter(id=>!mine[id]&&['position','priority'].includes(id.split('|')[1])).forEach(id=>{ const [agency,kind,...k]=id.split('|'); mine[id]={agency,kind,key:k.join('|'),value:null}; up.push(id); });
       // (A wine's scores and awards are only ever written by the server, after its own search: never sent from here.)
       for(const id of up){ const m=mine[id]; await this._send(m.agency,m.kind,m.key,m.value); }
       if(got||posGot){ try{ SellerMatch._tell(); }catch(e){} }

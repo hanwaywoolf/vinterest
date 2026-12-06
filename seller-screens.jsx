@@ -168,6 +168,7 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
     <SellerDNACard B={B}/>
     <SellerNext B={B} go={go}/>
     <SellerWriter/>
+    <SellerAimCard/>
     <SellerRetail/>
     <div style={{display:'grid',gridTemplateColumns:`repeat(${two?4:2},minmax(0,1fr))`,gap:0,marginBottom:16}}>
       <_STile testid="seller-kpi-open" label="Openings" value={`${can.length} of ${B.openings.length}`} note="found on their list and menu that we can answer"/>
@@ -244,7 +245,7 @@ function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc
     <div style={{display:'flex',gap:16,alignItems:'flex-start',flexWrap:'wrap'}}>
       {phone&&shut?<_SScore f={f} onTap={()=>setWhy(v=>!v)} on={why}/>:<_SScore f={f}/>}
       <div style={{flex:'1 1 240px',minWidth:0}}>
-        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}</div>
+        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}<SellerPriorityTags f={f}/></div>
         <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:5,padding:phone?'5px 0':0,cursor:'pointer'}}>{_sName(i)}</div>
         <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:4,lineHeight:1.45}}>{SellerMatch.placeLine(i)}{f.shape.grapes.length?` · ${f.shape.grapes.slice(0,3).join(', ')}`:''}{i.basis.grapes==='estimate'?' (typical, not on the sheet)':''} · {i.listingLabel}</div>
       </div>
@@ -277,8 +278,9 @@ function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), phone
   return <div data-testid="seller-shortlist">
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:16,flexWrap:'wrap',marginBottom:20}}>
       <div style={{minWidth:0}}><div style={{fontSize:phone?24:30,lineHeight:1.15,fontWeight:300,fontFamily:C.P}}>{B.shortlist.length} bottles to take to <span style={{fontWeight:500,color:acc}}>{B.venue.name}</span>.</div>
-        {phone&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:6,lineHeight:1.5}}>Best fit first. Open a bottle for its full pitch.</div>}
-        {!phone&&<div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8,lineHeight:1.5}}>Best fit first. We start it with no more than {SellerMatch.PER_HOUSE} from one house and one bottle for each opening, so the visit covers the list, and it's yours to change: take a bottle off, or add your own at the foot. A bottle's name opens its wine card.</div>}
+        {phone&&<div style={{fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:6,lineHeight:1.5}}>{SellerAim.order()} Open a bottle for its full pitch.</div>}
+        {!phone&&<div style={{fontSize:15,fontWeight:300,fontFamily:C.P,color:T.ink2,marginTop:8,lineHeight:1.5}}>{SellerAim.order()} We start it with no more than {SellerMatch.PER_HOUSE} from one house and one bottle for each opening, so the visit covers the list, and it's yours to change: take a bottle off, or add your own at the foot. A bottle's name opens its wine card.</div>}
+        <SellerAimCard slim/>
         <SellerRetail slim/>
         {unwritten>0&&<div data-testid="seller-short-unwritten" style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:12}}><span style={{fontSize:14,fontFamily:C.P,color:'#F2B84B'}}>{unwritten} {unwritten===1?'bottle has':'bottles have'} no pitch yet.</span>{writing?<span style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing… a minute or two</span>:<TeamBtn small primary onClick={write} testid="seller-short-write">Have Vinny write {unwritten===1?'it':'them'}</TeamBtn>}</div>}
         {!phone&&<div style={{marginTop:12}}><_SLegend/></div>}</div>
@@ -360,6 +362,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
             <span data-testid="seller-card-short-state" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{on?'On your shortlist for this visit.':full?`The shortlist holds ${SellerMatch.SHORT_CAP} at most.`:'Not on your shortlist.'}</span></div>; })()}</>}
       </div>
 
+      <SellerPriorityCard item={i}/>
       {wine&&i.style&&sec('Taste profile',<div style={{display:'grid',gridTemplateColumns:'auto auto minmax(0,1fr)',gap:'9px 14px',alignItems:'center'}}>{_S_TRAITS.filter(([k])=>k!=='tannin'||['red','fortified','orange'].includes(i.type)).map(([k,l,how])=><React.Fragment key={k}>
           <span style={{fontSize:14,fontWeight:500,fontFamily:C.P}}>{l}</span>
           <span aria-label={`${i.style[k]} out of 5`} style={{display:'inline-flex',gap:4}}>{[1,2,3,4,5].map(n=><span key={n} style={{width:10,height:10,borderRadius:5,background:n<=i.style[k]?_sTypeCol(T,i.type):'rgba(255,255,255,0.14)'}}/>)}</span>

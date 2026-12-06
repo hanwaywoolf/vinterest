@@ -561,4 +561,23 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
         :<div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap'}}><TeamBtn onClick={busy?undefined:read} testid="seller-dna-read" disabled={busy}>{busy?'Vinny is reading the list…':'Have Vinny read the list'}</TeamBtn>
           <span style={{fontSize:13,fontFamily:C.P,color:T.mid,flex:1,minWidth:220}}>The figures above are counted from the list. Vinny adds what takes judgement: the kind of producers they choose, and what this buyer is likely to say yes to.</span></div>}
       {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div></>}</div>; }
-Object.assign(window,{SellerCarry,SellerRetail,SellerStoryCard,SellerDNACard});
+/* What the visit is for (seller-priority.js SellerAim): one row of choices and one line saying what the choice does.
+   It puts the shortlist in order and rescores nothing. */
+function SellerAimCard({slim,style}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone'; if(!SellerAim.on()) return null; const aim=SellerAim.get(), info=SellerAim.info(), one=SellerAim.theOne(), f=one&&SellerMatch.all().find(x=>x.item.id===one);
+  const pill=([id,label])=>{ const on=aim.id===id; return <span key={id} role="button" tabIndex={0} data-pill data-testid={'seller-aim-'+id} aria-pressed={on} onClick={()=>SellerAim.set(id)} onKeyDown={e=>{ if(e.key==='Enter') SellerAim.set(id); }} style={{..._sCaps,lineHeight:1.35,padding:phone?'12px 13px':'7px 12px',border:`1px solid ${on?acc:_sLine}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>; };
+  return <div data-testid="seller-aim" data-aim={aim.id} style={{margin:slim?'12px 0 0':'0 0 16px',...style}}>
+    <div data-cap style={{..._sCaps,color:T.mid,marginBottom:8}}>What is this visit for?</div>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{SellerAim.AIMS.map(pill)}</div>
+    <div data-testid="seller-aim-line" style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:8}}>{info.line}{aim.id==='one'&&f?<span> Now: <span style={{color:T.ink,fontWeight:500}}>{_sName(f.item)}</span>. Change it from any wine card.</span>:null}{aim.id!=='fit'&&<span style={{color:T.mid}}> Fit scores stay as they are.</span>}</div></div>; }
+/* Agency Priority on a wine card (SellerPriority): what the agency wants sold, as switches, and what the wine earns. */
+function SellerPriorityCard({item}){ const T=useTheme(), acc=_sAcc(); if(!SellerPriority.on()||item.kind!=='wine') return null; const P=SellerPriority.of(item), aim=SellerAim.get(), isOne=SellerAim.theOne()===item.id, can=SellerMatch.canShort(item.id);
+  return <div data-testid="seller-priority" data-score={P.score} style={{marginTop:22}}>
+    <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:9}}><div data-cap style={{..._sCaps,color:T.mid}}>Agency priority</div><div data-testid="seller-priority-score" style={{fontSize:14,fontFamily:C.P,fontWeight:500,color:T.ink}}>{P.score}<span style={{color:T.mid,fontWeight:400}}> / 100</span></div></div>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{P.lines.filter(l=>!l.auto).map(l=><button key={l.id} type="button" data-pill data-testid={'seller-priority-'+l.id} aria-pressed={!!l.on} title={l.scope} onClick={()=>SellerPriority.set(item,l.id,!l.on)} style={{..._sCaps,padding:'7px 11px',cursor:'pointer',border:`1px solid ${l.on?acc:_sLine}`,background:l.on?acc:'none',color:l.on?inkOn(acc):T.ink}}>{l.label}</button>)}</div>
+    <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:9}}>{P.lines.find(l=>l.auto).text}. Brand priority covers every wine from {item.producer}. Priority is {Math.round((aim.id==='push'?SellerPriority.PUSH_SHARE:SellerPriority.SHARE)*100)}% of the shortlist's order, never the fit score, and the buyer never sees it.</div>
+    {aim.id==='one'&&can&&<div style={{marginTop:10}}>{isOne?<span data-testid="seller-one-is" style={{fontSize:14,fontFamily:C.P,color:acc}}>The one wine for this visit.</span>:<TeamBtn small onClick={()=>SellerAim.set('one',item.id)} testid="seller-one-set">Make this the one wine</TeamBtn>}</div>}
+  </div>; }
+/* The agency's side on a shortlisted bottle, as tags: why it is where it is in the order, beyond its fit. */
+function SellerPriorityTags({f}){ if(!SellerAim.on()) return null; const r=SellerAim.rank(f,{...SellerAim.get(),wine:SellerAim.theOne()}), tags=[r.why,...r.priority.tags].filter(Boolean); if(!tags.length) return null;
+  return <span data-testid="seller-priority-tags" style={{display:'inline-flex',gap:6,flexWrap:'wrap'}}>{tags.map(t=><_STag key={t} text={t} tone={_sAcc()}/>)}</span>; }
+Object.assign(window,{SellerCarry,SellerRetail,SellerStoryCard,SellerDNACard,SellerAimCard,SellerPriorityCard,SellerPriorityTags});
