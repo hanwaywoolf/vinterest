@@ -371,7 +371,7 @@ test('Vinny writes the brief: a few calls, checked before it is shown', async ({
     return { calls, asked, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
       against: d.bottles['a-157586'].against.bottle === SellerMatch.shortlist().find((f) => f.item.id === 'a-157586').landing.bottle,
       stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), heads: d.bottles['a-157586'].story.map((p) => p.h), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
-  expect(r.calls).toBe(9); expect(r.cached).toBe(true); // the openings, then two bottles a call from each writer, the same cached head on each
+  expect(r.calls).toBe(10); expect(r.cached).toBe(true); // the openings, then two bottles a call from each writer, the same cached head on each, and one more for the line to say the checks left out
   // Two writers: what is about the buyer's list on the brief's own purpose, the wine and the food on the quick one.
   expect(r.asked[0][0]).toBe('seller_brief'); expect(r.asked.filter((a) => a[0] === 'seller_wine').length).toBe(4); expect(r.asked.filter((a) => a[0] === 'seller_wine').every((a) => /The wine/.test(a[1]))).toBe(true);
   expect(r.asked.slice(1).filter((a) => a[0] === 'seller_brief').every((a) => /say/.test(a[1]))).toBe(true);
@@ -1767,6 +1767,18 @@ test('Agency Priority and the aim of the visit put the shortlist in order and ne
   await page.click('[data-testid=seller-card-close]');
   await expect(page.locator('[data-testid=seller-bottle]').first().locator('[data-testid=seller-priority-tags]')).toContainText('On incentive');
   expect(errors).toEqual([]);
+});
+
+test("a bottle whose one thing to say fails the checks is asked for that line again, once", async ({ page }) => {
+  await page.route('**chgwebmedia**', (r) => r.abort()); await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-brief]');
+  const r = await page.evaluate(async () => { const asked = [], real = window.claude.complete, short = SellerMatch.shortlist(), two = short.slice(0, 2).map((f) => f.item.id);
+    window.claude.complete = async (o) => { const p = o.messages[0].content, tail = p.split('In this call, write only')[1], ids = [...tail.matchAll(/^BOTTLE (\S+): .*, \d/gm)].map((m) => m[1]), say = /ONLY "say" for each bottle/.test(tail); asked.push({ ids, say, avoid: (tail.match(/could not be used[^\n]*/) || [''])[0] });
+      const b = {}; ids.forEach((id) => { b[id] = say ? { say: 'Your list has room here for something quite different, numbered ' + id + '.' } : { say: two.includes(id) ? 'Your list leaves a guest who asks for something bright with nowhere to go.' : ['Reds stop short early.', 'Whites lack a middle rung.', 'Sparkling starts too dear.', 'Dessert pours number one.', 'Rosé choices look alike.', 'Nothing local is poured.', 'Magnums are absent entirely.', 'Italy has no north.', 'Spain is thin overall.', 'Burgundy climbs too fast.', 'Rhône has one bottle.', 'Loire is missing altogether.'][short.findIndex((f) => f.item.id === id) % 12] + ' Your pick ' + id + '.', story: [], dishes: {}, objections: [] }; });
+      return JSON.stringify({ openings: {}, bottles: b }); };
+    const w = await SellerVinny.write(); window.claude.complete = real; const d = SellerVinny.held(); SellerVinny.reset();
+    return { asked: asked.filter((a) => a.say), written: Object.keys(d.bottles).length, of: short.length, second: two[1], say: (d.bottles[two[1]] || {}).say, retried: w.report.retried }; });
+  expect(r.asked.length).toBe(1); expect(r.asked[0].ids).toEqual([r.second]); expect(r.asked[0].avoid).toContain('repeats'); // only the bottle that lost its line, told why
+  expect(r.written).toBe(r.of); expect(r.say).toContain('something quite different'); expect(r.retried).toBe(1);
 });
 
 test("Vinny's pitches follow the aim of the visit, and a brief written for another aim says so", async ({ page }) => {

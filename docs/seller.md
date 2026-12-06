@@ -536,7 +536,8 @@ Built in steps so Martin can check each:
    lines are kept, and an aim that marks nothing costs no call. Measured on Eloise, 6 Dec 2026, after the two-writer
    split: 9 calls, about $0.57 for seven bottles ($0.45 on Opus 5.5 for the list pieces, $0.12 on Sonnet 5.5 for the
    wine and food pieces). About three quarters of the Opus output is its thinking at medium effort, not the words
-   kept; the dish lines cost about a cent, and are now written for a bottle's best `DISH_MAX` (5) dishes only. Reset the brief (`SellerVinny.reset`, `seller-writer-reset` on
+   kept; the dish lines cost about a cent, and are now written for a bottle's best `DISH_MAX` (5) dishes only. A bottle whose one thing to say the checks leave out is asked for that line alone again, once, told why the first
+   failed (`pieces: 'say'`, `report.retried`): a low-effort run of Eloise lost a whole pitch to six repeated words. Reset the brief (`SellerVinny.reset`, `seller-writer-reset` on
    the Brief's writer line, two taps) clears every pitch, opening line and spirit line Vinny wrote for the open
    restaurant and this agency, on the device and in the shared space, so it can be written fresh after the engine
    or the prompt has changed; the figures, the shortlist's changes, the DNA and the visit's outcome stay.
