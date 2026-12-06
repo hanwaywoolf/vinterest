@@ -55,14 +55,18 @@ const SellerPractice={
    whole pieces that don't hedge, name a source, or state a score, an award or an amount. Kept on the device per wine
    and year (`vagency_story_v1`, the newest KEEP). These are not checked facts, and the lesson says so. */
 const SellerStory={
-  KEY:'vagency_story_v1', KEEP:120, PURPOSE:'seller_story', MAX:700,
+  KEY:'vagency_story_v1', KEEP:600, PURPOSE:'seller_story', MAX:700,
   PARTS:[['story','The story'],['vintage','The year'],['place','The place'],['making','How it is made']],
   HEDGE:/\b(reportedly|allegedly|supposedly|presumably|probably|possibly|perhaps|i (think|believe|don't|do not|am not|cannot|can't)|(is|are|was|were) (said|thought|believed|rumou?red) to|it is (said|believed|thought)|may (have|be)|might (have|be)|not (sure|certain|known)|unknown|no (reliable |public )?information|as an ai)\b/i,
   CLAIM:/\b\d{2,3}\s?(\+\s?)?(points?|pts)\b|\b(gold|silver|bronze|double gold) medal\b|\baward[- ]winning\b|\bwon (a|an|the|best)\b|[$£€]\s?\d/i,
   _all(){ try{ const j=JSON.parse(SellerDevice.get(this.KEY)||'{}'); return j&&typeof j==='object'?j:{}; }catch(e){ return {}; } },
   key(i){ return i.id+'|'+(i.vintage||'nv'); },
   get(i){ const x=this._all()[this.key(i)]; return x&&x.v?x.v:null; },
-  _keep(i,v){ const a=this._all(); a[this.key(i)]={at:Date.now(),v}; const ks=Object.keys(a).sort((x,y)=>(a[y].at||0)-(a[x].at||0)); ks.slice(this.KEEP).forEach(k=>delete a[k]); SellerDevice.set(this.KEY,JSON.stringify(a)); },
+  _write(a){ const ks=Object.keys(a).sort((x,y)=>(a[y].at||0)-(a[x].at||0)); ks.slice(this.KEEP).forEach(k=>delete a[k]); SellerDevice.set(this.KEY,JSON.stringify(a)); },
+  // Each story says whose wine it is about (`a`), so it can be shared with that agency's people (SellerShared).
+  _keep(i,v){ const a=this._all(), ag=SellerAgency.id(); a[this.key(i)]={at:Date.now(),v,a:ag}; this._write(a); try{ SellerShared.changed(ag,'story',this.key(i),v); }catch(e){} },
+  // A story kept before they were shared has no agency: it is the open agency's when its wine is in that catalogue.
+  adopt(){ const a=this._all(), ids=new Set(SellerCatalogue.data().items.map(x=>x.id)), ag=SellerAgency.id(); let n=0; Object.entries(a).forEach(([k,x])=>{ if(x&&x.v&&!x.a&&ids.has(k.split('|')[0])){ x.a=ag; n++; } }); if(n) this._write(a); },
   facts(i){ const n=i.notes||{}, line=(k,v)=>v?`${k}: ${String(v).replace(/\s+/g,' ').slice(0,420)}`:null;
     return [line('Producer',i.producer),line('Wine',SellerCatalogue.label(i)),line('Vintage',i.vintage),line('From',SellerMatch.placeLine(i)),line('Designation',i.designation),line('Grapes',(i.grapes||[]).join(', ')),line('Alcohol',i.abv?i.abv+'%':null),line('Ageing',i.ageing),line('Certified',(i.certs||[]).join(', ')),
       ...Object.entries(n).map(([k,v])=>typeof v==='string'?line(k[0].toUpperCase()+k.slice(1),v):null)].filter(Boolean).join('\n')||'(nothing beyond its name)'; },

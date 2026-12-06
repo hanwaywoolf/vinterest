@@ -1580,3 +1580,59 @@ test("what the product sheet holds reaches the rep: measured figures, serving an
   if (r.served) { await page.getByTestId('seller-tab-sheet').click(); await expect(page.getByTestId('seller-sheet-serve').first()).toBeVisible(); }
   expect(errors).toEqual([]);
 });
+
+// ---- stories and positioning, shared: what a rep adds about the agency's own wines reaches a colleague ----
+test("a wine's story and a producer's positioning written on one device reach a colleague's, and a correction taken back is taken back for both", async ({ browser }) => {
+  const rows = new Map(), users = { carey: 'grape-press-1', martin: 'cellar-door-2' }; let stamp = 0;
+  const serve = async (route) => { const req = route.request(), who = (() => { const [u, p] = Buffer.from((req.headers().authorization || '').replace(/^Basic /, ''), 'base64').toString().split(':'); return users[u] === p ? u : null; })(), b = JSON.parse(req.postData() || '{}');
+    const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
+    if (!who) return out(401, { error: 'no' });
+    if (b.op === 'login') return out(200, { user: who });
+    if (b.op === 'list') return out(200, { prospects: [] });
+    if (b.op === 'notes_list') return out(200, { notes: [...rows.values()] });
+    if (b.op === 'notes_save') { const r = { agency: b.agency, kind: b.kind, key: b.key, value: b.value, updated_by: who, updated_at: 'stamp-' + (++stamp) }; rows.set([b.agency, b.kind, b.key].join('|'), r); return out(200, { ok: true, updated_at: r.updated_at }); }
+    return out(400, {}); };
+  const device = async () => { const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
+    await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-root]'); return page; };
+  const a = await device(), b = await device();
+  // Carey writes a story signed out (kept on the device only), then signs in: it goes up with the correction made after.
+  const id = await a.evaluate(() => { const i = SellerCatalogue.wines()[0]; SellerStory._keep(i, { sell: ['Old vines'], story: 'A family house.' }); return i.id; });
+  expect(rows.size).toBe(0);
+  await a.evaluate(async () => { await SellerCloud.signIn('carey', 'grape-press-1'); await SellerShared.sync(); SellerPosition.set(SellerCatalogue.wines()[0], 'icon'); });
+  await expect.poll(() => rows.size).toBe(2);
+  expect([...rows.values()].map((r) => r.kind).sort()).toEqual(['position', 'story']); expect([...rows.values()].every((r) => r.agency === 'awsm' && r.updated_by === 'carey')).toBe(true);
+  // Martin: nothing until he signs in, then both.
+  const before = await b.evaluate((id) => { const i = SellerCatalogue.wines().find((x) => x.id === id); return { story: SellerStory.get(i), by: SellerPosition.of(i).by }; }, id);
+  expect(before.story).toBe(null); expect(before.by).not.toBe('agency');
+  const got = await b.evaluate(async (id) => { await SellerCloud.signIn('martin', 'cellar-door-2'); await SellerShared.sync(); const i = SellerCatalogue.wines().find((x) => x.id === id); return { story: SellerStory.get(i), pos: SellerPosition.of(i) }; }, id);
+  expect(got.story).toEqual({ sell: ['Old vines'], story: 'A family house.' }); expect(got.pos).toMatchObject({ id: 'icon', by: 'agency' });
+  // Bringing them down sent nothing back up; Martin takes the correction back and it goes for Carey too.
+  expect(stamp).toBe(2);
+  await b.evaluate((id) => SellerPosition.set(SellerCatalogue.wines().find((x) => x.id === id), null), id);
+  await expect.poll(() => [...rows.values()].find((r) => r.kind === 'position').value).toBe(null);
+  const back = await a.evaluate(async (id) => { await SellerShared.sync(); const i = SellerCatalogue.wines().find((x) => x.id === id); return { by: SellerPosition.of(i).by, story: !!SellerStory.get(i) }; }, id);
+  expect(back.by).not.toBe('agency'); expect(back.story).toBe(true);
+  await a.context().close(); await b.context().close();
+});
+
+test('the Worker keeps shared stories and positioning behind the sign-in and checks what it is sent', async () => {
+  const path = require('path'), fs = require('fs');
+  const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-notes-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
+  const seen = [], real = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => { seen.push({ path: String(u).split('/rest/v1/')[1], method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
+    return new Response(JSON.stringify(init.method === 'POST' ? [{ updated_at: 't1' }] : []), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  const env = { AGENCY_USERS: '{"carey":"grape-press-1"}', SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
+  const call = async (b, auth) => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(b) }), env, { waitUntil() {} }); return { status: r.status, j: await r.json() }; };
+  const me = 'carey:grape-press-1';
+  try {
+    expect((await call({ op: 'notes_list' })).status).toBe(401); expect((await call({ op: 'notes_save', agency: 'awsm', kind: 'position', key: 'x', value: 'icon' })).status).toBe(401); expect(seen).toEqual([]);
+    for (const bad of [{ agency: 'AWSM', kind: 'position', key: 'x', value: 'icon' }, { agency: 'awsm', kind: 'other', key: 'x', value: 'icon' }, { agency: 'awsm', kind: 'position', key: '', value: 'icon' }, { agency: 'awsm', kind: 'position', key: 'x', value: 'grand' }, { agency: 'awsm', kind: 'story', key: 'x', value: 'text' }, { agency: 'awsm', kind: 'story', key: 'x', value: { story: 'y'.repeat(13000) } }])
+      expect((await call({ op: 'notes_save', ...bad }, me)).status).toBe(400);
+    expect(seen).toEqual([]);
+    const ok = await call({ op: 'notes_save', agency: 'awsm', kind: 'position', key: 'house', value: 'icon', updated_by: 'someone-else' }, me); expect(ok.status).toBe(200); expect(ok.j.updated_at).toBe('t1');
+    expect(seen[0].path).toBe('agency_notes?on_conflict=agency,kind,key'); expect(seen[0].body).toMatchObject({ agency: 'awsm', kind: 'position', key: 'house', value: 'icon', updated_by: 'carey' });
+    expect((await call({ op: 'notes_save', agency: 'awsm', kind: 'position', key: 'house', value: null }, me)).status).toBe(200); expect(seen[1].body.value).toBe(null);
+    expect((await call({ op: 'notes_save', agency: 'charton', kind: 'story', key: 'c-1|2020', value: { story: 'A house.' } }, me)).status).toBe(200);
+    expect((await call({ op: 'notes_list' }, me)).j.notes).toEqual([]);
+  } finally { globalThis.fetch = real; }
+});

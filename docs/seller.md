@@ -318,6 +318,14 @@ Where a market allows it (`tiers` on the market: the UK and US, not Ontario, whe
 
 After the meeting the rep says what happened to each shortlist bottle in one tap (`SellerOutcome`, the After the visit tab, step 5 on the Brief): listing it, pouring by the glass, thinking it over, no (with a reason: the price, not their style, has one like it, no room, not now), or not shown; plus a follow-up date and a note. It is kept with the prospect (`SellerProspect.note('visit')`: part of an uploaded prospect, so it reaches the shared space; on the sample, on the device), and `summary(B).lines` is what would be written to the agency's CRM (`SellerAdmin.visit`). It is a visit's result, not a pipeline: Agency holds no opportunity, stage or forecast. `tally()` counts bottles shown and taken across the device's prospects. Nothing is fitted to it yet; it is what the fit score will be checked against once there are enough.
 
+## Stories and positioning, shared
+
+Carey, 6 Dec 2026: what a rep adds about the agency's own wines should reach a colleague, as a prospect's brief does. Two things were on the device only: a wine's story from its lesson (`SellerStory`) and a producer's positioning corrected on a wine card (`SellerPosition`). Neither belongs to a prospect, so they don't travel in a prospect's row; they have a table of their own, `agency_notes` (`supabase/migrations/0016_agency_notes.sql`, applied 6 Dec 2026): one row per agency, kind (`story` or `position`) and key (the wine's id and year, or the producer's name as the app keys it), with who saved it. Row-level security is on with no policy, so only the Worker reaches it, behind the same sign-in as the prospects (`/agency-api` ops `notes_list` and `notes_save`, which checks the kind, the tier and the size).
+
+`SellerShared` (`seller-cloud.js`) is the device's side. The device copy stays the working one, and everything works signed out. Signed in, a story or a correction goes up as it is made (`changed`), and `sync` runs with the prospects' own (when the page opens, on sign-in, each time the Prospects menu opens): it brings down what a colleague added or changed, then sends up what was made here before sharing existed or while signed out. The later save wins. A correction taken back is saved as a null, so it is taken back on every device. `vagency_shared_v1` is the device's ledger (`seen`: the server's stamp of each row as last in step here; `dirty`: changed here and not yet sent), so a change made offline is never overwritten by the older row it replaces. A story kept before sharing has no agency on it; `SellerStory.adopt` gives it the open agency's when its wine is in that catalogue.
+
+Still on the device only: practice results and what a rep has learned (they are one person's), the DNA card's summary or full view, and the rep's own name and contact for the leave-behind.
+
 ## Practice
 
 The Practise tab, step 2 on the Brief. Two things, both kept on the device.
