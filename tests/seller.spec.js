@@ -1768,3 +1768,37 @@ test('Agency Priority and the aim of the visit put the shortlist in order and ne
   await expect(page.locator('[data-testid=seller-bottle]').first().locator('[data-testid=seller-priority-tags]')).toContainText('On incentive');
   expect(errors).toEqual([]);
 });
+
+test("Vinny's pitches follow the aim of the visit, and a brief written for another aim says so", async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**chgwebmedia**', (r) => r.abort()); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-brief]');
+  const r = await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const raw = _loadTextSync('prompts/seller-brief.txt'), c = SellerVinny.ctx(), part = { openings: false, bottles: c.short, pieces: 'list' }, tail = () => SellerVinny.prompt(SellerVinny.ctx(), { ...part, bottles: SellerVinny.ctx().short }).split('In this call, write only')[1];
+    const head = () => SellerVinny.prompt(SellerVinny.ctx(), part).split('In this call, write only')[0];
+    const fit = tail(), h0 = head(), k0 = SellerVinny.aimKey();
+    SellerAim.set('push'); const push = tail(), kPush = SellerVinny.aimKey();
+    SellerAim.set('glass'); const sg = SellerMatch.shortlist(), glassIds = sg.filter((f) => f.fills.some((o) => o.kind === 'glass') && f.landing.glass).map((f) => f.item.id), glass = tail(), h1 = head();
+    SellerAim.set('grow'); const growIds = SellerMatch.shortlist().filter((f) => f.house).map((f) => f.item.id), grow = tail();
+    SellerAim.set('one'); const one = tail(), theOne = SellerAim.theOne(), kOne = SellerVinny.aimKey(), stamped = SellerVinny.clean({ openings: {}, bottles: {} }).doc.aim;
+    SellerAim.set('fit');
+    // A brief written for best fit, then the aim changes.
+    SellerVinny.set({ venue: SellerMatch.venue().name, agency: (SellerCatalogue.agency() || {}).name, by: 'Vinny', aim: 'fit', openings: {}, bottles: {} }); SellerMatch.pick('vinny');
+    const s0 = SellerVinny.stale(); SellerAim.set('push'); const sPush = SellerVinny.stale(); SellerAim.set('glass'); const sGlass = SellerVinny.stale(); SellerAim.set('fit');
+    return { above: raw.indexOf('{{aim}}') > raw.indexOf('[[cache-above]]'), left: /\{\{aim\}\}/.test(fit), fit, push, glass, grow, one, glassIds, growIds, theOne, k0, kPush, kOne, stamped, sameHead: !/Best fit\.|A glass pour\./.test(h0 + h1), s0, sPush, sGlass }; });
+  expect(r.above).toBe(true); expect(r.left).toBe(false); expect(r.sameHead).toBe(true);   // the aim is with the call's own bottles, never in the cached part
+  expect(r.fit).toContain('Best fit.'); expect(r.push).toContain('Best fit.');             // our priorities reorder the shortlist and change nothing a buyer hears
+  expect(r.push).not.toContain('Marked in this call');
+  expect(r.glass).toContain('A glass pour.'); r.glassIds.forEach((id) => expect(r.glass).toMatch(new RegExp('BOTTLE ' + id + ': (a glass swap for|could go on by the glass)')));
+  if (!r.glassIds.length) expect(r.glass).toContain('No bottle in this call is marked.');
+  expect(r.grow).toContain('Grow what they buy.'); r.growIds.forEach((id) => expect(r.grow).toContain('BOTTLE ' + id + ': the same house as'));
+  expect(r.one).toContain('BOTTLE ' + r.theOne + ': the one to place'); expect((r.one.match(/: the one to place/g) || []).length).toBe(1);
+  expect(r.k0).toBe('fit'); expect(r.kPush).toBe('fit'); expect(r.kOne).toBe('one:' + r.theOne); expect(r.stamped).toBe(r.kOne);
+  expect(r.s0).toBe(null); expect(r.sPush).toBe(null); expect(r.sGlass).toEqual({ was: 'Best fit', now: 'A glass pour' });
+  // On screen: the note sits with the aim, and goes when the aim is back to what the brief was written for.
+  expect(await page.locator('[data-testid=seller-aim-stale]').count()).toBe(0);
+  await page.click('[data-testid=seller-aim-glass]'); await expect(page.locator('[data-testid=seller-aim-stale]').first()).toContainText('written for Best fit, not A glass pour');
+  await expect(page.locator('[data-testid=seller-aim-rewrite]').first()).toBeVisible();
+  await page.click('[data-testid=seller-aim-fit]'); await expect(page.locator('[data-testid=seller-aim-stale]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

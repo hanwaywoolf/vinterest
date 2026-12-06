@@ -67,13 +67,30 @@ const SellerVinny={
   OPENS_MAX:16,
   ctx(){ const short=SellerMatch.shortlist(), lead=new Set(short.map(f=>f.primary&&f.primary.k)), all=SellerMatch.answered({plain:true}).filter(o=>o.wines.length);
     const opens=[...all.filter(o=>lead.has(o.k)),...all.filter(o=>!lead.has(o.k))].slice(0,this.OPENS_MAX); return {opens,short}; },
+  /* The aim of the visit, as Vinny is told it (seller-priority.js): what each piece leads with, and which of this
+     call's bottles it bears on. "Our priorities" changes the order of the shortlist and nothing a buyer hears, so its
+     words are best fit's. Never part of the cached prompt: it sits with the call's own bottles. */
+  AIM:{fit:'Best fit. No bottle and no kind of placement comes first: write each bottle on its own merits.',
+    glass:'A glass pour. The rep wants a wine poured by the glass. For each bottle marked below, "say" is about the glass: the pour on your list it would sit beside or take the place of, and its glass price. "The price" gives the glass price and the cost of a pour before the bottle price, and one objection is the one a buyer raises about a new pour by the glass. Bottles not marked are written as usual.',
+    grow:'Grow what they buy. The rep wants more from the houses the buyer already lists. For each bottle marked below, "say" starts from the wine of that house already on your list, and "Why it sells" is that the name is one your guests and your floor already know from it. Bottles not marked are written as usual.',
+    one:'One wine. The rep is there to place the one bottle marked below; the others in the brief are in reserve, shown only if it does not land. For the marked bottle, "say" is the ask itself: where it goes on your list and why there. Its objections are the three most likely ways the buyer says no, each answered. For every other bottle, "say" is what it would do on your list in its own right, without mentioning the first.'},
+  aimKey(){ const a=SellerAim.get(); return a.id==='push'?'fit':a.id==='one'?'one:'+(SellerAim.theOne()||''):a.id; },
+  _aim(bottles){ const a=SellerAim.get(), id=a.id==='push'?'fit':a.id, one=id==='one'?SellerAim.theOne():null, M=n=>TeamData.money(Math.round(n));
+    const marks=(bottles||[]).map(f=>{ const i=f.item.id;
+      if(id==='glass'){ const g=f.fills.find(o=>o.kind==='glass'); return g&&f.landing.glass?`BOTTLE ${i}: ${g.swap&&g.wine?`a glass swap for ${TeamData.short(g.wine)}`:'could go on by the glass'} at ${M(f.landing.glass)} a glass`:null; }
+      if(id==='grow') return f.house?`BOTTLE ${i}: the same house as ${TeamData.short(f.house)}, already on their list`:null;
+      if(id==='one') return i===one?`BOTTLE ${i}: the one to place`:null; return null; }).filter(Boolean);
+    return this.AIM[id]+(id==='fit'?'':marks.length?'\nMarked in this call:\n'+marks.map(x=>'  '+x).join('\n'):'\nNo bottle in this call is marked.'); },
+  /* A brief written for another aim than the visit now has: its words still stand (the figures haven't moved), and
+     the screens offer to have it written again. */
+  stale(){ const d=this.held(); if(!d||!SellerAim.on()) return null; const was=String(d.aim||'fit'), now=this.aimKey(); return was===now?null:{was:SellerAim.info(was.split(':')[0]).label,now:SellerAim.info().label}; },
   /* The prompt for one call: everything about the restaurant and its openings above the cache mark (the same for
      every call of a brief, so the Worker's prompt cache serves it to the later ones), then this call's own bottles. */
   PER_CALL:2,
   prompt(c=this.ctx(),part=null){ const v=SellerMatch.venue(), a=SellerCatalogue.agency()||{}, p=part||{openings:true,bottles:c.short};
     return _loadTextSync('prompts/seller-brief.txt').replace(/\{\{venue\}\}/g,v.name||'the restaurant').replace('{{agency}}',a.name||'the agency').replace('{{market}}',this.market()).replace('{{about}}',TeamData.about())
       .replace('{{list}}',this._list()).replace('{{cocktails}}',TeamData.cocktails&&TeamData.cocktails().length?TeamData._drinkLines():'(none uploaded)').replace('{{menu}}',TeamData._menuFull()).replace('{{openings}}',c.opens.map(o=>this._opening(o)).join('\n'))
-      .replace('{{ask_openings}}',p.openings?'yes, every key in the table above':'none in this call').replace('{{ask_pieces}}',this.ASK[p.pieces||'all']).replace('{{bottles}}',p.bottles.map(f=>this._bottle(f)).join('\n\n')||'(none in this call)'); },
+      .replace('{{ask_openings}}',p.openings?'yes, every key in the table above':'none in this call').replace('{{ask_pieces}}',this.ASK[p.pieces||'all']).replace('{{aim}}',this._aim(p.bottles)).replace('{{bottles}}',p.bottles.map(f=>this._bottle(f)).join('\n\n')||'(none in this call)'); },
   /* The calls of one brief: the openings with the first bottles, then the rest a few at a time. */
   parts(c=this.ctx(),opt={}){ const out=opt.openings===false?[]:[{openings:true,bottles:[]}], bs=opt.bottles||c.short; for(let i=0;i<bs.length;i+=this.PER_CALL){ const b=bs.slice(i,i+this.PER_CALL); out.push({openings:false,bottles:b,pieces:'list'},{openings:false,bottles:b,pieces:'wine'}); } return out; },
   /* The shortlist's bottles with no writing yet, and whether the openings have any: what `write({rest:true})` asks for. */
@@ -98,7 +115,7 @@ const SellerVinny={
       const bad=this._amounts(t).find(n=>!known.has(n)); if(bad!=null){ dropped.push({where,why:`an amount the facts never gave (${bad})`}); return null; }
       const sh=this._shingles(t).filter(k=>!k.includes('#')&&k.split(' ').filter(w=>names.has(w)).length<2), rep=figures?null:sh.find(k=>seen.has(k)); if(rep){ dropped.push({where,why:`repeats "${rep}"`}); return null; }
       sh.forEach(k=>seen.add(k)); return t; };
-    const out={venue:SellerMatch.venue().name,agency:(SellerCatalogue.agency()||{}).name||'',written:new Date().toISOString().slice(0,10),by:'Vinny',openings:{},bottles:{}}, W=this.WORDS;
+    const out={venue:SellerMatch.venue().name,agency:(SellerCatalogue.agency()||{}).name||'',written:new Date().toISOString().slice(0,10),by:'Vinny',aim:this.aimKey(),openings:{},bottles:{}}, W=this.WORDS;
     // Bottles first: their words are what the rep says, so they win a clash with an opening's line.
     const jb=(j&&j.bottles)||{};
     c.short.forEach(f=>{ const id=f.item.id, b=jb[id]; if(!b||typeof b!=='object') return; const say=ok(b.say,W.say,`${id} say`); if(!say) return;
