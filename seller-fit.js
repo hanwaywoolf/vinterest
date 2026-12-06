@@ -113,7 +113,7 @@ const SellerFit = {
     // 6. Selling points: what the rep has to tell from the sheet.
     const N=i.notes||{};
     if((i.certs||[]).length) add('sell',0.4,1,`Certified ${i.certs.join(', ').toLowerCase()}`,'sheet');
-    { const cl=M.classed(i); if(cl) add('sell',cl.top?0.3:0.2,1,`${cl.label}${cl.place?' '+cl.place:''}: ${cl.top?'the top tier of its appellation rules':'an appellation wine, not a table wine'}`,'sheet'); }
+    { const cl=M.classed(i); if(cl) add('sell',cl.top?0.3:0.2,1,`${cl.label}${cl.place&&cl.place.toLowerCase()!==cl.label.toLowerCase()?' '+cl.place:''}: ${cl.what}`,'sheet'); const st=M.step(i); if(st) add('sell',st.high?0.3:0.2,1,`${st.label}: ${st.what}`,'sheet'); }
     // A story is words the rep can tell, and the line carries them (`more`), so the score never points at a story
     // that isn't shown (Carey, 5 Dec 2026). A house field that is only the producer's name is not one.
     { const story=M.story(i);

@@ -445,8 +445,51 @@ const SellerMatch = {
   producerFood(i){ return this.sentences(((i&&i.notes)||{}).food,2)||null; },
   /* A classification worth saying: the appellation tiers a buyer knows by their letters. A table wine, a country wine
      or a regional indication is not one. */
-  CLASSES:[[/\bDOCG\b/,'DOCG','top'],[/\bDOCa\b/,'DOCa','top'],[/\bAOC\b|\bAOP\b/,'AOC','app'],[/\bDOP\b|\bDOC\b|Denomina[cç][aã]o de origem controlada/i,'DOC','app'],[/Denominaci[oó]n de origen|\bDO\b/,'DO','app'],[/\bPDO\b/,'PDO','app'],[/\bVQA\b/,'VQA','app']],
-  classed(i){ const d=String((i&&i.designation)||''); if(!d) return null; const hit=this.CLASSES.find(c=>c[0].test(d)); return hit?{label:hit[1],top:hit[2]==='top',place:(i.appellation||i.sub||'').trim()||null}:null; },
+  // What a designation means depends on the country: AOC is the top of France's ladder, DOC is the
+  // second step of Italy's and the top of Portugal's. Each row is [what the sheet says, label, tier].
+  // A tier of 'top' is the country's highest classification, 'second' a protected appellation with a
+  // step above it. What isn't listed (IGP, IGT, Vin de France, an AVA, a Chilean DO, Table wine) only
+  // says where the grapes grew, so it earns nothing; it is never counted against a wine.
+  CLASS_BY:{
+    'France':{of:'France',rows:[[/\bAOC\b|\bAOP\b/,'AOC','top']]},
+    'Italy':{of:'Italy',rows:[[/\bDOCG\b/,'DOCG','top'],[/\bDOC\b|\bDOP\b/,'DOC','second','DOCG']]},
+    'Spain':{of:'Spain',rows:[[/\bDOCa\b|\bDOQ\b/,'DOCa','top'],[/Denominaci[oó]n de origen|\bDO\b/,'DO','second','DOCa']]},
+    'Portugal':{of:'Portugal',rows:[[/\bDOC\b|Denomina[cç][aã]o de origem/i,'DOC','top']]},
+    'Greece':{of:'Greece',rows:[[/\bPDO\b/,'PDO','top']]},
+    'United Kingdom':{of:'the UK',rows:[[/\bPDO\b/,'PDO','top']]},
+    'Canada':{of:'Canada',rows:[[/\bVQA\b/,'VQA','top']]},
+  },
+  // The step a label claims above its appellation, where the country's law defines the word: a
+  // classified vineyard or estate in France, Classico, Superiore, Riserva and Gran Selezione in Italy,
+  // Reserva and Gran Reserva in Spain, Reserva and Grande Reserva in Portugal,
+  // Reserve and Grande Reserve in Greece. Each row is [the word, label, what it means, high]. "Réserve" in
+  // France, and "Reserva" in Chile or Argentina, are the producer's own word and earn nothing.
+  STEP_BY:{
+    'France':[[/grand cru class[ée]|cru class[ée]/i,'Cru Classé','a classified estate',true],[/\bgrand cru\b/i,'Grand Cru','the top-ranked vineyards of the appellation',true],[/\bpremier cru\b|\b1er cru\b/i,'Premier Cru','a named vineyard ranked above the village wine',false]],
+    'Italy':[[/\bgran selezione\b/i,'Gran Selezione','the top step of the appellation, from the estate\'s own grapes',true],[/\bclassico\b/i,'Classico','from the historic heart of the zone',false],[/\bsuperiore\b/i,'Superiore','riper grapes and a higher minimum strength, by law',false],[/\briserva\b/i,'Riserva','aged longer than the appellation asks, by law',false]],
+    'Portugal':[[/\bgrande reserva\b/i,'Grande Reserva','the region\'s top selection, passed by its tasting panel at a higher strength',true],[/\breserva\b/i,'Reserva','a higher minimum strength, passed by the region\'s tasting panel',false]],
+    'Greece':[[/\bgrande r[ée]serve\b/i,'Grande Reserve','the longest ageing the law sets, in barrel and bottle',true],[/\br[ée]serve\b/i,'Reserve','aged longer in barrel and bottle before release, by law',false]],
+    'Spain':[[/\bgran reserva\b/i,'Gran Reserva','the longest ageing the law sets, in barrel and bottle',true],[/\breserva\b|\briserva\b/i,'Reserva','aged longer in barrel and bottle before release, by law',false]],
+  },
+  step(i){
+    const cl=this.classed(i), rows=cl&&this.STEP_BY[String(i.country||'').trim()]; if(!rows) return null;
+    const t=[i.name,i.appellation,i.sub].filter(Boolean).join(' '); let hits=rows.filter(r=>r[0].test(t)); if(!hits.length) return null;
+    if(hits.some(h=>h[3])) hits=hits.filter(h=>h[3]||!/^(Reserva|Reserve)$/.test(h[1])); if(hits.some(h=>h[1]==='Cru Classé')) hits=hits.filter(h=>h[1]!=='Grand Cru');
+    hits=hits.slice(0,2);
+    return {label:hits.map(h=>h[1]).join(' '),what:hits.map(h=>h[2]).join(', and '),high:hits.some(h=>h[3])};
+  },
+  // Spain's two DOCa/DOQ regions carry "DO" on most sheets.
+  DOCA:/\b(rioja|priorat)\b/i,
+  classed(i){
+    const d=String((i&&i.designation)||''); if(!d) return null;
+    const c=this.CLASS_BY[String(i.country||'').trim()]; if(!c) return null;
+    let hit=c.rows.find(r=>r[0].test(d)); if(!hit) return null;
+    const place=(i.appellation||i.sub||'').trim()||null;
+    if(i.country==='Spain'&&hit[2]!=='top'&&this.DOCA.test([place,i.region,i.name].join(' '))) hit=c.rows[0];
+    const top=hit[2]==='top';
+    const what=hit[1]==='VQA'?`${c.of}'s appellation standard, grown and tested to its rules`:top?`${c.of}'s highest classification`:`a protected appellation of ${c.of}, one step under ${hit[3]}`;
+    return {label:hit[1],top,place,what};
+  },
   /* The story the agency's sheet tells about a bottle, in its own words and in full: the house, how the wine is made,
      the vineyard. Only what is long enough to be a story (a house field that is only a name is not one). */
   STORY_MIN:40,
