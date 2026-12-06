@@ -330,6 +330,8 @@ Still on the device only: practice results and what a rep has learned (they are 
 
 ## Scores and awards
 
+**Switched off for now.** The web search runs only while the `ACCLAIM_SEARCH` Cloudflare variable on the vinterest project is `1` (Carey, 6 Dec 2026: held while testing). Without it the Worker answers `{off:true}`, nothing is searched or stored, records already found are still served, and scores quoted on a product sheet are read as before.
+
 Carey, 6 Dec 2026. `SellerAcclaim` (`seller-acclaim.js`) holds a wine's critics' scores and competition awards from two sources, each line saying which it is. Nothing is ever written by a model from memory.
 
 **The sheet.** There is no scores field on either catalogue; about ten products quote one in the tasting note ("92 Points, Vinous Magazine", "90 Points, IWSC 2019"). `fromSheet` reads those and keeps only a critic or competition on `KNOWN`, so a shop's own "95 points" or a range never counts.
