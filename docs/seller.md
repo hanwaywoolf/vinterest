@@ -530,7 +530,13 @@ Built in steps so Martin can check each:
    never mentions it. Our priorities changes the order only, so its words are best fit's, and the prompt forbids
    saying the aim, an incentive or a priority to the buyer. A brief keeps the aim it was written for (`aim`); when the
    visit's aim is another, the pitches still show (the figures haven't moved) and the aim card says so with "Rewrite
-   for this visit" (`SellerVinny.stale`, `seller-aim-stale`). Reset the brief (`SellerVinny.reset`, `seller-writer-reset` on
+   for this visit" (`SellerVinny.stale`, `seller-aim-stale`). That rewrite is narrow (`write({aim:true})`,
+   `touched`): only the list pieces (the one thing to say, why it sells, the price, the objections) of the bottles the
+   old aim or the new one marks, plus any bottle the aim brought in; the openings, the wine, at the table and the dish
+   lines are kept, and an aim that marks nothing costs no call. Measured on Eloise, 6 Dec 2026, after the two-writer
+   split: 9 calls, about $0.57 for seven bottles ($0.45 on Opus 5.5 for the list pieces, $0.12 on Sonnet 5.5 for the
+   wine and food pieces). About three quarters of the Opus output is its thinking at medium effort, not the words
+   kept; the dish lines cost about a cent, and are now written for a bottle's best `DISH_MAX` (5) dishes only. Reset the brief (`SellerVinny.reset`, `seller-writer-reset` on
    the Brief's writer line, two taps) clears every pitch, opening line and spirit line Vinny wrote for the open
    restaurant and this agency, on the device and in the shared space, so it can be written fresh after the engine
    or the prompt has changed; the figures, the shortlist's changes, the DNA and the visit's outcome stay.

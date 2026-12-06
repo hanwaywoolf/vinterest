@@ -51,7 +51,7 @@ const SellerVinny={
       `Answers: ${f.fills.filter(o=>o.kind!=='house').map(o=>o.title).join('; ')||'no single opening'}`,
       `Fit ${f.score}. For it: ${f.reasons.filter(r=>r.pts>0).map(r=>r.text).join('; ')}.${f.reasons.some(r=>r.pts<0)?` Against it: ${f.reasons.filter(r=>r.pts<0).map(r=>r.text).join('; ')}.`:''}`,
       f.suits.length?'Dishes it suits (dish id | dish | description | the nearest wine on their list for it, by our pairing):':'Dishes it suits: none found',
-      ...f.suits.map(s=>`  ${s.dish.id} | ${s.dish.name} | ${s.dish.desc||''} | ${s.like?`${TeamData.short(s.like)}${s.like.bottle?' at '+s.like.bottle:''}`:'none'}`)];
+      ...f.suits.slice(0,this.DISH_MAX).map(s=>`  ${s.dish.id} | ${s.dish.name} | ${s.dish.desc||''} | ${s.like?`${TeamData.short(s.like)}${s.like.bottle?' at '+s.like.bottle:''}`:'none'}`)];
     return lines.filter(Boolean).join('\n'); },
   /* Their list as printed and nothing else. A rep has the wine list, the cocktail list and the menu: never what sells
      (Teams' demo restaurants carry invented sales, and TeamBuyer's own list lines include them), and never what is
@@ -80,17 +80,28 @@ const SellerVinny={
     one:'One wine. The rep is there to place the one bottle marked below; the others in the brief are in reserve, shown only if it does not land. For the marked bottle, "say" is the ask itself: where it goes on your list and why there. Its objections are the three most likely ways the buyer says no, each answered. For every other bottle, "say" is what it would do on your list in its own right, without mentioning the first.'},
   aimKey(){ const a=SellerAim.get(); return a.id==='push'?'fit':a.id==='one'?'one:'+(SellerAim.theOne()||''):a.id; },
   _aim(bottles){ const a=SellerAim.get(), id=a.id==='push'?'fit':a.id, one=id==='one'?SellerAim.theOne():null, M=n=>TeamData.money(Math.round(n));
-    const marks=(bottles||[]).map(f=>{ const i=f.item.id;
-      if(id==='glass'){ const g=f.fills.find(o=>o.kind==='glass'); return g&&f.landing.glass?`BOTTLE ${i}: ${g.swap&&g.wine?`a glass swap for ${TeamData.short(g.wine)}`:'could go on by the glass'} at ${M(f.landing.glass)} a glass`:null; }
-      if(id==='grow') return f.house?`BOTTLE ${i}: the same house as ${TeamData.short(f.house)}, already on their list`:null;
-      if(id==='one') return i===one?`BOTTLE ${i}: the one to place`:null; return null; }).filter(Boolean);
+    const marks=(bottles||[]).map(f=>{ const i=f.item.id; if(!this._marked(f,id==='one'?'one:'+(one||''):id)) return null;
+      if(id==='glass'){ const g=f.fills.find(o=>o.kind==='glass'); return `BOTTLE ${i}: ${g.swap&&g.wine?`a glass swap for ${TeamData.short(g.wine)}`:'could go on by the glass'} at ${M(f.landing.glass)} a glass`; }
+      if(id==='grow') return `BOTTLE ${i}: the same house as ${TeamData.short(f.house)}, already on their list`;
+      return `BOTTLE ${i}: the one to place`; }).filter(Boolean);
     return this.AIM[id]+(id==='fit'?'':marks.length?'\nMarked in this call:\n'+marks.map(x=>'  '+x).join('\n'):'\nNo bottle in this call is marked.'); },
+  /* Whether an aim (as a brief records it: 'glass', 'grow', 'one:<id>', 'fit') bears on a bottle's words. */
+  _marked(f,key){ const [id,one]=String(key||'fit').split(':'); return id==='glass'?!!(f.landing.glass&&f.fills.some(o=>o.kind==='glass')):id==='grow'?!!f.house:id==='one'?f.item.id===one:false; },
+  /* What a change of aim leaves to write: the aim moves only the pieces about the buyer's list (the one thing to say,
+     why it sells, the price, the objections), and only for a bottle the old aim or the new one marks. The openings,
+     the wine, at the table and the dish lines read the same under any aim, so they're kept. `full` is a shortlisted
+     bottle with no writing at all (the aim can bring one in). */
+  touched(was=this.held()){ const short=SellerMatch.shortlist(), has=f=>!!(was&&was.bottles&&was.bottles[f.item.id]), old=String((was&&was.aim)||'fit'), now=this.aimKey();
+    return {list:short.filter(f=>has(f)&&(this._marked(f,old)||this._marked(f,now))),full:short.filter(f=>!has(f))}; },
   /* A brief written for another aim than the visit now has: its words still stand (the figures haven't moved), and
      the screens offer to have it written again. */
   stale(){ const d=this.held(); if(!d||!SellerAim.on()) return null; const was=String(d.aim||'fit'), now=this.aimKey(); return was===now?null:{was:SellerAim.info(was.split(':')[0]).label,now:SellerAim.info().label}; },
   /* The prompt for one call: everything about the restaurant and its openings above the cache mark (the same for
      every call of a brief, so the Worker's prompt cache serves it to the later ones), then this call's own bottles. */
   PER_CALL:2,
+  /* A line is written for a bottle's best few dishes, not every dish it suits: a pitch opens on the best three, and a
+     long menu once meant a line for each of twenty. The rest show with the wine they'd be poured beside and no line. */
+  DISH_MAX:5,
   prompt(c=this.ctx(),part=null){ const v=SellerMatch.venue(), a=SellerCatalogue.agency()||{}, p=part||{openings:true,bottles:c.short};
     return _loadTextSync('prompts/seller-brief.txt').replace(/\{\{venue\}\}/g,v.name||'the restaurant').replace('{{agency}}',a.name||'the agency').replace('{{market}}',this.market()).replace('{{about}}',TeamData.about())
       .replace('{{list}}',this._list()).replace('{{cocktails}}',TeamData.cocktails&&TeamData.cocktails().length?TeamData._drinkLines():'(none uploaded)').replace('{{menu}}',TeamData._menuFull()).replace('{{openings}}',c.opens.map(o=>this._opening(o)).join('\n'))
@@ -126,18 +137,20 @@ const SellerVinny={
       const L=f.landing, m=SellerMatch.maths(f), against={bottle:L.bottle}; if(L.glass!=null) against.glass=L.glass; if(m.sweet&&m.pourCost!=null) against.pourCost=Math.round(m.pourCost*100)/100;
       const at=p=>{ const k=this.STORY.findIndex(h=>h.toLowerCase()===String((p&&p.h)||'').trim().toLowerCase()); return k<0?9:k; };
       const story=(Array.isArray(b.story)?b.story:[]).slice().sort((x,y)=>at(x)-at(y)).slice(0,4).map((p,k)=>{ const t=p&&ok(p.t,W.story,`${id} story ${k+1}`,/price/i.test(p.h||'')); return t&&s(p.h)?{h:s(p.h),t,basis:this.BASIS.includes(p.basis)?p.basis:'estimate'}:null; }).filter(Boolean);
-      const dishes={}; f.suits.forEach(x=>{ const t=ok((b.dishes||{})[x.dish.id],W.dish,`${id} ${x.dish.id}`); if(t) dishes[x.dish.id]=t; });
+      const dishes={}; f.suits.slice(0,this.DISH_MAX).forEach(x=>{ const t=ok((b.dishes||{})[x.dish.id],W.dish,`${id} ${x.dish.id}`); if(t) dishes[x.dish.id]=t; });
       const objections=(Array.isArray(b.objections)?b.objections:[]).slice(0,3).map((o,k)=>{ let q=o&&s(o.q).replace(/^["'“‘]+|["'”’]+$/g,''); if(!q||this._words(q)>W.q*1.5) return null; q=`"${q}"`; const a=ok(o.a,W.a,`${id} objection ${k+1}`); return a?{q,a}:null; }).filter(Boolean);
       out.bottles[id]={against,say,story,dishes,objections}; });
     const jo=(j&&j.openings)||{}; c.opens.forEach(o=>{ const t=ok(jo[o.k],W.opening,`opening ${o.k}`); if(t) out.openings[o.k]=t; });
-    const missing=c.short.filter(f=>!out.bottles[f.item.id]).map(f=>f.item.id), dishesAsked=c.short.reduce((a,f)=>a+f.suits.length,0), dishesGot=Object.values(out.bottles).reduce((a,b)=>a+Object.keys(b.dishes).length,0);
+    const missing=c.short.filter(f=>!out.bottles[f.item.id]).map(f=>f.item.id), dishesAsked=c.short.reduce((a,f)=>a+Math.min(f.suits.length,this.DISH_MAX),0), dishesGot=Object.values(out.bottles).reduce((a,b)=>a+Object.keys(b.dishes).length,0);
     return {doc:out,report:{bottles:Object.keys(out.bottles).length,asked:c.short.length,missing,openings:Object.keys(out.openings).length,openingsAsked:c.opens.length,dishes:dishesGot,dishesAsked,dropped}}; },
 
   /* A few calls: the first alone (it writes the prompt cache the others read), then the rest together. A call that
      fails or can't be read leaves its bottles unwritten; the rest still stand. Resolves to {doc, report, calls}; the
      brief is in place for the visit once it does. */
   write(opt={}){ if(this._busy) return this._busy;
-    const run=async()=>{ const c=this.ctx(), was=opt.rest?(this.held()||SellerMatch.written()||null):null, need=was?this.missing():null, parts=was?this.parts(c,{openings:need.openings,bottles:need.bottles}):this.parts(c), calls=[], j={openings:{},bottles:{}}, hear=e=>{ if(e.detail&&(e.detail.purpose===this.PURPOSE||e.detail.purpose===this.WINE)) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
+    const run=async()=>{ const c=this.ctx(), was=opt.rest||opt.aim?(this.held()||SellerMatch.written()||null):null, need=was&&!opt.aim?this.missing():null, tch=was&&opt.aim?this.touched(was):null, half=[];
+      if(tch) for(let i=0;i<tch.list.length;i+=this.PER_CALL) half.push({openings:false,bottles:tch.list.slice(i,i+this.PER_CALL),pieces:'list'});
+      const parts=tch?[...this.parts(c,{openings:false,bottles:tch.full}),...half]:was?this.parts(c,{openings:need.openings,bottles:need.bottles}):this.parts(c), calls=[], j={openings:{},bottles:{}}, hear=e=>{ if(e.detail&&(e.detail.purpose===this.PURPOSE||e.detail.purpose===this.WINE)) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
       const once=async part=>{ try{ const got=TeamData._json(await window.claude.complete({purpose:part.pieces==='wine'?this.WINE:this.PURPOSE,messages:[{role:'user',content:this.prompt(c,part)}]})); if(got&&typeof got==='object'){ Object.assign(j.openings,got.openings||{});
           // A bottle's two halves come from two calls: joined piece by piece, neither replacing the other.
           // Each half keeps only its own pieces, whatever else the writer sent (the quick model wrote a second Why it sells).
@@ -147,16 +160,22 @@ const SellerVinny={
       const one=async part=>(await once(part))||once(part);
       window.addEventListener('vinterest:claude-usage',hear);
       const acclaim=SellerAcclaim.findFor(c.short.map(f=>f.item)).catch(()=>0);
-      try{ if(!parts.length) return this.last||{report:{bottles:0,asked:0,openings:0,dishes:0,dropped:[]}};
+      try{ // A change of aim that marks no bottle either way has nothing to write: the brief just takes the new aim.
+        if(tch&&!parts.length){ const doc={...was,aim:this.aimKey()}; this.last={doc,report:{bottles:Object.keys(doc.bottles||{}).length,asked:c.short.length,openings:Object.keys(doc.openings||{}).length,dishes:0,dropped:[],missing:[],calls:0},calls}; this.set(doc); return this.last; }
+        if(!parts.length) return this.last||{report:{bottles:0,asked:0,openings:0,dishes:0,dropped:[]}};
         // The first call of each writer goes alone, since it writes the prompt cache that writer's other calls read.
         // Scores and awards for the shortlist are looked up while the first call writes (seller-acclaim.js): whatever
         // has arrived is in each bottle's facts, and a slow search never holds the brief for long.
         const wait=ms=>Promise.race([acclaim,new Promise(ok=>setTimeout(ok,ms))]); if(parts[0].bottles&&parts[0].bottles.length) await wait(25000);
         const first=await one(parts[0]); await wait(15000); const later=parts.slice(1), wine=later.filter(p=>p.pieces==='wine'), main=later.filter(p=>p.pieces!=='wine');
         const rest=(await Promise.all([Promise.all(main.map(one)),(async()=>wine.length?[await one(wine[0]),...(await Promise.all(wine.slice(1).map(one)))]:[])()])).flat(), failed=[first,...rest].filter(x=>!x).length;
+        if(tch&&failed===parts.length){ this.last={calls}; throw new Error("Vinny couldn't rewrite the pitches just now. Try again in a minute."); }
         const r=this.clean(j,c,this.prompt(c)); r.report.calls=parts.length; r.report.failed=failed; r.raw=j;
         // Writing the rest keeps what was already written and adds to it.
-        if(was){ r.doc.bottles={...was.bottles,...r.doc.bottles}; r.doc.openings={...was.openings,...r.doc.openings}; r.report.bottles=Object.keys(r.doc.bottles).length; r.report.openings=Object.keys(r.doc.openings).length; }
+        if(was){ // A bottle written again for the aim keeps its old words for whatever this run didn't write (the wine, at the table, its dish lines; a list piece the checks left out).
+          Object.entries(r.doc.bottles).forEach(([id,b])=>{ const o=was.bottles&&was.bottles[id]; if(!tch||!o) return; const part=(x,h)=>(x.story||[]).find(p=>String(p.h).toLowerCase()===h.toLowerCase());
+            r.doc.bottles[id]={...o,...b,story:this.STORY.map(h=>part(b,h)||part(o,h)).filter(Boolean),dishes:Object.keys(b.dishes||{}).length?b.dishes:o.dishes,objections:(b.objections||[]).length?b.objections:o.objections}; });
+          r.doc.bottles={...was.bottles,...r.doc.bottles}; r.doc.openings={...was.openings,...r.doc.openings}; r.report.bottles=Object.keys(r.doc.bottles).length; r.report.openings=Object.keys(r.doc.openings).length; }
         // The spirits' lines are written apart (SellerBar.write) and stay with the brief whichever way it is written again.
         { const prev=this.held()||SellerMatch.written(); if(prev&&prev.spirits) r.doc.spirits=prev.spirits; }
         if(!r.report.bottles){ this.last={calls}; throw new Error(failed?"Vinny couldn't write the brief just now. Try again in a minute.":"Vinny's brief didn't pass its checks. Try again in a minute."); }

@@ -107,9 +107,11 @@ const CLAUDE_PURPOSE_LIMITS = {
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
 const PURPOSE_EFFORT = { seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
-function modelOptions(model, purpose, env) {
+// `lean` (a seller call marked so: npm run seller:brief -- --lean) asks for low effort, to measure what a brief costs
+// and reads like without the thinking. A request can only ever lower the effort, never raise it.
+function modelOptions(model, purpose, env, lean) {
   if (!/^claude-(sonnet|opus|fable)-5/.test(model)) return { body: {}, betas: [] };
-  const effort = env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
+  const effort = lean && /^seller_/.test(purpose) ? "low" : env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
   const body = { output_config: { effort } }, betas = [];
   if (/^claude-sonnet-5-5/.test(model) && env.CLAUDE_THINKING !== "on") body.thinking = { type: "between_tools" };
   if (/^claude-(sonnet-5-5|opus-5|fable-5-1)/.test(model)) { body.fallbacks = "default"; betas.push("server-side-fallback-2026-07-01"); }
@@ -880,7 +882,7 @@ async function handleClaude(request, env, ctx) {
   const cap = thinkingCap(model, purpose, purposeCap);
   const max_tokens = Math.min(Number(payload.max_tokens) || cap, cap);
 
-  const opts = modelOptions(model, purpose, env);
+  const opts = modelOptions(model, purpose, env, payload.lean === true);
   try {
     const started = Date.now();
     const r = await fetch("https://api.anthropic.com/v1/messages", {

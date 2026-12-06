@@ -1800,6 +1800,21 @@ test("Vinny's pitches follow the aim of the visit, and a brief written for anoth
   await page.click('[data-testid=seller-aim-glass]'); await expect(page.locator('[data-testid=seller-aim-stale]').first()).toContainText('written for Best fit, not A glass pour');
   await expect(page.locator('[data-testid=seller-aim-rewrite]').first()).toBeVisible();
   await page.click('[data-testid=seller-aim-fit]'); await expect(page.locator('[data-testid=seller-aim-stale]')).toHaveCount(0);
+  // A rewrite for the aim writes only the list pieces of the bottles the old or new aim marks; everything else is kept.
+  const w = await page.evaluate(async () => { const short = SellerMatch.shortlist(), asked = [], story = (t) => SellerVinny.STORY.map((h) => ({ h, t: h + ' ' + t, basis: 'list' }));
+    const doc = { venue: SellerMatch.venue().name, agency: (SellerCatalogue.agency() || {}).name, by: 'Vinny', aim: 'fit', openings: { old: 'An old opening line.' }, bottles: {} };
+    short.forEach((f) => { doc.bottles[f.item.id] = { against: {}, say: 'Old say.', story: story('old.'), dishes: { d: 'Old dish line.' }, objections: [{ q: '"Old?"', a: 'Old answer.' }] }; });
+    SellerVinny.set(doc); SellerMatch.pick('vinny'); SellerAim.set('one'); const one = SellerAim.theOne(), t = SellerVinny.touched();
+    const real = window.claude.complete; window.claude.complete = async (o) => { const p = o.messages[0].content, ids = [...p.split('In this call, write only')[1].matchAll(/^BOTTLE (\S+): .*, \d/gm)].map((m) => m[1]); asked.push({ purpose: o.purpose, ids, openings: /Openings to write: yes/.test(p) });
+      const b = {}; ids.forEach((id, k) => { b[id] = { say: 'Your list has a place for bottle number ' + (asked.length * 10 + k) + ' here.', story: [{ h: 'Why it sells', t: 'A fresh reason numbered ' + (asked.length * 10 + k) + ' stands alone.', basis: 'guide' }], dishes: {}, objections: [] }; }); return JSON.stringify({ openings: {}, bottles: b }); };
+    const r = await SellerVinny.write({ aim: true }); window.claude.complete = real; const d = SellerVinny.held(), x = d.bottles[one], other = short.find((f) => f.item.id !== one && d.bottles[f.item.id]);
+    const cap = SellerVinny.prompt(SellerVinny.ctx(), { openings: false, bottles: SellerMatch.shortlist(), pieces: 'wine' }).split('In this call, write only')[1], most = Math.max(...[...cap.matchAll(/Dishes it suits \(dish id[^\n]*\n((?:  \S[^\n]*\n?)*)/g)].map((m) => m[1].trim().split('\n').length), 0);
+    SellerAim.set('fit'); return { one, list: t.list.map((f) => f.item.id), asked, aim: d.aim, say: x.say, heads: x.story.map((p) => p.h + '|' + (/old\.$/.test(p.t) ? 'old' : 'new')), dish: x.dishes.d, obj: x.objections.length, opening: d.openings.old, otherSay: other ? d.bottles[other.item.id].say : 'Old say.', calls: r.report.calls, most, max: SellerVinny.DISH_MAX }; });
+  expect(w.list).toEqual([w.one]); expect(w.asked.length).toBe(w.calls); expect(w.asked.every((a) => a.purpose === 'seller_brief' && !a.openings)).toBe(true); // one bottle, its list half only, no openings
+  expect(w.asked.flatMap((a) => a.ids).includes(w.one)).toBe(true);
+  expect(w.aim).toBe('one:' + w.one); expect(w.say).toMatch(/^Your list has a place/); expect(w.heads).toEqual(['The wine|old', 'Why it sells|new', 'At the table|old', 'The price|old']);
+  expect(w.dish).toBe('Old dish line.'); expect(w.obj).toBe(1); expect(w.opening).toBe('An old opening line.'); expect(w.otherSay).toBe('Old say.');
+  expect(w.most).toBeLessThanOrEqual(w.max);                                                // a line for a bottle's best few dishes, never every dish it suits
   // Reset the brief: two taps, and what Vinny wrote in the app is gone while the figures stay.
   const n0 = await page.evaluate(() => SellerMatch.shortlist().length);
   await page.click('[data-testid=seller-writer-reset]'); expect(await page.evaluate(() => !!SellerVinny.held())).toBe(true);
