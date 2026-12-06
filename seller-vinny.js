@@ -29,7 +29,11 @@ const SellerVinny={
   /* The brief written this visit for the restaurant that's open, if any. */
   held(){ const d=this._doc, a=(SellerCatalogue.agency()||{}).name; return d&&d.venue===SellerMatch.venue().name&&(!d.agency||!a||d.agency===a)?d:null; },
   set(doc){ this._doc=doc||null; SellerProspect.keepBrief(this._doc); try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
-  market(){ return SellerMarket.get().name; },
+/* Start the words again for the restaurant that's open: every pitch, opening line and spirit line Vinny wrote for
+     this agency goes (from the device and, signed in, the shared space), the figures stay, and the brief can be
+     written fresh. Only what was written in the app: a brief that ships in the build is not ours to clear. */
+  reset(){ if(this._busy||!this.held()) return false; this.last=null; this.set(null); SellerMatch.pick(null); return true; },
+    market(){ return SellerMarket.get().name; },
 
   /* ---- what Vinny is told ---- */
   _opening(o){ const names=o.wines.slice(0,3).map(f=>SellerCatalogue.label(f.item)).join('; ');

@@ -1800,5 +1800,11 @@ test("Vinny's pitches follow the aim of the visit, and a brief written for anoth
   await page.click('[data-testid=seller-aim-glass]'); await expect(page.locator('[data-testid=seller-aim-stale]').first()).toContainText('written for Best fit, not A glass pour');
   await expect(page.locator('[data-testid=seller-aim-rewrite]').first()).toBeVisible();
   await page.click('[data-testid=seller-aim-fit]'); await expect(page.locator('[data-testid=seller-aim-stale]')).toHaveCount(0);
+  // Reset the brief: two taps, and what Vinny wrote in the app is gone while the figures stay.
+  const n0 = await page.evaluate(() => SellerMatch.shortlist().length);
+  await page.click('[data-testid=seller-writer-reset]'); expect(await page.evaluate(() => !!SellerVinny.held())).toBe(true);
+  await page.click('[data-testid=seller-writer-reset]'); await expect(page.locator('[data-testid=seller-writer-note]')).toContainText('The brief is cleared');
+  expect(await page.evaluate(() => ({ held: !!SellerVinny.held(), n: SellerMatch.shortlist().length }))).toEqual({ held: false, n: n0 });
+  await expect(page.locator('[data-testid=seller-writer-reset]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

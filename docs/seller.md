@@ -530,7 +530,10 @@ Built in steps so Martin can check each:
    never mentions it. Our priorities changes the order only, so its words are best fit's, and the prompt forbids
    saying the aim, an incentive or a priority to the buyer. A brief keeps the aim it was written for (`aim`); when the
    visit's aim is another, the pitches still show (the figures haven't moved) and the aim card says so with "Rewrite
-   for this visit" (`SellerVinny.stale`, `seller-aim-stale`).
+   for this visit" (`SellerVinny.stale`, `seller-aim-stale`). Reset the brief (`SellerVinny.reset`, `seller-writer-reset` on
+   the Brief's writer line, two taps) clears every pitch, opening line and spirit line Vinny wrote for the open
+   restaurant and this agency, on the device and in the shared space, so it can be written fresh after the engine
+   or the prompt has changed; the figures, the shortlist's changes, the DNA and the visit's outcome stay.
 4. Rewrite the Eloise and website-demo briefs, retake the site's pictures; by-the-glass-first folds into 2.
 
 Not possible from what Agency holds: targeting a competitor's placement (who supplies each wine on a list), seasonal
