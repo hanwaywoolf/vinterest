@@ -35,8 +35,8 @@ const SellerNotice={
   barFailed(e){ this.say(this._why(e,"I couldn't write the spirits' lines just now."),{warn:true}); },
   dna(){ this.say(`My read of how ${this._venue()} buys is ready.`,{go:'brief',label:'Read it'}); },
   dnaFailed(e){ this.say(this._why(e,'I could not read this list just now.'),{warn:true}); },
-  story(i){ this.say(`The story of ${(i&&[i.producer,i.name].filter(Boolean).join(' '))||'that wine'} is written.`,{go:'practise',label:'Open Practise'}); },
-  storyFailed(e){ this.say(this._why(e,'That story could not be written just now.'),{warn:true}); },
+  story(i){ this.say(`My background on ${(i&&[i.producer,i.name].filter(Boolean).join(' '))||'that wine'} is written.`,{go:'practise',label:'Open Practise'}); },
+  storyFailed(e){ this.say(this._why(e,'That background could not be written just now.'),{warn:true}); },
   catalogue(name,n){ this.say(`The ${name} catalogue is loaded: ${this._n2(n,'listing')}.`,{go:'catalogue',label:'Open the catalogue'}); },
   catalogueFailed(name,e){ this.say(`The ${name} catalogue couldn't be loaded: ${this._why(e,'try again in a minute')}`,{warn:true}); },
 };

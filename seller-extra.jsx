@@ -450,11 +450,12 @@ function SellerRetail({slim}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutS
     <span style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{R.short} wines <span style={{color:T.mid}}>({R.n} of ours)</span></span>
     <span style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(!R.out,'Include','seller-retail-in',true)}{seg(R.out,'Leave out','seller-retail-out',false)}</span>
     {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Spirits stay.':R.note+'.'}</span>}</div>; }
-/* The story behind a wine on its lesson (seller-practice.js SellerStory): asked for once, then kept on the device. */
+/* Vinny's background on a wine, on its lesson (seller-practice.js SellerStory): asked for once, then kept and shared.
+   On screen it is never "the story": that word is the product sheet's own text in a pitch (Carey, 6 Dec 2026). */
 function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,setV]=React.useState(()=>SellerStory.get(i)), [busy,setBusy]=React.useState(SellerStory.writing(i)), [err,setErr]=React.useState('');
   const write=()=>{ setBusy(true); setErr(''); SellerStory.write(i).then(x=>{ setV(x); setBusy(false); }).catch(e=>{ setBusy(false); setErr((e&&e.message)||'That could not be written just now.'); }); };
   const cap={..._sCaps,color:T.mid}, body={fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.6,marginTop:3};
-  return <_SCard feat title="The story" style={{marginBottom:18}} testid="seller-story">
+  return <_SCard feat title="Vinny's background" style={{marginBottom:18}} testid="seller-story">
     {!v&&<div><div style={{fontSize:15,fontFamily:C.P,color:T.ink2,lineHeight:1.55}}>The house, {i.vintage?'the '+i.vintage+' season, ':''}the place and how it's made, with three things that sell it. What a sommelier will want you to know.</div>
       <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:12}}>{busy?<span data-testid="seller-story-busy" style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing… about half a minute</span>:<TeamBtn primary small onClick={write} testid="seller-story-write">Have Vinny write it</TeamBtn>}
         {err&&<span data-testid="seller-story-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B'}}>{err}</span>}</div></div>}

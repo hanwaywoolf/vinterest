@@ -56,7 +56,7 @@ const SellerPractice={
    and year (`vagency_story_v1`, the newest KEEP). These are not checked facts, and the lesson says so. */
 const SellerStory={
   KEY:'vagency_story_v1', KEEP:600, PURPOSE:'seller_story', MAX:700,
-  PARTS:[['story','The story'],['vintage','The year'],['place','The place'],['making','How it is made']],
+  PARTS:[['story','The house'],['vintage','The year'],['place','The place'],['making','How it is made']],
   HEDGE:/\b(reportedly|allegedly|supposedly|presumably|probably|possibly|perhaps|i (think|believe|don't|do not|am not|cannot|can't)|(is|are|was|were) (said|thought|believed|rumou?red) to|it is (said|believed|thought)|may (have|be)|might (have|be)|not (sure|certain|known)|unknown|no (reliable |public )?information|as an ai)\b/i,
   CLAIM:/\b\d{2,3}\s?(\+\s?)?(points?|pts)\b|\b(gold|silver|bronze|double gold) medal\b|\baward[- ]winning\b|\bwon (a|an|the|best)\b|[$£€]\s?\d/i,
   _all(){ try{ const j=JSON.parse(SellerDevice.get(this.KEY)||'{}'); return j&&typeof j==='object'?j:{}; }catch(e){ return {}; } },
