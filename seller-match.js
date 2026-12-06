@@ -459,6 +459,22 @@ const SellerMatch = {
     'United Kingdom':{of:'the UK',rows:[[/\bPDO\b/,'PDO','top']]},
     'Canada':{of:'Canada',rows:[[/\bVQA\b/,'VQA','top']]},
   },
+  // The step a label claims above its appellation, where the country's law defines the word: a
+  // classified vineyard or estate in France, Classico, Superiore, Riserva and Gran Selezione in Italy,
+  // Reserva and Gran Reserva in Spain. Each row is [the word, label, what it means, high]. "Réserve" in
+  // France, and "Reserva" in Chile or Argentina, are the producer's own word and earn nothing.
+  STEP_BY:{
+    'France':[[/grand cru class[ée]|cru class[ée]/i,'Cru Classé','a classified estate',true],[/\bgrand cru\b/i,'Grand Cru','the top-ranked vineyards of the appellation',true],[/\bpremier cru\b|\b1er cru\b/i,'Premier Cru','a named vineyard ranked above the village wine',false]],
+    'Italy':[[/\bgran selezione\b/i,'Gran Selezione','the top step of the appellation, from the estate\'s own grapes',true],[/\bclassico\b/i,'Classico','from the historic heart of the zone',false],[/\bsuperiore\b/i,'Superiore','riper grapes and a higher minimum strength, by law',false],[/\briserva\b/i,'Riserva','aged longer than the appellation asks, by law',false]],
+    'Spain':[[/\bgran reserva\b/i,'Gran Reserva','the longest ageing the law sets, in barrel and bottle',true],[/\breserva\b|\briserva\b/i,'Reserva','aged longer in barrel and bottle before release, by law',false]],
+  },
+  step(i){
+    const cl=this.classed(i), rows=cl&&this.STEP_BY[String(i.country||'').trim()]; if(!rows) return null;
+    const t=[i.name,i.appellation,i.sub].filter(Boolean).join(' '); let hits=rows.filter(r=>r[0].test(t)); if(!hits.length) return null;
+    if(hits.some(h=>h[1]==='Cru Classé'||h[1]==='Gran Reserva')) hits=hits.filter(h=>h[1]!=='Grand Cru'&&h[1]!=='Reserva');
+    hits=hits.slice(0,2);
+    return {label:hits.map(h=>h[1]).join(' '),what:hits.map(h=>h[2]).join(', and '),high:hits.some(h=>h[3])};
+  },
   // Spain's two DOCa/DOQ regions carry "DO" on most sheets.
   DOCA:/\b(rioja|priorat)\b/i,
   classed(i){

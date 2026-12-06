@@ -1552,6 +1552,10 @@ test("what the product sheet holds reaches the rep: measured figures, serving an
       esDo: SellerMatch.classed({ country: 'Spain', designation: 'Denominación de origen (DO)', appellation: 'Rueda' }),
       none: [{ country: 'France', designation: '(VDP/IGP) Vin de pays/Indication géographique protégée' }, { country: 'France', designation: 'Wine of France' }, { country: 'Italy', designation: 'IGP/IGT Indicazione Geografica protetta / tipica' },
         { country: 'Chile', designation: 'Denominación de origen (DO)' }, { country: 'United States', designation: 'American Viticultural Areas (AVA)' }, { country: 'United Kingdom', designation: 'Protected geographical indication (PGI)' }].map((x) => SellerMatch.classed(x)),
+      steps: [{ country: 'Italy', designation: 'DOCG', name: 'Chianti Classico Riserva' }, { country: 'France', designation: 'AOC', name: 'Chablis Premier Cru Vaillons' }, { country: 'France', designation: 'AOC', name: 'Château X Grand Cru Classé' },
+        { country: 'Spain', designation: 'Denominación de origen (DO)', appellation: 'Rioja', name: '7 Years Gran Reserva' }, { country: 'France', designation: 'AOC', name: 'Réserve Côtes du Rhône' }, { country: 'Chile', designation: 'Denominación de origen (DO)', name: 'Gran Reserva Cab Sauv' },
+        { country: 'Italy', designation: 'IGP/IGT', name: 'Rosso Riserva' }].map((x) => SellerMatch.step(x)),
+      stepLines: fits.flatMap((f) => f.parts.flatMap((p) => p.lines)).filter((l) => /^(Classico|Riserva|Superiore|Gran Reserva|Reserva|Classico Riserva)\b.*:/.test(l.text)).length,
       faint: cls.filter((l) => /not a table wine/i.test(l.text)).length,
       keep: [SellerMatch.keep({ ageing: 'Drink now or keep 6 years following the vintage.' }), SellerMatch.keep({ ageing: '2 to 3 years' }), SellerMatch.keep({ ageing: 'Ready to drink' }), SellerMatch.keep({})],
       served: SellerMatch.shortlist().filter((f) => SellerMatch.serve(f.item).length).length, food: SellerMatch.shortlist().filter((f) => SellerMatch.producerFood(f.item)).length,
@@ -1563,6 +1567,10 @@ test("what the product sheet holds reaches the rep: measured figures, serving an
   expect(r.itDoc).toMatchObject({ label: 'DOC', top: false }); expect(r.itDoc.what).toMatch(/one step under DOCG/); expect(r.ptDoc).toMatchObject({ label: 'DOC', top: true });
   expect(r.rioja).toMatchObject({ label: 'DOCa', top: true }); expect(r.esDo).toMatchObject({ label: 'DO', top: false });
   expect(r.none.every((x) => x === null)).toBe(true); expect(r.faint).toBe(0);
+  // The step a label claims above its appellation counts only where the country's law defines the word.
+  expect(r.steps[0]).toMatchObject({ label: 'Classico Riserva', high: false }); expect(r.steps[1]).toMatchObject({ label: 'Premier Cru', high: false });
+  expect(r.steps[2]).toMatchObject({ label: 'Cru Classé', high: true }); expect(r.steps[3]).toMatchObject({ label: 'Gran Reserva', high: true });
+  expect(r.steps.slice(4)).toEqual([null, null, null]); expect(r.stepLines).toBeGreaterThan(0);
   expect(r.keep).toEqual(['Drink now, or keep 6 years from the vintage', 'Keeps 2 to 3 years', 'Drink now', null]);
   await page.getByTestId('seller-tab-shortlist').click();
   if (r.served) { await expect(page.getByTestId('seller-serve').first()).toBeVisible(); await expect(page.getByTestId('seller-serve').first()).toContainText(/Serve at about \d+°C|Keeps|Drink now|ageing/i); }

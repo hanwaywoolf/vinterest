@@ -577,6 +577,12 @@ Carey, 5 Dec 2026, on the table above: "build all of them."
   against a wine for its designation (plenty of serious wines are IGT). The line says what the tier is ("AOC
   Champagne: France's highest classification"), never what the wine isn't (Carey, 6 Dec 2026). It is a line in a
   fit's selling points (fit 2.0 only).
+- **The step above the appellation.** `SellerMatch.step(i)` reads the wine's name and appellation for a word the
+  country's law defines (`STEP_BY`), only on a wine `classed` already counts: in France a Cru Classé or Grand Cru
+  (+2) and a Premier Cru (+1); in Italy Gran Selezione (+2), Classico, Superiore and Riserva (+1); in Spain Gran
+  Reserva (+2) and Reserva (+1). It is its own line under the classification, saying what the word means ("Riserva:
+  aged longer than the appellation asks, by law"). "Réserve" in France, "Reserva" in Chile or Argentina and
+  "Reserve" anywhere else are the producer's own word and earn nothing.
 - **The producer's logo** (`houseLogo`) is on the wine card's paper head and over each bottle's name on the
   leave-behind, hidden if the picture doesn't load or is the same file as the bottle shot. Not checked by eye: the
   agency's image host can't be reached from the build environment.
