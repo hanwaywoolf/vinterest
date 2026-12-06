@@ -3,7 +3,7 @@
 /* Screens that have moved onto the story's stage (pwa-scancards.jsx DeckTheme) and follow the
    appearance picked on Profile (Settings.theme): under them the nav and the XP badge follow it too.
    Every other screen still draws itself light until it moves over. */
-const THEMED_SCREENS=['notices','home','profile','dna-trait','identified','mywines','detail','learn','account','quiz','article','gen-article','guide','grape','region-page','palate-trait','mastery-map','style-explore','winelist','region','varietal','similar'];
+const THEMED_SCREENS=['search','notices','home','profile','dna-trait','identified','mywines','detail','learn','account','quiz','article','gen-article','guide','grape','region-page','palate-trait','mastery-map','style-explore','winelist','region','varietal','similar'];
 /* A quiz, article or guide lifts up over the screen it was opened from (a card rising), rather
    than replacing it in a frame; reduced motion shows it at once. The wrapper keeps the screen's
    own flex column. */
@@ -108,7 +108,7 @@ function App(){
   },[screen]);
   const closeWhatsNew=()=>{ WhatsNew.markSeen(); setWhatsNew(null); };
   const openFromWhatsNew=o=>{ closeWhatsNew(); if(o.camera){ Handoff.cameraMode.set(o.camera); nav('camera'); } else if(o.screen) nav(o.screen); };
-  const showXpBadge=!['home','notices','camera','onboarding','learn','quiz','article','gen-article','guide','identified','detail','mywines','profile','style-explore','winelist','account','settings','mastery-map','grape','region-page','palate-trait','dna-trait'].includes(screen);
+  const showXpBadge=!['home','notices','camera','search','onboarding','learn','quiz','article','gen-article','guide','identified','detail','mywines','profile','style-explore','winelist','account','settings','mastery-map','grape','region-page','palate-trait','dna-trait'].includes(screen);
 
   // XP and the moments behind it (pwa-moments.jsx): a quiet chip, and cards that wait for a calm screen.
   const xpDel=useXPDelivery();
@@ -188,6 +188,7 @@ function App(){
         {screen==='home'      && <HomeScreen {...ctx}/>}
         {screen==='notices'   && <NoticesScreen {...ctx}/>}
         {screen==='camera'    && <ScanScreen {...ctx}/>}
+        {screen==='search'    && <WineSearchScreen {...ctx}/>}
         {screen==='identified'&& <WineIdentifiedScreen {...ctx}/>}
         {screen==='winelist'  && <WineListScreen {...ctx}/>}
         {screen==='detail'    && <WineDetailScreen {...ctx}/>}

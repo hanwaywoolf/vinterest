@@ -340,6 +340,11 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
             )}
           </div>
         )}
+        {/* A bottle known by name, with no label to hand: WineSearchScreen (pwa-screens-search.jsx). */}
+        {!onboarding&&<div role="button" data-testid="search-by-name" onClick={()=>nav('search')} style={{display:'inline-flex',alignItems:'center',gap:8,padding:'8px 14px',borderRadius:20,background:'rgba(0,0,0,0.55)',backdropFilter:'blur(12px)',border:'1px solid rgba(255,255,255,0.25)',cursor:'pointer'}}>
+          <Icon n="search" sz={16} col="#fff"/>
+          <span style={{fontSize:15,fontWeight:600,color:'#fff',fontFamily:C.P}}>Search by name</span>
+        </div>}
         {/* Mode toggle — hidden during onboarding (bottle only) */}
         {!onboarding&&<div style={{display:'inline-flex',background:'rgba(0,0,0,0.55)',borderRadius:10,overflow:'hidden',backdropFilter:'blur(12px)'}}>
           {[['bottle','Bottle',()=>setMode('bottle')],['shelf','Shelf',pickShelf],['list','Wine List',pickList]].map(([k,l,pick])=>(

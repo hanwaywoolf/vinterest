@@ -264,7 +264,7 @@ function ScanCardsScreen({nav,back,showPro}){
   const trackedRef=React.useRef(false);
   React.useEffect(()=>{
     // Opened from history (a Home reminder): it's already saved, and reopening isn't a rescan.
-    if(!wine||!confirmed||trackedRef.current||source==='history'||source==='suggestion'||scanData.tracked) return;
+    if(!wine||!confirmed||trackedRef.current||source==='history'||source==='suggestion'||source==='search'||scanData.tracked) return;
     trackedRef.current=true;
     // Coming back to this screen (from Details, say) isn't another scan.
     try{ const sd=Handoff.scanResult.get({}); sd.tracked=true; Handoff.openWine(sd); }catch(e){}
@@ -318,7 +318,7 @@ function ScanCardsScreen({nav,back,showPro}){
             view={view} setView={setView} onEdit={()=>setEditing(true)}
             onRated={()=>{ setIntent('tasted'); setRatingsVersion(v=>v+1); }}
             onSaveForLater={()=>{ setIntent('checking'); setView('saved'); }}
-            onDeck={()=>setView('deck')}/>}
+            onDeck={()=>setView('deck')} onStory={source==='search'?()=>setView('reveal'):null}/>}
     {editing&&<EditWineSheet wine={wine} onSave={applyEdit} onClose={()=>setEditing(false)}/>}
     <ScanStyles/>
   </div></DeckTheme.Provider>;
@@ -493,7 +493,7 @@ function ScanPrice({wine,match,curr,scanData,sub,boxStyle}){ const T=useTheme();
   </div>;
 }
 
-function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,setView,onEdit,onRated,onSaveForLater,onDeck}){
+function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,setView,onEdit,onRated,onSaveForLater,onDeck,onStory}){
   const T=useTheme();
   const col=T.tone[match?match.tone:'neutral'], typeCol=T.lift(_typeCol(wine));
   const [shop,setShop]=React.useState(()=>curr.isTravel?null:ScanFlow.shopPrice(wine,curr));
@@ -563,6 +563,8 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
             <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,margin:'2px 2px 8px'}}>What next?</div>
             <div style={{display:'flex',flexDirection:'column',gap:8}}>
               {[
+                // A bottle found by name (WineSearch) didn't play the story, since it wasn't scanned: it's here instead.
+                ...(onStory?[{key:'story',icon:'wine',label:'See its story',sub:'The label, its match, the grape and the place, in half a minute',on:onStory}]:[]),
                 {key:'learn',icon:'book',label:'Learn more about this wine',sub:'The house, the year, how it\'s made, the table',on:onDeck},
                 {key:'rate',icon:'star',label:existingRating?`Re-rate it (${existingRating})`:'Rate it',sub:existingRating?'Changed your mind?':'Rate it to sharpen your WineDNA',on:()=>setView('rate')},
                 ...(existingRating?[]:[{key:'save',icon:'bookmark',label:'Save for later',sub:'Shopping, or not tasted yet',on:onSaveForLater}]),
@@ -583,7 +585,7 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
       {match&&match.style&&<div>
         <div style={{...sub,marginBottom:4}}>Style</div>
         <div style={{fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.5}}>{match.style}</div>
-        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2}}>Estimated from the label: what this wine is typically like.</div>
+        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2}}>{scanData&&scanData.source==='search'?'Estimated from what\'s known about this wine: what it\'s typically like.':'Estimated from the label: what this wine is typically like.'}</div>
       </div>}
       {(shop||list)&&<div style={{paddingTop:match&&match.style?10:0,borderTop:match&&match.style?`1px solid ${T.line}`:'none'}}><ScanPrice wine={wine} match={match} curr={curr} scanData={scanData} sub={sub}/></div>}
     </Card>}
