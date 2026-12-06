@@ -142,7 +142,7 @@ function _SPosition({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.
 /* ---- the brief ---- */
 /* Who wrote the brief's words, and Vinny writing them now: one call (SellerVinny.write), a minute or two. Both stay
    to compare where a restaurant has a hand-written brief too. Nothing here says what a call costs. */
-function SellerWriter(){ const T=useTheme(), acc=_sAcc(), [state,setState]=React.useState({busy:false,err:null,note:null}), b=SellerMatch.briefs(), who=SellerMatch.writer(), cap={..._sCaps,fontSize:'10px',color:T.mid}, names={hand:'By hand',vinny:'Vinny',draft:'Vinny, faster'};
+function SellerWriter(){ const T=useTheme(), acc=_sAcc(), [state,setState]=React.useState({busy:false,err:null,note:null}), [sure,setSure]=React.useState(false), b=SellerMatch.briefs(), who=SellerMatch.writer(), cap={..._sCaps,fontSize:'10px',color:T.mid}, names={hand:'By hand',vinny:'Vinny',draft:'Vinny, faster'};
   const miss=SellerVinny.missing(), gaps=who==='vinny'&&(SellerProspect.uploaded()||SellerMatch.edited())&&(miss.bottles.length>0||miss.openings);
   const write=()=>{ setState({busy:true,err:null,note:null}); SellerVinny.write(gaps?{rest:true}:{}).then(r=>{ SellerMatch.pick('vinny'); const d=r.report.dropped.length; setState({busy:false,err:null,note:`Written: ${r.report.bottles} of ${r.report.asked} bottles, ${r.report.openings} openings, ${r.report.dishes} dish lines${d?`. ${d} line${d===1?'':'s'} left out by the checks`:''}.`}); }).catch(e=>setState({busy:false,err:(e&&e.message)||"Vinny couldn't write the brief just now.",note:null})); };
   return <div data-testid="seller-writer" style={{display:'flex',gap:'10px 14px',flexWrap:'wrap',alignItems:'center',padding:'12px 16px',border:`1px solid ${_sLine}`,marginBottom:16}}>
@@ -151,6 +151,7 @@ function SellerWriter(){ const T=useTheme(), acc=_sAcc(), [state,setState]=React
     {Object.keys(names).filter(k=>b[k]).length>1&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{Object.keys(names).filter(k=>b[k]).map(k=><_SPill key={k} on={who===k} onClick={()=>SellerMatch.pick(k)} testid={'seller-writer-'+k}>{names[k]}</_SPill>)}</div>}
     <span style={{flex:1}}/>
     {state.busy||SellerVinny.writing()?<span data-testid="seller-writer-busy" style={{fontSize:14,fontFamily:C.P,color:acc}}>Vinny is writing the brief… a minute or two</span>:<TeamBtn primary onClick={write} testid="seller-writer-go">{gaps?(miss.bottles.length?`Write the ${miss.bottles.length} missing`:'Write the openings'):b.vinny?'Have Vinny write it again':'Have Vinny write it'}</TeamBtn>}
+    {SellerVinny.held()&&!state.busy&&!SellerVinny.writing()&&<TeamBtn onClick={()=>{ if(!sure){ setSure(true); return; } setSure(false); SellerVinny.reset(); setState({busy:false,err:null,note:'The brief is cleared. The figures are as they were: have Vinny write it when you are ready.'}); }} testid="seller-writer-reset">{sure?'Tap again to clear every pitch':'Reset the brief'}</TeamBtn>}
     {(state.err||state.note)&&<div data-testid={state.err?'seller-writer-error':'seller-writer-note'} style={{flexBasis:'100%',fontSize:14,fontFamily:C.P,color:state.err?'#F2B84B':T.mid}}>{state.err||state.note}</div>}
   </div>; }
 function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2Width(), two=w>=900, [kind,setKind]=React.useState('all');
