@@ -14,7 +14,7 @@
     }
   ],
   "wine": {
-    "name": "Chablis Champs Royaux",
+    "name": "Chablis",
     "confidence": "high",
     "alternative": "",
     "producer": "William Fèvre",
@@ -47,7 +47,7 @@
       "Goat's cheese"
     ],
     "price_usd": 32,
-    "description": "Domaine William Fèvre's Champs Royaux, their village Chablis: Chardonnay from the Kimmeridgian slopes around the town of Chablis."
+    "description": "Domaine William Fèvre's village Chablis: Chardonnay from the Kimmeridgian slopes around the town of Chablis."
   },
   "gen": {
     "fact": "Chablis is all Chardonnay, but most of it sees little or no new oak, so it stays lean, citrusy and flinty.",
