@@ -28,7 +28,21 @@ body.in { background: var(--dark); color: #fff; }
 .in-links .none { color: var(--dim); font-size: 13px; font-weight: 300; align-self: center; }
 .in-jump { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
 .in-foot { color: var(--dim); font-weight: 300; font-size: 14px; padding: 18px 0 70px; line-height: 1.6; } .in-foot code { color: #fff; }
-@media (max-width: 900px) { .in-sum { grid-template-columns: repeat(2, 1fr); } .in-stats { grid-template-columns: repeat(3, 1fr); } .in-links { grid-template-columns: 1fr; } .in-links p { min-height: 0; } }
+.in-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .in-pad { padding: 18px 24px 4px; margin: 0; }
+.in-n { padding: 26px 24px 8px; border-top: 1px solid var(--dline); scroll-margin-top: 20px; } .in-n:first-of-type { border-top: 0; }
+.in-n h3 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 6px; } .in-lead { color: var(--dim); font-weight: 300; font-size: 15px; margin: 0 0 18px; max-width: 60em; line-height: 1.55; }
+.in-two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 28px; align-items: start; margin: 0 0 26px; }
+.in-n figure { margin: 0; } .in-n figure img { display: block; width: 100%; height: auto; border: 1px solid var(--dline); background: #000; } .in-n figcaption { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-top: 8px; }
+.in-n figure.in-phone img { width: auto; max-width: 100%; max-height: 620px; margin: 0 auto; }
+.in-n ul { list-style: none; margin: 0; padding: 0; } .in-n ul li { font-size: 15px; font-weight: 300; line-height: 1.55; color: #d9d9d9; padding: 0 0 12px 16px; position: relative; } .in-n ul li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; background: var(--neon); }
+.in-n li b { color: #fff; font-weight: 600; }
+.in-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin: 0 0 26px; align-items: start; }
+.in-ask ol { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: ask; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--dline); border: 1px solid var(--dline); }
+.in-ask ol li { counter-increment: ask; min-width: 0; background: var(--dark); padding: 16px 18px 16px 52px; position: relative; font-size: 15px; font-weight: 300; line-height: 1.55; color: #d9d9d9; } .in-ask ol li::before { content: counter(ask); position: absolute; left: 18px; top: 14px; font-size: 20px; font-weight: 600; color: var(--neon); }
+.in-ask ol li:first-child, .in-ask ol li:last-child:nth-child(even) { grid-column: 1 / -1; } .in-ask table { border-collapse: collapse; margin: 10px 0 8px; font-size: 14px; } .in-ask th, .in-ask td { text-align: right; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--dline); font-weight: 300; } .in-ask th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 500; } .in-ask th:first-child, .in-ask td:first-child { text-align: left; color: #fff; }
+@media (max-width: 900px) { .in-sum { grid-template-columns: repeat(2, 1fr); } .in-stats { grid-template-columns: repeat(3, 1fr); } .in-links { grid-template-columns: 1fr; } .in-links p { min-height: 0; } .in-four { grid-template-columns: repeat(2, 1fr); } .in-two, .in-strip, .in-ask ol { grid-template-columns: 1fr; } .in-two { gap: 14px; } .in-ask ol li { padding: 44px 16px 16px; } .in-ask ol li::before { left: 16px; top: 10px; } .in-ask table { display: block; overflow-x: auto; } .in-ask th, .in-ask td { padding-right: 10px; white-space: nowrap; }
+  /* A laptop's screen shrunk to a phone's width can't be read: the picture keeps a readable size and scrolls sideways. */
+  .in-n figure:not(.in-phone) { overflow-x: auto; -webkit-overflow-scrolling: touch; } .in-n figure:not(.in-phone) img.wide { width: 680px; max-width: none; } }
 </style>
 </head>
 <body class="in dark">
@@ -45,6 +59,7 @@ body.in { background: var(--dark); color: #fff; }
     <nav class="in-jump" aria-label="Restaurants">%%JUMP%%</nav>
   </section>
   %%VENUES%%
+  %%NOTES%%
   <p class="in-foot">Counted from each demo on %%STATS_AT%% (<code>npm run site:teams:stats</code>). Quiz questions are everything a team can be asked: about each wine, dish and cocktail. Teams and sales figures in the demos are invented. This page is kept out of search and isn't linked from the site.</p>
 </main>
 <script>
