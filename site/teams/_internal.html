@@ -40,6 +40,19 @@ body.in { background: var(--dark); color: #fff; }
 .in-ask ol { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: ask; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--dline); border: 1px solid var(--dline); }
 .in-ask ol li { counter-increment: ask; min-width: 0; background: var(--dark); padding: 16px 18px 16px 52px; position: relative; font-size: 15px; font-weight: 300; line-height: 1.55; color: #d9d9d9; } .in-ask ol li::before { content: counter(ask); position: absolute; left: 18px; top: 14px; font-size: 20px; font-weight: 600; color: var(--neon); }
 .in-ask ol li:first-child, .in-ask ol li:last-child:nth-child(even) { grid-column: 1 / -1; } .in-ask table { border-collapse: collapse; margin: 10px 0 8px; font-size: 14px; } .in-ask th, .in-ask td { text-align: right; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--dline); font-weight: 300; } .in-ask th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 500; } .in-ask th:first-child, .in-ask td:first-child { text-align: left; color: #fff; }
+/* Notes on the release notes: a right click (a hold on a phone) on a line, a picture or a question. */
+.in-notebar { display: none; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 24px 0; font-size: 14px; font-weight: 300; color: var(--dim); } .in-notebar.on { display: flex; } .in-notebar b { color: #e0b64a; font-weight: 600; }
+.in-notebar button { background: none; border: 0; padding: 0; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+[data-notes] [data-unit] { position: relative; } [data-notes].noting [data-unit]:hover { outline: 1px dashed rgba(224, 182, 74, .45); outline-offset: 4px; }
+.in-mark { position: absolute; top: -6px; right: -6px; z-index: 2; min-width: 22px; height: 22px; padding: 0 6px; border: 0; background: #e0b64a; color: #111; font: 600 12px/22px Poppins, sans-serif; cursor: pointer; }
+[data-notes].nomarks .in-mark, [data-notes].nomarks .in-said { display: none; }
+.in-said { margin: 10px 0 4px; border-left: 2px solid #e0b64a; padding: 2px 0 2px 12px; } .in-said div { margin: 0 0 10px; font-size: 14px; font-weight: 300; line-height: 1.5; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.in-said small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin-bottom: 2px; } .in-said button { background: none; border: 0; padding: 0; margin-left: 10px; color: #e0b64a; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.in-box { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .7); }
+.in-box form { width: min(560px, 100%); background: #0c0c0c; border: 1px solid #e0b64a; padding: 22px; } .in-box h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e0b64a; font-weight: 500; }
+.in-box p { margin: 0 0 14px; font-size: 14px; font-weight: 300; color: var(--dim); line-height: 1.5; } .in-box textarea { display: block; width: 100%; min-height: 150px; box-sizing: border-box; background: #000; border: 1px solid var(--dline); color: #fff; font: 300 16px/1.5 Inter, Poppins, sans-serif; padding: 12px; resize: vertical; outline: none; } .in-box textarea:focus { border-color: #e0b64a; }
+.in-box .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; } .in-box .err { color: #ff8a8a; font-size: 14px; font-weight: 300; }
+@media (hover: none) { [data-notes].noting { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
 @media (max-width: 900px) { .in-sum { grid-template-columns: repeat(2, 1fr); } .in-stats { grid-template-columns: repeat(3, 1fr); } .in-links { grid-template-columns: 1fr; } .in-links p { min-height: 0; } .in-four { grid-template-columns: repeat(2, 1fr); } .in-two, .in-strip, .in-ask ol { grid-template-columns: 1fr; } .in-two { gap: 14px; } .in-ask ol li { padding: 44px 16px 16px; } .in-ask ol li::before { left: 16px; top: 10px; } .in-ask table { display: block; overflow-x: auto; } .in-ask th, .in-ask td { padding-right: 10px; white-space: nowrap; }
   /* A laptop's screen shrunk to a phone's width can't be read: the picture keeps a readable size and scrolls sideways. */
   .in-n figure:not(.in-phone) { overflow-x: auto; -webkit-overflow-scrolling: touch; } .in-n figure:not(.in-phone) img.wide { width: 680px; max-width: none; } }
@@ -74,6 +87,67 @@ body.in { background: var(--dark); color: #fff; }
   var user = document.body.getAttribute('data-user');
   if (user) return greet(BY_USER[user]);
   fetch('/api/country').then(function (r) { return r.json(); }).then(function (j) { greet(BY_COUNTRY[j && j.country]); }).catch(function () {});
+})();
+</script>
+<script>
+// Notes on the release notes, left as they are in Agency: a right click on a line, a picture or a question (a hold on
+// a phone) opens a box, and the note is kept on the server (the Worker's /api/internal-notes, behind this page's
+// sign-in) with where it was left. Open notes show on the page where they were left, with who wrote them, and Done
+// clears one. Shift with a right click keeps the browser's own menu. Where the route isn't there, nothing shows.
+(function () {
+  var root = document.querySelector('[data-notes]'); if (!root) return;
+  var UNITS = 'li, figure, h3, h2, .in-lead, .in-stats > div', HOLD_MS = 650, MOVE = 10, notes = [], me = '', box = null;
+  var say = function (el) { return String((el && el.textContent) || '').replace(/\s+/g, ' ').trim(); };
+  var api = function (body) { return fetch('/api/internal-notes', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "That didn't work just now."); return j; }); }); };
+  // Where a note is filed: the group it is in, the kind of thing and which one, so it is found again after a reload.
+  var group = function (u) { var g = u.closest('.in-n'); return g ? g.id : 'head'; };
+  var kind = function (u) { return u.matches('.in-lead') ? 'lead' : u.matches('.in-stats > div') ? 'stat' : u.tagName.toLowerCase(); };
+  var peers = function (u) { var g = u.closest('.in-n') || root, k = kind(u); return [].filter.call(g.querySelectorAll(UNITS), function (x) { return kind(x) === k && group(x) === group(u); }); };
+  var keyOf = function (u) { return group(u) + ' ' + kind(u) + ' ' + (peers(u).indexOf(u) + 1); };
+  var find = function (key) { var units = root.querySelectorAll(UNITS); for (var i = 0; i < units.length; i++) if (keyOf(units[i]) === key) return units[i]; return null; };
+  var words = function (u) { var t = say(kind(u) === 'figure' ? (u.querySelector('figcaption') || u) : u); if (group(u) === 'n-martin' && kind(u) === 'li') t = 'Question ' + (peers(u).indexOf(u) + 1) + ': ' + t; return t.length > 160 ? t.slice(0, 157) + '…' : t; };
+  var section = function (u) { var g = u.closest('.in-n'), h = g && g.querySelector('h3'); return h ? say(h) : "What's new in Vinterest Agency"; };
+  [].forEach.call(root.querySelectorAll(UNITS), function (u) { u.setAttribute('data-unit', ''); });
+  var bar = document.getElementById('in-notebar');
+  function draw() {
+    [].forEach.call(root.querySelectorAll('.in-mark, .in-said'), function (x) { x.remove(); });
+    var open = notes.filter(function (n) { return n.status === 'open'; }), by = {};
+    open.forEach(function (n) { (by[n.target] = by[n.target] || []).push(n); });
+    Object.keys(by).forEach(function (key) { var u = find(key) || root.querySelector('.in-head h2'); if (!u) return;
+      var said = document.createElement('div'); said.className = 'in-said'; said.setAttribute('data-said', key);
+      by[key].forEach(function (n) { var d = document.createElement('div'), h = document.createElement('small'), done = document.createElement('button');
+        h.textContent = (n.added_by || 'Someone') + ' · ' + new Date(n.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        done.type = 'button'; done.textContent = 'Done'; done.setAttribute('data-done', n.id);
+        done.onclick = function () { n.status = 'done'; draw(); api({ op: 'set', id: n.id, status: 'done' }).catch(function () { n.status = 'open'; draw(); }); };
+        h.appendChild(done); d.appendChild(h); d.appendChild(document.createTextNode(n.note)); said.appendChild(d); });
+      var mark = document.createElement('button'); mark.type = 'button'; mark.className = 'in-mark'; mark.textContent = by[key].length; mark.setAttribute('aria-label', by[key].length + ' note' + (by[key].length > 1 ? 's' : '') + ' here');
+      mark.onclick = function () { said.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+      u.appendChild(mark); (kind(u) === 'figure' || kind(u) === 'li' || kind(u) === 'stat' ? u : u.parentNode).insertBefore(said, kind(u) === 'figure' || kind(u) === 'li' || kind(u) === 'stat' ? null : u.nextSibling); });
+    if (bar) { bar.querySelector('[data-count]').textContent = open.length ? open.length + ' open note' + (open.length > 1 ? 's' : '') : 'No notes yet'; bar.querySelector('[data-toggle]').hidden = !open.length; }
+  }
+  function ask(u) { if (box) return; var key = keyOf(u);
+    box = document.createElement('div'); box.className = 'in-box'; box.setAttribute('data-notebox', '');
+    box.innerHTML = '<form><h4>Your note</h4><p></p><textarea maxlength="6000" placeholder="What do you think? A figure to change, a yes or no, anything."></textarea><div class="row"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" data-cancel>Cancel</button><span class="err" role="alert"></span></div></form>';
+    box.querySelector('p').textContent = 'On: ' + words(u);
+    var ta = box.querySelector('textarea'), err = box.querySelector('.err'), close = function () { if (box) { box.remove(); box = null; } };
+    box.querySelector('[data-cancel]').onclick = close; box.onmousedown = function (e) { if (e.target === box) close(); };
+    box.onkeydown = function (e) { if (e.key === 'Escape') close(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) box.querySelector('form').requestSubmit(); };
+    box.querySelector('form').onsubmit = function (e) { e.preventDefault(); var text = ta.value.trim(); if (!text) { err.textContent = 'Write a note first.'; return; }
+      var go = box.querySelector('[type=submit]'); go.disabled = true; err.textContent = '';
+      api({ op: 'add', note: text, target: key, snippet: words(u), section: section(u), screen: innerWidth + '×' + innerHeight })
+        .then(function (r) { notes.push({ id: r.id, note: text, status: 'open', target: key, added_by: r.added_by || me, created_at: r.created_at || new Date().toISOString() }); close(); draw(); })
+        .catch(function (x) { go.disabled = false; err.textContent = x.message; }); };
+    document.body.appendChild(box); ta.focus(); }
+  var unitAt = function (el) { if (!el || !el.closest || el.closest('.in-mark, .in-said, .in-box, a, button')) return null; var u = el.closest(UNITS); return u && root.contains(u) ? u : null; };
+  function arm() { root.classList.add('noting'); if (bar) bar.classList.add('on');
+    root.addEventListener('contextmenu', function (e) { if (e.shiftKey) return; var u = unitAt(e.target); if (!u) return; e.preventDefault(); ask(u); });
+    var timer = null, at = null, stop = function () { clearTimeout(timer); timer = null; };
+    root.addEventListener('touchstart', function (e) { stop(); if (e.touches.length !== 1) return; var u = unitAt(e.target); if (!u) return; at = e.touches[0]; timer = setTimeout(function () { timer = null; ask(u); }, HOLD_MS); }, { passive: true });
+    root.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (timer && at && (Math.abs(t.clientX - at.clientX) > MOVE || Math.abs(t.clientY - at.clientY) > MOVE)) stop(); }, { passive: true });
+    root.addEventListener('touchend', stop); root.addEventListener('touchcancel', stop);
+    if (bar) bar.querySelector('[data-toggle]').onclick = function () { var off = root.classList.toggle('nomarks'); this.textContent = off ? 'Show them' : 'Hide them'; }; }
+  api({ op: 'list' }).then(function (r) { notes = r.notes || []; me = r.user || ''; arm(); draw(); }).catch(function () {});
 })();
 </script>
 </body>

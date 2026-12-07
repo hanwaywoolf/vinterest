@@ -644,6 +644,41 @@ test('the internal page lists every restaurant with its links and counts, and st
   expect(fs.readFileSync(path.join(dist, 'index.html'), 'utf8')).not.toContain('/internal');
 });
 
+// Whoever is signed in comments on the release notes as in Agency: a right click on a line or a question opens a box,
+// the note is saved with where it was left, and open notes show on the page where they were left.
+test('a right click on the release notes leaves a note where it was made', async ({ page }) => {
+  const sent = [], kept = [{ id: '11111111-1111-4111-8111-111111111111', note: 'Fine dining should weigh exclusivity at 20.', status: 'open', target: 'n-martin li 1', added_by: 'martin', created_at: '2026-12-07T15:00:00Z' }];
+  await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await page.route('**/api/internal-notes', async (r) => { const b = r.request().postDataJSON(); sent.push(b);
+    if (b.op === 'list') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ notes: kept, user: 'martin' }) });
+    if (b.op === 'add') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, id: '22222222-2222-4222-8222-222222222222', created_at: '2026-12-07T16:00:00Z', added_by: 'martin' }) });
+    return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
+  await page.goto(`${BASE}/internal`);
+  const notes = page.locator('[data-notes="agency"]');
+  // A note already left shows on its question, with who wrote it, and the bar counts it.
+  const q1 = notes.locator('#n-martin ol > li').first();
+  await expect(q1.locator('.in-said')).toContainText('Fine dining should weigh exclusivity at 20.'); await expect(q1.locator('.in-said')).toContainText('martin');
+  await expect(page.locator('#in-notebar')).toContainText('1 open note'); await expect(page.locator('#in-notebar')).toContainText('Right-click');
+  // A right click on the seventh question opens the box, naming it; an empty note isn't sent.
+  const q7 = notes.locator('#n-martin ol > li').nth(6);
+  await q7.click({ button: 'right', position: { x: 80, y: 20 } });
+  const box = page.locator('[data-notebox]'); await expect(box).toContainText("Question 7: Agency Priority's weights.");
+  await box.locator('button[type=submit]').click(); await expect(box.locator('.err')).toHaveText('Write a note first.');
+  await box.locator('textarea').fill('Incentive should outweigh brand priority: 30 and 25 the other way round.'); await box.locator('button[type=submit]').click();
+  await expect(box).toHaveCount(0);
+  const add = sent.find((b) => b.op === 'add');
+  expect(add.target).toBe('n-martin li 7'); expect(add.snippet).toContain('Question 7'); expect(add.section).toBe('For Martin to check or decide'); expect(add.note).toContain('Incentive should outweigh');
+  await expect(q7.locator('.in-said')).toContainText('Incentive should outweigh'); await expect(q7.locator('.in-mark')).toHaveText('1'); await expect(page.locator('#in-notebar')).toContainText('2 open notes');
+  // A picture takes a note too, filed under its caption; Shift keeps the browser's own menu.
+  await notes.locator('#n-fit figure').first().click({ button: 'right', position: { x: 30, y: 30 } });
+  await expect(box).toContainText("Step 1: the restaurant's DNA"); await box.locator('[data-cancel]').click(); await expect(box).toHaveCount(0);
+  await q7.click({ button: 'right', modifiers: ['Shift'], position: { x: 80, y: 20 } }); await expect(box).toHaveCount(0);
+  // Done clears a note from the page and tells the server.
+  await q1.locator('[data-done]').click(); await expect(q1.locator('.in-said')).toHaveCount(0);
+  expect(sent.find((b) => b.op === 'set')).toEqual({ op: 'set', id: kept[0].id, status: 'done' });
+  await expect(notes.locator('#n-martin ol > li')).toHaveCount(14);   // the notes are never counted as questions
+});
+
 // The internal page sits behind a username and password (the INTERNAL_USERS secret), at internal.vinterest.team.
 test('the internal page asks for a username and password, and is closed until they are set', async () => {
   const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
@@ -665,6 +700,24 @@ test('the internal page asks for a username and password, and is closed until th
   expect(await ok.text()).toContain('data-user="ada"'); expect(ok.headers.get('cache-control')).toContain('no-store'); expect(ok.headers.get('x-robots-tag')).toContain('noindex');
   expect(await (await get('https://internal.vinterest.team/', basic('grace', 'p:w,d"1'))).text()).toContain('data-user="grace"');
   expect(asked).toEqual(['/internal', '/internal']);
+  // Notes on the release notes are behind the same sign-in and go into Agency's feedback table under their own tab.
+  { const calls = [], real = globalThis.fetch; globalThis.fetch = async (u, init) => { calls.push({ u: String(u), method: (init && init.method) || 'GET', body: init && init.body ? JSON.parse(init.body) : null });
+      return new Response(JSON.stringify(/tab=eq/.test(String(u)) && !(init && init.method) ? [{ id: 'x', note: 'n', status: 'open', target: 'n-fit li 2' }] : [{ id: 'abc', created_at: '2026-12-07T16:00:00Z' }]), { status: 200, headers: { 'content-type': 'application/json' } }); };
+    try { const db = { ...env, SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k' }, url = 'https://internal.vinterest.team/api/internal-notes';
+      const post = (body, headers, e = db) => worker.fetch(new Request(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }), e, { waitUntil() {} });
+      expect((await post({ op: 'list' }, basic('ada', 'correct horse'), { ASSETS })).status).toBe(404);
+      expect((await post({ op: 'add', note: 'hello' }, {})).status).toBe(401); expect((await post({ op: 'add', note: 'hello' }, basic('ada', 'wrong'))).status).toBe(401);
+      expect((await post({ op: 'add', note: 'hello' }, { ...basic('ada', 'correct horse'), origin: 'https://elsewhere.example' })).status).toBe(403);
+      expect((await post({ op: 'add', note: '  ' }, basic('ada', 'correct horse'))).status).toBe(400); expect(calls).toEqual([]);
+      const ok = await post({ op: 'add', note: ' Make it 20. ', target: 'n-martin li 1', snippet: 'Question 1: The weights', section: 'For Martin to check or decide', screen: '390×844' }, { ...basic('Ada', 'correct horse'), origin: 'https://internal.vinterest.team' });
+      expect(ok.status).toBe(200); expect((await ok.json()).added_by).toBe('ada');
+      expect(calls[0].u).toBe('https://db.example/rest/v1/agency_feedback'); expect(calls[0].method).toBe('POST');
+      expect(calls[0].body).toEqual({ note: 'Make it 20.', tab: 'release-notes', target: 'n-martin li 1', snippet: 'Question 1: The weights', context: { page: 'internal', section: 'For Martin to check or decide', screen: '390×844' }, added_by: 'ada' });
+      const list = await (await post({ op: 'list' }, basic('ada', 'correct horse'))).json(); expect(list.user).toBe('ada'); expect(list.notes[0].target).toBe('n-fit li 2'); expect(calls[1].u).toContain('tab=eq.release-notes');
+      expect((await post({ op: 'set', id: 'nope', status: 'done' }, basic('ada', 'correct horse'))).status).toBe(400);
+      expect((await post({ op: 'set', id: '11111111-1111-4111-8111-111111111111', status: 'done' }, basic('ada', 'correct horse'))).status).toBe(200);
+      expect(calls[2].u).toContain('id=eq.11111111-1111-4111-8111-111111111111&tab=eq.release-notes'); expect(calls[2].body.status).toBe('done'); expect(calls[2].body.done_by).toBe('ada');
+    } finally { globalThis.fetch = real; } }
   // vinterest.team/internal sends people to its own address; a preview serves it in place, behind the same sign-in.
   const moved = await get('https://vinterest.team/internal'); expect(moved.status).toBe(302); expect(moved.headers.get('location')).toBe('https://internal.vinterest.team/');
   expect((await get('https://x.vinterest-teams.pages.dev/internal')).status).toBe(401);

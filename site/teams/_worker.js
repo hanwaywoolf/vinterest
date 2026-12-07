@@ -183,6 +183,47 @@ async function serveInternal(request, env, url) {
   return new Response(html, { status: res.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" } });
 }
 
+/* Notes on the internal page's release notes (site/teams/_internal.html): whoever is signed in right-clicks a line, a
+   picture or a question (a hold on a phone) and says what they think, as in Agency itself. They are kept in the same
+   table as Agency's feedback (agency_feedback, tab "release-notes"), so one list holds both. Behind the page's own
+   sign-in: no secret, a 404; no sign-in, a 401. POST {op: "add" | "list" | "set"}. */
+const NOTES_TAB = "release-notes";
+export async function handleInternalNotes(request, env) {
+  const users = internalUsers(env);
+  if (!users) return new Response("Not found", { status: 404 });
+  const who = internalUser(request, users);
+  if (!who) return json({ error: "Sign in to leave a note." }, 401, { "www-authenticate": 'Basic realm="Vinterest Teams internal", charset="UTF-8"' });
+  if (request.method !== "POST") return json({ error: "Use POST." }, 405, { allow: "POST" });
+  const origin = request.headers.get("origin");
+  if (origin) { let oh = ""; try { oh = new URL(origin).host; } catch (e) { /* refused below */ } if (oh !== new URL(request.url).host) return json({ error: "That request didn't come from this page." }, 403); }
+  if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json({ error: "Notes aren't set up here yet." }, 503);
+  let b = null; try { const t = await request.text(); if (t.length <= 16 * 1024) b = JSON.parse(t); } catch (e) { /* refused below */ }
+  if (!b || typeof b !== "object") return json({ error: "Bad request." }, 400);
+  const db = (q, init = {}) => fetch(`${env.SUPABASE_URL}/rest/v1/${q}`, { ...init, headers: { apikey: env.SUPABASE_SECRET_KEY, authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json", ...(init.headers || {}) } });
+  const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
+  try {
+    if (b.op === "add") {
+      const note = String(b.note || "").trim().slice(0, 6000);
+      if (!note) return json({ error: "Write a note first." }, 400);
+      const r = await db("agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: NOTES_TAB, target: s(b.target, 400), snippet: s(b.snippet, 400), context: { page: "internal", section: s(b.section, 80), screen: s(b.screen, 20) }, added_by: who }) });
+      if (!r.ok) return json({ error: "The note couldn't be saved just now." }, 502);
+      const out = (await r.json())[0] || {};
+      return json({ ok: true, id: out.id, created_at: out.created_at, added_by: who });
+    }
+    if (b.op === "list") {
+      const r = await db(`agency_feedback?tab=eq.${NOTES_TAB}&select=id,note,status,target,snippet,context,added_by,created_at&order=created_at.asc&limit=500`);
+      return r.ok ? json({ notes: await r.json(), user: who }) : json({ error: "The notes couldn't be read just now." }, 502);
+    }
+    if (b.op === "set") {
+      const done = b.status === "done";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(b.id || "")) || (!done && b.status !== "open")) return json({ error: "Bad request." }, 400);
+      const r = await db(`agency_feedback?id=eq.${b.id}&tab=eq.${NOTES_TAB}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ status: done ? "done" : "open", done_by: done ? who : "", done_at: done ? new Date().toISOString() : null }) });
+      return r.ok ? json({ ok: true }) : json({ error: "That couldn't be changed just now." }, 502);
+    }
+  } catch (e) { return json({ error: "The notes can't be reached just now." }, 502); }
+  return json({ error: "Bad request." }, 400);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -197,6 +238,7 @@ export default {
       }
     }
     if (url.hostname === "www.vinterest.team") return Response.redirect(`https://vinterest.team${url.pathname}${url.search}`, 301);
+    if (url.pathname === "/api/internal-notes") return handleInternalNotes(request, env);
     if (url.pathname === "/api/pilot") return handlePilot(request, env, ctx);
     if (url.pathname === "/api/country") {
       const c = request.headers.get("cf-ipcountry") || (request.cf && request.cf.country) || "";

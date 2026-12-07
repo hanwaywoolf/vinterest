@@ -87,6 +87,8 @@ An open note also shows on the page as a small gold mark where it was left (`Sel
 
 Feedback in the Prospects menu opens the list: open notes newest first, Done on each (and Reopen), and "Copy the open ones", which puts them on the clipboard as numbered text. `SellerFeedback` (`seller-feedback.js`) decides what a note holds; `seller-feedback.jsx` draws the box and the list.
 
+The release notes on the internal page take notes the same way (7 Dec 2026): a right click or a hold on a line, a picture or one of the questions for Martin opens the same kind of box, and the note goes into `agency_feedback` under tab `release-notes` through the Teams site's Worker (`POST /api/internal-notes`, behind the internal page's sign-in), filed by where it was left (`n-martin li 7` is the seventh question). Open ones show on the page with who wrote them. Reading the open rows of the table brings up both kinds.
+
 ## The catalogue on the server
 
 An agency read across several markets has one catalogue per market, kept in Supabase, and the app shows the market the prospect is in. Charton Hobbs is the first: eight provinces with prices (Quebec 464 listings, Alberta 443, British Columbia 396, Ontario 271, Manitoba 143, Nova Scotia 118, Newfoundland and Labrador 73, New Brunswick 63).
