@@ -28,7 +28,7 @@ const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
 // Drawn at its own size (no scaling) and on whole pixels: at a fractional scale each line of text landed a pixel off
 // as its animation ended and snapped into place, which made the screen jiggle like a hand-held phone.
 const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PS = 1, PH = BH, PW = BW, PX = Math.floor((FW - PW) / 2), PTOP = Math.floor((FH - PH) / 2);
-const OUT = path.join(ROOT, `video/scan-of-day-${DAY.slug}.mp4`);
+const OUT = path.join(ROOT, `video/scan-of-day-${DAY.slug}${process.env.WINES_FILE ? '-own' : ''}.mp4`);
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 // How long each scene of the story holds (seconds), long enough to read it.
 const HOLD = { label: 5, match: 7, taste: 6, grape: 6.5, place: 6.5, say: 5.5 };
@@ -46,7 +46,12 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 try {
   const context = await browser.newContext({ viewport: { width: FW, height: FH }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' });
   // A day's file can add bottles to the sample drinker (`extraWines`), so a wine of a type they haven't rated still gets a match.
-  const wines = [...SAMPLE.user.wines, ...(DAY.extraWines || [])].map((w, i) => ({ ...w, scanned_at: new Date(Date.UTC(2026, 9, 15 - i * 3)).toISOString() }));
+  // WINES_FILE=<a JSON array of wines> plays the story for a real drinker instead of the sample one (their own
+  // history, kept out of the repo); the day's own bottle is left out of it, so the match is predicted from the rest.
+  const own = process.env.WINES_FILE ? JSON.parse(fs.readFileSync(process.env.WINES_FILE, 'utf8')) : null;
+  const sameBottle = (w) => String(w.producer || '').toLowerCase() === String(WINE.producer || '').toLowerCase() && String(w.name || '').toLowerCase() === String(WINE.name || '').toLowerCase() && Number(w.vintage) === Number(WINE.vintage);
+  const wines = own ? own.filter((w) => !sameBottle(w))
+    : [...SAMPLE.user.wines, ...(DAY.extraWines || [])].map((w, i) => ({ ...w, scanned_at: new Date(Date.UTC(2026, 9, 15 - i * 3)).toISOString() }));
   await context.addInitScript(({ wines }) => {
     if (location.pathname === '/__frame.html') return;
     window.VINTEREST_REVEAL = 'real'; window.VINTEREST_DETAIL = 'all'; window.VINTEREST_WHATSNEW = 'off';
