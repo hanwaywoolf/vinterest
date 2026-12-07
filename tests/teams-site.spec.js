@@ -613,6 +613,15 @@ test('the internal page lists every restaurant with its links and counts, and st
   await expect(seller).toContainText('Vinterest Agency'); await expect(seller).toContainText('Authentic Wines & Spirits');
   await expect(seller).toContainText(String(require('../data/seller-awsm.json').items.length));
   expect(await seller.locator('a.btn').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['https://vinterest.agency/', 'https://claude-seller-site.vinterest-agency.pages.dev/', 'https://vinterest.pages.dev/agency/', 'https://claude-wonderful-knuth-rwxzi.vinterest.pages.dev/agency/']);
+  // The release notes for Agency, with what Martin is asked to check: their pictures are Agency's real screens, so
+  // they are written into the page (which is behind the sign-in) and never served as files of their own.
+  const notes = page.locator('[data-notes="agency"]');
+  await expect(notes).toContainText("What's new in Vinterest Agency"); await expect(notes.locator('#n-martin ol li')).toHaveCount(14);
+  const shots = await notes.locator('img').evaluateAll((is) => is.map((i) => [i.getAttribute('src').slice(0, 23), i.alt.length > 20]));
+  expect(shots.length).toBe(10); for (const [src, alt] of shots) { expect(src).toBe('data:image/jpeg;base64,'); expect(alt).toBe(true); }
+  expect(await notes.evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);   // never a running cost or a model
+  { const fs = require('node:fs'), path = require('node:path'), dist = path.join(__dirname, '..', 'site-teams-dist');
+    expect(fs.existsSync(path.join(dist, 'internal'))).toBe(false); expect(fs.existsSync(path.join(dist, '_internal-notes.html'))).toBe(false); }
   // The counts are the app's own (site/teams/internal.json), and the totals add up.
   const stats = require('../site/teams/internal.json').venues, total = Object.values(stats).reduce((a, v) => a + v.wines, 0);
   await expect(page.locator('.in-sum')).toContainText(total.toLocaleString('en-GB'));

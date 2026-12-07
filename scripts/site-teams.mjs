@@ -230,10 +230,18 @@ export async function build() {
       <div><h3>What to check</h3><p>Whether the shortlist is what a rep would take; listing types, licensee prices and the markup are guesses until the agency corrects them.</p></div>
     </div>
   </section>`; }
+    // The release notes (site/teams/_internal-notes.html), with their pictures written into the page itself: they are
+    // Agency's real screens on its sample prospect and the first agency's catalogue (scripts/internal-notes-shots.mjs),
+    // so they are never files of their own, which anyone could open; the page is behind its sign-in.
+    const notesFile = path.join(SRC, '_internal-notes.html'); let notes = '', notesJump = '';
+    if (fs.existsSync(notesFile)) { notesJump = '<a class="btn small primary" href="#agency-notes">What\'s new in Agency</a>';
+      notes = fs.readFileSync(notesFile, 'utf8').replace(/src="shot:([a-z-]+)"/g, (m, name) => { const f = path.join(SRC, 'internal', name + '.jpg');
+        if (!fs.existsSync(f)) throw new Error(`site-teams: the release notes show ${name}.jpg, which scripts/internal-notes-shots.mjs has not taken`);
+        return `src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}" decoding="async"`; }); }
     const sum = (k) => rows.reduce((a, v) => a + (v.s[k] || 0), 0), tot = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;
     const html = fill(fs.readFileSync(inFile, 'utf8'), { ...vars, PREVIEW_BRANCH, STATS_AT: new Date(stats.at + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       TOTALS: tot(rows.length, 'Restaurants') + tot(n(sum('wines')), 'Wines') + tot(n(sum('dishes')), 'Menu items') + tot(n(sum('cocktails')), 'Cocktails') + tot(n(sum('questions')), 'Quiz questions'),
-      JUMP: rows.map((v) => `<a class="btn small" href="#${esc(v.seed)}">${esc(v.s.name)}</a>`).join('') + sellerJump, VENUES: rows.map(venue).join('\n  ') + (seller ? '\n  ' + seller : '') });
+      JUMP: rows.map((v) => `<a class="btn small" href="#${esc(v.seed)}">${esc(v.s.name)}</a>`).join('') + sellerJump + notesJump, NOTES: notes, VENUES: rows.map(venue).join('\n  ') + (seller ? '\n  ' + seller : '') });
     fs.writeFileSync(path.join(OUT, 'internal.html'), html);
   }
   // A private page's data (the cards its list opens), served beside it.
