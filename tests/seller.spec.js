@@ -1042,6 +1042,24 @@ test('the Worker reads one public page or file for Agency, and nothing it should
     expect((await call({ url: 'https://closed.example.org/menu' })).j.code).toBe('robots');
     expect((await call({ url: 'https://www.cheztest.example.org/private/x' })).j.code).toBe('robots');
     expect((await call({ url: 'https://www.cheztest.example.org/gone' })).j.code).toBe('status_404');
+    // A page the site draws in the browser comes back empty: said to be scripted, and with the Cloudflare pair set it is opened in a browser and read as drawn.
+    const shell = '<html><head><title>Drawn</title></head><body><div id="app"></div><script src="/a.js"></script></body></html>', drawnHtml = '<html><head><title>Drawn</title></head><body><h1>A la carte</h1>' + Array.from({ length: 12 }, (_, i) => `<p>Dry aged ribeye number ${i} $${80 + i}</p>`).join('') + '<a href="/menus/wine">Wine list</a></body></html>';
+    const base = global.fetch, sent = [];
+    global.fetch = async (u, init = {}) => { const p = new URL(u);
+      if (p.hostname === 'api.cloudflare.com') { sent.push({ path: p.pathname, auth: init.headers.authorization, body: JSON.parse(init.body) }); return new Response(JSON.stringify({ success: true, result: drawnHtml }), { status: 200, headers: { 'content-type': 'application/json', 'x-browser-ms-used': '2100' } }); }
+      if (p.pathname === '/plain') return new Response(drawnHtml.replace('</body>', '<script>1</script></body>'), { status: 200, headers: { 'content-type': 'text/html' } });
+      if (p.pathname === '/drawn') return new Response(shell, { status: 200, headers: { 'content-type': 'text/html' } });
+      return base(u, init); };
+    const callEnv = async (body, env) => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-fetch', { method: 'POST', headers: { origin: 'https://vinterest.pages.dev', 'content-type': 'application/json', 'cf-connecting-ip': '9.8.8.' + Math.floor(Math.random() * 250) }, body: JSON.stringify(body) }), env, { waitUntil() {} }); return r.json(); };
+    const bare = await callEnv({ url: 'https://www.cheztest.example.org/drawn' }, {});
+    expect(bare.scripted).toBe(true); expect(bare.text).toBe(''); expect(sent).toEqual([]);
+    const drawn = await callEnv({ url: 'https://www.cheztest.example.org/drawn' }, { CF_ACCOUNT_ID: 'acc1', CF_BROWSER_TOKEN: 'tok1' });
+    expect(drawn.rendered).toBe(true); expect(drawn.text).toContain('Dry aged ribeye number 3 $83'); expect(drawn.links.map((l) => l.href)).toContain('https://www.cheztest.example.org/menus/wine');
+    expect(sent).toHaveLength(1); expect(sent[0].path).toBe('/client/v4/accounts/acc1/browser-rendering/content'); expect(sent[0].auth).toBe('Bearer tok1'); expect(sent[0].body.url).toBe('https://www.cheztest.example.org/drawn');
+    // An ordinary page never goes near the browser, and a site that says no isn't rendered either.
+    expect((await callEnv({ url: 'cheztest.example.org/plain' }, { CF_ACCOUNT_ID: 'acc1', CF_BROWSER_TOKEN: 'tok1' })).rendered).toBeUndefined();
+    expect((await callEnv({ url: 'https://closed.example.org/drawn' }, { CF_ACCOUNT_ID: 'acc1', CF_BROWSER_TOKEN: 'tok1' })).code).toBe('robots');
+    expect(sent).toHaveLength(1);
   } finally { global.fetch = realFetch; }
 });
 

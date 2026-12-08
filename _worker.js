@@ -580,6 +580,25 @@ async function fetchPublic(u, accept) {
   }
   return { bad: true };
 }
+/* A page a site draws in the browser comes back from a plain fetch as an empty shell (BlueBlood Steakhouse's menu,
+   8 Dec 2026). Where the Cloudflare pair is set (CF_ACCOUNT_ID, and CF_BROWSER_TOKEN, an API token with Browser
+   Rendering - Edit), such a page is opened in Cloudflare's headless browser and read as it was drawn. Only ever a
+   fallback for a page that came back with nothing, after robots.txt has said yes; without the pair nothing changes. */
+const RENDER_UNDER = 200, RENDER_MS = 28000;
+async function renderPage(env, u) {
+  if (!env || !env.CF_ACCOUNT_ID || !env.CF_BROWSER_TOKEN) return { why: "unset" };
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), RENDER_MS);
+  try {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(String(env.CF_ACCOUNT_ID).trim())}/browser-rendering/content`, { method: "POST", signal: ctl.signal,
+      headers: { authorization: "Bearer " + String(env.CF_BROWSER_TOKEN).trim(), "content-type": "application/json" },
+      body: JSON.stringify({ url: u.href, rejectResourceTypes: ["image", "media", "font"], gotoOptions: { waitUntil: "networkidle2", timeout: 20000 } }) });
+    if (!r.ok) return { why: "status_" + r.status };
+    const j = await r.json(), res = j && j.result, html = typeof res === "string" ? res : res && (res.html || res.content);
+    if (!j || j.success === false || typeof html !== "string") return { why: "answer" };
+    const fin = publicUrl((j.meta && j.meta.finalUrl) || (res && res.meta && res.meta.finalUrl) || "", u.href);
+    return { html: html.slice(0, FETCH_MAX_PAGE), u: fin || u, ms: Number(r.headers.get("x-browser-ms-used")) || 0 };
+  } catch (e) { return { why: e && e.name === "AbortError" ? "timeout" : "unreachable" }; } finally { clearTimeout(t); }
+}
 async function handleAgencyFetch(request, env) {
   if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
   if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
@@ -606,6 +625,12 @@ async function handleAgencyFetch(request, env) {
     if (!/html|text\/plain|xml/.test(type)) return cant("That address isn't a page or a file we can read.", "type");
     if (len > FETCH_MAX_PAGE) return cant("That page is too large to read.", "too_large", 413);
     const html = (await r.text()).slice(0, FETCH_MAX_PAGE), parts = /html|xml/.test(type) || /<html|<body|<div/i.test(html) ? pageParts(html, u.href) : { title: "", text: html.slice(0, FETCH_TEXT), links: [] };
+    // Nothing to read but scripts: the page is drawn in the browser, so it is opened in one where that is set up.
+    if (parts.text.trim().length < RENDER_UNDER && /<script\b/i.test(html)) {
+      const d = await renderPage(env, u);
+      if (d && d.html) { const drawn = pageParts(d.html, d.u.href); if (drawn.text.trim().length > parts.text.trim().length) return json(200, { kind: "page", url: d.u.href, host: d.u.hostname.replace(/^www\./, ""), ...drawn, rendered: true, ...(env.AGENCY_COSTS === "0" ? {} : { browserMs: d.ms }) }); }
+      return json(200, { kind: "page", url: u.href, host: u.hostname.replace(/^www\./, ""), ...parts, scripted: true, renderWhy: (d && d.why) || "empty" }); // why the browser gave nothing: unset, status_NNN, answer, timeout, unreachable, empty
+    }
     return json(200, { kind: "page", url: u.href, host: u.hostname.replace(/^www\./, ""), ...parts });
   } catch (e) {
     return cant(e && e.name === "AbortError" ? "The site took too long to answer." : "The site couldn't be reached.", "unreachable");
