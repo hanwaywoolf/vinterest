@@ -1848,3 +1848,83 @@ test("Vinny's pitches follow the aim of the visit, and a brief written for anoth
   await expect(page.locator('[data-testid=seller-writer-reset]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("the Brief's sections fold to a line of what's in them, and stay folded", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell(); });
+  const carry = page.getByTestId('seller-ours'), dna = page.getByTestId('seller-dna');
+  await expect(carry.getByTestId('seller-carry-item').first()).toBeVisible();
+  await carry.getByTestId('seller-section-fold').click();
+  await expect(carry.getByTestId('seller-carry-item')).toHaveCount(0);
+  // Folded, it says what it holds: the bottles by name with their price and multiple, never a description of the card.
+  await expect(carry.getByTestId('seller-section-summary')).toContainText(/\$\d+, \d\.\d×/);
+  await dna.getByTestId('seller-section-fold').click();
+  await expect(dna.getByTestId('seller-profiles')).toHaveCount(0); await expect(dna.getByTestId('seller-section-summary')).toContainText(/bottle list · .* by the glass · \d+ wines/);
+  await page.getByTestId('seller-section-fold').nth(2).click(); await expect(page.getByTestId('seller-next')).toHaveCount(0);
+  await page.getByTestId('seller-lead').getByTestId('seller-fold').click();
+  // Kept on the device: the page opens as it was left, and a tap on the line opens the section again.
+  await page.reload(); await page.waitForSelector('[data-testid=seller-brief]');
+  await expect(page.getByTestId('seller-ours').getByTestId('seller-carry-item')).toHaveCount(0); await expect(page.getByTestId('seller-next')).toHaveCount(0);
+  await expect(page.getByTestId('seller-lead').getByTestId('seller-fold')).toHaveAttribute('aria-expanded', 'false');
+  await page.getByTestId('seller-ours').getByTestId('seller-section-summary').click();
+  await expect(page.getByTestId('seller-ours').getByTestId('seller-carry-item').first()).toBeVisible();
+});
+
+test('a reading that stopped short says so on the Brief, and Finish the reading reads only what was left', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const p = PROSPECT(); p.id = 'p-short-1';
+  const r = await page.evaluate(async (p) => { window.VINTEREST_SELLER_WAIT = 0; window.__n = { wines: 0, dishes: 0, fail: true };
+    const dish = p.dishes[0].id;
+    window.claude = { complete: async ({ purpose, messages }) => { if (purpose !== 'seller_prospect') return '{}'; const t = messages[0].content, isDish = /dishes/i.test(t.split('\n')[0]) || t.includes(dish + ' | ');
+      // The dishes' calls hit the Worker's limit the first time round, as a long list read straight after its files does.
+      if (t.includes(dish + ' | ')) { window.__n.dishes++; if (window.__n.fail) { const e = new Error('Too many requests. Please slow down and try again shortly.'); e.status = 429; e.code = 'rate_limited'; throw e; }
+        return JSON.stringify({ dishes: p.dishes.map((d) => ({ id: d.id, best: [{ id: p.wines[1].id, why: 'It suits it.' }] })) }); }
+      window.__n.wines++; return JSON.stringify({ wines: p.wines.map((w) => ({ id: w.id, body: 3, acid: 3, tannin: w.type === 'red' ? 3 : 0, sweet: 1 })) }); } };
+    delete p.analysis; const rep = await SellerIntake.build(p); const g = SellerProspect.gaps();
+    return { rep, g, tries: window.__n.dishes, said: SellerNotice.said ? SellerNotice.said().map((x) => x.text) : null };
+  }, p);
+  expect(r.rep.styled).toBe(p.wines.length); expect(r.rep.paired).toBe(0); expect(r.rep.unreadDishes).toBe(p.dishes.length);
+  expect(r.tries).toBe(3);                                  // tried again before giving up
+  expect(r.g.dishes.length).toBe(p.dishes.length); expect(r.g.wines.length).toBe(0);
+  await page.getByTestId('seller-tab-brief').click().catch(() => {});
+  const card = page.getByTestId('seller-unread'); await expect(card).toBeVisible(); await expect(card).toContainText(`${p.dishes.length} of ${p.dishes.length} dishes have no pour worked out`);
+  await page.evaluate(() => { window.__n.fail = false; window.__n.wines = 0; });
+  await page.getByTestId('seller-unread-finish').click();
+  await expect(card).toHaveCount(0);
+  const after = await page.evaluate(() => ({ g: SellerProspect.gaps().n, wines: window.__n.wines, paired: Object.keys(SellerProspect.file('upload').analysis.pairings).length, kept: JSON.parse(SellerDevice.get('vagency_prospects_v1')).items['p-short-1'].p.analysis.unread }));
+  expect(after.g).toBe(0); expect(after.wines).toBe(0);     // the wines it had were not read again
+  expect(after.paired).toBe(p.dishes.length); expect(after.kept).toEqual({ wines: [], dishes: [] });
+  // An older reading noted nothing: there a dish with no pairing is unread.
+  expect(await page.evaluate(() => { const q = JSON.parse(JSON.stringify(SellerProspect.file('upload'))); delete q.analysis.unread; q.analysis.pairings = {}; SellerProspect.put(q); return SellerProspect.gaps().dishes.length; })).toBe(p.dishes.length);
+});
+
+test('Their lists shows what was read, and a menu that never came in can be added', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  // The sample: every list as printed, nothing to add.
+  await page.getByTestId('seller-tab-lists').click();
+  await expect(page.getByTestId('seller-lists-wine')).toHaveCount(await page.evaluate(() => SellerProspect.lists().wines.length));
+  expect(await page.getByTestId('seller-lists-dish').count()).toBeGreaterThan(5);
+  await expect(page.getByTestId('seller-lists-add-menu')).toHaveCount(0);
+  await page.getByTestId('seller-lists-search').fill('zzzz'); await expect(page.getByTestId('seller-lists-wine')).toHaveCount(0); await page.getByTestId('seller-lists-search').fill('');
+  // A prospect whose menu was refused by the limit on calls: the reader waits and tries again rather than giving up.
+  const p = PROSPECT(); p.id = 'p-nomenu-1'; p.dishes = []; p.analysis.pairings = {}; p.analysis.unread = { wines: [], dishes: [] };
+  p.source = { at: 1, note: 'x', read: { list: { parts: 3, rows: 3, failed: [], empty: 0 }, menu: { parts: 2, rows: 0, failed: [{ label: 'menu.pdf, pages 1 to 2', why: 'Too many requests. Please slow down and try again shortly.' }, { label: 'menu.pdf, page 3', why: 'Too many requests.' }], empty: 0 } } };
+  await page.evaluate((p) => { window.VINTEREST_SELLER_WAIT = 0; window.__n = { read: 0, pair: 0 };
+    window.claude = { complete: async ({ purpose }) => {
+      if (purpose === 'seller_read') { window.__n.read++; if (window.__n.read === 1) { const e = new Error('Too many requests. Please slow down and try again shortly.'); e.status = 429; e.code = 'rate_limited'; throw e; }
+        return JSON.stringify({ dishes: [{ sec: 'Mains', n: 'Steak Frites', d: 'striploin, fries', pr: '48', main: 'beef' }, { sec: 'Mains', n: 'Roast Trout', d: 'brown butter', pr: '36', main: 'trout' }] }); }
+      if (purpose === 'seller_prospect') { window.__n.pair++; return JSON.stringify({ dishes: [{ id: 'd-steak-frites', best: [{ id: 'w-catena-malbec', why: 'It suits.' }] }, { id: 'd-roast-trout', best: [{ id: 'w-tawse-riesling', why: 'It suits.' }] }] }); }
+      return '{}'; } };
+    SellerProspect.put(p); SellerProspect.keep(p); SellerMatch._tell(); }, p);
+  await expect(page.getByTestId('seller-lists-n-dishes')).toContainText('No menu came in');
+  await expect(page.getByTestId('seller-lists-lost-menu')).toContainText("2 of 2 parts of this file couldn't be read");
+  await expect(page.getByTestId('seller-lists-none-menu')).toBeVisible();
+  await page.getByTestId('seller-lists-input-menu').setInputFiles({ name: 'menu.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64') });
+  await page.getByTestId('seller-lists-read-menu').click();
+  await expect(page.getByTestId('seller-lists-done')).toContainText('2 added');
+  await expect(page.getByTestId('seller-lists-dish')).toHaveCount(2);
+  const after = await page.evaluate(() => ({ n: window.__n, gaps: SellerProspect.gaps().n, paired: Object.keys(SellerProspect.file('upload').analysis.pairings), kept: JSON.parse(SellerDevice.get('vagency_prospects_v1')).items['p-nomenu-1'].p.dishes.length, wines: SellerProspect.lists().wines.length }));
+  expect(after.n.read).toBe(2);                              // refused once, waited, read
+  expect(after.n.pair).toBe(1); expect(after.gaps).toBe(0);  // only the new dishes were paired
+  expect(after.paired.sort()).toEqual(['d-roast-trout', 'd-steak-frites']); expect(after.kept).toBe(2); expect(after.wines).toBe(3);
+});

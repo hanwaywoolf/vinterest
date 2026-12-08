@@ -16,7 +16,11 @@ const _sTypeCol=(T,type)=>T.lift(_TYPE_COLORS[{rosé:'rose',sweet:'dessert'}[typ
 const _sRule=(T,type)=>({boxShadow:`inset 3px 0 0 ${_sTypeCol(T,type)}`});
 const _sChev=(shut,col)=><svg width="11" height="11" viewBox="0 0 10 10" style={{flexShrink:0,transform:shut?'rotate(-90deg)':'none',transition:'transform .15s'}}><path d="M1.5 3.2 5 6.8l3.5-3.6" fill="none" stroke={col} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 /* A titled card. With `fold` it folds to its title and one line of what's in it (`summary`). */
-function _SCard({title,right,children,testid,feat,style,id,fold,summary,startShut}){ const T=useTheme(), acc=_sAcc(), [shut,setShut]=React.useState(!!startShut);
+/* A section that folds to its title and a line of what's in it, remembered on the device (SellerFold). */
+function _sFold(key,def){ const [shut,set]=React.useState(()=>SellerFold.shut(key,def)); return [shut,v=>{ const n=typeof v==='function'?v(shut):v; SellerFold.set(key,n); set(n); }]; }
+function _SFoldTitle({shut,toggle,col,children}){ return <div role="button" tabIndex={0} data-testid="seller-section-fold" aria-expanded={!shut} onClick={()=>toggle(!shut)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(!shut); } }} style={{display:'inline-flex',alignItems:'center',gap:8,cursor:'pointer',..._sCaps,color:col}}>{_sChev(shut,col)}{children}</div>; }
+function _SFoldLine({toggle,children}){ const T=useTheme(); return <div role="button" data-testid="seller-section-summary" onClick={()=>toggle(false)} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.45,marginTop:6,marginLeft:19,cursor:'pointer'}}>{children}</div>; }
+function _SCard({title,right,children,testid,feat,style,id,fold,summary,startShut}){ const T=useTheme(), acc=_sAcc(), [shut,setShut]=_sFold('card-'+(testid||title||''),!!startShut);
   return <div id={id} data-testid={testid} style={{border:`1px solid ${feat?_alpha(acc,0.4):_sLine}`,background:feat?_alpha(acc,0.06):'rgba(255,255,255,0.025)',padding:'18px 20px',minWidth:0,...style}}>
     {(title||right)&&<div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,marginBottom:shut?0:12}}>
       {fold?<div role="button" tabIndex={0} data-testid="seller-fold" aria-expanded={!shut} onClick={()=>setShut(v=>!v)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setShut(v=>!v); } }} style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',..._sCaps,color:feat?acc:T.mid}}>{_sChev(shut,feat?acc:T.mid)}{title}</div>:<div style={{..._sCaps,color:feat?acc:T.mid}}>{title}</div>}
@@ -205,6 +209,7 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
       </div>
       {two&&<div data-testid="seller-prospect" style={{flexShrink:0,paddingTop:6}}><_SLogo height={30}/></div>}
     </div>
+    <SellerUnread/>
     <SellerCarry B={B} open={open}/>
     <SellerDNACard B={B}/>
     <SellerNext B={B} go={go}/>
@@ -259,7 +264,7 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
 
       <div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:16,alignItems:'start'}}>
         <SellerBarCard open={open}/>
-        {(B.cocktailWines.length>0||B.backBar.some(x=>x.uses.length))&&<_SCard fold title="Their cocktails" summary="Where a bottle of ours could be the pour" testid="seller-bar">
+        {(B.cocktailWines.length>0||B.backBar.some(x=>x.uses.length))&&<_SCard fold title="Their cocktails" summary={(()=>{ const g=SellerMatch.backBarLines(), n=g.reduce((a,x)=>a+x.cocktails.length,0)+B.cocktailWines.length; return g.length?`${g.slice(0,4).map(x=>x.category).join(' · ')}${g.length>4?` · and ${g.length-4} more`:''} · ours could be the pour in ${n} cocktail${n===1?'':'s'}`:`${B.cocktailWines.length} cocktail${B.cocktailWines.length===1?'':'s'} made with wine we could supply`; })()} testid="seller-bar">
           {B.cocktailWines.map((x,i)=><div key={'w'+i} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:8}}><span style={{color:T.ink,fontWeight:500}}>{x.cocktail.name}</span> is made with {String(x.ingredient).toLowerCase()}: {x.wines.map((i,k)=><React.Fragment key={i.id}>{k?' or ':''}<span role="button" onClick={()=>open(i.id)} style={{color:T.ink,textDecoration:'underline',textDecorationColor:'rgba(255,255,255,0.3)',cursor:'pointer'}}>{SellerCatalogue.short(i)}</span></React.Fragment>)} could be the pour.</div>)}
           {SellerMatch.backBarLines().map(g=>{ const list=(xs,n)=>xs.slice(0,n).join(', ')+(xs.length>n?` and ${xs.length-n} more`:''); return <div key={g.category} data-testid="seller-bar-line" data-cat={g.category} style={{padding:'10px 0',borderTop:`1px solid ${_sLine}`}}>
             <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:acc}}>{g.category}</span><span style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink}}>{list(g.cocktails,4)}</span></div>
@@ -286,7 +291,7 @@ function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc
     <div style={{display:'flex',gap:16,alignItems:'flex-start',flexWrap:'wrap'}}>
       {phone&&shut?<_SScore f={f} onTap={()=>setWhy(v=>!v)} on={why}/>:<_SScore f={f}/>}
       <div style={{flex:'1 1 240px',minWidth:0}}>
-        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}<SellerPriorityTags f={f}/></div>
+        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}<SellerPriorityTags f={f} shown={P.primary&&P.primary.tag}/></div>
         <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:5,padding:phone?'5px 0':0,cursor:'pointer'}}>{_sName(i)}</div>
         <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:4,lineHeight:1.45}}>{SellerMatch.placeLine(i)}{f.shape.grapes.length?` · ${f.shape.grapes.slice(0,3).join(', ')}`:''}{i.basis.grapes==='estimate'?' (typical, not on the sheet)':''} · {i.listingLabel}</div>
       </div>

@@ -15,7 +15,7 @@
    says so before any call is made. `review()` is what the rep checks before the brief is built: the counts, each part's yield and what
    has no price. */
 const SellerIntake={
-  PURPOSE:'seller_read', AT_ONCE:3, TRIES:2, MAX_FILE:4.2*1024*1024,
+  PURPOSE:'seller_read', AT_ONCE:3, TRIES:2, LIMIT_TRIES:4, MAX_FILE:4.2*1024*1024,
   CURRENCIES:[{code:'CAD',sym:'$',country:'CA',label:'CAD $'},{code:'USD',sym:'$',country:'US',label:'USD $'},{code:'GBP',sym:'£',country:'GB',label:'GBP £'},{code:'EUR',sym:'€',country:'',label:'EUR €'}],
   KINDS:{list:{label:'Wine list',key:'wines'},menu:{label:'Menu',key:'dishes'},drinks:{label:'Cocktail list',key:'cocktails'},bar:{label:'Spirits and beer',key:'items'}},
   _tpl(kind){ return kind==='list'?_loadTextSync('prompts/team-list.txt'):kind==='menu'?_loadTextSync('prompts/team-menu.txt'):kind==='bar'?_loadTextSync('prompts/seller-read-bar.txt'):_loadTextSync('prompts/seller-read-cocktails.txt'); },
@@ -50,7 +50,11 @@ const SellerIntake={
     if(kind==='menu') jobs.forEach(j=>{ j.scope+=' Read FOOD only: leave out every drink (cocktails, wine, beer, spirits, soft drinks, coffee and tea). The page or file may hold more than one menu (lunch, dinner, a tasting menu, a holiday menu, bar snacks): add "menu" to each dish, the name of the menu it sits under as printed, or an empty string when there is only one.'; });
     const one=async(j,k)=>{ const block=j.f.kind==='text'?{type:'text',text:`The page, as the restaurant's website shows it:\n\n${j.f.data}\n\n---\n`}:j.f.kind==='pdf'?{type:'document',source:{type:'base64',media_type:'application/pdf',data:j.f.data}}:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:j.f.data}};
       let rows=null, why='';
-      for(let t=0;t<this.TRIES&&!rows;t++){ try{ const got=TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:[block,{type:'text',text:tpl.replace('{{scope}}',j.scope)}]}]})); if(got&&Array.isArray(got[key])) rows=got[key]; else why="the answer couldn't be read"; }catch(e){ why=(e&&e.message)||String(e); if(e&&(e.code==='rate_limited'||e.code==='body_too_large')) break; } }
+      // The Worker's limit on calls is waited out, never given up on: a 956-wine list once used every call the limit
+      // allows, the menu's parts were all refused straight after it, and the prospect was built with no dishes.
+      let waits=0;
+      for(let t=0;t<this.TRIES&&!rows;t++){ try{ const got=TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:[block,{type:'text',text:tpl.replace('{{scope}}',j.scope)}]}]})); if(got&&Array.isArray(got[key])) rows=got[key]; else why="the answer couldn't be read"; }catch(e){ why=(e&&e.message)||String(e); if(e&&e.code==='body_too_large') break;
+          if(e&&(e.code==='rate_limited'||e.status===429)){ const W=SellerProspect.LIMIT_WAIT_MS; if(waits>=this.LIMIT_TRIES) break; await SellerProspect._wait(W[Math.min(waits,W.length-1)]); waits++; t--; } } }
       parts[k]={label:j.label,n:rows?rows.length:0,failed:!rows,why:rows?'':why,rows:rows||[]}; done++; onStep&&onStep(done,jobs.length); };
     const worker=async()=>{ while(next<jobs.length){ const k=next++; await one(jobs[k],k); } };
     await Promise.all(Array.from({length:Math.min(this.AT_ONCE,jobs.length)},worker));
@@ -135,7 +139,35 @@ const SellerIntake={
   prospect(form,got){ const cur=this.CURRENCIES.find(c=>c.code===form.currency)||this.CURRENCIES[0], s=x=>String(x||'').replace(/\s+/g,' ').trim();
     const ws=this.wines((got.list&&got.list.rows)||[],cur.sym); let ds=this.dishes((got.menu&&got.menu.rows)||[],cur.sym), cs=this.cocktails((got.drinks&&got.drinks.rows)||[],cur.sym), ds0=ds; ds=SellerProspect.food({dishes:ds0,cocktails:cs});
     const venue={name:s(form.name),city:s(form.city),region:s(form.region),country:cur.country,style:'',currency:{sym:cur.sym,code:cur.code}}; venue.about=this.about(venue,ws,ds,cs);
-    return {rev:1,venue,source:{note:'Read from files the rep uploaded in the app.',at:Date.now()},wines:ws,dishes:ds,cocktails:cs,...(got.bar?{bar:this.bar(got.bar.rows,cur.sym)}:{})}; },
+    return {rev:1,venue,source:{note:'Read from files the rep uploaded in the app.',at:Date.now(),read:this.yields(got)},wines:ws,dishes:ds,cocktails:cs,...(got.bar?{bar:this.bar(got.bar.rows,cur.sym)}:{})}; },
+  /* What each kind of file yielded, kept with the prospect so Their lists can say what was given and what was lost:
+     how many parts were read, how many rows came of them, and any part that failed with why. Never the files. */
+  yields(got){ const out={}; Object.keys(got||{}).forEach(k=>{ const g=got[k]; if(!g||!g.parts) return; const bad=g.parts.filter(x=>x.failed);
+      out[k]={parts:g.parts.length,rows:g.rows?g.rows.length:g.parts.reduce((a,x)=>a+(x.n||0),0),failed:bad.map(x=>({label:x.label,why:x.why||''})).slice(0,40),empty:g.parts.filter(x=>!x.failed&&!x.n).length}; }); return out; },
+  /* More of a prospect that is already kept (docs/seller.md "Their lists"): a menu that never came in, a dessert menu,
+     pages of the wine list a reading lost. Rows join what is there by id (a wine, dish or cocktail read again fills
+     what the first reading lacked, and never replaces it); then only the new wines and dishes are read for style and
+     pours (SellerProspect.finish). Resolves to {added, failed, rows}. */
+  async addTo(kind,files,onStep){ const p=SellerProspect.uploaded()&&SellerProspect._put; if(!p) throw new Error('Open a prospect you loaded yourself first.');
+    const v=p.venue||{}, c=v.currency||{}, cur=this.CURRENCIES.find(x=>x.code===c.code)||{code:c.code||'',sym:c.sym||'$'}, got={};
+    got[kind]=await this.read(kind,files,cur,(d,t)=>onStep&&onStep(kind,d,t));
+    if(kind==='drinks') got.bar=await this.read('bar',files,cur,(d,t)=>onStep&&onStep('bar',d,t));
+    const g=got[kind], bad=g.parts.filter(x=>x.failed); if(!g.rows.length&&!(got.bar&&got.bar.rows.length)) throw new Error(bad.length?`Nothing could be read: ${bad[0].why||'the reading failed'}.`:`No ${this.KINDS[kind].label.toLowerCase()} was found in ${files.length>1?'those files':'that file'}.`);
+    const join=(old,fresh)=>{ const by=new Map((old||[]).map(x=>[x.id,x])); let added=0; fresh.forEach(x=>{ const o=by.get(x.id); if(!o){ by.set(x.id,x); added++; return; } Object.keys(x).forEach(k=>{ if(o[k]==null||o[k]===''||(Array.isArray(o[k])&&!o[k].length)) o[k]=x[k]; }); }); return {all:[...by.values()],added}; };
+    let added=0;
+    if(kind==='list'){ const j=join(p.wines,this.wines(g.rows,cur.sym)); p.wines=j.all; added=j.added; }
+    if(kind==='drinks'){ const j=join(p.cocktails,this.cocktails(g.rows,cur.sym)); p.cocktails=j.all; added=j.added;
+      const b=this.bar(got.bar.rows,cur.sym), nk=x=>String(x.name||'').toLowerCase(), have=p.bar||{spirits:[],beers:[]};
+      ['spirits','beers'].forEach(k=>{ const seen=new Set((have[k]||[]).map(nk)); have[k]=[...(have[k]||[]),...b[k].filter(x=>!seen.has(nk(x)))]; }); if(have.spirits.length||have.beers.length) p.bar=have; }
+    if(kind==='menu'){ const j=join(p.dishes,this.dishes(g.rows,cur.sym)); p.dishes=SellerProspect.food({dishes:j.all,cocktails:p.cocktails||[]}); added=j.added; }
+    p.venue={...v,about:this.about(v,p.wines,p.dishes,p.cocktails||[])};
+    const y=this.yields(got), src=p.source=p.source||{}; src.read=src.read||{}; Object.keys(y).forEach(k=>{ const o=src.read[k]; src.read[k]=o?{parts:o.parts+y[k].parts,rows:o.rows+y[k].rows,failed:y[k].failed,empty:(o.empty||0)+y[k].empty}:y[k]; }); src.added=Date.now();
+    // What is new has no style or pour yet: note it as unread, so finish() reads it and nothing else.
+    const a=p.analysis; if(a&&a.unread){ const st=a.styles||{}, pr=a.pairings||{}; a.unread={wines:p.wines.filter(w=>!st[w.id]).map(w=>w.id),dishes:p.dishes.filter(d=>!pr[d.id]).map(d=>d.id)}; }
+    SellerProspect.put(p); SellerProspect.keep(p); if(typeof SellerAsk!=='undefined') SellerAsk.reset();
+    if(typeof SellerNotice!=='undefined') SellerNotice.added(v.name,this.KINDS[kind].label.toLowerCase(),added,bad.length);
+    if(a&&SellerProspect.gaps().n) await SellerProspect.finish().catch(()=>{});
+    return {added,failed:bad,rows:g.rows.length}; },
   /* The back bar and the beer as printed: a spirit or a beer once, by its name. */
   bar(rows,sym){ const s=x=>String(x||'').replace(/\s+/g,' ').trim(), seen=new Set(), out={spirits:[],beers:[]};
     (rows||[]).forEach((r,i)=>{ const name=s(r&&r.n), k=r&&r.k==='beer'?'beer':'spirit', key=k+name.toLowerCase(); if(!name||seen.has(key)) return; seen.add(key);

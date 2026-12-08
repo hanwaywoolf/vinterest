@@ -25,3 +25,11 @@ const SellerDevice = (() => {
     remove(k) { try { if (real) real.removeItem(k); } catch (e) {} },
   };
 })();
+
+/* Which sections of a page the rep has folded away, kept on this device so the Brief opens as they left it. */
+const SellerFold = {
+  KEY: 'vagency_fold_v1', _m: null,
+  _all() { if (!this._m) { try { this._m = JSON.parse(SellerDevice.get(this.KEY) || '{}') || {}; } catch (e) { this._m = {}; } } return this._m; },
+  shut(k, def) { const m = this._all(); return k in m ? !!m[k] : !!def; },
+  set(k, shut) { const m = this._all(); m[k] = !!shut; SellerDevice.set(this.KEY, JSON.stringify(m)); },
+};

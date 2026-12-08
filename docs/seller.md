@@ -684,3 +684,17 @@ list's bar, so the two are scored and drawn apart. Fit 2.0 prospects only (`Sell
 
 Not built: data confidence as a fourth measurement, Vinny's DNA read choosing the glass strategy, pitches written
 from the glass fit, seasonal, tasting-menu and preservation purposes, and the website's pictures (still the old labels).
+
+## A reading that stopped short
+
+Ki (8 Dec 2026) came in with 272 wines, 79 dishes and 9 cocktails read from its files, and then looked as if its menu had never been picked up. The files were read in full. What failed was our own reading of them straight after: 7 calls for the wines' styles and 9 for the dishes' pours went out together, on top of the calls that had just read a long list, and the Worker's limit of 40 calls in five minutes refused most of them. A refused call was dropped without a word, so the prospect was kept with a style for 80 of its wines and a pour for none of its dishes.
+
+Now `SellerProspect.analyse` sends three calls at a time, tries a failed one again (waiting half a minute, then longer, when the refusal was the limit), and records what still failed in `analysis.unread`. The Brief and the phone's Meeting show "The reading of this list and menu stopped short" with the counts and Finish the reading, which reads only what was left and keeps the rest. A prospect read before this has no `unread`, so there every wine with no style and dish with no pour counts, which is how Ki is put right: open it and press the button.
+
+## Their lists
+
+BlueBlood Steakhouse (8 Dec 2026) came in with 956 wines and no dishes or cocktails. The reader read the wine list first, about 25 calls or more for a list that long, and when the menu's turn came the Worker's limit of 40 calls in five minutes refused its parts. The reader gave up on a refused part at once, so the menu read as nothing; the check screen listed the failed parts, and the prospect could still be built.
+
+Three changes. The reader waits out the limit (30 seconds, then 75, up to four times a part) and tries again. A prospect keeps what each file yielded (`source.read`: parts, rows, each failed part and why), never the files themselves. And every prospect has a Their lists tab: the wine list with search and a filter by kind, the menu by menu and section, cocktails, spirits and beer, each exactly as read, with a line where a file lost parts. On a prospect a rep loaded, each list has "Add their menu" or "Add more of their wine list": the new rows join what is there, a row read twice only fills what the first reading lacked, and only the new wines and dishes are read for style and pours. The sample's lists are fixed. The tab is on larger screens only for now.
+
+A prospect read before this has no record of what its files yielded, so the tab can show what is there but can't say whether pages were lost.

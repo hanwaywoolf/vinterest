@@ -118,18 +118,43 @@ const SellerProspect={
     ((j&&j.dishes)||[]).forEach(x=>{ if(!x||!ok.has(x.id)) return; const best=(Array.isArray(x.best)?x.best:[]).filter(b=>b&&W(b.id)).slice(0,3).map(b=>({id:b.id,why:s(b.why)})); if(!best.length) return;
       const g=W(x.glass), av=W(x.avoid); out[x.id]={best,...(g&&TeamData.byGlass(g)?{glass:{id:g.id}}:{}),...(av&&!best.some(b=>b.id===av.id)?{avoid:{id:av.id}}:{})}; });
     return out; },
-  /* The calls: the wines a batch at a time, then the dishes against the whole list. Resolves to the analysis and what
-     each call used. A batch that fails leaves its wines or dishes unread; the rest stand. */
-  async analyse(){ const ws=TeamBuyer.wines(), ds=TeamData.dishes(), cur=TeamData.currency(), calls=[], hear=e=>{ if(e.detail&&e.detail.purpose===this.PURPOSE) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
-    const ask=async prompt=>{ try{ return TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:prompt}]})); }catch(e){ this.lastError=(e&&e.message)||String(e); return null; } };
+  /* The prospect's own lists as read, for the Their lists tab: nothing worked out, only what was printed, and what
+     each file yielded where the reading recorded it (`source.read`; a prospect read before that has none). */
+  lists(){ const p=this.file(this.seed)||{}, src=p.source||{}; return {uploaded:this.uploaded(),venue:p.venue||{},wines:p.wines||[],dishes:this.uploaded()?(p.dishes||[]):this.food(p),cocktails:p.cocktails||[],spirits:(p.bar&&p.bar.spirits)||[],beers:(p.bar&&p.bar.beers)||[],read:src.read||null,at:Number.isFinite(+src.at)&&+src.at>0?+src.at:null,added:Number.isFinite(+src.added)&&+src.added>0?+src.added:null}; },
+  /* What a reading left unread: wines with no style, dishes with no pour. A reading notes the ones whose call
+     failed (`unread`); an older one notes nothing, so there it is whatever has no style or no pairing. A long list read
+     straight after its files once hit the Worker's limit on calls and came back with a quarter of its wines and none
+     of its dishes, saying nothing: the menu looked as if it had never been picked up. */
+  gaps(){ const p=this.uploaded()&&this._put, a=p&&p.analysis; if(!a) return {wines:[],dishes:[],n:0};
+    const ws=TeamBuyer.wines(), ds=TeamData.dishes(), u=a.unread, st=a.styles||{}, pr=a.pairings||{};
+    const wines=ws.filter(w=>!st[w.id]&&(!u||(u.wines||[]).includes(w.id))).map(w=>w.id), dishes=ds.filter(d=>!pr[d.id]&&(!u||(u.dishes||[]).includes(d.id))).map(d=>d.id);
+    return {wines,dishes,n:wines.length+dishes.length,ofWines:ws.length,ofDishes:ds.length}; },
+  /* The calls: the wines a batch at a time, then the dishes against the whole list, AT_ONCE at a time. A call that
+     fails is tried again (after a wait when it was the limit on calls); what still fails is noted as unread, and
+     `analyse({rest:true})` reads only that. Resolves to the analysis and what each call used. */
+  AT_ONCE:3, TRIES:3, WAIT_MS:2000, LIMIT_WAIT_MS:[30000,75000],
+  _wait(ms){ const k=typeof window!=='undefined'?window.VINTEREST_SELLER_WAIT:null; return new Promise(r=>setTimeout(r,k!=null?+k:ms)); },
+  async _pool(jobs,n){ const out=new Array(jobs.length); let i=0; await Promise.all(Array.from({length:Math.min(n,jobs.length)},async()=>{ while(i<jobs.length){ const k=i++; out[k]=await jobs[k](); } })); return out; },
+  async analyse(opts){ opts=opts||{}; const allW=TeamBuyer.wines(), allD=TeamData.dishes(), cur=TeamData.currency(), calls=[], hear=e=>{ if(e.detail&&e.detail.purpose===this.PURPOSE) calls.push({model:e.detail.model,usage:e.detail.usage,ms:e.detail.ms}); };
+    const old=opts.rest&&this._put&&this._put.analysis||null, g=old?this.gaps():null, ws=g?allW.filter(w=>g.wines.includes(w.id)):allW, ds=g?allD.filter(d=>g.dishes.includes(d.id)):allD;
+    this.lastError=null;
+    const ask=async prompt=>{ for(let t=0;t<this.TRIES;t++){ try{ return TeamData._json(await window.claude.complete({purpose:this.PURPOSE,messages:[{role:'user',content:prompt}]})); }
+      catch(e){ this.lastError=(e&&e.message)||String(e); if(t+1>=this.TRIES) return null; const lim=e&&(e.status===429||e.code==='rate_limited'); await this._wait(lim?this.LIMIT_WAIT_MS[Math.min(t,this.LIMIT_WAIT_MS.length-1)]:this.WAIT_MS); } } return null; };
     const chunk=(xs,n)=>{ const out=[]; for(let i=0;i<xs.length;i+=n) out.push(xs.slice(i,i+n)); return out; };
-    const wt=_loadTextSync('prompts/seller-prospect-wines.txt').replace(/\{\{market\}\}/g,this._market()).replace('{{currency}}',cur.code||'local currency'), list=ws.map(w=>this._wineLine(w)).join('\n');
+    const wt=_loadTextSync('prompts/seller-prospect-wines.txt').replace(/\{\{market\}\}/g,this._market()).replace('{{currency}}',cur.code||'local currency'), list=allW.map(w=>this._wineLine(w)).join('\n');
     const dt=_loadTextSync('prompts/seller-prospect-dishes.txt').replace('{{list}}',list);
     window.addEventListener('vinterest:claude-usage',hear);
-    try{ const styles={}, retail={}, pairings={};
-      (await Promise.all(chunk(ws,this.WINES_PER).map(part=>ask(wt.replace('{{wines}}',part.map(w=>this._wineLine(w)).join('\n'))).then(j=>this.cleanWines(j,part))))).forEach(r=>{ Object.assign(styles,r.styles); Object.assign(retail,r.retail); });
-      const parts=chunk(ds,this.DISHES_PER), line=d=>`${d.id} | ${d.name} | ${d.section||''} | ${d.desc||''} | ${d.price||''}`, one=part=>ask(dt.replace('{{dishes}}',part.map(line).join('\n'))).then(j=>this.cleanDishes(j,part));
-      if(parts.length){ Object.assign(pairings,await one(parts[0])); (await Promise.all(parts.slice(1).map(one))).forEach(r=>Object.assign(pairings,r)); }
-      return {analysis:{at:Date.now(),styles,retail,pairings},calls,report:{wines:ws.length,styled:Object.keys(styles).length,priced:Object.keys(retail).length,dishes:ds.length,paired:Object.keys(pairings).length}}; }
+    try{ const styles={...(old&&old.styles)}, retail={...(old&&old.retail)}, pairings={...(old&&old.pairings)}, unread={wines:[],dishes:[]};
+      (await this._pool(chunk(ws,this.WINES_PER).map(part=>()=>ask(wt.replace('{{wines}}',part.map(w=>this._wineLine(w)).join('\n'))).then(j=>{ if(!j) unread.wines.push(...part.map(w=>w.id)); return this.cleanWines(j,part); })),this.AT_ONCE)).forEach(r=>{ Object.assign(styles,r.styles); Object.assign(retail,r.retail); });
+      const parts=chunk(ds,this.DISHES_PER), line=d=>`${d.id} | ${d.name} | ${d.section||''} | ${d.desc||''} | ${d.price||''}`, one=part=>ask(dt.replace('{{dishes}}',part.map(line).join('\n'))).then(j=>{ if(!j) unread.dishes.push(...part.map(d=>d.id)); return this.cleanDishes(j,part); });
+      if(parts.length){ Object.assign(pairings,await one(parts[0])); (await this._pool(parts.slice(1).map(part=>()=>one(part)),this.AT_ONCE)).forEach(r=>Object.assign(pairings,r)); }
+      const left=unread.wines.length+unread.dishes.length;
+      return {analysis:{at:Date.now(),styles,retail,pairings,unread},calls,report:{wines:allW.length,styled:Object.keys(styles).length,priced:Object.keys(retail).length,dishes:allD.length,paired:Object.keys(pairings).length,unreadWines:unread.wines.length,unreadDishes:unread.dishes.length,left,why:left?this.lastError:null}}; }
     finally{ window.removeEventListener('vinterest:claude-usage',hear); } },
+  /* Reads what the last reading left, for the prospect open: the styles and pours it has are kept. */
+  finishing:false,
+  async finish(){ const p=this.uploaded()&&this._put; if(!p||this.finishing) return null; this.finishing=true; this._tell();
+    try{ const r=await this.analyse({rest:true}); p.analysis=r.analysis; this.finishing=false; this.put(p); this.keep(p); try{ if(typeof SellerMatch!=='undefined'&&SellerMatch._tell) SellerMatch._tell(); }catch(e){}
+      if(typeof SellerNotice!=='undefined') SellerNotice.finished((p.venue||{}).name,r.report); return r.report; }
+    catch(e){ this.finishing=false; this._tell(); if(typeof SellerNotice!=='undefined') SellerNotice.buildFailed(e); throw e; } },
 };

@@ -26,7 +26,12 @@ const SellerNotice={
   read(name,r){ if(!r) return; const bits=[this._n2(r.wines,'wine')]; if(r.glass) bits.push(`${r.glass} by the glass`); if(r.dishes) bits.push(this._n2(r.dishes,'dish','dishes')); if(r.cocktails) bits.push(this._n2(r.cocktails,'cocktail'));
     const bad=(r.failed||[]).length; this.say(`I've read ${name||'their'}${name?"'s":''} lists: ${bits.join(', ')}.${bad?` ${this._n2(bad,'part')} couldn't be read.`:''} Check them, then build the brief.`,{warn:!!bad}); },
   readFailed(e){ this.say(this._why(e,"The files couldn't be read just now."),{warn:true}); },
-  built(name,rep){ this.say(`${name||'The prospect'} is read and scored. I'm writing the pitches now.`,{go:'brief',label:'Open the brief'}); },
+  _left(rep){ const a=[]; if(rep&&rep.unreadWines) a.push(`${rep.unreadWines} of ${rep.wines} wines`); if(rep&&rep.unreadDishes) a.push(`${rep.unreadDishes} of ${rep.dishes} dishes`); return a.join(' and '); },
+  built(name,rep){ const l=this._left(rep); if(l) this.say(`${name||'The prospect'} is in, but I couldn't finish reading ${l}. Finish the reading from the Brief before you rely on the pairings.`,{go:'brief',label:'Open the brief',warn:true});
+    else this.say(`${name||'The prospect'} is read and scored. I'm writing the pitches now.`,{go:'brief',label:'Open the brief'}); },
+  added(name,what,n,bad){ this.say(`${n} more from the ${what} ${n===1?'is':'are'} in for ${name||'this prospect'}${bad?`, but ${bad} part${bad===1?'':'s'} of the file couldn't be read`:''}.`,{go:'lists',label:'Open their lists',warn:!!bad}); },
+    finished(name,rep){ const l=this._left(rep); if(l) this.say(`I still couldn't read ${l} for ${name||'this prospect'}. Try again in a few minutes.`,{go:'brief',label:'Open the brief',warn:true});
+    else this.say(`${name||'The prospect'}'s list and menu are read in full now. The scores and pairings have moved with it.`,{go:'brief',label:'Open the brief'}); },
   buildFailed(e){ this.say(this._why(e,"The prospect couldn't be built just now."),{warn:true}); },
   brief(r){ const rep=(r&&r.report)||{}; let left=0; try{ left=SellerVinny.missing().bottles.length; }catch(e){}
     this.say(`The pitches for ${this._venue()} are written: ${rep.bottles||0} of ${Math.max(rep.asked||0,(rep.bottles||0)+left)||rep.bottles||0} bottles.${left?` ${this._n2(left,'bottle')} still to write.`:''}`,{go:'shortlist',label:'See the shortlist',warn:!!left}); },
