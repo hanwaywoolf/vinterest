@@ -450,6 +450,93 @@ function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=use
 
 /* Whether wines on the retail shops' general list are in or out for this prospect (SellerMatch.retail): a restaurant
    that wants what the shops don't sell rules them out. Shown only where the catalogue has some. */
+/* Their lists (docs/seller.md "Their lists"): the prospect's wine list, menu, cocktails, spirits and beer exactly as
+   we read them, so a rep can see what came in and what didn't before trusting anything built on it. For a prospect
+   the rep loaded, each list takes more files (SellerIntake.addTo): a menu that never came in, pages a reading lost. */
+function _SListAdd({kind,label,empty}){ const T=useTheme(), I=SellerIntake, ref=React.useRef(null), [files,setFiles]=React.useState([]), [st,setSt]=React.useState({busy:false,step:'',err:null,done:null});
+  const pick=picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>I.prepare({...x,name:f.name})).catch(()=>null))).then(xs=>setFiles(s=>[...s,...xs.filter(Boolean)]));
+  const ok=files.filter(f=>!f.big), words={list:'wine list',menu:'menu',drinks:'drinks list',bar:'spirits and beer'};
+  const go=()=>{ if(!ok.length||st.busy) return; setSt({busy:true,step:'Starting',err:null,done:null});
+    I.addTo(kind,ok,(k,d,t)=>setSt(x=>({...x,step:`Reading their ${words[k]||k}: ${d} of ${t}`}))).then(r=>{ setFiles([]); setSt({busy:false,step:'',err:null,done:r}); }).catch(e=>setSt({busy:false,step:'',err:(e&&e.message)||'The file could not be read just now.',done:null})); };
+  return <div data-testid={'seller-lists-add-'+kind} style={{marginTop:14,paddingTop:12,borderTop:`1px solid ${_sLine}`}}>
+    <input ref={ref} type="file" accept="application/pdf,.pdf,image/*" multiple data-testid={'seller-lists-input-'+kind} style={{display:'none'}} onChange={e=>{ pick([...e.target.files]); e.target.value=''; }}/>
+    {files.map((f,i)=><div key={i} style={{display:'flex',justifyContent:'space-between',gap:10,fontSize:14,fontFamily:C.P,color:f.big?'#F2B84B':T.ink,marginBottom:6}}><span>{f.name}{f.big?' · too large to read: send it as photos or a smaller PDF':f.parts?` · ${f.parts.length} parts`:''}</span>{!st.busy&&<span role="button" aria-label={'Remove '+f.name} onClick={()=>setFiles(s=>s.filter((_,j)=>j!==i))} style={{color:T.mid,cursor:'pointer'}}>×</span>}</div>)}
+    <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+      {!st.busy&&<TeamBtn onClick={()=>ref.current&&ref.current.click()} testid={'seller-lists-pick-'+kind}>{files.length?'Add another file':empty?`Add their ${label}`:`Add more of their ${label}`}</TeamBtn>}
+      {ok.length>0&&!st.busy&&<TeamBtn primary solid onClick={go} testid={'seller-lists-read-'+kind}>Read and add</TeamBtn>}
+      {st.busy&&<span data-testid="seller-lists-step" style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{st.step}…</span>}
+      {!files.length&&!st.busy&&!st.done&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>A PDF or photos. What's already here is kept.</span>}
+    </div>
+    {st.err&&<div data-testid="seller-lists-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',marginTop:8,lineHeight:1.5}}>{st.err}</div>}
+    {st.done&&<div data-testid="seller-lists-done" style={{fontSize:14,fontFamily:C.P,color:st.done.failed.length?'#F2B84B':T.ink2,marginTop:8,lineHeight:1.5}}>{st.done.added} added{st.done.rows>st.done.added?`, ${st.done.rows-st.done.added} were already here`:''}.{st.done.failed.length?` ${st.done.failed.length} part${st.done.failed.length===1?'':'s'} couldn't be read: ${st.done.failed[0].why||'the reading failed'}.`:''}</div>}
+  </div>; }
+function SellerLists({B}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', L=SellerProspect.lists(), [q,setQ]=React.useState(''), [type,setType]=React.useState('all');
+  const name=w=>[w.producer,w.name,w.vintage].filter(Boolean).join(' '), place=w=>[w.region,w.country].filter(Boolean).join(', '), n2=(n,a,b)=>`${n} ${n===1?a:(b||a+'s')}`;
+  const types=[...new Set(L.wines.map(w=>w.type).filter(Boolean))], needle=q.trim().toLowerCase();
+  const wines=L.wines.filter(w=>(type==='all'||w.type===type)&&(!needle||(name(w)+' '+place(w)+' '+(w.grapes||[]).join(' ')+' '+(w.section||'')).toLowerCase().includes(needle)));
+  const group=(xs,key)=>{ const out=[]; xs.forEach(x=>{ const k=key(x)||''; let g=out.find(y=>y.k===k); if(!g){ g={k,rows:[]}; out.push(g); } g.rows.push(x); }); return out; };
+  const glass=L.wines.filter(w=>w.glass).length, noPrice=L.wines.filter(w=>!w.glass&&!w.bottle).length, R=L.read||{};
+  const th={..._sCaps,fontSize:'10px',color:T.mid,textAlign:'left',padding:'8px 10px',borderBottom:`1px solid ${_sLine}`}, td={fontSize:14,fontFamily:C.P,color:T.ink,padding:'7px 10px',borderTop:`1px solid ${_sLine}`,verticalAlign:'top'}, sec={..._sCaps,fontSize:'11px',color:acc,padding:'14px 10px 6px'};
+  // What a file lost, said where its list is: a part that failed is why a list is short.
+  const lost=k=>{ const r=R[k]; if(!r||!(r.failed||[]).length) return null; return <div data-testid={'seller-lists-lost-'+k} style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5,marginBottom:10}}>{r.failed.length} of {r.parts} parts of this file couldn't be read{r.failed[0].why?`: ${r.failed[0].why}`:''}. What's below is short of what they print{L.uploaded?'; add the file again to fill it in':''}.</div>; };
+  const none=(what,why)=><div data-testid={'seller-lists-none-'+what} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5}}>{why}</div>;
+  const add=(kind,label,empty)=>L.uploaded?<_SListAdd kind={kind} label={label} empty={empty}/>:null;
+  const menus=group(L.dishes,d=>d.menu), gap=SellerProspect.gaps();
+  return <div data-testid="seller-lists">
+    <div style={{marginBottom:20}}>
+      <div style={{fontSize:phone?26:36,lineHeight:1.15,fontWeight:300,letterSpacing:'-0.015em',fontFamily:C.P}}>What we read from <span style={{fontWeight:500,color:acc}}>{L.venue.name}</span>.</div>
+      <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>Their wine list, menu and drinks as printed. Every opening, pairing and fit is worked out from these, so anything missing here is missing there.{L.at?` Read ${SellerMarket.date(L.at)}${L.added?`, added to ${SellerMarket.date(L.added)}`:''}.`:''}</div>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:`repeat(${phone?2:4},minmax(0,1fr))`,gap:0,marginBottom:16}}>
+      <_STile testid="seller-lists-n-wines" label="Wines" value={L.wines.length} note={`${glass} by the glass${noPrice?` · ${noPrice} with no price`:''}`}/>
+      <_STile testid="seller-lists-n-dishes" label="Dishes" value={L.dishes.length} note={L.dishes.length?`${n2(group(L.dishes,d=>d.section).length,'section')}${gap.dishes.length?` · ${gap.dishes.length} with no pour yet`:''}`:'No menu came in'} col={L.dishes.length?undefined:'#F2B84B'}/>
+      <_STile testid="seller-lists-n-cocktails" label="Cocktails" value={L.cocktails.length} note={L.cocktails.length?'on their drinks list':'No cocktail list came in'}/>
+      <_STile testid="seller-lists-n-bar" label="Spirits and beer" value={L.spirits.length+L.beers.length} note={L.spirits.length+L.beers.length?`${n2(L.spirits.length,'spirit')} · ${n2(L.beers.length,'beer')}`:'Not read'}/>
+    </div>
+    <SellerUnread/>
+    <div style={{display:'grid',gap:16}}>
+      <_SCard testid="seller-lists-wines" title={`Wine list · ${L.wines.length}`} fold summary={`${n2(L.wines.length,'wine')}, ${glass} by the glass · ${group(L.wines,w=>w.section).slice(0,5).map(g=>g.k).filter(Boolean).join(', ')}`}>
+        {lost('list')}
+        <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',marginBottom:10}}>
+          <input data-testid="seller-lists-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search their list" autoComplete="off" style={{background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,padding:'8px 10px',fontSize:'15px',fontFamily:C.P,outline:'none',flex:'1 1 220px',minWidth:0,maxWidth:340}}/>
+          <_SPill on={type==='all'} onClick={()=>setType('all')}>All</_SPill>{types.map(t=><_SPill key={t} on={type===t} onClick={()=>setType(t)} testid={'seller-lists-type-'+t}>{t} · {L.wines.filter(w=>w.type===t).length}</_SPill>)}
+        </div>
+        {wines.length?<div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:phone?560:0}}>
+          <thead><tr><th style={th}>Wine</th><th style={th}>From</th><th style={th}>Grapes</th><th style={{...th,textAlign:'right'}}>Glass</th><th style={{...th,textAlign:'right'}}>Bottle</th></tr></thead>
+          <tbody>{group(wines,w=>w.section).map(g=><React.Fragment key={g.k}>
+            {g.k&&<tr><td colSpan={5} style={sec}>{g.k} · {g.rows.length}</td></tr>}
+            {g.rows.map(w=><tr key={w.id} data-testid="seller-lists-wine"><td style={{...td,borderLeft:`2px solid ${(_tWineTone(w)||{}).bg||_sLine}`}}>{name(w)}</td><td style={{...td,color:T.ink2}}>{place(w)}</td><td style={{...td,color:T.ink2}}>{(w.grapes||[]).join(', ')}</td><td style={{...td,textAlign:'right',whiteSpace:'nowrap'}}>{w.glass||''}</td><td style={{...td,textAlign:'right',whiteSpace:'nowrap'}}>{w.bottle||''}</td></tr>)}
+          </React.Fragment>)}</tbody></table></div>:none('wines','No wine on their list matches that.')}
+        {add('list','wine list',false)}
+      </_SCard>
+      <_SCard testid="seller-lists-menu" title={`Menu · ${L.dishes.length}`} fold feat={!L.dishes.length} summary={L.dishes.length?`${n2(L.dishes.length,'dish','dishes')} · ${group(L.dishes,d=>d.section).slice(0,6).map(g=>g.k).filter(Boolean).join(', ')}`:'No menu came in for this prospect'}>
+        {lost('menu')}
+        {L.dishes.length?menus.map(m=><div key={m.k} style={{marginBottom:8}}>
+          {menus.length>1&&<div style={{..._sCaps,color:T.ink,padding:'10px 10px 0'}}>{m.k||'Menu'} · {m.rows.length}</div>}
+          <table style={{width:'100%',borderCollapse:'collapse'}}><tbody>{group(m.rows,d=>d.section).map(g=><React.Fragment key={g.k}>
+            {g.k&&<tr><td colSpan={2} style={sec}>{g.k} · {g.rows.length}</td></tr>}
+            {g.rows.map(d=><tr key={d.id} data-testid="seller-lists-dish"><td style={td}>{d.name}{d.desc&&<div style={{fontSize:13,color:T.mid,marginTop:2,lineHeight:1.4}}>{d.desc}</div>}</td><td style={{...td,textAlign:'right',whiteSpace:'nowrap'}}>{d.price||''}</td></tr>)}
+          </React.Fragment>)}</tbody></table></div>)
+        :none('menu',R.menu?`A menu was given, but nothing could be read from it${(R.menu.failed||[]).length?'':': the file held no dishes we could find'}. Without it no bottle can be matched to a dish.`:`No menu ${L.read?'was given':'came in'} with this prospect, so no bottle is matched to a dish and no pitch has dish lines.${L.uploaded?' Add it here and the pairings are worked out straight away.':''}`)}
+        {add('menu','menu',!L.dishes.length)}
+      </_SCard>
+      <_SCard testid="seller-lists-cocktails" title={`Cocktails · ${L.cocktails.length}`} fold startShut summary={L.cocktails.length?L.cocktails.slice(0,6).map(c=>c.name).join(', ')+(L.cocktails.length>6?` and ${L.cocktails.length-6} more`:''):'No cocktail list came in'}>
+        {lost('drinks')}
+        {L.cocktails.length?<table style={{width:'100%',borderCollapse:'collapse'}}><tbody>{group(L.cocktails,c=>c.section).map(g=><React.Fragment key={g.k}>
+          {g.k&&<tr><td colSpan={2} style={sec}>{g.k} · {g.rows.length}</td></tr>}
+          {g.rows.map(c=><tr key={c.id} data-testid="seller-lists-cocktail"><td style={td}>{c.name}{(c.ingredients||[]).length>0&&<div style={{fontSize:13,color:T.mid,marginTop:2,lineHeight:1.4}}>{c.ingredients.join(', ')}</div>}</td><td style={{...td,textAlign:'right',whiteSpace:'nowrap'}}>{c.price||''}</td></tr>)}
+        </React.Fragment>)}</tbody></table>:none('cocktails','No cocktail list came in with this prospect.')}
+        {add('drinks','drinks list',!L.cocktails.length)}
+      </_SCard>
+      {(L.spirits.length+L.beers.length>0)&&<_SCard testid="seller-lists-bar" title={`Spirits and beer · ${L.spirits.length+L.beers.length}`} fold startShut summary={`${n2(L.spirits.length,'spirit')} · ${n2(L.beers.length,'beer')}`}>
+        <table style={{width:'100%',borderCollapse:'collapse'}}><tbody>{[...group(L.spirits,x=>x.section||x.cat),...group(L.beers,x=>x.section||'Beer')].map((g,i)=><React.Fragment key={i+g.k}>
+          {g.k&&<tr><td colSpan={2} style={sec}>{g.k} · {g.rows.length}</td></tr>}
+          {g.rows.map(x=><tr key={x.id}><td style={td}>{x.name}{(x.maker||x.brewery||x.origin)&&<span style={{color:T.mid}}> · {[x.maker||x.brewery,x.origin].filter(Boolean).join(', ')}</span>}</td><td style={{...td,textAlign:'right',whiteSpace:'nowrap'}}>{[x.size,x.price].filter(Boolean).join(' · ')}</td></tr>)}
+        </React.Fragment>)}</tbody></table>
+      </_SCard>}
+    </div>
+    {!L.uploaded&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:16}}>This is the sample prospect: its lists are fixed. A prospect you load takes more files here.</div>}
+  </div>; }
 /* A reading that stopped short (SellerProspect.gaps): says how much of the list and menu has no style or pour yet,
    and reads the rest. Without it a menu that was read but never paired looks as if it was never picked up. */
 function SellerUnread({style}){ const T=useTheme(), G=SellerProspect.gaps(), busy=SellerProspect.finishing; if(!G.n&&!busy) return null;

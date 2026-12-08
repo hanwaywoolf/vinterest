@@ -29,7 +29,8 @@ const SellerNotice={
   _left(rep){ const a=[]; if(rep&&rep.unreadWines) a.push(`${rep.unreadWines} of ${rep.wines} wines`); if(rep&&rep.unreadDishes) a.push(`${rep.unreadDishes} of ${rep.dishes} dishes`); return a.join(' and '); },
   built(name,rep){ const l=this._left(rep); if(l) this.say(`${name||'The prospect'} is in, but I couldn't finish reading ${l}. Finish the reading from the Brief before you rely on the pairings.`,{go:'brief',label:'Open the brief',warn:true});
     else this.say(`${name||'The prospect'} is read and scored. I'm writing the pitches now.`,{go:'brief',label:'Open the brief'}); },
-  finished(name,rep){ const l=this._left(rep); if(l) this.say(`I still couldn't read ${l} for ${name||'this prospect'}. Try again in a few minutes.`,{go:'brief',label:'Open the brief',warn:true});
+  added(name,what,n,bad){ this.say(`${n} more from the ${what} ${n===1?'is':'are'} in for ${name||'this prospect'}${bad?`, but ${bad} part${bad===1?'':'s'} of the file couldn't be read`:''}.`,{go:'lists',label:'Open their lists',warn:!!bad}); },
+    finished(name,rep){ const l=this._left(rep); if(l) this.say(`I still couldn't read ${l} for ${name||'this prospect'}. Try again in a few minutes.`,{go:'brief',label:'Open the brief',warn:true});
     else this.say(`${name||'The prospect'}'s list and menu are read in full now. The scores and pairings have moved with it.`,{go:'brief',label:'Open the brief'}); },
   buildFailed(e){ this.say(this._why(e,"The prospect couldn't be built just now."),{warn:true}); },
   brief(r){ const rep=(r&&r.report)||{}; let left=0; try{ left=SellerVinny.missing().bottles.length; }catch(e){}

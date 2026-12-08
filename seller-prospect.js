@@ -118,6 +118,9 @@ const SellerProspect={
     ((j&&j.dishes)||[]).forEach(x=>{ if(!x||!ok.has(x.id)) return; const best=(Array.isArray(x.best)?x.best:[]).filter(b=>b&&W(b.id)).slice(0,3).map(b=>({id:b.id,why:s(b.why)})); if(!best.length) return;
       const g=W(x.glass), av=W(x.avoid); out[x.id]={best,...(g&&TeamData.byGlass(g)?{glass:{id:g.id}}:{}),...(av&&!best.some(b=>b.id===av.id)?{avoid:{id:av.id}}:{})}; });
     return out; },
+  /* The prospect's own lists as read, for the Their lists tab: nothing worked out, only what was printed, and what
+     each file yielded where the reading recorded it (`source.read`; a prospect read before that has none). */
+  lists(){ const p=this.file(this.seed)||{}, src=p.source||{}; return {uploaded:this.uploaded(),venue:p.venue||{},wines:p.wines||[],dishes:this.uploaded()?(p.dishes||[]):this.food(p),cocktails:p.cocktails||[],spirits:(p.bar&&p.bar.spirits)||[],beers:(p.bar&&p.bar.beers)||[],read:src.read||null,at:Number.isFinite(+src.at)&&+src.at>0?+src.at:null,added:Number.isFinite(+src.added)&&+src.added>0?+src.added:null}; },
   /* What a reading left unread: wines with no style, dishes with no pour. A reading notes the ones whose call
      failed (`unread`); an older one notes nothing, so there it is whatever has no style or no pairing. A long list read
      straight after its files once hit the Worker's limit on calls and came back with a quarter of its wines and none

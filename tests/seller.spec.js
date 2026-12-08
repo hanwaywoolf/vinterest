@@ -1897,3 +1897,34 @@ test('a reading that stopped short says so on the Brief, and Finish the reading 
   // An older reading noted nothing: there a dish with no pairing is unread.
   expect(await page.evaluate(() => { const q = JSON.parse(JSON.stringify(SellerProspect.file('upload'))); delete q.analysis.unread; q.analysis.pairings = {}; SellerProspect.put(q); return SellerProspect.gaps().dishes.length; })).toBe(p.dishes.length);
 });
+
+test('Their lists shows what was read, and a menu that never came in can be added', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  // The sample: every list as printed, nothing to add.
+  await page.getByTestId('seller-tab-lists').click();
+  await expect(page.getByTestId('seller-lists-wine')).toHaveCount(await page.evaluate(() => SellerProspect.lists().wines.length));
+  expect(await page.getByTestId('seller-lists-dish').count()).toBeGreaterThan(5);
+  await expect(page.getByTestId('seller-lists-add-menu')).toHaveCount(0);
+  await page.getByTestId('seller-lists-search').fill('zzzz'); await expect(page.getByTestId('seller-lists-wine')).toHaveCount(0); await page.getByTestId('seller-lists-search').fill('');
+  // A prospect whose menu was refused by the limit on calls: the reader waits and tries again rather than giving up.
+  const p = PROSPECT(); p.id = 'p-nomenu-1'; p.dishes = []; p.analysis.pairings = {}; p.analysis.unread = { wines: [], dishes: [] };
+  p.source = { at: 1, note: 'x', read: { list: { parts: 3, rows: 3, failed: [], empty: 0 }, menu: { parts: 2, rows: 0, failed: [{ label: 'menu.pdf, pages 1 to 2', why: 'Too many requests. Please slow down and try again shortly.' }, { label: 'menu.pdf, page 3', why: 'Too many requests.' }], empty: 0 } } };
+  await page.evaluate((p) => { window.VINTEREST_SELLER_WAIT = 0; window.__n = { read: 0, pair: 0 };
+    window.claude = { complete: async ({ purpose }) => {
+      if (purpose === 'seller_read') { window.__n.read++; if (window.__n.read === 1) { const e = new Error('Too many requests. Please slow down and try again shortly.'); e.status = 429; e.code = 'rate_limited'; throw e; }
+        return JSON.stringify({ dishes: [{ sec: 'Mains', n: 'Steak Frites', d: 'striploin, fries', pr: '48', main: 'beef' }, { sec: 'Mains', n: 'Roast Trout', d: 'brown butter', pr: '36', main: 'trout' }] }); }
+      if (purpose === 'seller_prospect') { window.__n.pair++; return JSON.stringify({ dishes: [{ id: 'd-steak-frites', best: [{ id: 'w-catena-malbec', why: 'It suits.' }] }, { id: 'd-roast-trout', best: [{ id: 'w-tawse-riesling', why: 'It suits.' }] }] }); }
+      return '{}'; } };
+    SellerProspect.put(p); SellerProspect.keep(p); SellerMatch._tell(); }, p);
+  await expect(page.getByTestId('seller-lists-n-dishes')).toContainText('No menu came in');
+  await expect(page.getByTestId('seller-lists-lost-menu')).toContainText("2 of 2 parts of this file couldn't be read");
+  await expect(page.getByTestId('seller-lists-none-menu')).toBeVisible();
+  await page.getByTestId('seller-lists-input-menu').setInputFiles({ name: 'menu.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64') });
+  await page.getByTestId('seller-lists-read-menu').click();
+  await expect(page.getByTestId('seller-lists-done')).toContainText('2 added');
+  await expect(page.getByTestId('seller-lists-dish')).toHaveCount(2);
+  const after = await page.evaluate(() => ({ n: window.__n, gaps: SellerProspect.gaps().n, paired: Object.keys(SellerProspect.file('upload').analysis.pairings), kept: JSON.parse(SellerDevice.get('vagency_prospects_v1')).items['p-nomenu-1'].p.dishes.length, wines: SellerProspect.lists().wines.length }));
+  expect(after.n.read).toBe(2);                              // refused once, waited, read
+  expect(after.n.pair).toBe(1); expect(after.gaps).toBe(0);  // only the new dishes were paired
+  expect(after.paired.sort()).toEqual(['d-roast-trout', 'd-steak-frites']); expect(after.kept).toBe(2); expect(after.wines).toBe(3);
+});
