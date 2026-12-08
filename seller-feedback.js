@@ -7,7 +7,7 @@
    under the pointer, and the wine a row or card is about. `context(extra)` adds what was open: the prospect, the
    agency and its market, the screen's size and the address. Nothing here draws anything: seller-feedback.jsx does. */
 const SellerFeedback = {
-  HOLD_MS:650, MOVE:10, NOTE_MAX:6000, SHORT:40, LINE:300,
+  HOLD_MS:650, MOVE:10, NOTE_MAX:40000, SHORT:40, LINE:300,
   on(){ return typeof SellerCloud!=='undefined'&&SellerCloud.signedIn(); },
   /* Where a note was left: up to three test ids, nearest first, the words there, and a bottle's id when it has one. */
   where(el){ const ids=[]; let wine=null, n=el;

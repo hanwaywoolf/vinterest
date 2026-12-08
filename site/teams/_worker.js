@@ -197,13 +197,13 @@ export async function handleInternalNotes(request, env) {
   const origin = request.headers.get("origin");
   if (origin) { let oh = ""; try { oh = new URL(origin).host; } catch (e) { /* refused below */ } if (oh !== new URL(request.url).host) return json({ error: "That request didn't come from this page." }, 403); }
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json({ error: "Notes aren't set up here yet." }, 503);
-  let b = null; try { const t = await request.text(); if (t.length <= 16 * 1024) b = JSON.parse(t); } catch (e) { /* refused below */ }
+  let b = null; try { const t = await request.text(); if (t.length <= 64 * 1024) b = JSON.parse(t); } catch (e) { /* refused below */ }
   if (!b || typeof b !== "object") return json({ error: "Bad request." }, 400);
   const db = (q, init = {}) => fetch(`${env.SUPABASE_URL}/rest/v1/${q}`, { ...init, headers: { apikey: env.SUPABASE_SECRET_KEY, authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json", ...(init.headers || {}) } });
   const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
   try {
     if (b.op === "add") {
-      const note = String(b.note || "").trim().slice(0, 6000);
+      const note = String(b.note || "").trim().slice(0, 40000);
       if (!note) return json({ error: "Write a note first." }, 400);
       const r = await db("agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: NOTES_TAB, target: s(b.target, 400), snippet: s(b.snippet, 400), context: { page: "internal", section: s(b.section, 80), screen: s(b.screen, 20) }, added_by: who }) });
       if (!r.ok) return json({ error: "The note couldn't be saved just now." }, 502);

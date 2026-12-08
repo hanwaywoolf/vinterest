@@ -188,7 +188,7 @@ body.in { background: var(--dark); color: #fff; }
   }
   function ask(u) { if (box) return; var key = keyOf(u);
     box = document.createElement('div'); box.className = 'in-box'; box.setAttribute('data-notebox', '');
-    box.innerHTML = '<form><h4>Your note</h4><p></p><textarea maxlength="6000" placeholder="What do you think? A figure to change, a yes or no, anything."></textarea><div class="row"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" data-cancel>Cancel</button><span class="err" role="alert"></span></div></form>';
+    box.innerHTML = '<form><h4>Your note</h4><p></p><textarea maxlength="40000" placeholder="What do you think? A figure to change, a yes or no, anything."></textarea><div class="row"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" data-cancel>Cancel</button><span class="err" role="alert"></span></div></form>';
     box.querySelector('p').textContent = 'On: ' + words(u);
     var ta = box.querySelector('textarea'), err = box.querySelector('.err'), close = function () { if (box) { box.remove(); box = null; } };
     box.querySelector('[data-cancel]').onclick = close; box.onmousedown = function (e) { if (e.target === box) close(); };

@@ -667,7 +667,7 @@ async function handleAgency(request, env) {
     }
     // The team's own feedback on the interface (seller-feedback.js, agency_feedback): a note and where it was left.
     if (b.op === "feedback_add") {
-      const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n), note = String(b.note || "").trim().slice(0, 6000);
+      const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n), note = String(b.note || "").trim().slice(0, 40000);
       if (!note) return json(400, { error: "Write a note first." });
       const ctx = b.context && typeof b.context === "object" && !Array.isArray(b.context) ? Object.fromEntries(Object.entries(b.context).slice(0, 12).map(([k, v]) => [s(k, 30), s(v, 200)]).filter(([k, v]) => k && v)) : {};
       const r = await db(env, "agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: s(b.tab, 40), target: s(b.target, 400), snippet: s(b.snippet, 400), context: ctx, added_by: who }) });
