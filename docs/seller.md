@@ -722,3 +722,10 @@ prospect's when it is kept. Claude calls are priced at `TeamCosts.PRICES`, the s
 The ledger is on the device and, signed in, in `agency_notes` as kind `cost` (migration `0020`): one row per prospect and
 device, so no two devices write one row and a prospect's cost is the sum of its rows, with who spent it. Counting began
 when this shipped; nothing before it was recorded, so BlueBlood's and Ki's first readings aren't in it.
+
+### A menu on a page called Dine
+
+Langdon Hall (8 Dec 2026) came in with its wine list and no menu: its menus are printed on one page linked as "DINE"
+(`/dine`), and "dine" wasn't one of the words that mark a link as a menu (`SellerIntake.WORDS`), so the page was never
+opened. "Dine" and "restaurant" are now menu words. The Worker's page reader also keeps the words of a second link to a
+page it has already listed (a "Menus" link to a part of the Dine page), since the words are how a page is told apart.

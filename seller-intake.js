@@ -66,7 +66,7 @@ const SellerIntake={
      brings each back as a file the same reader takes: a PDF cut as an upload is, a page as its text. One level of
      links is followed (a "Menus" page that only lists its PDFs). What it couldn't find it says, and the rep uploads
      that part. Nothing is guessed: a page with no prices on it is never passed off as a menu. */
-  WORDS:{list:/\b(wine|wines|vin|vins|vino|vini|cellar|bottle list|by the glass)\b/i,drinks:/\b(cocktail|cocktails|drinks?|beverages?|bar menu|spirits|libations)\b/i,menu:/\b(menus?|dinner|food|lunch|carte|a la carte|kitchen|eat|dining|mains)\b/i},
+  WORDS:{list:/\b(wine|wines|vin|vins|vino|vini|cellar|bottle list|by the glass)\b/i,drinks:/\b(cocktail|cocktails|drinks?|beverages?|bar menu|spirits|libations)\b/i,menu:/\b(menus?|dinner|food|lunch|carte|a la carte|kitchen|eat|dine|dining|restaurants?|mains)\b/i},
   SKIP:/brunch|breakfast|kids|children|catering|private|events?\b|gift|career|jobs|reserv|book(ing)?\b|contact|about|press|instagram|facebook|twitter|tiktok|linkedin|mailto|order online|delivery|take ?out|takeaway|shop|merch|privacy|terms|login|account|cart|newsletter|group|christmas|valentine|new year|happy hour|dessert/i,
   PREFER:{menu:/dinner|a la carte|main|evening|food/i,list:/wine list|wine/i,drinks:/cocktail/i},
   _get(url,file){ let res; try{ SellerCosts.fetched(); }catch(e){} return fetch(Platform.api('/agency-fetch'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,...(file?{file:true}:{})})}).catch(()=>{ throw new Error("The website couldn't be reached from here."); })

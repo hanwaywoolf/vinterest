@@ -553,7 +553,10 @@ const _ent = (t) => String(t).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").rep
 function pageParts(html, base) {
   const title = _ent((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").replace(/\s+/g, " ").trim().slice(0, 200);
   const body = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template|head)\b[\s\S]*?<\/\1>/gi, " ");
-  const links = [], seen = new Set(), add = (href, text) => { const u = publicUrl(_ent(href), base); if (!u || seen.has(u.href) || links.length >= FETCH_LINKS) return; seen.add(u.href); links.push({ href: u.href, text: _ent(String(text || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120) }); };
+  const links = [], seen = new Map(), add = (href, text) => { const u = publicUrl(_ent(href), base); if (!u) return; const t = _ent(String(text || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120);
+    // A page linked twice under different words keeps both ("Dine" and, to a part of the same page, "Menus"): the words are how the app tells what a page is.
+    if (seen.has(u.href)) { const l = seen.get(u.href); if (t && !l.text.toLowerCase().includes(t.toLowerCase()) && l.text.length + t.length < 120) l.text = (l.text + " " + t).trim(); return; }
+    if (links.length >= FETCH_LINKS) return; const l = { href: u.href, text: t }; seen.set(u.href, l); links.push(l); };
   body.replace(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (m, h, t) => { add(h, t || (/(?:aria-label|title)\s*=\s*["']([^"']+)["']/i.exec(m) || [])[1]); return m; });
   body.replace(/<(?:iframe|embed|object)\b[^>]*?(?:src|data)\s*=\s*["']([^"']+)["']/gi, (m, h) => { add(h, "embedded"); return m; });
   const text = _ent(body.replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/section|\/article|\/dt|\/dd)\b[^>]*>/gi, "\n").replace(/<\/(td|th|span)>/gi, " ").replace(/<[^>]+>/g, " ")).split("\n").map((l) => l.replace(/[ \t ]+/g, " ").trim()).filter(Boolean).join("\n").slice(0, FETCH_TEXT);

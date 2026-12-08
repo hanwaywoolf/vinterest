@@ -1989,3 +1989,10 @@ test('the Worker takes a cost row only in its own shape, and stops serving them 
     const off = await call({ op: 'notes_list' }, { ...env, AGENCY_COSTS: '0' }); expect(off.j.costs).toBe(false); expect(off.j.notes.map((n) => n.kind)).toEqual(['position']);
   } finally { globalThis.fetch = real; }
 });
+
+test('a site whose menus sit on a page called Dine has that page read as its menu', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => { const s = SellerIntake.sort({ url: 'https://inn.example/', links: [{ href: 'https://inn.example/dine', text: 'DINE' }, { href: 'https://inn.example/wine-cellar', text: 'WINE CELLAR' }, { href: 'https://inn.example/spa', text: 'SPA' }, { href: 'https://inn.example/restaurant', text: 'Our restaurant' }] });
+    return { menu: s.menu.map((l) => l.href), list: s.list.map((l) => l.href), prices: SellerIntake.prices('SEA SCALLOPS\n39\ncauliflower\nTURBOT\n62\nBEEF\n85\nLAMB\n69\nPORK\n62\nRISOTTO\n60') }; });
+  expect(r.menu.sort()).toEqual(['https://inn.example/dine', 'https://inn.example/restaurant']); expect(r.list).toEqual(['https://inn.example/wine-cellar']); expect(r.prices).toBeGreaterThanOrEqual(6);
+});
