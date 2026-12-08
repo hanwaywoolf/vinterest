@@ -286,7 +286,7 @@ function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc
     <div style={{display:'flex',gap:16,alignItems:'flex-start',flexWrap:'wrap'}}>
       {phone&&shut?<_SScore f={f} onTap={()=>setWhy(v=>!v)} on={why}/>:<_SScore f={f}/>}
       <div style={{flex:'1 1 240px',minWidth:0}}>
-        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}<SellerPriorityTags f={f}/></div>
+        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}<SellerPriorityTags f={f} shown={P.primary&&P.primary.tag}/></div>
         <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:5,padding:phone?'5px 0':0,cursor:'pointer'}}>{_sName(i)}</div>
         <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:4,lineHeight:1.45}}>{SellerMatch.placeLine(i)}{f.shape.grapes.length?` · ${f.shape.grapes.slice(0,3).join(', ')}`:''}{i.basis.grapes==='estimate'?' (typical, not on the sheet)':''} · {i.listingLabel}</div>
       </div>

@@ -590,6 +590,7 @@ function SellerPriorityCard({item}){ const T=useTheme(), acc=_sAcc(); if(!Seller
     {aim.id==='one'&&can&&<div style={{marginTop:10}}>{isOne?<span data-testid="seller-one-is" style={{fontSize:14,fontFamily:C.P,color:acc}}>The one wine for this visit.</span>:<TeamBtn small onClick={()=>SellerAim.set('one',item.id)} testid="seller-one-set">Make this the one wine</TeamBtn>}</div>}
   </div>; }
 /* The agency's side on a shortlisted bottle, as tags: why it is where it is in the order, beyond its fit. */
-function SellerPriorityTags({f}){ if(!SellerAim.on()) return null; const r=SellerAim.rank(f,{...SellerAim.get(),wine:SellerAim.theOne()}), tags=[r.why,...r.priority.tags].filter(Boolean); if(!tags.length) return null;
+/* `shown` is a tag already beside these (what the bottle answers): the aim's reason isn't said twice, as "Glass swap" and "A glass swap" once were. */
+function SellerPriorityTags({f,shown}){ if(!SellerAim.on()) return null; const r=SellerAim.rank(f,{...SellerAim.get(),wine:SellerAim.theOne()}), norm=t=>String(t||'').toLowerCase().replace(/^an? /,'').trim(), tags=[r.why,...r.priority.tags].filter(t=>t&&norm(t)!==norm(shown)); if(!tags.length) return null;
   return <span data-testid="seller-priority-tags" style={{display:'inline-flex',gap:6,flexWrap:'wrap'}}>{tags.map(t=><_STag key={t} text={t} tone={_sAcc()}/>)}</span>; }
 Object.assign(window,{SellerCarry,SellerRetail,SellerStoryCard,SellerDNACard,SellerAimCard,SellerPriorityCard,SellerPriorityTags});
