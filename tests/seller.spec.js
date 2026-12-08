@@ -2119,7 +2119,7 @@ test("building a long list says how long it will take, lets the rep carry on, an
   await expect(page.getByTestId('seller-notice').filter({ hasText: "I'll tell you when it's ready" })).toBeVisible();
   // The bar at the top says what is running and how far it is.
   await expect(page.getByTestId('seller-progress-build')).toContainText('Building Long Hall'); await expect(page.getByTestId('seller-progress-build')).toContainText('0 of 1 parts');
-  await expect(page.getByTestId('seller-progress-build').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  expect(Number(await page.getByTestId('seller-progress-build').getByRole('progressbar').getAttribute('aria-valuenow'))).toBeLessThan(90);
   // It finishes: kept, not opened under the rep, and the notice opens it.
   await page.evaluate(() => window.__go());
   await expect(page.getByTestId('seller-notice').filter({ hasText: 'Long Hall is ready' })).toBeVisible();
@@ -2135,5 +2135,13 @@ test('the bar at the top says how long is left from how fast the parts have come
   await expect(page.getByTestId('seller-progress')).toHaveCount(0);
   const r = await page.evaluate(() => { const at = 1000000, b = { name: 'X', did: 12, total: 48, eta: { secs: 660 }, at };
     return { part: SellerWork.left(b, at + 120000), none: SellerWork.left({ ...b, did: 0 }, at + 60000), words: [SellerWork.words(30), SellerWork.words(80), SellerWork.words(360)] }; });
-  expect(r.part).toBe(360); expect(r.none).toBe(600); expect(r.words).toEqual(['under a minute left', 'about a minute left', 'about 6 minutes left']);
+  expect(r.part).toBe(360); expect(r.none).toBe(600);
+  // The bar moves with the clock between parts, never past the next part, never full: a quarter done and two minutes in reads 25%.
+  const f = await page.evaluate(() => { const at = 1000000, b = { did: 12, total: 48, eta: { secs: 660 }, at }, z = { did: 0, total: 4, eta: { secs: 400 }, at };
+    return { part: SellerWork.frac(b, at + 120000), start: SellerWork.frac(z, at), mid: SellerWork.frac(z, at + 50000), late: SellerWork.frac(z, at + 900000) }; });
+  expect(f.part).toBeCloseTo(0.25, 2); expect(f.start).toBe(0); expect(f.mid).toBeCloseTo(0.125, 2); expect(f.late).toBeCloseTo(0.225, 3);
+  // Finishing a reading and Vinny's writing fill the same way, from their own parts.
+  const jobs = await page.evaluate(() => { SellerProspect.finishing = true; SellerProspect.progress = { did: 1, total: 4, at: Date.now(), eta: { secs: 160 } };
+    const g = SellerWork.jobs(); SellerProspect.finishing = false; SellerProspect.progress = null; return g; });
+  expect(jobs[0].k).toBe('finish'); expect(jobs[0].total).toBe(4); expect(jobs[0].frac).toBeGreaterThanOrEqual(0.25); expect(r.words).toEqual(['under a minute left', 'about a minute left', 'about 6 minutes left']);
 });

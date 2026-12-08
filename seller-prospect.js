@@ -157,9 +157,10 @@ const SellerProspect={
       return {analysis:{at:Date.now(),styles,retail,pairings,unread},calls,report:{wines:allW.length,styled:Object.keys(styles).length,priced:Object.keys(retail).length,dishes:allD.length,paired:Object.keys(pairings).length,unreadWines:unread.wines.length,unreadDishes:unread.dishes.length,left,why:left?this.lastError:null}}; }
     finally{ window.removeEventListener('vinterest:claude-usage',hear); } },
   /* Reads what the last reading left, for the prospect open: the styles and pours it has are kept. */
-  finishing:false,
-  async finish(){ const p=this.uploaded()&&this._put; if(!p||this.finishing) return null; this.finishing=true; this._tell();
-    try{ const r=await this.analyse({rest:true}); p.analysis=r.analysis; this.finishing=false; this.put(p); this.keep(p); try{ if(typeof SellerMatch!=='undefined'&&SellerMatch._tell) SellerMatch._tell(); }catch(e){}
+  finishing:false, progress:null, // progress: {did, total, at, eta:{secs}} for the bar at the top (SellerWork)
+  async finish(){ const p=this.uploaded()&&this._put; if(!p||this.finishing) return null; this.finishing=true; this.progress={did:0,total:0,at:Date.now(),eta:{secs:0}}; this._tell();
+    const onStep=(d,t)=>{ const g=this.progress; if(!g) return; if(!g.total&&t) g.eta={secs:Math.ceil(t/this.AT_ONCE)*SellerIntake.SECS_A_CALL}; g.did=d; g.total=t; this._tell(); };
+    try{ const r=await this.analyse({rest:true,onStep}); p.analysis=r.analysis; this.finishing=false; this.progress=null; this.put(p); this.keep(p); try{ if(typeof SellerMatch!=='undefined'&&SellerMatch._tell) SellerMatch._tell(); }catch(e){}
       if(typeof SellerNotice!=='undefined') SellerNotice.finished((p.venue||{}).name,r.report); return r.report; }
-    catch(e){ this.finishing=false; this._tell(); if(typeof SellerNotice!=='undefined') SellerNotice.buildFailed(e); throw e; } },
+    catch(e){ this.finishing=false; this.progress=null; this._tell(); if(typeof SellerNotice!=='undefined') SellerNotice.buildFailed(e); throw e; } },
 };

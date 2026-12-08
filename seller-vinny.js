@@ -26,7 +26,7 @@ const SellerVinny={
     say:'ONLY "say" for each bottle in this call: one new line. Leave out "story", "dishes" and "objections", which are already written.',
     wine:'ONLY the two story parts "The wine" and "At the table" (in that order), and "dishes". Leave out "say", "Why it sells", "The price" and "objections": another call writes those, so do not argue the price or where the bottle sits on the list.'},
   PURPOSE:'seller_brief', WORDS:{opening:60,say:55,story:90,dish:42,q:30,a:70}, BASIS:['sheet','list','guide','estimate'],
-  _doc:null, _busy:null, last:null,
+  _doc:null, _busy:null, last:null, progress:null, // progress: {did, total, at, eta:{secs}} for the bar at the top (SellerWork)
   /* The brief written this visit for the restaurant that's open, if any. */
   held(){ const d=this._doc, a=(SellerCatalogue.agency()||{}).name; return d&&d.venue===SellerMatch.venue().name&&(!d.agency||!a||d.agency===a)?d:null; },
   set(doc){ this._doc=doc||null; SellerProspect.keepBrief(this._doc); try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} },
@@ -158,7 +158,9 @@ const SellerVinny={
           Object.entries(got.bottles||{}).forEach(([id,b])=>{ if(!b||typeof b!=='object') return; if(part.pieces==='say'){ if(typeof b.say==='string'&&b.say.trim()&&j.bottles[id]) j.bottles[id]={...j.bottles[id],say:b.say}; return; } const o=j.bottles[id]||{}, mine=this.HALF[part.pieces], st=(Array.isArray(b.story)?b.story:[]).filter(p=>!mine||mine.some(h=>h.toLowerCase()===String((p&&p.h)||'').trim().toLowerCase()));
             const w=part.pieces==='wine', l=part.pieces==='list'; j.bottles[id]={...o,...(w?{}:{say:b.say,objections:b.objections}),...(l?{}:{dishes:{...(o.dishes||{}),...(b.dishes||{})}}),story:[...(Array.isArray(o.story)?o.story:[]),...st]}; });
           return true; } }catch(e){ this.lastError=(e&&e.message)||String(e); } return false; };
-      const one=async part=>(await once(part))||once(part);
+      // The bar at the top fills as calls come back: the first goes alone, the rest together, so about SOLO_SECS then PER_SECS a call.
+      this.progress={did:0,total:parts.length,at:Date.now(),eta:{secs:this.SOLO_SECS+this.PER_SECS*Math.max(0,parts.length-1)}}; tell();
+      const one=async part=>{ const ok=(await once(part))||(await once(part)); if(this.progress){ this.progress.did++; tell(); } return ok; };
       window.addEventListener('vinterest:claude-usage',hear);
       const acclaim=SellerAcclaim.findFor(c.short.map(f=>f.item)).catch(()=>0);
       try{ // A change of aim that marks no bottle either way has nothing to write: the brief just takes the new aim.
@@ -188,9 +190,10 @@ const SellerVinny={
         this.last={...r,calls}; this.set(r.doc); return this.last; }
       finally{ window.removeEventListener('vinterest:claude-usage',hear); } };
     const tell=()=>{ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-brief')); }catch(e){} };
-    this._busy=run().finally(()=>{ this._busy=null; tell(); }); tell();
+    this._busy=run().finally(()=>{ this._busy=null; this.progress=null; tell(); }); tell();
     // Vinny says so when it's done, wherever the rep now is (SellerNotice). Nothing to say when there was nothing to write.
     this._busy.then(r=>{ if(r&&r.report&&(r.report.calls||r.report.bottles)) SellerNotice.brief(r); },e=>SellerNotice.briefFailed(e));
     return this._busy; },
   writing(){ return !!this._busy; },
+  SOLO_SECS:45, PER_SECS:18,
 };
