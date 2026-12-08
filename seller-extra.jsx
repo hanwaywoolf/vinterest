@@ -510,7 +510,8 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
   return <div data-testid="seller-dna" data-view={full?'full':'summary'} style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:phone?'16px 14px':'20px 22px',marginBottom:16,...style}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12}}><div style={{..._sCaps,color:acc}}>The restaurant’s DNA</div>
       <span role="button" tabIndex={0} data-testid="seller-dna-fold" aria-expanded={full} onClick={flip} onKeyDown={e=>{ if(e.key==='Enter') flip(); }} style={{..._sCaps,fontSize:'11px',color:acc,cursor:'pointer',padding:'12px 0 12px 16px',margin:'-12px 0',whiteSpace:'nowrap'}}>{full?'Summary':'Full read'}</span></div>
-    <div style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{B.venue.name} buys like a <span data-testid="seller-dna-kind" data-kind={k.id} style={{fontWeight:500,color:acc}}>{k.label.toLowerCase()}</span> list.</div>
+    <div style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{SellerMatch.v2()?<>How {B.venue.name} buys wine.</>:<>{B.venue.name} buys a <span data-testid="seller-dna-kind" data-kind={k.id} style={{fontWeight:500,color:acc}}>{SellerDNA.profile().words}</span> bottle list.</>}</div>
+    {SellerMatch.v2()&&<_SProfiles phone={phone} style={{marginTop:16,paddingBottom:4}}/>}
     {!full&&phone?small:!full?<div data-testid="seller-dna-summary">
       {one&&<div data-testid="seller-dna-line" style={{fontSize:phone?14:15,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:6,maxWidth:760}}>{one}</div>}
       <div style={{display:'grid',gridTemplateColumns:phone?'1fr 1fr':'repeat(auto-fit,minmax(150px,1fr))',gap:phone?'14px 10px':'14px 18px',marginTop:16}}>
@@ -533,8 +534,13 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
       {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div>:<>
     <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:12}}>
       {SellerDNA.KINDS.map(([id,label])=><span key={id} role="button" tabIndex={0} data-pill data-testid="seller-dna-pick" data-kind={id} aria-pressed={k.id===id} onClick={()=>SellerDNA.setKind(id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setKind(id); }}
-        style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${k.id===id?acc:_sLine}`,background:k.id===id?acc:'transparent',color:k.id===id?inkOn(acc):T.ink}}>{label}</span>)}
+        style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${k.id===id?acc:_sLine}`,background:k.id===id?acc:'transparent',color:k.id===id?inkOn(acc):T.ink}}>{SellerDNA.short(label)}</span>)}
       <span data-testid="seller-dna-by" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{by}{k.by==='rep'&&<> · <span role="button" data-testid="seller-dna-clear" onClick={()=>SellerDNA.clearKind()} style={{textDecoration:'underline',cursor:'pointer'}}>Undo</span></>}</span></div>
+    {(()=>{ const G=SellerDNA.btg(); if(!G) return null; return <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:8}}>
+      <span style={{...cap,flex:'0 0 100%',marginTop:6}}>The glass program · set it if you know how they buy their pours</span>
+      {SellerDNA.BTG.map(([id,label])=>{ const on=G.by==='rep'&&G.id===id; return <span key={id} role="button" tabIndex={0} data-pill data-testid="seller-btg-pick" data-btg={id} aria-pressed={on} onClick={()=>SellerDNA.setBtg(on?null:id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setBtg(on?null:id); }}
+        style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${on?acc:_sLine}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink}}>{SellerDNA.short(label)}</span>; })}
+      <span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{G.by==='rep'?'Your pick · press it again to undo':'A blend, from the pours themselves'}</span></div>; })()}
     <div style={{display:'grid',gridTemplateColumns:phone?'1fr 1fr':'repeat(auto-fit,minmax(170px,1fr))',gap:10,marginTop:16}}>
       <_STile testid="seller-dna-size" label="The list" value={`${r.n} wines`} note={`${r.houses} producers · ${r.countries} ${r.countries===1?'country':'countries'}`}/>
       {r.price&&<_STile testid="seller-dna-price" label="Bottles" value={`${M(r.price.q1)} to ${M(r.price.q3)}`} note={`Half the list sits here · from ${M(r.price.entry)} to ${M(r.price.top)}`}/>}

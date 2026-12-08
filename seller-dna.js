@@ -4,8 +4,17 @@
    Vinny's read, one call when the rep asks, kept with the prospect. The kind of restaurant sets the weights of the next fit (SellerFit); nothing else here moves a score. */
 const SellerDNA = {
   PURPOSE:'seller_dna', AGED:8, DEEP:3, TOP:5,
-  KINDS:[['volume','High-volume casual'],['casual','Casual'],['modern','Contemporary'],['premium','Premium'],['fine','Fine dining']],
-  CUTS:[15,30,50,70],
+  /* The bottle list's buying profile (Martin, 8 Dec 2026: how the program buys, not what kind of restaurant it is; a
+     casual place can run an exceptional list). The ids are the earlier kinds', so a kept pick or read still stands. */
+  KINDS:[['volume','Value & Volume Driven'],['casual','Consumer Driven'],['modern','Balanced & Curated'],['premium','Quality & Discovery Driven'],['fine','Prestige & Exclusivity Driven']],
+  CUTS:[15,30,50,70], CENTRES:[7.5,22.5,40,60,85],
+  /* The by-the-glass program has its own five strategies, read from the pours alone, and a program can sit across several. */
+  BTG:[['value','Value & Volume Driven'],['familiar','Familiarity & Accessibility Driven'],['balanced','Balanced & Versatility Driven'],['discovery','Discovery & Differentiation Driven'],['premium','Premium & Experience Driven']],
+  /* What each pour is there to do (Martin's purposes), in words for a line. */
+  PURPOSES:{house:'house pour',core:'core varietal',discovery:'discovery wine',premium:'premium pour',sparkling:'sparkling pour'},
+  /* Grapes and names a guest orders without help. Hand-set. */
+  FAMILIAR:/\b(chardonnay|sauvignon blanc|pinot gri[gs]i?o?|pinot noir|cabernet sauvignon|merlot|malbec|shiraz|syrah|riesling|zinfandel|tempranillo|sangiovese|prosecco|champagne|cava|chablis|sancerre|rioja|chianti|bordeaux|c[oô]tes du rh[oô]ne|ros[eé]|moscato|gamay|beaujolais|pinot blanc|chenin blanc)\b/i,
+  PREMIUM_X:1.4, SECOND:0.7,
   MAINS:/\b(mains?|entr[eé]es?|plats?|secondi|grill|large|to share|steaks?|from the)\b/i,
   _q(xs,p){ return xs.length?xs[Math.min(xs.length-1,Math.floor(xs.length*p))]:0; },
   _c(x){ return Math.max(0,Math.min(1,x)); },
@@ -31,6 +40,39 @@ const SellerDNA = {
       menu:{n:ds.length,main,mains:mains.length},multiple:xs.length>=3?{x:this._q(xs,0.5),n:xs.length}:null,ours:M.ours().length,index,figured:this.KINDS[at][0]};
     this._for=M._stamp(); return this._r; },
   label(id){ const k=this.KINDS.find(x=>x[0]===id); return k?k[1]:''; },
+  short(label){ return String(label||'').replace(/ Driven$/,''); },
+  /* Where the bottle list sits along the five profiles, 0 to 4: the rep's or Vinny's pick lands on its stop, the
+     figures land wherever the list's own index puts it, between two where that's the truth. */
+  profile(){ const k=this.kind(), i=this.KINDS.findIndex(x=>x[0]===k.id), r=this.read(); let at=i;
+    if(k.by==='figures'&&r.index!=null){ const C=this.CENTRES, x=r.index; at=x<=C[0]?0:x>=C[4]?4:(()=>{ const j=C.findIndex(c=>x<c)-1; return j+(x-C[j])/(C[j+1]-C[j]); })(); }
+    const lo=Math.floor(at), t=at-lo, hi=Math.min(4,lo+1), mix=this.KINDS.map((_,j)=>j===lo?1-t:j===hi&&t>0?t:0);
+    return {at,mix,id:k.id,label:k.label,by:k.by,words:this._between(this.KINDS,mix)}; },
+  _between(set,mix){ const o=mix.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]), a=this.short(set[o[0][1]][1]); return o[1][0]>=o[0][0]*this.SECOND&&o[1][0]>0.2?`${a}, with ${this.short(set[o[1][1]][1])}`:a; },
+  /* A set of weight rows blended by a mix, whole numbers that still add to 100. */
+  blend(rows,ids,mix){ const n=rows[ids[0]].length, raw=Array.from({length:n},(_,c)=>ids.reduce((a,id,j)=>a+rows[id][c]*mix[j],0)), fl=raw.map(Math.floor); let left=100-fl.reduce((a,b)=>a+b,0);
+    raw.map((v,c)=>[v-fl[c],c]).sort((a,b)=>b[0]-a[0]).forEach(([,c])=>{ if(left>0){ fl[c]++; left--; } }); return fl; },
+  familiar(w){ const sh=SellerMatch.shape(w); return this.FAMILIAR.test([sh.lead,w.name,sh.region,w.region].filter(Boolean).join(' ')); },
+  /* The pours and what each is there to do: sparkling, the premium pour (well above their middle glass), the house
+     pour (the cheapest of its colour), a core varietal (a name guests know), else a discovery wine. */
+  pours(){ if(this._p&&SellerMatch._same(this._pFor)) return this._p; const M=SellerMatch, ws=M.list().filter(TeamData.byGlass).map(w=>({w,g:M._m(w.glass),sh:M.shape(w)})).filter(x=>x.g&&!['sweet','fortified'].includes(x.sh.kind));
+    const still=ws.filter(x=>x.sh.kind!=='sparkling').map(x=>x.g).sort((a,b)=>a-b), mid=this._q(still.length?still:ws.map(x=>x.g).sort((a,b)=>a-b),0.5), low={};
+    ws.forEach(x=>{ const c=x.sh.colour||x.sh.kind; if(x.sh.kind!=='sparkling'&&(low[c]==null||x.g<low[c])) low[c]=x.g; });
+    ws.forEach(x=>{ x.fam=this.familiar(x.w); x.purpose=x.sh.kind==='sparkling'?'sparkling':ws.length>2&&x.g>=mid*this.PREMIUM_X?'premium':x.g===low[x.sh.colour||x.sh.kind]?'house':x.fam?'core':'discovery'; });
+    this._p={list:ws,mid}; this._pFor=M._stamp(); return this._p; },
+  purposeOf(w){ const x=this.pours().list.find(p=>p.w.id===w.id); return x?x.purpose:null; },
+  /* How the glass program buys: a share for each of the five strategies, from what the pours show of themselves
+     (how many are names guests know, how many need a hand-sell, how many are premium pours, what a glass costs beside
+     a main, how wide the styles run). Hand-set and said to be an estimate; the rep's own pick replaces it. */
+  btg(){ const P=this.pours(), ws=P.list, n=ws.length, B=this.BTG; if(!n) return null;
+    const rep=SellerProspect.noted('btg'), ri=B.findIndex(x=>x[0]===rep); let mix;
+    if(ri>=0) mix=B.map((_,j)=>j===ri?1:0);
+    else { const r=this.read(), c=this._c, f=ws.filter(x=>x.fam).length/n, d=ws.filter(x=>!x.fam).length/n, pr=ws.filter(x=>x.purpose==='premium').length/n, ratio=r.menu.main?P.mid/r.menu.main:null;
+      const cheap=ratio==null?0.3:c((0.52-ratio)/0.2), dear=ratio==null?0.2:c((ratio-0.5)/0.25), kinds=new Set(ws.map(x=>x.sh.colour||x.sh.kind)).size, grapes=new Set(ws.map(x=>x.sh.lead).filter(Boolean)).size/n, gs=ws.map(x=>x.g), spread=c((Math.max(...gs)/Math.min(...gs)-1)/1.5);
+      const raw=[0.7*cheap+0.3*(1-spread), f*(1-0.4*dear), 0.45*(1-Math.abs(f-d))+0.3*c(kinds/4)+0.25*c(grapes), d*(0.7+0.3*c(grapes)), 0.55*dear+0.45*c(pr/0.3)].map(v=>Math.pow(Math.max(0.02,v),1.6)), sum=raw.reduce((a,b)=>a+b,0);
+      mix=raw.map(v=>v/sum); }
+    const at=mix.reduce((a,v,j)=>a+v*j,0), top=mix.indexOf(Math.max(...mix)), count=k=>ws.filter(x=>x.purpose===k).length;
+    return {mix,at,id:B[top][0],label:B[top][1],words:this._between(B,mix),by:ri>=0?'rep':'figures',n,mid:P.mid,purposes:Object.keys(this.PURPOSES).map(k=>({k,label:this.PURPOSES[k],n:count(k)})).filter(x=>x.n)}; },
+  setBtg(id){ SellerProspect.note('btg',this.BTG.some(x=>x[0]===id)?id:null); SellerMatch._tell(); },
   /* What kind of restaurant this is for the scoring to come: the rep's own word first, then Vinny's read, then the figures. */
   kind(){ const rep=SellerProspect.noted('kind'), v=this.vinny(), id=this.label(rep)?rep:v&&this.label(v.kind)?v.kind:this.read().figured;
     return {id,label:this.label(id),by:this.label(rep)?'rep':v&&this.label(v.kind)?'vinny':'figures'}; },

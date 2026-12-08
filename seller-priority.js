@@ -54,7 +54,7 @@ const SellerAim = {
   /* The one wine: the rep's choice, else whatever ranks first. */
   theOne(){ const a=this.get(); if(a.id!=='one') return null; if(a.wine&&SellerMatch.canShort(a.wine)) return a.wine; const f=SellerMatch._ranked({id:'fit'})[0]; return f?f.item.id:null; },
   /* What a bottle earns towards the order: fit and Agency Priority in their shares, then what the aim adds. */
-  rank(f,aim=this.get()){ const pri=SellerPriority.of(f.item), share=aim.id==='push'?SellerPriority.PUSH_SHARE:SellerPriority.SHARE, base=f.score*(1-share)+pri.score*share; let plus=0, why='';
+  rank(f,aim=this.get()){ const pri=SellerPriority.of(f.item), share=aim.id==='push'?SellerPriority.PUSH_SHARE:SellerPriority.SHARE, fit=aim.id==='glass'&&f.btg?f.btg.score:f.score, base=fit*(1-share)+pri.score*share; let plus=0, why='';
     if(aim.id==='glass'){ const g=f.fills.find(o=>o.kind==='glass'); if(g){ plus=g.swap?this.GLASS_SWAP:this.POUR; why=g.swap?'A glass swap':'Could pour by the glass'; } }
     if(aim.id==='grow'&&f.house){ const ours=SellerMatch.ours().some(o=>o.wine.id===f.house.id); plus=ours?this.GROW_OURS:this.GROW; why=ours?'A house they buy from us':'A house already on their list'; }
     if(aim.id==='one'&&aim.wine&&f.item.id===aim.wine){ plus=1000; why='The one to place'; }

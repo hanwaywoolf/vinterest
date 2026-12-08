@@ -626,7 +626,7 @@ test('the internal page lists every restaurant with its links and counts, and st
   // The release notes for Agency, with what Martin is asked to check: their pictures are Agency's real screens, so
   // they are written into the page (which is behind the sign-in) and never served as files of their own.
   const notes = page.locator('[data-notes="agency"]');
-  await expect(notes).toContainText("What's new in Vinterest Agency"); await expect(notes.locator('#n-martin ol li')).toHaveCount(14);
+  await expect(notes).toContainText("What's new in Vinterest Agency"); await expect(notes.locator('#n-martin ol li')).toHaveCount(19);
   const shots = await notes.locator('img').evaluateAll((is) => is.map((i) => [i.getAttribute('src').slice(0, 23), i.alt.length > 20]));
   expect(shots.length).toBe(10); for (const [src, alt] of shots) { expect(src).toBe('data:image/jpeg;base64,'); expect(alt).toBe(true); }
   expect(await notes.evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);   // never a running cost or a model
@@ -636,7 +636,7 @@ test('the internal page lists every restaurant with its links and counts, and st
   await expect(page.locator('[data-view="agency"] > section')).toHaveCount(4);
   expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['martin', 'agency-book', 'buying', 'agency-notes']);
   await expect(page.locator('#m-tasks ol > li')).toHaveCount(5); await expect(page.locator('#b-ask ol > li')).toHaveCount(6);
-  await expect(page.locator('[data-backlog] a')).toHaveCount(25); await expect(page.locator('[data-waiting]')).toHaveText('25');   // nothing answered where the notes can't be reached
+  await expect(page.locator('[data-backlog] a')).toHaveCount(30); await expect(page.locator('[data-waiting]')).toHaveText('30');   // nothing answered where the notes can't be reached
   await expect(seller.locator('[data-agency]')).toHaveCount(2); await expect(seller).toContainText('Charton Hobbs'); await expect(seller.locator('tr[data-sample]')).toContainText('Eloise');
   await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Driven', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
   expect(await page.locator('[data-view="agency"]').evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);
@@ -673,8 +673,8 @@ test('a right click on the release notes leaves a note where it was made', async
   await expect(q1.locator('.in-said')).toContainText('Fine dining should weigh exclusivity at 20.'); await expect(q1.locator('.in-said')).toContainText('martin');
   await expect(page.locator('#in-notebar')).toContainText('1 open note'); await expect(page.locator('#in-notebar')).toContainText('Right-click');
   // Martin's list counts what is waiting, and the backlog shows each item with where it stands and the latest answer.
-  await expect(page.locator('[data-waiting]')).toHaveText('24'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
-  await expect(page.locator('[data-backlog] a')).toHaveCount(24);
+  await expect(page.locator('[data-waiting]')).toHaveText('29'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
+  await expect(page.locator('[data-backlog] a')).toHaveCount(29);
   await page.locator('[data-filter] [data-f="answered"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(1);
   await expect(page.locator('[data-backlog] a')).toContainText('The weights by kind of restaurant'); await expect(page.locator('[data-backlog] a')).toContainText('Fine dining should weigh exclusivity at 20.');
   // The prospects in the shared space, a row each under the sample.
@@ -700,7 +700,7 @@ test('a right click on the release notes leaves a note where it was made', async
   // On a question, closing keeps the answer under it, marked closed; on any other line Done clears the note.
   await q1.locator('[data-done]').click(); await expect(q1).toHaveAttribute('data-state', 'closed'); await expect(q1.locator('.in-said .was')).toContainText('Fine dining should weigh'); await expect(q1.locator('[data-done]')).toHaveCount(0);
   expect(sent.find((b) => b.op === 'set')).toEqual({ op: 'set', id: kept[0].id, status: 'done' });
-  await expect(notes.locator('#n-martin ol > li')).toHaveCount(14);   // the notes are never counted as questions
+  await expect(notes.locator('#n-martin ol > li')).toHaveCount(19);   // the notes are never counted as questions
 });
 
 // The internal page sits behind a username and password (the INTERNAL_USERS secret), at internal.vinterest.team.
