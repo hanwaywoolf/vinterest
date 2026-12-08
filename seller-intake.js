@@ -235,3 +235,17 @@ const SellerIntake={
     SellerNotice.built(name,r.report);
     return r.report; },
 };
+
+/* What is running in this tab that the rep is waiting on, for the bar at the top of every page (SellerProgress): a
+   prospect being built (how far, and about how long is left, from how fast its parts have come back), a reading being
+   finished, the brief being written. Each is {k, label, did, total, left} with did and total null when it can't say how far. */
+const SellerWork={
+  left(b,now){ now=now||Date.now(); if(!b) return null; const el=(now-b.at)/1000; if(b.total&&b.did>0) return Math.max(0,el/b.did*(b.total-b.did)); return Math.max(0,b.eta.secs-el); },
+  words(secs){ return secs==null?'':secs<45?'under a minute left':secs<100?'about a minute left':`about ${Math.round(secs/60)} minutes left`; },
+  jobs(now){ const out=[], b=SellerIntake.building;
+    if(b) out.push({k:'build',label:`Building ${b.name}`,did:b.total?b.did:null,total:b.total||null,left:this.left(b,now)});
+    try{ if(SellerProspect.finishing) out.push({k:'finish',label:'Finishing the reading',did:null,total:null,left:null}); }catch(e){}
+    try{ if(SellerVinny.writing()) out.push({k:'brief',label:'Vinny is writing the brief',did:null,total:null,left:null}); }catch(e){}
+    return out; },
+};
+Object.assign(window,{SellerWork});

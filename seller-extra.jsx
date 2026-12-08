@@ -488,16 +488,24 @@ function SellerLists({B}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize(
   const none=(what,why)=><div data-testid={'seller-lists-none-'+what} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5}}>{why}</div>;
   const add=(kind,label,empty)=>L.uploaded?<_SListAdd kind={kind} label={label} empty={empty}/>:null;
   const menus=group(L.dishes,d=>d.menu), gap=SellerProspect.gaps();
-  return <div data-testid="seller-lists">
+  // A tile at the top goes to its list; one for a list that never came in goes to where it is added, and puts the cursor in the address box.
+  const root=React.useRef(null), jump=(kind,card,again)=>{ const r=root.current; if(!r) return;
+    // A folded card is opened first, since what's inside it isn't on the page until then.
+    const fold=r.querySelector(`[data-testid="seller-lists-${card}"] [data-testid="seller-fold"][aria-expanded="false"]`); if(fold&&!again){ fold.click(); setTimeout(()=>jump(kind,card,true),60); return; }
+    const q=t=>r.querySelector(`[data-testid="${t}"]`), add=q('seller-lists-add-'+kind), empty=kind==='menu'?!L.dishes.length:kind==='drinks'?(card==='bar'?!(L.spirits.length+L.beers.length):!L.cocktails.length):false, el=(empty&&add)||q('seller-lists-'+card)||add; if(!el) return;
+    el.scrollIntoView({block:empty?'center':'start',behavior:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    if(empty&&add){ add.setAttribute('data-lit','1'); setTimeout(()=>add.removeAttribute('data-lit'),2200); const u=q('seller-lists-url-'+kind); if(u) setTimeout(()=>{ try{ u.focus({preventScroll:true}); }catch(e){} },350); } };
+  return <div data-testid="seller-lists" ref={root}>
+    <style>{'[data-testid^="seller-lists-add-"]{transition:box-shadow .3s,background .3s}[data-testid^="seller-lists-add-"][data-lit]{box-shadow:0 0 0 2px #F2B84B;background:rgba(242,184,75,0.08)}'}</style>
     <div style={{marginBottom:20}}>
       <div style={{fontSize:phone?26:36,lineHeight:1.15,fontWeight:300,letterSpacing:'-0.015em',fontFamily:C.P}}>What we read from <span style={{fontWeight:500,color:acc}}>{L.venue.name}</span>.</div>
       <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>Their wine list, menu and drinks as printed. Every opening, pairing and fit is worked out from these, so anything missing here is missing there.{L.at?` Read ${SellerMarket.date(L.at)}${L.added?`, added to ${SellerMarket.date(L.added)}`:''}.`:''}</div>
     </div>
     <div style={{display:'grid',gridTemplateColumns:`repeat(${phone?2:4},minmax(0,1fr))`,gap:0,marginBottom:16}}>
-      <_STile testid="seller-lists-n-wines" label="Wines" value={L.wines.length} note={`${glass} by the glass${noPrice?` · ${noPrice} with no price`:''}`}/>
-      <_STile testid="seller-lists-n-dishes" label="Dishes" value={L.dishes.length} note={L.dishes.length?`${n2(group(L.dishes,d=>d.section).length,'section')}${gap.dishes.length?` · ${gap.dishes.length} with no pour yet`:''}`:'No menu came in'} col={L.dishes.length?undefined:'#F2B84B'}/>
-      <_STile testid="seller-lists-n-cocktails" label="Cocktails" value={L.cocktails.length} note={L.cocktails.length?'on their drinks list':'No cocktail list came in'}/>
-      <_STile testid="seller-lists-n-bar" label="Spirits and beer" value={L.spirits.length+L.beers.length} note={L.spirits.length+L.beers.length?`${n2(L.spirits.length,'spirit')} · ${n2(L.beers.length,'beer')}`:'Not read'}/>
+      <_STile testid="seller-lists-n-wines" label="Wines" value={L.wines.length} note={`${glass} by the glass${noPrice?` · ${noPrice} with no price`:''}`} onClick={()=>jump('list','wines')}/>
+      <_STile testid="seller-lists-n-dishes" label="Dishes" value={L.dishes.length} note={L.dishes.length?`${n2(group(L.dishes,d=>d.section).length,'section')}${gap.dishes.length?` · ${gap.dishes.length} with no pour yet`:''}`:'No menu came in'} col={L.dishes.length?undefined:'#F2B84B'} onClick={()=>jump('menu','menu')} go={!L.dishes.length&&L.uploaded?'Add their menu':null}/>
+      <_STile testid="seller-lists-n-cocktails" label="Cocktails" value={L.cocktails.length} note={L.cocktails.length?'on their drinks list':'No cocktail list came in'} onClick={()=>jump('drinks','cocktails')} go={!L.cocktails.length&&L.uploaded?'Add their drinks list':null}/>
+      <_STile testid="seller-lists-n-bar" label="Spirits and beer" value={L.spirits.length+L.beers.length} note={L.spirits.length+L.beers.length?`${n2(L.spirits.length,'spirit')} · ${n2(L.beers.length,'beer')}`:'Not read'} onClick={()=>jump('drinks','bar')}/>
     </div>
     <SellerUnread/>
     <div style={{display:'grid',gap:16}}>
@@ -734,3 +742,21 @@ function SellerCostsTab(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useSta
     <div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:12}}>Claude calls are priced from their own token counts at each model's list price. The voice is ${SellerCosts.TTS_PER_1K.toFixed(2)} per 1,000 characters and counts a line the server already had as if it were new; a web search adds ${SellerCosts.SEARCH_EACH.toFixed(2)}. Work done signed out stays on that device until it signs in.</div>
   </div>; }
 Object.assign(window,{SellerCostsTab});
+
+/* The bar at the top of every page while something is running (SellerWork): like a browser's download, it says what,
+   how far and about how long is left, and goes when the work is done. */
+function SellerProgress(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useState(0);
+  React.useEffect(()=>{ const h=()=>tick(n=>n+1), t=setInterval(h,1000), ev=['vinterest:seller-building','vinterest:seller-brief','vinterest:seller-costs']; ev.forEach(e=>window.addEventListener(e,h)); return ()=>{ clearInterval(t); ev.forEach(e=>window.removeEventListener(e,h)); }; },[]);
+  const jobs=SellerWork.jobs(); if(!jobs.length) return null;
+  return <div data-testid="seller-progress" role="status" style={{flexShrink:0,background:'#0b0b0c',borderBottom:`1px solid ${_sLine}`}}>
+    <style>{'@keyframes sWorkSlide{0%{left:-30%}100%{left:100%}}'}</style>
+    {jobs.map(j=>{ const pct=j.total?Math.round(100*j.did/j.total):null;
+      return <div key={j.k} data-testid={'seller-progress-'+j.k}>
+        <div style={{display:'flex',justifyContent:'space-between',gap:14,alignItems:'baseline',padding:'7px 16px 6px',..._sCaps,fontSize:'11px'}}>
+          <span style={{color:T.ink,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{j.label}{j.total?<span style={{color:T.mid}}> · {j.did} of {j.total} parts</span>:null}</span>
+          <span style={{color:T.mid,whiteSpace:'nowrap'}}>{pct!=null?pct+'%':''}{j.left!=null?(pct!=null?' · ':'')+SellerWork.words(j.left):''}</span></div>
+        <div role="progressbar" aria-label={j.label} aria-valuemin={0} aria-valuemax={100} {...(pct!=null?{'aria-valuenow':pct}:{})} style={{position:'relative',height:3,background:_sLine,overflow:'hidden'}}>
+          {pct!=null?<div style={{position:'absolute',left:0,top:0,bottom:0,width:Math.max(2,pct)+'%',background:acc,transition:'width .4s'}}/>:<div style={{position:'absolute',top:0,bottom:0,width:'30%',background:acc,animation:'sWorkSlide 1.4s linear infinite'}}/>}</div>
+      </div>; })}
+  </div>; }
+Object.assign(window,{SellerProgress});
