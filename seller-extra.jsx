@@ -488,16 +488,24 @@ function SellerLists({B}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize(
   const none=(what,why)=><div data-testid={'seller-lists-none-'+what} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5}}>{why}</div>;
   const add=(kind,label,empty)=>L.uploaded?<_SListAdd kind={kind} label={label} empty={empty}/>:null;
   const menus=group(L.dishes,d=>d.menu), gap=SellerProspect.gaps();
-  return <div data-testid="seller-lists">
+  // A tile at the top goes to its list; one for a list that never came in goes to where it is added, and puts the cursor in the address box.
+  const root=React.useRef(null), jump=(kind,card,again)=>{ const r=root.current; if(!r) return;
+    // A folded card is opened first, since what's inside it isn't on the page until then.
+    const fold=r.querySelector(`[data-testid="seller-lists-${card}"] [data-testid="seller-fold"][aria-expanded="false"]`); if(fold&&!again){ fold.click(); setTimeout(()=>jump(kind,card,true),60); return; }
+    const q=t=>r.querySelector(`[data-testid="${t}"]`), add=q('seller-lists-add-'+kind), empty=kind==='menu'?!L.dishes.length:kind==='drinks'?(card==='bar'?!(L.spirits.length+L.beers.length):!L.cocktails.length):false, el=(empty&&add)||q('seller-lists-'+card)||add; if(!el) return;
+    el.scrollIntoView({block:empty?'center':'start',behavior:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    if(empty&&add){ add.setAttribute('data-lit','1'); setTimeout(()=>add.removeAttribute('data-lit'),2200); const u=q('seller-lists-url-'+kind); if(u) setTimeout(()=>{ try{ u.focus({preventScroll:true}); }catch(e){} },350); } };
+  return <div data-testid="seller-lists" ref={root}>
+    <style>{'[data-testid^="seller-lists-add-"]{transition:box-shadow .3s,background .3s}[data-testid^="seller-lists-add-"][data-lit]{box-shadow:0 0 0 2px #F2B84B;background:rgba(242,184,75,0.08)}'}</style>
     <div style={{marginBottom:20}}>
       <div style={{fontSize:phone?26:36,lineHeight:1.15,fontWeight:300,letterSpacing:'-0.015em',fontFamily:C.P}}>What we read from <span style={{fontWeight:500,color:acc}}>{L.venue.name}</span>.</div>
       <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>Their wine list, menu and drinks as printed. Every opening, pairing and fit is worked out from these, so anything missing here is missing there.{L.at?` Read ${SellerMarket.date(L.at)}${L.added?`, added to ${SellerMarket.date(L.added)}`:''}.`:''}</div>
     </div>
     <div style={{display:'grid',gridTemplateColumns:`repeat(${phone?2:4},minmax(0,1fr))`,gap:0,marginBottom:16}}>
-      <_STile testid="seller-lists-n-wines" label="Wines" value={L.wines.length} note={`${glass} by the glass${noPrice?` · ${noPrice} with no price`:''}`}/>
-      <_STile testid="seller-lists-n-dishes" label="Dishes" value={L.dishes.length} note={L.dishes.length?`${n2(group(L.dishes,d=>d.section).length,'section')}${gap.dishes.length?` · ${gap.dishes.length} with no pour yet`:''}`:'No menu came in'} col={L.dishes.length?undefined:'#F2B84B'}/>
-      <_STile testid="seller-lists-n-cocktails" label="Cocktails" value={L.cocktails.length} note={L.cocktails.length?'on their drinks list':'No cocktail list came in'}/>
-      <_STile testid="seller-lists-n-bar" label="Spirits and beer" value={L.spirits.length+L.beers.length} note={L.spirits.length+L.beers.length?`${n2(L.spirits.length,'spirit')} · ${n2(L.beers.length,'beer')}`:'Not read'}/>
+      <_STile testid="seller-lists-n-wines" label="Wines" value={L.wines.length} note={`${glass} by the glass${noPrice?` · ${noPrice} with no price`:''}`} onClick={()=>jump('list','wines')}/>
+      <_STile testid="seller-lists-n-dishes" label="Dishes" value={L.dishes.length} note={L.dishes.length?`${n2(group(L.dishes,d=>d.section).length,'section')}${gap.dishes.length?` · ${gap.dishes.length} with no pour yet`:''}`:'No menu came in'} col={L.dishes.length?undefined:'#F2B84B'} onClick={()=>jump('menu','menu')} go={!L.dishes.length&&L.uploaded?'Add their menu':null}/>
+      <_STile testid="seller-lists-n-cocktails" label="Cocktails" value={L.cocktails.length} note={L.cocktails.length?'on their drinks list':'No cocktail list came in'} onClick={()=>jump('drinks','cocktails')} go={!L.cocktails.length&&L.uploaded?'Add their drinks list':null}/>
+      <_STile testid="seller-lists-n-bar" label="Spirits and beer" value={L.spirits.length+L.beers.length} note={L.spirits.length+L.beers.length?`${n2(L.spirits.length,'spirit')} · ${n2(L.beers.length,'beer')}`:'Not read'} onClick={()=>jump('drinks','bar')}/>
     </div>
     <SellerUnread/>
     <div style={{display:'grid',gap:16}}>

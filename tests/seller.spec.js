@@ -1919,6 +1919,13 @@ test('Their lists shows what was read, and a menu that never came in can be adde
   await expect(page.getByTestId('seller-lists-n-dishes')).toContainText('No menu came in');
   await expect(page.getByTestId('seller-lists-lost-menu')).toContainText("2 of 2 parts of this file couldn't be read");
   await expect(page.getByTestId('seller-lists-none-menu')).toBeVisible();
+  // The yellow tile goes to where the menu is added, with the cursor in the address box.
+  await expect(page.getByTestId('seller-lists-n-dishes')).toContainText('Add their menu');
+  await page.getByTestId('seller-lists-n-dishes').click();
+  await expect(page.getByTestId('seller-lists-add-menu')).toBeInViewport(); await expect(page.getByTestId('seller-lists-url-menu')).toBeFocused();
+  // The cocktails card starts folded: its tile opens it and lands on the same box.
+  await page.getByTestId('seller-lists-n-cocktails').click();
+  await expect(page.getByTestId('seller-lists-url-drinks')).toBeFocused();
   await page.getByTestId('seller-lists-input-menu').setInputFiles({ name: 'menu.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64') });
   await page.getByTestId('seller-lists-read-menu').click();
   await expect(page.getByTestId('seller-lists-done')).toContainText('2 added');
