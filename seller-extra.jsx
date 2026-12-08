@@ -357,6 +357,7 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
       <div style={line}>{TeamBuyer.wines().length} wines{gl.length?`, ${gl.length} by the glass (${M(Math.min(...gl))} to ${M(Math.max(...gl))})`:''}{bt.length?`; bottles from ${M(Math.min(...bt))}`:''}.</div>
       <div style={{...line,marginTop:6}}>About {B.multiple.low.toFixed(1)}× on a {SellerCatalogue.money(20)} bottle and {B.multiple.high.toFixed(1)}× on a {SellerCatalogue.money(100)} one; a glass is the bottle ÷ {B.glassRatio.toFixed(1)}.</div>
     </_SCard>
+    <SellerUnread style={{margin:'14px 0 0'}}/>
     <SellerCarry B={B} open={open} style={{marginTop:14}}/>
     <SellerDNACard B={B} phone style={{marginTop:14}}/>
     {can.length>0&&<_SCard title="What it leaves open" right={`${can.length}`} style={{marginTop:14}} testid="seller-meeting-open">
@@ -449,6 +450,17 @@ function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=use
 
 /* Whether wines on the retail shops' general list are in or out for this prospect (SellerMatch.retail): a restaurant
    that wants what the shops don't sell rules them out. Shown only where the catalogue has some. */
+/* A reading that stopped short (SellerProspect.gaps): says how much of the list and menu has no style or pour yet,
+   and reads the rest. Without it a menu that was read but never paired looks as if it was never picked up. */
+function SellerUnread({style}){ const T=useTheme(), G=SellerProspect.gaps(), busy=SellerProspect.finishing; if(!G.n&&!busy) return null;
+  const bits=[G.dishes.length&&`${G.dishes.length} of ${G.ofDishes} dishes have no pour worked out`,G.wines.length&&`${G.wines.length} of ${G.ofWines} wines have no style`].filter(Boolean);
+  return <div data-testid="seller-unread" style={{border:`1px solid ${_alpha(C.amber,0.6)}`,borderLeft:`3px solid ${C.amber}`,padding:'12px 14px',margin:'0 0 16px',display:'flex',gap:'10px 18px',alignItems:'center',flexWrap:'wrap',...style}}>
+    <div style={{flex:'1 1 320px',minWidth:0}}>
+      <div style={{fontSize:14,fontWeight:500,fontFamily:C.P,color:T.ink}}>{busy?'Reading the rest of the list and menu…':'The reading of this list and menu stopped short.'}</div>
+      {!busy&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:3}}>{bits.join(' and ')}, so pairings and fit scores are missing what they'd add. Everything read so far is kept.</div>}
+    </div>
+    {!busy&&<TeamBtn testid="seller-unread-finish" onClick={()=>{ SellerProspect.finish().catch(()=>{}); }}>Finish the reading</TeamBtn>}
+  </div>; }
 function SellerRetail({slim}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', R=SellerMatch.retail(); if(!R) return null;
   const seg=(on,label,tid,keep)=><span role="button" tabIndex={0} data-pill data-testid={tid} aria-pressed={on} onClick={()=>SellerMatch.setRetail(keep)} onKeyDown={e=>{ if(e.key==='Enter') SellerMatch.setRetail(keep); }} style={{..._sCaps,lineHeight:1.35,padding:phone?'12px 14px':'7px 12px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>;
   return <div data-testid="seller-retail" style={{display:'flex',gap:'8px 14px',alignItems:'center',flexWrap:'wrap',margin:slim?'12px 0 0':'0 0 16px'}}>

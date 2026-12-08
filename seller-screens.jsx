@@ -209,6 +209,7 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
       </div>
       {two&&<div data-testid="seller-prospect" style={{flexShrink:0,paddingTop:6}}><_SLogo height={30}/></div>}
     </div>
+    <SellerUnread/>
     <SellerCarry B={B} open={open}/>
     <SellerDNACard B={B}/>
     <SellerNext B={B} go={go}/>

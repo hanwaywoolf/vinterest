@@ -684,3 +684,9 @@ list's bar, so the two are scored and drawn apart. Fit 2.0 prospects only (`Sell
 
 Not built: data confidence as a fourth measurement, Vinny's DNA read choosing the glass strategy, pitches written
 from the glass fit, seasonal, tasting-menu and preservation purposes, and the website's pictures (still the old labels).
+
+## A reading that stopped short
+
+Ki (8 Dec 2026) came in with 272 wines, 79 dishes and 9 cocktails read from its files, and then looked as if its menu had never been picked up. The files were read in full. What failed was our own reading of them straight after: 7 calls for the wines' styles and 9 for the dishes' pours went out together, on top of the calls that had just read a long list, and the Worker's limit of 40 calls in five minutes refused most of them. A refused call was dropped without a word, so the prospect was kept with a style for 80 of its wines and a pour for none of its dishes.
+
+Now `SellerProspect.analyse` sends three calls at a time, tries a failed one again (waiting half a minute, then longer, when the refusal was the limit), and records what still failed in `analysis.unread`. The Brief and the phone's Meeting show "The reading of this list and menu stopped short" with the counts and Finish the reading, which reads only what was left and keeps the rest. A prospect read before this has no `unread`, so there every wine with no style and dish with no pour counts, which is how Ki is put right: open it and press the button.

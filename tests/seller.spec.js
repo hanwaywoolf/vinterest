@@ -1869,3 +1869,31 @@ test("the Brief's sections fold to a line of what's in them, and stay folded", a
   await page.getByTestId('seller-ours').getByTestId('seller-section-summary').click();
   await expect(page.getByTestId('seller-ours').getByTestId('seller-carry-item').first()).toBeVisible();
 });
+
+test('a reading that stopped short says so on the Brief, and Finish the reading reads only what was left', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const p = PROSPECT(); p.id = 'p-short-1';
+  const r = await page.evaluate(async (p) => { window.VINTEREST_SELLER_WAIT = 0; window.__n = { wines: 0, dishes: 0, fail: true };
+    const dish = p.dishes[0].id;
+    window.claude = { complete: async ({ purpose, messages }) => { if (purpose !== 'seller_prospect') return '{}'; const t = messages[0].content, isDish = /dishes/i.test(t.split('\n')[0]) || t.includes(dish + ' | ');
+      // The dishes' calls hit the Worker's limit the first time round, as a long list read straight after its files does.
+      if (t.includes(dish + ' | ')) { window.__n.dishes++; if (window.__n.fail) { const e = new Error('Too many requests. Please slow down and try again shortly.'); e.status = 429; e.code = 'rate_limited'; throw e; }
+        return JSON.stringify({ dishes: p.dishes.map((d) => ({ id: d.id, best: [{ id: p.wines[1].id, why: 'It suits it.' }] })) }); }
+      window.__n.wines++; return JSON.stringify({ wines: p.wines.map((w) => ({ id: w.id, body: 3, acid: 3, tannin: w.type === 'red' ? 3 : 0, sweet: 1 })) }); } };
+    delete p.analysis; const rep = await SellerIntake.build(p); const g = SellerProspect.gaps();
+    return { rep, g, tries: window.__n.dishes, said: SellerNotice.said ? SellerNotice.said().map((x) => x.text) : null };
+  }, p);
+  expect(r.rep.styled).toBe(p.wines.length); expect(r.rep.paired).toBe(0); expect(r.rep.unreadDishes).toBe(p.dishes.length);
+  expect(r.tries).toBe(3);                                  // tried again before giving up
+  expect(r.g.dishes.length).toBe(p.dishes.length); expect(r.g.wines.length).toBe(0);
+  await page.getByTestId('seller-tab-brief').click().catch(() => {});
+  const card = page.getByTestId('seller-unread'); await expect(card).toBeVisible(); await expect(card).toContainText(`${p.dishes.length} of ${p.dishes.length} dishes have no pour worked out`);
+  await page.evaluate(() => { window.__n.fail = false; window.__n.wines = 0; });
+  await page.getByTestId('seller-unread-finish').click();
+  await expect(card).toHaveCount(0);
+  const after = await page.evaluate(() => ({ g: SellerProspect.gaps().n, wines: window.__n.wines, paired: Object.keys(SellerProspect.file('upload').analysis.pairings).length, kept: JSON.parse(SellerDevice.get('vagency_prospects_v1')).items['p-short-1'].p.analysis.unread }));
+  expect(after.g).toBe(0); expect(after.wines).toBe(0);     // the wines it had were not read again
+  expect(after.paired).toBe(p.dishes.length); expect(after.kept).toEqual({ wines: [], dishes: [] });
+  // An older reading noted nothing: there a dish with no pairing is unread.
+  expect(await page.evaluate(() => { const q = JSON.parse(JSON.stringify(SellerProspect.file('upload'))); delete q.analysis.unread; q.analysis.pairings = {}; SellerProspect.put(q); return SellerProspect.gaps().dishes.length; })).toBe(p.dishes.length);
+});
