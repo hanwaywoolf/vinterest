@@ -711,7 +711,7 @@ What is counted, each booked to the prospect it was for (`SellerCosts` in `selle
 
 - every Claude call Agency makes, by purpose and by the model that answered, with its tokens in, from cache and out
   (reading the lists, styles and pours, both brief writers, the DNA, Ask Vinny, Play the buyer, Vinny's background);
-- each line Podglass has the cloud voice say, in characters, at an assumed $0.20 per 1,000 (a clip the server already
+- each line Podglass has the cloud voice say, in characters, at $0.04 per 1,000, what Vinterest pays (a clip the server already
   had cost nothing, so this is the most it can be);
 - each web search for scores and awards, its tokens plus an assumed $0.01 a search;
 - pages fetched from a restaurant's site, counted and free.

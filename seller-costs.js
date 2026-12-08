@@ -10,10 +10,10 @@
 
    `on()` is who sees it: signed in to the shared space, unless the Worker says no (its AGENCY_COSTS variable set to 0,
    for when agencies have accounts of their own). Recording never depends on it. Dollars are TeamCosts' prices per
-   model; the voice and a web search are priced at assumed rates and said to be. */
+   model; the voice and a web search are priced at set rates (the voice at what Carey pays, 8 Dec 2026; a search assumed). */
 const SellerCosts={
   KEY:'vagency_costs_v1', DEV:'vagency_device_v1', FLAG:'vagency_costs_on', NEW:'~new', AGENCY:'all',
-  TTS_PER_1K:0.2, SEARCH_EACH:0.01, UP_MS:4000,
+  TTS_PER_1K:0.04, SEARCH_EACH:0.01, UP_MS:4000,
   LABELS:{seller_read:'Reading their lists',seller_prospect:'Styles and pours',seller_brief:"Vinny's brief: the list",seller_wine:"Vinny's brief: the wine",seller_dna:"The restaurant's DNA",seller_ask:'Ask Vinny',seller_buyer:'Play the buyer',seller_story:"Vinny's background",acclaim_search:'Scores and awards search',voice:'Podglass voice',fetch:'Website pages fetched'},
   remote:{}, _said:{}, _t:{},
   on(){ if(typeof window!=='undefined'&&window.VINTEREST_COSTS!=null) return !!window.VINTEREST_COSTS; return typeof SellerCloud!=='undefined'&&SellerCloud.signedIn()&&SellerDevice.get(this.FLAG)!=='0'; },
