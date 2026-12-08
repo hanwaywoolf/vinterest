@@ -1996,3 +1996,52 @@ test('a site whose menus sit on a page called Dine has that page read as its men
     return { menu: s.menu.map((l) => l.href), list: s.list.map((l) => l.href), prices: SellerIntake.prices('SEA SCALLOPS\n39\ncauliflower\nTURBOT\n62\nBEEF\n85\nLAMB\n69\nPORK\n62\nRISOTTO\n60') }; });
   expect(r.menu.sort()).toEqual(['https://inn.example/dine', 'https://inn.example/restaurant']); expect(r.list).toEqual(['https://inn.example/wine-cellar']); expect(r.prices).toBeGreaterThanOrEqual(6);
 });
+
+test("a menu that is a web page is added on Their lists from its address", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const asked = []; let text = 'DINNER\nSEA SCALLOPS\n39\ncauliflower, winter truffle\nTURBOT\n62\nvanilla parsnip\n'.repeat(6);
+  await page.route('**/agency-fetch', (r) => { const b = JSON.parse(r.request().postData() || '{}'); asked.push(b);
+    return r.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'page', url: b.url, host: 'inn.example', title: 'Dine', text, links: [] }) }); });
+  const p = PROSPECT(); p.id = 'p-webmenu-1'; p.dishes = []; p.analysis.pairings = {}; p.analysis.unread = { wines: [], dishes: [] };
+  await page.evaluate((p) => { window.VINTEREST_SELLER_WAIT = 0; window.__sent = [];
+    window.claude = { complete: async ({ purpose, messages }) => {
+      if (purpose === 'seller_read') { window.__sent.push(messages[0].content[0].text || ''); return JSON.stringify({ dishes: [{ sec: 'Dinner', n: 'Sea Scallops', d: 'cauliflower', pr: '39', main: 'scallop' }, { sec: 'Dinner', n: 'Turbot', d: 'parsnip', pr: '62', main: 'turbot' }] }); }
+      if (purpose === 'seller_prospect') return JSON.stringify({ dishes: [{ id: 'd-sea-scallops', best: [{ id: 'w-tawse-riesling', why: 'It suits.' }] }, { id: 'd-turbot', best: [{ id: 'w-tawse-riesling', why: 'It suits.' }] }] });
+      return '{}'; } };
+    SellerProspect.put(p); SellerProspect.keep(p); SellerMatch._tell(); }, p);
+  await page.getByTestId('seller-tab-lists').click();
+  // A page with nothing on it is said to be empty, and nothing is added.
+  const full = text; text = 'Loading';
+  await page.getByTestId('seller-lists-url-menu').fill('inn.example/dine'); await page.getByTestId('seller-lists-fetch-menu').click();
+  await expect(page.getByTestId('seller-lists-error')).toContainText('nothing on it to read'); await expect(page.getByTestId('seller-lists-read-menu')).toHaveCount(0);
+  text = full;
+  await page.getByTestId('seller-lists-fetch-menu').click();
+  await page.getByTestId('seller-lists-read-menu').click();
+  await expect(page.getByTestId('seller-lists-done')).toContainText('2 added'); await expect(page.getByTestId('seller-lists-dish')).toHaveCount(2);
+  expect(asked[0]).toEqual({ url: 'https://inn.example/dine', file: true });
+  expect(await page.evaluate(() => window.__sent[0])).toContain('SEA SCALLOPS');
+});
+
+test("on the check screen, a menu that didn't come in is added from the address of its page, and the wine list isn't read again", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  await page.route('**/agency-fetch', (r) => { const b = JSON.parse(r.request().postData() || '{}');
+    return r.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'page', url: b.url, host: 'inn.example', title: 'Dine', text: 'DINNER\nSEA SCALLOPS\n39\ncauliflower, winter truffle\nTURBOT\n62\nvanilla parsnip\n'.repeat(6), links: [] }) }); });
+  await page.evaluate(() => { window.__n = { list: 0, menu: 0 };
+    window.claude = { complete: async ({ purpose, messages }) => { const c = messages[0].content, text = Array.isArray(c) ? c.map((x) => x.text || '').join('\n') : c;
+      if (purpose === 'seller_read') { if (/SEA SCALLOPS/.test(text)) { window.__n.menu++; return JSON.stringify({ dishes: [{ sec: 'Dinner', n: 'Sea Scallops', d: 'cauliflower', pr: '39', main: 'scallop' }, { sec: 'Dinner', n: 'Turbot', d: 'parsnip', pr: '62', main: 'turbot' }] }); }
+        window.__n.list++; return JSON.stringify({ wines: [{ sec: 'White', p: 'Tawse', n: 'Riesling', v: '2022', t: 'white', r: 'Niagara', c: 'Canada', g: ['Riesling'], gb: 'label', bt: '62' }, { sec: 'Red', p: 'Catena', n: 'Malbec', v: '2021', t: 'red', r: 'Mendoza', c: 'Argentina', g: ['Malbec'], gb: 'label', gl: '16', bt: '70' }] }); }
+      return '{}'; } }; });
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-new-prospect').click();
+  await page.getByTestId('seller-intake-name').fill('The Inn');
+  await page.getByTestId('seller-intake-list-input').setInputFiles({ name: 'wine-list.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n<< /Type /Page >>\n%%EOF') });
+  // The form takes an address for any list, beside a file.
+  await expect(page.getByTestId('seller-intake-menu-url')).toBeVisible();
+  await page.getByTestId('seller-intake-read').click();
+  await expect(page.getByTestId('seller-intake-review')).toContainText('The Inn: 2 wines');
+  await expect(page.getByTestId('seller-intake-more')).toContainText('No menu came in');
+  await page.getByTestId('seller-intake-more-menu-url').fill('inn.example/dine'); await page.getByTestId('seller-intake-more-menu-fetch').click();
+  await page.getByTestId('seller-intake-more-read-menu').click();
+  await expect(page.getByTestId('seller-intake-review')).toContainText('The Inn: 2 wines, 2 dishes');
+  await expect(page.getByTestId('seller-intake-n-dishes')).toContainText('2');
+  expect(await page.evaluate(() => window.__n)).toEqual({ list: 1, menu: 1 });
+});

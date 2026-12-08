@@ -453,7 +453,8 @@ function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=use
 /* Their lists (docs/seller.md "Their lists"): the prospect's wine list, menu, cocktails, spirits and beer exactly as
    we read them, so a rep can see what came in and what didn't before trusting anything built on it. For a prospect
    the rep loaded, each list takes more files (SellerIntake.addTo): a menu that never came in, pages a reading lost. */
-function _SListAdd({kind,label,empty}){ const T=useTheme(), I=SellerIntake, ref=React.useRef(null), [files,setFiles]=React.useState([]), [st,setSt]=React.useState({busy:false,step:'',err:null,done:null});
+function _SListAdd({kind,label,empty}){ const T=useTheme(), I=SellerIntake, ref=React.useRef(null), [files,setFiles]=React.useState([]), [st,setSt]=React.useState({busy:false,step:'',err:null,done:null}), [url,setUrl]=React.useState(''), [getting,setGetting]=React.useState(false);
+  const fetchUrl=()=>{ if(!url.trim()||getting||st.busy) return; setGetting(true); setSt(x=>({...x,err:null,done:null})); I.fromWeb(url,{list:'Wine list',menu:'Menu',drinks:'Drinks list'}[kind]).then(f=>{ setFiles(s=>[...s,f]); setUrl(''); }).catch(e=>setSt(x=>({...x,err:(e&&e.message)||"That address couldn't be read."}))).finally(()=>setGetting(false)); };
   const pick=picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>I.prepare({...x,name:f.name})).catch(()=>null))).then(xs=>setFiles(s=>[...s,...xs.filter(Boolean)]));
   const ok=files.filter(f=>!f.big), words={list:'wine list',menu:'menu',drinks:'drinks list',bar:'spirits and beer'};
   const go=()=>{ if(!ok.length||st.busy) return; setSt({busy:true,step:'Starting',err:null,done:null});
@@ -465,8 +466,13 @@ function _SListAdd({kind,label,empty}){ const T=useTheme(), I=SellerIntake, ref=
       {!st.busy&&<TeamBtn onClick={()=>ref.current&&ref.current.click()} testid={'seller-lists-pick-'+kind}>{files.length?'Add another file':empty?`Add their ${label}`:`Add more of their ${label}`}</TeamBtn>}
       {ok.length>0&&!st.busy&&<TeamBtn primary solid onClick={go} testid={'seller-lists-read-'+kind}>Read and add</TeamBtn>}
       {st.busy&&<span data-testid="seller-lists-step" style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{st.step}…</span>}
-      {!files.length&&!st.busy&&!st.done&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>A PDF or photos. What's already here is kept.</span>}
+      {!files.length&&!st.busy&&!st.done&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>A PDF, photos or a web page. What's already here is kept.</span>}
     </div>
+    {!st.busy&&<div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',marginTop:10}}>
+      <input data-testid={'seller-lists-url-'+kind} value={url} onChange={e=>setUrl(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') fetchUrl(); }} placeholder={`Or paste the address of the page their ${label} is on`} aria-label={`The web address of their ${label}`} inputMode="url" autoCapitalize="none" spellCheck={false}
+        style={{flex:'1 1 320px',minWidth:0,maxWidth:560,background:'rgba(255,255,255,0.04)',border:`1px solid ${_sLine}`,color:T.ink,fontFamily:C.P,fontSize:14,padding:'9px 11px',outline:'none',colorScheme:'dark'}}/>
+      {url.trim()&&<TeamBtn onClick={fetchUrl} testid={'seller-lists-fetch-'+kind}>{getting?'Getting the page…':'Get the page'}</TeamBtn>}
+    </div>}
     {st.err&&<div data-testid="seller-lists-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',marginTop:8,lineHeight:1.5}}>{st.err}</div>}
     {st.done&&<div data-testid="seller-lists-done" style={{fontSize:14,fontFamily:C.P,color:st.done.failed.length?'#F2B84B':T.ink2,marginTop:8,lineHeight:1.5}}>{st.done.added} added{st.done.rows>st.done.added?`, ${st.done.rows-st.done.added} were already here`:''}.{st.done.failed.length?` ${st.done.failed.length} part${st.done.failed.length===1?'':'s'} couldn't be read: ${st.done.failed[0].why||'the reading failed'}.`:''}</div>}
   </div>; }

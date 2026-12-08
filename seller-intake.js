@@ -87,7 +87,17 @@ const SellerIntake={
     return {file:this.prices(j.text)>=this.MIN_PRICES?{kind:'text',data:j.text,name:`${from} (web page)`,web:j.url}:null,page:j}; },
   /* A link that says it is both (a "Drink Menu" behind "Full Wine List") is read for both. */
   _also(link,kind){ const w=(link.text+' '+link.href.replace(/%20|[-_/.+]+/g,' ')).toLowerCase(); return ['list','drinks'].filter(k=>k!==kind&&this.WORDS[k].test(w)); },
-  MIN_PRICES:6,
+  MIN_PRICES:6, MIN_TEXT:200,
+  /* One address the rep gives for a list of a prospect already kept (Their lists): the page as its text, or the PDF or
+     picture it is. The rep chose it, so a page is read whatever its prices; one with nothing on it is said to be empty. `fresh` is a
+     prospect not built yet (the New prospect form), whose costs wait to be claimed. */
+  async fromWeb(address,label,fresh){ let a=String(address||'').trim(); if(!a) throw new Error('Paste the address of the page first.'); if(!/^https?:\/\//i.test(a)) a='https://'+a;
+    this._adding=!fresh; let j; try{ j=await this._get(a,true); }finally{ this._adding=false; }
+    const host=j.host||(()=>{ try{ return new URL(j.url||a).hostname.replace(/^www\./,''); }catch(e){ return 'the web'; } })(), from=`${label||'Page'} from ${host}`;
+    if(j.kind==='pdf') return this.prepare({kind:'pdf',data:j.data,name:`${from} (PDF)`,web:j.url});
+    if(j.kind==='image'){ const data=await this._image(j); if(!data) throw new Error("That picture couldn't be opened."); return {kind:'image',data,name:`${from} (picture)`,web:j.url}; }
+    if(String(j.text||'').trim().length<this.MIN_TEXT) throw new Error("That page came back with nothing on it to read. The site may draw it in the browser: save the page as a PDF and add that.");
+    return {kind:'text',data:j.text,name:`${from} (web page)`,web:j.url}; },
   /* Resolves to {name, host, place:{city, region}|null, found:{list:[file], menu:[file], drinks:[file]}, missing:[kind], notes:[text]}. onStep(text) says what it's doing. */
   async web(address,onStep){ const say=t=>{ try{ onStep&&onStep(t); }catch(e){} }, found={list:[],menu:[],drinks:[]}, notes=[], L=this.KINDS;
     say('Opening their website'); const home=await this._get(address); if(home.kind!=='page'){ throw new Error('That address is a file, not a website. Download it and add it below.'); }

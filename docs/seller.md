@@ -729,3 +729,11 @@ Langdon Hall (8 Dec 2026) came in with its wine list and no menu: its menus are 
 (`/dine`), and "dine" wasn't one of the words that mark a link as a menu (`SellerIntake.WORDS`), so the page was never
 opened. "Dine" and "restaurant" are now menu words. The Worker's page reader also keeps the words of a second link to a
 page it has already listed (a "Menus" link to a part of the Dine page), since the words are how a page is told apart.
+
+### A list that is a web page
+
+A menu is often a page, not a file (Langdon Hall's, 8 Dec 2026), so everywhere a list can be added by file it can be
+added by the address of its page (`SellerIntake.fromWeb`: the page as its text, or the PDF or picture the address is;
+the rep chose it, so it's read whatever its prices, and a page with nothing on it is said to be empty): each box of the
+New prospect form, each list on Their lists, and the check screen, where a menu or cocktail list that didn't come in
+is added before the prospect is built (`seller-intake-more`) and read alone; the wine list isn't read again.
