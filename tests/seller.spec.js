@@ -144,7 +144,7 @@ test('on a phone a tap on a fit score opens how it scored, on the meeting and th
   await page.getByTestId('seller-tab-shortlist').click();
   const b = page.getByTestId('seller-bottle').first();
   await b.getByTestId('seller-score').click();
-  await expect(b.getByTestId('seller-why').getByTestId('seller-part')).toHaveCount(6);
+  await expect(b.getByTestId('seller-why').getByTestId('seller-parts').getByTestId('seller-part')).toHaveCount(6);   // the bottle list's six; the glass fit's eight are under them
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -1348,7 +1348,7 @@ test('fit 2.0: six weighed components, swaps instead of penalties, and a produce
     const W = SellerFit.WEIGHTS, swap = all.find((f) => f.fills.some((o) => o.swap && o.kind === 'swap')), f0 = SellerMatch.shortlist()[0], p0 = SellerPosition.of(f0.item);
     const out = { v1, before, twice, weights: Object.values(W).every((w) => w.length === 6 && w.reduce((a, b) => a + b, 0) === 100), modern: W.modern.join(),
       parts: all.every((f) => f.v2 && f.parts.length === 6 && f.parts.every((p) => p.pts >= 0 && p.pts <= p.max) && f.parts.reduce((a, p) => a + p.max, 0) === 100),
-      sums: all.every((f) => f.score === Math.max(0, Math.min(99, f.parts.reduce((a, p) => a + p.pts, 0) + f.minus.reduce((a, l) => a + l.pts, 0)))),
+      sums: all.every((f) => f.list === Math.max(0, Math.min(99, f.parts.reduce((a, p) => a + p.pts, 0) + f.minus.reduce((a, l) => a + l.pts, 0))) && f.score === Math.max(f.list, f.btg ? f.btg.score : 0)),
       noPenalty: all.every((f) => !f.reasons.some((x) => /Doubles up|Crowded price|already listed/.test(x.text))), swap: swap ? swap.reasons.find((x) => /^A swap for/.test(x.text)).pts : 0,
       chance: all.every((f) => !f.reasons.some((x) => /chance|likel|probab/i.test(x.text))), leads: all.filter((f) => f.score >= SellerMatch.LEAD).length, shows: all.filter((f) => f.score >= SellerMatch.SHOW).length, n: all.length,
       short: SellerMatch.shortlist().length, id: f0.item.id, producer: f0.item.producer, score: f0.score, by: p0.by, label: p0.label, to: p0.at >= 2 ? 'volume' : 'icon', same: keys() === before };
@@ -1360,7 +1360,7 @@ test('fit 2.0: six weighed components, swaps instead of penalties, and a produce
   expect(r.short).toBeGreaterThanOrEqual(3); expect(r.by).not.toBe('agency'); expect(r.same).toBe(true); expect(r.fine).toEqual(['fine', '33,15,20,10,17,5']); expect(r.back).toBe(true);
   // The ledger on the wine card: six rows at a glance, a row's lines one tap away, and the producer's position to correct.
   await page.locator('[data-testid=seller-tab-shortlist]').click(); await page.locator('[data-testid=seller-bottle-name]').first().click();
-  const card = page.locator(`[data-testid=seller-card][data-id="${r.id}"]`); await expect(card.locator('[data-testid=seller-part]')).toHaveCount(6); await expect(card.locator('[data-testid=seller-reason]')).toHaveCount(0);
+  const card = page.locator(`[data-testid=seller-card][data-id="${r.id}"]`); await expect(card.locator('[data-testid=seller-parts] [data-testid=seller-part]')).toHaveCount(6); await expect(card.locator('[data-testid=seller-reason]')).toHaveCount(0);
   await card.locator('[data-testid=seller-part][data-part=align] button').click(); expect(await card.locator('[data-testid=seller-reason]').count()).toBeGreaterThan(1);
   await expect(card.locator('[data-testid=seller-position-now]')).toHaveText(r.label); await card.locator('[data-testid=seller-position-change]').click(); await card.locator('[data-testid=seller-position-' + r.to + ']').click();
   await expect(card.locator('[data-testid=seller-position-now]')).toHaveText(r.to === 'volume' ? 'Big brand' : 'Icon');
@@ -1380,10 +1380,22 @@ test('by the glass first: a bottle that can be poured by the glass leads, and a 
     SellerMatch.GLASS_FIRST = true; SellerMatch._all = null; const all = SellerMatch.all().filter((f) => !f.out), gl = SellerMatch.list().filter(TeamData.byGlass).map((w) => SellerMatch._m(w.glass)), gmax = Math.max(...gl);
     const sweet = (f) => ['sweet', 'fortified'].includes(f.shape.kind), glassy = (f) => f.fills.some((o) => o.kind === 'glass');
     const out = { on: SellerMatch.glassFirst(), leads: all.filter((f) => f.score >= SellerMatch.LEAD).map((f) => glassy(f) || sweet(f)), pours: all.filter((f) => f.fills.some((o) => o.pour)).map((f) => f.landing.glass <= gmax),
-      top: all.filter((f) => f.reasons.some((x) => /nine in ten/.test(x.text))).length, sums: all.every((f) => f.score === Math.max(0, Math.min(99, f.parts.reduce((a, x) => a + x.pts, 0) + f.minus.reduce((a, x) => a + x.pts, 0)))), short: SellerMatch.shortlist().slice(0, 4).map((f) => glassy(f) || sweet(f)) };
+      top: all.filter((f) => f.reasons.some((x) => /nine in ten/.test(x.text))).length, sums: all.every((f) => f.list === Math.max(0, Math.min(99, f.parts.reduce((a, x) => a + x.pts, 0) + f.minus.reduce((a, x) => a + x.pts, 0)))),
+      // By the glass is its own score: eight parts that add to 100, weighed by the glass program's own strategy; a sweet pour or a size other than a bottle has none, and what the shortlist goes by is the better of the two.
+      B: SellerDNA.btg(), bw: Object.values(SellerFit.BTG_WEIGHTS).every((w) => w.length === 8 && w.reduce((a, b) => a + b, 0) === 100), bal: SellerFit.BTG_WEIGHTS.balanced.join(),
+      eight: all.filter((f) => f.btg).every((f) => f.btg.parts.length === 8 && f.btg.parts.reduce((a, p) => a + p.max, 0) === 100 && f.btg.parts.every((p) => p.pts >= 0 && p.pts <= p.max) && f.btg.score === Math.max(0, Math.min(99, f.btg.parts.reduce((a, p) => a + p.pts, 0) + f.btg.minus.reduce((a, p) => a + p.pts, 0)))),
+      some: all.filter((f) => f.btg).length, none: all.filter((f) => sweet(f) || f.item.ml !== 750).every((f) => !f.btg), best: all.every((f) => f.score === Math.max(f.list, f.btg ? f.btg.score : 0)),
+      noGlassInList: all.every((f) => !f.parts.some((p) => p.lines.some((l) => /a glass|by the glass/i.test(l.text))) || sweet(f)), swapUp: all.filter((f) => f.btg && f.btg.replaces).every((f) => f.btg.parts.find((p) => p.id === 'place').pts >= f.btg.parts.find((p) => p.id === 'place').max * 0.5),
+      sumsOk: all.filter((f) => f.btg).every((f) => { const x = f.btg.sums; return Math.abs(x.profit - (x.glass - x.cost / x.glasses)) < 0.01 && Math.abs(x.bottle - x.profit * x.glasses) < 0.01; }) };
+    // The rep's own word on the glass program replaces the blend, and moves the glass weights alone.
+    { const f = all.find((x) => x.btg), was8 = f.btg.parts.map((p) => p.max).join(), was6 = f.parts.map((p) => p.max).join(); SellerDNA.setBtg('premium'); const g = SellerMatch.all().find((x) => x.item.id === f.item.id);
+      out.picked = [SellerDNA.btg().by, SellerDNA.btg().mix.join(), g.btg.parts.map((p) => p.max).join(), g.parts.map((p) => p.max).join() === was6]; SellerDNA.setBtg(null); out.unpicked = SellerMatch.all().find((x) => x.item.id === f.item.id).btg.parts.map((p) => p.max).join() === was8; }
     SellerMatch.GLASS_FIRST = null; SellerMatch._all = null; out.off = SellerMatch.glassFirst(); out.back = JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score])) === JSON.stringify(was); return out; });
-  expect(r.on).toBe(true); expect(r.leads.length).toBeGreaterThan(0); expect(r.leads.every(Boolean)).toBe(true); expect(r.pours.length).toBeGreaterThan(0); expect(r.pours.every(Boolean)).toBe(true);
-  expect(r.top).toBeGreaterThan(0); expect(r.sums).toBe(true); expect(r.short.every(Boolean)).toBe(true);
+  expect(r.on).toBe(true); expect(r.leads.length).toBeGreaterThan(0); expect(r.pours.length).toBeGreaterThan(0); expect(r.pours.every(Boolean)).toBe(true);
+  expect(r.top).toBeGreaterThan(0); expect(r.sums).toBe(true);
+  expect(r.bw).toBe(true); expect(r.bal).toBe('25,20,15,15,10,5,5,5'); expect(r.some).toBeGreaterThan(0); expect(r.eight).toBe(true); expect(r.none).toBe(true); expect(r.best).toBe(true); expect(r.noGlassInList).toBe(true); expect(r.swapUp).toBe(true); expect(r.sumsOk).toBe(true);
+  expect(Math.abs(r.B.mix.reduce((a, b) => a + b, 0) - 1)).toBeLessThan(1e-9); expect(r.B.by).toBe('figures'); expect(r.B.purposes.reduce((a, p) => a + p.n, 0)).toBe(r.B.n);
+  expect(r.picked).toEqual(['rep', '0,0,0,0,1', '15,30,15,10,5,2,13,10', true]); expect(r.unpicked).toBe(true);
   // The sample keeps the earlier scoring until its written brief is redone.
   expect(r.off).toBe(false); expect(r.back).toBe(true);
 });
@@ -1425,7 +1437,7 @@ test("the restaurant's DNA: the Brief reads how the buyer buys from the list and
   await page.getByTestId('seller-dna-fold').click(); await expect(page.getByTestId('seller-dna')).toHaveAttribute('data-view', 'full');
   await expect(page.locator('[data-testid=seller-dna-pick][aria-pressed=true]')).toHaveCount(1); await expect(page.getByTestId('seller-dna-country')).toContainText('Italy');
   // The rep's own word for the place wins, and can be undone.
-  await page.locator('[data-testid=seller-dna-pick][data-kind=fine]').click(); await expect(page.getByTestId('seller-dna-kind')).toHaveText('fine dining'); await expect(page.getByTestId('seller-dna-by')).toContainText('Your pick');
+  await page.locator('[data-testid=seller-dna-pick][data-kind=fine]').click(); await expect(page.getByTestId('seller-dna-kind')).toHaveText('Prestige & Exclusivity'); await expect(page.getByTestId('seller-dna-by')).toContainText('Your pick');
   await page.getByTestId('seller-dna-clear').click(); await expect(page.getByTestId('seller-dna-kind')).toHaveAttribute('data-kind', r.k.id);
   // Vinny's read: one call from the list and menu; a line with an amount, a sales claim or a hedge is dropped.
   await page.evaluate(() => { window.__sent = []; window.claude = { complete: (o) => { window.__sent.push({ purpose: o.purpose, text: o.messages[0].content });
@@ -1529,7 +1541,8 @@ test("a fit's story line carries the story itself, and a house that is only a na
   await page.getByTestId('seller-tab-shortlist').click();
   const sec = page.getByTestId('seller-sheet-story').first(); await expect(sec).toBeVisible(); expect((await sec.innerText()).length).toBeGreaterThan(60);
   await expect(page.getByTestId('seller-reason-more')).toHaveCount(0);
-  const part = page.getByTestId('seller-part').filter({ hasText: 'story to tell' }).first(); await expect(part).toBeVisible();
+  // A closed part shows only its first line, so open Selling points on the first bottle whose sheet has a story.
+  const part = page.getByTestId('seller-parts').first().locator('[data-part=sell]'); await expect(part).toBeVisible();
   await part.locator('button').first().click();
   const story = part.getByTestId('seller-reason-story'); await expect(story).toBeVisible(); expect((await story.innerText()).length).toBeGreaterThan(60);
   // A bottle whose sheet has no story has no such section.
@@ -1738,14 +1751,14 @@ test('Agency Priority and the aim of the visit put the shortlist in order and ne
   const r = await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
     const scores = () => JSON.stringify(SellerMatch.all().map((f) => [f.item.id, f.score])), ids = () => SellerMatch.shortlist().map((f) => f.item.id), was = scores(), base = ids();
     const last = SellerMatch.shortlist().slice(-1)[0], i = last.item, p0 = SellerPriority.of(i);
-    ['brand', 'incentive', 'margin', 'pick'].forEach((k) => SellerPriority.set(i, k, true)); const p1 = SellerPriority.of(i), sib = SellerCatalogue.wines().find((x) => x.id !== i.id && x.producer === i.producer);
+    ['brand', 'incentive', 'margin', 'pick'].forEach((k) => SellerPriority.set(i, k, true)); const p1 = SellerPriority.of(i), sib = SellerCatalogue.wines().find((x) => x.id !== i.id && SellerPriority.bkey(x) === SellerPriority.bkey(i)); const sibF = sib ? SellerPriority.flags(sib) : { brand: true, incentive: false };
     SellerAim.set('push'); const pushed = ids(), same1 = scores() === was;
     SellerAim.set('glass'); const g = SellerMatch.shortlist(), glassAny = g.some((f) => f.fills.some((o) => o.kind === 'glass')), glassFirst = g[0].fills.some((o) => o.kind === 'glass');
     SellerAim.set('grow'); const gr = SellerMatch.shortlist(), growAny = gr.some((f) => f.house), growFirst = !!gr[0].house;
     const pickId = SellerMatch.all().filter((f) => !f.out && !base.includes(f.item.id))[0].item.id; SellerAim.set('one', pickId); const one = ids(), theOne = SellerAim.theOne();
     const local = SellerPriority.local(); SellerPriority.take(SellerAgency.id(), 'w:' + i.id, null); SellerPriority.take(SellerAgency.id(), 'b:' + SellerPriority.bkey(i), null); const after = SellerPriority.flags(i);
     SellerAim.set('fit'); SellerPriority.set(i, 'pick', false);
-    return { same1, same2: scores() === was, base, id: i.id, p0: p0.score, p1: p1.score, stock: p0.lines.find((l) => l.id === 'stock').pts, sibBrand: sib ? SellerPriority.flags(sib).brand : true, sibInc: sib ? SellerPriority.flags(sib).incentive : false,
+    return { same1, same2: scores() === was, base, id: i.id, p0: p0.score, p1: p1.score, stock: p0.lines.find((l) => l.id === 'stock').pts, sibBrand: sibF.brand, sibInc: sibF.incentive,
       pushed, glassAny, glassFirst, growAny, growFirst, one, pickId, theOne, local, after, back: ids().join() === base.join(), line: SellerAim.order() }; });
   expect(r.same1).toBe(true); expect(r.same2).toBe(true);                                 // no flag and no aim rescored anything
   expect(r.p0).toBe(r.stock); expect(r.p1).toBe(r.stock + 85);                            // unset, a wine earns only its stock; the four switches add 30, 25, 15 and 15

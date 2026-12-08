@@ -34,19 +34,50 @@ function _SAcclaim({item}){ const T=useTheme(), acc=_sAcc(), xs=SellerAcclaim.of
 function _SLegend(){ return <div data-testid="seller-legend" style={{display:'flex',gap:'6px 18px',flexWrap:'wrap'}}>{Object.keys(_S_BASIS).map(k=><_SBasis key={k} b={k}/>)}</div>; }
 /* The fit score. Given onTap it is the way in to how the score was reached (a phone has no room to keep the
    working open, so the score itself opens it in place): a button that says Why under the number. */
-function _SScore({f,small,onTap,on}){ const T=useTheme(), col=_sFit(f.score), s=small?(onTap?54:46):68, key=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onTap(); } };
-  return <div data-testid="seller-score" data-score={f.score} aria-label={onTap?`Fit ${f.score} out of 100: ${f.word}. ${on?'Hide':'Show'} how it scores`:`Fit ${f.score} out of 100: ${f.word}`} {...(onTap?{role:'button',tabIndex:0,'aria-expanded':!!on,onClick:onTap,onKeyDown:key}:{})} style={{width:s,height:s,flexShrink:0,border:`1px solid ${col}`,background:col.replace('hsl','hsla').replace(')',on?',0.24)':',0.12)'),display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:onTap?3:1,cursor:onTap?'pointer':'default'}}>
-    <span style={{fontSize:small?'19px':'27px',fontWeight:500,fontFamily:C.P,color:col,lineHeight:1}}>{f.score}</span>{onTap?<span data-testid="seller-score-why" style={{..._sCaps,fontSize:'9px',color:T.ink2}}>{on?'Hide':'Why'}</span>:!small&&<span style={{..._sCaps,fontSize:'9px',color:T.mid}}>Fit</span>}</div>; }
+function _SScore({f,small,onTap,on}){ const T=useTheme(), s=small?(onTap?54:46):68, key=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onTap(); } };
+  // A prospect a rep loaded has two scores, each its own: the bottle list and by the glass (a dash where it can't be poured).
+  const two=!!f.v2, box=(n,cap,testid)=>{ const col=n==null?T.mid:_sFit(n); return <div data-testid={testid} data-score={n==null?'':n} style={{width:s,height:s,flexShrink:0,border:`1px solid ${n==null?_sLine:col}`,background:n==null?'transparent':col.replace('hsl','hsla').replace(')',on?',0.24)':',0.12)'),display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:small?2:3}}>
+    <span style={{fontSize:small?'19px':'27px',fontWeight:500,fontFamily:C.P,color:col,lineHeight:1}}>{n==null?'–':n}</span>{cap&&<span style={{..._sCaps,fontSize:'9px',letterSpacing:'.08em',color:n==null?T.mid:T.ink2}}>{cap}</span>}</div>; };
+  const label=two?`Bottle list fit ${f.list} out of 100. By the glass ${f.btg?f.btg.score+' out of 100':'not a pour here'}.`:`Fit ${f.score} out of 100: ${f.word}`;
+  return <div data-testid="seller-score" data-score={f.score} aria-label={onTap?`${label} ${on?'Hide':'Show'} how it scores`:label} {...(onTap?{role:'button',tabIndex:0,'aria-expanded':!!on,onClick:onTap,onKeyDown:key}:{})} style={{display:'flex',gap:4,flexShrink:0,cursor:onTap?'pointer':'default',position:'relative'}}>
+    {two?<>{box(f.list,'List','seller-score-list')}{box(f.btg?f.btg.score:null,'Glass','seller-score-glass')}</>:box(f.score,onTap?null:small?null:'Fit')}
+    {onTap&&<span data-testid="seller-score-why" style={{..._sCaps,fontSize:'9px',color:T.ink2,position:'absolute',left:0,right:0,bottom:-14,textAlign:'center'}}>{on?'Hide':'Why'}</span>}</div>; }
+/* A buying profile as a point on a range: five named stops on a hairline that warms from copper to gold, lit up to a
+   glowing marker that can sit between two. It is a place, never a grade, so nothing here runs red to green. Where the
+   program buys across several strategies (`mix`), each stop shows its share. */
+function _SProfileBar({title,stops,at,mix,words,by,testid,phone,wordsId,kind}){ const T=useTheme(), last=stops.length-1, pc=Math.max(0,Math.min(100,at/last*100)), near=Math.round(at), short=l=>SellerDNA.short(l);
+  const hue=(x,a)=>`hsla(${Math.round(20+x*24)},${Math.round(56+x*34)}%,${Math.round(42+x*24)}%,${a==null?1:a})`, here=hue(pc/100), all=`linear-gradient(90deg, ${hue(0)}, ${hue(0.5)}, ${hue(1)})`, top=mix?Math.max(...mix):0;
+  return <div data-testid={testid} data-at={at.toFixed(2)} role="img" aria-label={`${title}: ${words}`} style={{minWidth:0}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}><span data-cap style={{..._sCaps,fontSize:'10px',color:T.mid}}>{title}</span>{by&&<span style={{fontSize:'11px',fontFamily:C.P,color:T.mid}}>{by}</span>}</div>
+    <div data-testid={wordsId} data-kind={kind} style={{fontSize:phone?'15px':'17px',fontWeight:500,fontFamily:C.P,color:'#fff',lineHeight:1.25,marginTop:4,backgroundImage:all,WebkitBackgroundClip:'text',backgroundClip:'text',WebkitTextFillColor:'transparent'}}>{words}</div>
+    <div style={{position:'relative',height:34,margin:'2px 9px 0'}}>
+      <div style={{position:'absolute',left:0,right:0,top:17,height:3,marginTop:-1.5,borderRadius:3,background:all,opacity:0.22}}/>
+      {!mix&&<div style={{position:'absolute',left:0,width:`${pc}%`,top:17,height:3,marginTop:-1.5,borderRadius:3,background:`linear-gradient(90deg, ${hue(0)}, ${here})`,boxShadow:`0 0 14px ${hue(pc/100,0.8)}`}}/>}
+      {stops.map((st,k)=>{ const x=k/last, sh=mix?mix[k]:0, lit=mix?sh>=0.2:x*100<=pc+0.5, d=mix?6+Math.round(14*(top?sh/top:0)):lit?7:5;
+        return <span key={st[0]} aria-hidden="true" style={{position:'absolute',left:`${x*100}%`,top:17,width:d,height:d,borderRadius:'50%',transform:'translate(-50%,-50%)',background:mix?hue(x,0.35+0.65*(top?sh/top:0)):lit?hue(x):'#0b0b0b',border:!mix&&!lit?'1px solid rgba(255,255,255,0.3)':'none',boxShadow:mix&&lit?`0 0 0 4px ${hue(x,0.16)}, 0 0 18px ${hue(x,0.75)}`:'none'}}/>; })}
+      {!mix&&<><span aria-hidden="true" style={{position:'absolute',left:`${pc}%`,top:17,width:38,height:38,borderRadius:'50%',transform:'translate(-50%,-50%)',background:`radial-gradient(circle, ${hue(pc/100,0.5)} 0%, transparent 66%)`}}/>
+        <span data-testid={testid&&testid+'-at'} aria-hidden="true" style={{position:'absolute',left:`${pc}%`,top:17,width:16,height:16,borderRadius:'50%',transform:'translate(-50%,-50%)',background:`radial-gradient(circle at 35% 30%, #fff 0%, #fff 38%, ${here} 100%)`,boxShadow:`0 0 0 2px #0b0b0b, 0 0 0 3.5px ${here}, 0 0 20px ${here}`}}/></>}</div>
+    <div style={{display:'grid',gridTemplateColumns:`repeat(${stops.length},minmax(0,1fr))`,gap:4,marginTop:2}}>{stops.map((st,k)=>{ const on=mix?mix[k]>=0.2:k===near, a=k===0?'left':k===last?'right':'center';
+      return <div key={st[0]} style={{textAlign:a,minWidth:0}}><div style={{fontSize:phone?'10px':'11px',fontFamily:C.P,lineHeight:1.25,color:on?T.ink:T.mid,fontWeight:on?500:400}}>{short(st[1])}</div>
+        {mix&&<div style={{fontSize:'11px',fontFamily:C.P,fontWeight:on?500:400,color:on?hue(k/last):T.mid,marginTop:2}}>{Math.round(mix[k]*100)}%</div>}</div>; })}</div></div>; }
+/* The two profiles side by side: how the bottle list buys, and how the glass program buys. */
+function _SProfiles({phone,style}){ const P=SellerDNA.profile(), B=SellerDNA.btg(), by={rep:'Your pick',vinny:'Vinny’s read',figures:'From the list, an estimate'};
+  return <div data-testid="seller-profiles" style={{display:'grid',gridTemplateColumns:phone||!B?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?22:'18px 40px',...style}}>
+    <_SProfileBar testid="seller-profile-list" wordsId="seller-dna-kind" kind={P.id} title="Bottle list" stops={SellerDNA.KINDS} at={P.at} words={P.words} by={by[P.by]} phone={phone}/>
+    {B&&<_SProfileBar testid="seller-profile-glass" title={`By the glass · ${B.n} pours`} wordsId="seller-dna-btg" stops={SellerDNA.BTG} at={B.at} mix={B.mix} words={B.words} by={by[B.by]} phone={phone}/>}</div>; }
 /* How a score was reached, on its own: the six weighed parts for the next fit, the plain ledger for the earlier one. */
 function _SHow({f}){ const T=useTheme(), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
-  if(f.v2) return <div><_SParts f={f}/><_SPosition f={f}/></div>;
+  if(f.v2){ const head=(t,n,testid)=><div data-testid={testid} style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10,margin:'4px 0 6px'}}><span data-cap style={{..._sCaps,color:_sAcc()}}>{t}</span><span style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:n==null?T.mid:_sFit(n)}}>{n==null?'–':n}<span style={{color:T.mid,fontWeight:400,fontSize:13}}>{n==null?'':' of 100'}</span></span></div>;
+    return <div>{head('Bottle list fit',f.list,'seller-how-list')}<_SParts parts={f.parts} minus={f.minus} note={`Weighed for a ${f.profile.words} bottle list.`}/><_SPosition f={f}/>
+      <div style={{marginTop:16,paddingTop:12,borderTop:`1px solid ${_sLine}`}}>{head('By the glass fit',f.btg?f.btg.score:null,'seller-how-glass')}
+        {f.btg?<><_SParts testid="seller-parts-glass" parts={f.btg.parts} minus={f.btg.minus} note={`Weighed for a ${f.btg.strategy.words} glass program.`}/><_SGlassSums f={f}/></>:<div style={{...line,color:T.mid}}>{SellerDNA.btg()?'Not a wine for their glass list: a sweet pour or a size other than a bottle.':'They print nothing by the glass.'}</div>}</div></div>; }
   return <div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:r.pts>0?'#6FD79C':'#F58B7C'}}>{r.pts>0?'+':'−'}{Math.abs(r.pts)}</span>
       <span style={{flex:'1 1 220px',minWidth:0,...line,color:T.ink}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span></div>)}</div>; }
 /* The working opened from a score, in place. */
 function _SWhy({f}){ const T=useTheme();
   return <div data-testid="seller-why" style={{margin:'12px 0 2px',padding:'12px 12px 8px',border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.03)'}}>
-    <div style={{..._sCaps,color:T.mid,marginBottom:6}}>How it scores · {f.score} of 100</div><_SHow f={f}/></div>; }
+    <div style={{..._sCaps,color:T.mid,marginBottom:6}}>{f.v2?'How it scores':`How it scores · ${f.score} of 100`}</div><_SHow f={f}/></div>; }
 function _STag({text,tone}){ const col=tone||'#FFFFFF'; return <span data-pill style={{..._sCaps,fontSize:'11px',padding:'3px 8px',border:`1px solid ${_alpha(col,0.5)}`,background:_alpha(col,0.1),color:'#fff',whiteSpace:'nowrap'}}>{text}</span>; }
 const _S_TONE={swap:'#C9A6F5',ladder:'#9CC9F5',call:'#F2B84B',glass:'#6FD79C',dish:'#F58B7C',window:'#C9A6F5',mix:'#9CC9F5',format:'#8C8C92',house:'#D4A84B'};
 const _S_KIND={call:'Missing',ladder:'Price gaps',glass:'By the glass',dish:'Menu',mix:'Regions',window:'Windows',format:'Formats'};
@@ -107,11 +138,11 @@ function _SPitch({f,open,card}){ const T=useTheme(), acc=_sAcc(), phone=useLayou
 
 /* The next fit's ledger (SellerFit): six components, each a row with what it earned out of its weight and its strongest
    line, opening on a tap to every line under it. A glance says where the score comes from; the detail is one tap. */
-function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(null), line={fontSize:14,fontFamily:C.P,lineHeight:1.5};
+function _SParts({f,parts,minus,note,testid}){ parts=parts||f.parts; minus=minus||f.minus; const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(null), line={fontSize:14,fontFamily:C.P,lineHeight:1.5};
   const pt=n=><span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:n>0?'#6FD79C':n<0?'#F58B7C':T.mid}}>{n>0?'+':n<0?'−':''}{Math.abs(n)}</span>;
-  return <div data-testid="seller-parts">
-    <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:8}}>Weighed for a {String(f.kind.label).toLowerCase()} restaurant.</div>
-    {f.parts.map((p,k)=>{ const on=open===p.id, share=p.max?p.pts/p.max:0, col=_sFit(Math.round(share*100)), top=p.lines[0];
+  return <div data-testid={testid||"seller-parts"}>
+    <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginBottom:8}}>{note||`Weighed for a ${f.profile.words} bottle list.`}</div>
+    {parts.map((p,k)=>{ const on=open===p.id, share=p.max?p.pts/p.max:0, col=_sFit(Math.round(share*100)), top=p.lines[0];
       return <div key={p.id} data-testid="seller-part" data-part={p.id} style={{borderTop:k?`1px solid ${_sLine}`:'none'}}>
         <button type="button" aria-expanded={on} onClick={()=>setOpen(on?null:p.id)} style={{display:'block',width:'100%',textAlign:'left',background:'none',border:'none',padding:'9px 0',cursor:'pointer',color:T.ink}}>
           <div style={{display:'flex',gap:10,alignItems:'center'}}>
@@ -123,9 +154,18 @@ function _SParts({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.use
         {on&&<div style={{paddingBottom:8}}>{p.lines.map((r,j)=><div key={j} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'5px 0'}}>
           {pt(r.pts)}<span style={{flex:'1 1 220px',minWidth:0,...line,color:r.pts?T.ink:T.mid}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span>
           {r.more&&<div data-testid="seller-reason-story" style={{flex:'1 1 100%',margin:'6px 0 4px',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07)}}>{r.more.map((x,q)=><div key={q} style={{marginTop:q?10:0}}><div data-cap style={{..._sCaps,fontSize:'10px',color:acc}}>{x.h}</div><div style={{...line,color:T.ink,marginTop:3}}>{x.t}</div></div>)}</div>}</div>)}</div>}</div>; })}
-    {f.minus.map((r,j)=><div key={j} data-testid="seller-minus" style={{display:'flex',gap:10,alignItems:'baseline',padding:'9px 0',borderTop:`1px solid ${_sLine}`}}>{pt(r.pts)}<span style={{flex:1,minWidth:0,...line,color:T.ink}}>{r.text}</span></div>)}
+    {minus.map((r,j)=><div key={j} data-testid="seller-minus" style={{display:'flex',gap:10,alignItems:'baseline',padding:'9px 0',borderTop:`1px solid ${_sLine}`}}>{pt(r.pts)}<span style={{flex:1,minWidth:0,...line,color:T.ink}}>{r.text}</span></div>)}
   </div>; }
 
+/* The glass maths: what a pour costs them and earns them, said to be an estimate (their own costs aren't ours to know). */
+function _SGlassSums({f}){ const T=useTheme(), x=f.btg&&f.btg.sums; if(!x) return null; const A=n=>SellerCatalogue.money(n,2), M=n=>TeamData.money(Math.round(n));
+  const cell=(l,v)=><div style={{minWidth:0}}><div data-cap style={{..._sCaps,fontSize:'10px',color:T.mid}}>{l}</div><div style={{fontSize:15,fontFamily:C.P,color:T.ink,marginTop:2}}>{v}</div></div>;
+  return <div data-testid="seller-glass-sums" style={{marginTop:12,padding:'12px 14px',border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.03)'}}>
+    <div data-cap style={{..._sCaps,fontSize:'10px',color:_sAcc(),marginBottom:8}}>The glass maths · an estimate</div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(104px,1fr))',gap:'10px 14px'}}>
+      {cell('Bottle costs them',A(x.cost))}{cell('Glass at',M(x.glass))}{cell(`Glasses, ${x.size||'a bottle'}`,x.glasses)}{cell('Cost a glass',A(x.per))}{cell('Profit a glass',`${A(x.profit)} · ${Math.round(x.margin*100)}%`)}{cell('Profit a bottle',M(x.bottle))}</div>
+    {f.btg.replaces&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.45,marginTop:9}}>Against {TeamData.nick(f.btg.replaces)}, which they pour at {M(x.theirs)}. What they pay for that wine isn't ours to know.</div>}
+    {f.btg.thin&&<div data-testid="seller-glass-thin" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',lineHeight:1.45,marginTop:6}}>Stock is thin for a pour that runs every night: check supply before offering it as one.</div>}</div>; }
 /* How the producer is positioned, and the agency's own word on it: one line, with the five steps a tap away. */
 function _SPosition({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), pos=SellerPosition.of(f.item), by={agency:'Set by you',vinny:"Vinny's estimate",figures:'Placed by its prices'}[pos.by];
   return <div data-testid="seller-position" style={{marginTop:14,paddingTop:12,borderTop:`1px solid ${_sLine}`}}>
@@ -188,7 +228,7 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
         </_SCard>
         <div style={{display:'flex',flexDirection:'column',gap:16,minWidth:0}}>
           <_SCard fold startShut={two} title="How to read the fit" summary="The reasons for a bottle added up, from red at 0 to green at 100; not a forecast of a sale" testid="seller-how">
-            <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.55}}>{SellerMatch.v2()?`Fit weighs a bottle six ways against their own list: how alike it is, price and profit, where it would go, food, exclusivity and what there is to tell. Weighed for a ${String(SellerDNA.kind().label).toLowerCase()} restaurant.`:'Fit is the reasons for a bottle added up, less what counts against it.'} It is not a forecast of a sale: there is no sales history behind it yet.</div>
+            <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.55}}>{SellerMatch.v2()?`Every bottle has two scores. List is how it fits their bottle list, weighed six ways for how that list buys. Glass is how it fits their glass program, weighed eight ways for how the pours are bought; a dash means it isn't a pour here. The shortlist goes by the better of the two.`:'Fit is the reasons for a bottle added up, less what counts against it.'} It is not a forecast of a sale: there is no sales history behind it yet.</div>
             <div style={{height:10,margin:'12px 0 4px',background:`linear-gradient(90deg, ${[0,25,50,75,100].map(s=>_sFit(s)).join(', ')})`}}/>
             <div style={{display:'flex',justifyContent:'space-between',fontSize:12,fontFamily:C.P,color:T.mid}}><span>0</span><span>{SellerMatch.SHOW} worth showing</span><span>{SellerMatch.LEAD} lead with it</span><span>100</span></div>
             <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.55,margin:'12px 0 10px'}}>Every line is marked with what it rests on. Where a bottle lands on their list, and its body and tannin, are our estimates.</div>

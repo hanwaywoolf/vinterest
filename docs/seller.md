@@ -656,6 +656,31 @@ Prestige & Exclusivity Driven. A restaurant can sit between two, and by the glas
 sit somewhere different with their own weights. Carey's design: one horizontal bar, copper to gold, the five named from
 left to right and a marker where the restaurant sits, never red to green, since no profile is worse than another.
 
-Nothing is built. The proposal, with how a buyer buys and where that goes across Agency, is on the internal page
+The profiles and the two fits below are built; the rest of the proposal isn't. The proposal, with how a buyer buys and where that goes across Agency, is on the internal page
 (`site/teams/_internal-buying.html`), where Martin answers its six questions; his answers are rows of `agency_feedback`
 under tab `release-notes` with targets `b-ask li 1` to `b-ask li 6`.
+
+## Two fits: the bottle list and by the glass (8 Dec 2026)
+
+From Martin's "BTG – Buying Strategy, Profiles & Fit Scoring". Carey: the glass program doesn't sit on the bottle
+list's bar, so the two are scored and drawn apart. Fit 2.0 prospects only (`SellerMatch.v2()`).
+
+- **Profiles.** `SellerDNA.KINDS` keeps its ids and takes Martin's names (Value & Volume Driven, Consumer Driven,
+  Balanced & Curated, Quality & Discovery Driven, Prestige & Exclusivity Driven). `SellerDNA.profile()` places the
+  bottle list between two (`at`, `mix`) and `SellerFit.weights()` blends the two weight rows by that mix.
+- **Glass strategies.** `SellerDNA.BTG`: value, familiar, balanced, discovery, premium. `SellerDNA.btg()` reads shares
+  of each from the pours alone (`pours()`, each with a `purpose`: house, core, discovery, premium, sparkling), a
+  hand-set formula; the rep's pick (`setBtg`, `note('btg')`) replaces it. `SellerFit.btgWeights()` blends
+  `BTG_WEIGHTS` (Martin's five rows, eight parts adding to 100) by those shares.
+- **Two scores.** `fit(i)` returns `list` (the six-part bottle score, with no glass points in it) and `btg`
+  (`score`, eight `parts`, `minus`, `replaces`, `sums`), and `score` is the better of the two with `by` saying which.
+  A sweet or fortified wine, or a size other than 750ml, has no glass fit. A pour of the same kind already on their
+  list is what ours would replace and never a penalty (`REPLACE`, `POUR_NEW`).
+- **The glass maths.** `btg.sums`: cost, glass price, glasses per bottle (`SellerMarket.get().glass`: five 5oz, four
+  175ml in the UK), gross profit per glass and per bottle, margin. Estimates, and labelled so.
+- **Screens.** `_SScore` shows List and Glass tiles; `_SProfiles` on the DNA card draws the bottle list as a lit point
+  on a copper-to-gold range and the glass program as five nodes sized by share; How it scores has a block for each fit
+  and `_SGlassSums`. Under the aim A glass pour the shortlist ranks by the glass score.
+
+Not built: data confidence as a fourth measurement, Vinny's DNA read choosing the glass strategy, pitches written
+from the glass fit, seasonal, tasting-menu and preservation purposes, and the website's pictures (still the old labels).
