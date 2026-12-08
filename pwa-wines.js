@@ -28,6 +28,9 @@ const WineHistory = {
       if(!nv(w)) return;
       const dated=out.map((d,j)=>j).filter(j=>!drop.has(j)&&!nv(out[j])&&this.same(out[j],w));
       if(dated.length!==1) return;
+      // Two ratings that differ are two bottles (a yearless one and a year picked by search), so
+      // neither rating is lost to the other.
+      if(w.rating>0&&out[dated[0]].rating>0&&w.rating!==out[dated[0]].rating) return;
       const j=dated[0], newer=i<j;
       out[j]={...(newer?this._merge(w,out[j]):this._merge(out[j],w)),vintage:out[j].vintage};
       drop.add(i);
@@ -78,6 +81,10 @@ const WineHistory = {
     // year: ScanFlow.resolve); two different years stay two wines.
     const va=this._vintageKey(a.vintage), vb=this._vintageKey(b.vintage);
     if(va!==vb&&va!=='nv'&&vb!=='nv') return false;
+    // A wine found by name (WineSearch) has the year they chose, or none on purpose: it's only the
+    // saved bottle of that same year, never a yearless entry standing in for any year. The flag
+    // lives on the searched wine only; track and add drop it before saving.
+    if((a.exact_year||b.exact_year)&&va!==vb) return false;
     if(this._t(a)&&this._t(b)&&this._t(a)!==this._t(b)) return false;
     // A year inside the name ("Viña Ardanza Reserva 2020") isn't part of the name; a tier word
     // (Reserva, Crianza…) that only one reading has is forgiven, since a label read sometimes
@@ -121,7 +128,7 @@ const WineHistory = {
       if(!(Date.now()-last<this.SAME_OCCASION_MS)) wines[idx].times_consumed = (wines[idx].times_consumed||1) + 1;
       wines[idx].last_scanned = now;
     } else {
-      wines.unshift({...wine, rating:0, times_consumed:1, scanned_at:now, last_scanned:now});
+      const {exact_year,...keep}=wine; wines.unshift({...keep, rating:0, times_consumed:1, scanned_at:now, last_scanned:now});
     }
     this.save(wines);
   },
@@ -135,7 +142,7 @@ const WineHistory = {
       // another scan, so times_consumed stays put. Only track() counts scans.
       if(rating>0) wines[idx].rating = rating;
     } else {
-      wines.unshift({...wine, rating:rating||0, times_consumed:1, scanned_at:now, last_scanned:now});
+      const {exact_year,...keep}=wine; wines.unshift({...keep, rating:rating||0, times_consumed:1, scanned_at:now, last_scanned:now});
     }
     this.save(wines);
     if(rating>0){ try{ GrapeUnlocks.unlockViaRating((wine.grapes||[])[0]); }catch(e){} }

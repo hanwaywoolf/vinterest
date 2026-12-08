@@ -76,7 +76,8 @@ const WineSearch = {
 
   // Opens a picked wine on the scan screen's result, as a look rather than a scan (source 'search').
   open(w, vintage, nav) {
-    const wine = { ...w, vintage: vintage || 0, confidence: 'high' };
+    // exact_year: the year picked (or none) is the bottle; a saved yearless entry doesn't stand in for it.
+    const wine = { ...w, vintage: vintage || 0, confidence: 'high', exact_year: true };
     Handoff.openWine({ demo: false, source: 'search', wine });
     nav('identified');
   },
