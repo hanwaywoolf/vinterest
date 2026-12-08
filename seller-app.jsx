@@ -63,7 +63,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
       {card&&<ScreenErrorBoundary><SellerWineCard id={card} close={()=>setCard(null)} open={setCard}/></ScreenErrorBoundary>}
       {intake?<ScreenErrorBoundary><SellerIntakeScreen close={()=>setIntake(false)} done={built} start={typeof intake==='object'?intake:null}/></ScreenErrorBoundary>
         :!account&&<ScreenErrorBoundary><SellerAskVinny tab={at} card={card} show={setCard} ctl={phone?askCtl:null}/></ScreenErrorBoundary>}
-      <ScreenErrorBoundary><SellerNotices phone={phone} lift={!intake&&!account} can={k=>!phone||SELLER_PHONE.some(t=>t.k===(k==='brief'?'sheet':k))} go={k=>{ go(phone&&k==='brief'?'sheet':k); setAccount(false); }}/></ScreenErrorBoundary>
+      <ScreenErrorBoundary><SellerNotices phone={phone} lift={!intake&&!account} can={k=>/^open:/.test(k)||!phone||SELLER_PHONE.some(t=>t.k===(k==='brief'?'sheet':k))} go={k=>{ setAccount(false); if(/^open:/.test(k)){ if(SellerProspect.open(k.slice(5))) built(); return; } go(phone&&k==='brief'?'sheet':k); }}/></ScreenErrorBoundary>
       <ScreenErrorBoundary><SellerFeedbackLayer tab={at} tabName={(tabs.find(t=>t.k===at)||{}).label} card={card}/></ScreenErrorBoundary>
       <ScreenErrorBoundary><SellerFeedbackMarks tab={at}/></ScreenErrorBoundary>
       {notes&&<ScreenErrorBoundary><SellerFeedbackList close={()=>setNotes(false)}/></ScreenErrorBoundary>}

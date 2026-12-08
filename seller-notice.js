@@ -11,7 +11,7 @@ const SellerNotice={
   _tell(){ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-notice')); }catch(e){} },
   /* say(text,{go,label,warn}): `go` is a tab the notice links to. Resolves to the notice. */
   say(text,opt={}){ const t=String(text||'').trim(); if(!t) return null;
-    const n={id:++this._n,text:t,go:opt.go||null,label:opt.label||null,warn:!!opt.warn,at:Date.now(),up:true};
+    const n={id:++this._n,text:t,go:opt.go||null,label:opt.label||null,warn:!!opt.warn,stay:!!opt.stay,at:Date.now(),up:true};
     this._all=[...this._all,n].slice(-this.KEEP); this._tell(); return n; },
   dismiss(id){ let hit=false; this._all=this._all.map(n=>n.id===id&&n.up?(hit=true,{...n,up:false}):n); if(hit) this._tell(); },
   clear(){ if(!this._all.length) return; this._all=[]; this._tell(); },
@@ -32,6 +32,8 @@ const SellerNotice={
   added(name,what,n,bad){ this.say(`${n} more from the ${what} ${n===1?'is':'are'} in for ${name||'this prospect'}${bad?`, but ${bad} part${bad===1?'':'s'} of the file couldn't be read`:''}.`,{go:'lists',label:'Open their lists',warn:!!bad}); },
     finished(name,rep){ const l=this._left(rep); if(l) this.say(`I still couldn't read ${l} for ${name||'this prospect'}. Try again in a few minutes.`,{go:'brief',label:'Open the brief',warn:true});
     else this.say(`${name||'The prospect'}'s list and menu are read in full now. The scores and pairings have moved with it.`,{go:'brief',label:'Open the brief'}); },
+  /* A prospect built while the rep was elsewhere: the notice opens it, and the brief is written then. */
+  ready(name,id,rep){ const l=this._left(rep); this.say(`${name||'The prospect'} is ready: ${this._n2((rep&&rep.wines)||0,'wine')} read${rep&&rep.dishes?` and ${this._n2(rep.dishes,'dish','dishes')} paired`:''}.${l?` I couldn't finish ${l}; finish the reading from the Brief.`:''} Open it and I'll write the brief.`,{go:'open:'+id,label:'Open '+(name||'it'),warn:!!l,stay:true}); },
   buildFailed(e){ this.say(this._why(e,"The prospect couldn't be built just now."),{warn:true}); },
   brief(r){ const rep=(r&&r.report)||{}; let left=0; try{ left=SellerVinny.missing().bottles.length; }catch(e){}
     this.say(`The pitches for ${this._venue()} are written: ${rep.bottles||0} of ${Math.max(rep.asked||0,(rep.bottles||0)+left)||rep.bottles||0} bottles.${left?` ${this._n2(left,'bottle')} still to write.`:''}`,{go:'shortlist',label:'See the shortlist',warn:!!left}); },

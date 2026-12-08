@@ -74,7 +74,7 @@ function _SHow({f}){ const T=useTheme(), line={fontSize:14,fontFamily:C.P,color:
   if(f.v2){ const head=(t,n,testid)=><div data-testid={testid} style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10,margin:'4px 0 6px'}}><span data-cap style={{..._sCaps,color:_sAcc()}}>{t}</span><span style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:n==null?T.mid:_sFit(n)}}>{n==null?'–':n}<span style={{color:T.mid,fontWeight:400,fontSize:13}}>{n==null?'':' of 100'}</span></span></div>;
     return <div>{head('Bottle list fit',f.list,'seller-how-list')}<_SParts parts={f.parts} minus={f.minus} note={`Weighed for a ${f.profile.words} bottle list.`}/><_SPosition f={f}/>
       <div style={{marginTop:16,paddingTop:12,borderTop:`1px solid ${_sLine}`}}>{head('By the glass fit',f.btg?f.btg.score:null,'seller-how-glass')}
-        {f.btg?<><_SParts testid="seller-parts-glass" parts={f.btg.parts} minus={f.btg.minus} note={`Weighed for a ${f.btg.strategy.words} glass program.`}/><_SGlassSums f={f}/></>:<div style={{...line,color:T.mid}}>{SellerDNA.btg()?'Not a wine for their glass list: a sweet pour or a size other than a bottle.':'They print nothing by the glass.'}</div>}</div></div>; }
+        {f.btg?<><_SParts testid="seller-parts-glass" parts={f.btg.parts} minus={f.btg.minus} note={`Weighed for a ${f.btg.strategy.words} glass program.`}/><_SGlassSums f={f}/></>:<div style={{...line,color:T.mid}}>{f.noGlass?<span data-testid="seller-no-glass">Not a glass pour here: it would be about {TeamData.money(Math.round(f.noGlass.glass))} a glass, and their dearest {f.noGlass.kind?f.noGlass.kind+' ':''}pour is {TeamData.money(Math.round(f.noGlass.top))}.</span>:SellerDNA.btg()?'Not a wine for their glass list: a sweet pour or a size other than a bottle.':'They print nothing by the glass.'}</div>}</div></div>; }
   return <div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:r.pts>0?'#6FD79C':'#F58B7C'}}>{r.pts>0?'+':'−'}{Math.abs(r.pts)}</span>
       <span style={{flex:'1 1 220px',minWidth:0,...line,color:T.ink}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span></div>)}</div>; }
@@ -503,7 +503,7 @@ function _SAskWine({item,onClick}){ const T=useTheme(), f=SellerCatalogue.format
    open (bottom right above Ask Vinny; down from the top on a phone), goes by itself after a few seconds or on its ×,
    and can carry one link to where the result is. A pointer or a finger resting on one keeps it up. */
 function _SNotice({n,go,can,phone}){ const T=useTheme(), acc=_sAcc(), [hold,setHold]=React.useState(false), col=n.warn?'#F2B84B':acc;
-  React.useEffect(()=>{ if(hold) return; const t=setTimeout(()=>SellerNotice.dismiss(n.id),SellerNotice.ms(n)); return ()=>clearTimeout(t); },[hold,n.id]);
+  React.useEffect(()=>{ if(hold||n.stay) return; const t=setTimeout(()=>SellerNotice.dismiss(n.id),SellerNotice.ms(n)); return ()=>clearTimeout(t); },[hold,n.id]);
   return <div data-testid="seller-notice" data-warn={n.warn?'1':'0'} role="status" onMouseEnter={()=>setHold(true)} onMouseLeave={()=>setHold(false)} onTouchStart={()=>setHold(true)}
     style={{pointerEvents:'auto',display:'flex',gap:12,alignItems:'flex-start',padding:'12px 12px 12px 14px',background:'#0c0c0d',border:`1px solid ${_alpha(col,0.55)}`,borderLeft:`3px solid ${col}`,boxShadow:'0 10px 40px rgba(0,0,0,0.7)',color:T.ink,animation:`${phone?'sNoticeDown':'sNoticeUp'} .28s ease both`}}>
     <div style={{flex:1,minWidth:0}}>
@@ -585,6 +585,7 @@ function _SFiles({label,need,hint,files,add,drop,testid,put}){ const T=useTheme(
   </div>; }
 function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc(), I=SellerIntake, phone=useLayoutSize()==='phone';
   const [form,setForm]=React.useState({name:(start&&start.name)||'',city:(start&&start.city)||'',region:'',currency:SellerMarket.get().currency}), [files,setFiles]=React.useState({list:[],menu:[],drinks:[]}), [step,setStep]=React.useState('form'), [prog,setProg]=React.useState({}), [res,setRes]=React.useState(null), [err,setErr]=React.useState(null);
+  const [bld,setBld]=React.useState(null); React.useEffect(()=>{ const h=()=>setBld(I.building?{...I.building}:null); window.addEventListener('vinterest:seller-building',h); return ()=>window.removeEventListener('vinterest:seller-building',h); },[]);
   const [off,setOff]=React.useState([]), [site,setSite]=React.useState(''), [web,setWeb]=React.useState({busy:false,step:'',err:null,got:null});
   const fromWeb=()=>{ const a=site.trim(); if(!a||web.busy) return; setWeb({busy:true,step:'Opening their website',err:null,got:null});
     I.web(a,t=>setWeb(w=>({...w,step:t}))).then(r=>{ const fs={list:[...files.list,...r.found.list],menu:[...files.menu,...r.found.menu],drinks:[...files.drinks,...r.found.drinks]}, fm={...form,name:form.name||r.name,city:form.city||(r.place&&r.place.city)||'',region:form.region||(r.place&&r.place.region)||''};
@@ -613,7 +614,7 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
       setOff(I.menus(p).filter(m=>m.off).map(m=>m.name)); setRes({p,r,got,form:form2}); setStep('review'); SellerNotice.read(form2.name.trim(),r); }
     catch(e){ setErr((e&&e.message)||'The files could not be read just now.'); setStep('form'); SellerNotice.readFailed(e); } };
   const build=async()=>{ setErr(null); setStep('building');
-    try{ const rep=await I.build(I.without(res.p,off)); done(rep); }
+    try{ const rep=await I.build(I.without(res.p,off)); if(!rep.away) done(rep); }
     catch(e){ setErr((e&&e.message)||'The prospect could not be built just now.'); setStep('review'); } };
   const inp={background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,padding:'11px 12px',fontSize:'16px',fontFamily:C.P,outline:'none',width:'100%',minWidth:0}, lab={..._sCaps,fontSize:'10px',color:T.mid,display:'block',marginBottom:6};
   const head=(k,t)=><div style={{marginBottom:20}}><div style={{..._sCaps,color:acc}}>{k}</div><div style={{fontSize:28,fontWeight:300,fontFamily:C.P,color:T.ink,lineHeight:1.2,marginTop:6}}>{t}</div></div>;
@@ -694,7 +695,9 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
         </_SCard>}
         {err&&<div data-testid="seller-intake-error" style={{marginTop:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>{err}</div>}
         <div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',marginTop:22}}>
-          {step==='building'?<span data-testid="seller-intake-building" style={{fontSize:15,fontFamily:C.P,color:acc,lineHeight:1.5}}>Working out each wine's style and what you'd pour with each dish, then matching our catalogue… under a minute</span>
+          {step==='building'?<div data-testid="seller-intake-building" style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:15,fontFamily:C.P,color:acc,lineHeight:1.5}}>Working out each wine's style{res.r.dishes?" and what you'd pour with each dish":''}, then matching our catalogue… <span data-testid="seller-intake-eta">{I.eta(res.p).words}</span> for {res.r.wines.toLocaleString('en')} wines{bld&&bld.total?<span data-testid="seller-intake-progress" style={{color:T.ink2}}> · {bld.did} of {bld.total} parts done</span>:null}</div>
+              {I.eta(res.p).secs>75&&<div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',marginTop:12}}><TeamBtn onClick={()=>{ I.leave(); close(); }} testid="seller-intake-leave">Carry on, Vinny will tell me</TeamBtn><span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>It keeps going in this tab. Keep the tab open.</span></div>}</div>
             :<React.Fragment><TeamBtn primary solid onClick={build} testid="seller-intake-build">Build the brief</TeamBtn><TeamBtn onClick={()=>{ setRes(null); setStep('form'); }} testid="seller-intake-again">Start again</TeamBtn></React.Fragment>}
         </div>
       </div>}

@@ -40,8 +40,8 @@ const SellerProspect={
   saved(){ return Object.entries(this._all().items).map(([id,x])=>({id,name:x.p.venue.name,city:x.p.venue.city||'',wines:(x.p.wines||[]).length,dishes:(x.p.dishes||[]).length,at:x.at,written:!!this._brief(x),by:x.by||'',shared:!!x.cloud})).sort((a,b)=>b.at-a.at); },
   openId(){ return this.uploaded()&&this._put?this._put.id||null:this.seed; },
   lastOpen(){ const a=this._all(); return a.open&&(a.open==='eloise'||a.items[a.open])?a.open:null; },
-  keep(p){ p=p||this._put; if(!p) return false; if(!p.id){ p.id='p-'+TeamData._slug(p.venue.name).slice(0,40)+'-'+Date.now().toString(36); try{ SellerCosts.claim(p.id,p.venue.name); }catch(e){} }
-    const a=this._all(), was=a.items[p.id]; a.items[p.id]={...(was||{}),p,brief:was?was.brief:null,at:was?was.at:Date.now()}; a.open=p.id; const ok=this._write(a); this._up(p.id); return ok; },
+  keep(p,opt){ p=p||this._put; if(!p) return false; if(!p.id){ p.id='p-'+TeamData._slug(p.venue.name).slice(0,40)+'-'+Date.now().toString(36); try{ SellerCosts.claim(p.id,p.venue.name); }catch(e){} }
+    const a=this._all(), was=a.items[p.id]; a.items[p.id]={...(was||{}),p,brief:was?was.brief:null,at:was?was.at:Date.now()}; if(!(opt&&opt.quiet)) a.open=p.id; const ok=this._write(a); this._up(p.id); return ok; },
   keepBrief(doc){ if(!this.uploaded()||!this._put||!this._put.id) return; const a=this._all(), x=a.items[this._put.id]; if(!x) return; const g=this._ag(), same=JSON.stringify(this._brief(x))===JSON.stringify(doc||null); if(g){ x.briefs={...(x.briefs||{})}; if(doc) x.briefs[g]=doc; else delete x.briefs[g]; } else x.brief=doc||null; this._write(a); if(!same) this._up(this._put.id,true); },
   /* ---- the shared space (SellerCloud): what's kept here goes up, what's there comes down ----
      Each kept prospect carries `cloud`, the server's stamp for the copy this device last had in step, and `by`, who
@@ -114,7 +114,7 @@ const SellerProspect={
     ((j&&j.wines)||[]).forEach(x=>{ if(!x||!ok.has(x.id)) return; const b=this._n(x.body,1,5), a=this._n(x.acid,1,5), t=this._n(x.tannin,0,5), s=this._n(x.sweet,1,5);
       if(b&&a&&t!=null&&s) styles[x.id]={body:b,acid:a,tannin:t,sweet:s}; const r=Math.round(+x.retail); if(Number.isFinite(r)&&r>0) retail[x.id]=r; });
     return {styles,retail}; },
-  cleanDishes(j,ds){ const ok=new Set(ds.map(d=>d.id)), W=id=>TeamData.wine(String(id||'')), out={}, s=x=>String(x||'').replace(/\s+/g,' ').trim();
+  cleanDishes(j,ds,find){ const ok=new Set(ds.map(d=>d.id)), W=find||(id=>TeamData.wine(String(id||''))), out={}, s=x=>String(x||'').replace(/\s+/g,' ').trim();
     ((j&&j.dishes)||[]).forEach(x=>{ if(!x||!ok.has(x.id)) return; const best=(Array.isArray(x.best)?x.best:[]).filter(b=>b&&W(b.id)).slice(0,3).map(b=>({id:b.id,why:s(b.why)})); if(!best.length) return;
       const g=W(x.glass), av=W(x.avoid); out[x.id]={best,...(g&&TeamData.byGlass(g)?{glass:{id:g.id}}:{}),...(av&&!best.some(b=>b.id===av.id)?{avoid:{id:av.id}}:{})}; });
     return out; },
@@ -145,8 +145,13 @@ const SellerProspect={
     const dt=_loadTextSync('prompts/seller-prospect-dishes.txt').replace('{{list}}',list);
     window.addEventListener('vinterest:claude-usage',hear);
     try{ const styles={...(old&&old.styles)}, retail={...(old&&old.retail)}, pairings={...(old&&old.pairings)}, unread={wines:[],dishes:[]};
-      (await this._pool(chunk(ws,this.WINES_PER).map(part=>()=>ask(wt.replace('{{wines}}',part.map(w=>this._wineLine(w)).join('\n'))).then(j=>{ if(!j) unread.wines.push(...part.map(w=>w.id)); return this.cleanWines(j,part); })),this.AT_ONCE)).forEach(r=>{ Object.assign(styles,r.styles); Object.assign(retail,r.retail); });
-      const parts=chunk(ds,this.DISHES_PER), line=d=>`${d.id} | ${d.name} | ${d.section||''} | ${d.desc||''} | ${d.price||''}`, one=part=>ask(dt.replace('{{dishes}}',part.map(line).join('\n'))).then(j=>{ if(!j) unread.dishes.push(...part.map(d=>d.id)); return this.cleanDishes(j,part); });
+      // Every prompt is made here, before the first call, and wines are looked up in what was read at the start: a
+      // prospect being built may stop being the one open (SellerIntake.build puts the rep's own back on screen).
+      const line=d=>`${d.id} | ${d.name} | ${d.section||''} | ${d.desc||''} | ${d.price||''}`, byId=new Map(allW.map(w=>[w.id,w])), find=id=>byId.get(String(id||''))||null;
+      const wJobs=chunk(ws,this.WINES_PER).map(part=>({part,prompt:wt.replace('{{wines}}',part.map(w=>this._wineLine(w)).join('\n'))})), dJobs=chunk(ds,this.DISHES_PER).map(part=>({part,prompt:dt.replace('{{dishes}}',part.map(line).join('\n'))}));
+      const total=wJobs.length+dJobs.length; let did=0; const step=()=>{ did++; try{ opts.onStep&&opts.onStep(did,total); }catch(e){} }; try{ opts.onStep&&opts.onStep(0,total); }catch(e){}
+      (await this._pool(wJobs.map(({part,prompt})=>()=>ask(prompt).then(j=>{ step(); if(!j) unread.wines.push(...part.map(w=>w.id)); return this.cleanWines(j,part); })),this.AT_ONCE)).forEach(r=>{ Object.assign(styles,r.styles); Object.assign(retail,r.retail); });
+      const parts=dJobs, one=({part,prompt})=>ask(prompt).then(j=>{ step(); if(!j) unread.dishes.push(...part.map(d=>d.id)); return this.cleanDishes(j,part,find); });
       if(parts.length){ Object.assign(pairings,await one(parts[0])); (await this._pool(parts.slice(1).map(part=>()=>one(part)),this.AT_ONCE)).forEach(r=>Object.assign(pairings,r)); }
       const left=unread.wines.length+unread.dishes.length;
       return {analysis:{at:Date.now(),styles,retail,pairings,unread},calls,report:{wines:allW.length,styled:Object.keys(styles).length,priced:Object.keys(retail).length,dishes:allD.length,paired:Object.keys(pairings).length,unreadWines:unread.wines.length,unreadDishes:unread.dishes.length,left,why:left?this.lastError:null}}; }

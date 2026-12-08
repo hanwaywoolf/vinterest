@@ -40,6 +40,10 @@ const SellerFit = {
   BTG_WEIGHTS:{value:[35,15,15,10,15,7,0,3],familiar:[30,20,15,10,10,10,2,3],balanced:[25,20,15,15,10,5,5,5],discovery:[20,25,15,15,10,2,8,5],premium:[15,30,15,10,5,2,13,10]},
   /* How a producer's positioning sits with each glass strategy, by SellerPosition's five steps. */
   AFF_VALUE:[1,0.9,0.5,0.15,0], AFF_PREMIUM:[0,0.15,0.5,0.9,1], REPLACE:0.55, REPLACE_LESS:0.15, REPLACE_ALIKE:0.15, POUR_NEW:0.35, STOCK_FULL:12, VERSATILE:12, MARGIN_FROM:0.6, MARGIN_SPAN:0.25,
+  /* Their own pours set where a glass of ours can land (Martin, 8 Dec 2026): the volume is at the low end, so a glass
+     scores best there and less the higher it sits; it may push a little past their dearest pour (GLASS_STRETCH) and
+     no further, and one in the top of their range (GLASS_TOP) or the stretch is never the pour to lead with. */
+  GLASS_STRETCH:1.15, GLASS_TOP:0.75,
   kind(){ return SellerDNA.kind(); },
   /* The bottle list's weights: the profile's own row, or two rows blended where the list sits between two profiles. */
   weights(){ const ids=SellerDNA.KINDS.map(k=>k[0]); return SellerDNA.blend(this.WEIGHTS,ids,SellerDNA.profile().mix); },
@@ -143,14 +147,22 @@ const SellerFit = {
     // By the glass, scored on its own: what a pour earns them, whether it is the kind of wine this glass program buys,
     // the pour of theirs it would replace, the menu, the stock behind it, and whether a guest orders it without help.
     // Carrying a wine like it is never held against it: a competitive replacement is the opening.
-    let btg=null; const B=pours?SellerDNA.btg():null;
-    if(B){ const GW=this.btgWeights(B), gp=this.BTG_PARTS.map(([id,label],k)=>({id,label,max:GW[k],pts:0,lines:[]})), G=Object.fromEntries(gp.map(p=>[p.id,p])), gfills=[], PL=SellerDNA.pours();
+    let btg=null, noGlass=null; const B=pours?SellerDNA.btg():null, PL0=B?SellerDNA.pours():null, same0=PL0?PL0.list.filter(x=>x.sh.colour===sh.colour&&x.sh.kind===sh.kind).map(x=>x.g).sort((a,b)=>a-b):[];
+    // The ceiling is their dearest pour of this kind (of any kind, where they pour fewer than two of it), and a little over.
+    const gtop=same0.length>=2?same0[same0.length-1]:gmax, gceil=gtop*this.GLASS_STRETCH;
+    if(B&&!sweet&&L.glass>gceil) noGlass={glass:L.glass,top:gtop,kind:same0.length>=2?low(sh.kind==='sparkling'?'sparkling':sh.colour||''):''};
+    if(B&&!noGlass){ const GW=this.btgWeights(B), gp=this.BTG_PARTS.map(([id,label],k)=>({id,label,max:GW[k],pts:0,lines:[]})), G=Object.fromEntries(gp.map(p=>[p.id,p])), gfills=[], PL=SellerDNA.pours();
       const gadd=(part,share,v,text,basis,o)=>{ const p=G[part]; p.lines.push({pts:Math.round(p.max*share*Math.max(0,Math.min(1,v))),text,basis,part:p.label}); if(o) gfills.push(o); };
       const g=L.glass, n=(SellerMarket.get().glass||{n:5}).n, per=i.price/n, gpg=g-per, margin=g?gpg/g:0, same=PL.list.filter(x=>x.sh.colour===sh.colour&&x.sh.kind===sh.kind).map(x=>x.g).sort((a,b)=>a-b);
       const lo=same.length?same[0]:gmin, hi=same.length?same[same.length-1]:gmax, mid=same.length?this._q(same,0.5):PL.mid, whose=same.length?`their ${low(sh.kind==='sparkling'?'sparkling':sh.colour||'')} pours`.replace('  ',' '):'their pours';
-      if(g>=gmin*0.9&&g<=gmax) gadd('price',0.4,g<=(near?near.g*0.97:mid*0.97)?1:g<=mid*1.1?0.7:0.5,`Pours at about ${$(g)} a glass; ${whose} run ${$(lo)} to ${$(hi)}`,'estimate');
-      else gadd('price',0.4,g<gmin?0.6:0.15,`About ${$(g)} a glass, ${g<gmin?'under their cheapest':'above their dearest'} pour`,'estimate');
-      gadd('price',0.35,(margin-this.MARGIN_FROM)/this.MARGIN_SPAN,`About ${$(gpg)} gross profit a glass (${Math.round(margin*100)}%), ${$(gpg*n)} a bottle`,'estimate');
+      // Where the glass sits in their own range: 0 at their cheapest pour, 1 at their dearest. The low end is where the volume is.
+      const gt=sweet?0:gtop>lo?(g-lo)/(gtop-lo):g>gtop?1.01:0, where=gt<=0.34?'at the low end of':gt<=0.67?'in the middle of':'at the top end of';
+      if(sweet) gadd('price',0.45,0.7,`Pours at about ${$(g)} a glass`,'estimate');
+      else if(g<lo) gadd('price',0.45,0.9,`About ${$(g)} a glass, under their cheapest ${same.length?whose.replace(/^their /,'').replace(/s$/,''):'pour'} (${$(lo)}): priced for volume`,'estimate');
+      else if(gtop<=lo&&g<=gtop) gadd('price',0.45,1,`About ${$(g)} a glass, the price of ${same.length===1?'the one '+whose.replace(/^their /,'').replace(/s$/,'')+' they have':whose}`,'estimate');
+      else if(g<=gtop) gadd('price',0.45,1-0.7*gt,`About ${$(g)} a glass, ${where} ${whose} (${$(lo)} to ${$(gtop)})${gt<=0.34?', where the volume is':''}`,'estimate');
+      else gadd('price',0.45,0.15,`About ${$(g)} a glass, a little above their dearest ${same.length>=2?whose.replace(/^their /,'').replace(/s$/,''):'pour'} (${$(gtop)}): a stretch for them`,'estimate');
+      gadd('price',0.3,(margin-this.MARGIN_FROM)/this.MARGIN_SPAN,`About ${$(gpg)} gross profit a glass (${Math.round(margin*100)}%), ${$(gpg*n)} a bottle`,'estimate');
       if(near&&g<near.g) gadd('price',0.25,1,`Poured at their ${$(near.g)} it earns ${$(near.g-g)} more a glass with no change to the menu`,'estimate');
       else if(near) gadd('price',0.25,0.7,'Sits at the price of the pour it would replace','estimate');
       else gadd('price',0.25,0.5,'No like-for-like pour of theirs to set its profit beside','estimate');
@@ -170,10 +182,11 @@ const SellerFit = {
       gp.forEach(p=>{ p.pts=Math.min(p.max,p.lines.reduce((a,l)=>a+l.pts,0)); p.lines.sort((a,b)=>b.pts-a.pts); });
       const gminus=[]; let gs=clamp(gp.reduce((a,p)=>a+p.pts,0));
       if(last&&gs>=M.LEAD){ gminus.push({pts:M.LEAD-1-gs,text:'Too little stock to lead with',basis:'sheet',part:'Supply'}); gs=M.LEAD-1; }
+      if(!sweet&&gt>this.GLASS_TOP&&gs>=M.LEAD){ gminus.push({pts:M.LEAD-1-gs,text:`Not the pour to lead with: at ${$(g)} it sits at the top of what they pour, and the volume is lower down`,basis:'estimate',part:'Price and profit'}); gs=M.LEAD-1; }
       btg={score:gs,word:M.word(gs),parts:gp,minus:gminus,strategy:B,thin,replaces:near?near.w:null,sums:{cost:i.price,glass:g,glasses:n,size:(SellerMarket.get().glass||{}).label||'',per,profit:gpg,bottle:gpg*n,margin,first:i.price?g/i.price:0,theirs:near?near.g:null}};
       gfills.forEach(o=>fills.push(o)); fills.sort((a,b)=>order(a)-order(b)); }
     // What the shortlist goes by is the better of the two: a bottle earns its place on the list or in the glass.
     const score=Math.max(list,btg?btg.score:0), lead=btg&&btg.score>list?btg:null;
     const reasons=[...(lead?lead.parts:parts).flatMap(p=>p.lines),...(lead?lead.minus:minus)].filter(r=>r.pts!==0).sort((a,b)=>b.pts-a.pts);
-    return {item:i,out:null,score,list,btg,by:lead?'glass':'list',word:M.word(score),reasons,fills,landing:L,shape:sh,suits,supply:sup,house,v2:true,parts,minus,position:pos,kind:K,profile:SellerDNA.profile()}; },
+    return {item:i,out:null,score,list,btg,by:lead?'glass':'list',word:M.word(score),reasons,fills,landing:L,shape:sh,suits,supply:sup,house,v2:true,noGlass,parts,minus,position:pos,kind:K,profile:SellerDNA.profile()}; },
 };

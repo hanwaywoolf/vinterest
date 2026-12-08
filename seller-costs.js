@@ -23,7 +23,7 @@ const SellerCosts={
   _write(a){ SellerDevice.set(this.KEY,JSON.stringify(a)); },
   _name(id){ try{ if(id===this.NEW) return ''; if(SellerProspect.openId()===id){ const p=SellerProspect.file(SellerProspect.seed); return (p&&p.venue&&p.venue.name)||''; } }catch(e){} return ''; },
   /* Whose cost a call is: a list read for a prospect that doesn't exist yet waits under NEW. */
-  subject(purpose){ try{ if((purpose==='seller_read'||purpose==='fetch')&&!SellerIntake._adding) return this.NEW; return SellerProspect.openId()||this.NEW; }catch(e){ return this.NEW; } },
+  subject(purpose){ try{ if((purpose==='seller_read'||purpose==='fetch')&&!SellerIntake._adding) return this.NEW; if(purpose==='seller_prospect'&&SellerIntake._building) return this.NEW; /* a prospect being built, not the one on screen */ return SellerProspect.openId()||this.NEW; }catch(e){ return this.NEW; } },
   _add(purpose,model,fn){ const a=this._all(), id=this.subject(purpose), e=a[id]=a[id]||{name:'',by:{},first:Date.now()}, k=model?purpose+'|'+model:purpose, b=e.by[k]=e.by[k]||{n:0};
     fn(b); e.last=Date.now(); e.name=this._name(id)||e.name||''; this._write(a); this._up(id); this._tell(); },
   note(u){ if(!u||!/^seller_/.test(u.purpose||'')||!u.usage) return; const x=u.usage;

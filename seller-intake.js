@@ -205,10 +205,33 @@ const SellerIntake={
     return {wines:p.wines.length,glass:p.wines.filter(w=>w.glass).length,dishes:p.dishes.length,cocktails:p.cocktails.length,spirits:p.bar?p.bar.spirits.length:0,beers:p.bar?p.bar.beers.length:0,unpriced:p.wines.filter(w=>!w.glass&&!w.bottle),
       failed:parts.filter(x=>x.failed),empty:parts.filter(x=>!x.failed&&!x.n),parts}; },
   /* Loads the prospect, has Seller read it, loads it again with that reading. Resolves to analyse()'s report. */
-  async build(p){ SellerProspect.put(p);
-    let r; try{ r=await SellerProspect.analyse(); }catch(e){ SellerNotice.buildFailed(e); throw e; } p.analysis=r.analysis; SellerProspect.put(p); SellerProspect.keep(p); // kept on this device from here on
+  /* How long building takes, from the size of what was read: a call per WINES_PER wines and per DISHES_PER dishes,
+     AT_ONCE at a time at about SECS_A_CALL each, and never faster than the Worker's limit on calls lets them through. */
+  SECS_A_CALL:40, LIMIT_CALLS:40, LIMIT_SECS:300,
+  eta(p){ const P=SellerProspect, calls=Math.ceil(((p&&p.wines)||[]).length/P.WINES_PER)+Math.ceil(((p&&p.dishes)||[]).length/P.DISHES_PER), secs=Math.max(calls*this.SECS_A_CALL/P.AT_ONCE,Math.floor(calls/this.LIMIT_CALLS)*this.LIMIT_SECS);
+    return {calls,secs,words:secs<=75?'under a minute':secs<150?'about two minutes':`about ${Math.round(secs/60)} minutes`}; },
+  /* A prospect being built: {name, did, total, eta, away}. `away` once the rep has left the screen to carry on. */
+  building:null,
+  _tellBuild(){ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-building')); }catch(e){} },
+  /* The rep leaves the screen: the build carries on in this tab, and Vinny says when it's ready. */
+  leave(){ const b=this.building; if(!b||b.away) return; b.away=true; this._tellBuild();
+    SellerNotice.say(`I'm still working through ${b.name}'s list, ${b.eta.words} in all. Carry on: I'll tell you when it's ready. Keep this tab open until then.`); },
+  /* Reads style and pours for a prospect just read, then keeps it. The prospect the rep had open goes back on screen
+     while the calls run, so a long list never leaves a half-read prospect in front of them. Still on the screen when
+     it finishes, the new prospect opens (resolves to the report, as before); gone away, it is kept and Vinny's notice
+     opens it. */
+  async build(p){ const prev=SellerProspect.openId(), name=(p.venue||{}).name||'The prospect';
+    this.building={name,did:0,total:0,eta:this.eta(p),away:false,at:Date.now()}; this._building=true; this._tellBuild();
+    SellerProspect.put(p);
+    const run=SellerProspect.analyse({onStep:(d,t)=>{ if(this.building){ this.building.did=d; this.building.total=t; this._tellBuild(); } }});
+    if(prev){ try{ SellerProspect.open(prev); }catch(e){} }
+    let r; try{ r=await run; }catch(e){ this.building=null; this._building=false; this._tellBuild(); SellerNotice.buildFailed(e); throw e; }
+    const away=this.building&&this.building.away; this.building=null; this._tellBuild();
+    p.analysis=r.analysis;
+    if(away){ SellerProspect.keep(p,{quiet:true}); this._building=false; SellerNotice.ready(name,p.id,r.report); return {...r.report,away:true,id:p.id}; }
+    SellerProspect.put(p); SellerProspect.keep(p); this._building=false; // kept on this device from here on
     if(typeof SellerAsk!=='undefined') SellerAsk.reset();
     if(typeof SellerVinny!=='undefined') SellerVinny.set(null); // also tells the page the prospect changed
-    SellerNotice.built((p.venue||{}).name,r.report);
+    SellerNotice.built(name,r.report);
     return r.report; },
 };
