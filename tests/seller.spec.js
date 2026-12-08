@@ -177,7 +177,13 @@ test('thin stock counts against a fit, cocktails are never dishes, and a long di
   await page.getByTestId('seller-tab-shortlist').click();
   const n = await page.evaluate(() => SellerMatch.brief().shortlist[0].pitch.pairings.length);
   const b = page.getByTestId('seller-bottle').first();
-  if (n > 3) { await expect(b.getByTestId('seller-pairing')).toHaveCount(3); await b.getByTestId('seller-pairing-all').click(); await expect(b.getByTestId('seller-pairing')).toHaveCount(n); }
+  // Written dishes lead, grouped by the menu's sections, mains first; the rest are names until Show all.
+  const lead = await page.evaluate(() => { const P = SellerMatch.brief().shortlist[0].pitch; return P.pairings.some(x => x.why) ? P.pairings.filter(x => x.why).length : Math.min(3, P.pairings.length); });
+  if (n > lead) { await expect(b.getByTestId('seller-pairing')).toHaveCount(lead); await b.getByTestId('seller-pairing-all').click(); await expect(b.getByTestId('seller-pairing')).toHaveCount(n); }
+  // Ranking: a main before a starter, never a sauce or an add-on; Vinny writes for no more than two of one section.
+  const rank = await page.evaluate(() => ({ main: SellerMatch.course({ section: 'TURF – CANADIAN PRIME' }), starter: SellerMatch.course({ section: 'APPETIZERS' }), side: SellerMatch.course({ section: 'STARCHES' }), sauce: SellerMatch.course({ section: 'SAUCES' }), addon: SellerMatch.course({ section: 'STEAK ADD ONS' }),
+    spread: SellerMatch.toWrite(['a', 'a', 'a', 'b', 'c', 'a'].map((k, j) => ({ dish: { id: j, section: k } })), 5).map(s => s.dish.section).join('') }));
+  expect(rank).toEqual({ main: 0, starter: 1, side: 3, sauce: null, addon: null, spread: 'aabca' });
 });
 
 test('on a phone an opening opens its part of the brief, best fit first', async ({ page }) => {

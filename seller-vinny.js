@@ -52,7 +52,7 @@ const SellerVinny={
       `Answers: ${f.fills.filter(o=>o.kind!=='house').map(o=>o.title).join('; ')||'no single opening'}`,
       `Fit ${f.score}. For it: ${f.reasons.filter(r=>r.pts>0).map(r=>r.text).join('; ')}.${f.reasons.some(r=>r.pts<0)?` Against it: ${f.reasons.filter(r=>r.pts<0).map(r=>r.text).join('; ')}.`:''}`,
       f.suits.length?'Dishes it suits (dish id | dish | description | the nearest wine on their list for it, by our pairing):':'Dishes it suits: none found',
-      ...f.suits.slice(0,this.DISH_MAX).map(s=>`  ${s.dish.id} | ${s.dish.name} | ${s.dish.desc||''} | ${s.like?`${TeamData.short(s.like)}${s.like.bottle?' at '+s.like.bottle:''}`:'none'}`)];
+      ...SellerMatch.toWrite(f.suits,this.DISH_MAX).map(s=>`  ${s.dish.id} | ${s.dish.name} | ${s.dish.desc||''} | ${s.like?`${TeamData.short(s.like)}${s.like.bottle?' at '+s.like.bottle:''}`:'none'}`)];
     return lines.filter(Boolean).join('\n'); },
   /* Their list as printed and nothing else. A rep has the wine list, the cocktail list and the menu: never what sells
      (Teams' demo restaurants carry invented sales, and TeamBuyer's own list lines include them), and never what is
@@ -138,7 +138,7 @@ const SellerVinny={
       const L=f.landing, m=SellerMatch.maths(f), against={bottle:L.bottle}; if(L.glass!=null) against.glass=L.glass; if(m.sweet&&m.pourCost!=null) against.pourCost=Math.round(m.pourCost*100)/100;
       const at=p=>{ const k=this.STORY.findIndex(h=>h.toLowerCase()===String((p&&p.h)||'').trim().toLowerCase()); return k<0?9:k; };
       const story=(Array.isArray(b.story)?b.story:[]).slice().sort((x,y)=>at(x)-at(y)).slice(0,4).map((p,k)=>{ const t=p&&ok(p.t,W.story,`${id} story ${k+1}`,/price/i.test(p.h||'')); return t&&s(p.h)?{h:s(p.h),t,basis:this.BASIS.includes(p.basis)?p.basis:'estimate'}:null; }).filter(Boolean);
-      const dishes={}; f.suits.slice(0,this.DISH_MAX).forEach(x=>{ const t=ok((b.dishes||{})[x.dish.id],W.dish,`${id} ${x.dish.id}`); if(t) dishes[x.dish.id]=t; });
+      const dishes={}; SellerMatch.toWrite(f.suits,this.DISH_MAX).forEach(x=>{ const t=ok((b.dishes||{})[x.dish.id],W.dish,`${id} ${x.dish.id}`); if(t) dishes[x.dish.id]=t; });
       const objections=(Array.isArray(b.objections)?b.objections:[]).slice(0,3).map((o,k)=>{ let q=o&&s(o.q).replace(/^["'“‘]+|["'”’]+$/g,''); if(!q||this._words(q)>W.q*1.5) return null; q=`"${q}"`; const a=ok(o.a,W.a,`${id} objection ${k+1}`); return a?{q,a}:null; }).filter(Boolean);
       out.bottles[id]={against,say,story,dishes,objections}; });
     const jo=(j&&j.openings)||{}; c.opens.forEach(o=>{ const t=ok(jo[o.k],W.opening,`opening ${o.k}`); if(t) out.openings[o.k]=t; });
