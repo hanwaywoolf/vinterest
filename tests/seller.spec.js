@@ -539,7 +539,7 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   expect(r.best).toHaveLength(3); expect(r.best).not.toContain('w-not-on-the-list'); expect(r.cocktails).toEqual(['Negroni']);
   expect(r.about).toContain('7 wines'); expect(r.about).toContain('3 are poured by the glass'); expect(r.people).toBe(0); expect(r.sales).toBe(0);
   expect(r.uploaded).toBe(true); expect(r.shortlist).toBeGreaterThan(0); expect(r.saved).toBeNull(); // Eloise's written brief never shows for another restaurant
-  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief', 'seller_wine']); expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
+  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_pairing', 'seller_brief', 'seller_wine']); // Vinny's second opinion on the pairs goes while the openings are written expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
   expect(r.eloise).toBe(false); expect(r.stored).toEqual([]);
   // It is kept in this browser under Agency's own key: there after a reload, with the sample a click away, until removed.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^vagency_/.test(k)))).toEqual(['vagency_prospects_v1']);
@@ -2150,4 +2150,44 @@ test('the bar at the top says how long is left from how fast the parts have come
   const jobs = await page.evaluate(() => { SellerProspect.finishing = true; SellerProspect.progress = { did: 1, total: 4, at: Date.now(), eta: { secs: 160 } };
     const g = SellerWork.jobs(); SellerProspect.finishing = false; SellerProspect.progress = null; return g; });
   expect(jobs[0].k).toBe('finish'); expect(jobs[0].total).toBe(4); expect(jobs[0].frac).toBeGreaterThanOrEqual(0.25); expect(r.words).toEqual(['under a minute left', 'about a minute left', 'about 6 minutes left']);
+});
+
+test('pairing from the dish agrees with the textbook: every classic pair passes, every clash fails, and the better wine scores higher', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const G = require('./fixtures/pairing-gold.json');
+  const r = await page.evaluate((G) => {
+    const sh = (k) => ({ ...G.wines[k], text: G.wines[k].text || '', grapes: [G.wines[k].lead] });
+    const run = (w, d) => { const s = sh(w); return SellerPair.score(s, G.dishes[d], SellerPair.evidence(null, s)); };
+    return {
+      good: G.good.filter(([w, d]) => !run(w, d).ok).map((x) => x.join(' + ')),
+      clash: G.clash.filter(([w, d]) => run(w, d).ok).map((x) => x.join(' + ')),
+      order: G.order.filter(([d, a, b]) => !(run(a, d).score > run(b, d).score)).map((x) => x.join(': ')),
+      why: SellerPair.why(run('napaCab', 'oysters')),
+    };
+  }, G);
+  expect(r.good).toEqual([]); expect(r.clash).toEqual([]); expect(r.order).toEqual([]);
+  expect(r.why).toMatch(/tannin|red/i);
+  // A mustard crust isn't chilli: the reading's own "spicy" never makes a red clash with lamb or beef.
+  const lamb = await page.evaluate(() => SellerPair.score({ kind: 'red', lead: 'Cabernet Sauvignon', text: '', grapes: [], style: { body: 5, acid: 3, tannin: 5, sweet: 1 } },
+    { name: 'Lamb rack', desc: 'pistachio, maple, pommery mustard', section: 'Entrees', main: 'lamb', flav: ['rich', 'spicy'] }, []));
+  expect(lamb.ok).toBe(true);
+});
+
+test("Vinny's second opinion on a pairing: a pair he calls poor or a clash is neither shown nor written for", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => {
+    const f = SellerMatch.shortlist()[0], s = f.suits, a = s[0], b = s[1];
+    const pairs = [{ f, s: a }, { f, s: b }];
+    const prompt = SellerPairCheck.prompt(pairs);
+    const got = SellerPairCheck.clean({ pairs: [{ n: 1, v: 'clash', why: 'Tannin with raw fish' }, { n: 2, v: 'good', why: 'Fine' }, { n: 9, v: 'good' }, { n: 2, v: 'maybe' }] }, pairs);
+    SellerProspect.note('pairs', got);
+    const shown = SellerMatch.shown(f.item, s).map((x) => x.dish.id), written = SellerMatch.toWrite(s, 5, f.item).map((x) => x.dish.id);
+    const pend = SellerPairCheck.pending([f]).map((p) => p.s.dish.id);
+    SellerProspect.note('pairs', null);
+    return { prompt, keys: Object.keys(got).length, hidA: !shown.includes(a.dish.id) && !written.includes(a.dish.id), keptB: shown.includes(b.dish.id), pendA: pend.includes(a.dish.id), pendB: pend.includes(b.dish.id) };
+  });
+  expect(r.prompt).toContain('1 | '); expect(r.prompt).not.toContain('{{pairs}}');
+  expect(r.keys).toBe(2); expect(r.hidA).toBe(true); expect(r.keptB).toBe(true);
+  // Once read, a pair isn't asked about again.
+  expect(r.pendA).toBe(false); expect(r.pendB).toBe(false);
 });
