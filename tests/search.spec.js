@@ -96,3 +96,20 @@ test('a searched year is not "already rated" because of a yearless bottle of the
   const after = await page.evaluate(() => WineHistory.getAll().filter((w) => /Tignanello/.test(w.name)).map((w) => [String(w.vintage || 0), w.rating, 'exact_year' in w]).sort());
   expect(after).toEqual([['0', 94, false], ['2019', 90, false]]);
 });
+
+// Saved for later, a searched year stays its own bottle too: the yearless 94 isn't folded into it.
+test('a searched year saved for later keeps the yearless bottle apart', async ({ context, page }) => {
+  const OLD = { ...TIGNANELLO, vintage: 0, rating: 94, scan_intent: 'tasted', times_consumed: 1, scanned_at: '2026-10-01T10:00:00.000Z' };
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_wineDNA_unlock_seen: '1', vinterest_onboarded: '1', vinterest_wines: JSON.stringify([OLD]) });
+  await stubNetwork(context, { claudeText: (b) => (b.purpose === 'wine_search' ? JSON.stringify({ results: [TIGNANELLO] }) : '') });
+  await page.goto(`${BASE}/#search`);
+  await page.getByTestId('wine-search-input').fill('Tignanello 2019');
+  await page.getByTestId('wine-search-go').click();
+  await page.getByTestId('wine-search-result').click();
+  await page.getByTestId('wine-search-yr').first().click();
+  await expect(page).toHaveURL(/#identified/);
+  await page.evaluate(() => { const w = Handoff.scanResult.get().wine; WineHistory.track(w); const e = WineHistory.find(w); WineHistory.setScanIntent(e.name, e.vintage, 'checking'); });
+  const after = await page.evaluate(() => WineHistory.getAll().filter((w) => /Tignanello/.test(w.name)).map((w) => [String(w.vintage || 0), w.rating, w.scan_intent]).sort());
+  expect(after).toEqual([['0', 94, 'tasted'], ['2019', 0, 'checking']]);
+});
