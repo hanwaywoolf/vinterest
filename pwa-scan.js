@@ -268,8 +268,13 @@ const ScanFlow = {
       const iso=n=>Regions.ISO[n]||n, cn=R.country||wine.country||'';
       const C=v&&(v.countries||[]).find(c=>c.name===cn||iso(c.name)===iso(cn));
       const wide=C?{x:C.x,y:C.y,z:Math.max(2.2,Math.min(6,Math.sqrt(C.a)/60)),name:C.name===cn?cn:cn}:{x,y,z:3,name:cn};
+      // The neighbouring wine regions, so the close-up isn't an empty patch of land (an inland region
+      // like Chablis has no coast in sight): the reveal keeps those that land inside its close shot.
+      const near=v?Object.entries(KNOWLEDGE.regions).filter(([n,r])=>n!==rk&&Array.isArray(r.at)&&KnowledgeMap._inside(v,r.at))
+        .map(([n,r])=>{ const [nx,ny]=KnowledgeMap.project(v,r.at); return {name:n,x:nx,y:ny,d:Math.hypot(nx-x,ny-y)}; })
+        .sort((a,b)=>a.d-b.d).slice(0,12):[];
       place={name:rk,country:cn,flag:Regions.countryFlag(R.country)||identity.flag,line:R.climate||R.classification||'',
-        grapes:(R.keyGrapes||[]).slice(0,3),map:v?{view:v,x,y,wide}:null};
+        grapes:(R.keyGrapes||[]).slice(0,3),map:v?{view:v,x,y,wide,near}:null};
     }else if(wine.country){
       // A region the guide doesn't cover yet (a sparkling from a lesser-known corner, say): the map
       // still opens on its country, named, with the label's own region and no pin to close in on.
