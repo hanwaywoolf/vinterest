@@ -648,3 +648,14 @@ Carey, 5 Dec 2026, on the table above: "build all of them."
   leave-behind, hidden if the picture doesn't load or is the same file as the bottle shot. Not checked by eye: the
   agency's image host can't be reached from the build environment.
 
+## Beverage Program Profile (proposed, 8 Dec 2026)
+
+Martin's note of 8 December: classify how a restaurant's beverage program buys, not what kind of restaurant it is. Five
+profiles replace the five kinds: Value & Volume Driven, Consumer Driven, Balanced & Curated, Quality & Discovery Driven,
+Prestige & Exclusivity Driven. A restaurant can sit between two, and by the glass, the list and a reserve list can each
+sit somewhere different with their own weights. Carey's design: one horizontal bar, copper to gold, the five named from
+left to right and a marker where the restaurant sits, never red to green, since no profile is worse than another.
+
+Nothing is built. The proposal, with how a buyer buys and where that goes across Agency, is on the internal page
+(`site/teams/_internal-buying.html`), where Martin answers its six questions; his answers are rows of `agency_feedback`
+under tab `release-notes` with targets `b-ask li 1` to `b-ask li 6`.

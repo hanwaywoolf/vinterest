@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Restaurants and demos | Vinterest Teams (internal)</title>
+<title>Vinterest internal</title>
 <link rel="stylesheet" href="/fonts/fonts.css?v=%%FONTS_V%%">
 <link rel="stylesheet" href="/site.css?v=%%CSS_V%%">
 <style>
@@ -40,41 +40,86 @@ body.in { background: var(--dark); color: #fff; }
 .in-ask ol { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: ask; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--dline); border: 1px solid var(--dline); }
 .in-ask ol li { counter-increment: ask; min-width: 0; background: var(--dark); padding: 16px 18px 16px 52px; position: relative; font-size: 15px; font-weight: 300; line-height: 1.55; color: #d9d9d9; } .in-ask ol li::before { content: counter(ask); position: absolute; left: 18px; top: 14px; font-size: 20px; font-weight: 600; color: var(--neon); }
 .in-ask ol li:first-child, .in-ask ol li:last-child:nth-child(even) { grid-column: 1 / -1; } .in-ask table { border-collapse: collapse; margin: 10px 0 8px; font-size: 14px; } .in-ask th, .in-ask td { text-align: right; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--dline); font-weight: 300; } .in-ask th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 500; } .in-ask th:first-child, .in-ask td:first-child { text-align: left; color: #fff; }
+/* Two views of one page: Agency and Teams, each with its own heading; the tabs at the top switch them. */
+.in-tabs { display: flex; gap: 0; margin: 22px 0 0; border: 1px solid var(--dline); width: max-content; max-width: 100%; } .in-tabs button { background: none; border: 0; color: var(--dim); font: 500 12px/1 Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 13px 22px; cursor: pointer; } .in-tabs button[aria-selected=true] { background: #e0b64a; color: #111; }
+[data-view][hidden] { display: none; } .in-hero.slim { padding: 40px 0 0; } .in-view-h { padding: 30px 0 8px; } .in-view-h h1 { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 0 0 12px; } .in-view-h h1 em { font-style: normal; color: var(--neon); } .in-view-h p { color: var(--dim); font-weight: 300; font-size: 17px; max-width: 46em; margin: 0; }
+/* Martin's list: what is waiting on him, what to read, and every item asked of him with what he said. */
+.in-desk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--dline); border-top: 1px solid var(--dline); border-bottom: 1px solid var(--dline); } .in-desk3 > div { background: var(--dark); padding: 18px 24px 20px; min-width: 0; }
+.in-desk3 h3 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e0b64a; font-weight: 500; margin: 0 0 10px; } .in-desk3 b.big { display: block; font-size: 34px; font-weight: 600; line-height: 1; margin: 0 0 6px; } .in-desk3 p { margin: 0 0 8px; color: var(--dim); font-weight: 300; font-size: 14px; line-height: 1.5; }
+.in-desk3 a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); } .in-desk3 ul { list-style: none; margin: 0; padding: 0; } .in-desk3 li { font-size: 15px; font-weight: 300; line-height: 1.45; padding: 0 0 9px; color: #d9d9d9; } .in-desk3 li small { display: block; color: var(--dim); font-size: 13px; }
+.in-pills { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px 24px 4px; } .in-pills button { background: none; border: 1px solid var(--dline); color: var(--dim); font: 500 11px/1 Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 9px 12px; cursor: pointer; } .in-pills button[aria-pressed=true] { border-color: #e0b64a; color: #fff; }
+.in-back { margin: 12px 24px 24px; border: 1px solid var(--dline); } .in-back a { display: grid; grid-template-columns: 84px minmax(0, 5fr) minmax(0, 6fr) 160px; gap: 14px; align-items: baseline; padding: 12px 14px; border-top: 1px solid var(--dline); color: #fff; text-decoration: none; font-size: 15px; font-weight: 300; line-height: 1.45; } .in-back a:first-child { border-top: 0; } .in-back a:hover { background: rgba(255,255,255,.04); }
+.in-back .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); } .in-back .r { color: var(--dim); overflow-wrap: anywhere; } .in-back .r b { color: #fff; font-weight: 400; } .in-back .none { padding: 14px; color: var(--dim); font-weight: 300; font-size: 14px; }
+.in-st { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; white-space: nowrap; } .in-st.open { color: #e0b64a; } .in-st.answered { color: #7fd69a; } .in-st.closed { color: var(--dim); }
+.in-ask ol li .in-st { display: block; margin-top: 10px; } .in-reply { display: inline-block; margin-top: 10px; background: none; border: 1px solid #e0b64a; color: #e0b64a; font: 500 11px/1 Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 9px 12px; cursor: pointer; } .in-reply:hover { background: #e0b64a; color: #111; }
+.in-said div.was { opacity: .6; } .in-ask.one ol { grid-template-columns: 1fr; } .in-ask.one ol li:first-child { grid-column: auto; }
+/* Agencies and prospects. */
+.in-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--dline); border-top: 1px solid var(--dline); } .in-book > div { background: var(--dark); padding: 18px 24px 20px; } .in-book h3 { font-size: 20px; font-weight: 700; margin: 0 0 2px; } .in-book p { margin: 0 0 12px; color: var(--dim); font-weight: 300; font-size: 14px; }
+.in-book dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; } .in-book dt { font-size: 24px; font-weight: 600; line-height: 1.1; } .in-book dd { margin: 4px 0 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.in-sub { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e0b64a; font-weight: 500; margin: 0; padding: 20px 24px 10px; border-top: 1px solid var(--dline); }
+.in-tbl { overflow-x: auto; padding: 0 24px 20px; } .in-tbl table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; font-weight: 300; } .in-tbl th { text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-weight: 500; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--dline); } .in-tbl td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--dline); vertical-align: top; color: #d9d9d9; } .in-tbl td:first-child { color: #fff; font-weight: 500; } .in-tbl td small { display: block; color: var(--dim); font-size: 13px; font-weight: 300; }
+/* The profile bar in the buying note: five named stops, copper to gold, a marker a tier. A picture, not the app. */
+.in-bar { margin: 6px 0 26px; padding: 0 0 4px; } .in-bar .track { position: relative; height: 12px; background: linear-gradient(90deg, #a5562a, #c98a3c 50%, #f0cd6a); margin: 46px 0 10px; } .in-bar .m { position: absolute; top: -6px; width: 3px; height: 24px; background: #fff; } .in-bar .m span { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
+.in-bar .stops { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .in-bar .stops span { font-size: 12px; line-height: 1.3; color: var(--dim); text-align: center; } .in-bar .stops span:first-child { text-align: left; } .in-bar .stops span:last-child { text-align: right; }
+.in-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin: 0 0 14px; }
 /* Notes on the release notes: a right click (a hold on a phone) on a line, a picture or a question. */
 .in-notebar { display: none; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 24px 0; font-size: 14px; font-weight: 300; color: var(--dim); } .in-notebar.on { display: flex; } .in-notebar b { color: #e0b64a; font-weight: 600; }
 .in-notebar button { background: none; border: 0; padding: 0; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-[data-notes] [data-unit] { position: relative; } [data-notes].noting [data-unit]:hover { outline: 1px dashed rgba(224, 182, 74, .45); outline-offset: 4px; }
+[data-notes] [data-unit] { position: relative; } .noting [data-unit]:hover { outline: 1px dashed rgba(224, 182, 74, .45); outline-offset: 4px; }
 .in-mark { position: absolute; top: -6px; right: -6px; z-index: 2; min-width: 22px; height: 22px; padding: 0 6px; border: 0; background: #e0b64a; color: #111; font: 600 12px/22px Poppins, sans-serif; cursor: pointer; }
-[data-notes].nomarks .in-mark, [data-notes].nomarks .in-said { display: none; }
+.nomarks .in-mark, .nomarks .in-said { display: none; }
 .in-said { margin: 10px 0 4px; border-left: 2px solid #e0b64a; padding: 2px 0 2px 12px; } .in-said div { margin: 0 0 10px; font-size: 14px; font-weight: 300; line-height: 1.5; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
 .in-said small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin-bottom: 2px; } .in-said button { background: none; border: 0; padding: 0; margin-left: 10px; color: #e0b64a; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .in-box { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .7); }
 .in-box form { width: min(560px, 100%); background: #0c0c0c; border: 1px solid #e0b64a; padding: 22px; } .in-box h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e0b64a; font-weight: 500; }
 .in-box p { margin: 0 0 14px; font-size: 14px; font-weight: 300; color: var(--dim); line-height: 1.5; } .in-box textarea { display: block; width: 100%; min-height: 150px; box-sizing: border-box; background: #000; border: 1px solid var(--dline); color: #fff; font: 300 16px/1.5 Inter, Poppins, sans-serif; padding: 12px; resize: vertical; outline: none; } .in-box textarea:focus { border-color: #e0b64a; }
 .in-box .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; } .in-box .err { color: #ff8a8a; font-size: 14px; font-weight: 300; }
-@media (hover: none) { [data-notes].noting { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
-@media (max-width: 900px) { .in-sum { grid-template-columns: repeat(2, 1fr); } .in-stats { grid-template-columns: repeat(3, 1fr); } .in-links { grid-template-columns: 1fr; } .in-links p { min-height: 0; } .in-four { grid-template-columns: repeat(2, 1fr); } .in-two, .in-strip, .in-ask ol { grid-template-columns: 1fr; } .in-two { gap: 14px; } .in-ask ol li { padding: 44px 16px 16px; } .in-ask ol li::before { left: 16px; top: 10px; } .in-ask table { display: block; overflow-x: auto; } .in-ask th, .in-ask td { padding-right: 10px; white-space: nowrap; }
+@media (hover: none) { .noting [data-notes] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
+@media (max-width: 900px) { .in-desk3, .in-book, .in-cols { grid-template-columns: 1fr; } .in-back a { grid-template-columns: 1fr; gap: 4px; } .in-back { margin: 12px 16px 20px; } .in-bar .stops span { font-size: 10px; } .in-bar .m span { font-size: 9px; } .in-tabs button { padding: 13px 16px; } .in-sum { grid-template-columns: repeat(2, 1fr); } .in-stats { grid-template-columns: repeat(3, 1fr); } .in-links { grid-template-columns: 1fr; } .in-links p { min-height: 0; } .in-four { grid-template-columns: repeat(2, 1fr); } .in-two, .in-strip, .in-ask ol { grid-template-columns: 1fr; } .in-two { gap: 14px; } .in-ask ol li { padding: 44px 16px 16px; } .in-ask ol li::before { left: 16px; top: 10px; } .in-ask table { display: block; overflow-x: auto; } .in-ask th, .in-ask td { padding-right: 10px; white-space: nowrap; }
   /* A laptop's screen shrunk to a phone's width can't be read: the picture keeps a readable size and scrolls sideways. */
   .in-n figure:not(.in-phone) { overflow-x: auto; -webkit-overflow-scrolling: touch; } .in-n figure:not(.in-phone) img.wide { width: 680px; max-width: none; } }
 </style>
 </head>
 <body class="in dark">
 <header class="in-top"><div class="wrap">
-  <a class="tlogo" href="https://vinterest.team" aria-label="Vinterest Teams"><div class="mark"><img src="/logo.png" alt=""></div><div class="word"><span>T</span><span>E</span><span>A</span><span>M</span><span>S</span></div></a>
+  <a class="tlogo" href="#agency" aria-label="Vinterest internal"><div class="mark"><img src="/logo.png" alt=""></div></a>
   <span class="in-tag">Internal · not for sharing</span>
 </div></header>
 <main class="wrap">
-  <section class="in-hero">
+  <section class="in-hero slim">
     <div class="eyebrow" id="in-hi" data-default="Restaurants and demos">Restaurants and demos</div>
-    <h1>Every restaurant, <em>in one place.</em></h1>
+    <div class="in-tabs" role="tablist" aria-label="Product"><button type="button" role="tab" data-tab="agency" aria-selected="true">Agency</button><button type="button" role="tab" data-tab="teams" aria-selected="false">Teams</button></div>
+  </section>
+  <div data-view="agency">
+    <div class="in-view-h"><h1>Agency, <em>in one place.</em></h1><p>What's waiting on Martin, the agencies and the prospects loaded so far, what we're proposing next and what has shipped. Restaurants and their Teams demos are under Teams.</p></div>
+    %%DESK%%
+    %%BOOK%%
+    %%BUYING%%
+    %%NOTES%%
+  </div>
+  <div data-view="teams" hidden>
+    <div class="in-view-h"><h1>Every restaurant, <em>in one place.</em></h1>
     <p>Each restaurant's marketing page, its demo and the latest preview of both, with what its demo holds. Live is what a prospect sees today; Preview is the work in progress on <code>%%PREVIEW_BRANCH%%</code>, before it's rolled out.</p>
     <div class="in-sum">%%TOTALS%%</div>
-    <nav class="in-jump" aria-label="Restaurants">%%JUMP%%</nav>
-  </section>
-  %%VENUES%%
-  %%NOTES%%
-  <p class="in-foot">Counted from each demo on %%STATS_AT%% (<code>npm run site:teams:stats</code>). Quiz questions are everything a team can be asked: about each wine, dish and cocktail. Teams and sales figures in the demos are invented. This page is kept out of search and isn't linked from the site.</p>
+    <nav class="in-jump" aria-label="Restaurants">%%JUMP%%</nav></div>
+    %%VENUES%%
+    <p class="in-foot">Counted from each demo on %%STATS_AT%% (<code>npm run site:teams:stats</code>). Quiz questions are everything a team can be asked: about each wine, dish and cocktail. Teams and sales figures in the demos are invented.</p>
+  </div>
+  <p class="in-foot">This page is kept out of search and isn't linked from the site.</p>
 </main>
+<script>
+// Agency or Teams: the tabs show one, the address remembers which (#teams), and a link to something in the other view
+// (a restaurant's block) switches to it first.
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll('[data-tab]')), views = [].slice.call(document.querySelectorAll('[data-view]'));
+  function show(name, quiet) { views.forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; }); tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === name)); });
+    if (!quiet) try { history.replaceState(null, '', name === 'teams' ? '#teams' : location.pathname + location.search); } catch (e) {} }
+  function fromHash() { var id = decodeURIComponent(location.hash.slice(1)); if (!id) return; if (id === 'agency' || id === 'teams') return show(id, true);
+    var el = document.getElementById(id), v = el && el.closest('[data-view]'); if (v) { show(v.getAttribute('data-view'), true); el.scrollIntoView(); } }
+  tabs.forEach(function (t) { t.onclick = function () { show(t.getAttribute('data-tab')); }; });
+  addEventListener('hashchange', fromHash); fromHash();
+})();
+</script>
 <script>
 // A greeting for whoever signed in (the Worker writes data-user on the body): Martin by Toronto's clock, Carey by
 // London's. Where nobody signed in (a local copy of the page), it goes by the visitor's country instead, Canada for
@@ -90,40 +135,67 @@ body.in { background: var(--dark); color: #fff; }
 })();
 </script>
 <script>
-// Notes on the release notes, left as they are in Agency: a right click on a line, a picture or a question (a hold on
-// a phone) opens a box, and the note is kept on the server (the Worker's /api/internal-notes, behind this page's
-// sign-in) with where it was left. Open notes show on the page where they were left, with who wrote them, and Done
-// clears one. Shift with a right click keeps the browser's own menu. Where the route isn't there, nothing shows.
+// Notes on the Agency view, left as they are in Agency: a right click on a line, a picture or a question (a hold on a
+// phone) opens a box, and the note is kept on the server (the Worker's /api/internal-notes, behind this page's sign-in)
+// with where it was left. Open notes show on the page where they were left, with who wrote them, and Done clears one.
+// Shift with a right click keeps the browser's own menu. A task or question (a line of an .in-ask list) is a backlog
+// item: it has an Answer button, says where it stands (waiting, answered, closed) and keeps every answer under it, and
+// Martin's list at the top counts them and lists them. Where the route isn't there, the items show as waiting.
 (function () {
-  var root = document.querySelector('[data-notes]'); if (!root) return;
-  var UNITS = 'li, figure, h3, h2, .in-lead, .in-stats > div', HOLD_MS = 650, MOVE = 10, notes = [], me = '', box = null;
+  var root = document.querySelector('[data-view="agency"]'); if (!root || !root.querySelector('[data-notes]')) return;
+  var UNITS = 'li, figure, h3, h2, .in-lead, .in-stats > div', HOLD_MS = 650, MOVE = 10, notes = [], me = '', box = null, live = false, filter = 'open';
   var say = function (el) { return String((el && el.textContent) || '').replace(/\s+/g, ' ').trim(); };
   var api = function (body) { return fetch('/api/internal-notes', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "That didn't work just now."); return j; }); }); };
+  var all = function () { return [].filter.call(root.querySelectorAll(UNITS), function (u) { return u.closest('[data-notes]') && !u.closest('.in-desk3, [data-backlog], .in-said'); }); };
   // Where a note is filed: the group it is in, the kind of thing and which one, so it is found again after a reload.
-  var group = function (u) { var g = u.closest('.in-n'); return g ? g.id : 'head'; };
+  var group = function (u) { var g = u.closest('.in-n'); if (g) return g.id; var sec = u.closest('[data-notes]'); return sec.id === 'agency-notes' ? 'head' : sec.id + '-head'; };
   var kind = function (u) { return u.matches('.in-lead') ? 'lead' : u.matches('.in-stats > div') ? 'stat' : u.tagName.toLowerCase(); };
-  var peers = function (u) { var g = u.closest('.in-n') || root, k = kind(u); return [].filter.call(g.querySelectorAll(UNITS), function (x) { return kind(x) === k && group(x) === group(u); }); };
-  var keyOf = function (u) { return group(u) + ' ' + kind(u) + ' ' + (peers(u).indexOf(u) + 1); };
-  var find = function (key) { var units = root.querySelectorAll(UNITS); for (var i = 0; i < units.length; i++) if (keyOf(units[i]) === key) return units[i]; return null; };
-  var words = function (u) { var t = say(kind(u) === 'figure' ? (u.querySelector('figcaption') || u) : u); if (group(u) === 'n-martin' && kind(u) === 'li') t = 'Question ' + (peers(u).indexOf(u) + 1) + ': ' + t; return t.length > 160 ? t.slice(0, 157) + '…' : t; };
-  var section = function (u) { var g = u.closest('.in-n'), h = g && g.querySelector('h3'); return h ? say(h) : "What's new in Vinterest Agency"; };
-  [].forEach.call(root.querySelectorAll(UNITS), function (u) { u.setAttribute('data-unit', ''); });
-  var bar = document.getElementById('in-notebar');
+  var units = all(), keys = units.map(function () { return ''; });
+  var isAsk = function (u) { return kind(u) === 'li' && !!u.closest('.in-ask') && u.parentNode.tagName === 'OL'; };
+  var count = {}; units.forEach(function (u, i) { var k = group(u) + ' ' + kind(u); count[k] = (count[k] || 0) + 1; keys[i] = k + ' ' + count[k]; u.setAttribute('data-unit', keys[i]);
+    var t = say(kind(u) === 'figure' ? (u.querySelector('figcaption') || u) : u); if (isAsk(u)) t = (group(u) === 'm-tasks' ? 'Task ' : 'Question ') + count[k] + ': ' + t;
+    u.setAttribute('data-words', t.length > 160 ? t.slice(0, 157) + '…' : t); });
+  var keyOf = function (u) { return u.getAttribute('data-unit'); }, words = function (u) { return u.getAttribute('data-words'); };
+  var find = function (key) { var i = keys.indexOf(key); return i < 0 ? null : units[i]; };
+  var section = function (u) { var g = u.closest('.in-n'), h = (g && g.querySelector('h3')) || u.closest('[data-notes]').querySelector('h2'); return say(h); };
+  var asks = units.filter(isAsk), bar = document.getElementById('in-notebar'), back = root.querySelector('[data-backlog]');
+  var when = function (d) { return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+  var LABEL = { open: 'Waiting on Martin', answered: 'Answered', closed: 'Closed' };
+  function setDone(n, done) { n.status = done ? 'done' : 'open'; draw(); api({ op: 'set', id: n.id, status: n.status }).catch(function () { n.status = done ? 'open' : 'done'; draw(); }); }
   function draw() {
-    [].forEach.call(root.querySelectorAll('.in-mark, .in-said'), function (x) { x.remove(); });
-    var open = notes.filter(function (n) { return n.status === 'open'; }), by = {};
-    open.forEach(function (n) { (by[n.target] = by[n.target] || []).push(n); });
-    Object.keys(by).forEach(function (key) { var u = find(key) || root.querySelector('.in-head h2'); if (!u) return;
+    [].forEach.call(root.querySelectorAll('.in-mark, .in-said, .in-st, .in-reply'), function (x) { x.remove(); });
+    var by = {}; notes.forEach(function (n) { (by[n.target] = by[n.target] || []).push(n); });
+    var open = notes.filter(function (n) { return n.status === 'open'; });
+    Object.keys(by).forEach(function (key) { var u = find(key) || root.querySelector('#agency-notes .in-head h2'); if (!u) return;
+      var ask = isAsk(u), shown = by[key].filter(function (n) { return ask || n.status === 'open'; }), nOpen = by[key].filter(function (n) { return n.status === 'open'; }).length; if (!shown.length) return;
       var said = document.createElement('div'); said.className = 'in-said'; said.setAttribute('data-said', key);
-      by[key].forEach(function (n) { var d = document.createElement('div'), h = document.createElement('small'), done = document.createElement('button');
-        h.textContent = (n.added_by || 'Someone') + ' · ' + new Date(n.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-        done.type = 'button'; done.textContent = 'Done'; done.setAttribute('data-done', n.id);
-        done.onclick = function () { n.status = 'done'; draw(); api({ op: 'set', id: n.id, status: 'done' }).catch(function () { n.status = 'open'; draw(); }); };
-        h.appendChild(done); d.appendChild(h); d.appendChild(document.createTextNode(n.note)); said.appendChild(d); });
-      var mark = document.createElement('button'); mark.type = 'button'; mark.className = 'in-mark'; mark.textContent = by[key].length; mark.setAttribute('aria-label', by[key].length + ' note' + (by[key].length > 1 ? 's' : '') + ' here');
-      mark.onclick = function () { said.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-      u.appendChild(mark); (kind(u) === 'figure' || kind(u) === 'li' || kind(u) === 'stat' ? u : u.parentNode).insertBefore(said, kind(u) === 'figure' || kind(u) === 'li' || kind(u) === 'stat' ? null : u.nextSibling); });
+      shown.forEach(function (n) { var d = document.createElement('div'), h = document.createElement('small'), was = n.status !== 'open';
+        h.textContent = (n.added_by || 'Someone') + ' · ' + when(n.created_at) + (was ? ' · closed' : ''); if (was) d.className = 'was';
+        if (!was) { var done = document.createElement('button'); done.type = 'button'; done.textContent = ask ? 'Close' : 'Done'; done.setAttribute('data-done', n.id); done.onclick = function () { setDone(n, true); }; h.appendChild(done); }
+        d.appendChild(h); d.appendChild(document.createTextNode(n.note)); said.appendChild(d); });
+      if (nOpen) { var mark = document.createElement('button'); mark.type = 'button'; mark.className = 'in-mark'; mark.textContent = nOpen; mark.setAttribute('aria-label', nOpen + ' note' + (nOpen > 1 ? 's' : '') + ' here');
+        mark.onclick = function () { said.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; u.appendChild(mark); }
+      var inside = kind(u) === 'figure' || kind(u) === 'li' || kind(u) === 'stat'; (inside ? u : u.parentNode).insertBefore(said, inside ? null : u.nextSibling); });
+    // The backlog: every task and question, where it stands and the latest answer.
+    var tally = { open: 0, answered: 0, closed: 0 }, rows = [];
+    asks.forEach(function (u) { var mine = by[keyOf(u)] || [], state = !mine.length ? 'open' : mine.some(function (n) { return n.status === 'open'; }) ? 'answered' : 'closed', last = mine[mine.length - 1];
+      tally[state]++; u.setAttribute('data-state', state);
+      var st = document.createElement('span'); st.className = 'in-st ' + state; st.textContent = LABEL[state]; u.appendChild(st);
+      if (live) { var go = document.createElement('button'); go.type = 'button'; go.className = 'in-reply'; go.textContent = mine.length ? 'Add to it' : 'Answer'; go.onclick = function () { ask(u); }; u.appendChild(go); }
+      rows.push({ u: u, state: state, last: last }); });
+    if (back) { back.textContent = ''; var show = rows.filter(function (r) { return filter === 'all' || r.state === filter; });
+      show.forEach(function (r) { var a = document.createElement('a'), task = group(r.u) === 'm-tasks'; a.href = '#'; a.setAttribute('data-item', keyOf(r.u)); a.setAttribute('data-state', r.state);
+        a.innerHTML = '<span class="k"></span><span class="t"></span><span class="r"></span><span class="in-st ' + r.state + '"></span>';
+        a.children[0].textContent = task ? 'Task' : section(r.u) === 'Questions for Martin' ? 'Buying' : 'Scoring'; a.children[1].textContent = say(r.u.querySelector('b')).replace(/\.$/, '');
+        if (r.last) { var w = document.createElement('b'); w.textContent = (r.last.added_by || 'Someone') + ', ' + when(r.last.created_at) + ': '; a.children[2].appendChild(w); a.children[2].appendChild(document.createTextNode(r.last.note.length > 150 ? r.last.note.slice(0, 147) + '…' : r.last.note)); }
+        a.children[3].textContent = LABEL[r.state];
+        a.onclick = function (e) { e.preventDefault(); r.u.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+        back.appendChild(a); });
+      if (!show.length) { var none = document.createElement('div'); none.className = 'none'; none.textContent = filter === 'open' ? 'Nothing is waiting on you.' : 'Nothing here yet.'; back.appendChild(none); }
+      [].forEach.call(root.querySelectorAll('[data-filter] button'), function (b) { var f = b.getAttribute('data-f'); b.setAttribute('aria-pressed', String(f === filter)); b.textContent = (f === 'all' ? 'All' : f === 'open' ? 'Waiting' : LABEL[f]) + ' · ' + (f === 'all' ? rows.length : tally[f]); }); }
+    var w = root.querySelector('[data-waiting]'), t = root.querySelector('[data-tally]');
+    if (w) w.textContent = tally.open; if (t) t.textContent = 'waiting on you · ' + tally.answered + ' answered · ' + tally.closed + ' closed';
     if (bar) { bar.querySelector('[data-count]').textContent = open.length ? open.length + ' open note' + (open.length > 1 ? 's' : '') : 'No notes yet'; bar.querySelector('[data-toggle]').hidden = !open.length; }
   }
   function ask(u) { if (box) return; var key = keyOf(u);
@@ -139,15 +211,24 @@ body.in { background: var(--dark); color: #fff; }
         .then(function (r) { notes.push({ id: r.id, note: text, status: 'open', target: key, added_by: r.added_by || me, created_at: r.created_at || new Date().toISOString() }); close(); draw(); })
         .catch(function (x) { go.disabled = false; err.textContent = x.message; }); };
     document.body.appendChild(box); ta.focus(); }
-  var unitAt = function (el) { if (!el || !el.closest || el.closest('.in-mark, .in-said, .in-box, a, button')) return null; var u = el.closest(UNITS); return u && root.contains(u) ? u : null; };
-  function arm() { root.classList.add('noting'); if (bar) bar.classList.add('on');
+  var unitAt = function (el) { if (!el || !el.closest || el.closest('.in-mark, .in-said, .in-box, a, button')) return null; var u = el.closest('[data-unit]'); return u && root.contains(u) ? u : null; };
+  function arm() { live = true; root.classList.add('noting'); if (bar) bar.classList.add('on');
     root.addEventListener('contextmenu', function (e) { if (e.shiftKey) return; var u = unitAt(e.target); if (!u) return; e.preventDefault(); ask(u); });
     var timer = null, at = null, stop = function () { clearTimeout(timer); timer = null; };
     root.addEventListener('touchstart', function (e) { stop(); if (e.touches.length !== 1) return; var u = unitAt(e.target); if (!u) return; at = e.touches[0]; timer = setTimeout(function () { timer = null; ask(u); }, HOLD_MS); }, { passive: true });
     root.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (timer && at && (Math.abs(t.clientX - at.clientX) > MOVE || Math.abs(t.clientY - at.clientY) > MOVE)) stop(); }, { passive: true });
     root.addEventListener('touchend', stop); root.addEventListener('touchcancel', stop);
     if (bar) bar.querySelector('[data-toggle]').onclick = function () { var off = root.classList.toggle('nomarks'); this.textContent = off ? 'Show them' : 'Hide them'; }; }
+  [].forEach.call(root.querySelectorAll('[data-filter] button'), function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); draw(); }; });
+  draw();
   api({ op: 'list' }).then(function (r) { notes = r.notes || []; me = r.user || ''; arm(); draw(); }).catch(function () {});
+  // The prospects in Agency's shared space, a row each under the built-in sample.
+  var body = root.querySelector('[data-prospects]');
+  if (body) api({ op: 'prospects' }).then(function (r) { (r.prospects || []).forEach(function (p) { var tr = document.createElement('tr'); tr.setAttribute('data-prospect', p.id);
+    var cell = function (a, b) { var td = document.createElement('td'), sm = document.createElement('small'); td.textContent = a; sm.textContent = b; td.appendChild(sm); tr.appendChild(td); };
+    cell(p.name, p.city || 'No city given'); cell(p.wines + ' wines', p.glass + ' by the glass'); cell(p.dishes + ' dishes', p.cocktails + ' cocktails' + (p.spirits ? ', ' + p.spirits + ' spirits' : ''));
+    cell(p.bottles ? p.bottles + ' pitches written' : 'Not written yet', p.visit ? 'Visit recorded' : 'No visit recorded'); cell((p.added_by || 'Someone') + ', ' + when(p.created_at), 'Changed ' + when(p.updated_at) + (p.updated_by && p.updated_by !== p.added_by ? ' by ' + p.updated_by : ''));
+    body.appendChild(tr); }); }).catch(function () {});
 })();
 </script>
 </body>

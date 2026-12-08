@@ -214,6 +214,15 @@ export async function handleInternalNotes(request, env) {
       const r = await db(`agency_feedback?tab=eq.${NOTES_TAB}&select=id,note,status,target,snippet,context,added_by,created_at&order=created_at.asc&limit=500`);
       return r.ok ? json({ notes: await r.json(), user: who }) : json({ error: "The notes couldn't be read just now." }, 502);
     }
+    // The prospects in Agency's shared space, as a line each for the internal page: counts only, never the lists.
+    if (b.op === "prospects") {
+      const r = await db("agency_prospects?select=id,agency,name,city,prospect,brief,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=60");
+      if (!r.ok) return json({ error: "The prospects couldn't be read just now." }, 502);
+      const len = (x) => Array.isArray(x) ? x.length : 0, keys = (x) => x && typeof x === "object" ? Object.keys(x).length : 0;
+      return json({ prospects: (await r.json()).map((p) => { const d = p.prospect || {}, bf = p.brief || {};
+        return { id: p.id, name: p.name, city: p.city || (d.venue && d.venue.city) || "", wines: len(d.wines), glass: (d.wines || []).filter((w) => w && w.glass).length, dishes: len(d.dishes), cocktails: len(d.cocktails),
+          spirits: len(d.bar && d.bar.spirits), bottles: keys(bf.bottles), written: s(bf.written, 30), visit: !!d.visit, added_by: p.added_by, updated_by: p.updated_by, created_at: p.created_at, updated_at: p.updated_at }; }) });
+    }
     if (b.op === "set") {
       const done = b.status === "done";
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(b.id || "")) || (!done && b.status !== "open")) return json({ error: "Bad request." }, 400);
