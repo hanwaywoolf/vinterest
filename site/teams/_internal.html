@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Vinterest internal</title>
+<title>IN_TITLE | Vinterest internal</title>
 <link rel="stylesheet" href="/fonts/fonts.css?v=%%FONTS_V%%">
 <link rel="stylesheet" href="/site.css?v=%%CSS_V%%">
 <style>
@@ -40,9 +40,10 @@ body.in { background: var(--dark); color: #fff; }
 .in-ask ol { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: ask; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--dline); border: 1px solid var(--dline); }
 .in-ask ol li { counter-increment: ask; min-width: 0; background: var(--dark); padding: 16px 18px 16px 52px; position: relative; font-size: 15px; font-weight: 300; line-height: 1.55; color: #d9d9d9; } .in-ask ol li::before { content: counter(ask); position: absolute; left: 18px; top: 14px; font-size: 20px; font-weight: 600; color: var(--neon); }
 .in-ask ol li:first-child, .in-ask ol li:last-child:nth-child(even) { grid-column: 1 / -1; } .in-ask table { border-collapse: collapse; margin: 10px 0 8px; font-size: 14px; } .in-ask th, .in-ask td { text-align: right; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--dline); font-weight: 300; } .in-ask th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 500; } .in-ask th:first-child, .in-ask td:first-child { text-align: left; color: #fff; }
-/* Two views of one page: Agency and Teams, each with its own heading; the tabs at the top switch them. */
-.in-tabs { display: flex; gap: 0; margin: 22px 0 0; border: 1px solid var(--dline); width: max-content; max-width: 100%; } .in-tabs button { background: none; border: 0; color: var(--dim); font: 500 12px/1 Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 13px 22px; cursor: pointer; } .in-tabs button[aria-selected=true] { background: #e0b64a; color: #111; }
-[data-view][hidden] { display: none; } .in-hero.slim { padding: 40px 0 0; } .in-view-h { padding: 30px 0 8px; } .in-view-h h1 { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 0 0 12px; } .in-view-h h1 em { font-style: normal; color: var(--neon); } .in-view-h p { color: var(--dim); font-weight: 300; font-size: 17px; max-width: 46em; margin: 0; }
+/* Agency and Teams are two pages; the header's navigation goes between them. */
+.in-nav { display: flex; gap: 0; border: 1px solid var(--dline); } .in-nav a { color: var(--dim); font: 500 12px/1 Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 12px 20px; text-decoration: none; } .in-nav a:hover { color: #fff; } .in-nav a[aria-current=page] { background: #e0b64a; color: #111; }
+.in-top .wrap > .in-tag { margin-left: auto; } @media (max-width: 700px) { .in-top .in-tag { display: none; } .in-nav a { padding: 12px 14px; } }
+.in-hero.slim { padding: 40px 0 0; } .in-view-h { padding: 30px 0 8px; } .in-view-h h1 { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 0 0 12px; } .in-view-h h1 em { font-style: normal; color: var(--neon); } .in-view-h p { color: var(--dim); font-weight: 300; font-size: 17px; max-width: 46em; margin: 0; }
 /* Martin's list: what is waiting on him, what to read, and every item asked of him with what he said. */
 .in-desk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--dline); border-top: 1px solid var(--dline); border-bottom: 1px solid var(--dline); } .in-desk3 > div { background: var(--dark); padding: 18px 24px 20px; min-width: 0; }
 .in-desk3 h3 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e0b64a; font-weight: 500; margin: 0 0 10px; } .in-desk3 b.big { display: block; font-size: 34px; font-weight: 600; line-height: 1; margin: 0 0 6px; } .in-desk3 p { margin: 0 0 8px; color: var(--dim); font-weight: 300; font-size: 14px; line-height: 1.5; }
@@ -75,51 +76,38 @@ body.in { background: var(--dark); color: #fff; }
 .in-box p { margin: 0 0 14px; font-size: 14px; font-weight: 300; color: var(--dim); line-height: 1.5; } .in-box textarea { display: block; width: 100%; min-height: 150px; box-sizing: border-box; background: #000; border: 1px solid var(--dline); color: #fff; font: 300 16px/1.5 Inter, Poppins, sans-serif; padding: 12px; resize: vertical; outline: none; } .in-box textarea:focus { border-color: #e0b64a; }
 .in-box .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; } .in-box .err { color: #ff8a8a; font-size: 14px; font-weight: 300; }
 @media (hover: none) { .noting [data-notes] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
-@media (max-width: 900px) { .in-desk3, .in-book, .in-cols { grid-template-columns: 1fr; } .in-back a { grid-template-columns: 1fr; gap: 4px; } .in-back { margin: 12px 16px 20px; } .in-bar .stops span { font-size: 10px; } .in-bar .m span { font-size: 9px; } .in-tabs button { padding: 13px 16px; } .in-sum { grid-template-columns: repeat(2, 1fr); } .in-stats { grid-template-columns: repeat(3, 1fr); } .in-links { grid-template-columns: 1fr; } .in-links p { min-height: 0; } .in-four { grid-template-columns: repeat(2, 1fr); } .in-two, .in-strip, .in-ask ol { grid-template-columns: 1fr; } .in-two { gap: 14px; } .in-ask ol li { padding: 44px 16px 16px; } .in-ask ol li::before { left: 16px; top: 10px; } .in-ask table { display: block; overflow-x: auto; } .in-ask th, .in-ask td { padding-right: 10px; white-space: nowrap; }
+@media (max-width: 900px) { .in-desk3, .in-book, .in-cols { grid-template-columns: 1fr; } .in-back a { grid-template-columns: 1fr; gap: 4px; } .in-back { margin: 12px 16px 20px; } .in-bar .stops span { font-size: 10px; } .in-bar .m span { font-size: 9px; } .in-sum { grid-template-columns: repeat(2, 1fr); } .in-stats { grid-template-columns: repeat(3, 1fr); } .in-links { grid-template-columns: 1fr; } .in-links p { min-height: 0; } .in-four { grid-template-columns: repeat(2, 1fr); } .in-two, .in-strip, .in-ask ol { grid-template-columns: 1fr; } .in-two { gap: 14px; } .in-ask ol li { padding: 44px 16px 16px; } .in-ask ol li::before { left: 16px; top: 10px; } .in-ask table { display: block; overflow-x: auto; } .in-ask th, .in-ask td { padding-right: 10px; white-space: nowrap; }
   /* A laptop's screen shrunk to a phone's width can't be read: the picture keeps a readable size and scrolls sideways. */
   .in-n figure:not(.in-phone) { overflow-x: auto; -webkit-overflow-scrolling: touch; } .in-n figure:not(.in-phone) img.wide { width: 680px; max-width: none; } }
 </style>
 </head>
 <body class="in dark">
 <header class="in-top"><div class="wrap">
-  <a class="tlogo" href="#agency" aria-label="Vinterest internal"><div class="mark"><img src="/logo.png" alt=""></div></a>
+  <a class="tlogo" href="/internal" aria-label="Vinterest internal"><div class="mark"><img src="/logo.png" alt=""></div></a>
+  <nav class="in-nav" aria-label="Product"><a href="/internal" data-page="agency">Agency</a><a href="/internal-teams" data-page="teams">Teams</a></nav>
   <span class="in-tag">Internal · not for sharing</span>
 </div></header>
 <main class="wrap">
   <section class="in-hero slim">
     <div class="eyebrow" id="in-hi" data-default="Restaurants and demos">Restaurants and demos</div>
-    <div class="in-tabs" role="tablist" aria-label="Product"><button type="button" role="tab" data-tab="agency" aria-selected="true">Agency</button><button type="button" role="tab" data-tab="teams" aria-selected="false">Teams</button></div>
   </section>
-  <div data-view="agency">
-    <div class="in-view-h"><h1>Agency, <em>in one place.</em></h1><p>What's waiting on Martin, the agencies and the prospects loaded so far, what we're proposing next and what has shipped. Restaurants and their Teams demos are under Teams.</p></div>
+  <!--view:agency--><div data-view="agency">
+    <div class="in-view-h"><h1>Agency, <em>in one place.</em></h1><p>What's waiting on Martin, the agencies and the prospects loaded so far, what we're proposing next and what has shipped. Restaurants and their Teams demos are on the Teams page.</p></div>
     %%DESK%%
     %%BOOK%%
     %%BUYING%%
     %%NOTES%%
-  </div>
-  <div data-view="teams" hidden>
+  </div><!--/view:agency-->
+  <!--view:teams--><div data-view="teams">
     <div class="in-view-h"><h1>Every restaurant, <em>in one place.</em></h1>
     <p>Each restaurant's marketing page, its demo and the latest preview of both, with what its demo holds. Live is what a prospect sees today; Preview is the work in progress on <code>%%PREVIEW_BRANCH%%</code>, before it's rolled out.</p>
     <div class="in-sum">%%TOTALS%%</div>
     <nav class="in-jump" aria-label="Restaurants">%%JUMP%%</nav></div>
     %%VENUES%%
     <p class="in-foot">Counted from each demo on %%STATS_AT%% (<code>npm run site:teams:stats</code>). Quiz questions are everything a team can be asked: about each wine, dish and cocktail. Teams and sales figures in the demos are invented.</p>
-  </div>
+  </div><!--/view:teams-->
   <p class="in-foot">This page is kept out of search and isn't linked from the site.</p>
 </main>
-<script>
-// Agency or Teams: the tabs show one, the address remembers which (#teams), and a link to something in the other view
-// (a restaurant's block) switches to it first.
-(function () {
-  var tabs = [].slice.call(document.querySelectorAll('[data-tab]')), views = [].slice.call(document.querySelectorAll('[data-view]'));
-  function show(name, quiet) { views.forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; }); tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === name)); });
-    if (!quiet) try { history.replaceState(null, '', name === 'teams' ? '#teams' : location.pathname + location.search); } catch (e) {} }
-  function fromHash() { var id = decodeURIComponent(location.hash.slice(1)); if (!id) return; if (id === 'agency' || id === 'teams') return show(id, true);
-    var el = document.getElementById(id), v = el && el.closest('[data-view]'); if (v) { show(v.getAttribute('data-view'), true); el.scrollIntoView(); } }
-  tabs.forEach(function (t) { t.onclick = function () { show(t.getAttribute('data-tab')); }; });
-  addEventListener('hashchange', fromHash); fromHash();
-})();
-</script>
 <script>
 // A greeting for whoever signed in (the Worker writes data-user on the body): Martin by Toronto's clock, Carey by
 // London's. Where nobody signed in (a local copy of the page), it goes by the visitor's country instead, Canada for

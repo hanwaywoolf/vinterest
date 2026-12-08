@@ -255,7 +255,13 @@ export async function build() {
       TOTALS: tot(rows.length, 'Restaurants') + tot(n(sum('wines')), 'Wines') + tot(n(sum('dishes')), 'Menu items') + tot(n(sum('cocktails')), 'Cocktails') + tot(n(sum('questions')), 'Quiz questions'),
       JUMP: rows.map((v) => `<a class="btn small" href="#${esc(v.seed)}">${esc(v.s.name)}</a>`).join('') , NOTES: notes, BOOK: seller, VENUES: rows.map(venue).join('\n  '),
       DESK: part('_internal-desk.html'), BUYING: part('_internal-buying.html') });
-    fs.writeFileSync(path.join(OUT, 'internal.html'), html);
+    // Two pages from the one template, Agency (internal.html, where the address lands) and Teams (internal-teams.html):
+    // each keeps its own view, and the header's navigation marks the page it is on.
+    const only = (name, title) => html.replace(/<!--view:(\w+)-->([\s\S]*?)<!--\/view:\1-->/g, (m, v, body) => v === name ? body : '')
+      .replace(`data-page="${name}"`, `data-page="${name}" aria-current="page"`).replace('<title>IN_TITLE', '<title>' + title)
+      .replace('data-default="Restaurants and demos">Restaurants and demos<', name === 'agency' ? 'data-default="Vinterest Agency">Vinterest Agency<' : '$&');
+    fs.writeFileSync(path.join(OUT, 'internal.html'), only('agency', 'Agency'));
+    fs.writeFileSync(path.join(OUT, 'internal-teams.html'), only('teams', 'Restaurants and demos'));
   }
   // A private page's data (the cards its list opens), served beside it.
   if (fs.existsSync(path.join(SRC, 'for'))) for (const f of fs.readdirSync(path.join(SRC, 'for')).filter((x) => x.endsWith('.json'))) fs.copyFileSync(path.join(SRC, 'for', f), path.join(OUT, 'for', f));

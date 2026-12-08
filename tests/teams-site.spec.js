@@ -597,8 +597,10 @@ test('the pricing page shows each plan in the currency picked', async ({ browser
 
 // The internal page: every restaurant with its marketing page, demo and latest preview, and what its demo holds.
 test('the internal page lists every restaurant with its links and counts, and stays out of search', async ({ page }) => {
-  await page.goto(`${BASE}/internal`);
+  // Two pages: Teams holds the restaurants, Agency (where the address lands) everything about Agency.
+  await page.goto(`${BASE}/internal-teams`);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('.in-nav a[aria-current="page"]')).toHaveText('Teams'); await expect(page.locator('[data-view="agency"], [data-product], [data-notes]')).toHaveCount(0);
   const venues = page.locator('[data-venue]');
   await expect(venues).toHaveCount(5);
   const social = page.locator('[data-venue="social"]');
@@ -608,6 +610,14 @@ test('the internal page lists every restaurant with its links and counts, and st
   expect(hrefs).toEqual(['https://socialcorner.vinterest.team/', 'https://claude-teams-site.vinterest-teams.pages.dev/for/social-corner',
     'https://socialcorner.vinterest.team/demo/?view=console', 'https://claude-teams-site.vinterest.pages.dev/team/?seed=social&view=console',
     'https://socialcorner.vinterest.team/demo/?view=phone', 'https://claude-teams-site.vinterest.pages.dev/team/?seed=social&view=phone']);
+  const stats = require('../site/teams/internal.json').venues, total = Object.values(stats).reduce((a, v) => a + v.wines, 0);
+  await expect(page.locator('.in-sum')).toContainText(total.toLocaleString('en-GB'));
+  await expect(page.locator('[data-venue="eloise"]')).toContainText(String(stats.eloise.questions));
+  // The Barbary has its own address too.
+  expect(await page.locator('[data-venue="barbary"] a.btn').first().getAttribute('href')).toBe('https://barbary.vinterest.team/');
+  // The header's navigation goes to Agency, the page the address lands on.
+  await page.locator('.in-nav a', { hasText: 'Agency' }).click(); await expect(page).toHaveURL(/\/internal$/);
+  await expect(page.locator('.in-nav a[aria-current="page"]')).toHaveText('Agency'); await expect(page.locator('[data-venue], .in-sum')).toHaveCount(0);
   // Vinterest Agency, the prototype for agencies, has its own block: its catalogue's size and where to open it.
   const seller = page.locator('[data-product="seller"]');
   await expect(seller).toContainText('Vinterest Agency'); await expect(seller).toContainText('Authentic Wines & Spirits');
@@ -622,9 +632,7 @@ test('the internal page lists every restaurant with its links and counts, and st
   expect(await notes.evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);   // never a running cost or a model
   { const fs = require('node:fs'), path = require('node:path'), dist = path.join(__dirname, '..', 'site-teams-dist');
     expect(fs.existsSync(path.join(dist, 'internal'))).toBe(false); expect(fs.existsSync(path.join(dist, '_internal-notes.html'))).toBe(false); }
-  // Agency and Teams are two views of the page: it opens on Agency, with Martin's list first, then the agencies and
-  // prospects, the buying proposal and the release notes; the restaurants are under Teams.
-  await expect(page.locator('[data-view="agency"]')).toBeVisible(); await expect(page.locator('[data-view="teams"]')).toBeHidden();
+  // Agency opens on Martin's list, then the agencies and prospects, the buying proposal and the release notes.
   await expect(page.locator('[data-view="agency"] > section')).toHaveCount(4);
   expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['martin', 'agency-book', 'buying', 'agency-notes']);
   await expect(page.locator('#m-tasks ol > li')).toHaveCount(5); await expect(page.locator('#b-ask ol > li')).toHaveCount(6);
@@ -632,18 +640,9 @@ test('the internal page lists every restaurant with its links and counts, and st
   await expect(seller.locator('[data-agency]')).toHaveCount(2); await expect(seller).toContainText('Charton Hobbs'); await expect(seller.locator('tr[data-sample]')).toContainText('Eloise');
   await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Driven', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
   expect(await page.locator('[data-view="agency"]').evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);
-  await page.locator('[data-tab="teams"]').click(); await expect(page.locator('[data-view="teams"]')).toBeVisible(); await expect(page.locator('[data-view="agency"]')).toBeHidden();
-  await expect(page.locator('[data-view="teams"] [data-venue]')).toHaveCount(5); await expect(page.locator('[data-view="teams"] [data-product]')).toHaveCount(0);
-  await page.locator('[data-tab="agency"]').click();
-  // The counts are the app's own (site/teams/internal.json), and the totals add up.
-  const stats = require('../site/teams/internal.json').venues, total = Object.values(stats).reduce((a, v) => a + v.wines, 0);
-  await expect(page.locator('.in-sum')).toContainText(total.toLocaleString('en-GB'));
-  await expect(page.locator('[data-venue="eloise"]')).toContainText(String(stats.eloise.questions));
-  // The Barbary has its own address too.
-  expect(await page.locator('[data-venue="barbary"] a.btn').first().getAttribute('href')).toBe('https://barbary.vinterest.team/');
   // A greeting by where the visitor is: Martin from Canada by Toronto's clock, Carey from the UK by London's, else none.
   const hi = async (country, at) => { const p = await page.context().newPage(); await p.clock.install({ time: new Date(at) });
-    await p.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ country }) })); await p.goto(`${BASE}/internal`);
+    await p.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ country }) })); await p.goto(`${BASE}/internal-teams`);
     await p.waitForTimeout(400); const t = await p.locator('#in-hi').innerText(); await p.close(); return t.toLowerCase(); };
   expect(await hi('CA', '2026-07-01T13:30:00Z')).toBe('good morning, martin');   // 09:30 in Toronto
   expect(await hi('CA', '2026-07-01T23:30:00Z')).toBe('good evening, martin');   // 19:30 in Toronto
@@ -725,6 +724,12 @@ test('the internal page asks for a username and password, and is closed until th
   expect(await ok.text()).toContain('data-user="ada"'); expect(ok.headers.get('cache-control')).toContain('no-store'); expect(ok.headers.get('x-robots-tag')).toContain('noindex');
   expect(await (await get('https://internal.vinterest.team/', basic('grace', 'p:w,d"1'))).text()).toContain('data-user="grace"');
   expect(asked).toEqual(['/internal', '/internal']);
+  // Teams is its own page behind the same sign-in: /teams on the internal address, and the navigation's own links land there.
+  expect((await get('https://internal.vinterest.team/teams')).status).toBe(401);
+  expect((await get('https://internal.vinterest.team/teams', basic('ada', 'correct horse'))).status).toBe(200); expect(asked.pop()).toBe('/internal-teams');
+  { const r = await get('https://internal.vinterest.team/internal-teams'); expect(r.status).toBe(302); expect(r.headers.get('location')).toBe('https://internal.vinterest.team/teams'); }
+  expect((await get('https://x.vinterest-teams.pages.dev/internal-teams')).status).toBe(401);
+  expect((await get('https://x.vinterest-teams.pages.dev/internal-teams.html', basic('ada', 'correct horse'))).status).toBe(200); expect(asked.pop()).toBe('/internal-teams');
   // Notes on the release notes are behind the same sign-in and go into Agency's feedback table under their own tab.
   { const calls = [], real = globalThis.fetch; globalThis.fetch = async (u, init) => { calls.push({ u: String(u), method: (init && init.method) || 'GET', body: init && init.body ? JSON.parse(init.body) : null });
       return new Response(JSON.stringify(/tab=eq/.test(String(u)) && !(init && init.method) ? [{ id: 'x', note: 'n', status: 'open', target: 'n-fit li 2' }] : [{ id: 'abc', created_at: '2026-12-07T16:00:00Z' }]), { status: 200, headers: { 'content-type': 'application/json' } }); };
