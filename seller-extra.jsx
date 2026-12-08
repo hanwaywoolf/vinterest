@@ -4,17 +4,21 @@ const _sField={width:'100%',boxSizing:'border-box',background:'rgba(255,255,255,
 function _sPrintPaper(title,el,wide){ try{ const w=window.open('','_blank'); if(!w) return; w.document.write(`<!doctype html><title>${title}</title><base href="${location.origin}/"><link rel="stylesheet" href="/fonts/fonts.css"><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:10mm;size:${wide?'landscape':'portrait'}}body>div{padding:0!important;min-width:0!important;max-width:none!important}</style><body style="margin:0;font-family:Poppins,sans-serif">${el.outerHTML}</body>`); w.document.close(); setTimeout(()=>w.print(),500); }catch(e){} }
 
 /* ---- the steps of a visit: what to do next, on the Brief ---- */
-function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), miss=SellerVinny.missing(), written=B.shortlist.filter(f=>f.pitch.written).length, bring=SellerMatch.bring().rows?SellerMatch.bring().rows.length:null, [ref,w]=_c2Width(), cols=w>=1000?3:w>=520?2:1, out=SellerOutcome.summary(B);
+function SellerNext({B,go}){ const T=useTheme(), acc=_sAcc(), [shut,setShut]=_sFold('next',false), miss=SellerVinny.missing(), written=B.shortlist.filter(f=>f.pitch.written).length, bring=SellerMatch.bring().rows?SellerMatch.bring().rows.length:null, [ref,w]=_c2Width(), cols=w>=1000?3:w>=520?2:1, out=SellerOutcome.summary(B);
   const steps=[{k:'shortlist',n:1,title:'Read the pitches',line:written<B.shortlist.length?`${written} of ${B.shortlist.length} bottles written`:`${B.shortlist.length} bottles, each with what to say`,warn:written<B.shortlist.length},
     {k:'practise',n:2,title:'Practise the pitch',line:'Vinny plays their buyer'},
     {k:'bring',n:3,title:'Pack the bottles',line:bring!=null?`${bring} to carry in for tasting`:'What to carry in for tasting'},
     {k:'sheet',n:4,title:'Print the cheat sheet',line:'One page for the meeting'},
     {k:'leave',n:5,title:'Leave it with the buyer',line:'A page for them, ready to print or send'},
     {k:'visit',n:6,title:'Say what happened',line:out.recorded?`${out.recorded} of ${out.of} bottles recorded`:'Half a minute after the meeting'}];
-  return <div ref={ref} data-testid="seller-next" style={{display:'grid',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`,gap:0,border:`1px solid ${_sLine}`,marginBottom:18}}>
+  return <div ref={ref} style={{marginBottom:18}}>
+    <_SFoldTitle shut={shut} toggle={setShut} col={T.mid}>The visit, step by step</_SFoldTitle>
+    {shut?<_SFoldLine toggle={setShut}>{steps.map(s=>s.title).join(' → ')}{written<B.shortlist.length?` · ${written} of ${B.shortlist.length} pitches written`:''}</_SFoldLine>:
+    <div data-testid="seller-next" style={{display:'grid',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`,gap:0,border:`1px solid ${_sLine}`,marginTop:10}}>
     {steps.map((s,k)=><div key={s.k} role="button" tabIndex={0} data-testid={'seller-next-'+s.k} onClick={()=>go(s.k)} onKeyDown={e=>{ if(e.key==='Enter') go(s.k); }} style={{padding:'13px 16px',cursor:'pointer',borderLeft:k%cols?`1px solid ${_sLine}`:'none',borderTop:k>=cols?`1px solid ${_sLine}`:'none',display:'flex',gap:12,alignItems:'flex-start',minWidth:0}}>
       <span data-cap style={{..._sCaps,width:24,height:24,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${acc}`,color:acc}}>{s.n}</span>
       <div style={{minWidth:0}}><div style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink}}>{s.title} <span style={{color:acc}}>→</span></div><div style={{fontSize:13,fontFamily:C.P,color:s.warn?'#F2B84B':T.mid,marginTop:2,lineHeight:1.4}}>{s.line}</div></div></div>)}
+    </div>}
   </div>; }
 
 /* ---- the leave-behind ---- */
@@ -417,7 +421,7 @@ function SellerPodBar({B}){ const T=useTheme(), acc=_sAcc(), [,bump]=React.useSt
    only when there is something in it, since walking in without knowing it is the one mistake a rep can't make. Wines
    from SellerMatch.ours (their price, ours, and the multiple that isn't an estimate, with what else that house makes),
    spirits from SellerBar.carried. Each opens its card. No bottle pictures: the Brief loads nothing from another host. */
-function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', spirits=SellerBar.carried(), n=B.ours.length+spirits.length; if(!n) return null;
+function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [shut,setShut]=_sFold('carry',false), spirits=SellerBar.carried(), n=B.ours.length+spirits.length; if(!n) return null;
   const A=x=>SellerCatalogue.money(x,2), M=x=>TeamData.money(Math.round(x)), cap={..._sCaps,fontSize:'10px',color:T.mid};
   const fig=(label,value,strong)=><div style={{minWidth:0}}><div style={cap}>{label}</div><div style={{fontSize:16,fontWeight:strong?500:400,fontFamily:C.P,color:strong?acc:T.ink,marginTop:2,whiteSpace:'nowrap'}}>{value}</div></div>;
   const card=(key,item,kind,col,title,sub,figs,foot)=><div key={key} data-testid="seller-carry-item" data-id={item.id} style={{border:`1px solid ${_sLine}`,borderLeft:`3px solid ${col}`,background:'rgba(0,0,0,0.35)',padding:'14px 16px',minWidth:0}}>
@@ -430,9 +434,10 @@ function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=use
   const parts=[B.ours.length&&`${B.ours.length} wine${B.ours.length===1?'':'s'}`,spirits.length&&`${spirits.length} spirit${spirits.length===1?'':'s'}`].filter(Boolean).join(' · ');
   return <div data-testid="seller-ours" style={{border:`1px solid ${_alpha(acc,0.45)}`,background:_alpha(acc,0.06),padding:phone?'16px 14px':'20px 22px',marginBottom:16,...style}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,flexWrap:'wrap'}}>
-      <div><div style={{..._sCaps,color:acc}}>Already carrying</div>
-        <div style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{B.venue.name} already carries <span style={{fontWeight:500,color:acc}}>{n} of ours</span>.</div></div>
+      <div style={{minWidth:0}}><_SFoldTitle shut={shut} toggle={setShut} col={acc}>Already carrying</_SFoldTitle>
+        {!shut&&<div style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{B.venue.name} already carries <span style={{fontWeight:500,color:acc}}>{n} of ours</span>.</div>}</div>
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{parts}</div></div>
+    {shut?<_SFoldLine toggle={setShut}>{(()=>{ const names=[...B.ours.map(o=>`${TeamData.short(o.wine)} (${M(o.bottle)}, ${o.x.toFixed(1)}×)`),...spirits.map(r=>r.name)]; return names.slice(0,4).join(' · ')+(names.length>4?` · and ${names.length-4} more`:''); })()}</_SFoldLine>:<React.Fragment>
     <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:6}}>Know these before you walk in.{B.ours.length?" Their price against ours is the one multiple here that isn't an estimate.":''}</div>
     <div style={{display:'grid',gridTemplateColumns:phone?'minmax(0,1fr)':'repeat(auto-fill,minmax(300px,1fr))',gap:12,marginTop:14}}>
       {B.ours.map(o=>card('w'+o.item.id,o.item,'Wine',_sTypeCol(T,o.item.type),TeamData.label(o.wine),SellerCatalogue.short(o.item)!==TeamData.short(o.wine)?`Ours: ${_sName(o.item)}`:null,
@@ -440,7 +445,7 @@ function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=use
         !phone&&o.next.length>0&&<div style={{marginTop:12}}><div style={{...cap,marginBottom:6}}>Next from the same house</div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{o.next.slice(0,4).map(f=><_SWineChip key={f.item.id} f={f} onClick={()=>open(f.item.id)}/>)}</div></div>))}
       {spirits.map(r=>card('s'+r.id,r.item,'Spirit · '+r.cat,acc,r.name,r.where,
         <React.Fragment>{r.mine&&r.mine.p?fig('On their bar',M(r.mine.p)+(r.mine.size?' / '+r.mine.size:'')):null}{fig('From us',r.cost)}{r.pour&&r.pour.cost?fig('A pour costs them',A(r.pour.cost),true):null}</React.Fragment>,null))}
-    </div></div>; }
+    </div></React.Fragment>}</div>; }
 
 /* Whether wines on the retail shops' general list are in or out for this prospect (SellerMatch.retail): a restaurant
    that wants what the shops don't sell rules them out. Shown only where the catalogue has some. */
@@ -466,7 +471,7 @@ function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,se
       <div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:14}}>Written by Vinny from what is widely known of the house and the year. Check anything you plan to lean on, and add what the winemaker told you.</div></div>}
   </_SCard>; }
 /* The restaurant's DNA on the Brief: how this buyer buys, read from the list and menu before any bottle is suggested. */
-function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(false), [long,setLong]=React.useState(false), full=phone?open:SellerDNA.view()==='full', T=useTheme(), acc=_sAcc(), r=SellerDNA.read(), k=SellerDNA.kind(), v=SellerDNA.vinny(), [busy,setBusy]=React.useState(SellerDNA.reading()), [err,setErr]=React.useState('');
+function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(false), [long,setLong]=React.useState(false), [shut,setShut]=_sFold('dna',false), full=phone?open:SellerDNA.view()==='full', T=useTheme(), acc=_sAcc(), r=SellerDNA.read(), k=SellerDNA.kind(), v=SellerDNA.vinny(), [busy,setBusy]=React.useState(SellerDNA.reading()), [err,setErr]=React.useState('');
   if(!r.n) return null; const M=x=>TeamData.money(Math.round(x)), pc=x=>Math.round(x*100)+'%', cap={..._sCaps,fontSize:'10px',color:T.mid};
   const read=()=>{ setBusy(true); setErr(''); SellerDNA.write().then(()=>setBusy(false),e=>{ setBusy(false); setErr((e&&e.message)||'That did not work.'); }); };
   const bars=(title,xs,testid)=>xs.length?<div data-testid={testid} style={{minWidth:0}}><div style={cap}>{title}</div>
@@ -508,8 +513,9 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
       <span role="button" tabIndex={0} data-testid="seller-dna-more" onClick={flip} onKeyDown={e=>{ if(e.key==='Enter') flip(); }} style={{fontSize:13,fontFamily:C.P,color:acc,cursor:'pointer',padding:'6px 0'}}>Full read →</span></div>
     {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div>;
   return <div data-testid="seller-dna" data-view={full?'full':'summary'} style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:phone?'16px 14px':'20px 22px',marginBottom:16,...style}}>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12}}><div style={{..._sCaps,color:acc}}>The restaurant’s DNA</div>
-      <span role="button" tabIndex={0} data-testid="seller-dna-fold" aria-expanded={full} onClick={flip} onKeyDown={e=>{ if(e.key==='Enter') flip(); }} style={{..._sCaps,fontSize:'11px',color:acc,cursor:'pointer',padding:'12px 0 12px 16px',margin:'-12px 0',whiteSpace:'nowrap'}}>{full?'Summary':'Full read'}</span></div>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12}}><_SFoldTitle shut={shut} toggle={setShut} col={acc}>The restaurant’s DNA</_SFoldTitle>
+      {!shut&&<span role="button" tabIndex={0} data-testid="seller-dna-fold" aria-expanded={full} onClick={flip} onKeyDown={e=>{ if(e.key==='Enter') flip(); }} style={{..._sCaps,fontSize:'11px',color:acc,cursor:'pointer',padding:'12px 0 12px 16px',margin:'-12px 0',whiteSpace:'nowrap'}}>{full?'Summary':'Full read'}</span>}</div>
+    {shut?<_SFoldLine toggle={setShut}>{[SellerMatch.v2()?`${SellerDNA.profile().words} bottle list`:`A ${SellerDNA.profile().words} bottle list`,SellerMatch.v2()&&SellerDNA.btg()?`${SellerDNA.btg().words} by the glass`:null,`${r.n} wines`,r.price?`most bottles ${M(r.price.q1)} to ${M(r.price.q3)}`:null,r.glass.n?`${r.glass.n} pours`:null,r.multiple?`about ${r.multiple.x.toFixed(1)}×`:null].filter(Boolean).join(' · ')}</_SFoldLine>:<React.Fragment>
     <div style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.25,marginTop:5}}>{SellerMatch.v2()?<>How {B.venue.name} buys wine.</>:<>{B.venue.name} buys a <span data-testid="seller-dna-kind" data-kind={k.id} style={{fontWeight:500,color:acc}}>{SellerDNA.profile().words}</span> bottle list.</>}</div>
     {SellerMatch.v2()&&<_SProfiles phone={phone} style={{marginTop:16,paddingBottom:4}}/>}
     {!full&&phone?small:!full?<div data-testid="seller-dna-summary">
@@ -566,7 +572,7 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
           <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12}}>A read of the list and menu as printed, not checked with the buyer. <span role="button" data-testid="seller-dna-again" onClick={busy?undefined:read} style={{textDecoration:'underline',cursor:'pointer'}}>{busy?'Reading…':'Read it again'}</span></div></div>
         :<div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap'}}><TeamBtn onClick={busy?undefined:read} testid="seller-dna-read" disabled={busy}>{busy?'Vinny is reading the list…':'Have Vinny read the list'}</TeamBtn>
           <span style={{fontSize:13,fontFamily:C.P,color:T.mid,flex:1,minWidth:220}}>The figures above are counted from the list. Vinny adds what takes judgement: the kind of producers they choose, and what this buyer is likely to say yes to.</span></div>}
-      {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div></>}</div>; }
+      {err&&<div data-testid="seller-dna-error" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',marginTop:8}}>{err}</div>}</div></>}</React.Fragment>}</div>; }
 /* What the visit is for (seller-priority.js SellerAim): one row of choices and one line saying what the choice does.
    It puts the shortlist in order and rescores nothing. */
 function SellerAimCard({slim,style}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [busy,setBusy]=React.useState(false); if(!SellerAim.on()) return null; const aim=SellerAim.get(), info=SellerAim.info(), one=SellerAim.theOne(), f=one&&SellerMatch.all().find(x=>x.item.id===one);

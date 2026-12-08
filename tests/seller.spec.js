@@ -1848,3 +1848,24 @@ test("Vinny's pitches follow the aim of the visit, and a brief written for anoth
   await expect(page.locator('[data-testid=seller-writer-reset]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("the Brief's sections fold to a line of what's in them, and stay folded", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell(); });
+  const carry = page.getByTestId('seller-ours'), dna = page.getByTestId('seller-dna');
+  await expect(carry.getByTestId('seller-carry-item').first()).toBeVisible();
+  await carry.getByTestId('seller-section-fold').click();
+  await expect(carry.getByTestId('seller-carry-item')).toHaveCount(0);
+  // Folded, it says what it holds: the bottles by name with their price and multiple, never a description of the card.
+  await expect(carry.getByTestId('seller-section-summary')).toContainText(/\$\d+, \d\.\d×/);
+  await dna.getByTestId('seller-section-fold').click();
+  await expect(dna.getByTestId('seller-profiles')).toHaveCount(0); await expect(dna.getByTestId('seller-section-summary')).toContainText(/bottle list · .* by the glass · \d+ wines/);
+  await page.getByTestId('seller-section-fold').nth(2).click(); await expect(page.getByTestId('seller-next')).toHaveCount(0);
+  await page.getByTestId('seller-lead').getByTestId('seller-fold').click();
+  // Kept on the device: the page opens as it was left, and a tap on the line opens the section again.
+  await page.reload(); await page.waitForSelector('[data-testid=seller-brief]');
+  await expect(page.getByTestId('seller-ours').getByTestId('seller-carry-item')).toHaveCount(0); await expect(page.getByTestId('seller-next')).toHaveCount(0);
+  await expect(page.getByTestId('seller-lead').getByTestId('seller-fold')).toHaveAttribute('aria-expanded', 'false');
+  await page.getByTestId('seller-ours').getByTestId('seller-section-summary').click();
+  await expect(page.getByTestId('seller-ours').getByTestId('seller-carry-item').first()).toBeVisible();
+});
