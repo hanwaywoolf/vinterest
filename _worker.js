@@ -691,7 +691,9 @@ async function handleAgency(request, env) {
       const r = await db(env, "agency_notes?select=agency,kind,key,value,updated_by,updated_at&order=updated_at.desc&limit=5000");
       if (!r.ok) return fail(r);
       // What a search cost is Vinterest's own business: it never leaves the Worker.
-      return json(200, { notes: (await r.json()).map((n) => (n.kind === "acclaim" && n.value ? { ...n, value: { items: n.value.items || [], at: n.value.at || null } } : n)) });
+      // Nor does what a prospect cost to run (kind cost; seller-costs.js), once AGENCY_COSTS is "0": until then everyone who can sign in is Vinterest's own team.
+      const costs = env.AGENCY_COSTS !== "0";
+      return json(200, { costs, notes: (await r.json()).filter((n) => costs || n.kind !== "cost").map((n) => (n.kind === "acclaim" && n.value ? { ...n, value: { items: n.value.items || [], at: n.value.at || null } } : n)) });
     }
     // A wine's critics' scores and awards (seller-acclaim.js): the shared record when there is one, else one web
     // search, cleaned and stored, found or not, so the next rep's brief has it with no search.
@@ -711,13 +713,15 @@ async function handleAgency(request, env) {
       const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({ agency, kind: "acclaim", key, value, updated_by: who, updated_at: new Date().toISOString() }) });
       if (!r.ok) return fail(r);
-      return json(200, { value: pub(value), cached: false });
+      return json(200, { value: pub(value), cached: false, ...(env.AGENCY_COSTS !== "0" ? { usage: found.usage } : {}) });
     }
     if (b.op === "notes_save") {
       const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;
       const fits = kind === "story" ? v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 12000
         : kind === "position" ? v === null || AGENCY_TIERS.includes(v)
         // Agency Priority (seller-priority.js): a brand priority is b:<producer> and true; a wine's flags are w:<id> and {incentive, margin}. Null takes it back.
+        // What a prospect cost to run, one row per prospect and device (seller-costs.js): Vinterest's own ledger.
+        : kind === "cost" ? agency === "all" && /^[^@]{1,150}@[a-z0-9]{6,40}$/.test(key) && v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 20000
         : kind === "priority" ? v === null || (key.startsWith("b:") ? v === true : key.startsWith("w:") && typeof v === "object" && !Array.isArray(v) && Object.keys(v).every((k) => ["incentive", "margin"].includes(k) && v[k] === 1)) : false;
       if (!/^[a-z0-9-]{1,40}$/.test(agency) || !key || key.length > 200 || !fits) return json(400, { error: "Bad request." });
       const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" },

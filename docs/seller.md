@@ -698,3 +698,27 @@ BlueBlood Steakhouse (8 Dec 2026) came in with 956 wines and no dishes or cockta
 Three changes. The reader waits out the limit (30 seconds, then 75, up to four times a part) and tries again. A prospect keeps what each file yielded (`source.read`: parts, rows, each failed part and why), never the files themselves. And every prospect has a Their lists tab: the wine list with search and a filter by kind, the menu by menu and section, cocktails, spirits and beer, each exactly as read, with a line where a file lost parts. On a prospect a rep loaded, each list has "Add their menu" or "Add more of their wine list": the new rows join what is there, a row read twice only fills what the first reading lacked, and only the new wines and dishes are read for style and pours. The sample's lists are fixed. The tab is on larger screens only for now.
 
 A prospect read before this has no record of what its files yielded, so the tab can show what is there but can't say whether pages were lost.
+
+## Costs per prospect
+
+Vinterest's own ledger of what each prospect has cost to run, for internal testing (Carey, 8 Dec 2026). It is never for a
+customer: the Costs tab shows only to someone signed in to the shared space, and setting the Cloudflare variable
+`AGENCY_COSTS` to `0` on the vinterest project takes it away for everyone (the Worker stops serving cost rows and a
+search's usage). Set that before an agency's own people can sign in. Recording carries on either way, so the rows can
+still be read in Supabase.
+
+What is counted, each booked to the prospect it was for (`SellerCosts` in `seller-costs.js`):
+
+- every Claude call Agency makes, by purpose and by the model that answered, with its tokens in, from cache and out
+  (reading the lists, styles and pours, both brief writers, the DNA, Ask Vinny, Play the buyer, Vinny's background);
+- each line Podglass has the cloud voice say, in characters, at an assumed $0.20 per 1,000 (a clip the server already
+  had cost nothing, so this is the most it can be);
+- each web search for scores and awards, its tokens plus an assumed $0.01 a search;
+- pages fetched from a restaurant's site, counted and free.
+
+A list read for a prospect that doesn't exist yet waits as "Lists read, prospect not built yet" and becomes the
+prospect's when it is kept. Claude calls are priced at `TeamCosts.PRICES`, the same table the Teams console uses.
+
+The ledger is on the device and, signed in, in `agency_notes` as kind `cost` (migration `0020`): one row per prospect and
+device, so no two devices write one row and a prospect's cost is the sum of its rows, with who spent it. Counting began
+when this shipped; nothing before it was recorded, so BlueBlood's and Ki's first readings aren't in it.

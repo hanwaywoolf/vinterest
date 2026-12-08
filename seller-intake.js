@@ -69,7 +69,7 @@ const SellerIntake={
   WORDS:{list:/\b(wine|wines|vin|vins|vino|vini|cellar|bottle list|by the glass)\b/i,drinks:/\b(cocktail|cocktails|drinks?|beverages?|bar menu|spirits|libations)\b/i,menu:/\b(menus?|dinner|food|lunch|carte|a la carte|kitchen|eat|dining|mains)\b/i},
   SKIP:/brunch|breakfast|kids|children|catering|private|events?\b|gift|career|jobs|reserv|book(ing)?\b|contact|about|press|instagram|facebook|twitter|tiktok|linkedin|mailto|order online|delivery|take ?out|takeaway|shop|merch|privacy|terms|login|account|cart|newsletter|group|christmas|valentine|new year|happy hour|dessert/i,
   PREFER:{menu:/dinner|a la carte|main|evening|food/i,list:/wine list|wine/i,drinks:/cocktail/i},
-  _get(url,file){ let res; return fetch(Platform.api('/agency-fetch'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,...(file?{file:true}:{})})}).catch(()=>{ throw new Error("The website couldn't be reached from here."); })
+  _get(url,file){ let res; try{ SellerCosts.fetched(); }catch(e){} return fetch(Platform.api('/agency-fetch'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,...(file?{file:true}:{})})}).catch(()=>{ throw new Error("The website couldn't be reached from here."); })
       .then(r=>{ res=r; return r.json().catch(()=>null); }).then(j=>{ if(!res.ok||!j) throw Object.assign(new Error((j&&j.error)||"The website couldn't be read."),{code:j&&j.code}); return j; }); },
   /* How many prices a page's text holds: what tells a menu from a page about the restaurant. */
   prices(text){ return (String(text||'').match(/(?:[$£€]\s?\d{1,4}(?:\.\d{2})?)|(?:^|\s)\d{1,3}(?:\.\d{2})?\s*$/gm)||[]).length; },
@@ -150,8 +150,11 @@ const SellerIntake={
      pours (SellerProspect.finish). Resolves to {added, failed, rows}. */
   async addTo(kind,files,onStep){ const p=SellerProspect.uploaded()&&SellerProspect._put; if(!p) throw new Error('Open a prospect you loaded yourself first.');
     const v=p.venue||{}, c=v.currency||{}, cur=this.CURRENCIES.find(x=>x.code===c.code)||{code:c.code||'',sym:c.sym||'$'}, got={};
-    got[kind]=await this.read(kind,files,cur,(d,t)=>onStep&&onStep(kind,d,t));
-    if(kind==='drinks') got.bar=await this.read('bar',files,cur,(d,t)=>onStep&&onStep('bar',d,t));
+    // (`_adding`: these reads are for the prospect open, so SellerCosts books them to it.)
+    this._adding=true;
+    try{ got[kind]=await this.read(kind,files,cur,(d,t)=>onStep&&onStep(kind,d,t));
+      if(kind==='drinks') got.bar=await this.read('bar',files,cur,(d,t)=>onStep&&onStep('bar',d,t)); }
+    finally{ this._adding=false; }
     const g=got[kind], bad=g.parts.filter(x=>x.failed); if(!g.rows.length&&!(got.bar&&got.bar.rows.length)) throw new Error(bad.length?`Nothing could be read: ${bad[0].why||'the reading failed'}.`:`No ${this.KINDS[kind].label.toLowerCase()} was found in ${files.length>1?'those files':'that file'}.`);
     const join=(old,fresh)=>{ const by=new Map((old||[]).map(x=>[x.id,x])); let added=0; fresh.forEach(x=>{ const o=by.get(x.id); if(!o){ by.set(x.id,x); added++; return; } Object.keys(x).forEach(k=>{ if(o[k]==null||o[k]===''||(Array.isArray(o[k])&&!o[k].length)) o[k]=x[k]; }); }); return {all:[...by.values()],added}; };
     let added=0;

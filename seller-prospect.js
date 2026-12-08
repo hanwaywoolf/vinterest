@@ -40,7 +40,7 @@ const SellerProspect={
   saved(){ return Object.entries(this._all().items).map(([id,x])=>({id,name:x.p.venue.name,city:x.p.venue.city||'',wines:(x.p.wines||[]).length,dishes:(x.p.dishes||[]).length,at:x.at,written:!!this._brief(x),by:x.by||'',shared:!!x.cloud})).sort((a,b)=>b.at-a.at); },
   openId(){ return this.uploaded()&&this._put?this._put.id||null:this.seed; },
   lastOpen(){ const a=this._all(); return a.open&&(a.open==='eloise'||a.items[a.open])?a.open:null; },
-  keep(p){ p=p||this._put; if(!p) return false; if(!p.id) p.id='p-'+TeamData._slug(p.venue.name).slice(0,40)+'-'+Date.now().toString(36);
+  keep(p){ p=p||this._put; if(!p) return false; if(!p.id){ p.id='p-'+TeamData._slug(p.venue.name).slice(0,40)+'-'+Date.now().toString(36); try{ SellerCosts.claim(p.id,p.venue.name); }catch(e){} }
     const a=this._all(), was=a.items[p.id]; a.items[p.id]={...(was||{}),p,brief:was?was.brief:null,at:was?was.at:Date.now()}; a.open=p.id; const ok=this._write(a); this._up(p.id); return ok; },
   keepBrief(doc){ if(!this.uploaded()||!this._put||!this._put.id) return; const a=this._all(), x=a.items[this._put.id]; if(!x) return; const g=this._ag(), same=JSON.stringify(this._brief(x))===JSON.stringify(doc||null); if(g){ x.briefs={...(x.briefs||{})}; if(doc) x.briefs[g]=doc; else delete x.briefs[g]; } else x.brief=doc||null; this._write(a); if(!same) this._up(this._put.id,true); },
   /* ---- the shared space (SellerCloud): what's kept here goes up, what's there comes down ----

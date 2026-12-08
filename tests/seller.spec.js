@@ -1928,3 +1928,64 @@ test('Their lists shows what was read, and a menu that never came in can be adde
   expect(after.n.pair).toBe(1); expect(after.gaps).toBe(0);  // only the new dishes were paired
   expect(after.paired.sort()).toEqual(['d-roast-trout', 'd-steak-frites']); expect(after.kept).toBe(2); expect(after.wines).toBe(3);
 });
+
+// ---- costs per prospect: Vinterest's own ledger, for its team only ----
+test('what a prospect cost to run is counted per prospect, shared between devices, and shown only to the signed-in team', async ({ browser }) => {
+  const rows = new Map(), users = { carey: 'grape-press-1', martin: 'cellar-door-2' }; let stamp = 0, costs = true;
+  const serve = async (route) => { const req = route.request(), who = (() => { const [u, p] = Buffer.from((req.headers().authorization || '').replace(/^Basic /, ''), 'base64').toString().split(':'); return users[u] === p ? u : null; })(), b = JSON.parse(req.postData() || '{}');
+    const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
+    if (!who) return out(401, { error: 'no' });
+    if (b.op === 'login') return out(200, { user: who });
+    if (b.op === 'list') return out(200, { prospects: [] });
+    if (b.op === 'notes_list') return out(200, { costs, notes: costs ? [...rows.values()] : [] });
+    if (b.op === 'notes_save') { const r = { agency: b.agency, kind: b.kind, key: b.key, value: b.value, updated_by: who, updated_at: 'stamp-' + (++stamp) }; rows.set([b.agency, b.kind, b.key].join('|'), r); return out(200, { ok: true, updated_at: r.updated_at }); }
+    return out(400, {}); };
+  const device = async () => { const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
+    await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-root]'); await page.evaluate(() => { SellerCosts.UP_MS = 10; }); return page; };
+  const use = (page, purpose, model, usage) => page.evaluate(([purpose, model, usage]) => window.dispatchEvent(new CustomEvent('vinterest:claude-usage', { detail: { purpose, model, usage } })), [purpose, model, usage]);
+  const a = await device(), b = await device();
+  // Signed out: counted on the device, and no tab.
+  await use(a, 'seller_brief', 'claude-opus-5-5', { input_tokens: 1000, output_tokens: 2000, cache_read_input_tokens: 10000 });
+  await use(a, 'seller_ask', 'claude-sonnet-5-5', { input_tokens: 500, output_tokens: 100 });
+  await use(a, 'team_vinny', 'claude-opus-5-5', { input_tokens: 9, output_tokens: 9 }); // not Agency's
+  await use(a, 'seller_read', 'claude-sonnet-5-5', { input_tokens: 4000, output_tokens: 1000 }); // a list read for a prospect not built yet
+  const first = await a.evaluate(() => ({ on: SellerCosts.on(), rows: SellerCosts.rows().map((r) => ({ id: r.id, calls: r.calls, usd: +r.usd.toFixed(4) })) }));
+  expect(first.on).toBe(false); await expect(a.getByTestId('seller-tab-costs')).toHaveCount(0);
+  // Opus at $4/$20: 1000 in, 10000 cached at a tenth, 2000 out = 0.004 + 0.004 + 0.04; Sonnet 5 at $2/$10: 0.001 + 0.001.
+  expect(first.rows.find((r) => r.id === 'eloise')).toEqual({ id: 'eloise', calls: 2, usd: 0.05 });
+  expect(first.rows.find((r) => r.id === '~new')).toEqual({ id: '~new', calls: 1, usd: 0.018 });
+  // A prospect kept takes the lists read for it.
+  await a.evaluate(() => SellerCosts.claim('p-test-1', 'Test Kitchen'));
+  expect(await a.evaluate(() => SellerCosts.rows().map((r) => r.id).sort())).toEqual(['eloise', 'p-test-1']);
+  // Signed in: the ledger goes up, a row per prospect for this device, and the tab is there.
+  await a.evaluate(async () => { await SellerCloud.signIn('carey', 'grape-press-1'); await SellerShared.sync(); });
+  await expect.poll(() => [...rows.values()].filter((r) => r.kind === 'cost').length).toBe(2);
+  expect([...rows.values()].every((r) => r.agency === 'all' && /@[a-z0-9]{6,40}$/.test(r.key))).toBe(true);
+  await a.getByTestId('seller-tab-costs').click();
+  await expect(a.getByTestId('seller-costs-total')).toHaveText('$0.050'); await expect(a.getByTestId('seller-costs-line')).toHaveCount(2); await expect(a.getByTestId('seller-costs-prospect')).toHaveCount(2);
+  // Martin's device adds to the same prospect: each sees the sum, and who spent it.
+  await b.evaluate(async () => { await SellerCloud.signIn('martin', 'cellar-door-2'); await SellerShared.sync(); });
+  await use(b, 'seller_ask', 'claude-sonnet-5-5', { input_tokens: 500, output_tokens: 100 });
+  await expect.poll(() => [...rows.values()].filter((r) => r.kind === 'cost').length).toBe(3);
+  const both = await b.evaluate(async () => { await SellerShared.sync(); const r = SellerCosts.of('eloise'); return { calls: r.calls, usd: +r.usd.toFixed(4), people: r.people.slice().sort() }; });
+  expect(both).toEqual({ calls: 3, usd: 0.052, people: ['carey', 'martin'] });
+  // Once the server says costs are not for this sign-in, the tab goes.
+  costs = false; await b.evaluate(() => SellerShared.sync()); await b.reload(); await b.waitForSelector('[data-testid=seller-root]');
+  expect(await b.evaluate(() => SellerCosts.on())).toBe(false); await expect(b.getByTestId('seller-tab-costs')).toHaveCount(0);
+});
+
+test('the Worker takes a cost row only in its own shape, and stops serving them when AGENCY_COSTS is 0', async () => {
+  const path = require('path'), fs = require('fs');
+  const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-costs-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
+  const real = globalThis.fetch, stored = [{ agency: 'all', kind: 'cost', key: 'p-a@abc12345', value: { by: {} } }, { agency: 'awsm', kind: 'position', key: 'house', value: 'icon' }];
+  globalThis.fetch = async (u, init = {}) => new Response(JSON.stringify(init.method === 'POST' ? [{ updated_at: 't1' }] : stored), { status: 200, headers: { 'content-type': 'application/json' } });
+  const env = { AGENCY_USERS: '{"carey":"grape-press-1"}', SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
+  const call = async (b, e = env) => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', authorization: 'Basic ' + Buffer.from('carey:grape-press-1').toString('base64') }, body: JSON.stringify(b) }), e, { waitUntil() {} }); return { status: r.status, j: await r.json() }; };
+  try {
+    expect((await call({ op: 'notes_save', agency: 'all', kind: 'cost', key: 'p-a@abc12345', value: { name: 'A', by: {} } })).status).toBe(200);
+    for (const bad of [{ agency: 'awsm', key: 'p-a@abc12345', value: {} }, { agency: 'all', key: 'p-a', value: {} }, { agency: 'all', key: 'p-a@abc12345', value: 'x' }, { agency: 'all', key: 'p-a@abc12345', value: { x: 'y'.repeat(20001) } }])
+      expect((await call({ op: 'notes_save', kind: 'cost', ...bad })).status).toBe(400);
+    const on = await call({ op: 'notes_list' }); expect(on.j.costs).toBe(true); expect(on.j.notes.map((n) => n.kind)).toEqual(['cost', 'position']);
+    const off = await call({ op: 'notes_list' }, { ...env, AGENCY_COSTS: '0' }); expect(off.j.costs).toBe(false); expect(off.j.notes.map((n) => n.kind)).toEqual(['position']);
+  } finally { globalThis.fetch = real; }
+});
