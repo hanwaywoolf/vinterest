@@ -96,7 +96,7 @@ const SellerIntake={
     const host=j.host||(()=>{ try{ return new URL(j.url||a).hostname.replace(/^www\./,''); }catch(e){ return 'the web'; } })(), from=`${label||'Page'} from ${host}`;
     if(j.kind==='pdf') return this.prepare({kind:'pdf',data:j.data,name:`${from} (PDF)`,web:j.url});
     if(j.kind==='image'){ const data=await this._image(j); if(!data) throw new Error("That picture couldn't be opened."); return {kind:'image',data,name:`${from} (picture)`,web:j.url}; }
-    if(String(j.text||'').trim().length<this.MIN_TEXT) throw new Error("That page came back with nothing on it to read. The site may draw it in the browser: save the page as a PDF and add that.");
+    if(String(j.text||'').trim().length<this.MIN_TEXT) throw new Error(j.scripted?"This site draws that page in the browser, and it couldn't be opened in one from here. Open it yourself, print it to a PDF and add that.":"That page came back with nothing on it to read. Save the page as a PDF and add that.");
     return {kind:'text',data:j.text,name:`${from} (web page)`,web:j.url}; },
   /* Resolves to {name, host, place:{city, region}|null, found:{list:[file], menu:[file], drinks:[file]}, missing:[kind], notes:[text]}. onStep(text) says what it's doing. */
   async web(address,onStep){ const say=t=>{ try{ onStep&&onStep(t); }catch(e){} }, found={list:[],menu:[],drinks:[]}, notes=[], L=this.KINDS;
