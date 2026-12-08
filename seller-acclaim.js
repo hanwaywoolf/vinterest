@@ -41,7 +41,7 @@ const SellerAcclaim={
   find(i){ if(this._off||!this.can()||!i||i.type==='spirit'||i.type==='beer'||this.searched(i)) return Promise.resolve(false);
     const ag=SellerAgency.id(), k=this.key(i), id=this._id(ag,k); if(this._busy[id]) return this._busy[id];
     const wine={producer:i.producer||'',name:i.name||'',vintage:i.vintage||'',region:i.region||'',country:i.country||'',type:i.type||'',appellation:i.appellation||i.sub||''};
-    this._busy[id]=SellerCloud.acclaim(ag,k,wine).then(r=>{ if(r&&r.off){ this._off=true; return false; } this.take(ag,k,r&&r.value,true); return true; },()=>false).finally(()=>{ delete this._busy[id]; });
+    this._busy[id]=SellerCloud.acclaim(ag,k,wine).then(r=>{ if(r&&r.off){ this._off=true; return false; } if(r&&r.usage&&!r.cached){ try{ SellerCosts.search(r.usage); }catch(e){} } this.take(ag,k,r&&r.value,true); return true; },()=>false).finally(()=>{ delete this._busy[id]; });
     return this._busy[id]; },
   /* A shortlist's worth, a few at a time. Resolves to how many were looked up; never rejects. */
   async findFor(items){ const todo=(items||[]).filter(i=>i&&!this.searched(i)&&i.type!=='spirit'&&i.type!=='beer'); if(this._off||!this.can()||!todo.length) return 0; let next=0, n=0;

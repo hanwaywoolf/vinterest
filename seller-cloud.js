@@ -37,7 +37,7 @@ const SellerCloud={
   feedbackList(){ return this._call({op:'feedback_list'}).then(r=>r.feedback||[]); },
   feedbackSet(id,status){ return this._call({op:'feedback_set',id,status}); },
   /* What the team adds about an agency's wines and houses (SellerShared below). */
-  notes(){ return this._call({op:'notes_list'}).then(r=>r.notes||[]); },
+  notes(){ return this._call({op:'notes_list'}).then(r=>{ try{ SellerCosts.allow(r.costs); }catch(e){} return r.notes||[]; }); },
   noteSave(row){ return this._call({op:'notes_save',...row}); },
   /* A wine's critics' scores and awards: the shared record, or one web search that makes it (seller-acclaim.js). */
   acclaim(agency,key,wine){ return this._call({op:'acclaim_find',agency,key,wine}); },
@@ -65,11 +65,15 @@ const SellerShared={
     Object.entries(SellerStory._all()).forEach(([k,x])=>{ if(x&&x.v&&x.a) out[this.id(x.a,'story',k)]={agency:x.a,kind:'story',key:k,value:x.v}; });
     SellerPosition.own(); Object.entries(SellerPosition._own||{}).forEach(([a,m])=>Object.entries(m||{}).forEach(([k,t])=>{ out[this.id(a,'position',k)]={agency:a,kind:'position',key:k,value:t}; }));
     try{ SellerPriority.local().forEach(r=>{ out[this.id(r.agency,'priority',r.key)]=r; }); }catch(e){}
+    try{ SellerCosts.local().forEach(r=>{ out[this.id(r.agency,'cost',r.key)]=r; }); }catch(e){}
     return out; },
   sync(){ if(!this.on()) return Promise.resolve(false); if(this._busy) return this._busy;
     this._busy=(async()=>{ let rows; try{ rows=await SellerCloud.notes(); }catch(e){ return false; }
       SellerStory.adopt(); const st=this._st(), stories=SellerStory._all(); SellerPosition.own(); const pos=JSON.parse(JSON.stringify(SellerPosition._own||{})); let got=false, posGot=false; const there={};
-      rows.forEach(r=>{ const id=this.id(r.agency,r.kind,r.key); there[id]=1; if(st.dirty[id]||st.seen[id]===r.updated_at) return;
+      rows.forEach(r=>{ const id=this.id(r.agency,r.kind,r.key); there[id]=1;
+        // What a prospect cost on another device is read afresh each time: it is held in memory only.
+        if(r.kind==='cost'){ try{ SellerCosts.take(r); }catch(e){} st.seen[id]=r.updated_at; return; }
+        if(st.dirty[id]||st.seen[id]===r.updated_at) return;
         if(r.kind==='acclaim'){ try{ SellerAcclaim.take(r.agency,r.key,r.value,true); }catch(e){} got=true; }
         if(r.kind==='story'&&r.value){ stories[r.key]={at:Date.parse(r.updated_at)||Date.now(),v:r.value,a:r.agency}; got=true; }
         if(r.kind==='priority'){ try{ SellerPriority.take(r.agency,r.key,r.value); }catch(e){} got=true; }
@@ -84,6 +88,7 @@ const SellerShared={
       // (A wine's scores and awards are only ever written by the server, after its own search: never sent from here.)
       for(const id of up){ const m=mine[id]; await this._send(m.agency,m.kind,m.key,m.value); }
       if(got||posGot){ try{ SellerMatch._tell(); }catch(e){} }
+      try{ SellerCosts._tell(); }catch(e){}
       return true; })().finally(()=>{ this._busy=null; });
     return this._busy; },
 };

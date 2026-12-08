@@ -1928,3 +1928,175 @@ test('Their lists shows what was read, and a menu that never came in can be adde
   expect(after.n.pair).toBe(1); expect(after.gaps).toBe(0);  // only the new dishes were paired
   expect(after.paired.sort()).toEqual(['d-roast-trout', 'd-steak-frites']); expect(after.kept).toBe(2); expect(after.wines).toBe(3);
 });
+
+// ---- costs per prospect: Vinterest's own ledger, for its team only ----
+test('what a prospect cost to run is counted per prospect, shared between devices, and shown only to the signed-in team', async ({ browser }) => {
+  const rows = new Map(), users = { carey: 'grape-press-1', martin: 'cellar-door-2' }; let stamp = 0, costs = true;
+  const serve = async (route) => { const req = route.request(), who = (() => { const [u, p] = Buffer.from((req.headers().authorization || '').replace(/^Basic /, ''), 'base64').toString().split(':'); return users[u] === p ? u : null; })(), b = JSON.parse(req.postData() || '{}');
+    const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
+    if (!who) return out(401, { error: 'no' });
+    if (b.op === 'login') return out(200, { user: who });
+    if (b.op === 'list') return out(200, { prospects: [] });
+    if (b.op === 'notes_list') return out(200, { costs, notes: costs ? [...rows.values()] : [] });
+    if (b.op === 'notes_save') { const r = { agency: b.agency, kind: b.kind, key: b.key, value: b.value, updated_by: who, updated_at: 'stamp-' + (++stamp) }; rows.set([b.agency, b.kind, b.key].join('|'), r); return out(200, { ok: true, updated_at: r.updated_at }); }
+    return out(400, {}); };
+  const device = async () => { const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
+    await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-root]'); await page.evaluate(() => { SellerCosts.UP_MS = 10; }); return page; };
+  const use = (page, purpose, model, usage) => page.evaluate(([purpose, model, usage]) => window.dispatchEvent(new CustomEvent('vinterest:claude-usage', { detail: { purpose, model, usage } })), [purpose, model, usage]);
+  const a = await device(), b = await device();
+  // Signed out: counted on the device, and no tab.
+  await use(a, 'seller_brief', 'claude-opus-5-5', { input_tokens: 1000, output_tokens: 2000, cache_read_input_tokens: 10000 });
+  await use(a, 'seller_ask', 'claude-sonnet-5-5', { input_tokens: 500, output_tokens: 100 });
+  await use(a, 'team_vinny', 'claude-opus-5-5', { input_tokens: 9, output_tokens: 9 }); // not Agency's
+  await use(a, 'seller_read', 'claude-sonnet-5-5', { input_tokens: 4000, output_tokens: 1000 }); // a list read for a prospect not built yet
+  const first = await a.evaluate(() => ({ on: SellerCosts.on(), rows: SellerCosts.rows().map((r) => ({ id: r.id, calls: r.calls, usd: +r.usd.toFixed(4) })) }));
+  expect(first.on).toBe(false); await expect(a.getByTestId('seller-tab-costs')).toHaveCount(0);
+  // Opus at $4/$20: 1000 in, 10000 cached at a tenth, 2000 out = 0.004 + 0.004 + 0.04; Sonnet 5 at $2/$10: 0.001 + 0.001.
+  expect(first.rows.find((r) => r.id === 'eloise')).toEqual({ id: 'eloise', calls: 2, usd: 0.05 });
+  expect(first.rows.find((r) => r.id === '~new')).toEqual({ id: '~new', calls: 1, usd: 0.018 });
+  // A prospect kept takes the lists read for it.
+  await a.evaluate(() => SellerCosts.claim('p-test-1', 'Test Kitchen'));
+  expect(await a.evaluate(() => SellerCosts.rows().map((r) => r.id).sort())).toEqual(['eloise', 'p-test-1']);
+  // Signed in: the ledger goes up, a row per prospect for this device, and the tab is there.
+  await a.evaluate(async () => { await SellerCloud.signIn('carey', 'grape-press-1'); await SellerShared.sync(); });
+  await expect.poll(() => [...rows.values()].filter((r) => r.kind === 'cost').length).toBe(2);
+  expect([...rows.values()].every((r) => r.agency === 'all' && /@[a-z0-9]{6,40}$/.test(r.key))).toBe(true);
+  await a.getByTestId('seller-tab-costs').click();
+  await expect(a.getByTestId('seller-costs-total')).toHaveText('$0.050'); await expect(a.getByTestId('seller-costs-line')).toHaveCount(2); await expect(a.getByTestId('seller-costs-prospect')).toHaveCount(2);
+  // Martin's device adds to the same prospect: each sees the sum, and who spent it.
+  await b.evaluate(async () => { await SellerCloud.signIn('martin', 'cellar-door-2'); await SellerShared.sync(); });
+  await use(b, 'seller_ask', 'claude-sonnet-5-5', { input_tokens: 500, output_tokens: 100 });
+  await expect.poll(() => [...rows.values()].filter((r) => r.kind === 'cost').length).toBe(3);
+  const both = await b.evaluate(async () => { await SellerShared.sync(); const r = SellerCosts.of('eloise'); return { calls: r.calls, usd: +r.usd.toFixed(4), people: r.people.slice().sort() }; });
+  expect(both).toEqual({ calls: 3, usd: 0.052, people: ['carey', 'martin'] });
+  // Once the server says costs are not for this sign-in, the tab goes.
+  costs = false; await b.evaluate(() => SellerShared.sync()); await b.reload(); await b.waitForSelector('[data-testid=seller-root]');
+  expect(await b.evaluate(() => SellerCosts.on())).toBe(false); await expect(b.getByTestId('seller-tab-costs')).toHaveCount(0);
+});
+
+test('the Worker takes a cost row only in its own shape, and stops serving them when AGENCY_COSTS is 0', async () => {
+  const path = require('path'), fs = require('fs');
+  const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-costs-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
+  const real = globalThis.fetch, stored = [{ agency: 'all', kind: 'cost', key: 'p-a@abc12345', value: { by: {} } }, { agency: 'awsm', kind: 'position', key: 'house', value: 'icon' }];
+  globalThis.fetch = async (u, init = {}) => new Response(JSON.stringify(init.method === 'POST' ? [{ updated_at: 't1' }] : stored), { status: 200, headers: { 'content-type': 'application/json' } });
+  const env = { AGENCY_USERS: '{"carey":"grape-press-1"}', SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
+  const call = async (b, e = env) => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', authorization: 'Basic ' + Buffer.from('carey:grape-press-1').toString('base64') }, body: JSON.stringify(b) }), e, { waitUntil() {} }); return { status: r.status, j: await r.json() }; };
+  try {
+    expect((await call({ op: 'notes_save', agency: 'all', kind: 'cost', key: 'p-a@abc12345', value: { name: 'A', by: {} } })).status).toBe(200);
+    for (const bad of [{ agency: 'awsm', key: 'p-a@abc12345', value: {} }, { agency: 'all', key: 'p-a', value: {} }, { agency: 'all', key: 'p-a@abc12345', value: 'x' }, { agency: 'all', key: 'p-a@abc12345', value: { x: 'y'.repeat(20001) } }])
+      expect((await call({ op: 'notes_save', kind: 'cost', ...bad })).status).toBe(400);
+    const on = await call({ op: 'notes_list' }); expect(on.j.costs).toBe(true); expect(on.j.notes.map((n) => n.kind)).toEqual(['cost', 'position']);
+    const off = await call({ op: 'notes_list' }, { ...env, AGENCY_COSTS: '0' }); expect(off.j.costs).toBe(false); expect(off.j.notes.map((n) => n.kind)).toEqual(['position']);
+  } finally { globalThis.fetch = real; }
+});
+
+test('a site whose menus sit on a page called Dine has that page read as its menu', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => { const s = SellerIntake.sort({ url: 'https://inn.example/', links: [{ href: 'https://inn.example/dine', text: 'DINE' }, { href: 'https://inn.example/wine-cellar', text: 'WINE CELLAR' }, { href: 'https://inn.example/spa', text: 'SPA' }, { href: 'https://inn.example/restaurant', text: 'Our restaurant' }] });
+    return { menu: s.menu.map((l) => l.href), list: s.list.map((l) => l.href), prices: SellerIntake.prices('SEA SCALLOPS\n39\ncauliflower\nTURBOT\n62\nBEEF\n85\nLAMB\n69\nPORK\n62\nRISOTTO\n60') }; });
+  expect(r.menu.sort()).toEqual(['https://inn.example/dine', 'https://inn.example/restaurant']); expect(r.list).toEqual(['https://inn.example/wine-cellar']); expect(r.prices).toBeGreaterThanOrEqual(6);
+});
+
+test("a menu that is a web page is added on Their lists from its address", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const asked = []; let text = 'DINNER\nSEA SCALLOPS\n39\ncauliflower, winter truffle\nTURBOT\n62\nvanilla parsnip\n'.repeat(6);
+  await page.route('**/agency-fetch', (r) => { const b = JSON.parse(r.request().postData() || '{}'); asked.push(b);
+    return r.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'page', url: b.url, host: 'inn.example', title: 'Dine', text, links: [] }) }); });
+  const p = PROSPECT(); p.id = 'p-webmenu-1'; p.dishes = []; p.analysis.pairings = {}; p.analysis.unread = { wines: [], dishes: [] };
+  await page.evaluate((p) => { window.VINTEREST_SELLER_WAIT = 0; window.__sent = [];
+    window.claude = { complete: async ({ purpose, messages }) => {
+      if (purpose === 'seller_read') { window.__sent.push(messages[0].content[0].text || ''); return JSON.stringify({ dishes: [{ sec: 'Dinner', n: 'Sea Scallops', d: 'cauliflower', pr: '39', main: 'scallop' }, { sec: 'Dinner', n: 'Turbot', d: 'parsnip', pr: '62', main: 'turbot' }] }); }
+      if (purpose === 'seller_prospect') return JSON.stringify({ dishes: [{ id: 'd-sea-scallops', best: [{ id: 'w-tawse-riesling', why: 'It suits.' }] }, { id: 'd-turbot', best: [{ id: 'w-tawse-riesling', why: 'It suits.' }] }] });
+      return '{}'; } };
+    SellerProspect.put(p); SellerProspect.keep(p); SellerMatch._tell(); }, p);
+  await page.getByTestId('seller-tab-lists').click();
+  // A page with nothing on it is said to be empty, and nothing is added.
+  const full = text; text = 'Loading';
+  await page.getByTestId('seller-lists-url-menu').fill('inn.example/dine'); await page.getByTestId('seller-lists-fetch-menu').click();
+  await expect(page.getByTestId('seller-lists-error')).toContainText('nothing on it to read'); await expect(page.getByTestId('seller-lists-read-menu')).toHaveCount(0);
+  text = full;
+  await page.getByTestId('seller-lists-fetch-menu').click();
+  await page.getByTestId('seller-lists-read-menu').click();
+  await expect(page.getByTestId('seller-lists-done')).toContainText('2 added'); await expect(page.getByTestId('seller-lists-dish')).toHaveCount(2);
+  expect(asked[0]).toEqual({ url: 'https://inn.example/dine', file: true });
+  expect(await page.evaluate(() => window.__sent[0])).toContain('SEA SCALLOPS');
+});
+
+test("on the check screen, a menu that didn't come in is added from the address of its page, and the wine list isn't read again", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  await page.route('**/agency-fetch', (r) => { const b = JSON.parse(r.request().postData() || '{}');
+    return r.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'page', url: b.url, host: 'inn.example', title: 'Dine', text: 'DINNER\nSEA SCALLOPS\n39\ncauliflower, winter truffle\nTURBOT\n62\nvanilla parsnip\n'.repeat(6), links: [] }) }); });
+  await page.evaluate(() => { window.__n = { list: 0, menu: 0 };
+    window.claude = { complete: async ({ purpose, messages }) => { const c = messages[0].content, text = Array.isArray(c) ? c.map((x) => x.text || '').join('\n') : c;
+      if (purpose === 'seller_read') { if (/SEA SCALLOPS/.test(text)) { window.__n.menu++; return JSON.stringify({ dishes: [{ sec: 'Dinner', n: 'Sea Scallops', d: 'cauliflower', pr: '39', main: 'scallop' }, { sec: 'Dinner', n: 'Turbot', d: 'parsnip', pr: '62', main: 'turbot' }] }); }
+        window.__n.list++; return JSON.stringify({ wines: [{ sec: 'White', p: 'Tawse', n: 'Riesling', v: '2022', t: 'white', r: 'Niagara', c: 'Canada', g: ['Riesling'], gb: 'label', bt: '62' }, { sec: 'Red', p: 'Catena', n: 'Malbec', v: '2021', t: 'red', r: 'Mendoza', c: 'Argentina', g: ['Malbec'], gb: 'label', gl: '16', bt: '70' }] }); }
+      return '{}'; } }; });
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-new-prospect').click();
+  await page.getByTestId('seller-intake-name').fill('The Inn');
+  await page.getByTestId('seller-intake-list-input').setInputFiles({ name: 'wine-list.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n<< /Type /Page >>\n%%EOF') });
+  // The form takes an address for any list, beside a file.
+  await expect(page.getByTestId('seller-intake-menu-url')).toBeVisible();
+  await page.getByTestId('seller-intake-read').click();
+  await expect(page.getByTestId('seller-intake-review')).toContainText('The Inn: 2 wines');
+  await expect(page.getByTestId('seller-intake-more')).toContainText('No menu came in');
+  await page.getByTestId('seller-intake-more-menu-url').fill('inn.example/dine'); await page.getByTestId('seller-intake-more-menu-fetch').click();
+  await page.getByTestId('seller-intake-more-read-menu').click();
+  await expect(page.getByTestId('seller-intake-review')).toContainText('The Inn: 2 wines, 2 dishes');
+  await expect(page.getByTestId('seller-intake-n-dishes')).toContainText('2');
+  expect(await page.evaluate(() => window.__n)).toEqual({ list: 1, menu: 1 });
+});
+
+// ---- by the glass follows their own pours (Martin, 8 Dec 2026) ----
+test("a glass of ours lands inside what they pour: best at the low end, a little over their dearest at most, never far above", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const p = PROSPECT(); p.id = 'p-glass-1';
+  // Their pours run $12 to $30: three reds and two whites by the glass.
+  p.wines = [['Red', 'Catena', 'Malbec', 'red', 'Mendoza', 'Argentina', 'Malbec', '12', '48'], ['Red', 'Tawse', 'Gamay', 'red', 'Niagara', 'Canada', 'Gamay', '18', '72'], ['Red', 'Louis Jadot', 'Bourgogne Pinot Noir', 'red', 'Burgundy', 'France', 'Pinot Noir', '30', '120'],
+    ['White', 'Tawse', 'Riesling', 'white', 'Niagara', 'Canada', 'Riesling', '13', '52'], ['White', 'Domaine Laroche', 'Chablis', 'white', 'Chablis', 'France', 'Chardonnay', '24', '96'], ['Red', 'Marchesi di Barolo', 'Barolo', 'red', 'Piedmont', 'Italy', 'Nebbiolo', '', '260'], ['Red', 'Antinori', 'Tignanello', 'red', 'Tuscany', 'Italy', 'Sangiovese', '', '420']]
+    .map(([section, producer, name, type, region, country, g, glass, bottle], k) => ({ id: 'w-g' + k, section, producer, name, vintage: '2021', type, region, country, grapes: [g], grapes_basis: 'label', glass: glass ? '$' + glass : '', bottle: '$' + bottle }));
+  p.analysis = { at: 1, styles: Object.fromEntries(p.wines.map((w) => [w.id, { body: w.type === 'red' ? 3 : 2, acid: 3, tannin: w.type === 'red' ? 3 : 0, sweet: 1 }])), retail: {}, pairings: {}, unread: { wines: [], dishes: [] } };
+  const r = await page.evaluate((p) => { SellerProspect.put(p); const fits = SellerCatalogue.wines().map((i) => SellerMatch.fit(i)).filter((f) => f && !f.out && f.v2);
+    const line = (f) => f.btg.parts.find((x) => x.id === 'price').lines.find((l) => /^About /.test(l.text));
+    return { n: fits.length, glass: fits.filter((f) => f.btg).map((f) => ({ kind: f.shape.kind, colour: String(f.shape.colour || '').toLowerCase(), g: f.landing.glass, score: f.btg.score, pts: line(f) ? line(f).pts : null, max: f.btg.parts.find((x) => x.id === 'price').max, text: line(f) ? line(f).text : '', lead: f.btg.score >= SellerMatch.LEAD })),
+      no: fits.filter((f) => f.noGlass).map((f) => ({ g: f.noGlass.glass, top: f.noGlass.top, btg: !!f.btg, score: f.score, list: f.list })) }; }, p);
+  expect(r.glass.length).toBeGreaterThan(5); expect(r.no.length).toBeGreaterThan(0);
+  // Nothing is scored as a pour above a little over their dearest pour of its kind, and those bottles stand on their list fit alone.
+  const still = r.glass.filter((x) => ['red', 'white'].includes(x.colour) && x.kind !== 'sparkling' && !['sweet', 'fortified'].includes(x.kind));
+  for (const x of still) expect(x.g).toBeLessThanOrEqual((x.colour === 'red' ? 30 : 24) * 1.15 + 0.01);
+  for (const x of r.no) { expect(x.g).toBeGreaterThan(x.top * 1.15); expect(x.btg).toBe(false); expect(x.score).toBe(x.list); }
+  // The lower the glass, the more the price line earns (as a share of what it can), and the top of their range never leads.
+  const reds = still.filter((x) => x.colour === 'red' && x.pts != null).sort((a, b) => a.g - b.g);
+  expect(reds.length).toBeGreaterThan(3);
+  for (let k = 1; k < reds.length; k++) if (reds[k].g > reds[k - 1].g + 0.5) expect(reds[k].pts / reds[k].max).toBeLessThanOrEqual(reds[k - 1].pts / reds[k - 1].max + 0.011);
+  expect(reds[0].text).toMatch(/low end|under their cheapest/);
+  for (const x of reds.filter((x) => x.g > 12 + 0.75 * 18)) expect(x.lead).toBe(false);
+});
+
+// ---- a long list: the wait follows its size, and the rep can leave while Vinny builds ----
+test("building a long list says how long it will take, lets the rep carry on, and Vinny's notice opens the prospect when it's ready", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const eta = await page.evaluate(() => ({ small: SellerIntake.eta({ wines: new Array(60), dishes: new Array(9) }).words, big: SellerIntake.eta({ wines: new Array(1898), dishes: [] }) }));
+  expect(eta.small).toBe('under a minute'); expect(eta.big.calls).toBe(48); expect(eta.big.words).toBe('about 11 minutes');
+  await page.evaluate(() => { window.VINTEREST_SELLER_WAIT = 0; window.__go = null; window.__open = []; SellerIntake.SECS_A_CALL = 400; // so two calls count as a long wait
+    window.claude = { complete: async ({ purpose, messages }) => { const c = messages[0].content, text = Array.isArray(c) ? c.map((x) => x.text || '').join('\n') : c;
+      if (purpose === 'seller_read') return JSON.stringify({ wines: [{ sec: 'White', p: 'Tawse', n: 'Riesling', v: '2022', t: 'white', r: 'Niagara', c: 'Canada', g: ['Riesling'], gb: 'label', bt: '62' }, { sec: 'Red', p: 'Catena', n: 'Malbec', v: '2021', t: 'red', r: 'Mendoza', c: 'Argentina', g: ['Malbec'], gb: 'label', gl: '16', bt: '70' }] });
+      if (purpose === 'seller_prospect') { window.__open.push(SellerProspect.openId()); await new Promise((ok) => { window.__go = ok; }); const ws = [...text.matchAll(/^(w-[a-z0-9-]+) \|/gm)].map((m) => m[1]); return JSON.stringify({ wines: ws.map((id) => ({ id, body: 3, acid: 3, tannin: 2, sweet: 1, retail: 30 })) }); }
+      return '{}'; } }; });
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-new-prospect').click();
+  await page.getByTestId('seller-intake-name').fill('Long Hall');
+  await page.getByTestId('seller-intake-list-input').setInputFiles({ name: 'wine-list.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n<< /Type /Page >>\n%%EOF') });
+  await page.getByTestId('seller-intake-read').click(); await page.getByTestId('seller-intake-build').click();
+  await expect(page.getByTestId('seller-intake-eta')).toHaveText('about two minutes'); await expect(page.getByTestId('seller-intake-progress')).toContainText('0 of 1 parts');
+  // Leave: the screen closes on the prospect that was open before, and Vinny says he's still at it.
+  await page.getByTestId('seller-intake-leave').click();
+  await expect(page.getByTestId('seller-intake')).toHaveCount(0);
+  expect(await page.evaluate(() => ({ open: SellerProspect.openId(), during: window.__open, kept: Object.keys(JSON.parse(SellerDevice.get('vagency_prospects_v1') || '{"items":{}}').items).length }))).toMatchObject({ open: 'eloise', kept: 0 });
+  await expect(page.getByTestId('seller-notice').filter({ hasText: "I'll tell you when it's ready" })).toBeVisible();
+  // It finishes: kept, not opened under the rep, and the notice opens it.
+  await page.evaluate(() => window.__go());
+  await expect(page.getByTestId('seller-notice').filter({ hasText: 'Long Hall is ready' })).toBeVisible();
+  expect(await page.evaluate(() => SellerProspect.openId())).toBe('eloise');
+  await page.getByTestId('seller-notice').filter({ hasText: 'Long Hall is ready' }).getByTestId('seller-notice-go').click();
+  await expect.poll(() => page.evaluate(() => (SellerProspect.openId() || '').startsWith('p-long-hall'))).toBe(true);
+  expect(await page.evaluate(() => Object.keys(SellerProspect.file('upload').analysis.styles).length)).toBe(2);
+});

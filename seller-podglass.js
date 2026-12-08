@@ -41,6 +41,7 @@ const SellerPod={
     while(this._tok===tok){ const l=this._lines[this._line];
       if(!l){ if(this._at+1<this._q.length){ this._at++; this._line=0; this._load(B); this._tell(); continue; } this._on=false; this._line=Math.max(0,this._lines.length-1); this._done=true; this._tell(); return; }
       const nx=this._lines[this._line+1]; if(nx) this._warm(nx.text);
+      try{ if(TeamVoice._cloud===true) SellerCosts.voice(l.text); }catch(e){}
       await TeamVoice.speak(l.text,{voice:this.VOICE,use:'agency'}); if(this._tok!==tok) return;
       this._line++; this._tell(); } },
   /* Play one bottle, or with no id every written bottle from the top. Called from a tap, so a phone lets it speak. */

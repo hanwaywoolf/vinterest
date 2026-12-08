@@ -27,7 +27,12 @@ module.exports = defineConfig({
         // The main screens again on a 375px-wide phone (iPhone SE width), where text size bites hardest.
         { name: 'small-phone', use: { browserName: 'chromium', viewport: { width: 375, height: 667 } }, testMatch: ['devices.spec.js'] },
       ],
-  webServer: [
+  // AGENCY_ONLY=1 (the agency job in .github/workflows/tests.yml) starts only what Agency's tests use: the app and
+  // the Agency website.
+  webServer: process.env.AGENCY_ONLY ? [
+    { command: 'npm run build && node scripts/serve.mjs dist 4173', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
+    { command: 'npm run site:agency:build && node scripts/serve.mjs site-agency-dist 4177', url: 'http://localhost:4177/', reuseExistingServer: !process.env.CI },
+  ] : [
     // The built site. Builds first, so `npm test` always tests current sources.
     { command: 'npm run build && node scripts/serve.mjs dist 4173', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
     // The marketing site (site/), built separately from the app: tests/site.spec.js.

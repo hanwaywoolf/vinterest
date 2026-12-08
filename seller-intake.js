@@ -66,10 +66,10 @@ const SellerIntake={
      brings each back as a file the same reader takes: a PDF cut as an upload is, a page as its text. One level of
      links is followed (a "Menus" page that only lists its PDFs). What it couldn't find it says, and the rep uploads
      that part. Nothing is guessed: a page with no prices on it is never passed off as a menu. */
-  WORDS:{list:/\b(wine|wines|vin|vins|vino|vini|cellar|bottle list|by the glass)\b/i,drinks:/\b(cocktail|cocktails|drinks?|beverages?|bar menu|spirits|libations)\b/i,menu:/\b(menus?|dinner|food|lunch|carte|a la carte|kitchen|eat|dining|mains)\b/i},
+  WORDS:{list:/\b(wine|wines|vin|vins|vino|vini|cellar|bottle list|by the glass)\b/i,drinks:/\b(cocktail|cocktails|drinks?|beverages?|bar menu|spirits|libations)\b/i,menu:/\b(menus?|dinner|food|lunch|carte|a la carte|kitchen|eat|dine|dining|restaurants?|mains)\b/i},
   SKIP:/brunch|breakfast|kids|children|catering|private|events?\b|gift|career|jobs|reserv|book(ing)?\b|contact|about|press|instagram|facebook|twitter|tiktok|linkedin|mailto|order online|delivery|take ?out|takeaway|shop|merch|privacy|terms|login|account|cart|newsletter|group|christmas|valentine|new year|happy hour|dessert/i,
   PREFER:{menu:/dinner|a la carte|main|evening|food/i,list:/wine list|wine/i,drinks:/cocktail/i},
-  _get(url,file){ let res; return fetch(Platform.api('/agency-fetch'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,...(file?{file:true}:{})})}).catch(()=>{ throw new Error("The website couldn't be reached from here."); })
+  _get(url,file){ let res; try{ SellerCosts.fetched(); }catch(e){} return fetch(Platform.api('/agency-fetch'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,...(file?{file:true}:{})})}).catch(()=>{ throw new Error("The website couldn't be reached from here."); })
       .then(r=>{ res=r; return r.json().catch(()=>null); }).then(j=>{ if(!res.ok||!j) throw Object.assign(new Error((j&&j.error)||"The website couldn't be read."),{code:j&&j.code}); return j; }); },
   /* How many prices a page's text holds: what tells a menu from a page about the restaurant. */
   prices(text){ return (String(text||'').match(/(?:[$£€]\s?\d{1,4}(?:\.\d{2})?)|(?:^|\s)\d{1,3}(?:\.\d{2})?\s*$/gm)||[]).length; },
@@ -87,7 +87,17 @@ const SellerIntake={
     return {file:this.prices(j.text)>=this.MIN_PRICES?{kind:'text',data:j.text,name:`${from} (web page)`,web:j.url}:null,page:j}; },
   /* A link that says it is both (a "Drink Menu" behind "Full Wine List") is read for both. */
   _also(link,kind){ const w=(link.text+' '+link.href.replace(/%20|[-_/.+]+/g,' ')).toLowerCase(); return ['list','drinks'].filter(k=>k!==kind&&this.WORDS[k].test(w)); },
-  MIN_PRICES:6,
+  MIN_PRICES:6, MIN_TEXT:200,
+  /* One address the rep gives for a list of a prospect already kept (Their lists): the page as its text, or the PDF or
+     picture it is. The rep chose it, so a page is read whatever its prices; one with nothing on it is said to be empty. `fresh` is a
+     prospect not built yet (the New prospect form), whose costs wait to be claimed. */
+  async fromWeb(address,label,fresh){ let a=String(address||'').trim(); if(!a) throw new Error('Paste the address of the page first.'); if(!/^https?:\/\//i.test(a)) a='https://'+a;
+    this._adding=!fresh; let j; try{ j=await this._get(a,true); }finally{ this._adding=false; }
+    const host=j.host||(()=>{ try{ return new URL(j.url||a).hostname.replace(/^www\./,''); }catch(e){ return 'the web'; } })(), from=`${label||'Page'} from ${host}`;
+    if(j.kind==='pdf') return this.prepare({kind:'pdf',data:j.data,name:`${from} (PDF)`,web:j.url});
+    if(j.kind==='image'){ const data=await this._image(j); if(!data) throw new Error("That picture couldn't be opened."); return {kind:'image',data,name:`${from} (picture)`,web:j.url}; }
+    if(String(j.text||'').trim().length<this.MIN_TEXT) throw new Error("That page came back with nothing on it to read. The site may draw it in the browser: save the page as a PDF and add that.");
+    return {kind:'text',data:j.text,name:`${from} (web page)`,web:j.url}; },
   /* Resolves to {name, host, place:{city, region}|null, found:{list:[file], menu:[file], drinks:[file]}, missing:[kind], notes:[text]}. onStep(text) says what it's doing. */
   async web(address,onStep){ const say=t=>{ try{ onStep&&onStep(t); }catch(e){} }, found={list:[],menu:[],drinks:[]}, notes=[], L=this.KINDS;
     say('Opening their website'); const home=await this._get(address); if(home.kind!=='page'){ throw new Error('That address is a file, not a website. Download it and add it below.'); }
@@ -150,8 +160,11 @@ const SellerIntake={
      pours (SellerProspect.finish). Resolves to {added, failed, rows}. */
   async addTo(kind,files,onStep){ const p=SellerProspect.uploaded()&&SellerProspect._put; if(!p) throw new Error('Open a prospect you loaded yourself first.');
     const v=p.venue||{}, c=v.currency||{}, cur=this.CURRENCIES.find(x=>x.code===c.code)||{code:c.code||'',sym:c.sym||'$'}, got={};
-    got[kind]=await this.read(kind,files,cur,(d,t)=>onStep&&onStep(kind,d,t));
-    if(kind==='drinks') got.bar=await this.read('bar',files,cur,(d,t)=>onStep&&onStep('bar',d,t));
+    // (`_adding`: these reads are for the prospect open, so SellerCosts books them to it.)
+    this._adding=true;
+    try{ got[kind]=await this.read(kind,files,cur,(d,t)=>onStep&&onStep(kind,d,t));
+      if(kind==='drinks') got.bar=await this.read('bar',files,cur,(d,t)=>onStep&&onStep('bar',d,t)); }
+    finally{ this._adding=false; }
     const g=got[kind], bad=g.parts.filter(x=>x.failed); if(!g.rows.length&&!(got.bar&&got.bar.rows.length)) throw new Error(bad.length?`Nothing could be read: ${bad[0].why||'the reading failed'}.`:`No ${this.KINDS[kind].label.toLowerCase()} was found in ${files.length>1?'those files':'that file'}.`);
     const join=(old,fresh)=>{ const by=new Map((old||[]).map(x=>[x.id,x])); let added=0; fresh.forEach(x=>{ const o=by.get(x.id); if(!o){ by.set(x.id,x); added++; return; } Object.keys(x).forEach(k=>{ if(o[k]==null||o[k]===''||(Array.isArray(o[k])&&!o[k].length)) o[k]=x[k]; }); }); return {all:[...by.values()],added}; };
     let added=0;
@@ -192,10 +205,33 @@ const SellerIntake={
     return {wines:p.wines.length,glass:p.wines.filter(w=>w.glass).length,dishes:p.dishes.length,cocktails:p.cocktails.length,spirits:p.bar?p.bar.spirits.length:0,beers:p.bar?p.bar.beers.length:0,unpriced:p.wines.filter(w=>!w.glass&&!w.bottle),
       failed:parts.filter(x=>x.failed),empty:parts.filter(x=>!x.failed&&!x.n),parts}; },
   /* Loads the prospect, has Seller read it, loads it again with that reading. Resolves to analyse()'s report. */
-  async build(p){ SellerProspect.put(p);
-    let r; try{ r=await SellerProspect.analyse(); }catch(e){ SellerNotice.buildFailed(e); throw e; } p.analysis=r.analysis; SellerProspect.put(p); SellerProspect.keep(p); // kept on this device from here on
+  /* How long building takes, from the size of what was read: a call per WINES_PER wines and per DISHES_PER dishes,
+     AT_ONCE at a time at about SECS_A_CALL each, and never faster than the Worker's limit on calls lets them through. */
+  SECS_A_CALL:40, LIMIT_CALLS:40, LIMIT_SECS:300,
+  eta(p){ const P=SellerProspect, calls=Math.ceil(((p&&p.wines)||[]).length/P.WINES_PER)+Math.ceil(((p&&p.dishes)||[]).length/P.DISHES_PER), secs=Math.max(calls*this.SECS_A_CALL/P.AT_ONCE,Math.floor(calls/this.LIMIT_CALLS)*this.LIMIT_SECS);
+    return {calls,secs,words:secs<=75?'under a minute':secs<150?'about two minutes':`about ${Math.round(secs/60)} minutes`}; },
+  /* A prospect being built: {name, did, total, eta, away}. `away` once the rep has left the screen to carry on. */
+  building:null,
+  _tellBuild(){ try{ window.dispatchEvent(new CustomEvent('vinterest:seller-building')); }catch(e){} },
+  /* The rep leaves the screen: the build carries on in this tab, and Vinny says when it's ready. */
+  leave(){ const b=this.building; if(!b||b.away) return; b.away=true; this._tellBuild();
+    SellerNotice.say(`I'm still working through ${b.name}'s list, ${b.eta.words} in all. Carry on: I'll tell you when it's ready. Keep this tab open until then.`); },
+  /* Reads style and pours for a prospect just read, then keeps it. The prospect the rep had open goes back on screen
+     while the calls run, so a long list never leaves a half-read prospect in front of them. Still on the screen when
+     it finishes, the new prospect opens (resolves to the report, as before); gone away, it is kept and Vinny's notice
+     opens it. */
+  async build(p){ const prev=SellerProspect.openId(), name=(p.venue||{}).name||'The prospect';
+    this.building={name,did:0,total:0,eta:this.eta(p),away:false,at:Date.now()}; this._building=true; this._tellBuild();
+    SellerProspect.put(p);
+    const run=SellerProspect.analyse({onStep:(d,t)=>{ if(this.building){ this.building.did=d; this.building.total=t; this._tellBuild(); } }});
+    if(prev){ try{ SellerProspect.open(prev); }catch(e){} }
+    let r; try{ r=await run; }catch(e){ this.building=null; this._building=false; this._tellBuild(); SellerNotice.buildFailed(e); throw e; }
+    const away=this.building&&this.building.away; this.building=null; this._tellBuild();
+    p.analysis=r.analysis;
+    if(away){ SellerProspect.keep(p,{quiet:true}); this._building=false; SellerNotice.ready(name,p.id,r.report); return {...r.report,away:true,id:p.id}; }
+    SellerProspect.put(p); SellerProspect.keep(p); this._building=false; // kept on this device from here on
     if(typeof SellerAsk!=='undefined') SellerAsk.reset();
     if(typeof SellerVinny!=='undefined') SellerVinny.set(null); // also tells the page the prospect changed
-    SellerNotice.built((p.venue||{}).name,r.report);
+    SellerNotice.built(name,r.report);
     return r.report; },
 };

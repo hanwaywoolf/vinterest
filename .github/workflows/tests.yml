@@ -1,4 +1,5 @@
 # Runs the test suite on every pull request and on main:
+#   - agency: Agency's own tests alone, on a pull request whose title starts "Agency" (the other two are skipped).
 #   - chrome: the whole suite (npm test), as on a developer's machine.
 #   - iphone-ipad: the layout checks on WebKit, Safari's engine, at iPhone SE, iPhone 15 Pro Max
 #     and iPad Pro 11 sizes, with a screenshot of every main screen kept as the "screens" artifact.
@@ -13,7 +14,26 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # A pull request whose title starts "Agency" is Vinterest Agency work (Carey, 8 Dec 2026): it runs Agency's own
+  # tests and nothing else, so it merges in minutes. The whole suite still runs on main after the merge.
+  agency:
+    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, 'Agency')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/seller.spec.js tests/agency-site.spec.js --project=chromium
+        env:
+          CI: '1'
+          AGENCY_ONLY: '1'
   chrome:
+    if: github.event_name != 'pull_request' || !startsWith(github.event.pull_request.title, 'Agency')
     runs-on: ubuntu-24.04 # Playwright 1.56 has no build for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     steps:
@@ -28,6 +48,7 @@ jobs:
         env:
           CI: '1'
   iphone-ipad:
+    if: github.event_name != 'pull_request' || !startsWith(github.event.pull_request.title, 'Agency')
     runs-on: ubuntu-24.04 # Playwright 1.56 has no build for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     steps:

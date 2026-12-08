@@ -453,7 +453,8 @@ function SellerCarry({B,open,style}){ const T=useTheme(), acc=_sAcc(), phone=use
 /* Their lists (docs/seller.md "Their lists"): the prospect's wine list, menu, cocktails, spirits and beer exactly as
    we read them, so a rep can see what came in and what didn't before trusting anything built on it. For a prospect
    the rep loaded, each list takes more files (SellerIntake.addTo): a menu that never came in, pages a reading lost. */
-function _SListAdd({kind,label,empty}){ const T=useTheme(), I=SellerIntake, ref=React.useRef(null), [files,setFiles]=React.useState([]), [st,setSt]=React.useState({busy:false,step:'',err:null,done:null});
+function _SListAdd({kind,label,empty}){ const T=useTheme(), I=SellerIntake, ref=React.useRef(null), [files,setFiles]=React.useState([]), [st,setSt]=React.useState({busy:false,step:'',err:null,done:null}), [url,setUrl]=React.useState(''), [getting,setGetting]=React.useState(false);
+  const fetchUrl=()=>{ if(!url.trim()||getting||st.busy) return; setGetting(true); setSt(x=>({...x,err:null,done:null})); I.fromWeb(url,{list:'Wine list',menu:'Menu',drinks:'Drinks list'}[kind]).then(f=>{ setFiles(s=>[...s,f]); setUrl(''); }).catch(e=>setSt(x=>({...x,err:(e&&e.message)||"That address couldn't be read."}))).finally(()=>setGetting(false)); };
   const pick=picked=>Promise.all(picked.map(f=>_tReadFile(f).then(x=>I.prepare({...x,name:f.name})).catch(()=>null))).then(xs=>setFiles(s=>[...s,...xs.filter(Boolean)]));
   const ok=files.filter(f=>!f.big), words={list:'wine list',menu:'menu',drinks:'drinks list',bar:'spirits and beer'};
   const go=()=>{ if(!ok.length||st.busy) return; setSt({busy:true,step:'Starting',err:null,done:null});
@@ -465,8 +466,13 @@ function _SListAdd({kind,label,empty}){ const T=useTheme(), I=SellerIntake, ref=
       {!st.busy&&<TeamBtn onClick={()=>ref.current&&ref.current.click()} testid={'seller-lists-pick-'+kind}>{files.length?'Add another file':empty?`Add their ${label}`:`Add more of their ${label}`}</TeamBtn>}
       {ok.length>0&&!st.busy&&<TeamBtn primary solid onClick={go} testid={'seller-lists-read-'+kind}>Read and add</TeamBtn>}
       {st.busy&&<span data-testid="seller-lists-step" style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{st.step}…</span>}
-      {!files.length&&!st.busy&&!st.done&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>A PDF or photos. What's already here is kept.</span>}
+      {!files.length&&!st.busy&&!st.done&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>A PDF, photos or a web page. What's already here is kept.</span>}
     </div>
+    {!st.busy&&<div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',marginTop:10}}>
+      <input data-testid={'seller-lists-url-'+kind} value={url} onChange={e=>setUrl(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') fetchUrl(); }} placeholder={`Or paste the address of the page their ${label} is on`} aria-label={`The web address of their ${label}`} inputMode="url" autoCapitalize="none" spellCheck={false}
+        style={{flex:'1 1 320px',minWidth:0,maxWidth:560,background:'rgba(255,255,255,0.04)',border:`1px solid ${_sLine}`,color:T.ink,fontFamily:C.P,fontSize:14,padding:'9px 11px',outline:'none',colorScheme:'dark'}}/>
+      {url.trim()&&<TeamBtn onClick={fetchUrl} testid={'seller-lists-fetch-'+kind}>{getting?'Getting the page…':'Get the page'}</TeamBtn>}
+    </div>}
     {st.err&&<div data-testid="seller-lists-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',marginTop:8,lineHeight:1.5}}>{st.err}</div>}
     {st.done&&<div data-testid="seller-lists-done" style={{fontSize:14,fontFamily:C.P,color:st.done.failed.length?'#F2B84B':T.ink2,marginTop:8,lineHeight:1.5}}>{st.done.added} added{st.done.rows>st.done.added?`, ${st.done.rows-st.done.added} were already here`:''}.{st.done.failed.length?` ${st.done.failed.length} part${st.done.failed.length===1?'':'s'} couldn't be read: ${st.done.failed[0].why||'the reading failed'}.`:''}</div>}
   </div>; }
@@ -699,3 +705,32 @@ function SellerPriorityCard({item}){ const T=useTheme(), acc=_sAcc(); if(!Seller
 function SellerPriorityTags({f,shown}){ if(!SellerAim.on()) return null; const r=SellerAim.rank(f,{...SellerAim.get(),wine:SellerAim.theOne()}), norm=t=>String(t||'').toLowerCase().replace(/^an? /,'').trim(), tags=[r.why,...r.priority.tags].filter(t=>t&&norm(t)!==norm(shown)); if(!tags.length) return null;
   return <span data-testid="seller-priority-tags" style={{display:'inline-flex',gap:6,flexWrap:'wrap'}}>{tags.map(t=><_STag key={t} text={t} tone={_sAcc()}/>)}</span>; }
 Object.assign(window,{SellerCarry,SellerRetail,SellerStoryCard,SellerDNACard,SellerAimCard,SellerPriorityCard,SellerPriorityTags});
+
+/* What each prospect has cost to run (SellerCosts): Vinterest's own team only, never a customer. */
+function SellerCostsTab(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useState(0);
+  React.useEffect(()=>{ const h=()=>tick(n=>n+1); window.addEventListener('vinterest:seller-costs',h); try{ SellerShared.sync(); }catch(e){} return ()=>window.removeEventListener('vinterest:seller-costs',h); },[]);
+  const rows=SellerCosts.rows(), open=SellerProspect.openId(), mine=rows.find(r=>r.id===open)||null, M=n=>SellerCosts.money(n), N=n=>(n||0).toLocaleString('en'), all=rows.reduce((t,r)=>t+r.usd,0);
+  const name=r=>r.id===SellerCosts.NEW?'Lists read, prospect not built yet':r.name||(r.id==='eloise'?'Eloise (the sample)':r.id), day=t=>t?new Date(t).toLocaleDateString('en',{day:'numeric',month:'short'}):'';
+  const th={..._sCaps,fontSize:'10px',color:T.mid,textAlign:'left',padding:'8px 10px',borderBottom:`1px solid ${_sLine}`}, td={fontSize:14,fontFamily:C.P,color:T.ink,padding:'8px 10px',borderTop:`1px solid ${_sLine}`,verticalAlign:'top'}, num={textAlign:'right',fontVariantNumeric:'tabular-nums'};
+  const what=l=>l.purpose==='voice'?`${N(l.chars)} characters`:l.purpose==='fetch'?'':l.purpose==='acclaim_search'?`${N(l.s)} searches`:'';
+  return <div data-testid="seller-costs">
+    <div style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',marginBottom:14}}>Internal. What each prospect has cost Vinterest to run, counted from 8 December 2026. Customers never see this tab.</div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10,marginBottom:14}}>
+      <_STile testid="seller-costs-this" label="This prospect" value={mine?M(mine.usd):'$0'} note={mine?`${N(mine.calls)} calls`:'Nothing counted yet'}/>
+      <_STile testid="seller-costs-all" label="Every prospect" value={M(all)} note={`${rows.length} with a cost`}/>
+      <_STile label="Dearest" value={rows[0]?M(rows[0].usd):'$0'} note={rows[0]?name(rows[0]):''}/></div>
+    <_SCard title="This prospect, by what it was for" testid="seller-costs-lines" right={mine?name(mine):null}>
+      {!mine?<div style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>Nothing has been counted for this prospect yet. Costs are counted from the first call made after this tab shipped.</div>:
+      <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>For</th><th style={th}>Model</th><th style={{...th,...num}}>Calls</th><th style={{...th,...num}}>Tokens in</th><th style={{...th,...num}}>From cache</th><th style={{...th,...num}}>Tokens out</th><th style={{...th,...num}}>Cost</th></tr></thead>
+        <tbody>{mine.lines.map(l=><tr key={l.k} data-testid="seller-costs-line"><td style={td}>{l.label}{what(l)&&<span style={{color:T.mid}}> · {what(l)}</span>}</td><td style={{...td,color:T.ink2}}>{l.model}</td><td style={{...td,...num}}>{N(l.n)}</td><td style={{...td,...num}}>{l.in!=null?N((l.in||0)+(l.cw||0)):''}</td><td style={{...td,...num}}>{l.cr!=null?N(l.cr):''}</td><td style={{...td,...num}}>{l.out!=null?N(l.out):''}</td><td style={{...td,...num,color:acc}}>{l.purpose==='fetch'?'free':M(l.usd)}</td></tr>)}
+          <tr><td style={{...td,fontWeight:500}} colSpan={2}>Total</td><td style={{...td,...num}}>{N(mine.calls)}</td><td style={td} colSpan={3}></td><td style={{...td,...num,color:acc,fontWeight:500}} data-testid="seller-costs-total">{M(mine.usd)}</td></tr></tbody></table></div>}
+    </_SCard>
+    <div style={{height:14}}/>
+    <_SCard title="Every prospect" testid="seller-costs-prospects" right={M(all)}>
+      {!rows.length?<div style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>Nothing counted yet.</div>:
+      <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>Prospect</th><th style={th}>Dearest part</th><th style={th}>By</th><th style={th}>Last</th><th style={{...th,...num}}>Calls</th><th style={{...th,...num}}>Cost</th></tr></thead>
+        <tbody>{rows.map(r=><tr key={r.id} data-testid="seller-costs-prospect"><td style={{...td,fontWeight:r.id===open?500:400}}>{name(r)}</td><td style={{...td,color:T.ink2}}>{r.lines[0]?`${r.lines[0].label} ${M(r.lines[0].usd)}`:''}</td><td style={{...td,color:T.ink2}}>{r.people.join(', ')}</td><td style={{...td,color:T.ink2}}>{day(r.last)}</td><td style={{...td,...num}}>{N(r.calls)}</td><td style={{...td,...num,color:acc}}>{M(r.usd)}</td></tr>)}</tbody></table></div>}
+    </_SCard>
+    <div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:12}}>Claude calls are priced from their own token counts at each model's list price. The voice is ${SellerCosts.TTS_PER_1K.toFixed(2)} per 1,000 characters and counts a line the server already had as if it were new; a web search adds ${SellerCosts.SEARCH_EACH.toFixed(2)}. Work done signed out stays on that device until it signs in.</div>
+  </div>; }
+Object.assign(window,{SellerCostsTab});

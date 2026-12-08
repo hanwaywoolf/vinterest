@@ -698,3 +698,60 @@ BlueBlood Steakhouse (8 Dec 2026) came in with 956 wines and no dishes or cockta
 Three changes. The reader waits out the limit (30 seconds, then 75, up to four times a part) and tries again. A prospect keeps what each file yielded (`source.read`: parts, rows, each failed part and why), never the files themselves. And every prospect has a Their lists tab: the wine list with search and a filter by kind, the menu by menu and section, cocktails, spirits and beer, each exactly as read, with a line where a file lost parts. On a prospect a rep loaded, each list has "Add their menu" or "Add more of their wine list": the new rows join what is there, a row read twice only fills what the first reading lacked, and only the new wines and dishes are read for style and pours. The sample's lists are fixed. The tab is on larger screens only for now.
 
 A prospect read before this has no record of what its files yielded, so the tab can show what is there but can't say whether pages were lost.
+
+## Costs per prospect
+
+Vinterest's own ledger of what each prospect has cost to run, for internal testing (Carey, 8 Dec 2026). It is never for a
+customer: the Costs tab shows only to someone signed in to the shared space, and setting the Cloudflare variable
+`AGENCY_COSTS` to `0` on the vinterest project takes it away for everyone (the Worker stops serving cost rows and a
+search's usage). Set that before an agency's own people can sign in. Recording carries on either way, so the rows can
+still be read in Supabase.
+
+What is counted, each booked to the prospect it was for (`SellerCosts` in `seller-costs.js`):
+
+- every Claude call Agency makes, by purpose and by the model that answered, with its tokens in, from cache and out
+  (reading the lists, styles and pours, both brief writers, the DNA, Ask Vinny, Play the buyer, Vinny's background);
+- each line Podglass has the cloud voice say, in characters, at $0.04 per 1,000, what Vinterest pays (a clip the server already
+  had cost nothing, so this is the most it can be);
+- each web search for scores and awards, its tokens plus an assumed $0.01 a search;
+- pages fetched from a restaurant's site, counted and free.
+
+A list read for a prospect that doesn't exist yet waits as "Lists read, prospect not built yet" and becomes the
+prospect's when it is kept. Claude calls are priced at `TeamCosts.PRICES`, the same table the Teams console uses.
+
+The ledger is on the device and, signed in, in `agency_notes` as kind `cost` (migration `0020`): one row per prospect and
+device, so no two devices write one row and a prospect's cost is the sum of its rows, with who spent it. Counting began
+when this shipped; nothing before it was recorded, so BlueBlood's and Ki's first readings aren't in it.
+
+### A menu on a page called Dine
+
+Langdon Hall (8 Dec 2026) came in with its wine list and no menu: its menus are printed on one page linked as "DINE"
+(`/dine`), and "dine" wasn't one of the words that mark a link as a menu (`SellerIntake.WORDS`), so the page was never
+opened. "Dine" and "restaurant" are now menu words. The Worker's page reader also keeps the words of a second link to a
+page it has already listed (a "Menus" link to a part of the Dine page), since the words are how a page is told apart.
+
+### A list that is a web page
+
+A menu is often a page, not a file (Langdon Hall's, 8 Dec 2026), so everywhere a list can be added by file it can be
+added by the address of its page (`SellerIntake.fromWeb`: the page as its text, or the PDF or picture the address is;
+the rep chose it, so it's read whatever its prices, and a page with nothing on it is said to be empty): each box of the
+New prospect form, each list on Their lists, and the check screen, where a menu or cocktail list that didn't come in
+is added before the prospect is built (`seller-intake-more`) and read alone; the wine list isn't read again.
+
+## By the glass follows their pours
+
+Martin, 8 Dec 2026: by the glass leads with the lower-priced wines, because that is where the volume is, and their
+current pours are the guide to where a glass of ours can land. So the glass fit's price line is scored on where our
+glass sits in their own range for that kind of wine (their pours of any kind where they pour fewer than two of it):
+best at the low end, less the higher it sits. A glass may push a little past their dearest pour (`GLASS_STRETCH`, 15%)
+and no further: above that the bottle has no glass fit at all, How it scores says why ("it would be about $100 a glass,
+and their dearest pour is $30"), and it stands on its list fit. A glass in the top quarter of their range, or in the
+stretch, is never the pour to lead with. Sweet and fortified pours, sold by the small glass, are left out of this.
+
+## A long list
+
+Building a prospect is a call per 40 wines and per 9 dishes, three at a time, under the Worker's limit of 40 calls in
+five minutes, so a 1,900-wine list takes about eleven minutes where a short one takes under one. The building line
+says how long from what was read (`SellerIntake.eta`) and how many parts are done. Over about a minute it offers
+"Carry on, Vinny will tell me": the screen closes on the prospect that was open, the build carries on in the tab (it
+stops if the tab is closed), and Vinny's notice opens the new prospect and starts its brief when it is ready.
