@@ -216,33 +216,52 @@ export async function build() {
     </div>
   </section>`; };
     // Vinterest Agency, the prototype for wine agencies: counted from its catalogue file at build time.
-    const sellerFile = path.join(ROOT, 'data/seller-awsm.json'); let seller = '', sellerJump = '';
+    const sellerFile = path.join(ROOT, 'data/seller-awsm.json'); let seller = '';
     if (fs.existsSync(sellerFile)) { const cat = JSON.parse(fs.readFileSync(sellerFile, 'utf8')), it = cat.items, wines = it.filter((i) => i.kind === 'wine'), eloise = stats.venues.eloise || {};
       const stat = (b, label, small) => `<div><b>${b}</b><span>${label}</span>${small ? `<small>${small}</small>` : ''}</div>`, spv = previewName(SELLER_BRANCH);
       const asOf = new Date(cat.agency.fetched + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-      sellerJump = '<a class="btn small" href="#seller">Vinterest Agency</a>';
-      seller = `<section class="in-v" id="seller" data-product="seller">
-    <div class="in-head"><div><h2>Vinterest Agency</h2><p>Prototype · for agencies that sell wine to restaurants · ${esc(cat.agency.name)}, ${esc(cat.agency.market)}</p></div><span class="in-tag">In the works</span></div>
-    <div class="in-stats">${stat(n(it.length), 'Listings', `${n(wines.length)} wines, ${n(it.length - wines.length)} spirits`)}${stat(n(it.filter((i) => i.stock.warehouse > 0).length), 'In the warehouse', 'with cases to deliver')}${stat(n(wines.filter((i) => i.basis.grapes === 'sheet').length), 'Grapes on the sheet', `${n(wines.filter((i) => i.basis.grapes === 'estimate').length)} estimated`)}${stat(n(wines.filter((i) => i.vintage).length), 'With a vintage', 'the sheet rarely gives one')}${stat('Eloise', 'First prospect', eloise.wines ? `${n(eloise.wines)} wines, ${n(eloise.dishes)} dishes` : 'Toronto')}${stat(esc(asOf), 'Catalogue read', 'from the public site')}</div>
+      // Agencies and prospects: each agency's catalogue counted from its file, the prospects read live by the page
+      // (the Worker's /api/internal-notes, op "prospects", behind the sign-in), with the built-in sample as its first row.
+      const chFile = path.join(ROOT, 'data/seller-charton.json'), natFile = path.join(ROOT, 'intake/charton/catalogue-nat.json'), exFile = path.join(ROOT, 'data/seller-prospect-eloise.json');
+      const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      const card = (name, sub, cells) => `<div data-agency><h3>${esc(name)}</h3><p>${esc(sub)}</p><dl>${cells.map(([b, l]) => `<div><dt>${b}</dt><dd>${l}</dd></div>`).join('')}</dl></div>`;
+      let cards = card(cat.agency.name, `${cat.agency.market} · read ${day(cat.agency.fetched)} from its public site`, [[n(it.length), 'Listings'], [n(wines.length), 'Wines'], [n(it.length - wines.length), 'Spirits'], [n(it.filter((i) => i.stock.warehouse > 0).length), 'In the warehouse'], [n(wines.filter((i) => i.basis.grapes === 'estimate').length), 'Grapes estimated'], ['1', 'Market']]);
+      if (fs.existsSync(chFile)) { const ch = JSON.parse(fs.readFileSync(chFile, 'utf8')), ci = ch.items, cw = ci.filter((i) => i.kind === 'wine'), nat = fs.existsSync(natFile) ? JSON.parse(fs.readFileSync(natFile, 'utf8')) : null;
+        cards += card(ch.agency.name, `${nat ? new Set(nat.listings.map((l) => l.market)).size + ' markets across Canada' : ch.agency.market} · read ${day(ch.agency.fetched)} from its public site`, [[n(ci.length), 'Ontario listings'], [n(cw.length), 'Wines'], [n(ci.length - cw.length), 'Spirits']].concat(nat ? [[n(nat.listings.length), 'Listings, all markets'], [n(nat.products.length), 'Products'], [n(new Set(nat.listings.map((l) => l.market)).size), 'Markets']] : [])); }
+      const ex = fs.existsSync(exFile) ? JSON.parse(fs.readFileSync(exFile, 'utf8')) : null;
+      const exRow = ex ? `<tr data-sample><td>${esc(ex.venue.name)}<small>${esc(ex.venue.city)} · the built-in sample</small></td><td>${n(ex.wines.length)} wines<small>${n(ex.wines.filter((w) => w.glass).length)} by the glass</small></td><td>${n(ex.dishes.length)} dishes<small>${n((ex.cocktails || []).length)} cocktails</small></td><td>Written<small>for Authentic</small></td><td>Sample<small>in every build</small></td></tr>` : '';
+      seller = `<section class="in-v" id="agency-book" data-product="seller">
+    <div class="in-head"><div><h2>Agencies and prospects</h2><p>Vinterest Agency · the catalogues loaded and every restaurant a rep has read in</p></div><span class="in-tag">Live from the shared space</span></div>
+    <div class="in-book">${cards}</div>
+    <h3 class="in-sub">Prospects</h3>
+    <div class="in-tbl"><table><thead><tr><th>Restaurant</th><th>Wine list</th><th>Menu</th><th>Brief</th><th>Loaded</th></tr></thead><tbody data-prospects>${exRow}</tbody></table></div>
     <div class="in-links">
       <div><h3>Website</h3><p>vinterest.agency, the page that sells it: the platform in a laptop on an invented restaurant and agency, the gaps, the fit list and the form.</p><div class="row">${btn('https://vinterest.agency/', 'Live', true)}${btn(`https://${previewName(SELLER_SITE_BRANCH)}.vinterest-agency.pages.dev/`, 'Preview')}</div></div>
-      <div><h3>Visit brief</h3><p>What Eloise's list leaves open, the bottles to lead with, and a cheat sheet for the meeting.</p><div class="row">${btn('https://vinterest.pages.dev/agency/', 'Live', true)}${btn(`https://${spv}.vinterest.pages.dev/agency/`, 'Preview')}</div></div>
+      <div><h3>The app</h3><p>Sign in from the Prospects menu to see the restaurants above. Live is main; Preview is the branch in progress.</p><div class="row">${btn('https://vinterest.pages.dev/agency/', 'Live', true)}${btn(`https://${spv}.vinterest.pages.dev/agency/`, 'Preview')}</div></div>
       <div><h3>What to check</h3><p>Whether the shortlist is what a rep would take; listing types, licensee prices and the markup are guesses until the agency corrects them.</p></div>
     </div>
   </section>`; }
     // The release notes (site/teams/_internal-notes.html), with their pictures written into the page itself: they are
     // Agency's real screens on its sample prospect and the first agency's catalogue (scripts/internal-notes-shots.mjs),
     // so they are never files of their own, which anyone could open; the page is behind its sign-in.
-    const notesFile = path.join(SRC, '_internal-notes.html'); let notes = '', notesJump = '';
-    if (fs.existsSync(notesFile)) { notesJump = '<a class="btn small primary" href="#agency-notes">What\'s new in Agency</a>';
+    const notesFile = path.join(SRC, '_internal-notes.html'); let notes = '';
+    if (fs.existsSync(notesFile)) {
       notes = fs.readFileSync(notesFile, 'utf8').replace(/src="shot:([a-z-]+)"/g, (m, name) => { const f = path.join(SRC, 'internal', name + '.jpg');
         if (!fs.existsSync(f)) throw new Error(`site-teams: the release notes show ${name}.jpg, which scripts/internal-notes-shots.mjs has not taken`);
         return `src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}" decoding="async"`; }); }
+    const part = (f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '';
     const sum = (k) => rows.reduce((a, v) => a + (v.s[k] || 0), 0), tot = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;
     const html = fill(fs.readFileSync(inFile, 'utf8'), { ...vars, PREVIEW_BRANCH, STATS_AT: new Date(stats.at + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       TOTALS: tot(rows.length, 'Restaurants') + tot(n(sum('wines')), 'Wines') + tot(n(sum('dishes')), 'Menu items') + tot(n(sum('cocktails')), 'Cocktails') + tot(n(sum('questions')), 'Quiz questions'),
-      JUMP: rows.map((v) => `<a class="btn small" href="#${esc(v.seed)}">${esc(v.s.name)}</a>`).join('') + sellerJump + notesJump, NOTES: notes, VENUES: rows.map(venue).join('\n  ') + (seller ? '\n  ' + seller : '') });
-    fs.writeFileSync(path.join(OUT, 'internal.html'), html);
+      JUMP: rows.map((v) => `<a class="btn small" href="#${esc(v.seed)}">${esc(v.s.name)}</a>`).join('') , NOTES: notes, BOOK: seller, VENUES: rows.map(venue).join('\n  '),
+      DESK: part('_internal-desk.html'), BUYING: part('_internal-buying.html') });
+    // Two pages from the one template, Agency (internal.html, where the address lands) and Teams (internal-teams.html):
+    // each keeps its own view, and the header's navigation marks the page it is on.
+    const only = (name, title) => html.replace(/<!--view:(\w+)-->([\s\S]*?)<!--\/view:\1-->/g, (m, v, body) => v === name ? body : '')
+      .replace(`data-page="${name}"`, `data-page="${name}" aria-current="page"`).replace('<title>IN_TITLE', '<title>' + title)
+      .replace('data-default="Restaurants and demos">Restaurants and demos<', name === 'agency' ? 'data-default="Vinterest Agency">Vinterest Agency<' : '$&');
+    fs.writeFileSync(path.join(OUT, 'internal.html'), only('agency', 'Agency'));
+    fs.writeFileSync(path.join(OUT, 'internal-teams.html'), only('teams', 'Restaurants and demos'));
   }
   // A private page's data (the cards its list opens), served beside it.
   if (fs.existsSync(path.join(SRC, 'for'))) for (const f of fs.readdirSync(path.join(SRC, 'for')).filter((x) => x.endsWith('.json'))) fs.copyFileSync(path.join(SRC, 'for', f), path.join(OUT, 'for', f));

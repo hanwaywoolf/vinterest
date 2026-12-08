@@ -173,12 +173,12 @@ export function internalUser(request, users) {
   let who = null; for (const [u, p] of Object.entries(users)) if (sameText(pass, p) && u.toLowerCase() === name) who = u.toLowerCase();
   return who;
 }
-async function serveInternal(request, env, url) {
+async function serveInternal(request, env, url, file = "/internal") {
   const users = internalUsers(env);
   if (!users) return new Response("Not found", { status: 404 });
   const who = internalUser(request, users);
   if (!who) return new Response("Sign in to see this page.", { status: 401, headers: { "www-authenticate": 'Basic realm="Vinterest Teams internal", charset="UTF-8"', "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
-  const res = await env.ASSETS.fetch(new Request(new URL("/internal", url.origin), { headers: { accept: "text/html" } }));
+  const res = await env.ASSETS.fetch(new Request(new URL(file, url.origin), { headers: { accept: "text/html" } }));
   const html = (await res.text()).replace('<body class="in dark">', `<body class="in dark" data-user="${who.replace(/[^a-z0-9_-]/g, "")}">`);
   return new Response(html, { status: res.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" } });
 }
@@ -197,13 +197,13 @@ export async function handleInternalNotes(request, env) {
   const origin = request.headers.get("origin");
   if (origin) { let oh = ""; try { oh = new URL(origin).host; } catch (e) { /* refused below */ } if (oh !== new URL(request.url).host) return json({ error: "That request didn't come from this page." }, 403); }
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json({ error: "Notes aren't set up here yet." }, 503);
-  let b = null; try { const t = await request.text(); if (t.length <= 16 * 1024) b = JSON.parse(t); } catch (e) { /* refused below */ }
+  let b = null; try { const t = await request.text(); if (t.length <= 64 * 1024) b = JSON.parse(t); } catch (e) { /* refused below */ }
   if (!b || typeof b !== "object") return json({ error: "Bad request." }, 400);
   const db = (q, init = {}) => fetch(`${env.SUPABASE_URL}/rest/v1/${q}`, { ...init, headers: { apikey: env.SUPABASE_SECRET_KEY, authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json", ...(init.headers || {}) } });
   const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
   try {
     if (b.op === "add") {
-      const note = String(b.note || "").trim().slice(0, 6000);
+      const note = String(b.note || "").trim().slice(0, 40000);
       if (!note) return json({ error: "Write a note first." }, 400);
       const r = await db("agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: NOTES_TAB, target: s(b.target, 400), snippet: s(b.snippet, 400), context: { page: "internal", section: s(b.section, 80), screen: s(b.screen, 20) }, added_by: who }) });
       if (!r.ok) return json({ error: "The note couldn't be saved just now." }, 502);
@@ -213,6 +213,15 @@ export async function handleInternalNotes(request, env) {
     if (b.op === "list") {
       const r = await db(`agency_feedback?tab=eq.${NOTES_TAB}&select=id,note,status,target,snippet,context,added_by,created_at&order=created_at.asc&limit=500`);
       return r.ok ? json({ notes: await r.json(), user: who }) : json({ error: "The notes couldn't be read just now." }, 502);
+    }
+    // The prospects in Agency's shared space, as a line each for the internal page: counts only, never the lists.
+    if (b.op === "prospects") {
+      const r = await db("agency_prospects?select=id,agency,name,city,prospect,brief,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=60");
+      if (!r.ok) return json({ error: "The prospects couldn't be read just now." }, 502);
+      const len = (x) => Array.isArray(x) ? x.length : 0, keys = (x) => x && typeof x === "object" ? Object.keys(x).length : 0;
+      return json({ prospects: (await r.json()).map((p) => { const d = p.prospect || {}, bf = p.brief || {};
+        return { id: p.id, name: p.name, city: p.city || (d.venue && d.venue.city) || "", wines: len(d.wines), glass: (d.wines || []).filter((w) => w && w.glass).length, dishes: len(d.dishes), cocktails: len(d.cocktails),
+          spirits: len(d.bar && d.bar.spirits), bottles: keys(bf.bottles), written: s(bf.written, 30), visit: !!d.visit, added_by: p.added_by, updated_by: p.updated_by, created_at: p.created_at, updated_at: p.updated_at }; }) });
     }
     if (b.op === "set") {
       const done = b.status === "done";
@@ -228,13 +237,18 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     {
-      const inPath = /^\/internal(\.html|\/)?$/.test(url.pathname), home = url.pathname === "/" || url.pathname === "/index.html";
+      // Two pages behind the one sign-in: Agency (where the address lands) and Teams. On the internal address they are
+      // / and /teams; anywhere else /internal and /internal-teams, which is what the pages' own navigation links to.
+      const p = url.pathname.replace(/(\.html|\/)$/, ""), page = p === "/internal" ? "agency" : p === "/internal-teams" ? "teams" : null, home = url.pathname === "/" || url.pathname === "/index.html";
+      const file = (which) => which === "teams" ? "/internal-teams" : "/internal";
       if (url.hostname === INTERNAL_HOST) {
-        if (home || inPath) return home ? serveInternal(request, env, url) : Response.redirect(`https://${INTERNAL_HOST}/`, 302);
+        if (home) return serveInternal(request, env, url);
+        if (p === "/teams") return serveInternal(request, env, url, file("teams"));
+        if (page) return Response.redirect(`https://${INTERNAL_HOST}/${page === "teams" ? "teams" : ""}`, 302);
         // Only the page's own files are served here; any other page of the site is on vinterest.team.
         if (!INTERNAL_FILES.test(url.pathname)) return Response.redirect(`https://vinterest.team${url.pathname}${url.search}`, 302);
-      } else if (inPath) {
-        return url.hostname === "vinterest.team" ? Response.redirect(`https://${INTERNAL_HOST}/`, 302) : serveInternal(request, env, url);
+      } else if (page) {
+        return url.hostname === "vinterest.team" ? Response.redirect(`https://${INTERNAL_HOST}/${page === "teams" ? "teams" : ""}`, 302) : serveInternal(request, env, url, file(page));
       }
     }
     if (url.hostname === "www.vinterest.team") return Response.redirect(`https://vinterest.team${url.pathname}${url.search}`, 301);
@@ -251,7 +265,7 @@ export default {
     // fonts are kept, and images carry a version too.
     if (/text\/html|javascript|text\/css/.test(type)) out.headers.set("cache-control", "no-cache, must-revalidate");
     else if (/^\/fonts\//.test(url.pathname)) out.headers.set("cache-control", "public, max-age=2592000");
-    if (url.pathname.startsWith("/for/") || url.pathname === "/internal" || url.pathname === "/internal.html") out.headers.set("x-robots-tag", "noindex, nofollow"); // private pages for one prospect, and our own
+    if (url.pathname.startsWith("/for/") || /^\/internal(-teams)?(\.html)?$/.test(url.pathname)) out.headers.set("x-robots-tag", "noindex, nofollow"); // private pages for one prospect, and our own
     out.headers.set("x-content-type-options", "nosniff");
     out.headers.set("referrer-policy", "strict-origin-when-cross-origin");
     return out;

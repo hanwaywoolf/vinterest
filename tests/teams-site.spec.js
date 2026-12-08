@@ -597,8 +597,10 @@ test('the pricing page shows each plan in the currency picked', async ({ browser
 
 // The internal page: every restaurant with its marketing page, demo and latest preview, and what its demo holds.
 test('the internal page lists every restaurant with its links and counts, and stays out of search', async ({ page }) => {
-  await page.goto(`${BASE}/internal`);
+  // Two pages: Teams holds the restaurants, Agency (where the address lands) everything about Agency.
+  await page.goto(`${BASE}/internal-teams`);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('.in-nav a[aria-current="page"]')).toHaveText('Teams'); await expect(page.locator('[data-view="agency"], [data-product], [data-notes]')).toHaveCount(0);
   const venues = page.locator('[data-venue]');
   await expect(venues).toHaveCount(5);
   const social = page.locator('[data-venue="social"]');
@@ -608,6 +610,14 @@ test('the internal page lists every restaurant with its links and counts, and st
   expect(hrefs).toEqual(['https://socialcorner.vinterest.team/', 'https://claude-teams-site.vinterest-teams.pages.dev/for/social-corner',
     'https://socialcorner.vinterest.team/demo/?view=console', 'https://claude-teams-site.vinterest.pages.dev/team/?seed=social&view=console',
     'https://socialcorner.vinterest.team/demo/?view=phone', 'https://claude-teams-site.vinterest.pages.dev/team/?seed=social&view=phone']);
+  const stats = require('../site/teams/internal.json').venues, total = Object.values(stats).reduce((a, v) => a + v.wines, 0);
+  await expect(page.locator('.in-sum')).toContainText(total.toLocaleString('en-GB'));
+  await expect(page.locator('[data-venue="eloise"]')).toContainText(String(stats.eloise.questions));
+  // The Barbary has its own address too.
+  expect(await page.locator('[data-venue="barbary"] a.btn').first().getAttribute('href')).toBe('https://barbary.vinterest.team/');
+  // The header's navigation goes to Agency, the page the address lands on.
+  await page.locator('.in-nav a', { hasText: 'Agency' }).click(); await expect(page).toHaveURL(/\/internal$/);
+  await expect(page.locator('.in-nav a[aria-current="page"]')).toHaveText('Agency'); await expect(page.locator('[data-venue], .in-sum')).toHaveCount(0);
   // Vinterest Agency, the prototype for agencies, has its own block: its catalogue's size and where to open it.
   const seller = page.locator('[data-product="seller"]');
   await expect(seller).toContainText('Vinterest Agency'); await expect(seller).toContainText('Authentic Wines & Spirits');
@@ -622,15 +632,17 @@ test('the internal page lists every restaurant with its links and counts, and st
   expect(await notes.evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);   // never a running cost or a model
   { const fs = require('node:fs'), path = require('node:path'), dist = path.join(__dirname, '..', 'site-teams-dist');
     expect(fs.existsSync(path.join(dist, 'internal'))).toBe(false); expect(fs.existsSync(path.join(dist, '_internal-notes.html'))).toBe(false); }
-  // The counts are the app's own (site/teams/internal.json), and the totals add up.
-  const stats = require('../site/teams/internal.json').venues, total = Object.values(stats).reduce((a, v) => a + v.wines, 0);
-  await expect(page.locator('.in-sum')).toContainText(total.toLocaleString('en-GB'));
-  await expect(page.locator('[data-venue="eloise"]')).toContainText(String(stats.eloise.questions));
-  // The Barbary has its own address too.
-  expect(await page.locator('[data-venue="barbary"] a.btn').first().getAttribute('href')).toBe('https://barbary.vinterest.team/');
+  // Agency opens on Martin's list, then the agencies and prospects, the buying proposal and the release notes.
+  await expect(page.locator('[data-view="agency"] > section')).toHaveCount(4);
+  expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['martin', 'agency-book', 'buying', 'agency-notes']);
+  await expect(page.locator('#m-tasks ol > li')).toHaveCount(5); await expect(page.locator('#b-ask ol > li')).toHaveCount(6);
+  await expect(page.locator('[data-backlog] a')).toHaveCount(25); await expect(page.locator('[data-waiting]')).toHaveText('25');   // nothing answered where the notes can't be reached
+  await expect(seller.locator('[data-agency]')).toHaveCount(2); await expect(seller).toContainText('Charton Hobbs'); await expect(seller.locator('tr[data-sample]')).toContainText('Eloise');
+  await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Driven', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
+  expect(await page.locator('[data-view="agency"]').evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);
   // A greeting by where the visitor is: Martin from Canada by Toronto's clock, Carey from the UK by London's, else none.
   const hi = async (country, at) => { const p = await page.context().newPage(); await p.clock.install({ time: new Date(at) });
-    await p.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ country }) })); await p.goto(`${BASE}/internal`);
+    await p.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ country }) })); await p.goto(`${BASE}/internal-teams`);
     await p.waitForTimeout(400); const t = await p.locator('#in-hi').innerText(); await p.close(); return t.toLowerCase(); };
   expect(await hi('CA', '2026-07-01T13:30:00Z')).toBe('good morning, martin');   // 09:30 in Toronto
   expect(await hi('CA', '2026-07-01T23:30:00Z')).toBe('good evening, martin');   // 19:30 in Toronto
@@ -651,6 +663,7 @@ test('a right click on the release notes leaves a note where it was made', async
   await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{}' }));
   await page.route('**/api/internal-notes', async (r) => { const b = r.request().postDataJSON(); sent.push(b);
     if (b.op === 'list') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ notes: kept, user: 'martin' }) });
+    if (b.op === 'prospects') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ prospects: [{ id: 'p-fat-rabbit', name: 'Fat Rabbit', city: '', wines: 92, glass: 14, dishes: 31, cocktails: 9, spirits: 40, bottles: 0, visit: false, added_by: 'martin', updated_by: 'martin', created_at: '2026-12-08T10:00:00Z', updated_at: '2026-12-08T10:00:00Z' }] }) });
     if (b.op === 'add') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, id: '22222222-2222-4222-8222-222222222222', created_at: '2026-12-07T16:00:00Z', added_by: 'martin' }) });
     return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
   await page.goto(`${BASE}/internal`);
@@ -659,6 +672,16 @@ test('a right click on the release notes leaves a note where it was made', async
   const q1 = notes.locator('#n-martin ol > li').first();
   await expect(q1.locator('.in-said')).toContainText('Fine dining should weigh exclusivity at 20.'); await expect(q1.locator('.in-said')).toContainText('martin');
   await expect(page.locator('#in-notebar')).toContainText('1 open note'); await expect(page.locator('#in-notebar')).toContainText('Right-click');
+  // Martin's list counts what is waiting, and the backlog shows each item with where it stands and the latest answer.
+  await expect(page.locator('[data-waiting]')).toHaveText('24'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
+  await expect(page.locator('[data-backlog] a')).toHaveCount(24);
+  await page.locator('[data-filter] [data-f="answered"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(1);
+  await expect(page.locator('[data-backlog] a')).toContainText('The weights by kind of restaurant'); await expect(page.locator('[data-backlog] a')).toContainText('Fine dining should weigh exclusivity at 20.');
+  // The prospects in the shared space, a row each under the sample.
+  await expect(page.locator('tr[data-prospect]')).toContainText('Fat Rabbit'); await expect(page.locator('tr[data-prospect]')).toContainText('92 wines');
+  // A task takes an answer from its button, filed as a task.
+  const t2 = page.locator('#m-tasks ol > li').nth(1); await t2.locator('.in-reply').click();
+  await expect(page.locator('[data-notebox]')).toContainText('Task 2: Check Fat Rabbit.'); await page.locator('[data-notebox] [data-cancel]').click();
   // A right click on the seventh question opens the box, naming it; an empty note isn't sent.
   const q7 = notes.locator('#n-martin ol > li').nth(6);
   await q7.click({ button: 'right', position: { x: 80, y: 20 } });
@@ -674,7 +697,8 @@ test('a right click on the release notes leaves a note where it was made', async
   await expect(box).toContainText("Step 1: the restaurant's DNA"); await box.locator('[data-cancel]').click(); await expect(box).toHaveCount(0);
   await q7.click({ button: 'right', modifiers: ['Shift'], position: { x: 80, y: 20 } }); await expect(box).toHaveCount(0);
   // Done clears a note from the page and tells the server.
-  await q1.locator('[data-done]').click(); await expect(q1.locator('.in-said')).toHaveCount(0);
+  // On a question, closing keeps the answer under it, marked closed; on any other line Done clears the note.
+  await q1.locator('[data-done]').click(); await expect(q1).toHaveAttribute('data-state', 'closed'); await expect(q1.locator('.in-said .was')).toContainText('Fine dining should weigh'); await expect(q1.locator('[data-done]')).toHaveCount(0);
   expect(sent.find((b) => b.op === 'set')).toEqual({ op: 'set', id: kept[0].id, status: 'done' });
   await expect(notes.locator('#n-martin ol > li')).toHaveCount(14);   // the notes are never counted as questions
 });
@@ -700,6 +724,12 @@ test('the internal page asks for a username and password, and is closed until th
   expect(await ok.text()).toContain('data-user="ada"'); expect(ok.headers.get('cache-control')).toContain('no-store'); expect(ok.headers.get('x-robots-tag')).toContain('noindex');
   expect(await (await get('https://internal.vinterest.team/', basic('grace', 'p:w,d"1'))).text()).toContain('data-user="grace"');
   expect(asked).toEqual(['/internal', '/internal']);
+  // Teams is its own page behind the same sign-in: /teams on the internal address, and the navigation's own links land there.
+  expect((await get('https://internal.vinterest.team/teams')).status).toBe(401);
+  expect((await get('https://internal.vinterest.team/teams', basic('ada', 'correct horse'))).status).toBe(200); expect(asked.pop()).toBe('/internal-teams');
+  { const r = await get('https://internal.vinterest.team/internal-teams'); expect(r.status).toBe(302); expect(r.headers.get('location')).toBe('https://internal.vinterest.team/teams'); }
+  expect((await get('https://x.vinterest-teams.pages.dev/internal-teams')).status).toBe(401);
+  expect((await get('https://x.vinterest-teams.pages.dev/internal-teams.html', basic('ada', 'correct horse'))).status).toBe(200); expect(asked.pop()).toBe('/internal-teams');
   // Notes on the release notes are behind the same sign-in and go into Agency's feedback table under their own tab.
   { const calls = [], real = globalThis.fetch; globalThis.fetch = async (u, init) => { calls.push({ u: String(u), method: (init && init.method) || 'GET', body: init && init.body ? JSON.parse(init.body) : null });
       return new Response(JSON.stringify(/tab=eq/.test(String(u)) && !(init && init.method) ? [{ id: 'x', note: 'n', status: 'open', target: 'n-fit li 2' }] : [{ id: 'abc', created_at: '2026-12-07T16:00:00Z' }]), { status: 200, headers: { 'content-type': 'application/json' } }); };
@@ -717,6 +747,11 @@ test('the internal page asks for a username and password, and is closed until th
       expect((await post({ op: 'set', id: 'nope', status: 'done' }, basic('ada', 'correct horse'))).status).toBe(400);
       expect((await post({ op: 'set', id: '11111111-1111-4111-8111-111111111111', status: 'done' }, basic('ada', 'correct horse'))).status).toBe(200);
       expect(calls[2].u).toContain('id=eq.11111111-1111-4111-8111-111111111111&tab=eq.release-notes'); expect(calls[2].body.status).toBe('done'); expect(calls[2].body.done_by).toBe('ada');
+      // The prospects in Agency's shared space come back as counts, never the lists themselves; signed out, nothing.
+      globalThis.fetch = async (u) => { calls.push({ u: String(u) }); return new Response(JSON.stringify([{ id: 'p-x', name: 'Fat Rabbit', city: '', prospect: { wines: [{ glass: '$14' }, {}], dishes: [{}], cocktails: [], bar: { spirits: [{}, {}, {}] }, visit: { at: 1 } }, brief: { bottles: { a: {}, b: {} } }, added_by: 'martin', updated_by: 'martin' }]), { status: 200 }); };
+      expect((await post({ op: 'prospects' }, {})).status).toBe(401);
+      const pros = await (await post({ op: 'prospects' }, basic('ada', 'correct horse'))).json(); expect(calls[3].u).toContain('/rest/v1/agency_prospects?');
+      expect(pros.prospects).toEqual([{ id: 'p-x', name: 'Fat Rabbit', city: '', wines: 2, glass: 1, dishes: 1, cocktails: 0, spirits: 3, bottles: 2, written: '', visit: true, added_by: 'martin', updated_by: 'martin' }]);
     } finally { globalThis.fetch = real; } }
   // vinterest.team/internal sends people to its own address; a preview serves it in place, behind the same sign-in.
   const moved = await get('https://vinterest.team/internal'); expect(moved.status).toBe(302); expect(moved.headers.get('location')).toBe('https://internal.vinterest.team/');
