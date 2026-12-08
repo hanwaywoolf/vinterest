@@ -26,6 +26,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
   return <DeckTheme.Provider value={T}>
     <div data-testid="seller-root" style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',background:'#000',color:T.ink}}>
       {phone&&<style>{`[data-testid="seller-root"] [data-team-btn]{min-height:38px;box-sizing:border-box;display:inline-flex;align-items:center}`}</style>}
+      <SellerProgress/>
       {phone&&<div data-testid="seller-phone-head" style={{padding:'calc(env(safe-area-inset-top) + 10px) 14px 0',borderBottom:'1px solid rgba(255,255,255,0.09)'}}>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10}}>
           <SellerLogo size={13}/>

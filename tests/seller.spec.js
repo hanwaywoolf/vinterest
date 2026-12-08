@@ -2092,11 +2092,23 @@ test("building a long list says how long it will take, lets the rep carry on, an
   await expect(page.getByTestId('seller-intake')).toHaveCount(0);
   expect(await page.evaluate(() => ({ open: SellerProspect.openId(), during: window.__open, kept: Object.keys(JSON.parse(SellerDevice.get('vagency_prospects_v1') || '{"items":{}}').items).length }))).toMatchObject({ open: 'eloise', kept: 0 });
   await expect(page.getByTestId('seller-notice').filter({ hasText: "I'll tell you when it's ready" })).toBeVisible();
+  // The bar at the top says what is running and how far it is.
+  await expect(page.getByTestId('seller-progress-build')).toContainText('Building Long Hall'); await expect(page.getByTestId('seller-progress-build')).toContainText('0 of 1 parts');
+  await expect(page.getByTestId('seller-progress-build').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
   // It finishes: kept, not opened under the rep, and the notice opens it.
   await page.evaluate(() => window.__go());
   await expect(page.getByTestId('seller-notice').filter({ hasText: 'Long Hall is ready' })).toBeVisible();
+  await expect(page.getByTestId('seller-progress-build')).toHaveCount(0);
   expect(await page.evaluate(() => SellerProspect.openId())).toBe('eloise');
   await page.getByTestId('seller-notice').filter({ hasText: 'Long Hall is ready' }).getByTestId('seller-notice-go').click();
   await expect.poll(() => page.evaluate(() => (SellerProspect.openId() || '').startsWith('p-long-hall'))).toBe(true);
   expect(await page.evaluate(() => Object.keys(SellerProspect.file('upload').analysis.styles).length)).toBe(2);
+});
+
+test('the bar at the top says how long is left from how fast the parts have come back', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  await expect(page.getByTestId('seller-progress')).toHaveCount(0);
+  const r = await page.evaluate(() => { const at = 1000000, b = { name: 'X', did: 12, total: 48, eta: { secs: 660 }, at };
+    return { part: SellerWork.left(b, at + 120000), none: SellerWork.left({ ...b, did: 0 }, at + 60000), words: [SellerWork.words(30), SellerWork.words(80), SellerWork.words(360)] }; });
+  expect(r.part).toBe(360); expect(r.none).toBe(600); expect(r.words).toEqual(['under a minute left', 'about a minute left', 'about 6 minutes left']);
 });
