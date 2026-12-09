@@ -47,6 +47,28 @@ Switch button beside the agency's logo, or the Prospects menu on a phone, change
 The national list (over 7,000 listings) is not loaded. It is too large to ship inside the app: it needs the
 catalogue on the server, read a market at a time.
 
+## Alliance Wine, a UK agency from its price list (9 Dec 2026)
+
+Carey wanted a UK agency with prices on its catalogue for a demo. Hallgarten & Novum's site shows no prices (they're
+behind its trade login), so the third agency is Alliance Wine, read from the Spring 2026 price list it publishes as a
+PDF on alliancewine.com (`?agency=alliance`).
+
+- `intake/alliance/pricelist.json` is every priced line as printed: code, the producer heading, name, vintage, ABV,
+  case size, the size and residual sugar where the name prints them, the delivered price and the 30 to 55 and 56+
+  case rates, and the house's paragraph. Lines on POA, the large formats and the euro warehouse tables are left out.
+- `intake/alliance/written.txt` is ours for each of its 1,070 wines (producer as it really is, type, region, place,
+  grapes, body, acidity, tannin, sweetness, flavours), estimates written by the quicker model from the line and the
+  house's paragraph, every one marked `estimate` in `basis`.
+- `npm run seller:catalogue -- alliance` (`cutPriceList`) makes `data/seller-alliance.json`: 1,263 listings (a wine
+  in two sizes or vintages is two), market `United Kingdom`, so prices are trade, duty paid, before VAT, in pounds.
+- Its one tier is the price list itself (`agency.tiers`), so the Pricing tab shows no sample tiers, and the two case
+  rates are each bottle's own volume breaks (`breaks` on the item, read by `SellerPrices.breaks`, labelled on the
+  leave-behind and the Pricing tab through `agency.breakRules`).
+- A price list gives no stock. Every bottle carries `stock: {unknown: true}`: it says "Stock to confirm", and counts
+  neither for nor against a fit (`SellerCatalogue.supply` kind `unknown`, `SellerFit`).
+- No photos, tasting notes or logos: the site is a brochure, so the list is all there is.
+- The website's demo swaps the file for the invented portfolio, and its name is in `REAL` in `scripts/site-agency.mjs`.
+
 ## Martin's first notes (4 Dec 2026)
 
 Three changes from Martin's first read of Canoe, with the rest of his notes still to do (a rep's own pick and team incentives, reading what kind of list it is, swaps as well as gaps, points and awards, cross-sell).

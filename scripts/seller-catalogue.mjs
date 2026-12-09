@@ -17,6 +17,11 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const AGENCIES = {
   awsm: { dir: 'intake/awsm', out: 'data/seller-awsm.json', prefix: 'a-', agency: { name: 'Authentic Wines & Spirits', short: 'AWSM', market: 'Ontario', logo: '/agency/brand/awsm.svg', currency: { sym: '$', code: 'CAD' }, source: 'awsm.ca Ontario catalogue, public site', fetched: '2026-11-27' } },
   charton: { dir: 'intake/charton', out: 'data/seller-charton.json', prefix: 'c-', agency: { name: 'Charton Hobbs', short: 'Charton Hobbs', market: 'Ontario', logo: '/agency/brand/charton-hobbs.svg', currency: { sym: '$', code: 'CAD' }, source: 'chartonhobbs.com Ontario catalogue, public site', fetched: '2026-12-03' } },
+  // A UK importer read from its published price list (intake/alliance/pricelist.json, from the Spring 2026 PDF on
+  // alliancewine.com): its own prices, case rates and house notes; grapes, region, style and flavours are ours.
+  alliance: { dir: 'intake/alliance', out: 'data/seller-alliance.json', prefix: 'al-', priceList: true, agency: { name: 'Alliance Wine', short: 'Alliance Wine', market: 'United Kingdom', marketCode: 'UK', logo: '/agency/brand/alliance.svg', currency: { sym: '£', code: 'GBP' }, source: 'alliancewine.com Spring 2026 price list, public', fetched: '2026-12-09',
+    tiers: [{ k: 'list', name: 'Price list', off: 0, line: 'The published price, duty paid, before VAT' }],
+    breakRules: [{ label: '30 to 55 cases on an order', line: 'The price list\'s 30-55 case rate on every bottle' }, { label: '56 cases or more on an order', line: 'The price list\'s 56+ case rate on every bottle' }] } },
 };
 const table = (f) => (fs.existsSync(path.join(ROOT, f)) ? read(f) : '').split('\n').filter((l) => l && !l.startsWith('#'));
 
@@ -170,7 +175,42 @@ function cutHome(key) {
   fs.writeFileSync(path.join(ROOT, A.out), JSON.stringify(out));
   console.log(`${A.out}: ${items.length} listings in ${out.agency.market} (${n((i) => i.kind === 'wine')} wines, ${n((i) => i.kind === 'spirit')} spirits), grapes from the sheet ${n((i) => i.basis.grapes === 'sheet')}, estimated ${n((i) => i.basis.grapes === 'estimate')}; other markets: ${marketsOf(key).filter((m) => m !== NATIONAL[key].home).map((m) => m + ' ' + cutMarket(key, m).items.length).join(', ')}`);
 }
+// ---- an agency read from its published price list (Alliance Wine) ----
+// pricelist.json is every priced line as printed (code, producer heading, name, vintage, ABV, case, size, sugar where
+// printed, the price and its two case rates, the house's paragraph); written.txt is ours for each wine, keyed by the
+// heading and name as printed: producer as it really is, type, region, place, grapes, body, acid, tannin, sweetness and
+// flavours. No stock figures come with a price list, so stock is `unknown`, which counts for nothing either way.
+const FAMILY = { red: 'Still wine', white: 'Still wine', 'rosé': 'Still wine', orange: 'Still wine', sparkling: 'Sparkling wine', sweet: 'Dessert wine', fortified: 'Fortified wine' };
+function cutPriceList(key) {
+  const A = AGENCIES[key], P = JSON.parse(read(A.dir + '/pricelist.json'));
+  const W = new Map(table(A.dir + '/written.txt').map((l) => { const c = l.split('|').map((x) => x.trim()); return [c[0] + '|' + c[1], { producer: c[2], type: c[3], region: c[4], place: c[5], grapes: c[6] ? c[6].split(',').map((g) => g.trim()).filter(Boolean) : [], style: { body: +c[7], acid: +c[8], tannin: +c[9], sweet: +c[10] }, flavours: (c[11] || '').split(',').map((x) => x.trim()).filter(Boolean) }]; }));
+  const seen = new Set(), missing = [], items = [];
+  P.lines.forEach((l) => {
+    const w = W.get(l.producer + '|' + l.name); if (!w) { missing.push(l.producer + '|' + l.name); return; }
+    const id = A.prefix + l.code + (l.vintage ? '-' + l.vintage : '') + (l.ml !== 750 ? '-' + l.ml : '');
+    if (seen.has(id)) return; seen.add(id);
+    const country = l.country || (/,\s*([A-Z][a-z]+)$/.exec(l.name) || [])[1] || '';
+    items.push({
+      id, cspc: l.code, producer: w.producer, name: clean(l.name), supplier: '',
+      vintage: l.vintage ? String(l.vintage) : null, kind: 'wine', type: w.type, family: FAMILY[w.type] || 'Still wine',
+      country, region: w.region, sub: w.place || '', appellation: clean(l.appellation ? title(l.appellation.replace(/^(DOCA?|DOQ|DOC|DO|AOC|AOP|IGP|IGT)\s+/i, '')) : ''), designation: '',
+      grapes: w.grapes, shares: null,
+      basis: { grapes: 'estimate', region: 'estimate', style: 'estimate', flavours: 'estimate' },
+      flavours: w.flavours, style: w.style,
+      price: l.price, net: null, reduced: null, ucs: l.case, ml: l.ml,
+      breaks: [{ cases: 30, label: '30 to 55 cases on an order', price: l.price30 }, { cases: 56, label: '56 cases or more on an order', price: l.price56 }],
+      listing: 'list', listingLabel: 'Price list', status: 'available', stock: { unknown: true },
+      upc: null, abv: l.abv || null, sugar: l.sugar ?? null, acidity: null, ph: null, temp: null, ageing: '', certs: /organic/i.test(l.name) ? ['organic'] : [],
+      notes: { taste: '', food: '', made: '', vines: '' },
+      house: clean(l.house || '').slice(0, 700), img: null, houseLogo: null, lcbo: null,
+    });
+  });
+  if (missing.length) throw new Error(A.dir + '/written.txt has nothing for ' + missing.length + ' wines, e.g. ' + missing.slice(0, 3).join('; '));
+  fs.writeFileSync(path.join(ROOT, A.out), JSON.stringify({ agency: A.agency, items }));
+  const n = (f) => items.filter(f).length;
+  console.log(`${A.out}: ${items.length} listings from ${P.title} (${n((i) => i.type === 'red')} red, ${n((i) => i.type === 'white')} white, ${n((i) => i.type === 'sparkling')} sparkling, ${n((i) => !['red', 'white', 'sparkling'].includes(i.type))} other)`);
+}
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const want = process.argv.slice(2).filter((a) => AGENCIES[a]);
-  (want.length ? want : Object.keys(AGENCIES)).forEach((k) => (NATIONAL[k] ? cutHome(k) : cut(k)));
+  (want.length ? want : Object.keys(AGENCIES)).forEach((k) => (NATIONAL[k] ? cutHome(k) : AGENCIES[k].priceList ? cutPriceList(k) : cut(k)));
 }

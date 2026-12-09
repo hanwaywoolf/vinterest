@@ -34,7 +34,7 @@ const SellerLeave={
       return {id:i.id,item:i,type:f.shape.kind,name:SellerCatalogue.label(i),format:SellerCatalogue.format(i),place:SellerMatch.placeLine(i),about:SellerMatch.about(i),
         opening:o?{title:o.title,line:o.fact}:null,say:f.pitch.written?f.pitch.say:null,written:!!(f.pitch.written&&f.pitch.say),sweet,
         bottle:M(L.bottle),glass:!sweet&&L.glass?M(L.glass):null,pour:sweet?SellerCatalogue.money(m.pourCost,2):null,below:side(L.below||L.beside),above:side(L.above),
-        cost:SellerCatalogue.money(i.price,2),breaks:SellerPrices.breaks(i).map(b=>({cases:b.cases,price:SellerCatalogue.money(b.price,2)})),caseOf:i.ucs,caseCost:SellerCatalogue.money(m.cost,2),
+        cost:SellerCatalogue.money(i.price,2),breaks:SellerPrices.breaks(i).map(b=>({cases:b.cases,label:b.label,price:SellerCatalogue.money(b.price,2)})),caseOf:i.ucs,caseCost:SellerCatalogue.money(m.cost,2),
         dishes:f.pitch.pairings.slice(0,this.POUR).map(p=>({name:p.dish.name,why:p.why})),suits:new Set(f.pitch.pairings.map(p=>p.dish.id))}; });
     // The grid: every dish at least one of these bottles pours with, in the menu's own order, and how many each covers.
     const order=new Map(); fs.forEach(f=>f.pitch.pairings.forEach(p=>{ if(!order.has(p.dish.id)) order.set(p.dish.id,p.dish); }));

@@ -39,12 +39,13 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const SWAP = {
   'data/seller-awsm.json': 'site/agency/demo/portfolio.json',
   'data/seller-charton.json': 'site/agency/demo/portfolio.json', // the second agency: the same invented portfolio, so the app offers no switch
+  'data/seller-alliance.json': 'site/agency/demo/portfolio.json', // and the third
   'data/seller-prospect-eloise.json': 'site/agency/demo/prospect.json',
   'data/seller-brief-eloise-vinny.json': 'site/agency/demo/brief.json',
   'data/seller-positions.json': 'site/agency/demo/positions.json', // the real agencies' producers, classified: never in the public bundle
 };
 // Names that must not reach the public bundle: the prototype's real prospect and agency.
-const REAL = /authentic wines|awsm|charton|eloise/i;
+const REAL = /authentic wines|awsm|charton|alliance wine|eloise/i;
 const EMPTY_VENUE = { venue: {}, wines: [], dishes: [], cocktails: [], staff: [], cards: {}, pairings: {} };
 
 // The app, bundled for the site on the invented prospect and portfolio. Returns the script.
@@ -70,7 +71,7 @@ export async function buildApp() {
   js = js.replaceAll('/agency/brand/awsm.svg', 'brand/copperline.svg').replaceAll('"/logo.png"', '"logo.png"');
   // What is left of the real names is keys and seed ids (the files above are already swapped): renamed throughout,
   // keys and the code that reads them alike, so nothing real is in what the site serves.
-  js = js.replace(/eloise/g, 'thistle').replace(/Eloise/g, 'Thistle').replace(/seller-awsm/g, 'seller-portfolio').replace(/seller-charton/g, 'seller-portfolio-b').replace(/(['"])awsm\1/g, '$1portfolio$1').replace(/(['"])charton\1/g, '$1portfolio-b$1').replace(/charton-hobbs\.svg/g, 'copperline.svg');
+  js = js.replace(/eloise/g, 'thistle').replace(/Eloise/g, 'Thistle').replace(/seller-awsm/g, 'seller-portfolio').replace(/seller-charton/g, 'seller-portfolio-b').replace(/(['"])awsm\1/g, '$1portfolio$1').replace(/(['"])charton\1/g, '$1portfolio-b$1').replace(/seller-alliance/g, 'seller-portfolio-c').replace(/(['"])alliance\1/g, '$1portfolio-c$1').replace(/alliance\.svg/g, 'copperline.svg').replace(/charton-hobbs\.svg/g, 'copperline.svg');
   // The site's pictures and its written brief (demo/brief.json) are of eight bottles. The app's own shortlist takes
   // whatever fits, up to twelve, so here it stops at the eight the brief was written for.
   if (!/SHORT_MAX:\s*12,/.test(js)) throw new Error('site-agency: the app no longer sets SHORT_MAX to 12; update scripts/site-agency.mjs');
