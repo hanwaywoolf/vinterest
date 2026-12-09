@@ -89,6 +89,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   team_special: 4096,      // team-shift.js TeamShift.read — tonight's specials from a photo of the chef's board or a typed note, each paired from the list (prompts/team-special.txt)
   // Vinterest Agency (seller-*.js, docs/seller.md), open while it's a prototype like the team purposes:
   seller_ask: 900,         // seller-ask.js SellerAsk.ask — Ask Vinny in Seller: a quick answer for a rep mid-visit, from what we hold (prompts/seller-ask.txt)
+  seller_pairing: 8192,    // seller-pair.js SellerPairCheck.review — Vinny's second opinion on a pitch's pairings, good/fair/poor/clash (prompts/seller-pairing.txt)
   seller_dna: 1500,        // seller-dna.js SellerDNA.write — Vinny's read of how a prospect buys, from its list and menu (prompts/seller-dna.txt)
   seller_story: 2000,      // seller-practice.js SellerStory.write — a wine's story for the rep to learn: the house, the year, the place, how it's made, selling points (prompts/seller-story.txt)
   seller_buyer: 900,       // seller-practice.js SellerPractice.reply — the buyer role-play: the buyer's next line, or the close and the rep's mark (prompts/seller-buyer.txt)
@@ -106,7 +107,7 @@ const CLAUDE_PURPOSE_LIMITS = {
    make the quiz banks' wrong answers any less obvious; the quiz prompts' own rule about them does. Refusal
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
-const PURPOSE_EFFORT = { seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
+const PURPOSE_EFFORT = { seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
 // `lean` (a seller call marked so: npm run seller:brief -- --lean) asks for low effort, to measure what a brief costs
 // and reads like without the thinking. A request can only ever lower the effort, never raise it.
 function modelOptions(model, purpose, env, lean) {

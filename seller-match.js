@@ -286,14 +286,42 @@ const SellerMatch = {
      TeamLearn.tableFit). Desserts follow the kitchen rule instead: dark and nutty wants fortified, fruit wants a sweet
      white with acidity. */
   PAIR_GAP:1, ACID_GAP:1,
-  suits(i){ const sh=this.shape(i), st=sh.style; if(!st) return [];
-    return TeamData.dishes().map(d=>{ const pr=TeamData.pairing(d.id)||{}, dessert=/dessert|pudding|sweet/i.test(d.section||'');
+  /* Where a dish sits in the meal, for ranking (Carey, 8 Dec 2026: at BlueBlood ties fell to menu order, so a red's
+     best five were the first appetizers and the steaks, at the foot of the menu, were never written for). A main
+     comes first, since that is where a bottle is poured; then starters, the raw bar and sushi; then salads and soup;
+     then sides. A sauce, an add-on or an extra is never a dish a wine is suggested for. */
+  COURSE:[[/sauce|add[- ]?ons?|extras?$|condiment|toppings?|dips?$/i,null],[/turf|steak|entr[eé]e|main|surf|grill|from the (land|sea|fire)|chops?|roast|large|wagyu|prime|aaa|for (two|the table)|plat(e)?s?$/i,0],
+    [/appet|starter|small|raw|sushi|maki|nigiri|sashimi|tower|crudo|oyster|first|antipast|tapas|share/i,1],[/salad|soup/i,2],[/vegetable|sides?$|starch|potato|accompan/i,3]],
+  course(d){ const s=(d&&d.section)||''; for(const [re,w] of this.COURSE) if(re.test(s)) return w; return 1; },
+  _dishPrice(d){ const m=String((d&&d.price)||'').replace(/,/g,'').match(/\d+(\.\d+)?/); return m?Number(m[0]):0; },
+  /* The dishes Vinny writes a line for: the best DISH_MAX by rank, no more than WRITE_PER_COURSE from one section of
+     the menu, so a steakhouse's pitch has a steak, a seafood main and a starter, never five cuts of beef. */
+  WRITE_PER_COURSE:2,
+  shown(i,suits){ return typeof SellerPairCheck==='undefined'?suits:suits.filter(s=>!SellerPairCheck.hidden(i.id,s.dish.id)); },
+  toWrite(suits,max,i){ max=max||5; if(i) suits=this.shown(i,suits); const out=[], per={}; for(const s of suits){ const k=s.dish.section||''; if(out.length>=max) break; if((per[k]||0)>=this.WRITE_PER_COURSE) continue; per[k]=(per[k]||0)+1; out.push(s); }
+    for(const s of suits){ if(out.length>=max) break; if(!out.includes(s)) out.push(s); } return out; },
+  /* Fit 2.0 prospects pair from the dish (SellerPair, docs/seller.md "Pairing"): every dish the rules pass, best
+     first by its pair score and then the course, with the wine the restaurant's own reading would pour beside it kept
+     for the pitch's "beside" line. The sample and the website's demo keep the earlier pairing (suits1) until their
+     written briefs are redone, as they keep the earlier fit. */
+  suits(i){ return this.v2()&&typeof SellerPair!=='undefined'?this.suits2(i):this.suits1(i); },
+  _suits2:new WeakMap(),
+  suits2(i){ const st=this._stamp(); let m=this._suits2.get(i); if(m&&this._same(m.st)) return m.out; const sh=this.shape(i); if(!sh.style) return [];
+    const ev=SellerPair.evidence(i,sh), out=TeamData.dishes().filter(d=>this.course(d)!==null).map(d=>{ const r=SellerPair.score(sh,d,ev); if(!r||!r.ok) return null; const pr=TeamData.pairing(d.id)||{};
+      const picks=[...(pr.best||[]).map(b=>b.id),pr.glass&&pr.glass.id].filter(Boolean).map(id=>TeamData.wine(id)).filter(Boolean); let like=null, lg=99;
+      picks.forEach(w=>{ const ps=this.shape(w); if(ps.kind!==sh.kind||!ps.style) return; const g=Math.abs(sh.style.body-ps.style.body)+Math.abs((sh.style.tannin||0)-(ps.style.tannin||0))+Math.abs((sh.style.sweet||0)-(ps.style.sweet||0)); if(g<lg){ lg=g; like=w; } });
+      const dessert=r.dish.dessert; return {dish:d,gap:Math.max(0,(100-r.score)/40),pair:r.score,why:SellerPair.why(r),pairing:r,like,course:this.course(d),rule:dessert?(r.dish.dark?'dark':'fruit'):undefined}; }).filter(Boolean)
+      .sort((a,b)=>(b.pair-b.course*6)-(a.pair-a.course*6)||this._dishPrice(b.dish)-this._dishPrice(a.dish));
+    this._suits2.set(i,{st,out}); return out; },
+  suits1(i){ const sh=this.shape(i), st=sh.style; if(!st) return [];
+    return TeamData.dishes().filter(d=>this.course(d)!==null).map(d=>{ const pr=TeamData.pairing(d.id)||{}, dessert=/dessert|pudding|sweet/i.test(d.section||'');
       if(dessert){ const darkish=/chocolate|coffee|caramel|toffee|nut/i.test([d.name,d.desc,d.main,(d.flav||[]).join(' ')].join(' '));
         if(sh.kind==='fortified'&&darkish&&!/vermouth|vermut/.test(sh.text)) return {dish:d,gap:0,rule:'dark'}; if(sh.kind==='sweet'&&!darkish&&st.acid>=4) return {dish:d,gap:0,rule:'fruit'}; return null; }
       if(['sweet','fortified'].includes(sh.kind)) return null;
       const picks=[...(pr.best||[]).map(b=>b.id),pr.glass&&pr.glass.id].filter(Boolean).map(id=>TeamData.wine(id)).filter(Boolean); let best=null;
       picks.forEach(w=>{ const ps=this.shape(w); if(ps.kind!==sh.kind||!ps.style) return; const gap=Math.abs(st.body-ps.style.body)+Math.abs((st.tannin||0)-(ps.style.tannin||0))+Math.abs((st.sweet||0)-(ps.style.sweet||0)); if(Math.abs((st.acid||3)-(ps.style.acid||3))>this.ACID_GAP) return; if(!best||gap<best.gap) best={dish:d,gap,like:w}; });
-      return best&&best.gap<=this.PAIR_GAP&&!(pr.avoid&&this.shape(TeamData.wine(pr.avoid.id)||{}).kind===sh.kind&&best.gap>0&&false)?best:null; }).filter(Boolean).sort((a,b)=>a.gap-b.gap); },
+      return best&&best.gap<=this.PAIR_GAP&&!(pr.avoid&&this.shape(TeamData.wine(pr.avoid.id)||{}).kind===sh.kind&&best.gap>0&&false)?best:null; }).filter(Boolean).map(s=>({...s,course:this.course(s.dish)}))
+      .sort((a,b)=>(a.gap+a.course/2)-(b.gap+b.course/2)||this._dishPrice(b.dish)-this._dishPrice(a.dish)); },
 
   /* ---- fit ---- */
   FLOOR:0.9, CEIL:1.1, DUP_NEAR:0.25,
@@ -543,7 +571,7 @@ const SellerMatch = {
   first(text){ return this.sentences(text,1); },
   /* One bottle at this restaurant: its figures always, and its words where they have been written. */
   pitch(f){ const W=this.writtenFor(f), p=f.primary||f.fills.find(o=>o.kind!=='house')||f.fills[0];
-    const pairings=f.suits.map(s=>({dish:s.dish,why:W&&W.dishes?W.dishes[s.dish.id]||null:null,like:s.like||null,likePrice:s.like?this._m(s.like.bottle):null}));
+    const pairings=this.shown(f.item,f.suits).map(s=>({dish:s.dish,check:typeof SellerPairCheck!=='undefined'?SellerPairCheck.of(f.item.id,s.dish.id):null,pairWhy:s.why||null,pair:s.pair!=null?s.pair:null,pairFor:s.pairing?s.pairing.good.slice().sort((a,b)=>b.pts-a.pts).slice(0,2).map(g=>g.t):[],pairAgainst:s.pairing?s.pairing.bad.slice().sort((a,b)=>a.pts-b.pts).slice(0,1).map(g=>g.t):[],why:W&&W.dishes?W.dishes[s.dish.id]||null:null,like:s.like||null,likePrice:s.like?this._m(s.like.bottle):null}));
     return {written:!!W,say:W?W.say:null,story:W?W.story:[],pairings,objections:W?W.objections:[],maths:this.maths(f),primary:p}; },
 
   /* ---- the back bar ---- */

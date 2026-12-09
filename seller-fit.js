@@ -33,7 +33,7 @@ const SellerFit = {
   WEIGHTS:{volume:[25,35,20,5,5,10],casual:[28,30,20,8,7,7],modern:[30,25,20,10,10,5],premium:[32,20,20,10,13,5],fine:[33,15,20,10,17,5]},
   ALIGN:{country:0.25,region:0.2,grape:0.2,house:0.15,position:0.2},
   ABOVE:[1,0.85,0.55,0.3,0.3], BELOW:[1,0.6,0.2,0,0],
-  SWAP:0.7, GLASS_SWAP:0.65, POUR:0.5, STEP_UP:0.6, GROW:0.6, GROW_OURS:0.75, ADDITION:0.15, ALSO:0.1, DISHES:8, STEP_X:1.25, OPEN_FULL:18, LAST:1, LAST_PTS:12, THIN:4, THIN_POUR:6, THIN_PTS:6,
+  SWAP:0.7, GLASS_SWAP:0.65, POUR:0.5, STEP_UP:0.6, GROW:0.6, GROW_OURS:0.75, ADDITION:0.15, ALSO:0.1, DISHES:8, PAIR_FROM:70, PAIR_FULL:95, STEP_X:1.25, OPEN_FULL:18, LAST:1, LAST_PTS:12, THIN:4, THIN_POUR:6, THIN_PTS:6,
   /* The by-the-glass fit is its own score (Martin, 8 Dec 2026: a prestige cellar can pour a commercial glass list):
      eight parts, weighed by the glass program's own buying strategy, each row adding to 100 and Martin's own figures. */
   BTG_PARTS:[['price','Price and profit'],['strategy','Buying strategy'],['place','Placement'],['food','Food and versatility'],['supply','Supply'],['access','Accessibility'],['excl','Exclusivity'],['sell','Selling points']],
@@ -110,8 +110,11 @@ const SellerFit = {
 
     // 4. Style and food: the dishes it would be poured with.
     const suits=M.suits(i), savoury=suits.filter(s=>!s.rule), ruled=suits.filter(s=>s.rule);
+    // How many dishes it is a good pour for, a dish counted by how good the pair is (SellerPair's score): nothing at PAIR_FROM,
+    // in full at PAIR_FULL. The rules pass many dishes, and counting each in full lifted most of a list to Worth showing.
+    const dishes=savoury.reduce((a,s)=>a+(s.pair==null?1:Math.max(0,Math.min(1,(s.pair-this.PAIR_FROM)/(this.PAIR_FULL-this.PAIR_FROM)))),0);
     if(ruled.length) add('food',1,1,`A ${sh.kind==='fortified'?'fortified':'sweet'} pour for ${ruled.slice(0,2).map(s=>s.dish.name).join(' and ')}`,'estimate');
-    else if(savoury.length) add('food',1,savoury.length/this.DISHES,`${savoury.length} dish${savoury.length===1?'':'es'} on the menu`,'estimate');
+    else if(savoury.length) add('food',1,Math.min(1,dishes/this.DISHES),`${savoury.length} dish${savoury.length===1?'':'es'} on the menu`,'estimate');
     else add('food',1,0,sh.style?'No dish on the menu it is the natural pour for':'No style figures to set beside the menu','estimate');
 
     // 5. Exclusivity: whether a guest can buy it at the shops. Where the market has no retail list to check, a middling mark.
@@ -166,7 +169,7 @@ const SellerFit = {
       if(near&&g<near.g) gadd('price',0.25,1,`Poured at their ${$(near.g)} it earns ${$(near.g-g)} more a glass with no change to the menu`,'estimate');
       else if(near) gadd('price',0.25,0.7,'Sits at the price of the pour it would replace','estimate');
       else gadd('price',0.25,0.5,'No like-for-like pour of theirs to set its profit beside','estimate');
-      const fam=SellerDNA.familiar(i), pa=Math.max(0,Math.min(4,pos.at)), aff=[this.AFF_VALUE[pa],fam?1:0.25,0.3+0.7*Math.min(1,savoury.length/this.VERSATILE),(fam?0.2:1)*(pa>=2?1:0.6),this.AFF_PREMIUM[pa]], al=B.mix.reduce((a,v,j)=>a+v*aff[j],0);
+      const fam=SellerDNA.familiar(i), pa=Math.max(0,Math.min(4,pos.at)), aff=[this.AFF_VALUE[pa],fam?1:0.25,0.3+0.7*Math.min(1,dishes/this.VERSATILE),(fam?0.2:1)*(pa>=2?1:0.6),this.AFF_PREMIUM[pa]], al=B.mix.reduce((a,v,j)=>a+v*aff[j],0);
       gadd('strategy',0.5,al,`${fam?'A name guests know':'One to hand-sell'} from ${low(M._a(pos.label))} ${low(pos.label)} producer: ${al>=0.65?'in step with':al>=0.4?'partly in step with':'out of step with'} a ${low(SellerDNA.short(B.label))} glass program`,'estimate');
       const ng2=sh.lead?PL.list.filter(x=>x.sh.lead===sh.lead).length:0, nc2=sh.country?PL.list.filter(x=>x.sh.country===sh.country).length:0;
       gadd('strategy',0.25,ng2?1:nc2?0.6:0.2,ng2?`${plural(ng2,'pour')} of theirs ${ng2===1?'is':'are'} led by ${sh.lead}`:nc2?`${plural(nc2,'pour')} of theirs ${nc2===1?'is':'are'} from ${sh.country}`:'Nothing like it among their pours','list');
@@ -174,7 +177,7 @@ const SellerFit = {
       gcands.sort((a,b)=>b.v-a.v);
       if(!gcands.length) gadd('place',1,0.1,'No pour of theirs it would replace or sit beside at this price','list');
       else { let left=1; gcands.forEach((c,k)=>{ const v=Math.min(left,k?this.ALSO:c.v); left-=v; gadd('place',1,v,c.text,c.basis,c.o); }); }
-      gadd('food',1,savoury.length/this.VERSATILE,savoury.length?`Pours with ${savoury.length} dish${savoury.length===1?'':'es'} on the menu`:'No dish on the menu it is the natural pour for','estimate');
+      gadd('food',1,Math.min(1,dishes/this.VERSATILE),savoury.length?`Pours with ${savoury.length} dish${savoury.length===1?'':'es'} on the menu`:'No dish on the menu it is the natural pour for','estimate');
       const thin=sup.k==='now'&&sup.n<this.THIN_POUR, sv=sup.k==='now'?(sup.n>=this.STOCK_FULL?1:!thin?0.7:sup.n>this.LAST?0.3:0):sup.k==='transit'?0.5:0.1;
       gadd('supply',1,sv,`${sup.line}${more}${thin?': thin for a pour that runs every night':''}`,'sheet');
       gadd('access',1,fam?1:0.2,fam?`${sh.lead||i.name}: a name guests order without help`:`${sh.lead||'This wine'} needs a hand-sell`,'estimate');

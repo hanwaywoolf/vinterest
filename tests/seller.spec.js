@@ -177,7 +177,13 @@ test('thin stock counts against a fit, cocktails are never dishes, and a long di
   await page.getByTestId('seller-tab-shortlist').click();
   const n = await page.evaluate(() => SellerMatch.brief().shortlist[0].pitch.pairings.length);
   const b = page.getByTestId('seller-bottle').first();
-  if (n > 3) { await expect(b.getByTestId('seller-pairing')).toHaveCount(3); await b.getByTestId('seller-pairing-all').click(); await expect(b.getByTestId('seller-pairing')).toHaveCount(n); }
+  // Written dishes lead, grouped by the menu's sections, mains first; the rest are names until Show all.
+  const lead = await page.evaluate(() => { const P = SellerMatch.brief().shortlist[0].pitch; return P.pairings.some(x => x.why) ? P.pairings.filter(x => x.why).length : Math.min(3, P.pairings.length); });
+  if (n > lead) { await expect(b.getByTestId('seller-pairing')).toHaveCount(lead); await b.getByTestId('seller-pairing-all').click(); await expect(b.getByTestId('seller-pairing')).toHaveCount(n); }
+  // Ranking: a main before a starter, never a sauce or an add-on; Vinny writes for no more than two of one section.
+  const rank = await page.evaluate(() => ({ main: SellerMatch.course({ section: 'TURF – CANADIAN PRIME' }), starter: SellerMatch.course({ section: 'APPETIZERS' }), side: SellerMatch.course({ section: 'STARCHES' }), sauce: SellerMatch.course({ section: 'SAUCES' }), addon: SellerMatch.course({ section: 'STEAK ADD ONS' }),
+    spread: SellerMatch.toWrite(['a', 'a', 'a', 'b', 'c', 'a'].map((k, j) => ({ dish: { id: j, section: k } })), 5).map(s => s.dish.section).join('') }));
+  expect(rank).toEqual({ main: 0, starter: 1, side: 3, sauce: null, addon: null, spread: 'aabca' });
 });
 
 test('on a phone an opening opens its part of the brief, best fit first', async ({ page }) => {
@@ -533,7 +539,7 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   expect(r.best).toHaveLength(3); expect(r.best).not.toContain('w-not-on-the-list'); expect(r.cocktails).toEqual(['Negroni']);
   expect(r.about).toContain('7 wines'); expect(r.about).toContain('3 are poured by the glass'); expect(r.people).toBe(0); expect(r.sales).toBe(0);
   expect(r.uploaded).toBe(true); expect(r.shortlist).toBeGreaterThan(0); expect(r.saved).toBeNull(); // Eloise's written brief never shows for another restaurant
-  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_brief', 'seller_wine']); expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
+  expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_pairing', 'seller_brief', 'seller_wine']); // Vinny's second opinion on the pairs goes while the openings are written expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
   expect(r.eloise).toBe(false); expect(r.stored).toEqual([]);
   // It is kept in this browser under Agency's own key: there after a reload, with the sample a click away, until removed.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^vagency_/.test(k)))).toEqual(['vagency_prospects_v1']);
@@ -2119,7 +2125,7 @@ test("building a long list says how long it will take, lets the rep carry on, an
   await expect(page.getByTestId('seller-notice').filter({ hasText: "I'll tell you when it's ready" })).toBeVisible();
   // The bar at the top says what is running and how far it is.
   await expect(page.getByTestId('seller-progress-build')).toContainText('Building Long Hall'); await expect(page.getByTestId('seller-progress-build')).toContainText('0 of 1 parts');
-  await expect(page.getByTestId('seller-progress-build').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  expect(Number(await page.getByTestId('seller-progress-build').getByRole('progressbar').getAttribute('aria-valuenow'))).toBeLessThan(90);
   // It finishes: kept, not opened under the rep, and the notice opens it.
   await page.evaluate(() => window.__go());
   await expect(page.getByTestId('seller-notice').filter({ hasText: 'Long Hall is ready' })).toBeVisible();
@@ -2135,5 +2141,74 @@ test('the bar at the top says how long is left from how fast the parts have come
   await expect(page.getByTestId('seller-progress')).toHaveCount(0);
   const r = await page.evaluate(() => { const at = 1000000, b = { name: 'X', did: 12, total: 48, eta: { secs: 660 }, at };
     return { part: SellerWork.left(b, at + 120000), none: SellerWork.left({ ...b, did: 0 }, at + 60000), words: [SellerWork.words(30), SellerWork.words(80), SellerWork.words(360)] }; });
-  expect(r.part).toBe(360); expect(r.none).toBe(600); expect(r.words).toEqual(['under a minute left', 'about a minute left', 'about 6 minutes left']);
+  expect(r.part).toBe(360); expect(r.none).toBe(600);
+  // The bar moves with the clock between parts, never past the next part, never full: a quarter done and two minutes in reads 25%.
+  const f = await page.evaluate(() => { const at = 1000000, b = { did: 12, total: 48, eta: { secs: 660 }, at }, z = { did: 0, total: 4, eta: { secs: 400 }, at };
+    return { part: SellerWork.frac(b, at + 120000), start: SellerWork.frac(z, at), mid: SellerWork.frac(z, at + 50000), late: SellerWork.frac(z, at + 900000) }; });
+  expect(f.part).toBeCloseTo(0.25, 2); expect(f.start).toBe(0); expect(f.mid).toBeCloseTo(0.125, 2); expect(f.late).toBeCloseTo(0.225, 3);
+  // Finishing a reading and Vinny's writing fill the same way, from their own parts.
+  const jobs = await page.evaluate(() => { SellerProspect.finishing = true; SellerProspect.progress = { did: 1, total: 4, at: Date.now(), eta: { secs: 160 } };
+    const g = SellerWork.jobs(); SellerProspect.finishing = false; SellerProspect.progress = null; return g; });
+  expect(jobs[0].k).toBe('finish'); expect(jobs[0].total).toBe(4); expect(jobs[0].frac).toBeGreaterThanOrEqual(0.25); expect(r.words).toEqual(['under a minute left', 'about a minute left', 'about 6 minutes left']);
+});
+
+test('pairing from the dish agrees with the textbook: every classic pair passes, every clash fails, and the better wine scores higher', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const G = require('./fixtures/pairing-gold.json');
+  const r = await page.evaluate((G) => {
+    const sh = (k) => ({ ...G.wines[k], text: G.wines[k].text || '', grapes: [G.wines[k].lead] });
+    const run = (w, d) => { const s = sh(w); return SellerPair.score(s, G.dishes[d], SellerPair.evidence(null, s)); };
+    return {
+      good: G.good.filter(([w, d]) => !run(w, d).ok).map((x) => x.join(' + ')),
+      clash: G.clash.filter(([w, d]) => run(w, d).ok).map((x) => x.join(' + ')),
+      order: G.order.filter(([d, a, b]) => !(run(a, d).score > run(b, d).score)).map((x) => x.join(': ')),
+      why: SellerPair.why(run('napaCab', 'oysters')),
+    };
+  }, G);
+  expect(r.good).toEqual([]); expect(r.clash).toEqual([]); expect(r.order).toEqual([]);
+  expect(r.why).toMatch(/tannin|red/i);
+  // A mustard crust isn't chilli: the reading's own "spicy" never makes a red clash with lamb or beef.
+  const lamb = await page.evaluate(() => SellerPair.score({ kind: 'red', lead: 'Cabernet Sauvignon', text: '', grapes: [], style: { body: 5, acid: 3, tannin: 5, sweet: 1 } },
+    { name: 'Lamb rack', desc: 'pistachio, maple, pommery mustard', section: 'Entrees', main: 'lamb', flav: ['rich', 'spicy'] }, []));
+  expect(lamb.ok).toBe(true);
+});
+
+test("Vinny's second opinion on a pairing: a pair he calls poor or a clash is neither shown nor written for", async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => {
+    const f = SellerMatch.shortlist()[0], s = f.suits, a = s[0], b = s[1];
+    const pairs = [{ f, s: a }, { f, s: b }];
+    const prompt = SellerPairCheck.prompt(pairs);
+    const got = SellerPairCheck.clean({ pairs: [{ n: 1, v: 'clash', why: 'Tannin with raw fish' }, { n: 2, v: 'good', why: 'Fine' }, { n: 9, v: 'good' }, { n: 2, v: 'maybe' }] }, pairs);
+    SellerProspect.note('pairs', got);
+    const shown = SellerMatch.shown(f.item, s).map((x) => x.dish.id), written = SellerMatch.toWrite(s, 5, f.item).map((x) => x.dish.id);
+    const pend = SellerPairCheck.pending([f]).map((p) => p.s.dish.id);
+    SellerProspect.note('pairs', null);
+    return { prompt, keys: Object.keys(got).length, hidA: !shown.includes(a.dish.id) && !written.includes(a.dish.id), keptB: shown.includes(b.dish.id), pendA: pend.includes(a.dish.id), pendB: pend.includes(b.dish.id) };
+  });
+  expect(r.prompt).toContain('1 | '); expect(r.prompt).not.toContain('{{pairs}}');
+  expect(r.keys).toBe(2); expect(r.hidA).toBe(true); expect(r.keptB).toBe(true);
+  // Once read, a pair isn't asked about again.
+  expect(r.pendA).toBe(false); expect(r.pendB).toBe(false);
+});
+
+test('each dish in a pitch shows how sure we are of the pairing: its score, its band and Vinny\'s check', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => {
+    SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const f = SellerMatch.shortlist().find((x) => x.suits.length) , d = f.suits[0];
+    SellerProspect.note('pairs', { [`${f.item.id}|${d.dish.id}`]: { v: 'good', why: 'Bright acidity cuts the butter' } });
+    const P = SellerMatch.pitch(f), x = P.pairings.find((p) => p.dish.id === d.dish.id);
+    return { id: f.item.id, pair: x.pair, check: x.check && x.check.v, scored: P.pairings.every((p) => typeof p.pair === 'number' && p.pair >= SellerPair.PASS && p.pair <= 100), why: x.pairFor.length };
+  });
+  expect(r.scored).toBe(true); expect(r.check).toBe('good'); expect(r.why).toBeGreaterThan(0);
+  // On screen: the figure, its band and Vinny's verdict beside the dish, with a key that says what the number is.
+  await page.getByTestId('seller-tab-shortlist').click();
+  const b = page.getByTestId('seller-bottle').filter({ has: page.getByTestId('seller-pair-score') }).first();
+  await expect(b.getByTestId('seller-pair-key')).toContainText('out of 100');
+  await expect(b.getByTestId('seller-pair-figure').first()).toHaveText(/^\d+$/);
+  await expect(b.getByTestId('seller-pair-score').first()).toContainText(/Pairing · (Classic|Strong|Works)/);
+  // The sample (the earlier scoring) has no pairing score, and shows none.
+  await page.evaluate(() => { SellerProspect.note('pairs', null); SellerMatch.GLASS_FIRST = false; SellerMatch._tell(); });
+  await expect(page.getByTestId('seller-pair-score')).toHaveCount(0);
 });

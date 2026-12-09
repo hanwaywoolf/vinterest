@@ -755,3 +755,41 @@ five minutes, so a 1,900-wine list takes about eleven minutes where a short one 
 says how long from what was read (`SellerIntake.eta`) and how many parts are done. Over about a minute it offers
 "Carry on, Vinny will tell me": the screen closes on the prospect that was open, the build carries on in the tab (it
 stops if the tab is closed), and Vinny's notice opens the new prospect and starts its brief when it is ready.
+
+## Pairing from the dish (8 Dec 2026)
+
+Carey asked how confident we are in the food pairings and how they could get better without the team's input. Four
+things, all on for a prospect a rep loaded (`SellerMatch.v2()`); the sample and the website's demo keep the earlier
+pairing until their briefs are rewritten.
+
+- Rules from the dish, not only the restaurant's own picks (`SellerPair` in `seller-pair.js`). A dish is read from its
+  name, description and main ingredient into a family (oyster, raw fish, shellfish, oily fish, beef, lamb, game, pork,
+  poultry, cheese, dessert and so on) and features (charred, braised, fried, creamy, sharp, umami, spicy, salty). A
+  wine is set against it on weight, tannin, colour, acidity, sweetness and bubbles, with the classic clashes ruled out
+  (tannin with raw fish or with miso, a sweet wine with a savoury main, a dessert sweeter than the wine). A pair scores
+  out of 100 from `BASE` (60), passes at `PASS` (55) and is capped at 30 by any clash. A lean cut (a filet) takes a
+  red of good acidity a step lighter, so Pinot Noir reaches it.
+- Evidence from what we already hold: the grape's checked food line in `data/knowledge.json` and the producer's own
+  food note on the sheet, each worth a few points where it names the dish's family (`SellerPair.evidence`).
+- A textbook test set (`tests/fixtures/pairing-gold.json`): 22 archetype wines, 22 dishes, 53 classic pairs that must
+  pass, 34 clashes that must fail and 10 orderings (the better wine scores higher). A change to the rules has to keep
+  all of it right.
+- Vinny as a second opinion (`SellerPairCheck`, purpose `seller_pairing`, `prompts/seller-pairing.txt`): while a brief
+  is written, the pairs Vinny will write dish lines for go to a head sommelier in batches (`PER` 8 a call, `BATCH` 48
+  at most), who calls each good, fair, poor or a clash with a reason. A pair he calls poor or a clash is neither shown
+  nor written for (`HIDE`); the verdicts are kept with the prospect (`note('pairs')`) so no pair is asked twice.
+
+A dish counts towards a fit by how good the pair is: nothing at `SellerFit.PAIR_FROM` (70), in full at `PAIR_FULL`
+(95), for both the list fit and the glass fit. Counting every dish that passed in full lifted most of Eloise's list to
+Worth showing (leads 26 of 65 against 15 before); weighted, it is 10.
+
+How confident to be: the rules are a sommelier's rules of thumb, the test set is textbook, and Vinny's verdict is a
+model's. None of it has been checked against a sommelier reading a real menu. That is the next measure.
+
+Each dish in a pitch's Dish by dish shows how sure we are of the pair (Carey, 9 Dec 2026; `_SPairScore` in
+`seller-screens.jsx`, `seller-pair-score`): the rules' score out of 100 in the fit score's colours, a band for it
+(`_S_PAIR_BANDS`: 55 Works, 70 Strong, 85 Classic), Vinny's verdict with his reason once he has read the pair (else "Not
+yet checked by Vinny"), and the rules' best two reasons for and one against (`pitch` carries `pair`, `pairFor`,
+`pairAgainst`). The names under "Also suits" carry their score in brackets. The sample and the website's demo use the
+earlier pairing, which has no score, and show none. On Eloise run as a loaded prospect the scores spread from 55 to 100
+(most between 70 and 85), so the figure tells pairs apart.

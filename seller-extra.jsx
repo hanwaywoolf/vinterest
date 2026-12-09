@@ -744,19 +744,20 @@ function SellerCostsTab(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useSta
 Object.assign(window,{SellerCostsTab});
 
 /* The bar at the top of every page while something is running (SellerWork): like a browser's download, it says what,
-   how far and about how long is left, and goes when the work is done. */
+   how far and about how long is left, fills with the clock between parts (SellerWork.frac, ticked each second), and goes
+   when the work is done. A bar that loops is only for work whose size isn't known yet. */
 function SellerProgress(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useState(0);
   React.useEffect(()=>{ const h=()=>tick(n=>n+1), t=setInterval(h,1000), ev=['vinterest:seller-building','vinterest:seller-brief','vinterest:seller-costs']; ev.forEach(e=>window.addEventListener(e,h)); return ()=>{ clearInterval(t); ev.forEach(e=>window.removeEventListener(e,h)); }; },[]);
   const jobs=SellerWork.jobs(); if(!jobs.length) return null;
   return <div data-testid="seller-progress" role="status" style={{flexShrink:0,background:'#0b0b0c',borderBottom:`1px solid ${_sLine}`}}>
     <style>{'@keyframes sWorkSlide{0%{left:-30%}100%{left:100%}}'}</style>
-    {jobs.map(j=>{ const pct=j.total?Math.round(100*j.did/j.total):null;
+    {jobs.map(j=>{ const pct=j.frac!=null?Math.round(100*j.frac):null;
       return <div key={j.k} data-testid={'seller-progress-'+j.k}>
         <div style={{display:'flex',justifyContent:'space-between',gap:14,alignItems:'baseline',padding:'7px 16px 6px',..._sCaps,fontSize:'11px'}}>
           <span style={{color:T.ink,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{j.label}{j.total?<span style={{color:T.mid}}> · {j.did} of {j.total} parts</span>:null}</span>
           <span style={{color:T.mid,whiteSpace:'nowrap'}}>{pct!=null?pct+'%':''}{j.left!=null?(pct!=null?' · ':'')+SellerWork.words(j.left):''}</span></div>
         <div role="progressbar" aria-label={j.label} aria-valuemin={0} aria-valuemax={100} {...(pct!=null?{'aria-valuenow':pct}:{})} style={{position:'relative',height:3,background:_sLine,overflow:'hidden'}}>
-          {pct!=null?<div style={{position:'absolute',left:0,top:0,bottom:0,width:Math.max(2,pct)+'%',background:acc,transition:'width .4s'}}/>:<div style={{position:'absolute',top:0,bottom:0,width:'30%',background:acc,animation:'sWorkSlide 1.4s linear infinite'}}/>}</div>
+          {pct!=null?<div style={{position:'absolute',left:0,top:0,bottom:0,width:Math.max(2,100*j.frac)+'%',background:acc,transition:'width 1s linear'}}/>:<div style={{position:'absolute',top:0,bottom:0,width:'30%',background:acc,animation:'sWorkSlide 1.4s linear infinite'}}/>}</div>
       </div>; })}
   </div>; }
 Object.assign(window,{SellerProgress});
