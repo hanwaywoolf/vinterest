@@ -2191,3 +2191,24 @@ test("Vinny's second opinion on a pairing: a pair he calls poor or a clash is ne
   // Once read, a pair isn't asked about again.
   expect(r.pendA).toBe(false); expect(r.pendB).toBe(false);
 });
+
+test('each dish in a pitch shows how sure we are of the pairing: its score, its band and Vinny\'s check', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const r = await page.evaluate(() => {
+    SellerMatch.GLASS_FIRST = true; SellerMatch._tell();
+    const f = SellerMatch.shortlist().find((x) => x.suits.length) , d = f.suits[0];
+    SellerProspect.note('pairs', { [`${f.item.id}|${d.dish.id}`]: { v: 'good', why: 'Bright acidity cuts the butter' } });
+    const P = SellerMatch.pitch(f), x = P.pairings.find((p) => p.dish.id === d.dish.id);
+    return { id: f.item.id, pair: x.pair, check: x.check && x.check.v, scored: P.pairings.every((p) => typeof p.pair === 'number' && p.pair >= SellerPair.PASS && p.pair <= 100), why: x.pairFor.length };
+  });
+  expect(r.scored).toBe(true); expect(r.check).toBe('good'); expect(r.why).toBeGreaterThan(0);
+  // On screen: the figure, its band and Vinny's verdict beside the dish, with a key that says what the number is.
+  await page.getByTestId('seller-tab-shortlist').click();
+  const b = page.getByTestId('seller-bottle').filter({ has: page.getByTestId('seller-pair-score') }).first();
+  await expect(b.getByTestId('seller-pair-key')).toContainText('out of 100');
+  await expect(b.getByTestId('seller-pair-figure').first()).toHaveText(/^\d+$/);
+  await expect(b.getByTestId('seller-pair-score').first()).toContainText(/Pairing · (Classic|Strong|Works)/);
+  // The sample (the earlier scoring) has no pairing score, and shows none.
+  await page.evaluate(() => { SellerProspect.note('pairs', null); SellerMatch.GLASS_FIRST = false; SellerMatch._tell(); });
+  await expect(page.getByTestId('seller-pair-score')).toHaveCount(0);
+});

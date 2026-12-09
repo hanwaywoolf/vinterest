@@ -120,6 +120,23 @@ const _S_DISHES=3;
    among forty, interleaved with the rest, read as lines missing). The written dishes lead with their lines; every
    other dish of a section is one quiet list of names under them; sections with nothing written wait behind
    Show every dish. Without a written pitch, the best three stand in for the written ones. */
+/* How sure we are of a pairing, beside the dish (Carey, 9 Dec 2026): the rules' score out of 100 (SellerPair: weight,
+   tannin, acidity, sweetness and bubbles against the dish, the grape's and producer's food notes), a word for its band,
+   Vinny's verdict as a head sommelier where he has read it, and the reasons the rules found for and against. */
+const _S_PAIR_BANDS=[[85,'Classic'],[70,'Strong'],[0,'Works']];
+function _SPairScore({x}){ const T=useTheme(), word=(_S_PAIR_BANDS.find(([n])=>x.pair>=n)||[])[1], c=x.check, vc={good:'#3fbf6f',fair:'#e0a83a'}[c&&c.v]||T.mid;
+  const why=[...(x.pairFor||[]).map(t=>'+ '+t),...(x.pairAgainst||[]).map(t=>'− '+t)];
+  return <div data-testid="seller-pair-score" style={{marginTop:6}}>
+    <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
+      <span title="Pairing score out of 100, from the dish and the wine's style" style={{display:'inline-flex',alignItems:'baseline',gap:6,padding:'2px 8px',border:`1px solid ${_sFit(x.pair)}`}}>
+        <span data-testid="seller-pair-figure" style={{fontSize:14,fontWeight:600,fontFamily:C.P,color:_sFit(x.pair)}}>{x.pair}</span>
+        <span data-cap style={{..._sCaps,fontSize:'10px',color:T.ink}}>Pairing · {word}</span></span>
+      {c?<span data-testid="seller-pair-vinny" data-cap title={c.why||''} style={{..._sCaps,fontSize:'10px',color:T.ink,padding:'3px 8px',border:`1px solid ${vc}`}}>Vinny: {c.v}</span>
+        :<span data-cap style={{..._sCaps,fontSize:'10px',color:T.mid}}>Not yet checked by Vinny</span>}
+    </div>
+    {(c&&c.why)&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:4,lineHeight:1.5}}>{c.why}</div>}
+    {why.length>0&&<div data-testid="seller-pair-why" style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:3,lineHeight:1.5}}>{why.join(' · ')}</div>}
+  </div>; }
 function _SDishes({P,allD,setAllD}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamData.money(Math.round(n)), line={fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.6};
   const lead=new Set((P.pairings.some(x=>x.why)?P.pairings.filter(x=>x.why):P.pairings.slice(0,_S_DISHES)).map(x=>x.dish.id));
   const groups=[]; P.pairings.forEach(x=>{ const k=x.dish.section||'On the menu'; let g=groups.find(g=>g.k===k); if(!g){ g={k,lead:[],rest:[]}; groups.push(g); } (lead.has(x.dish.id)?g.lead:g.rest).push(x); });
@@ -127,13 +144,14 @@ function _SDishes({P,allD,setAllD}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
   const row=x=><div key={x.dish.id} data-testid="seller-pairing" style={{padding:'8px 0'}}>
     <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{fontSize:15,fontWeight:500,fontFamily:C.P,color:T.ink}}>{cap(x.dish.name)}{x.dish.price&&<span style={{color:T.mid,fontWeight:400}}> · {x.dish.price}</span>}</span>{x.like&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>beside {TeamData.nick(x.like)}{x.likePrice?` (${M(x.likePrice)})`:''}</span>}</div>
     {x.dish.desc&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{x.dish.desc}</div>}
+    {x.pair!=null&&<_SPairScore x={x}/>}
     {x.why&&<div style={{...line,marginTop:5}}>{x.why}</div>}</div>;
   return <div style={{marginTop:18}} data-testid="seller-dishes">
-    <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:8}}><div style={{..._sCaps,color:T.mid}}>Dish by dish · {P.pairings.some(x=>x.why)?`written for ${lead.size} of the ${P.pairings.length} it suits`:`${P.pairings.length} on their menu`}</div><_SBasis b="estimate"/></div>
+    <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline',marginBottom:8}}><div><div style={{..._sCaps,color:T.mid}}>Dish by dish · {P.pairings.some(x=>x.why)?`written for ${lead.size} of the ${P.pairings.length} it suits`:`${P.pairings.length} on their menu`}</div>{P.pairings.some(x=>x.pair!=null)&&<div data-testid="seller-pair-key" style={{fontSize:12,fontFamily:C.P,color:T.mid,marginTop:3}}>Pairing score out of 100 from the wine's style against the dish (55 works, 70 strong, 85 classic), with Vinny's check as a sommelier</div>}</div><_SBasis b="estimate"/></div>
     {shown.map((g,k)=><div key={g.k} data-testid="seller-dish-course" style={{borderTop:k?`1px solid ${_sLine}`:'none',paddingTop:k?10:0,marginTop:k?6:0}}>
       <div style={{..._sCaps,fontSize:11,color:acc}}>{cap(g.k)}</div>
       {g.lead.map(row)}
-      {g.rest.length>0&&(allD?g.rest.map(row):<div data-testid="seller-pairing-rest" style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,padding:'6px 0'}}>{g.lead.length?'Also suits ':''}{g.rest.map(x=>cap(x.dish.name)).join(', ')}</div>)}
+      {g.rest.length>0&&(allD?g.rest.map(row):<div data-testid="seller-pairing-rest" style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,padding:'6px 0'}}>{g.lead.length?'Also suits ':''}{g.rest.map(x=>cap(x.dish.name)+(x.pair!=null?` (${x.pair})`:'')).join(', ')}</div>)}
     </div>)}
     {groups.some(g=>g.rest.length)&&<span role="button" tabIndex={0} data-cap data-testid="seller-pairing-all" aria-expanded={allD} onClick={()=>setAllD(v=>!v)} onKeyDown={e=>{ if(e.key==='Enter') setAllD(v=>!v); }} style={{..._sCaps,color:acc,cursor:'pointer',display:'inline-block',padding:'8px 0',borderTop:`1px solid ${_sLine}`,marginTop:6}}>{allD?'Show the written ones':`Show all ${P.pairings.length} dishes${hidden?` · ${hidden} more section${hidden===1?'':'s'}`:''}`}</span>}
   </div>; }

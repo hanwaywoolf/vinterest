@@ -571,7 +571,7 @@ const SellerMatch = {
   first(text){ return this.sentences(text,1); },
   /* One bottle at this restaurant: its figures always, and its words where they have been written. */
   pitch(f){ const W=this.writtenFor(f), p=f.primary||f.fills.find(o=>o.kind!=='house')||f.fills[0];
-    const pairings=this.shown(f.item,f.suits).map(s=>({dish:s.dish,check:typeof SellerPairCheck!=='undefined'?SellerPairCheck.of(f.item.id,s.dish.id):null,pairWhy:s.why||null,why:W&&W.dishes?W.dishes[s.dish.id]||null:null,like:s.like||null,likePrice:s.like?this._m(s.like.bottle):null}));
+    const pairings=this.shown(f.item,f.suits).map(s=>({dish:s.dish,check:typeof SellerPairCheck!=='undefined'?SellerPairCheck.of(f.item.id,s.dish.id):null,pairWhy:s.why||null,pair:s.pair!=null?s.pair:null,pairFor:s.pairing?s.pairing.good.slice().sort((a,b)=>b.pts-a.pts).slice(0,2).map(g=>g.t):[],pairAgainst:s.pairing?s.pairing.bad.slice().sort((a,b)=>a.pts-b.pts).slice(0,1).map(g=>g.t):[],why:W&&W.dishes?W.dishes[s.dish.id]||null:null,like:s.like||null,likePrice:s.like?this._m(s.like.bottle):null}));
     return {written:!!W,say:W?W.say:null,story:W?W.story:[],pairings,objections:W?W.objections:[],maths:this.maths(f),primary:p}; },
 
   /* ---- the back bar ---- */

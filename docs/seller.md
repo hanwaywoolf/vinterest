@@ -785,3 +785,11 @@ Worth showing (leads 26 of 65 against 15 before); weighted, it is 10.
 
 How confident to be: the rules are a sommelier's rules of thumb, the test set is textbook, and Vinny's verdict is a
 model's. None of it has been checked against a sommelier reading a real menu. That is the next measure.
+
+Each dish in a pitch's Dish by dish shows how sure we are of the pair (Carey, 9 Dec 2026; `_SPairScore` in
+`seller-screens.jsx`, `seller-pair-score`): the rules' score out of 100 in the fit score's colours, a band for it
+(`_S_PAIR_BANDS`: 55 Works, 70 Strong, 85 Classic), Vinny's verdict with his reason once he has read the pair (else "Not
+yet checked by Vinny"), and the rules' best two reasons for and one against (`pitch` carries `pair`, `pairFor`,
+`pairAgainst`). The names under "Also suits" carry their score in brackets. The sample and the website's demo use the
+earlier pairing, which has no score, and show none. On Eloise run as a loaded prospect the scores spread from 55 to 100
+(most between 70 and 85), so the figure tells pairs apart.
