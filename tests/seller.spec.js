@@ -541,8 +541,9 @@ test('a new prospect is built from the files a rep uploads, and nothing else', a
   expect(r.uploaded).toBe(true); expect(r.shortlist).toBeGreaterThan(0); expect(r.saved).toBeNull(); // Eloise's written brief never shows for another restaurant
   expect(r.purposes).toEqual(['seller_read', 'seller_prospect', 'seller_pairing', 'seller_brief', 'seller_wine']); // Vinny's second opinion on the pairs goes while the openings are written expect(r.docs).toEqual(['document', 'document', 'document', 'document']); // the drinks list is read twice: cocktails, then spirits and beer
   expect(r.eloise).toBe(false); expect(r.stored).toEqual([]);
-  // It is kept in this browser under Agency's own key: there after a reload, with the sample a click away, until removed.
-  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^vagency_/.test(k)))).toEqual(['vagency_prospects_v1']);
+  // It is kept in this browser under Agency's own keys (an index, and the prospect under its own key): there after a
+  // reload, with the sample a click away, until removed.
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^vagency_/.test(k)).map((k) => k.replace(/^vagency_p_p-.+$/, 'vagency_p_<id>')).sort())).toEqual(['vagency_p_<id>', 'vagency_prospects_v2']);
   await page.evaluate(() => SellerVinny.set({ venue: 'Chez Test', written: '2026-11-29', openings: {}, bottles: {} }));
   await page.reload(); await page.waitForSelector('[data-testid=seller-root]');
   await expect(page.getByTestId('seller-venue')).toContainText('Chez Test');
@@ -576,8 +577,9 @@ const PROSPECT = () => ({ rev: 1, venue: { name: 'Shared Bistro', city: 'Guelph'
 test('the Worker keeps prospects behind a sign-in: a 404 until it is set up, then list, save, brief and remove', async () => {
   const path = require('path'), fs = require('fs');
   const worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-agency-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default;
-  const rows = new Map(), realFetch = global.fetch, seen = [];
-  global.fetch = async (url, init = {}) => { const u = new URL(url), id = (/id=eq\.([^&]+)/.exec(u.search) || [])[1], m = init.method || 'GET'; seen.push(m + ' ' + u.pathname + ' ' + (init.headers.apikey || ''));
+  const rows = new Map(), realFetch = global.fetch, seen = [], urls = [];
+  global.fetch = async (url, init = {}) => { const u = new URL(url), id = (/id=eq\.([^&]+)/.exec(u.search) || [])[1], m = init.method || 'GET'; seen.push(m + ' ' + u.pathname + ' ' + (init.headers.apikey || '')); urls.push(decodeURIComponent(u.search));
+    if (m === 'GET' && id && /select=id,name/.test(decodeURIComponent(u.search))) return new Response(JSON.stringify(rows.has(id) ? [rows.get(id)] : []), { status: 200, headers: { 'content-type': 'application/json' } });
     const ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
     if (m === 'GET') return ok(id ? (rows.has(id) ? [{ id }] : []) : [...rows.values()]);
     if (m === 'POST') { const r = { created_at: 't0', ...JSON.parse(init.body) }; rows.set(r.id, r); return ok([r]); }
@@ -599,6 +601,11 @@ test('the Worker keeps prospects behind a sign-in: a 404 until it is set up, the
     let l = await call({ op: 'list' }, 'martin:cellar-door-2'); expect(l.j.prospects.map((r) => [r.id, r.name, r.city, r.added_by, r.brief || null])).toEqual([['p-shared-bistro-1', 'Shared Bistro', 'Guelph', 'carey', null]]);
     await call({ op: 'save', id: 'p-shared-bistro-1', prospect: PROSPECT(), brief: { venue: 'Shared Bistro', bottles: {} } }, 'martin:cellar-door-2');
     await call({ op: 'save', id: 'p-shared-bistro-1', prospect: PROSPECT() }, 'carey:grape-press-1');
+    // The index the Prospects menu reads asks the database for names and counts, never the lists; each save keeps the counts.
+    seen.length = 0; await call({ op: 'index' }, 'carey:grape-press-1'); expect(seen).toHaveLength(1); expect(urls.at(-1)).toContain('select=id,name,city,wines,dishes,briefs,'); expect(urls.at(-1)).not.toContain('prospect');
+    expect([rows.get('p-shared-bistro-1').wines, rows.get('p-shared-bistro-1').dishes, rows.get('p-shared-bistro-1').briefs]).toEqual([3, 1, ['']]);
+    expect((await call({ op: 'get', id: 'p-../x' }, 'carey:grape-press-1')).status).toBe(400);
+    await call({ op: 'get', id: 'p-shared-bistro-1' }, 'carey:grape-press-1'); expect(urls.at(-1)).toContain('id=eq.p-shared-bistro-1'); expect(urls.at(-1)).toContain('prospect,brief');
     l = await call({ op: 'list' }, 'carey:grape-press-1'); expect(l.j.prospects[0].brief).toEqual({ venue: 'Shared Bistro', bottles: {} }); expect(l.j.prospects[0].added_by).toBe('carey'); expect(l.j.prospects[0].updated_by).toBe('carey');
     expect((await call({ op: 'remove', id: 'p-shared-bistro-1' }, 'martin:cellar-door-2')).status).toBe(200); expect((await call({ op: 'list' }, 'carey:grape-press-1')).j.prospects).toEqual([]);
     expect(seen.every((x) => x.endsWith(' server-key'))).toBe(true); expect(JSON.stringify(l.j)).not.toContain('grape-press');
@@ -607,12 +614,13 @@ test('the Worker keeps prospects behind a sign-in: a 404 until it is set up, the
 
 test('a prospect loaded on one device is there on another, and for a colleague, once they sign in', async ({ browser }) => {
   // One fake shared space for both browsers; what's under test is the app's side of it.
-  const rows = new Map(), users = { carey: 'grape-press-1', martin: 'cellar-door-2' }; let stamp = 0;
+  const rows = new Map(), users = { carey: 'grape-press-1', martin: 'cellar-door-2' }, gets = []; let stamp = 0;
   const serve = async (route) => { const req = route.request(), who = (() => { const [u, p] = Buffer.from((req.headers().authorization || '').replace(/^Basic /, ''), 'base64').toString().split(':'); return users[u] === p ? u : null; })(), b = JSON.parse(req.postData() || '{}');
     const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
     if (!who) return out(401, { error: 'That username and password were not recognised.' });
     if (b.op === 'login') return out(200, { user: who });
-    if (b.op === 'list') return out(200, { prospects: [...rows.values()] });
+    if (b.op === 'index') return out(200, { prospects: [...rows.values()].map(({ prospect, brief, ...r }) => ({ ...r, wines: prospect.wines.length, dishes: prospect.dishes.length, briefs: brief ? [''] : [] })) });
+    if (b.op === 'get') { gets.push(b.id); return rows.has(b.id) ? out(200, { prospect: rows.get(b.id) }) : out(404, { error: 'That prospect has been removed.', code: 'gone' }); }
     if (b.op === 'save') { const was = rows.get(b.id), r = { id: b.id, name: b.prospect.venue.name, city: b.prospect.venue.city, prospect: b.prospect, brief: 'brief' in b ? b.brief : was ? was.brief : null, added_by: was ? was.added_by : who, updated_by: who, created_at: was ? was.created_at : '2026-11-29T10:00:00Z', updated_at: 'stamp-' + (++stamp) }; rows.set(b.id, r); return out(200, { ok: true, id: b.id, updated_at: r.updated_at, added_by: r.added_by }); }
     if (b.op === 'remove') { rows.delete(b.id); return out(200, { ok: true }); } return out(400, {}); };
   const device = async () => { const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
@@ -641,7 +649,49 @@ test('a prospect loaded on one device is there on another, and for a colleague, 
   await expect(a.getByTestId('seller-venue')).toContainText('Eloise'); expect(await a.evaluate(() => SellerProspect.saved().length)).toBe(0);
   // Signed out, what's kept here stays here and nothing more is sent.
   await a.getByTestId('seller-shared-out').click(); await expect(a.getByTestId('seller-shared-in')).toBeVisible();
-  expect(await a.evaluate(() => ({ in: SellerCloud.signedIn(), keys: Object.keys(localStorage).filter((k) => /^vagency_/.test(k)).sort() }))).toEqual({ in: false, keys: ['vagency_prospects_v1'] });
+  expect(await a.evaluate(() => ({ in: SellerCloud.signedIn(), keys: Object.keys(localStorage).filter((k) => /^vagency_/.test(k)).sort() }))).toEqual({ in: false, keys: ['vagency_prospects_v2'] });
+});
+
+test('dozens of prospects: the server holds them, the device keeps an index and a cache, and a full browser never leaves the server behind', async ({ browser }) => {
+  const rows = new Map(), gets = [], saves = []; let stamp = 0;
+  const big = (name, n) => ({ ...PROSPECT(), venue: { ...PROSPECT().venue, name }, wines: Array.from({ length: n }, (_, i) => ({ ...PROSPECT().wines[i % 3], id: 'w-' + i, name: 'Wine ' + i + ' ' + 'x'.repeat(300) })) });
+  const serve = async (route) => { const b = JSON.parse(route.request().postData() || '{}'), out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
+    if (b.op === 'login') return out(200, { user: 'carey' });
+    if (b.op === 'index') return out(200, { prospects: [...rows.values()].map(({ prospect, brief, ...r }) => ({ ...r, wines: prospect.wines.length, dishes: prospect.dishes.length, briefs: brief ? [''] : [] })) });
+    if (b.op === 'get') { gets.push(b.id); return out(200, { prospect: rows.get(b.id) }); }
+    if (b.op === 'save') { saves.push({ id: b.id, at: b.prospect.at || null }); const was = rows.get(b.id), r = { id: b.id, name: b.prospect.venue.name, city: b.prospect.venue.city, prospect: b.prospect, brief: 'brief' in b ? b.brief : was ? was.brief : null, added_by: 'carey', created_at: '2026-12-01T10:00:00Z', updated_at: 's' + (++stamp) }; rows.set(b.id, r); return out(200, { ok: true, updated_at: r.updated_at, added_by: 'carey' }); }
+    return out(200, { prospects: [], markets: [], notes: [] }); };
+  rows.set('p-old-two-1', { id: 'p-old-two-1', name: 'Old Two', city: 'Guelph', prospect: { ...PROSPECT(), venue: { ...PROSPECT().venue, name: 'Old Two' } }, brief: null, added_by: 'martin', created_at: '2026-11-30T10:00:00Z', updated_at: 's0' });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
+  // A device from before the index: two prospects in the one old entry, one of them never sent.
+  await page.addInitScript((old) => { if (!localStorage.getItem('vagency_seen_once')) { localStorage.setItem('vagency_seen_once', '1'); localStorage.setItem('vagency_prospects_v1', JSON.stringify(old)); } }, { open: 'p-old-one-1', items: { 'p-old-one-1': { p: { ...PROSPECT(), id: 'p-old-one-1', venue: { ...PROSPECT().venue, name: 'Old One' } }, brief: null, at: 1, cloud: null }, 'p-old-two-1': { p: { ...PROSPECT(), id: 'p-old-two-1', venue: { ...PROSPECT().venue, name: 'Old Two' } }, brief: null, at: 2, cloud: 's0' } } });
+  await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-root]');
+  await expect(page.getByTestId('seller-venue')).toContainText('Old One');
+  expect(await page.evaluate(() => ({ old: localStorage.getItem('vagency_prospects_v1'), keys: Object.keys(localStorage).filter((k) => /^vagency_p/.test(k)).sort(), saved: SellerProspect.saved().map((x) => x.name) }))).toEqual({ old: null, keys: ['vagency_p_p-old-one-1', 'vagency_p_p-old-two-1', 'vagency_prospects_v2'], saved: ['Old Two', 'Old One'] });
+  // Signing in sends the one the server never had.
+  await page.evaluate(() => SellerCloud.signIn('carey', 'x').then(() => SellerProspect.sync()));
+  await expect.poll(() => rows.has('p-old-one-1')).toBe(true);
+  // Two long lists, then a browser with no room left: the open prospect's change still reaches the server, from memory,
+  // and the cached copy of a prospect the server holds is dropped to make room for it.
+  await page.evaluate((ps) => { ps.forEach((p, i) => { p.id = 'p-long-' + i; SellerProspect.put(p); SellerProspect.keep(p); }); }, [big('Long Zero', 600), big('Long One', 600)]);
+  await expect.poll(() => rows.has('p-long-1')).toBe(true);
+  const fillUp = () => page.evaluate(() => { let n = 0; for (const size of [256 * 1024, 16 * 1024, 1024]) { const fill = 'x'.repeat(size); for (;;) { try { localStorage.setItem('zz_fill_' + (n++), fill); } catch (e) { break; } } } window.__fills = n; });
+  await fillUp();
+  await page.evaluate(() => { const p = SellerProspect.file('upload'); p.at = 'after-full'; p.wines = p.wines.concat(p.wines.slice(0, 200).map((w, i) => ({ ...w, id: 'w-more-' + i }))); SellerProspect.keep(p); });
+  await expect.poll(() => saves.filter((x) => x.id === 'p-long-1' && x.at === 'after-full').length).toBe(1);
+  expect(rows.get('p-long-1').prospect.wines).toHaveLength(800);
+  const st = await page.evaluate(() => ({ cached: Object.keys(localStorage).filter((k) => /^vagency_p_p-/.test(k)).sort(), unsaved: SellerProspect.unsaved, index: Object.values(JSON.parse(localStorage.getItem('vagency_prospects_v2')).items).map((x) => x.name).sort() }));
+  expect(st.unsaved).toBeNull(); expect(st.index).toEqual(['Long One', 'Long Zero', 'Old One', 'Old Two']);
+  expect(st.cached).not.toContain('vagency_p_p-long-0'); // the least recently opened copy the server holds made room
+  // A prospect with no copy here comes down from the server when it's opened, and opens when it lands.
+  await page.evaluate(() => { for (let i = 0; i < window.__fills; i++) localStorage.removeItem('zz_fill_' + i); });
+  await page.evaluate(() => SellerProspect.open('p-long-0'));
+  await expect(page.getByTestId('seller-venue')).toContainText('Long Zero'); expect(gets).toEqual(['p-long-0']);
+  expect(await page.evaluate(() => Object.keys(TeamData.get().wines).length)).toBe(600);
+  // Signed out with a browser that takes nothing, the header says the prospect isn't kept anywhere.
+  await page.evaluate(() => { SellerCloud.signOut(); SellerProspect.shared = 'off'; SellerDevice.set = () => false; const p = SellerProspect.file('upload'); p.wines = p.wines.concat(p.wines.map((w, i) => ({ ...w, id: 'w-again-' + i }))); SellerProspect.keep(p); SellerProspect._tell(); });
+  await expect(page.getByTestId('seller-unsaved')).toContainText('Sign in to keep it on the server');
+  await ctx.close();
 });
 
 // ---- the catalogue on the server: one per market, and the prospect's own market is the one shown ----
@@ -682,7 +732,7 @@ test('signed in, the catalogue is the prospect\'s own market: its prices, its li
   expect(provinces.length).toBeGreaterThanOrEqual(6); expect(docs.BC.agency.market).toBe('British Columbia'); expect(docs.BC.items.every((i) => i.price > 0 && !i.lcbo && /^c-/.test(i.id))).toBe(true);
   const serve = async (route) => { const b = JSON.parse(route.request().postData() || '{}'), out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
     if (!/^Basic /.test(route.request().headers().authorization || '')) return out(401, { error: 'no' });
-    if (b.op === 'login') return out(200, { user: 'carey' }); if (b.op === 'list') return out(200, { prospects: [] }); if (b.op === 'save') return out(200, { ok: true, updated_at: 't', added_by: 'carey' });
+    if (b.op === 'login') return out(200, { user: 'carey' }); if (b.op === 'list' || b.op === 'index') return out(200, { prospects: [] }); if (b.op === 'save') return out(200, { ok: true, updated_at: 't', added_by: 'carey' });
     if (b.op === 'markets') return out(200, { markets: Object.keys(docs).filter((m) => docs[m]).map((m) => ({ agency: 'charton', market: m, name: docs[m].agency.market, items: (docs[m].items || []).length })) });
     if (b.op === 'catalogue') { asked.push(b.agency + ':' + b.market); return docs[b.market] && b.agency === 'charton' ? out(200, docs[b.market]) : out(404, { error: 'That catalogue isn\'t loaded.', code: 'no_catalogue' }); } return out(400, {}); };
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(); await page.route('**/agency-api', serve); await page.route('**chgwebmedia**', (r) => r.abort());
@@ -1200,7 +1250,7 @@ test('feedback: signed in, a right click or a long hold opens a box, the note is
   const rows = [], sent = [];
   const serve = async (route) => { const b = JSON.parse(route.request().postData() || '{}'), out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
     if (!/^Basic /.test(route.request().headers().authorization || '')) return out(401, { error: 'no' });
-    if (b.op === 'login') return out(200, { user: 'martin' }); if (b.op === 'list') return out(200, { prospects: [] }); if (b.op === 'markets') return out(200, { markets: [] });
+    if (b.op === 'login') return out(200, { user: 'martin' }); if (b.op === 'list' || b.op === 'index') return out(200, { prospects: [] }); if (b.op === 'markets') return out(200, { markets: [] });
     if (b.op === 'feedback_add') { sent.push(b); rows.unshift({ id: '00000000-0000-4000-8000-00000000000' + rows.length, note: b.note, status: 'open', tab: b.tab, target: b.target, snippet: b.snippet, context: b.context, added_by: 'martin', created_at: '2026-12-04T10:00:00Z' }); return out(200, { ok: true }); }
     if (b.op === 'feedback_list') return out(200, { feedback: rows });
     if (b.op === 'feedback_set') { const r = rows.find((x) => x.id === b.id); r.status = b.status; return out(200, { ok: true }); } return out(200, { ok: true }); };
@@ -1625,7 +1675,7 @@ test("a wine's story and a producer's positioning written on one device reach a 
     const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
     if (!who) return out(401, { error: 'no' });
     if (b.op === 'login') return out(200, { user: who });
-    if (b.op === 'list') return out(200, { prospects: [] });
+    if (b.op === 'list' || b.op === 'index') return out(200, { prospects: [] });
     if (b.op === 'notes_list') return out(200, { notes: [...rows.values()] });
     if (b.op === 'notes_save') { const r = { agency: b.agency, kind: b.kind, key: b.key, value: b.value, updated_by: who, updated_at: 'stamp-' + (++stamp) }; rows.set([b.agency, b.kind, b.key].join('|'), r); return out(200, { ok: true, updated_at: r.updated_at }); }
     return out(400, {}); };
@@ -1706,7 +1756,7 @@ test('scores found on the web for one rep are there for a colleague with no seco
     const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
     if (!who) return out(401, { error: 'no' });
     if (b.op === 'login') return out(200, { user: who });
-    if (b.op === 'list') return out(200, { prospects: [] });
+    if (b.op === 'list' || b.op === 'index') return out(200, { prospects: [] });
     if (b.op === 'notes_list') return out(200, { notes: [...rows.values()] });
     if (b.op === 'acclaim_find') { const id = [b.agency, 'acclaim', b.key].join('|'); if (!rows.has(id)) { searches++; rows.set(id, { agency: b.agency, kind: 'acclaim', key: b.key, updated_by: who, updated_at: 's' + searches,
         value: { at: 1, items: searches === 1 ? [{ by: 'James Suckling', points: '94', url: 'https://example.com/review' }, { by: 'Corner Shop', points: '99', url: 'https://example.com/shop' }] : [] } }); }
@@ -1915,7 +1965,7 @@ test('a reading that stopped short says so on the Brief, and Finish the reading 
   await page.evaluate(() => { window.__n.fail = false; window.__n.wines = 0; });
   await page.getByTestId('seller-unread-finish').click();
   await expect(card).toHaveCount(0);
-  const after = await page.evaluate(() => ({ g: SellerProspect.gaps().n, wines: window.__n.wines, paired: Object.keys(SellerProspect.file('upload').analysis.pairings).length, kept: JSON.parse(SellerDevice.get('vagency_prospects_v1')).items['p-short-1'].p.analysis.unread }));
+  const after = await page.evaluate(() => ({ g: SellerProspect.gaps().n, wines: window.__n.wines, paired: Object.keys(SellerProspect.file('upload').analysis.pairings).length, kept: JSON.parse(SellerDevice.get('vagency_p_p-short-1')).p.analysis.unread }));
   expect(after.g).toBe(0); expect(after.wines).toBe(0);     // the wines it had were not read again
   expect(after.paired).toBe(p.dishes.length); expect(after.kept).toEqual({ wines: [], dishes: [] });
   // An older reading noted nothing: there a dish with no pairing is unread.
@@ -1954,7 +2004,7 @@ test('Their lists shows what was read, and a menu that never came in can be adde
   await page.getByTestId('seller-lists-read-menu').click();
   await expect(page.getByTestId('seller-lists-done')).toContainText('2 added');
   await expect(page.getByTestId('seller-lists-dish')).toHaveCount(2);
-  const after = await page.evaluate(() => ({ n: window.__n, gaps: SellerProspect.gaps().n, paired: Object.keys(SellerProspect.file('upload').analysis.pairings), kept: JSON.parse(SellerDevice.get('vagency_prospects_v1')).items['p-nomenu-1'].p.dishes.length, wines: SellerProspect.lists().wines.length }));
+  const after = await page.evaluate(() => ({ n: window.__n, gaps: SellerProspect.gaps().n, paired: Object.keys(SellerProspect.file('upload').analysis.pairings), kept: JSON.parse(SellerDevice.get('vagency_p_p-nomenu-1')).p.dishes.length, wines: SellerProspect.lists().wines.length }));
   expect(after.n.read).toBe(2);                              // refused once, waited, read
   expect(after.n.pair).toBe(1); expect(after.gaps).toBe(0);  // only the new dishes were paired
   expect(after.paired.sort()).toEqual(['d-roast-trout', 'd-steak-frites']); expect(after.kept).toBe(2); expect(after.wines).toBe(3);
@@ -1967,7 +2017,7 @@ test('what a prospect cost to run is counted per prospect, shared between device
     const out = (status, j) => route.fulfill({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) });
     if (!who) return out(401, { error: 'no' });
     if (b.op === 'login') return out(200, { user: who });
-    if (b.op === 'list') return out(200, { prospects: [] });
+    if (b.op === 'list' || b.op === 'index') return out(200, { prospects: [] });
     if (b.op === 'notes_list') return out(200, { costs, notes: costs ? [...rows.values()] : [] });
     if (b.op === 'notes_save') { const r = { agency: b.agency, kind: b.kind, key: b.key, value: b.value, updated_by: who, updated_at: 'stamp-' + (++stamp) }; rows.set([b.agency, b.kind, b.key].join('|'), r); return out(200, { ok: true, updated_at: r.updated_at }); }
     return out(400, {}); };
@@ -2121,7 +2171,7 @@ test("building a long list says how long it will take, lets the rep carry on, an
   // Leave: the screen closes on the prospect that was open before, and Vinny says he's still at it.
   await page.getByTestId('seller-intake-leave').click();
   await expect(page.getByTestId('seller-intake')).toHaveCount(0);
-  expect(await page.evaluate(() => ({ open: SellerProspect.openId(), during: window.__open, kept: Object.keys(JSON.parse(SellerDevice.get('vagency_prospects_v1') || '{"items":{}}').items).length }))).toMatchObject({ open: 'eloise', kept: 0 });
+  expect(await page.evaluate(() => ({ open: SellerProspect.openId(), during: window.__open, kept: Object.keys(JSON.parse(SellerDevice.get('vagency_prospects_v2') || '{"items":{}}').items).length }))).toMatchObject({ open: 'eloise', kept: 0 });
   await expect(page.getByTestId('seller-notice').filter({ hasText: "I'll tell you when it's ready" })).toBeVisible();
   // The bar at the top says what is running and how far it is.
   await expect(page.getByTestId('seller-progress-build')).toContainText('Building Long Hall'); await expect(page.getByTestId('seller-progress-build')).toContainText('0 of 1 parts');

@@ -15,7 +15,7 @@ function SellerApp(){ const T=_S_FLAT, acc=TeamBrand.GOLD, [tab,setTab]=React.us
   const B=React.useMemo(()=>SellerMatch.brief(),[words]);
   const phone=useLayoutSize()==='phone', askCtl=React.useState(false), at=phone&&!SELLER_PHONE.some(t=>t.k===tab)?'sheet':tab, tabs=phone?SELLER_PHONE:SellerCosts.on()?[...SELLER_TABS,{k:'costs',label:'Costs'}]:SELLER_TABS;
   const venue=<div data-testid="seller-venue" style={{fontFamily:C.P,minWidth:0}}>
-    <div style={{fontSize:'11px',letterSpacing:'0.16em',textTransform:'uppercase',fontWeight:500,color:acc}}>Visit brief{SellerProspect.unsaved&&<span data-testid="seller-unsaved" style={{color:'#F2B84B'}}> · not saved: this browser has no room or blocks storage</span>}</div>
+    <div style={{fontSize:'11px',letterSpacing:'0.16em',textTransform:'uppercase',fontWeight:500,color:acc}}>Visit brief{SellerProspect.opening?<span data-testid="seller-opening" style={{color:T.ink2}}> · opening {SellerProspect.opening.name}…</span>:SellerProspect.unsaved&&<span data-testid="seller-unsaved" style={{color:'#F2B84B'}}> · {SellerProspect.unsaved}</span>}</div>
     <div style={{fontSize:22,fontWeight:300,color:T.ink,lineHeight:1.2,marginTop:2}}><span style={{fontWeight:500}}>{B.venue.name}</span><span style={{color:T.ink2}}> · {B.venue.city}</span></div></div>;
   const go=(k,id)=>{ setCard(null); setFocus(id||null); setTab(k); };
   // A prospect built from the rep's files opens on its brief, and Vinny starts writing it straight away.
