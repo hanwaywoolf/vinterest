@@ -522,7 +522,8 @@ async function acclaimSearch(w, env) {
     return { items: parsed && parsed.found !== false ? acclaimClean(parsed.items, data.content, vintage) : [], usage };
   } catch (e) { return { error: true }; } finally { clearTimeout(timer); }
 }
-const AGENCY_MAX_BYTES = 1536 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
+// A prospect's lists as read: Langdon Hall's 1,898 wines came to 0.9MB, so this leaves room for a list twice that and its brief.
+const AGENCY_MAX_BYTES = 6 * 1024 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
 const AGENCY_CATALOGUE_MAX = 20000; // the most listings one market's catalogue is read to
 function agencyUsers(env) { try { const j = JSON.parse(env.AGENCY_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
 function agencyUser(request, users) {
@@ -638,6 +639,13 @@ async function handleAgencyFetch(request, env) {
   }
 }
 
+/* Whose briefs a prospect's brief holds, for the index: "" for the main agency's own, then each other agency's id. */
+function agencyBriefKeys(brief) {
+  if (!brief) return [];
+  const others = brief.others && typeof brief.others === "object" && !Array.isArray(brief.others) ? Object.keys(brief.others).slice(0, 20) : [];
+  return [...(brief.venue ? [""] : []), ...others];
+}
+
 async function handleAgency(request, env) {
   const users = agencyUsers(env);
   // Set but unreadable is said plainly (smart quotes or a missing brace are easy to paste in): it would otherwise look switched off.
@@ -654,6 +662,20 @@ async function handleAgency(request, env) {
   const fail = async (r) => json(502, { error: "The prospects couldn't be reached just now.", code: "db", detail: (await r.text().catch(() => "")).slice(0, 200) });
   try {
     if (b.op === "login") return json(200, { user: who });
+    // The Prospects menu's index: names and counts, never the lists, so dozens of prospects cost a few kilobytes.
+    if (b.op === "index") {
+      const r = await db(env, "agency_prospects?select=id,name,city,wines,dishes,briefs,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=1000");
+      return r.ok ? json(200, { user: who, prospects: await r.json() }) : fail(r);
+    }
+    // One prospect in full, when it is opened.
+    if (b.op === "get") {
+      if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}&select=id,name,city,prospect,brief,briefs,added_by,updated_by,created_at,updated_at`);
+      if (!r.ok) return fail(r);
+      const row = (await r.json())[0];
+      return row ? json(200, { prospect: row }) : json(404, { error: "That prospect has been removed.", code: "gone" });
+    }
+    // Every prospect in full: what devices from before the index asked for. Kept until they've all updated.
     if (b.op === "list") {
       const r = await db(env, "agency_prospects?select=id,name,city,prospect,brief,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=200");
       return r.ok ? json(200, { user: who, prospects: await r.json() }) : fail(r);
@@ -664,8 +686,8 @@ async function handleAgency(request, env) {
       const name = s(p.venue.name, 160); if (!name) return json(400, { error: "A prospect needs a name." });
       const had = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}&select=id`);
       if (!had.ok) return fail(had);
-      const exists = (await had.json()).length > 0, row = { name, city: s(p.venue.city, 120), prospect: p, updated_by: who, updated_at: new Date().toISOString() };
-      if ("brief" in b) row.brief = b.brief && typeof b.brief === "object" ? b.brief : null;
+      const exists = (await had.json()).length > 0, row = { name, city: s(p.venue.city, 120), prospect: p, wines: p.wines.length, dishes: Array.isArray(p.dishes) ? p.dishes.length : 0, updated_by: who, updated_at: new Date().toISOString() };
+      if ("brief" in b) { row.brief = b.brief && typeof b.brief === "object" ? b.brief : null; row.briefs = agencyBriefKeys(row.brief); }
       const r = exists ? await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify(row) })
         : await db(env, "agency_prospects", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ ...row, id: b.id, added_by: who }) });
       if (!r.ok) return fail(r);

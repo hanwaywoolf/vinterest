@@ -26,7 +26,9 @@ const SellerCloud={
   async signIn(user,pass){ const cred={user:String(user||'').trim().toLowerCase(),pass:String(pass||'')}; if(!cred.user||!cred.pass) throw new Error('A username and a password, please.');
     const r=await this._call({op:'login'},cred); SellerDevice.set(this.KEY,JSON.stringify({user:r.user||cred.user,pass:cred.pass})); return r.user||cred.user; },
   signOut(){ SellerDevice.remove(this.KEY); },
-  list(){ return this._call({op:'list'}).then(r=>r.prospects||[]); },
+  /* The prospects as an index (names and counts, never the lists), and one prospect in full when it's opened. */
+  index(){ return this._call({op:'index'}).then(r=>r.prospects||[]); },
+  get(id){ return this._call({op:'get',id}).then(r=>{ if(!r.prospect||!r.prospect.prospect) throw Object.assign(new Error('That prospect could not be read.'),{status:502}); return r.prospect; }); },
   save(row){ return this._call({op:'save',...row}); },
   remove(id){ return this._call({op:'remove',id}); },
   /* The agency's catalogues on the server: which markets are loaded, and one market's catalogue as the app reads it. */

@@ -228,6 +228,17 @@ Then redeploy (any push does). In the app: Prospects → Sign in to share. To ad
 
 The password is kept in the browser that signed in, so sign out on a shared computer.
 
+### The server holds them; the device keeps an index and a cache (9 Dec 2026)
+
+A browser gives a site about 5MB, shared on vinterest.pages.dev with the consumer app and Teams. Six prospects filled it (BlueBlood's 956 wines and Langdon Hall's 1,898 came to 2.6MB of text, twice that as stored), the save was refused, and because what went to the server was read back from the device, the server was left behind too. An agency with dozens of prospects would hit it on day one. So:
+
+- The Worker's `index` op gives the Prospects menu names and counts only (`wines`, `dishes`, and `briefs`, whose briefs are written: `""` for the main agency, else its id; columns filled on every save, migration `0021`), never the lists. `get` gives one prospect in full when it's opened. `list` (everything in full) stays only for devices from before; take it out once they've all updated.
+- On the device, `vagency_prospects_v2` is the index and each prospect is cached under its own key, `vagency_p_<id>`, so one long list never blocks another's save. A device with the old single entry (`vagency_prospects_v1`) is split on first open, the old entry removed first to make room.
+- What goes up is the copy in memory, so a save the browser refused still reaches the server. A full browser drops the cached copies of prospects the server already holds, the longest unopened first; a dropped one comes down again when it's opened, with "opening …" in the header while it does.
+- A change the server hasn't taken yet (`local`, with a version so a save in flight doesn't clear a newer change) stays in memory and goes up at the next sync, where it wins over the server's copy (the later save).
+- The header's warning is now only for a prospect kept nowhere: signed out with a full browser ("Sign in to keep it on the server"), or signed in when both the browser and the server refused it.
+- The Worker takes a prospect up to 6MB (it was 1.5MB, and Langdon Hall was 0.9MB).
+
 ## The shortlist is the rep's to change
 
 The engine suggests the shortlist (`SellerMatch._auto`: best fit first, no more than two from one house, one bottle for

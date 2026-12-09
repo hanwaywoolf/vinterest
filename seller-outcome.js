@@ -49,6 +49,6 @@ const SellerOutcome={
     return {recorded:shown.length,of:rows.length,won:won.length,left:rows.filter(x=>!x.got).length,lines,next:v.next||null,note:v.note||'',done:rows.length>0&&rows.every(x=>x.got)}; },
   /* Every result recorded on this device, for the day the fit can be checked: how often a bottle shown was taken. */
   tally(){ const all=[]; const add=v=>{ if(v&&v.bottles) Object.values(v.bottles).forEach(b=>{ if(b.r!=='skip') all.push(b); }); };
-    try{ Object.values(SellerProspect._all().items).forEach(x=>add(x.p&&x.p.visit)); Object.values(SellerProspect._notes()).forEach(n=>add(n.visit)); }catch(e){}
+    try{ SellerProspect.bodies().forEach(x=>add(x.p&&x.p.visit)); Object.values(SellerProspect._notes()).forEach(n=>add(n.visit)); }catch(e){}
     return {shown:all.length,won:all.filter(b=>this.RESULTS.find(r=>r.k===b.r&&r.won)).length}; },
 };
