@@ -142,7 +142,7 @@ const SellerFit = {
     // A listing needs cases behind it (Martin): a last case can't carry a placement.
     if(sup.k==='now'&&sup.n<=this.LAST) minus.push({pts:way>0?-this.THIN_PTS:-this.LAST_PTS,text:`Only ${sup.n} case${sup.n===1?'':'s'} in the warehouse${more}: not enough to list on`,basis:'sheet',part:'Supply'});
     else if(sup.k==='now'&&sup.n<this.THIN) minus.push({pts:-this.THIN_PTS,text:`Only ${sup.n} cases in the warehouse${more}`,basis:'sheet',part:'Supply'});
-    else if(sup.k==='store') minus.push({pts:-2,text:'In the shops only: nothing in the warehouse',basis:'sheet',part:'Supply'}); else if(sup.k!=='now'&&sup.k!=='transit') minus.push({pts:-8,text:sup.line,basis:'sheet',part:'Supply'});
+    else if(sup.k==='store') minus.push({pts:-2,text:'In the shops only: nothing in the warehouse',basis:'sheet',part:'Supply'}); else if(sup.k!=='now'&&sup.k!=='transit'&&sup.k!=='unknown') minus.push({pts:-8,text:sup.line,basis:'sheet',part:'Supply'});
     const clamp=x=>Math.max(0,Math.min(99,x)), last=sup.k==='now'&&sup.n<=this.LAST&&!way;
     let list=clamp(parts.reduce((a,p)=>a+p.pts,0)+minus.reduce((a,l)=>a+l.pts,0));
     if(last&&list>=M.LEAD){ minus.push({pts:M.LEAD-1-list,text:'Too little stock to lead with',basis:'sheet',part:'Supply'}); list=M.LEAD-1; }
@@ -178,7 +178,7 @@ const SellerFit = {
       if(!gcands.length) gadd('place',1,0.1,'No pour of theirs it would replace or sit beside at this price','list');
       else { let left=1; gcands.forEach((c,k)=>{ const v=Math.min(left,k?this.ALSO:c.v); left-=v; gadd('place',1,v,c.text,c.basis,c.o); }); }
       gadd('food',1,Math.min(1,dishes/this.VERSATILE),savoury.length?`Pours with ${savoury.length} dish${savoury.length===1?'':'es'} on the menu`:'No dish on the menu it is the natural pour for','estimate');
-      const thin=sup.k==='now'&&sup.n<this.THIN_POUR, sv=sup.k==='now'?(sup.n>=this.STOCK_FULL?1:!thin?0.7:sup.n>this.LAST?0.3:0):sup.k==='transit'?0.5:0.1;
+      const thin=sup.k==='now'&&sup.n<this.THIN_POUR, sv=sup.k==='now'?(sup.n>=this.STOCK_FULL?1:!thin?0.7:sup.n>this.LAST?0.3:0):sup.k==='transit'?0.5:sup.k==='unknown'?0.7:0.1;
       gadd('supply',1,sv,`${sup.line}${more}${thin?': thin for a pour that runs every night':''}`,'sheet');
       gadd('access',1,fam?1:0.2,fam?`${sh.lead||i.name}: a name guests order without help`:`${sh.lead||'This wine'} needs a hand-sell`,'estimate');
       shared.forEach(x=>{ gadd(x.part,x.share,x.v,x.text,x.basis); if(x.more){ const L=G[x.part].lines; L[L.length-1].more=x.more; } });

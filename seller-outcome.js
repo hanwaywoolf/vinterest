@@ -24,7 +24,11 @@ const SellerPrices={
   items(raw){ const t=this.tier(); if(!t.off) return raw; const m=this._memo[t.k]; if(m&&m.raw===raw) return m.items;
     const items=raw.map(i=>({...i,list:i.price,price:this.at(i.price,t.off)})); this._memo[t.k]={raw,items}; return items; },
   /* A bottle's price by the case count, for the buyer: the breaks under the tier's own price. */
-  breaks(i){ if(!this.on()) return []; const a=SellerCatalogue.agency()||{}; return (a.breaks||this.BREAKS).map(b=>({cases:b.cases,price:this.at(i.price,b.off)})); },
+  /* An agency whose price list prints its own break prices (Alliance Wine's 30-55 and 56+ cases on an order) carries
+     them on each bottle, at list: they follow the tier the same way the bottle's price does. */
+  breaks(i){ if(!this.on()) return []; const a=SellerCatalogue.agency()||{};
+    if(Array.isArray(i.breaks)&&i.breaks.length){ const off=this.tier().off||0; return i.breaks.map(b=>({cases:b.cases,label:b.label||null,price:this.at(b.price,off)})); }
+    return (a.breaks||this.BREAKS).map(b=>({cases:b.cases,price:this.at(i.price,b.off)})); },
 };
 const SellerOutcome={
   RESULTS:[{k:'listed',label:'Listing it',tone:'#6FD79C',won:true},{k:'glass',label:'Pouring by the glass',tone:'#6FD79C',won:true},{k:'thinking',label:'Thinking it over',tone:'#F2B84B'},{k:'no',label:'No',tone:'#F58B7C'},{k:'skip',label:'Not shown',tone:'#8C8C92'}],

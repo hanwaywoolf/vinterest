@@ -20,13 +20,13 @@
    shortlist and a visit's outcome are an agency's own (seller-prospect.js). Names and logos come from each
    catalogue's file, never from here. */
 const SellerAgency = {
-  KEY:'vagency_agency_v1', DEFAULT:'awsm', IDS:['awsm','charton'], _id:null,
+  KEY:'vagency_agency_v1', DEFAULT:'awsm', IDS:['awsm','charton','alliance'], _id:null,
   id(){ if(this._id) return this._id; let q=null; try{ q=new URLSearchParams(location.search).get('agency'); }catch(e){}
     const ok=x=>this.IDS.includes(x); if(ok(q)) SellerDevice.set(this.KEY,q); const s=SellerDevice.get(this.KEY); return this._id=ok(q)?q:ok(s)?s:this.DEFAULT; },
   main(){ return this.id()===this.DEFAULT; },
   /* The file in the build, read once: everything worked out from a catalogue is kept by its identity. */
   _files:{},
-  _file(id){ return this._files[id]||(this._files[id]=id==='charton'?_loadJSON('data/seller-charton.json'):_loadJSON('data/seller-awsm.json')); },
+  _file(id){ return this._files[id]||(this._files[id]=id==='charton'?_loadJSON('data/seller-charton.json'):id==='alliance'?_loadJSON('data/seller-alliance.json'):_loadJSON('data/seller-awsm.json')); },
   /* The catalogue open: the market's own from the server once `ensure` has it, else the one in the build. */
   file(id){ return (id===this._id&&this._cur)||this._file(id); },
   /* ---- one catalogue per market, from the server (docs/seller.md "The catalogue on the server") ----
@@ -102,7 +102,9 @@ const SellerCatalogue = {
   spirits(){ return this.items().filter(i=>i.kind==='spirit'); },
   beers(){ return this.items().filter(i=>i.kind==='beer'); },
   /* The house then the wine, without saying the house twice ("Domaines Ott" + "Domaines Ott Rosé Coeur de Grain"). */
-  short(i){ const n=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), pw=String(i.producer||'').split(/\s+/).filter(Boolean), nw=String(i.name||'').split(/\s+/); let k=0;
+  short(i){ const n=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2018\u2019`]/g,"'"), pw=String(i.producer||'').split(/\s+/).filter(Boolean), nw=String(i.name||'').split(/\s+/); let k=0;
+    // A wine named for its house alone (an estate's grand vin, printed "Château X" under "Château X") is the house's name once.
+    if(pw.length&&n(pw.join(' '))===n(nw.join(' '))) return i.producer;
     while(k<pw.length&&k<nw.length-1&&n(pw[k])===n(nw[k])) k++; const last=pw[pw.length-1]; if(!k&&last&&nw.length>1&&n(nw[0])===n(last)) k=1;
     return [i.producer,nw.slice(k).join(' ')].filter(Boolean).join(' '); },
   label(i){ return this.short(i)+(i.vintage?' '+i.vintage:''); },
@@ -110,7 +112,10 @@ const SellerCatalogue = {
   format(i){ return i.ml===750?'':i.ml>=1000?`${i.ml/1000}L`:`${i.ml}ml`; },
   caseCost(i){ return Math.round(i.price*i.ucs*100)/100; },
   /* What can be delivered: cases in the agency's warehouse, else what's on the way, else the LCBO's shelves. */
+  /* A catalogue read from a price list (Alliance Wine's) has no stock figures: `unknown`, which counts for nothing
+     either way, never as nothing in stock. */
   supply(i){ const s=i.stock||{}, t=(s.transit||[]).reduce((a,x)=>a+x.qty,0);
+    if(s.unknown) return {k:'unknown',n:0,line:'Stock to confirm'};
     if(s.warehouse>0) return {k:'now',n:s.warehouse,line:`${s.warehouse} case${s.warehouse===1?'':'s'} in the warehouse`};
     if(t>0) return {k:'transit',n:t,line:`${t} cases on the way`};
     if(i.status==='on-order') return {k:'order',n:0,line:'On order'};

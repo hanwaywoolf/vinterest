@@ -1334,7 +1334,7 @@ test('one workspace, two agencies: the switch changes the logo and the catalogue
   const a = await state();
   expect(a.agency).toBe('Authentic Wines & Spirits'); expect(a.n).toBe(110); expect(a.written).toBeGreaterThan(0);
   await page.click('[data-testid=seller-agency-switch]');
-  await expect(page.locator('[data-testid=seller-agency-pick]')).toHaveCount(2);
+  await expect(page.locator('[data-testid=seller-agency-pick]')).toHaveCount(3);
   await Promise.all([page.waitForNavigation(), page.click('[data-testid=seller-agency-pick][data-id=charton]')]);
   await page.waitForSelector('[data-testid=seller-brief]');
   const c = await state();
@@ -1356,6 +1356,23 @@ test('one workspace, two agencies: the switch changes the logo and the catalogue
   expect(back.agency).toBe('Authentic Wines & Spirits'); expect(back.written).toBe(a.written);
   expect(await page.evaluate(() => SellerMatch.dropped().length)).toBe(0);
   expect(errors).toEqual([]);
+});
+
+test('a third agency from a UK price list: its own market and prices, its case rates as the breaks, and stock nobody has given counts for nothing', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('http://localhost:4173/agency/?agency=alliance'); await page.waitForSelector('[data-testid=seller-brief]');
+  const r = await page.evaluate(() => { const items = SellerCatalogue.items(), i = items.find((x) => x.breaks && x.breaks.length), f = SellerMatch.brief().shortlist;
+    return { name: SellerMatch.brief().agency.name, n: items.length, market: SellerMarket.key(), sample: SellerPrices.sample(), tiers: SellerPrices.on(),
+      price: i.price, breaks: SellerPrices.breaks(i), supply: SellerCatalogue.supply(i), unknown: items.every((x) => x.stock && x.stock.unknown),
+      logo: document.querySelector('[data-testid=seller-agency] img').getAttribute('src'), minus: f.flatMap((x) => (x.minus || []).map((m) => m.t || m.label || m.line || JSON.stringify(m))) }; });
+  expect(r.name).toBe('Alliance Wine'); expect(r.n).toBeGreaterThan(1000); expect(r.market).toBe('uk'); expect(r.logo).toContain('alliance.svg');
+  // The price list's own tier, never the sample tiers, and its two case rates are the volume breaks, cheaper as the order grows.
+  expect(r.tiers).toBe(true); expect(r.sample).toBe(false);
+  expect(r.breaks.map((b) => b.label)).toEqual(['30 to 55 cases on an order', '56 cases or more on an order']);
+  expect(r.breaks[0].price).toBeLessThanOrEqual(r.price); expect(r.breaks[1].price).toBeLessThanOrEqual(r.breaks[0].price);
+  // A price list gives no stock: every bottle says so, and nothing is held against a fit for it.
+  expect(r.unknown).toBe(true); expect(r.supply.k).toBe('unknown'); expect(r.supply.line).toBe('Stock to confirm');
+  expect(r.minus.join(' | ')).not.toMatch(/stock|case left|cases left/i);
 });
 
 test('spirits show once each and go in a cocktail only as the same kind of thing', async ({ page }) => {
@@ -1382,7 +1399,7 @@ test('on a phone the agency switch is in the Prospects menu', async ({ page }) =
   await expect(page.getByTestId('seller-agency-fold')).toContainText('Authentic'); await expect(page.locator('[data-testid=seller-agency-pick]')).toHaveCount(0);
   await expect(page.locator('[data-testid=seller-prospect-row]').first()).toBeInViewport();
   await page.getByTestId('seller-agency-fold').click();
-  await expect(page.locator('[data-testid=seller-agency-rows] [data-testid=seller-agency-pick]')).toHaveCount(2);
+  await expect(page.locator('[data-testid=seller-agency-rows] [data-testid=seller-agency-pick]')).toHaveCount(3);
   // The menu scrolls inside the screen however long it gets.
   expect(await page.getByTestId('seller-prospects-menu').evaluate((e) => getComputedStyle(e).overflowY === 'auto' && e.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
 });
