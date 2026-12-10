@@ -183,7 +183,7 @@ export function handleGet(request, env = {}) {
 }
 
 /* The ads' download-link form (/app-link/, site/app-link.html, not linked from the site): a first name and an email
-   address, saved to Supabase `app_link_requests` (0012) and sent one email with both store links. Like the beta form,
+   address, saved to Supabase `app_link_requests` (0022) and sent one email with both store links. Like the beta form,
    only a new address gets the email, so the form can't be used to send someone mail twice, and each use deletes
    requests older than LINK_KEEP_DAYS, which is what the privacy notice promises. */
 const LINK_KEEP_DAYS = 90;
