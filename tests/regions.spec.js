@@ -110,3 +110,31 @@ test('region places are places, with their kind; the wines made there are a sepa
   const bol = await page.evaluate(() => RegionInfo.get('Tuscany', [{ name: 'Ornellaia 2018', region: 'Bolgheri', type: 'red', grapes: ['Cabernet Sauvignon'], rating: 94 }]));
   expect(bol.wines.find((w) => w.name.startsWith('Bolgheri')).had).toBe(true);
 });
+
+// A white from Umbria in a buying rule opened a blank page: Umbria wasn't in the guide, and the page had nothing
+// for a region it didn't know. Umbria is in now, a rule only offers the page of a region the guide has, and the
+// page of one it doesn't (reached from anywhere else) shows their own bottles from it on the dark stage.
+test('Umbria is in the guide, rules link only listed regions, and an unlisted region gets a real page', async ({ context, page }) => {
+  const W = (name, region, rating, i) => ({ name, producer: 'Test ' + i, type: 'white', region, country: 'Italy', rating, vintage: 2022, scanned_at: `2026-0${(i % 8) + 1}-01T00:00:00Z` });
+  const whites = [W('Cervaro della Sala', 'Umbria', 98, 1), W('Orvieto Classico', 'Orvieto', 97, 2),
+    W('Grillo A', 'Molise', 84, 3), W('Grillo B', 'Molise', 85, 4), W('Grillo C', 'Molise', 86, 5),
+    W('Soave A', 'Soave', 91, 6), W('Soave B', 'Soave', 92, 7), W('Gavi A', 'Gavi', 92, 8)];
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'uk', vinterest_wines: JSON.stringify(whites) });
+  await stubNetwork(context);
+  await page.goto(`${BASE}/#home`);
+  const out = await page.evaluate(() => ({
+    umbria: [Regions.resolve({ region: 'IGT Umbria' }), Regions.resolve({ region: 'Umbria', sub_region: 'Castello della Sala' }), Regions.resolve({ region: 'Orvieto' })],
+    listed: [RegionInfo.listed('Umbria'), RegionInfo.listed('Molise')],
+    links: WineDNA.rules(WineDNA.profile('white', WineHistory.getAll(), 'Whites')).filter((r) => r.link && r.link.region).map((r) => r.link.region),
+  }));
+  expect(out.umbria).toEqual(['Umbria', 'Umbria', 'Umbria']);
+  expect(out.listed).toEqual([true, false]);
+  expect(out.links).not.toContain('Molise');
+  await page.evaluate(() => { Handoff.regionPage.set('Molise'); location.hash = '#region-page'; });
+  const pageEl = page.getByTestId('region-unlisted');
+  await expect(pageEl).toContainText('Not in our region guide yet');
+  await expect(pageEl.getByTestId('region-my-wines')).toContainText('Grillo C');
+  const bg = await pageEl.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+});

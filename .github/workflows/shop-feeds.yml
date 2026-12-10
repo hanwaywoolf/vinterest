@@ -28,6 +28,7 @@ jobs:
         run: node scripts/shop-feeds.mjs ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[feed-report]')) && '--report' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[feed-check]')) && '--check' || '--sync' }}
         env:
           AWIN_FEED_WINEBUYERS: ${{ secrets.AWIN_FEED_WINEBUYERS }}
+          AWIN_FEED_8WINES: ${{ secrets.AWIN_FEED_8WINES }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_FEEDS_KEY: ${{ secrets.SUPABASE_FEEDS_KEY }}
       - name: Post the result on the commit

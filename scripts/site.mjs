@@ -142,7 +142,7 @@ async function build() {
       ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>`
       : '',
   };
-  for (const page of ['index.html', 'privacy.html', 'terms.html']) {
+  for (const page of ['index.html', 'privacy.html', 'terms.html', 'app-link.html']) { // app-link: the ads' download-link form, linked from nowhere on the site
     const dest = page === 'index.html' ? 'index.html' : page.replace('.html', '/index.html');
     fs.mkdirSync(path.dirname(path.join(OUT, dest)), { recursive: true });
     fs.writeFileSync(path.join(OUT, dest), fill(read(`site/${page}`), vars));

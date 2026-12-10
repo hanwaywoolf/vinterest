@@ -86,7 +86,7 @@ test('the reveal tells the scan in order: label, match, taste, grape, place, a l
   await expect.poll(async () => (await zoomed()).now).toMatch(/^matrix\(0\.\d+, 0, 0, 0\.\d+/);
   expect((await zoomed()).to).toMatch(/^translate\([\d.]+px, [\d.]+px\) scale\(1\.\d+\) translate\(-[\d.]+px, -[\d.]+px\)$/);
   await expect.poll(async () => (await zoomed()).now, { timeout: 8000 }).toMatch(/^matrix\(1\.[1-9]\d*, 0, 0, 1\.[1-9]/);
-  await expect(page.getByTestId('reveal-map').locator('text')).toHaveText('Rioja');
+  await expect(page.getByTestId('reveal-map').locator('text:not([data-near])')).toHaveText('Rioja');
   await expect(scene).toContainText('Continental, tempered by the Atlantic');
   await expect(scene.locator('svg path').first()).toBeVisible();
   await next(page);
@@ -386,4 +386,21 @@ test('too few ratings: card 1 still has the label, Edit, price and style', async
   await expect(page.getByTestId('scan-price')).toContainText(/about/);
   await expect(page.getByTestId('scan-price')).toBeInViewport({ ratio: 1 });
   await expect(root).toContainText('Estimated from the label');
+});
+
+// An inland region closes in on land with no coast in sight, so its neighbouring wine regions show as
+// faint named dots and the close-up keeps its bearings (Chablis once ended on an empty patch of France).
+test('the close-up of an inland region names its neighbours', async ({ context, page }) => {
+  const CHABLIS = { ...RIOJA, name: 'Chablis', producer: 'William Fèvre', vintage: 2023, region: 'Chablis', sub_region: '', country: 'France', type: 'white',
+    grapes: ['Chardonnay'], blend: false, tannins: null, body: 0.5, acidity: 0.78, texture: 0.42, tasting_notes: ['Lemon', 'Flint'] };
+  const scene = await scan(context, page, CHABLIS);
+  await playIt(page);
+  for (let i = 0; i < 6; i++) { if ((await scene.getAttribute('data-scene')) === 'place') break; await next(page); }
+  await expect(scene).toHaveAttribute('data-scene', 'place');
+  const near = page.getByTestId('reveal-map').locator('text[data-near]');
+  expect(await near.count()).toBeGreaterThan(0);
+  expect(await near.allTextContents()).toContain('Burgundy');
+  await expect(page.getByTestId('reveal-map').locator('text:not([data-near])')).toHaveText('Chablis');
+  await page.waitForTimeout(4000);
+  await page.getByTestId('reveal-map').screenshot({ path: test.info().outputPath('chablis-map.png') });
 });

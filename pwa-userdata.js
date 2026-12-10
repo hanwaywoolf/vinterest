@@ -104,6 +104,10 @@ const Settings = {
   /* How long sommelier scripts run: 'short' | 'long'. */
   scriptLength(){ return Store.get(this.SCRIPT_LENGTH_KEY)||'long'; },
   setScriptLength(len){ Store.set(this.SCRIPT_LENGTH_KEY,len); },
+  /* Where the sommelier script's budget is for: 'list' (a restaurant's wine list, the default) or 'shop'. */
+  SCRIPT_PLACE_KEY:'vinterest_script_place',
+  scriptPlace(){ return Store.get(this.SCRIPT_PLACE_KEY)==='shop'?'shop':'list'; },
+  setScriptPlace(p){ Store.set(this.SCRIPT_PLACE_KEY,p==='shop'?'shop':'list'); },
   /* Scan cards as a swipe deck or a list (set from the preview panel). */
   scancardStyle(){ return Store.get(this.SCANCARD_STYLE_KEY)||'deck'; },
 };

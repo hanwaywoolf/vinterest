@@ -2,6 +2,8 @@
 // Serves the static site, and handles the two small routes the page needs:
 //   POST /api/beta     the beta sign-up: first name, last name, country, phone platform, email, and where they came
 //                      from (referring site, UTM tags) -> Supabase `beta_signups`
+//   POST /api/app-link the ads' download-link form (site/app-link.html, /app-link/): first name and email ->
+//                      Supabase `app_link_requests`, and one email with the store links through Resend
 //   GET  /api/country  the visitor's country as Cloudflare sees it, to pre-select the country box
 //
 // Set in Cloudflare Pages -> the site project -> Settings -> Variables and secrets:
@@ -180,10 +182,81 @@ export function handleGet(request, env = {}) {
   return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store", vary: "user-agent" } });
 }
 
+/* The ads' download-link form (/app-link/, site/app-link.html, not linked from the site): a first name and an email
+   address, saved to Supabase `app_link_requests` (0022) and sent one email with both store links. Like the beta form,
+   only a new address gets the email, so the form can't be used to send someone mail twice, and each use deletes
+   requests older than LINK_KEEP_DAYS, which is what the privacy notice promises. */
+const LINK_KEEP_DAYS = 90;
+async function sendAppLink(env, { first, email }) {
+  const from = env.RESEND_FROM || "Vinterest <hello@vinterest.app>";
+  const ios = APP_STORE, android = PLAY_STORE, get = "https://vinterest.app/get";
+  const text = `Hi ${first},\n\nHere's Vinterest, the wine app built just for you. Open this on your phone:\n\n${get}\n\niPhone: ${ios}\nAndroid: ${android}\n\nScan a label and see if you'll like it, worked out from your own ratings.\n\nYou asked for this link on vinterest.app, and this is the only email we'll send you. If it wasn't you, just ignore it.\n\nThe Vinterest team\nhttps://vinterest.app`;
+  const btn = (href, label) => `<a href="${href}" style="display:inline-block;background:#8B1A2F;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0">${label}</a>`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1a1a1a;max-width:520px"><p>Hi ${escapeHtml(first)},</p><p><strong>Here's Vinterest, the wine app built just for you.</strong> Open this email on your phone and tap your store:</p><p>${btn(ios, "Download on the App Store")}${btn(android, "Get it on Google Play")}</p><p>Scan a label and see if you'll like it, worked out from your own ratings.</p><p style="color:#666;font-size:14px">You asked for this link on vinterest.app, and this is the only email we'll send you. If it wasn't you, just ignore it.</p><p>The Vinterest team<br><a href="https://vinterest.app" style="color:#8B1A2F">vinterest.app</a></p></div>`;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ from, to: [email], reply_to: "hello@vinterest.app", subject: "Your Vinterest download link", text, html }),
+    });
+    if (!res.ok) console.warn("Resend refused the download link email:", res.status);
+  } catch (e) {
+    console.warn("Resend couldn't be reached for the download link:", e && e.message);
+  }
+}
+async function forgetOldLinks(env) {
+  const before = new Date(Date.now() - LINK_KEEP_DAYS * 86400000).toISOString();
+  try {
+    await fetch(`${env.SUPABASE_URL}/rest/v1/app_link_requests?created_at=lt.${encodeURIComponent(before)}`, { method: "DELETE", headers: { apikey: env.SUPABASE_SECRET_KEY, prefer: "return=minimal" } });
+  } catch (e) { /* next time */ }
+}
+export async function handleAppLink(request, env, ctx) {
+  if (request.method !== "POST") return json({ error: "Use POST." }, 405, { allow: "POST" });
+  const host = new URL(request.url).host;
+  const origin = request.headers.get("origin");
+  if (origin) {
+    let oh = "";
+    try { oh = new URL(origin).host; } catch (e) { /* refused below */ }
+    if (oh !== host && !ALLOWED_HOSTS.test(oh)) return json({ error: "That request didn't come from the Vinterest website." }, 403);
+  }
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (limited(ip)) return json({ error: "Too many tries. Please wait a few minutes and try again." }, 429);
+  const text = await request.text();
+  if (text.length > MAX_BODY_BYTES) return json({ error: "That was too much to send." }, 413);
+  let body;
+  try { body = JSON.parse(text); } catch (e) { return json({ error: "That didn't look right." }, 400); }
+  if (body && body.website) return json({ ok: true }); // the hidden field only bots fill in
+  const first = clean(body.first_name, 80);
+  const email = clean(body.email, 254).toLowerCase();
+  if (!first) return json({ error: "Add your first name." }, 400);
+  if (!EMAIL.test(email)) return json({ error: "That email address doesn't look right." }, 400);
+  const sourceCols = Object.fromEntries(Object.entries(cleanSource(body.source)).filter(([, v]) => v));
+  if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json({ error: "We can't send links just now. Please try again soon." }, 503);
+  let res;
+  try {
+    res = await fetch(`${env.SUPABASE_URL}/rest/v1/app_link_requests?on_conflict=email`, {
+      method: "POST",
+      headers: { apikey: env.SUPABASE_SECRET_KEY, "content-type": "application/json", prefer: "resolution=ignore-duplicates,return=representation" },
+      body: JSON.stringify({ first_name: first, email, ...sourceCols }),
+    });
+  } catch (e) {
+    return json({ error: "We couldn't send that just now. Please try again in a moment." }, 503);
+  }
+  if (!res.ok) return json({ error: "We couldn't send that just now. Please try again in a moment." }, 503);
+  let inserted = [];
+  try { inserted = await res.json(); } catch (e) { /* no row: no email */ }
+  const work = [forgetOldLinks(env)];
+  if (env.RESEND_API_KEY && Array.isArray(inserted) && inserted.length) work.push(sendAppLink(env, { first, email }));
+  const all = Promise.all(work);
+  if (ctx && ctx.waitUntil) ctx.waitUntil(all); else await all;
+  return json({ ok: true });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/beta") return handleBeta(request, env, ctx);
+    if (url.pathname === "/api/app-link") return handleAppLink(request, env, ctx);
     if (url.pathname === "/api/country") {
       const c = request.headers.get("cf-ipcountry") || (request.cf && request.cf.country) || "";
       return json({ country: /^[A-Z]{2}$/.test(c) && c !== "XX" && c !== "T1" ? c : "" });

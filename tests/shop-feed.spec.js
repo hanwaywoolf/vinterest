@@ -43,9 +43,9 @@ test('the feed job reads vintages, cases, half bottles and marketplace sellers, 
   expect(parseCsv('a,b\n"x, ""y""",2\n')).toEqual([{ a: 'x, "y"', b: '2' }]);
 });
 
-async function match(bodies, env = {}) {
+async function match(bodies, env = {}, extra = []) {
   const { toRow } = await feeds();
-  const table = FEED.map((x) => toRow('winebuyers', x, 't'));
+  const table = [...FEED.map((x) => toRow('winebuyers', x, 't')), ...extra.map(([shop, x]) => toRow(shop, x, 't'))].filter(Boolean);
   const copy = path.join(require('node:os').tmpdir(), `worker-shop-${process.pid}-${Date.now()}.mjs`);
   fs.copyFileSync(path.join(ROOT, '_worker.js'), copy);
   const worker = (await import(pathToFileURL(copy).href)).default;
@@ -96,6 +96,25 @@ test('Muga Reserva is never its Rosado, Prado Enea or a white Muga; Viña Ardanz
   expect(out[2].others.map((x) => x.vintage)).toEqual([2010]);
   expect(out[2].others[0].seller).toBe('Perfect Bottle');
   expect(out[3].items).toEqual([]);
+});
+
+// Two partners with feeds (Winebuyers and 8wines): both are asked; the one with the scanned vintage wins, then the
+// lower price a bottle, never who pays more.
+test('with two partners, the scanned vintage first, then the lower price', async () => {
+  const eight = (id, name, price) => ['8wines', { aw_product_id: 'e' + id, product_name: name, search_price: String(price), currency: 'GBP', merchant_category: 'Wine > Red Wine',
+    brand_name: '8wines', merchant_deep_link: `https://www.8wines.com/products/e${id}` }];
+  const { out, calls } = await match([{ wine: { ...TIG, vintage: 2021 } }, { wine: { ...TIG, vintage: 2020 } }, { wine: { name: 'Muga Reserva', producer: 'Bodegas Muga', vintage: 2020, region: 'Rioja', country: 'Spain', type: 'red' } }], {},
+    [eight(1, 'Antinori Tignanello 2021', 149), eight(2, 'Antinori Tignanello 2020', 155), eight(3, 'Bodegas Muga Reserva 2019', 22)]);
+  expect(calls.length).toBeGreaterThanOrEqual(2);
+  // 8wines has the 2021 for less than Winebuyers' 159.
+  expect(out[0].shop).toEqual({ id: '8wines', name: '8wines' });
+  expect(out[0].exact).toMatchObject({ vintage: 2021, price: 149 });
+  // Only 8wines has a 2020.
+  expect(out[1].shop.id).toBe('8wines');
+  expect(out[1].exact).toMatchObject({ vintage: 2020 });
+  // Winebuyers has the 2020 Muga; 8wines only a 2019, cheaper, which doesn't beat the scanned vintage.
+  expect(out[2].shop.id).toBe('winebuyers');
+  expect(out[2].exact).toMatchObject({ vintage: 2020 });
 });
 
 test('no feed shop for the country, or no database: nothing, and no lookup', async () => {

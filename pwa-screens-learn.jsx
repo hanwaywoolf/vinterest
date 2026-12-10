@@ -548,12 +548,54 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
    classification, climate, ageing, the producers to know), the grapes it's known for (each opens
    its own page), the places inside it, and every bottle of theirs from it, best score first, each
    opening its wine (RegionInfo in pwa-content-engine.js). */
+/* A region the guide doesn't have yet: on the same dark stage as a listed region's page, its name and country, a
+   line saying it isn't written up yet (so there's no quiz or map pin), and their own bottles from it, each
+   opening its wine. Reached from anything that names one of their label regions. */
+function RegionUnlistedPage({name,nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
+  const info=React.useMemo(()=>RegionInfo.unlisted(name||''),[name]);
+  const openMine=w=>{ Handoff.openWine({demo:false,wine:w,existingRating:w.rating||0}); nav('detail'); };
+  const card={background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px'};
+  return(
+    <div data-testid="region-unlisted" style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
+      <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
+        <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
+        {info.country&&<Flag country={info.country} size={24}/>}
+        <div style={{minWidth:0}}>
+          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{name||'This region'}</div>
+          <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{[info.country,'wine region'].filter(Boolean).join(' · ')}</div>
+        </div>
+      </div>
+      <div style={{flex:1,overflowY:'auto',padding:'16px 20px 32px',display:'flex',flexDirection:'column',gap:14}}>
+        <div style={card}>
+          <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Not in our region guide yet</div>
+          <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:4}}>We haven't written {name||'this region'} up yet, so it has no quiz or pin on your wine map. {info.mine.count?`Your ${info.mine.count===1?'bottle':info.mine.count+' bottles'} from it ${info.mine.count===1?'is':'are'} below${info.mine.avg?`, averaging ${info.mine.avg}`:''}.`:''}</div>
+        </div>
+        {info.mine.count>0&&<div data-testid="region-my-wines" style={{...card,padding:'4px 16px'}}>
+          {info.mine.wines.map((w,i)=>(
+            <div key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} role="button" tabIndex={0} onClick={()=>openMine(w)}
+              onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openMine(w); } }}
+              style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.shownName(w)}</div>
+                <div style={{fontSize:13,color:T.mid,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')}</div>
+              </div>
+              {w.rating>0?<span style={{fontSize:16,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>
+                :<span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Not rated</span>}
+              <Icon n="chevron" sz={14} col={T.mid}/>
+            </div>
+          ))}
+        </div>}
+      </div>
+    </div>
+  );
+}
+
 function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   const name=Handoff.regionPage.get();
   const info=React.useMemo(()=>name?RegionInfo.get(name):null,[name]);
   const card={background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8};
   const head=t=><div style={{fontSize:13,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{t}</div>;
-  if(!info) return <div style={{flex:1,padding:24,fontFamily:C.P,color:T.mid}}>That region isn't in the guide yet. <span role="button" onClick={back} style={{color:cr,fontWeight:700,cursor:'pointer'}}>Back</span></div>;
+  if(!info) return <RegionUnlistedPage name={name} nav={nav} back={back}/>;
   const ms=info.mastery;
   const act=()=>{
     if(ms.state==='open') return _openLearn({kind:'region',region:info.name},nav,showPro);

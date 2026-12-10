@@ -563,9 +563,9 @@ const WineDNA = {
     const pts=x=>`${x.count} bottles, average rating ${x.avg}: ${Math.abs(x.lift)>=1?Math.round(Math.abs(x.lift)):1} point${Math.round(Math.abs(x.lift))===1?'':'s'} ${x.lift>0?'above':'below'} your average ${lv&&lv.usual}.`;
     if(lv&&lv.ready){
       const up=lv.up.find(named), upPrice=lv.up.find(x=>x.kind==='Price');
-      if(up) out.push({kind:'reach',lead:`Reach for ${up.kind==='Producer'?up.name+"'s bottles":up.name}${upPrice?`, ${band(upPrice)}`:''}`,why:pts(up),name:up.name,link:up.kind==='Region'?{region:up.name}:null});
+      if(up) out.push({kind:'reach',lead:`Reach for ${up.kind==='Producer'?up.name+"'s bottles":up.name}${upPrice?`, ${band(upPrice)}`:''}`,why:pts(up),name:up.name,link:up.kind==='Region'&&RegionInfo.listed(up.name)?{region:up.name}:null});
       const down=lv.down.find(named), downPrice=lv.down.find(x=>x.kind==='Price');
-      if(down) out.push({kind:'skip',lead:`Skip ${down.kind==='Producer'?down.name+"'s bottles":down.name}`,why:pts(down),name:down.name,link:down.kind==='Region'?{region:down.name}:null});
+      if(down) out.push({kind:'skip',lead:`Skip ${down.kind==='Producer'?down.name+"'s bottles":down.name}`,why:pts(down),name:down.name,link:down.kind==='Region'&&RegionInfo.listed(down.name)?{region:down.name}:null});
       else if(downPrice) out.push({kind:'skip',lead:`Skip ${L} ${band(downPrice)}`,why:pts(downPrice),name:downPrice.name,link:null});
     }
     const pick=explore&&explore.picks&&explore.picks[0];
@@ -607,6 +607,14 @@ const WineDNA = {
 
   /* A wine's price in the user's currency: what they paid when they told us, otherwise Claude's
      shop-price estimate from the scan. */
+  // Had at a restaurant or bar (TastingExtras' had_at), so what they paid was a wine-list price.
+  hadOut(w){ return !!w&&(w.had_at==='restaurant'||w.had_at==='bar'); },
+  /* What the bottle costs in a shop: priceOf, except that a price paid on a wine list is passed over
+     for the shop price or the label's estimate. The sommelier script's shop budget reads it. */
+  shopPriceOf(w,rc){
+    if(!this.hadOut(w)) return this.priceOf(w,rc);
+    return this.priceOf({...w,price_paid:null},rc);
+  },
   priceOf(w,rc){
     rc=rc||Regional.current(); const fx=USD_FX[rc.code]||1;
     const pp=w.price_paid;

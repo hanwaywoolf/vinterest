@@ -340,7 +340,7 @@ function _RvGrape({d,col}){
    offset of the pin from the centre (the country frame's offset, then none), so CSS interpolates
    the pin along a straight line into the centre while the scale grows, instead of swinging it
    out and back (which a translate-scale-translate of the country's centre did). */
-const RV_TIGHT=1.7;
+const RV_TIGHT=1.7, RV_EASE=[1.4,1.15,1,0.8,0.65];
 function _RvPlace({d,col}){
   const p=d.place, W=300, H=200;
   // The map is a window onto the view around the pin, its edges faded so it sits in the stage
@@ -361,7 +361,6 @@ function _RvPlace({d,col}){
   const ox=wide?(m.x-wide.x)/z:0, oy=wide?(m.y-wide.y)/z:0; // where the pin sits in the country frame
   const from=`translate(${m.x+ox}px, ${m.y+oy}px) scale(${wide?1/z:1}) translate(${-m.x}px, ${-m.y}px)`;
   // Without a pin (a region the guide lacks) the country only eases in a little and stays named.
-  const tight=`translate(${m.x}px, ${m.y}px) scale(${m.noPin?(1.25/z):RV_TIGHT}) translate(${-m.x}px, ${-m.y}px)`;
   // The region's name lifts off the map with a soft shadow (an SVG filter). A dark stroke behind the
   // letters (paint-order) was drawn over them on an iPhone, which outlined the name in black.
   const uid=React.useId().replace(/:/g,'');
@@ -369,6 +368,24 @@ function _RvPlace({d,col}){
   // The map's land stops at its view's box (Europe's top runs through the south of England); its
   // edges fade out inside the box, so the wide shot never shows a straight cut across the land.
   const vw=m&&m.view&&m.view.w, vh=m&&m.view&&m.view.h, fe=vw?Math.round(Math.min(vw,vh)*0.09):0;
+  // Neighbouring regions as faint dots where they land in the close shot (a point p ends at
+  // pin + RV_TIGHT × (p − pin)), inside the unfaded middle of the window, clear of the pin and its
+  // name and of each other, so an inland region still has its bearings.
+  // The close shot stops short when fewer than two neighbours would fit at RV_TIGHT (Tasmania,
+  // Mendoza), easing out a step at a time down to the region frame, so every region is shown
+  // between others.
+  const pickNear=k=>{ const out=[];
+    if(m&&!m.noPin) (m.near||[]).forEach(r=>{
+      const dx=k*(r.x-m.x), dy=k*(r.y-m.y);
+      if(Math.abs(dx)>W*0.34||dy<-H*0.4||dy>H*0.36) return;
+      if(dx>-14&&dx<12+p.name.length*8&&Math.abs(dy)<16) return; // the pin and its name
+      if(Math.hypot(dx,dy)<22||out.some(o=>Math.abs(o.dx-dx)<r.name.length*6&&Math.abs(o.dy-dy)<16)) return;
+      if(out.length<4) out.push({name:r.name,dx,dy});
+    });
+    return out; };
+  let k=RV_TIGHT, near=pickNear(k);
+  for(const kk of RV_EASE){ if(near.length>=2) break; const n=pickNear(kk); if(n.length>near.length){ k=kk; near=n; } }
+  const tight=m&&`translate(${m.x}px, ${m.y}px) scale(${m.noPin?(1.25/z):k}) translate(${-m.x}px, ${-m.y}px)`;
   return <div style={{display:'flex',flexDirection:'column',gap:12}}>
     {m&&<div className="rv-in" data-testid="reveal-map" style={{alignSelf:'center',width:'100%',maxWidth:360,aspectRatio:`${W}/${H}`,position:'relative',overflow:'hidden',WebkitMaskImage:mask,maskImage:mask}}>
       <svg viewBox={`${m.x-W/2} ${m.y-H*0.52} ${W} ${H}`} width="100%" height="100%" aria-hidden="true" style={{overflow:'hidden'}}>
@@ -380,9 +397,13 @@ function _RvPlace({d,col}){
         <g className="rv-zoom" style={{'--rv-from':from,'--rv-to':tight,animationDelay:'.7s'}}>
           <g mask={vw?`url(#rvm${uid})`:undefined}>
           <path d={m.view.land} fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.35)" strokeWidth="0.8" vectorEffect="non-scaling-stroke"/>
-          {m.view.borders&&<path d={m.view.borders} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="0.6" vectorEffect="non-scaling-stroke"/>}
+          {m.view.borders&&<path d={m.view.borders} fill="none" stroke="rgba(255,255,255,0.24)" strokeWidth="0.7" vectorEffect="non-scaling-stroke"/>}
           </g>
         </g>
+        {near.map((r,i)=><g key={r.name} transform={`translate(${m.x+r.dx} ${m.y+r.dy})`}><g className="rv-in" style={_rvDelay(2.4+i*0.15)}>
+          <circle r="2.6" fill="rgba(255,255,255,0.45)"/>
+          <text data-near="" x="6" y="3.5" style={{fontSize:'10px',fontWeight:600,fontFamily:C.P,fill:'rgba(255,255,255,0.5)'}}>{r.name}</text>
+        </g></g>)}
         {!m.noPin&&<g transform={`translate(${m.x} ${m.y})`}>
           <circle className="rv-pulse" r="9" fill="none" stroke={col} strokeWidth="1.5" style={{animationDelay:'2.6s'}}/>
           <g className="rv-pin" style={_rvDelay(2.8)}><circle r="5.5" fill={col} stroke="#fff" strokeWidth="1.6"/></g>
