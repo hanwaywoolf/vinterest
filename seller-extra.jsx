@@ -368,7 +368,7 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
           <span style={{...line,color:T.ink,flex:1,minWidth:0}}>{o.title}</span>
           <span style={{display:'inline-flex',transform:on?'rotate(180deg)':'none'}}>{_sChev(false,acc)}</span></div>
         {on&&<div data-testid="seller-meeting-opening-brief" style={{padding:'0 0 14px'}}>
-          <div style={{padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{o.fact}</div>
+          <div style={{padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{o.fact}</div><_SNote text={o.note}/>
           {o.facts.filter(x=>x.label!=='We have').map((x,j)=><div key={j} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:8}}><span style={{color:T.mid}}>{x.label}: </span>{x.text}</div>)}
           <div data-cap style={{...cap,margin:'12px 0 2px'}}>What we'd bring · {o.wines.length}</div>
           {o.wines.slice(0,3).map(f=><div key={f.item.id} role="button" tabIndex={0} data-testid="seller-meeting-answer" data-id={f.item.id} onClick={()=>short.has(f.item.id)?go('shortlist',f.item.id):open(f.item.id)} onKeyDown={e=>{ if(e.key==='Enter') short.has(f.item.id)?go('shortlist',f.item.id):open(f.item.id); }} style={{display:'flex',gap:10,alignItems:'center',padding:'9px 0',minHeight:38,cursor:'pointer'}}>
@@ -386,8 +386,8 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
     <div data-cap style={{...cap,margin:'22px 0 10px'}}>The bottles · {B.shortlist.length}</div>
     <div style={{display:'flex',flexDirection:'column',gap:12}}>{B.shortlist.map(f=>{ const i=f.item, sweet=['sweet','fortified'].includes(f.shape.kind), ds=f.pitch.pairings.slice(0,3).map(x=>x.dish.name);
       return <div key={i.id} data-testid="seller-meeting-bottle" data-id={i.id} style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 14px 6px',..._sRule(T,i.type)}}>
-        <div style={{display:'flex',gap:12,alignItems:'center'}}><_SScore f={f} small onTap={()=>setWhy(why===i.id?null:i.id)} on={why===i.id}/>
-          <div role="button" onClick={()=>open(i.id)} style={{flex:1,minWidth:0,cursor:'pointer'}}><div style={{fontSize:17,fontFamily:C.P,color:T.ink,lineHeight:1.25}}>{_sName(i)}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{SellerMatch.placeLine(i)}</div></div></div>
+        <div style={{display:'flex',gap:12,alignItems:'flex-start'}}><_SScore f={f} small onTap={()=>setWhy(why===i.id?null:i.id)} on={why===i.id}/>
+          <div role="button" onClick={()=>open(i.id)} style={{flex:1,minWidth:0,cursor:'pointer',paddingTop:4}}><div style={{fontSize:17,fontFamily:C.P,color:T.ink,lineHeight:1.25}}>{_sName(i)}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{SellerMatch.placeLine(i)}</div></div></div>
         {why===i.id&&<_SWhy f={f}/>}
         <div data-testid="seller-meeting-price" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.5}}>{SellerCatalogue.money(i.price,2)} to them · {sweet?`${SellerCatalogue.money(f.pitch.maths.pourCost,2)} a ${SellerMarket.get().pour.label} pour`:`about ${M(f.landing.bottle)} on their list${f.landing.glass?`, ${M(f.landing.glass)} a glass`:''}`}</div>
         {f.pitch.say&&<div data-testid="seller-meeting-say" style={{margin:'10px 0 0',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{f.pitch.say}</div>}
