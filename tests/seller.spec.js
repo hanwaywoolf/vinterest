@@ -1404,6 +1404,7 @@ test('white Burgundy is not taken for Chablis or Chardonnay, and a list deep in 
 });
 
 test('the place table: every catalogue wine has a place, a separate appellation keeps its name, and a wide area is never an opening', async ({ page }) => {
+  test.setTimeout(120000); // reads all three catalogues, about 1,600 wines
   for (const a of ['awsm', 'charton', 'alliance']) {
     await page.goto(`http://localhost:4173/agency/?agency=${a}`); await page.waitForSelector('[data-testid=seller-root]');
     // Every wine resolves to a guide region, a region in the table, or an area the table knows is wide.
@@ -1423,6 +1424,19 @@ test('the place table: every catalogue wine has a place, a separate appellation 
     ['Pinot Noir', 'Valle Central', 'Chile'],
   ]);
   expect(r).toEqual(['Montsant', 'Nemea', 'Jerez', 'Rioja', 'South West France', 'Adelaide Hills', 'Bierzo', 'Dão', 'Central Valley']);
+  // Places real lists printed (Dec 2026): a separate place the guide folds into a neighbour keeps its name, typos and
+  // abbreviations land, and a Chablis under its Burgundy heading is still Chablis.
+  const r2 = await read([
+    ['Pinot Noir', 'Prince Edward County, Ontario', 'Canada'], ['Riesling', 'Kamptal', 'Austria'], ['Garnatxa', 'Terra Alta, Catalunya', 'Spain'],
+    ['Shiraz', 'Borossa Valley', 'Australia'], ['Mencía', 'Riberia Sacra', 'Spain'], ['Grand Cru', 'Bonnes Mares', 'France'], ['Gamay', 'VdF', 'France'],
+    ['Chablis 1er Cru', 'Chablis, Burgundy', 'France'], ['Cabernet', 'Mount Veeder', 'United States'], ['Pinot Noir', 'Applegate Valley Oregon', 'USA'],
+  ]);
+  expect(r2).toEqual(['Prince Edward County', 'Kamptal', 'Terra Alta', 'Barossa Valley', 'Ribeira Sacra', 'Burgundy', 'France', 'Chablis', 'Napa Valley', 'Southern Oregon']);
+  // A sake (its "grapes" are rice) or a cider the reader filed among the wines is not a wine.
+  const kept = await page.evaluate(() => SellerProspect.grapeWines({ wines: [
+    { id: 'a', name: 'Junmai Daiginjo', type: 'white', grapes: ['Yamada Nishiki'] }, { id: 'b', name: 'Dry Cider', type: 'sparkling', grapes: ['Apple'] },
+    { id: 'c', name: 'Koshu', type: 'white', country: 'Japan', grapes: ['Koshu'] }, { id: 'd', name: 'Chablis', type: 'white', grapes: ['Chardonnay'] }] }).map((w) => w.id));
+  expect(kept).toEqual(['c', 'd']);
   expect(await page.evaluate(() => ['Central Valley', 'South Australia', 'Castilla-La Mancha', 'Delle Venezie'].every((w) => SellerMatch.vague(w, '')))).toBe(true);
   expect(await page.evaluate(() => ['Viura', 'Macabeu', 'Xarel-lo', 'Gouveio', 'Zibibbo', 'Silvaner', 'Cinsaut', 'Durif'].map((g) => WineDNA.grape(g))))
     .toEqual(['Macabeo', 'Macabeo', 'Xarel·lo', 'Godello', 'Muscat', 'Sylvaner', 'Cinsault', 'Petite Sirah']);

@@ -203,6 +203,7 @@ const WineDNA = {
     'garnacha blanca':'Grenache Blanc','gruner':'Grüner Veltliner','grüner':'Grüner Veltliner','meunier':'Pinot Meunier','cab sauv':'Cabernet Sauvignon','cabernet':'Cabernet Sauvignon',
     'chenin':'Chenin Blanc','sauvignon':'Sauvignon Blanc','prosecco':'Glera','cabernet franc':'Cabernet Franc',
     'tai':'Friulano','tocai':'Friulano','tocai friulano':'Friulano','trebbiano abruzzese':'Trebbiano d\'Abruzzo',
+    'muscat d\'alexandrie':'Muscat','muskateller':'Muscat','gelber muskateller':'Muscat','malvazija':'Malvasia','malvazija istarska':'Malvasia','malvasía':'Malvasia','malvasia':'Malvasia','malvasía aromática':'Malvasia','grecanico':'Garganega','grecanico dorato':'Garganega',
     'viura':'Macabeo','macabeu':'Macabeo','xarel-lo':'Xarel·lo','xarello':'Xarel·lo','xarel lo':'Xarel·lo','pansa blanca':'Xarel·lo','gouveio':'Godello',
     'trajadura':'Treixadura','merenzao':'Trousseau','bastardo':'Trousseau','insolia':'Inzolia','ansonica':'Inzolia','zibibbo':'Muscat','moscato bianco':'Muscat',
     'muscat blanc a petits grains':'Muscat','muscat blanc à petits grains':'Muscat','moscatel de alejandria':'Muscat','moscatel de alejandría':'Muscat','muscat of alexandria':'Muscat',

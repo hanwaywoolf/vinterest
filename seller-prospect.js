@@ -138,9 +138,17 @@ const SellerProspect={
     const off=x=>!x.menu&&SellerIntake.SEASONAL.test(x.section||'');
     return (p.dishes||[]).filter(x=>!this.isDrink(x,names)&&!off(x)).map(x=>{ const pr=String(x.price||''); return {...x,price:this.SET_PRICE.test(pr)?'':pr.replace(/\.\s*$/,'')}; }); },
   /* The restaurant document, from the prospect's file and nothing else. */
+  /* Wine is made from grapes: a sake (its "grapes" are rice), a cider or a perry the reader filed among the wines is
+     left out of everything Agency works out (Ki's list carried its sakes as wines, Archive's a cider). They still show
+     under Their lists as read. */
+  NOT_WINE:/\b(sake|nihonshu|junmai|ginjo|daiginjo|honjozo|nigori|namazake|yamahai|kimoto|shochu|cider|cidre|sidra|perry|poire|mead)\b/,
+  RICE:/^(yamada nishiki|omachi|gohyakumangoku|miyama nishiki|dewasansan|yumesasara|sankei nishiki|aiyama|hattan nishiki|oseto|kame no o|ginpu|hitogokochi|akita sake komachi|rice|apples?|cider apples|pears?|honey)$/,
+  grapeWines(p){ const n=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    return (p.wines||[]).filter(w=>{ const gs=(w.grapes||[]).map(n); if(gs.length&&gs.every(g=>this.RICE.test(g))) return false;
+      return !this.NOT_WINE.test(n([w.name,w.producer,w.section,w.type].join(' '))); }); },
   build(p){ const now=Date.now(), d=TeamData._empty(), a=p.analysis||{}, v=p.venue||{};
     d.venue={name:v.name,city:v.city,region:v.region||'',country:v.country,style:v.style,currency:v.currency,about:v.about,created:now,sample:'seller'};
-    (p.wines||[]).forEach((w,i)=>{ d.wines[w.id]={...w,onList:true,order:i,addedAt:now}; });
+    this.grapeWines(p).forEach((w,i)=>{ d.wines[w.id]={...w,onList:true,order:i,addedAt:now}; });
     this.food(p).forEach((x,i)=>{ d.dishes[x.id]={...x,onMenu:true,order:i,addedAt:now}; });
     (p.cocktails||[]).forEach((c,i)=>{ d.cocktails[c.id]={...c,onList:true,order:i,addedAt:now}; });
     Object.entries(a.styles||{}).forEach(([id,st])=>{ if(d.wines[id]) d.cards[id]={id,style:st,at:now}; });

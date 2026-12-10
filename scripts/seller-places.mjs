@@ -34,7 +34,7 @@ const look = (wines) => {
     const sh = M.shape(i), r = sh.region, where = [i.region, i.sub || i.sub_region, i.appellation].filter(Boolean).join(' / ') || i.name;
     if (K[r] && !M.wide(r)) out.guide++; else if (P[r] && !P[r].wide) out.table++; else if (P[r] || M.vague(r, i.country)) out.wide++;
     else { const k = `${i.country || '?'}: ${where} -> "${r}"`; out.none[k] = (out.none[k] || 0) + 1; }
-    const t = M.place(i); if (t && t !== r && !M.wide(t)) { const k = `${r} vs table ${t} (${where})`; out.clash[k] = (out.clash[k] || 0) + 1; }
+    const t = M.place(i); if (t && t !== r && !M.wide(t) && (P[r] || {}).in !== t && (P[t] || {}).in !== r) { const k = `${r} vs table ${t} (${where})`; out.clash[k] = (out.clash[k] || 0) + 1; }
     (i.grapes || []).forEach((g) => { const raw = String(g).replace(/\s*\(.*\)/, ''), n = WineDNA.grape(raw);
       if (!GRAPE_ALLOWLIST.includes(n) && !Object.values(WineDNA.GRAPE_SYNONYMS).includes(n)) out.grapes[n] = (out.grapes[n] || 0) + 1; });
   });

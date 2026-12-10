@@ -136,17 +136,19 @@ const SellerMatch = {
      region opening: "no red from South Australia" says nothing a buyer can act on. */
   _places:null,
   /* Appellations the consumer guide folds into a neighbour for its map, which a buyer lists as their own. */
-  OWN:['Montsant','Eden Valley'],
+  /* Where the guide folds a separate place into a neighbour for its map (Montsant into Priorat, Prince Edward County into
+     Niagara, Kamptal into Wachau), the table's place stands when the wine's region, sub-region or appellation names it. */
+  OWN:['Montsant','Eden Valley','Prince Edward County','Kamptal','Kremstal','Terra Alta','Southern Oregon','Lake Erie North Shore','Similkameen Valley','Wagram','Traisental','Conca del Riu Anoia'],
   places(){ if(this._places) return this._places; let d={regions:{}}; try{ d=_loadJSON('data/wine-places.json'); }catch(e){}
     const ix=[]; Object.entries(d.regions||{}).forEach(([k,R])=>[k,...(R.aliases||[])].forEach(a=>{ const t=this._norm(a); if(t) ix.push({t,k,c:R.country}); }));
     ix.sort((a,b)=>b.t.length-a.t.length); return this._places={R:d.regions||{},ix}; },
   wide(region){ const R=this.places().R[region]; return !!(R&&R.wide); },
   /* The most specific place the table finds for a wine: the appellation first, then the sub-region, the region and the
      name, the longest spelling inside each, in the wine's own country. */
-  place(x){ const P=this.places(), c=x.country; let wide=null;
-    for(const f of [x.appellation,x.sub,x.sub_region,x.region,x.name]){ if(!f) continue; const t=' '+this._norm(f)+' ';
+  place(x,o){ const P=this.places(), c=x.country; let wide=null;
+    for(const [i,f] of [x.appellation,x.sub,x.sub_region,x.region,x.name].entries()){ if(!f) continue; const t=' '+this._norm(f)+' ';
       // A real place anywhere beats a wide one: "Nemea" in the name over "Peloponnese" in the region.
-      for(const e of P.ix){ if(!t.includes(' '+e.t+' ')||!this._sameCountry(e.c,c)) continue; if(!P.R[e.k].wide) return e.k; if(!wide) wide=e.k; } }
+      for(const e of P.ix){ if(!t.includes(' '+e.t+' ')||!this._sameCountry(e.c,c)) continue; if(!P.R[e.k].wide){ if(o) o.field=i===4?'name':'place'; return e.k; } if(!wide) wide=e.k; } }
     return wide; },
   /* What counts as local wine here: the market's own (SellerMarket), and only where the prospect is in that market. */
   home(){ const m=SellerMarket.get(); return TeamData.currency().code===m.currency?SellerMarket.local(this.venue()):null; },
@@ -184,7 +186,8 @@ const SellerMatch = {
     // Beyond the guide: the place table names what the guide can't (Madiran, Adelaide Hills, Bierzo), and an area too
     // wide to be a region (South Australia, Valle Central) is kept as one so it never makes an opening.
     { const guide=region&&typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions[region]&&!this.vague(region,x.country), p=this.place(x);
-      if(p&&(!guide||(this.OWN.includes(p)&&p!==region))) region=p; }
+      const from={}; const q=p&&this.place(x,from);
+      if(!guide&&p) region=p; else if(q&&q!==region&&this.OWN.includes(q)) region=q; }
     // The guide keeps Lombardy as an alias of Franciacorta for the consumer app's map; a still wine from Lombardy (a
     // Valtellina Nebbiolo, a Lugana) is not a Franciacorta, so it keeps the region its list printed.
     if(region==='Franciacorta'&&kind!=='sparkling'&&!/franciacorta/i.test([x.name,x.region,x.appellation,x.sub].join(' '))) region=this.place(x)||x.region||region;
