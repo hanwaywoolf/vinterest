@@ -443,6 +443,18 @@ A prospect's dishes are food only. A menu read can return the cocktail page as d
 
 Dish by dish opens on the best three pairings, names the next four, and Show all N dishes opens the rest.
 
+## On the home screen
+
+Agency installs to a phone's home screen (Carey, 10 Dec 2026, to demo it): `seller/manifest.webmanifest` (start and
+scope `/agency/`, full screen, black) with its own icon, the Vinterest mark on black with AGENCY in gold
+(`seller/icon.svg`, drawn into `seller/icons/` by `npm run agency:icons` after a build; committed, copied by the
+build). Opened from the icon it always shows the latest deploy of the address it was added from: the Worker serves
+everything under `/agency/` but its pictures with `no-store`, so a fresh open loads what is live, and an app left open in
+the background checks `/agency/version.json` (the bundle's hash, written by `buildSeller`) each time it comes back on
+screen and reloads when a newer build is out. It never reloads while something runs in the tab (`SellerWork.jobs()`: a
+prospect being built, a reading finished, a brief written); it checks again the next time. Added from
+`vinterest.pages.dev/agency/` it is `main`; added from a branch's preview it follows that branch.
+
 ## On a phone
 
 The fit score is a button on a phone. A tap on it, on Meeting or on a Shortlist summary, opens How it scores under the bottle's name (the six weighed parts for a prospect a rep loaded, the plain ledger for the sample) and a second tap closes it, so the working is one tap from the number on any prospect.

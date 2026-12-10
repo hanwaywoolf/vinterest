@@ -2405,3 +2405,33 @@ test('each dish in a pitch shows how sure we are of the pairing: its score, its 
   await page.evaluate(() => { SellerProspect.note('pairs', null); SellerMatch.GLASS_FIRST = false; SellerMatch._tell(); });
   await expect(page.getByTestId('seller-pair-score')).toHaveCount(0);
 });
+
+// On a phone's home screen (docs/seller.md "On the home screen"): installable, and it reloads onto a newer deploy when
+// it comes back to the screen, never while Vinny is still at work in the tab.
+test('Agency installs to a home screen and reloads onto a newer deploy', async ({ context, page }) => {
+  const fs = require('fs'), path = require('path'), dist = path.join(__dirname, '..', 'dist');
+  await open(page, { width: 390, height: 844 });
+  const cdp = await context.newCDPSession(page);
+  const man = await cdp.send('Page.getAppManifest');
+  expect(man.errors).toEqual([]); expect(man.url).toContain('/agency/manifest.webmanifest');
+  expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
+  const m = JSON.parse(fs.readFileSync(path.join(dist, 'agency/manifest.webmanifest'), 'utf8'));
+  expect(m.start_url).toBe('/agency/'); expect(m.display).toBe('standalone');
+  for (const icon of m.icons) expect(fs.existsSync(path.join(dist, icon.src))).toBe(true);
+  await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href', '/agency/icons/apple-touch-icon.png');
+  // The version the page loaded is the one the build wrote.
+  const v = JSON.parse(fs.readFileSync(path.join(dist, 'agency/version.json'), 'utf8')).v;
+  expect(await page.evaluate(() => document.querySelector('script[src*="seller.js?v="]').src.split('v=')[1])).toBe(v);
+  const back = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  // The same version: nothing happens.
+  await page.evaluate(() => { window.__still = 1; }); await back(); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__still)).toBe(1);
+  // A newer one while Vinny is writing: it waits.
+  await page.route('**/agency/version.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ v: 'newer' }) }));
+  await page.evaluate(() => { window.__jobs = SellerWork.jobs; SellerWork.jobs = () => [{ k: 'brief' }]; }); await back(); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__still)).toBe(1);
+  // Once it's done, coming back to the screen loads the new one.
+  await page.evaluate(() => { SellerWork.jobs = window.__jobs; });
+  await Promise.all([page.waitForEvent('load'), back()]);
+  expect(await page.evaluate(() => window.__still)).toBeUndefined();
+});

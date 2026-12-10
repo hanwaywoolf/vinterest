@@ -386,6 +386,16 @@ export default {
       return new Response(res.body, { status: res.status, headers });
     }
 
+    // Vinterest Agency added to a phone's home screen must open on the latest deploy: the page, its bundle, manifest and
+    // version are never served from a cache (seller/index.html checks version.json when the app comes back on screen).
+    if (url.pathname === "/agency" || url.pathname.startsWith("/agency/")) {
+      if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
+      const headers = new Headers(res.headers);
+      headers.set("Cache-Control", "no-store, must-revalidate");
+      if (url.pathname.endsWith(".webmanifest")) headers.set("Content-Type", "application/manifest+json");
+      return new Response(res.body, { status: res.status, headers });
+    }
+
     if (url.pathname === "/index.html" || url.pathname === "/") {
       const headers = new Headers(res.headers);
       headers.set("Cache-Control", "no-cache, must-revalidate");
