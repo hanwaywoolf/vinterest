@@ -59,3 +59,5 @@ tts-check/
 # Personal photos for the launch video (X-ray, hospital, early screenshots): kept out of the repo
 social/launch/
 /site-agency-dist/
+agency-catalogue-report.md
+seller-places.md

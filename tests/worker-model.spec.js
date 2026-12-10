@@ -85,6 +85,16 @@ test('/tts: ElevenLabs when its key is set, a diner\'s voice per table, the key 
   expect(r.upstream[0].body.model_id).toBe('eleven_v4'); // the default, chosen by ear
   expect(r.upstream[0].body.text).toBe('Evening! What would you pour with the cod?');
 });
+test('/tts: Agency\'s narration takes its own model when one is set, and Teams\' voice stays as it was', async () => {
+  const env = { ELEVENLABS_API_KEY: 'k', AGENCY_TTS_MODEL: 'cheaper_model' };
+  const agency = await tts(env, { text: 'The one thing to say.', voice: 1, for: 'agency' });
+  expect(agency.upstream[0].body.model_id).toBe('cheaper_model');
+  const teams = await tts(env, { text: 'The one thing to say.', voice: 1 });
+  expect(teams.upstream[0].body.model_id).toBe('eleven_v4');
+  // Without the setting, Agency speaks with the same model as everything else; any other `for` changes nothing.
+  expect((await tts({ ELEVENLABS_API_KEY: 'k', ELEVENLABS_MODEL: 'm' }, { text: 'Hello there.', for: 'agency' })).upstream[0].body.model_id).toBe('m');
+  expect((await tts(env, { text: 'Hello again.', for: 'someone' })).upstream[0].body.model_id).toBe('eleven_v4');
+});
 test('/tts: OpenAI\'s speech model with only its key; long text cut short; other origins refused', async () => {
   const r = await tts({ OPENAI_API_KEY: 'o' }, { text: 'x'.repeat(2000), voice: 2 });
   expect(r.upstream[0].url).toBe('https://api.openai.com/v1/audio/speech');
@@ -109,6 +119,14 @@ test('TEAM_MODEL moves only the staff-training purposes, with room for Opus to t
   // Without TEAM_MODEL the team purposes follow CLAUDE_MODEL as before.
   const plain = await run({ CLAUDE_MODEL: 'claude-sonnet-5-5' }, [msg('team_cards')]);
   expect(plain.upstream[0].body).toMatchObject({ model: 'claude-sonnet-5-5', max_tokens: 12288 });
+});
+test("Agency's brief has two writers: the list's pieces on the team's model, the wine and food on the quick one", async () => {
+  const env = { CLAUDE_MODEL: 'claude-sonnet-4-6', TEAM_MODEL: 'claude-opus-5-5' };
+  const { upstream } = await run(env, [msg('seller_brief'), msg('seller_wine')]);
+  expect(upstream.map((u) => u.body.model)).toEqual(['claude-opus-5-5', 'claude-sonnet-5-5']);
+  expect(upstream[1].body).toMatchObject({ output_config: { effort: 'medium' }, max_tokens: 8192 });
+  const own = await run({ ...env, SELLER_WINE_MODEL: 'claude-opus-5-5' }, [msg('seller_wine')]);
+  expect(own.upstream[0].body.model).toBe('claude-opus-5-5');
 });
 // Prompt caching: a prompt's "[[cache-above]]" line splits it, the part above sent as a block marked for Anthropic's cache,
 // the marker never sent; a prompt without it goes as it came, and a PDF's document block is left alone.

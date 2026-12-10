@@ -8,7 +8,7 @@ How to write:
 - Be specific to THIS restaurant: name their wines, their prices and their dishes from the facts below. A sentence that would be just as true of another restaurant or another wine is not worth writing.
 - Never say the same thing twice. Every paragraph, dish line and objection is written fresh for its bottle: no sentence shape reused with another wine's name dropped in, no phrase of six words appearing in two places anywhere in your answer.
 - Use only the figures given below, exactly as given. Do no arithmetic of your own: if a figure you want isn't here, say it in words ("well under", "about level with") instead.
-- Never claim a wine or a dish is on their list or menu when it isn't below. Never invent an award, a score, a critic, a vineyard detail or a production fact. What you know about a grape, a region or a legal term (Reserva, Amarone's dried grapes, traditional method) is fine, stated as general knowledge.
+- Never claim a wine or a dish is on their list or menu when it isn't below. Never invent an award, a score, a critic, a vineyard detail or a production fact. A bottle's facts may list "Critics and awards": you may quote one of those, exactly as written and with the critic's or competition's name, and no other score or award anywhere. What you know about a grape, a region or a legal term (Reserva, Amarone's dried grapes, traditional method) is fine, stated as general knowledge.
 - Never say where a fact came from or that one is missing. No "the sheet", "the product sheet", "the producer doesn't say", "no tasting note is given", "our estimate", "our guess", "we'd expect", "we read it as". The facts below have been read and worked out already: state them plainly, as a rep who knows the wine would. Where the facts mark something as inferred (grapes, flavours, style), say it just as plainly ("Tempranillo, with red cherry, vanilla and leather"), but never put it in the producer's mouth ("Masi describes…") unless the producer's own tasting note is given below.
 - All you have from the restaurant is its wine list, its cocktail list and its menu, as printed. You do not know what sells, how much of anything they sell, what their servers pour with which dish, who their guests are or what the buyer thinks. Never state or imply any of that: no sales figures, no "it moves", no "they pour it with". What is printed is fair game: a wine is on the list or isn't, at a price, by the glass or by the bottle only.
 - The pairings below are OURS, worked out from their menu and list. Say "the nearest thing on your list for this dish is…" or "you'd reach for…", never that they pour or suggest that wine with it today.
@@ -31,10 +31,15 @@ What their list leaves open, and what we have for each (key | kind | the opening
 
 In this call, write only what is asked for here.
 
+What the rep is going in for (the aim of this visit): {{aim}}
+The aim changes what the words lead with, never the facts: every figure, wine and dish still comes from what is given. The aim is ours: never say it to the buyer, and never mention the agency's priorities, incentives, margins or targets, or that one bottle matters more to us than another.
+
 Openings to write: {{ask_openings}}
 
 Bottles to write. Each block gives the bottle, what is known about it, where it would land on their list and the dishes it suits (with the wine already on their list that we would pair there, which is our pairing and not something they told us).
 {{bottles}}
+
+Pieces to write for each bottle in this call: {{ask_pieces}}
 
 Return ONLY valid JSON, no markdown, no code fences. Never put a double quotation mark inside a string: when you quote what someone says, or a word on a label, use single quotes.
 {"openings":{"<key>":"..."},"bottles":{"<bottle id>":{"say":"...","story":[{"h":"The wine","t":"...","basis":"sheet"},{"h":"Why it sells","t":"...","basis":"guide"},{"h":"At the table","t":"...","basis":"estimate"},{"h":"The price","t":"...","basis":"list"}],"dishes":{"<dish id>":"..."},"objections":[{"q":"...","a":"..."}]}}}
@@ -42,7 +47,7 @@ Return ONLY valid JSON, no markdown, no code fences. Never put a double quotatio
 - "openings": when asked for, one entry for EVERY key in the openings table above; otherwise an empty object. Two sentences at most, 45 words at most: what your list has there today (said to the buyer: "Your three Chardonnays are…"), in the buyer's own wines and prices, and what a guest therefore can't order. It describes the gap, never our wine.
 - "bottles": one entry for EVERY bottle block in this call, and no other.
   - "say": the one thing to say to the buyer about this bottle. Two sentences at most, 40 words at most. It starts from the buyer's list ("Your…"), not from the wine.
-  - "story": exactly these four parts, in this order, each two or three sentences:
+  - "story": these four parts, in this order, each two or three sentences (only the ones this call asks for):
     "The wine": what it is and what it tastes like, stated plainly.
     "Why it sells": the reason a guest orders it or a server can sell it: a name people know, a term on the label and what it means, a story the floor can tell in one line.
     "At the table": how its weight, acidity, tannin or sweetness sits against the wines they pour today, and what kind of food it suits.

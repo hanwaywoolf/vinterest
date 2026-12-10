@@ -44,7 +44,9 @@
     "seller:brief": "node scripts/seller-brief.mjs",
     "seller:prospect": "node scripts/seller-prospect.mjs",
     "seller:catalogue": "node scripts/seller-catalogue.mjs",
-    "agency:logo": "node scripts/agency-logo.mjs"
+    "seller:places": "node scripts/seller-places.mjs",
+    "agency:logo": "node scripts/agency-logo.mjs",
+    "agency:icons": "node scripts/agency-icons.mjs"
   },
   "keywords": [
     "wine",
@@ -67,6 +69,7 @@
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/poppins": "^5.3.0",
     "@revenuecat/purchases-capacitor": "^13.7.4",
+    "pdf-lib": "^1.17.1",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },

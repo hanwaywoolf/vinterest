@@ -90,7 +90,13 @@ const CLAUDE_PURPOSE_LIMITS = {
   team_special: 4096,      // team-shift.js TeamShift.read — tonight's specials from a photo of the chef's board or a typed note, each paired from the list (prompts/team-special.txt)
   // Vinterest Agency (seller-*.js, docs/seller.md), open while it's a prototype like the team purposes:
   seller_ask: 900,         // seller-ask.js SellerAsk.ask — Ask Vinny in Seller: a quick answer for a rep mid-visit, from what we hold (prompts/seller-ask.txt)
+  seller_pairing: 8192,    // seller-pair.js SellerPairCheck.review — Vinny's second opinion on a pitch's pairings, good/fair/poor/clash (prompts/seller-pairing.txt)
+  seller_dna: 1500,        // seller-dna.js SellerDNA.write — Vinny's read of how a prospect buys, from its list and menu (prompts/seller-dna.txt)
+  seller_story: 2000,      // seller-practice.js SellerStory.write — a wine's story for the rep to learn: the house, the year, the place, how it's made, selling points (prompts/seller-story.txt)
+  seller_buyer: 900,       // seller-practice.js SellerPractice.reply — the buyer role-play: the buyer's next line, or the close and the rep's mark (prompts/seller-buyer.txt)
+  seller_read: 16384,      // seller-intake.js SellerIntake.read — a prospect's wine list, menu or cocktail list (PDF or photo) -> its wines, dishes or cocktails as printed
   seller_prospect: 8192,   // seller-prospect.js SellerProspect.analyse — Seller's own reading of a prospect's printed list and menu: a style and shop price per wine, the list's pours for each dish (prompts/seller-prospect-*.txt)
+  seller_wine: 8192,       // seller-vinny.js SellerVinny.write — the brief's pieces about the wine and the food (the wine, at the table, dish lines), on the quick model (prompts/seller-brief.txt)
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
@@ -102,10 +108,12 @@ const CLAUDE_PURPOSE_LIMITS = {
    make the quiz banks' wrong answers any less obvious; the quiz prompts' own rule about them does. Refusal
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
-const PURPOSE_EFFORT = { seller_brief: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
-function modelOptions(model, purpose, env) {
+const PURPOSE_EFFORT = { seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
+// `lean` (a seller call marked so: npm run seller:brief -- --lean) asks for low effort, to measure what a brief costs
+// and reads like without the thinking. A request can only ever lower the effort, never raise it.
+function modelOptions(model, purpose, env, lean) {
   if (!/^claude-(sonnet|opus|fable)-5/.test(model)) return { body: {}, betas: [] };
-  const effort = env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
+  const effort = lean && /^seller_/.test(purpose) ? "low" : env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
   const body = { output_config: { effort } }, betas = [];
   if (/^claude-sonnet-5-5/.test(model) && env.CLAUDE_THINKING !== "on") body.thinking = { type: "between_tools" };
   if (/^claude-(sonnet-5-5|opus-5|fable-5-1)/.test(model)) { body.fallbacks = "default"; betas.push("server-side-fallback-2026-07-01"); }
@@ -148,7 +156,11 @@ function modelFor(purpose, env, draft) {
   if (draft && /^seller_/.test(purpose)) return env.SELLER_DRAFT_MODEL || env.TEAM_DRAFT_MODEL || TEAM_DRAFT_DEFAULT;
   if (env.TEAM_MODEL && /^team_/.test(purpose)) return env.TEAM_MODEL;
   // Ask Vinny in Seller is answered mid-meeting, so it runs on the quick model unless SELLER_ASK_MODEL says otherwise.
-  if (purpose === "seller_ask") return env.SELLER_ASK_MODEL || TEAM_DRAFT_DEFAULT;
+  if (purpose === "seller_ask" || purpose === "seller_buyer") return env.SELLER_ASK_MODEL || TEAM_DRAFT_DEFAULT;
+  // Reading an uploaded list is copying what is printed: the quick model, unless SELLER_READ_MODEL says otherwise.
+  // The brief's pieces about the wine and the food were preferred from the quick model (Carey's ballot, 28 Nov 2026).
+  if (purpose === "seller_wine") return env.SELLER_WINE_MODEL || TEAM_DRAFT_DEFAULT;
+  if (purpose === "seller_read") return env.SELLER_READ_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
@@ -160,7 +172,7 @@ function modelFor(purpose, env, draft) {
 const THINKING_DOUBLED = { seller_brief: 1, seller_prospect: 1, team_list: 1, team_menu: 1, team_cards: 1, team_cocktails: 1, team_pairings: 1, team_fix: 1, team_review: 1, team_dishes: 1, team_special: 1, team_plan: 1, team_buyer: 1 };
 // The short team answers (a guest's line with its choices, Ask Vinny, a marked answer) were sized for a model that
 // doesn't think: on Opus the thinking used the whole cap and the answer came back cut off mid-JSON. They get room.
-const THINKING_FLOOR = { seller_ask: 4096, team_vinny: 4096, team_guest: 4096, team_grade: 2048 };
+const THINKING_FLOOR = { seller_dna: 6144, seller_story: 6144, seller_ask: 4096, seller_buyer: 4096, team_vinny: 4096, team_guest: 4096, team_grade: 2048 };
 function thinkingCap(model, purpose, cap) {
   if (!/^claude-(opus|fable)-5/.test(model)) return cap;
   if (THINKING_DOUBLED[purpose]) return cap * 2;
@@ -329,6 +341,16 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleTts(request, env, ctx);
     }
+    if (url.pathname === "/agency-fetch") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleAgencyFetch(request, env);
+    }
+    if (url.pathname === "/agency-api") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleAgency(request, env);
+    }
     if (url.pathname === "/team-super") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -362,6 +384,22 @@ export default {
       headers.set("Content-Type", "application/javascript");
       headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
       headers.set("Service-Worker-Allowed", "/");
+      return new Response(res.body, { status: res.status, headers });
+    }
+
+    // Vinterest Agency added to a phone's home screen must open on the latest deploy: the page, its bundle, manifest and
+    // version are never served from a cache (seller/index.html checks version.json when the app comes back on screen).
+    if (url.pathname === "/agency" || url.pathname.startsWith("/agency/")) {
+      if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
+      const headers = new Headers(res.headers);
+      // The bundle is named by its hash (seller.js?v=…), so it can be kept for good: a fresh page names the next one.
+      // Sent no-store it was 2.3MB again on every open of the home-screen app.
+      if (url.pathname.endsWith("/seller.js") && url.searchParams.get("v")) {
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+        return new Response(res.body, { status: res.status, headers });
+      }
+      headers.set("Cache-Control", "no-store, must-revalidate");
+      if (url.pathname.endsWith(".webmanifest")) headers.set("Content-Type", "application/manifest+json");
       return new Response(res.body, { status: res.status, headers });
     }
 
@@ -440,6 +478,335 @@ async function handleTeamSuper(request, env) {
   return diff === 0 ? json(200, { ok: true }) : json(403, { ok: false, error: "Not recognised." });
 }
 
+/* Vinterest Agency's shared prospects (seller-cloud.js, docs/seller.md "Prospects on the server"): one workspace behind
+   a username and password, the AGENCY_USERS secret, a JSON object of {"username": "password"} set in Cloudflare
+   (Production and Preview) and never in this repository; with no secret, or no database, the route is a 404. Each
+   prospect is a row of agency_prospects (supabase/migrations/0012), read and written with the server key. One POST
+   route, `op`: login, list, save (the prospect whole, and its brief when the call carries one), remove. Everyone who
+   can sign in sees every prospect: an agency's own account, seeing only its own, is still to come. */
+const AGENCY_TIERS = ["volume", "value", "estate", "premium", "icon"];
+/* Critics' scores and awards for one wine, by one web search (the /agency-api op acclaim_find). The prompt is
+   written here from the wine's fields, never by the client. What comes back is kept only when it names a critic or
+   competition on ACCLAIM_KNOWN (a shop's own "95 points" never counts), is for this wine's year, and points at a
+   page the search really returned. A record is good for ACCLAIM_FRESH_MS, then a new brief may look again. */
+const ACCLAIM_FRESH_MS = 180 * 86400000, ACCLAIM_MAX_TOKENS = 1500, ACCLAIM_UPSTREAM_MS = 45000;
+const ACCLAIM_KNOWN = /\b(wine spectator|wine advocate|robert parker|parker|james suckling|suckling|decanter( world wine awards)?|vinous|antonio galloni|wine enthusiast|jancis robinson|jeb dunnuck|wine (&|and) spirits|falstaff|gambero rosso|gu[ií]a pe[nñ][ií]n|pe[nñ][ií]n|tim atkin|platter'?s?|halliday|bob campbell|winealign|wine align|iwsc|international wine (&|and) spirit competition|iwc|international wine challenge|concours mondial( de bruxelles)?|mundus vini|wine access|natalie maclean|bibenda|doctor wine|veronelli|luca maroni|la revue du vin de france|rvf|bettane ?(\+|&|et) ?desseauve|guide hachette)\b/i;
+function acclaimClean(items, content, vintage) {
+  const hosts = new Set();
+  for (const b of content || []) { const rs = b && b.type === "web_search_tool_result" && Array.isArray(b.content) ? b.content : []; for (const r of rs) { try { hosts.add(new URL(r.url).host.replace(/^www\./, "")); } catch (e) {} } }
+  const out = [];
+  for (const x of Array.isArray(items) ? items : []) {
+    if (!x || typeof x !== "object") continue;
+    const by = _clean(x.by, 60); if (!by || !ACCLAIM_KNOWN.test(by)) continue;
+    let u; try { u = new URL(String(x.url)); } catch (e) { continue; }
+    if (u.protocol !== "https:" || !hosts.has(u.host.replace(/^www\./, ""))) continue;
+    const v = String(x.vintage || "").trim(); if (vintage ? v !== vintage : /^(19|20)\d{2}$/.test(v)) continue;
+    const n = Number(x.points), points = n >= 80 && n <= 100 ? String(Math.round(n)) : n >= 14 && n <= 20 ? String(Math.round(n * 2) / 2) : "", award = _clean(x.award, 80);
+    if (!points && !award) continue;
+    if (out.some((o) => o.by.toLowerCase() === by.toLowerCase())) continue;
+    out.push({ by, ...(points ? { points } : {}), ...(award ? { award } : {}), ...(/^(19|20)\d{2}$/.test(String(x.year || "")) ? { year: String(x.year) } : {}), url: u.href.slice(0, 500) });
+    if (out.length === 4) break;
+  }
+  return out;
+}
+async function acclaimSearch(w, env) {
+  const model = env.ACCLAIM_MODEL || env.PRICE_MODEL || "claude-sonnet-4-6", tool = { type: "web_search_20250305", name: "web_search", max_uses: 2 };
+  const vintage = /^(19|20)\d{2}$/.test(String(w.vintage || "")) ? String(w.vintage) : "";
+  const prompt =
+    `Find critics' scores and competition awards for this exact wine${vintage ? " and vintage" : ""}.\n` +
+    `Wine: ${_clean(w.producer)} ${_clean(w.name)} ${vintage || "(non-vintage)"}. ${_clean(w.appellation)} ${_clean(w.region)}, ${_clean(w.country, 40)}. Type: ${_clean(w.type, 20)}.\n` +
+    `Count only a score from a named wine critic or publication (Wine Spectator, Wine Advocate, James Suckling, Decanter, Vinous, Wine Enthusiast, Jancis Robinson, Jeb Dunnuck, Falstaff, Gambero Rosso, Guía Peñín, Tim Atkin, Halliday, WineAlign and the like) or a medal or trophy from a named competition (Decanter World Wine Awards, IWSC, International Wine Challenge, Concours Mondial de Bruxelles, Mundus Vini). ` +
+    `Never a shop's own rating, a crowd rating (Vivino, CellarTracker) or a score for another wine of the same house. ${vintage ? `Only the ${vintage} vintage: a score for another year does not count.` : "It has no vintage, so only scores given to the non-vintage wine."} Each one needs the page you found it on.\n` +
+    `Return ONLY JSON, no markdown: {"found":true,"items":[{"by":"the critic, publication or competition","points":NUMBER or null,"award":"e.g. Gold medal" or null,"vintage":"${vintage || "NV"}","year":"the year of the competition, or null","url":"the page you found it on"}]}\n` +
+    `If you find none you are sure of, return {"found":false}.`;
+  const messages = [{ role: "user", content: prompt }], abort = new AbortController(), timer = setTimeout(() => abort.abort(), ACCLAIM_UPSTREAM_MS);
+  const usage = { model, input: 0, output: 0, searches: 0 };
+  try {
+    let data = null;
+    for (let turn = 0; turn < 2; turn++) {
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: abort.signal,
+        headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({ model, max_tokens: ACCLAIM_MAX_TOKENS, messages, tools: [tool] }) });
+      data = await r.json();
+      if (!r.ok) return { error: true };
+      const u = data.usage || {}; usage.input += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); usage.output += u.output_tokens || 0;
+      usage.searches += (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
+      if (data.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: data.content });
+    }
+    const text = (data.content || []).filter((x) => x.type === "text").map((x) => x.text).join(""), s = text.indexOf("{"), e = text.lastIndexOf("}");
+    let parsed = null; try { parsed = s >= 0 && e > s ? JSON.parse(text.slice(s, e + 1)) : null; } catch (err) {}
+    return { items: parsed && parsed.found !== false ? acclaimClean(parsed.items, data.content, vintage) : [], usage };
+  } catch (e) { return { error: true }; } finally { clearTimeout(timer); }
+}
+// A prospect's lists as read: Langdon Hall's 1,898 wines came to 0.9MB, so this leaves room for a list twice that and its brief.
+const AGENCY_MAX_BYTES = 6 * 1024 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
+const AGENCY_CATALOGUE_MAX = 20000; // the most listings one market's catalogue is read to
+function agencyUsers(env) { try { const j = JSON.parse(env.AGENCY_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
+function agencyUser(request, users) {
+  const m = /^Basic\s+([A-Za-z0-9+/=]+)$/i.exec(request.headers.get("authorization") || ""); if (!m) return null;
+  let text = ""; try { text = new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch (e) { return null; }
+  const at = text.indexOf(":"); if (at < 1) return null;
+  const name = text.slice(0, at).trim().toLowerCase(), pass = text.slice(at + 1), same = (a, b) => { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ b.charCodeAt(i); return d === 0; };
+  // Every stored password is compared, so a wrong name takes as long as a wrong password.
+  let who = null; for (const [u, p] of Object.entries(users)) if (same(pass, p) && u.toLowerCase() === name) who = u.toLowerCase();
+  return who;
+}
+/* Vinterest Agency reads a prospect's own website (seller-intake.js, docs/seller.md "A web address"): POST
+   /agency-fetch {url} fetches ONE public page or file for the rep and hands back what a reader needs: a page as its
+   visible text and its links (so the app can find the wine list, the menu and the cocktail list), a PDF or a picture
+   as the file itself. It is not a proxy for anything else: only http(s) on the default port to a named public host
+   (never an IP address, localhost or an internal name), each redirect checked the same way, the site's robots.txt
+   honoured, a size cap, a time limit, and the caller's origin and rate checked as for /claude. Nothing is stored. */
+const AGENCY_UA = "VinterestAgency/1.0 (+https://vinterest.agency; reads a restaurant's public menu for a wine rep)";
+const FETCH_MAX_PAGE = 1500000, FETCH_MAX_FILE = 12 * 1024 * 1024, FETCH_TEXT = 60000, FETCH_LINKS = 250, FETCH_MS = 12000, FETCH_HOPS = 5;
+function publicUrl(raw, base) {
+  let u; try { u = new URL(String(raw || "").trim(), base); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.port || u.username || u.password) return null;
+  const h = u.hostname.toLowerCase();
+  if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || /(^|\.)(localhost|local|internal|lan|home|corp|test|invalid|example)$/.test(h)) return null;
+  u.hash = ""; return u;
+}
+const _ent = (t) => String(t).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&eacute;/g, "é").replace(/&egrave;/g, "è").replace(/&ndash;|&mdash;/g, "-").replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(Number(n)); } catch (e) { return " "; } }).replace(/&#x([0-9a-f]+);/gi, (m, n) => { try { return String.fromCodePoint(parseInt(n, 16)); } catch (e) { return " "; } });
+/* A page as a reader would see it: its title, its visible text line by line, and where its links go. */
+function pageParts(html, base) {
+  const title = _ent((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const body = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template|head)\b[\s\S]*?<\/\1>/gi, " ");
+  const links = [], seen = new Map(), add = (href, text) => { const u = publicUrl(_ent(href), base); if (!u) return; const t = _ent(String(text || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120);
+    // A page linked twice under different words keeps both ("Dine" and, to a part of the same page, "Menus"): the words are how the app tells what a page is.
+    if (seen.has(u.href)) { const l = seen.get(u.href); if (t && !l.text.toLowerCase().includes(t.toLowerCase()) && l.text.length + t.length < 120) l.text = (l.text + " " + t).trim(); return; }
+    if (links.length >= FETCH_LINKS) return; const l = { href: u.href, text: t }; seen.set(u.href, l); links.push(l); };
+  body.replace(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (m, h, t) => { add(h, t || (/(?:aria-label|title)\s*=\s*["']([^"']+)["']/i.exec(m) || [])[1]); return m; });
+  body.replace(/<(?:iframe|embed|object)\b[^>]*?(?:src|data)\s*=\s*["']([^"']+)["']/gi, (m, h) => { add(h, "embedded"); return m; });
+  const text = _ent(body.replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/section|\/article|\/dt|\/dd)\b[^>]*>/gi, "\n").replace(/<\/(td|th|span)>/gi, " ").replace(/<[^>]+>/g, " ")).split("\n").map((l) => l.replace(/[ \t ]+/g, " ").trim()).filter(Boolean).join("\n").slice(0, FETCH_TEXT);
+  return { title, text, links };
+}
+/* Whether the site's robots.txt lets a general reader have this path (the `*` group, or one naming us). */
+function robotsAllow(txt, path) {
+  let on = false, mine = false; const rules = [];
+  String(txt || "").split(/\r?\n/).forEach((line) => { const m = /^\s*([A-Za-z-]+)\s*:\s*(.*?)\s*(?:#.*)?$/.exec(line); if (!m) return; const k = m[1].toLowerCase(), v = m[2];
+    if (k === "user-agent") { const a = v.toLowerCase(); on = a === "*" || a.includes("vinterest"); if (a.includes("vinterest")) mine = true; return; }
+    if (on && (k === "disallow" || k === "allow") && v) rules.push({ allow: k === "allow", v }); });
+  let best = null; rules.forEach((r) => { const re = new RegExp("^" + r.v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$")); if (re.test(path) && (!best || r.v.length > best.v.length)) best = r; });
+  return !best || best.allow;
+}
+async function fetchPublic(u, accept) {
+  for (let hop = 0; hop < FETCH_HOPS; hop++) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), FETCH_MS);
+    let r; try { r = await fetch(u.href, { redirect: "manual", signal: ctl.signal, headers: { "user-agent": AGENCY_UA, accept: accept || "text/html,application/pdf,image/*;q=0.9,*/*;q=0.5", "accept-language": "en" } }); } finally { clearTimeout(t); }
+    if (r.status >= 300 && r.status < 400 && r.headers.get("location")) { const next = publicUrl(r.headers.get("location"), u.href); if (!next) return { bad: true }; u = next; continue; }
+    return { r, u };
+  }
+  return { bad: true };
+}
+/* A page a site draws in the browser comes back from a plain fetch as an empty shell (BlueBlood Steakhouse's menu,
+   8 Dec 2026). Where the Cloudflare pair is set (CF_ACCOUNT_ID, and CF_BROWSER_TOKEN, an API token with Browser
+   Rendering - Edit), such a page is opened in Cloudflare's headless browser and read as it was drawn. Only ever a
+   fallback for a page that came back with nothing, after robots.txt has said yes; without the pair nothing changes. */
+const RENDER_UNDER = 200, RENDER_MS = 28000;
+async function renderPage(env, u) {
+  if (!env || !env.CF_ACCOUNT_ID || !env.CF_BROWSER_TOKEN) return { why: "unset" };
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), RENDER_MS);
+  try {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(String(env.CF_ACCOUNT_ID).trim())}/browser-rendering/content`, { method: "POST", signal: ctl.signal,
+      headers: { authorization: "Bearer " + String(env.CF_BROWSER_TOKEN).trim(), "content-type": "application/json" },
+      body: JSON.stringify({ url: u.href, rejectResourceTypes: ["image", "media", "font"], gotoOptions: { waitUntil: "networkidle2", timeout: 20000 } }) });
+    if (!r.ok) return { why: "status_" + r.status };
+    const j = await r.json(), res = j && j.result, html = typeof res === "string" ? res : res && (res.html || res.content);
+    if (!j || j.success === false || typeof html !== "string") return { why: "answer" };
+    const fin = publicUrl((j.meta && j.meta.finalUrl) || (res && res.meta && res.meta.finalUrl) || "", u.href);
+    return { html: html.slice(0, FETCH_MAX_PAGE), u: fin || u, ms: Number(r.headers.get("x-browser-ms-used")) || 0 };
+  } catch (e) { return { why: e && e.name === "AbortError" ? "timeout" : "unreachable" }; } finally { clearTimeout(t); }
+}
+async function handleAgencyFetch(request, env) {
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  let b = null; try { b = JSON.parse((await request.text()).slice(0, 4000)); } catch (e) {}
+  const raw = b && typeof b.url === "string" ? b.url.trim() : "", start = publicUrl(/^[a-z]+:\/\//i.test(raw) ? raw : "https://" + raw);
+  if (!raw || !start) return json(400, { error: "That doesn't look like a website's address.", code: "bad_url" });
+  const cant = (why, code, status) => json(status || 502, { error: why, code });
+  try {
+    // The site's own word on being read by a program, where it gives one.
+    if (!b.file) { try { const rb = await fetchPublic(new URL("/robots.txt", start.href), "text/plain"); if (rb.r && rb.r.ok && /text/.test(rb.r.headers.get("content-type") || "") && !robotsAllow((await rb.r.text()).slice(0, 200000), start.pathname + start.search)) return cant("This site asks not to be read by a program. Upload the file instead.", "robots", 403); } catch (e) {} }
+    const got = await fetchPublic(start);
+    if (got.bad) return cant("That address led somewhere we can't follow.", "redirect");
+    const { r, u } = got, type = (r.headers.get("content-type") || "").toLowerCase(), len = Number(r.headers.get("content-length")) || 0;
+    if (r.status === 401 || r.status === 403) return cant("The site wouldn't let us in. Upload the file instead.", "refused");
+    if (!r.ok) return cant(r.status === 404 ? "There's no page at that address." : "The site didn't answer properly.", "status_" + r.status);
+    const isPdf = /pdf/.test(type) || /\.pdf($|\?)/i.test(u.pathname), isImg = /^image\/(jpe?g|png|webp)/.test(type);
+    if (isPdf || isImg) {
+      if (len > FETCH_MAX_FILE) return cant("That file is too large to read from the web. Download it and upload it instead.", "too_large", 413);
+      const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length > FETCH_MAX_FILE) return cant("That file is too large to read from the web. Download it and upload it instead.", "too_large", 413);
+      let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      const name = decodeURIComponent(u.pathname.split("/").pop() || "").slice(0, 80) || (isPdf ? "file.pdf" : "picture");
+      return json(200, { kind: isPdf ? "pdf" : "image", url: u.href, name, type: isPdf ? "application/pdf" : type.split(";")[0], data: btoa(bin), size: buf.length });
+    }
+    if (!/html|text\/plain|xml/.test(type)) return cant("That address isn't a page or a file we can read.", "type");
+    if (len > FETCH_MAX_PAGE) return cant("That page is too large to read.", "too_large", 413);
+    const html = (await r.text()).slice(0, FETCH_MAX_PAGE), parts = /html|xml/.test(type) || /<html|<body|<div/i.test(html) ? pageParts(html, u.href) : { title: "", text: html.slice(0, FETCH_TEXT), links: [] };
+    // Nothing to read but scripts: the page is drawn in the browser, so it is opened in one where that is set up.
+    if (parts.text.trim().length < RENDER_UNDER && /<script\b/i.test(html)) {
+      const d = await renderPage(env, u);
+      if (d && d.html) { const drawn = pageParts(d.html, d.u.href); if (drawn.text.trim().length > parts.text.trim().length) return json(200, { kind: "page", url: d.u.href, host: d.u.hostname.replace(/^www\./, ""), ...drawn, rendered: true, ...(env.AGENCY_COSTS === "0" ? {} : { browserMs: d.ms }) }); }
+      return json(200, { kind: "page", url: u.href, host: u.hostname.replace(/^www\./, ""), ...parts, scripted: true, renderWhy: (d && d.why) || "empty" }); // why the browser gave nothing: unset, status_NNN, answer, timeout, unreachable, empty
+    }
+    return json(200, { kind: "page", url: u.href, host: u.hostname.replace(/^www\./, ""), ...parts });
+  } catch (e) {
+    return cant(e && e.name === "AbortError" ? "The site took too long to answer." : "The site couldn't be reached.", "unreachable");
+  }
+}
+
+/* Whose briefs a prospect's brief holds, for the index: "" for the main agency's own, then each other agency's id. */
+function agencyBriefKeys(brief) {
+  if (!brief) return [];
+  const others = brief.others && typeof brief.others === "object" && !Array.isArray(brief.others) ? Object.keys(brief.others).slice(0, 20) : [];
+  return [...(brief.venue ? [""] : []), ...others];
+}
+
+async function handleAgency(request, env) {
+  const users = agencyUsers(env);
+  // Set but unreadable is said plainly (smart quotes or a missing brace are easy to paste in): it would otherwise look switched off.
+  if (!users && String(env.AGENCY_USERS || "").trim()) return json(503, { error: "The shared space's sign-ins couldn't be read: AGENCY_USERS must be JSON like {\"name\": \"password\"}.", code: "agency_users_invalid" });
+  if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  const who = agencyUser(request, users);
+  if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
+  const raw = await request.text();
+  if (raw.length > AGENCY_MAX_BYTES) return json(413, { error: "That prospect is too large to save.", code: "body_too_large" });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
+  const fail = async (r) => json(502, { error: "The prospects couldn't be reached just now.", code: "db", detail: (await r.text().catch(() => "")).slice(0, 200) });
+  try {
+    if (b.op === "login") return json(200, { user: who });
+    // The Prospects menu's index: names and counts, never the lists, so dozens of prospects cost a few kilobytes.
+    if (b.op === "index") {
+      const r = await db(env, "agency_prospects?select=id,name,city,wines,dishes,briefs,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=1000");
+      return r.ok ? json(200, { user: who, prospects: await r.json() }) : fail(r);
+    }
+    // One prospect in full, when it is opened.
+    if (b.op === "get") {
+      if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}&select=id,name,city,prospect,brief,briefs,added_by,updated_by,created_at,updated_at`);
+      if (!r.ok) return fail(r);
+      const row = (await r.json())[0];
+      return row ? json(200, { prospect: row }) : json(404, { error: "That prospect has been removed.", code: "gone" });
+    }
+    // Every prospect in full: what devices from before the index asked for. Kept until they've all updated.
+    if (b.op === "list") {
+      const r = await db(env, "agency_prospects?select=id,name,city,prospect,brief,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=200");
+      return r.ok ? json(200, { user: who, prospects: await r.json() }) : fail(r);
+    }
+    if (b.op === "save") {
+      const p = b.prospect, s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
+      if (!AGENCY_ID_RE.test(String(b.id || "")) || !p || typeof p !== "object" || !p.venue || !Array.isArray(p.wines)) return json(400, { error: "That isn't a prospect." });
+      const name = s(p.venue.name, 160); if (!name) return json(400, { error: "A prospect needs a name." });
+      const had = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}&select=id`);
+      if (!had.ok) return fail(had);
+      const exists = (await had.json()).length > 0, row = { name, city: s(p.venue.city, 120), prospect: p, wines: p.wines.length, dishes: Array.isArray(p.dishes) ? p.dishes.length : 0, updated_by: who, updated_at: new Date().toISOString() };
+      if ("brief" in b) { row.brief = b.brief && typeof b.brief === "object" ? b.brief : null; row.briefs = agencyBriefKeys(row.brief); }
+      const r = exists ? await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify(row) })
+        : await db(env, "agency_prospects", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ ...row, id: b.id, added_by: who }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, id: b.id, updated_at: out.updated_at || row.updated_at, added_by: out.added_by || who });
+    }
+    // The agency's catalogues, one per market (agency_catalogues, agency_catalogue_items; filled by
+    // scripts/agency-catalogue-load.mjs): which markets there are, and one market's catalogue as the app reads it.
+    if (b.op === "markets") {
+      const r = await db(env, "agency_catalogues?select=agency,market,name,items,wines,spirits,updated_at&order=items.desc&limit=400");
+      return r.ok ? json(200, { markets: await r.json() }) : fail(r);
+    }
+    if (b.op === "catalogue") {
+      const agency = String(b.agency || ""), market = String(b.market || "");
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !/^[A-Z0-9-]{1,12}$/.test(market)) return json(400, { error: "Bad request." });
+      const head = await db(env, `agency_catalogues?agency=eq.${agency}&market=eq.${market}&select=meta,updated_at`);
+      if (!head.ok) return fail(head);
+      const row = (await head.json())[0];
+      if (!row) return json(404, { error: "That catalogue isn't loaded.", code: "no_catalogue" });
+      const items = [];
+      for (let from = 0; from < AGENCY_CATALOGUE_MAX; from += 1000) {
+        const r = await db(env, `agency_catalogue_items?agency=eq.${agency}&market=eq.${market}&select=item&order=id&limit=1000&offset=${from}`);
+        if (!r.ok) return fail(r);
+        const page = await r.json(); page.forEach((x) => items.push(x.item));
+        if (page.length < 1000) break;
+      }
+      return json(200, { agency: row.meta, items, updated_at: row.updated_at });
+    }
+    // The team's own feedback on the interface (seller-feedback.js, agency_feedback): a note and where it was left.
+    if (b.op === "feedback_add") {
+      const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n), note = String(b.note || "").trim().slice(0, 40000);
+      if (!note) return json(400, { error: "Write a note first." });
+      const ctx = b.context && typeof b.context === "object" && !Array.isArray(b.context) ? Object.fromEntries(Object.entries(b.context).slice(0, 12).map(([k, v]) => [s(k, 30), s(v, 200)]).filter(([k, v]) => k && v)) : {};
+      const r = await db(env, "agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: s(b.tab, 40), target: s(b.target, 400), snippet: s(b.snippet, 400), context: ctx, added_by: who }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, id: out.id, created_at: out.created_at });
+    }
+    if (b.op === "feedback_list") {
+      const r = await db(env, "agency_feedback?select=id,note,status,tab,target,snippet,context,added_by,done_by,created_at,done_at&order=created_at.desc&limit=500");
+      return r.ok ? json(200, { feedback: await r.json() }) : fail(r);
+    }
+    if (b.op === "feedback_set") {
+      const done = b.status === "done";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(b.id || "")) || (!done && b.status !== "open")) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_feedback?id=eq.${b.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ status: done ? "done" : "open", done_by: done ? who : "", done_at: done ? new Date().toISOString() : null }) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+    // What the team adds about an agency's own wines and houses (agency_notes; SellerShared in seller-cloud.js):
+    // a wine's story and a producer's positioning, one row per agency, kind and key, the later save winning.
+    if (b.op === "notes_list") {
+      const r = await db(env, "agency_notes?select=agency,kind,key,value,updated_by,updated_at&order=updated_at.desc&limit=5000");
+      if (!r.ok) return fail(r);
+      // What a search cost is Vinterest's own business: it never leaves the Worker.
+      // Nor does what a prospect cost to run (kind cost; seller-costs.js), once AGENCY_COSTS is "0": until then everyone who can sign in is Vinterest's own team.
+      const costs = env.AGENCY_COSTS !== "0";
+      return json(200, { costs, notes: (await r.json()).filter((n) => costs || n.kind !== "cost").map((n) => (n.kind === "acclaim" && n.value ? { ...n, value: { items: n.value.items || [], at: n.value.at || null } } : n)) });
+    }
+    // A wine's critics' scores and awards (seller-acclaim.js): the shared record when there is one, else one web
+    // search, cleaned and stored, found or not, so the next rep's brief has it with no search.
+    if (b.op === "acclaim_find") {
+      const agency = String(b.agency || ""), key = String(b.key || ""), w = b.wine && typeof b.wine === "object" ? b.wine : {};
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !key || key.length > 200 || !_clean(w.name) && !_clean(w.producer)) return json(400, { error: "Bad request." });
+      const had = await db(env, `agency_notes?agency=eq.${agency}&kind=eq.acclaim&key=eq.${encodeURIComponent(key)}&select=value,updated_at`);
+      if (!had.ok) return fail(had);
+      const row = (await had.json())[0], pub = (v) => ({ items: (v && v.items) || [], at: (v && v.at) || null });
+      if (row && row.value && Date.now() - (Number(row.value.at) || 0) < ACCLAIM_FRESH_MS) return json(200, { value: pub(row.value), cached: true });
+      // The web search is off unless ACCLAIM_SEARCH is "1" (Carey, 6 Dec 2026: held while testing). What was found before is still served.
+      if (env.ACCLAIM_SEARCH !== "1") return json(200, row && row.value ? { value: pub(row.value), cached: true } : { off: true });
+      if (!env.ANTHROPIC_API_KEY) return json(503, { error: "The search isn't set up.", code: "no_key" });
+      const found = await acclaimSearch(w, env);
+      if (found.error) return json(502, { error: "The search couldn't be run just now.", code: "search_failed" });
+      const value = { items: found.items, at: Date.now(), usage: found.usage };
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ agency, kind: "acclaim", key, value, updated_by: who, updated_at: new Date().toISOString() }) });
+      if (!r.ok) return fail(r);
+      return json(200, { value: pub(value), cached: false, ...(env.AGENCY_COSTS !== "0" ? { usage: found.usage } : {}) });
+    }
+    if (b.op === "notes_save") {
+      const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;
+      const fits = kind === "story" ? v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 12000
+        : kind === "position" ? v === null || AGENCY_TIERS.includes(v)
+        // Agency Priority (seller-priority.js): a brand priority is b:<producer> and true; a wine's flags are w:<id> and {incentive, margin}. Null takes it back.
+        // What a prospect cost to run, one row per prospect and device (seller-costs.js): Vinterest's own ledger.
+        : kind === "cost" ? agency === "all" && /^[^@]{1,150}@[a-z0-9]{6,40}$/.test(key) && v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 20000
+        : kind === "priority" ? v === null || (key.startsWith("b:") ? v === true : key.startsWith("w:") && typeof v === "object" && !Array.isArray(v) && Object.keys(v).every((k) => ["incentive", "margin"].includes(k) && v[k] === 1)) : false;
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !key || key.length > 200 || !fits) return json(400, { error: "Bad request." });
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify({ agency, kind, key, value: v, updated_by: who, updated_at: new Date().toISOString() }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, updated_at: out.updated_at || null });
+    }
+    if (b.op === "remove") {
+      if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "DELETE" });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+  } catch (e) { return json(502, { error: "The prospects couldn't be reached just now.", code: "db" }); }
+  return json(400, { error: "Bad request." });
+}
+
 async function handleStt(request, env) {
   if (!env.ELEVENLABS_API_KEY) return json(404, { enabled: false, error: "Speech to text isn't set up on the server.", code: "stt_off" });
   if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
@@ -481,7 +848,10 @@ async function handleTts(request, env, ctx) {
   const speed = Math.min(1.2, Math.max(0.7, Number(slow ? env.TTS_SLOW || 0.8 : env.TTS_SPEED || 0.9) || 0.9));
   const list = provider === "elevenlabs" && env.ELEVENLABS_VOICES ? String(env.ELEVENLABS_VOICES).split(",").map(x => x.trim()).filter(Boolean) : TTS_VOICES[provider];
   const voice = list[Math.abs(parseInt(body.voice, 10) || 0) % list.length];
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(provider + "|" + voice + "|" + (provider === "elevenlabs" ? (env.ELEVENLABS_MODEL || "eleven_v4") : "") + "|" + speed + "|" + spoken));
+  // Agency's Podglass asks as `for: "agency"` and takes AGENCY_TTS_MODEL when it's set, so its narration can run on a
+  // cheaper model without changing the guest's voice in Teams. The request only picks between the server's own two.
+  const elModel = (body && body.for === "agency" && env.AGENCY_TTS_MODEL) || env.ELEVENLABS_MODEL || "eleven_v4";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(provider + "|" + voice + "|" + (provider === "elevenlabs" ? elModel : "") + "|" + speed + "|" + spoken));
   // The model is in the key, so changing ELEVENLABS_MODEL is heard at once rather than after a month of old clips.
   const id = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
   const cacheKey = new Request("https://tts.cache.vinterest/" + id);
@@ -491,7 +861,7 @@ async function handleTts(request, env, ctx) {
   try {
     up = provider === "elevenlabs"
       ? await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-          body: JSON.stringify({ text: spoken, model_id: env.ELEVENLABS_MODEL || "eleven_v4", voice_settings: { stability: 0.6, similarity_boost: 0.75, speed } }) })
+          body: JSON.stringify({ text: spoken, model_id: elModel, voice_settings: { stability: 0.6, similarity_boost: 0.75, speed } }) })
       : await fetch("https://api.openai.com/v1/audio/speech", { method: "POST", headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
           body: JSON.stringify({ model: env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts", voice, input: spoken, response_format: "mp3", speed, instructions: slow ? "Say this name slowly and clearly, the way a teacher models a pronunciation, then stop." : "You are a relaxed diner at a restaurant table, talking to your server. Natural, warm, conversational and unhurried, with natural pauses; not a narrator." }) });
   } catch (e) { return json(502, { error: "The voice service couldn't be reached.", code: "tts_unreachable" }); }
@@ -500,7 +870,7 @@ async function handleTts(request, env, ctx) {
     return json(502, { error: "The voice service didn't answer.", code: "tts_failed", status: up.status, detail }); }
   const audio = await up.arrayBuffer();
   if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(cacheKey, new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=2592000" } })));
-  return cors(new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "x-tts": provider, "x-tts-model": provider === "elevenlabs" ? (env.ELEVENLABS_MODEL || "eleven_v4") : (env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts") } }));
+  return cors(new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "x-tts": provider, "x-tts-model": provider === "elevenlabs" ? elModel : (env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts") } }));
 }
 
 function originAllowed(origin) {
@@ -584,7 +954,7 @@ async function handleClaude(request, env, ctx) {
   const cap = thinkingCap(model, purpose, purposeCap);
   const max_tokens = Math.min(Number(payload.max_tokens) || cap, cap);
 
-  const opts = modelOptions(model, purpose, env);
+  const opts = modelOptions(model, purpose, env, payload.lean === true);
   try {
     const started = Date.now();
     const r = await fetch("https://api.anthropic.com/v1/messages", {

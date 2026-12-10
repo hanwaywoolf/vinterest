@@ -52,24 +52,25 @@ These are Carey's decisions. The website must not contradict them.
 | Seller's own reading of a prospect | A style and shop price for each wine and the list's pours for each dish, worked out from the upload alone |
 | Fit score | Each portfolio bottle scored for this prospect, with every reason and what it rests on |
 | Price landing | Where a bottle would sit on the prospect's list, by bottle and glass, at their own multiple |
-| Shortlist | The best eight bottles, no more than two from one producer, one per opening |
+| Shortlist | Every bottle that fits well enough, best first, no more than two from one producer and one per opening; up to twelve |
 | Visit brief | Written for the prospect by Vinny: openings, one thing to say, pitch, dish lines, objections |
 | Checks on the writing | A made-up price, a sales claim, a repeated phrase or the wrong voice never reaches the rep |
 | What to bring | The bottles to taste, filtered by fit, with what to chill and what isn't in the warehouse |
 | Catalogue | Every listing, filterable, each opening a wine card with taste profile and how to talk about it |
 | Cheat sheet | One printable page for the meeting |
-| Ask Vinny | A question box on every page: a two-second answer to say out loud, from what Vinterest holds |
+| Ask Vinny | A question box on every page: a two-second answer to say out loud, from what Vinterest holds, with our bottles as buttons that open each one |
+| Prospect upload | The rep uploads a wine list, menu and cocktail list (PDF or photos), checks what was read, and gets the brief. Kept with its brief and listed under Prospects; signed in, it's on any device and colleagues see it (one shared workspace for now); no web address yet |
 
 ### Designed, not built
 
 | Feature | Notes |
 |---|---|
-| Prospect intake | The rep uploads a list and menu (PDF or a web address) and gets a brief. Today the one prospect is loaded from files |
+| Prospect intake, the rest | A web address instead of a file |
 | Buyer role-play | The rep practises the pitch against Vinny playing the buyer, as Teams' guest at the table does |
 | Objection drills and quizzes | Short practice on the portfolio and on the brief |
 | Visit outcomes | What was tasted, what the buyer said, what was ordered. The route to a real propensity score |
 | Leave-behind | A one-page PDF for the buyer: the wines, where they'd sit, the glass price |
-| Accounts and server storage | An agency's prices, stock and customers never live on a device. Nothing is stored yet |
+| Accounts | Each agency signing in to its own space and seeing only its own prospects. Today prospects are on the server in one shared workspace behind a login |
 | A knowledge store that learns | What Vinny is asked and answers, indexed and reused. Needs the server |
 
 ### Ideas

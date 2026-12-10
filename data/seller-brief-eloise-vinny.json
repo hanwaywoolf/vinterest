@@ -15,7 +15,6 @@
   "glass:fizz": "You sell five Champagnes and traditional-method bottles, the Ca' del Bosco Franciacorta among them, yet the only bubbles poured by the glass is the Serenissima at $16. Bottle-fermented sparkling is off the table for anyone ordering one glass.",
   "glass:sweet": "Each of your three desserts serves two, and the Nairac is the single sweet pour beside them. Once a table has had a Sauternes, there is nothing different to offer for a second round.",
   "call:cab": "Your only New World Cabernets are Crown Point at $460 and Staglin at $930, well above where most of your reds sit, around $173. Below that, a Cabernet drinker gets Bordeaux, the Camino Salva at $84, or nothing.",
-  "window:w-tenuta-santome-tai-bianco-parcel-368": "Your Tenuta Santomè Tai Bianco Parcel #368 is a 2017 white at $110, and it was at its best up to 2022. That slot wants a younger white at about the same price.",
   "mix:Sicily|White": "35 of your 76 wines are Italian, drawn from 11 regions, yet there's no white from Sicily. The nearest southern white you have is the Feudi di San Gregorio Greco di Tufo at $80."
  },
  "bottles": {
@@ -422,5 +421,64 @@
   "cache_read": 35607,
   "out": 36587,
   "calls": 4
- }
+ },
+ "spirits": {
+  "a-356857": {
+   "say": "You already pour Hine Rare VSOP at $20, next to the Hennessy VSOP. The same house makes H by Hine VSOP, a younger and brighter Cognac with jasmine and fresh apricot, if you want a second Hine on the shelf.",
+   "against": {
+    "kind": "ours",
+    "cost": "$129.50"
+   }
+  },
+  "a-27099": {
+   "say": "Your digestifs run from Cynar and Averna to Amaro Nonino, with nothing anise-led among them. Cavino Ouzo Romios from Greece would give you that, at $29.40 a bottle and $1.28 for each ounce you pour.",
+   "against": {
+    "kind": "missing",
+    "cost": "$29.40"
+   }
+  },
+  "a-30975": {
+   "say": "You carry Irish, Canadian, Japanese and Scotch whisky but not one bourbon. Brother's Bond Straight Bourbon brings honey, toasted grain and dried fruit, and it would sit well with a guest ordering the 10oz steak frites. It costs $74.05 a bottle.",
+   "against": {
+    "kind": "missing",
+    "cost": "$74.05"
+   }
+  },
+  "a-36245": {
+   "say": "Screech is an amber Canadian rum with brown sugar, toffee and a touch of brine, a darker style to stand beside your Gosling's Black Seal and Appleton Estate Signature. Each ounce costs you $1.18.",
+   "against": {
+    "kind": "swap",
+    "cost": "$29.50"
+   }
+  },
+  "a-21976": {
+   "say": "Benromach 10 Year Old is a single malt at 43% with green apple, dark honey and gentle smoke, sitting in style between your Glenlivet 12 and Laphroaig Quarter Cask. You pay $2.78 an ounce.",
+   "against": {
+    "kind": "swap",
+    "cost": "$69.50"
+   }
+  },
+  "a-21574": {
+   "say": "H by Hine VSOP is a lighter, floral Cognac with white flowers and apricot, a different style from the Hennessy VSOP and Hine Rare VSOP you list at $20. Your cost works out to $3.20 per ounce.",
+   "against": {
+    "kind": "swap",
+    "cost": "$79.95"
+   }
+  },
+  "a-35979": {
+   "say": "GlenAllachie 12 Year Old is the same age as your Glenfiddich, Glenlivet and Glenmorangie twelves, bottled at 46% with butterscotch, raisin and mocha. It is $106.60 a bottle, and you get 23 pours from it.",
+   "against": {
+    "kind": "swap",
+    "cost": "$106.60"
+   }
+  },
+  "a-32264": {
+   "say": "The oldest age statement among your Scotches is Lagavulin 16. Benromach 40 Year Old spent its years in first-fill Oloroso sherry casks and costs $5,050.60 a bottle, a rare pour for a table sharing the 42oz côte de boeuf.",
+   "against": {
+    "kind": "swap",
+    "cost": "$5,050.60"
+   }
+  }
+ },
+ "spiritsWritten": "2026-12-01"
 }
