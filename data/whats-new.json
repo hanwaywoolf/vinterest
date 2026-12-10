@@ -21,6 +21,12 @@
           "title": "See where a wine sits",
           "text": "The map in each scan story now shows the wine regions around it, so Chablis sits between Champagne and Burgundy.",
           "open": null
+        },
+        {
+          "icon": "camera",
+          "title": "Better at reading labels",
+          "text": "St. Julien, Rasteau, Côtes de Bourg and more now count under their region, and local grape names like Rolle or Kékfrankos group with the grape you know.",
+          "open": null
         }
       ]
     },
