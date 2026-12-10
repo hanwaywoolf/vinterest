@@ -203,10 +203,11 @@ test('one name per grape: WineDNA, Learn unlocks, articles and XP agree', async 
       .map((g) => [WineDNA.grape(g), GrapeUnlocks.key(g)]);
     return { self, syn, labels };
   });
-  // Every Learn grape keeps its own name, and every synonym lands on a Learn grape, except two
-  // that aren't among the 50 (so they have no quiz, and nothing to disagree with).
+  // Every Learn grape keeps its own name, and every synonym lands on a Learn grape, except these
+  // that aren't among the 50 (so they have no quiz, and nothing to disagree with): local names a
+  // wine list prints (Jaen, Garnacha Blanca, Meunier, Prosecco) group with their variety all the same.
   expect(out.self).toEqual([]);
-  expect(out.syn.sort()).toEqual(['Blaufränkisch', 'Plavac Mali']);
+  expect(out.syn.sort()).toEqual(['Blaufränkisch', 'Glera', 'Grenache Blanc', 'Mencía', 'Pinot Meunier', 'Plavac Mali']);
   expect(out.labels).toEqual([
     ['Pinot Grigio', 'Pinot Grigio'], ['Pinot Grigio', 'Pinot Grigio'], ['Pinot Grigio', 'Pinot Grigio'], ['Syrah', 'Syrah'],
     ['Gewürztraminer', 'Gewürztraminer'], ['Albariño', 'Albariño'], ['Mourvèdre', 'Mourvèdre'], ['Primitivo', 'Primitivo'], ['Zinfandel', 'Zinfandel'],
