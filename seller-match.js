@@ -125,7 +125,8 @@ const SellerCatalogue = {
 
 const SellerMatch = {
   _m(x){ return TeamBuyer._m(x); },
-  _norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); },
+  _norm(s){ s=String(s||''); const M=this._normMemo||(this._normMemo=new Map()); let v=M.get(s);
+    if(v===undefined){ v=s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); if(M.size>50000) M.clear(); M.set(s,v); } return v; },
   HOUSE_STOP:new Set(['tenuta','tenute','domaine','domaines','chateau','bodegas','bodega','cantine','cantina','casa','wines','wine','estates','estate','family','vineyards','the','di','de','del','des','les','la','le','et','and','vins','vini','porto','cognac','distilling','liquor','corp']),
   _tokens(s){ return this._norm(s).split(' ').filter(t=>t.length>3&&!this.HOUSE_STOP.has(t)); },
   venue(){ return TeamData.get().venue||{}; },
@@ -147,7 +148,12 @@ const SellerMatch = {
   wide(region){ const R=this.places().R[region]; return !!(R&&R.wide); },
   /* The most specific place the table finds for a wine: the appellation first, then the sub-region, the region and the
      name, the longest spelling inside each, in the wine's own country. */
-  place(x,o){ const P=this.places(), c=x.country; let wide=null;
+  /* Remembered by what it reads: every catalogue wine is shaped again and again as the brief is worked out, and the
+     scan over the table's few hundred spellings was most of the time Agency took to open on a phone. */
+  place(x,o){ const key=[x.appellation,x.sub,x.sub_region,x.region,x.name,x.country].join('\u0001'), M=this._placeMemo||(this._placeMemo=new Map());
+    let hit=M.get(key); if(!hit){ const f={}; hit={k:this._place(x,f),field:f.field}; M.set(key,hit); }
+    if(o&&hit.field) o.field=hit.field; return hit.k; },
+  _place(x,o){ const P=this.places(), c=x.country; let wide=null;
     for(const [i,f] of [x.appellation,x.sub,x.sub_region,x.region,x.name].entries()){ if(!f) continue; const t=' '+this._pnorm(f)+' ';
       // A real place anywhere beats a wide one: "Nemea" in the name over "Peloponnese" in the region.
       for(const e of P.ix){ if(!t.includes(' '+e.t+' ')||!this._sameCountry(e.c,c)) continue; if(!P.R[e.k].wide){ if(o) o.field=i===4?'name':'place'; return e.k; } if(!wide) wide=e.k; } }
