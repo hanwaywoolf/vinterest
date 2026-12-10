@@ -15,7 +15,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const [PW, PHH] = (process.env.VS_SIZE || '390x844').split('x').map(Number);
 const OUT = path.join(ROOT, process.env.VS_OUT || 'video/vs'), PORT = 4190;
 // kind: its loop in seconds, as the website plays it (data-loop in site/index.html).
-const KINDS = { vsquiz: 46, vsshape: 17, vsblind: 17, vspalate: 34, vsmatch: 11, vsrules: 10, vinny: 13, vshub: 38, reveal: 60 };
+const KINDS = { vsquiz: 46, vsshape: 17, vsblind: 17, vspalate: 34, vsmatch: 11, vsrules: 10, vinny: 13, vshub: 38, reveal: 60, vsscript: 14, vsarticle: 31 };
 const only = process.argv.slice(2);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
