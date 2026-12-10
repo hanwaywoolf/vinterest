@@ -43,9 +43,10 @@ function _SScore({f,small,onTap,on}){ const T=useTheme(), s=small?(onTap?54:46):
   const two=!!f.v2, box=(n,cap,testid)=>{ const col=n==null?T.mid:_sFit(n); return <div data-testid={testid} data-score={n==null?'':n} style={{width:s,height:s,flexShrink:0,border:`1px solid ${n==null?_sLine:col}`,background:n==null?'transparent':col.replace('hsl','hsla').replace(')',on?',0.24)':',0.12)'),display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:small?2:3}}>
     <span style={{fontSize:small?'19px':'27px',fontWeight:500,fontFamily:C.P,color:col,lineHeight:1}}>{n==null?'–':n}</span>{cap&&<span style={{..._sCaps,fontSize:'9px',letterSpacing:'.08em',color:n==null?T.mid:T.ink2}}>{cap}</span>}</div>; };
   const label=two?`Bottle list fit ${f.list} out of 100. By the glass ${f.btg?f.btg.score+' out of 100':'not a pour here'}.`:`Fit ${f.score} out of 100: ${f.word}`;
-  return <div data-testid="seller-score" data-score={f.score} aria-label={onTap?`${label} ${on?'Hide':'Show'} how it scores`:label} {...(onTap?{role:'button',tabIndex:0,'aria-expanded':!!on,onClick:onTap,onKeyDown:key}:{})} style={{display:'flex',gap:4,flexShrink:0,cursor:onTap?'pointer':'default',position:'relative'}}>
-    {two?<>{box(f.list,'List','seller-score-list')}{box(f.btg?f.btg.score:null,'Glass','seller-score-glass')}</>:box(f.score,onTap?null:small?null:'Fit')}
-    {onTap&&<span data-testid="seller-score-why" style={{..._sCaps,fontSize:'9px',color:T.ink2,position:'absolute',left:0,right:0,bottom:-14,textAlign:'center'}}>{on?'Hide':'Why'}</span>}</div>; }
+  return <div data-testid="seller-score" data-score={f.score} aria-label={onTap?`${label} ${on?'Hide':'Show'} how it scores`:label} {...(onTap?{role:'button',tabIndex:0,'aria-expanded':!!on,onClick:onTap,onKeyDown:key}:{})} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:8,flexShrink:0,cursor:onTap?'pointer':'default'}}>
+    <div style={{display:'flex',gap:4}}>{two?<>{box(f.list,'List','seller-score-list')}{box(f.btg?f.btg.score:null,'Glass','seller-score-glass')}</>:box(f.score,onTap?null:small?null:'Fit')}</div>
+    {/* In the flow under the boxes, never laid over the line below them (Carey, 10 Dec 2026: it was too tight). */}
+    {onTap&&<span data-testid="seller-score-why" style={{..._sCaps,fontSize:'10px',color:T.ink2,lineHeight:1}}>{on?'Hide ▴':'Why ▾'}</span>}</div>; }
 /* A buying profile as a point on a range: five named stops on a hairline that warms from copper to gold, lit up to a
    glowing marker that can sit between two. It is a place, never a grade, so nothing here runs red to green. Where the
    program buys across several strategies (`mix`), each stop shows its share. */
@@ -318,13 +319,18 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
 function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [why,setWhy]=React.useState(false), i=f.item, P=f.pitch, ref=React.useRef(null), [r2,w]=_c2Width(), cols=w>=820?4:w>=480?2:1;
   React.useEffect(()=>{ if(focus&&ref.current&&ref.current.scrollIntoView) ref.current.scrollIntoView({block:'start'}); },[focus]);
   const holds=[P.story.length?`the pitch`:null,P.pairings.length?`${P.pairings.length} dish${P.pairings.length===1?'':'es'}`:null,`${f.reasons.length} reasons`,P.objections.length?`${P.objections.length} objection${P.objections.length===1?'':'s'}`:null].filter(Boolean).join(' · ');
+  const tags=<><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}<SellerPriorityTags f={f} shown={P.primary&&P.primary.tag}/></>;
   const seg=(on,label,tid)=><span role="button" data-pill data-testid={tid} aria-pressed={on} onClick={()=>{ if(!on) toggle(); }} style={{..._sCaps,fontSize:'11px',padding:phone?'11px 12px':'6px 10px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink2,cursor:on?'default':'pointer',whiteSpace:'nowrap'}}>{label}</span>;
   return <div ref={ref} data-testid="seller-bottle" data-id={i.id} data-view={shut?'summary':'full'} style={{border:`1px solid ${focus?_alpha(acc,0.5):_sLine}`,background:'rgba(255,255,255,0.025)',padding:phone?'16px 14px':'20px 22px',..._sRule(T,i.type)}}><div ref={r2}>
     <div style={{display:'flex',gap:16,alignItems:'flex-start',flexWrap:'wrap'}}>
-      {phone&&shut?<_SScore f={f} onTap={()=>setWhy(v=>!v)} on={why}/>:<_SScore f={f}/>}
+      {phone?<div data-testid="seller-bottle-top" style={{display:'flex',gap:12,alignItems:'flex-start',justifyContent:'space-between',flexBasis:'100%'}}>
+        {shut?<_SScore f={f} onTap={()=>setWhy(v=>!v)} on={why}/>:<_SScore f={f}/>}
+        {/* On a phone the verdict and the pills sit top right, opposite the scores, so the name has the card's width. */}
+        <div style={{display:'flex',gap:8,alignItems:'center',justifyContent:'flex-end',flexWrap:'wrap',minWidth:0}}>{tags}</div>
+      </div>:<_SScore f={f}/>}
       <div style={{flex:'1 1 240px',minWidth:0}}>
-        <div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}><span style={{..._sCaps,color:_sFit(f.score)}}>{f.word}</span>{P.primary&&<_STag text={P.primary.tag} tone={_S_TONE[P.primary.kind]}/>}{f.added&&<span data-testid="seller-bottle-added"><_STag text="Added by you"/></span>}<SellerPriorityTags f={f} shown={P.primary&&P.primary.tag}/></div>
-        <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:5,padding:phone?'5px 0':0,cursor:'pointer'}}>{_sName(i)}</div>
+        {!phone&&<div style={{display:'flex',gap:10,alignItems:'baseline',flexWrap:'wrap'}}>{tags}</div>}
+        <div role="button" data-testid="seller-bottle-name" onClick={()=>open(i.id)} style={{fontSize:phone?19:22,fontWeight:300,fontFamily:C.P,lineHeight:1.2,marginTop:phone?0:5,padding:phone?'5px 0':0,cursor:'pointer'}}>{_sName(i)}</div>
         <div style={{fontSize:14,fontFamily:C.P,color:T.mid,marginTop:4,lineHeight:1.45}}>{SellerMatch.placeLine(i)}{f.shape.grapes.length?` · ${f.shape.grapes.slice(0,3).join(', ')}`:''}{i.basis.grapes==='estimate'?' (typical, not on the sheet)':''} · {i.listingLabel}</div>
       </div>
       <div style={{display:'flex',flexDirection:phone?'row':'column',alignItems:phone?'center':'flex-end',justifyContent:'space-between',gap:10,flexShrink:0,flexBasis:phone?'100%':'auto'}}>
