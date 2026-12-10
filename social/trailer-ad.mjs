@@ -40,12 +40,12 @@ const MID = PT + REST.h / 2, ZY = 950;
 // recording holds the story with.
 const C = (t, z = 1, fx = 0.5, fy = 0.5, cy = MID, ry = -13) => [t, z, fx, fy, CX, cy, ry];
 const SHOTS = [
-  { t0: 6, t1: 17, k: 'The scan', mask: true, green: [3.3, 5.2],
-    segs: [['reveal', 2.4, 6.2, 2.1], ['reveal', 6.4, 10.8, 1.35], ['reveal', 12.6, 17, 2.6], ['reveal', 20, 23.4, 2.6], ['reveal', 28.2, 31.8, 2.4], ['reveal', 39.4, 46.6, 3.2]],
-    lines: [[0, 1.9, 'Scan <b>any</b> bottle.'], [1.9, 5.2, 'Get <b>your</b> match.'], [5.2, 9.2, 'Then its whole <b>story.</b>'], [9.2, 11, 'Rate it. It gets <b>sharper.</b>']],
-    tags: [[3.2, 5.2, 'From your ratings. Nobody else’s.'], [5.6, 6.9, 'How it’ll taste'], [6.9, 8.1, 'Its grape'], [8.1, 9.2, 'Where it’s from']],
-    cam: [C(0, 1, 0.5, 0.5, MID, -16), C(1.7, 1, 0.5, 0.5, MID, -10), C(2.7, 1.5, 0.5, A(0.44), ZY, -3), C(5.0, 1.58, 0.5, A(0.46), ZY, 3),
-      C(5.6, 1.3, 0.5, A(0.42), ZY, 8), C(9.1, 1.36, 0.5, A(0.42), ZY, -6), C(9.7, 1.32, 0.5, A(0.4), ZY, -3), C(11, 1.4, 0.5, A(0.4), ZY, 2)] },
+  { t0: 6, t1: 17, k: 'The scan', mask: true, green: [3.0, 4.6],
+    segs: [['reveal', 2.4, 6.2, 2.4], ['reveal', 6.4, 10.6, 1.4], ['reveal', 12.6, 16.6, 2.9], ['reveal', 20, 23.2, 2.7], ['reveal', 28.2, 31.6, 2.6], ['reveal', 41.5, 49, 3]],
+    lines: [[0, 1.6, 'Scan <b>any</b> bottle.'], [1.6, 4.6, 'Get <b>your</b> match.'], [4.6, 8.45, 'Then its whole <b>story.</b>'], [8.45, 11, 'Rate it. It gets <b>sharper.</b>']],
+    tags: [[2.9, 4.6, 'From your ratings. Nobody else’s.'], [4.9, 5.95, 'How it’ll taste'], [6.0, 7.15, 'Its grape'], [7.2, 8.45, 'Where it’s from']],
+    cam: [C(0, 1, 0.5, 0.5, MID, -16), C(1.5, 1, 0.5, 0.5, MID, -10), C(2.4, 1.5, 0.5, A(0.44), ZY, -3), C(4.4, 1.58, 0.5, A(0.46), ZY, 3),
+      C(5.0, 1.3, 0.5, A(0.42), ZY, 8), C(8.35, 1.36, 0.5, A(0.42), ZY, -6), C(8.9, 1.32, 0.5, A(0.4), ZY, -3), C(11, 1.42, 0.5, A(0.4), ZY, 2)] },
   { t0: 17, t1: 24.5, k: 'WineDNA',
     segs: [['vsrules', 0, 6.6, 1.25]],
     lines: [[0, 3.1, 'It learns <b>your</b> taste.'], [3.1, 7.5, 'And tells you what to <b>buy next.</b>']],
