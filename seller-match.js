@@ -158,7 +158,7 @@ const SellerMatch = {
   /* One shape for a wine on their list and a wine in the catalogue, under one name per grape and region (CLAUDE.md:
      "One name per thing when grouping"): Garnacha and Grenache are one grape, Barolo is Piedmont. */
   /* The guide's region a wine's own name says (Chablis, Morgon, Priorat, Barolo), or null; only in the wine's country. */
-  _UK:['united kingdom','uk','england','wales','scotland','great britain'],_US:['usa','us','united states','united states of america'],
+  _UK:['united kingdom','uk','england','wales','scotland','great britain','northern ireland'],_US:['usa','us','united states','united states of america'],
   _sameCountry(a,b){ const n=x=>String(x||'').trim().toLowerCase(), A=n(a), B=n(b); if(!A||!B||A===B) return true; return (this._UK.includes(A)&&this._UK.includes(B))||(this._US.includes(A)&&this._US.includes(B)); },
   /* Houses that make one region's wine only, beyond the guide's own classic producers (Champagne's are many, and a
      list often prints them with no region). */

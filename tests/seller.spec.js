@@ -1435,8 +1435,9 @@ test('the place table: every catalogue wine has a place, a separate appellation 
   // A sake (its "grapes" are rice) or a cider the reader filed among the wines is not a wine.
   const kept = await page.evaluate(() => SellerProspect.grapeWines({ wines: [
     { id: 'a', name: 'Junmai Daiginjo', type: 'white', grapes: ['Yamada Nishiki'] }, { id: 'b', name: 'Dry Cider', type: 'sparkling', grapes: ['Apple'] },
-    { id: 'c', name: 'Koshu', type: 'white', country: 'Japan', grapes: ['Koshu'] }, { id: 'd', name: 'Chablis', type: 'white', grapes: ['Chardonnay'] }] }).map((w) => w.id));
-  expect(kept).toEqual(['c', 'd']);
+    { id: 'c', name: 'Koshu', type: 'white', country: 'Japan', grapes: ['Koshu'] }, { id: 'd', name: 'Chablis', type: 'white', grapes: ['Chardonnay'] },
+    { id: 'e', name: 'Cava NV', type: 'sparkling', section: 'SPARKLING / CIDER', grapes: ['Xarel-lo'] }] }).map((w) => w.id));
+  expect(kept).toEqual(['c', 'd', 'e']); // the section never decides: Fat Rabbit's Cava sits under "SPARKLING / CIDER"
   expect(await page.evaluate(() => ['Central Valley', 'South Australia', 'Castilla-La Mancha', 'Delle Venezie'].every((w) => SellerMatch.vague(w, '')))).toBe(true);
   expect(await page.evaluate(() => ['Viura', 'Macabeu', 'Xarel-lo', 'Gouveio', 'Zibibbo', 'Silvaner', 'Cinsaut', 'Durif'].map((g) => WineDNA.grape(g))))
     .toEqual(['Macabeo', 'Macabeo', 'Xarel·lo', 'Godello', 'Muscat', 'Sylvaner', 'Cinsault', 'Petite Sirah']);

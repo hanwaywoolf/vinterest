@@ -38,8 +38,9 @@ const RegionQuizLedger = Object.assign(_accountStore('vinterest_region_quiz_v1')
 const Regions = {
   // "St. Julien" and "Saint-Julien" are one place: a label abbreviates Saint and Sainte, the guide spells them out.
   _norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\bst\b/g,'saint').replace(/\bste\b/g,'sainte'); },
-  // Places whose names hold another region's alias and are not in it: Porto Santo is Madeira's island, not the Douro.
-  _NOT:['porto santo'],
+  // Places whose names hold another region's alias and are not in it: Porto Santo is Madeira's island, not the Douro;
+  // Saint-Julien-en-Saint-Alban is a Rhône village, not Bordeaux's Saint-Julien.
+  _NOT:['porto santo','saint julien en saint alban'],
   _index:null,
   index(){
     if(this._index) return this._index;
