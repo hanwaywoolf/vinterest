@@ -138,12 +138,34 @@ const SellerMatch = {
   list(){ return TeamBuyer.wines(); },
   /* One shape for a wine on their list and a wine in the catalogue, under one name per grape and region (CLAUDE.md:
      "One name per thing when grouping"): Garnacha and Grenache are one grape, Barolo is Piedmont. */
+  /* The guide's region a wine's own name says (Chablis, Morgon, Priorat, Barolo), or null; only in the wine's country. */
+  _UK:['united kingdom','uk','england','wales','scotland','great britain'],_US:['usa','us','united states','united states of america'],
+  _sameCountry(a,b){ const n=x=>String(x||'').trim().toLowerCase(), A=n(a), B=n(b); if(!A||!B||A===B) return true; return (this._UK.includes(A)&&this._UK.includes(B))||(this._US.includes(A)&&this._US.includes(B)); },
+  /* Houses that make one region's wine only, beyond the guide's own classic producers (Champagne's are many, and a
+     list often prints them with no region). */
+  HOUSES:{Champagne:['Moët','Moet','Veuve Clicquot','Bollinger','Krug','Taittinger','Laurent-Perrier','Pol Roger','Louis Roederer','Roederer','Ruinart','Billecart-Salmon','Charles Heidsieck','Piper-Heidsieck','Perrier-Jouët','Perrier Jouet','Lanson','Dom Pérignon','Dom Perignon','Gosset','Deutz','Philipponnat','Jacquesson','Salon','Drappier','Nicolas Feuillatte','Mumm','Pommery','Henriot','Bruno Paillard','Ayala','Duval-Leroy','Canard-Duchêne','Thiénot','Delamotte','Egly-Ouriet','Larmandier-Bernier','Jacques Selosse','Pierre Gimonnet','Agrapart','Bérêche','Vilmart','Pierre Péters','Laherte']},
+  _houseRegion(x){ if(typeof KNOWLEDGE==='undefined') return null; const p=this._norm(x.producer||''); if(!p) return null;
+    const hit=r=>n=>{ const k=this._norm(n); return k&&(p===k||(' '+p+' ').includes(' '+k+' ')); };
+    const found=Object.entries(KNOWLEDGE.regions).filter(([r,R])=>this._sameCountry(R.country,x.country)&&((R.classicProducers||[]).some(hit(r))||(this.HOUSES[r]||[]).some(hit(r)))).map(([r])=>r);
+    return found.length===1?found[0]:null; },
+  _nameRegion(x){ if(typeof Regions==='undefined'||typeof KNOWLEDGE==='undefined') return null; let r=null; try{ r=Regions._match(x.name); }catch(e){}
+    return r&&this._sameCountry((KNOWLEDGE.regions[r]||{}).country,x.country)?r:null; },
   shape(x){ const ours=!!x.cspc, grapes=(x.grapes||[]).map(g=>WineDNA.grape(String(g).replace(/\s*\(.*\)/,''))).filter(Boolean);
     const kind=ours?x.type:TeamLearn.kindOf(x), place=ours?{region:x.appellation||x.region,sub_region:x.sub,name:x.name,country:x.country}:x;
     let region=null; try{ region=WineDNA.region(place)||null; }catch(e){}
+    // On their list the label beats the heading: the reader gives a wine the region it was printed under, or the broad
+    // one its name makes certain, so a Chablis arrives as Burgundy and a Morgon as Burgundy, while ours is read from its
+    // appellation. A name that is itself a region in the guide, in the wine's own country, is where the wine is from.
+    if(!ours&&x.name){ const r=this._nameRegion(x); if(r) region=r; }
+    // With no region printed, or only the country, a house that makes only one region's wine says where it's from:
+    // "Bollinger Special Cuvée" is a Champagne.
+    if(!ours&&(!region||this.vague(region,x.country))){ const r=this._houseRegion(x); if(r) region=r; }
+    // The guide keeps Lombardy as an alias of Franciacorta for the consumer app's map; a still wine from Lombardy (a
+    // Valtellina Nebbiolo, a Lugana) is not a Franciacorta, so it keeps the region its list printed.
+    if(region==='Franciacorta'&&kind!=='sparkling'&&!/franciacorta/i.test([x.name,x.region,x.appellation,x.sub].join(' '))) region=x.region||region;
     if(ours&&x.region&&(!region||region===x.appellation)){ try{ region=WineDNA.region({region:x.region,country:x.country})||region||x.region; }catch(e){ region=x.region; } }
     const style=ours?x.style:(TeamData.card(x.id)||{}).style||null;
-    return {ours,kind:kind==='dessert'?'sweet':kind,colour:this.colour(kind),grapes,lead:grapes[0]||null,country:x.country||'',region:region||(ours?x.region:x.region)||'',style,text:this._norm([x.producer,x.name,x.region,x.appellation,x.sub].join(' '))}; },
+    return {ours,kind:kind==='dessert'?'sweet':kind,colour:this.colour(kind),grapes,lead:grapes[0]||null,country:x.country||'',region:region||(ours?x.region:x.region)||'',style,text:this._norm([x.producer,x.name,x.region,x.appellation,x.sub].join(' ')),label:this._norm([x.name,x.region,x.appellation,x.sub,x.sub_region].join(' '))}; },
   colour(kind){ return {sparkling:'Sparkling',white:'White','rosé':'Rosé',rose:'Rosé',orange:'Orange',red:'Red',sweet:'Sweet',dessert:'Sweet',fortified:'Fortified'}[kind]||'Other'; },
 
   /* ---- what they charge ---- */
@@ -211,8 +233,10 @@ const SellerMatch = {
   /* ---- what the list leaves room for ---- */
   /* Wines a guest asks for by name. An opening when the list has none, or only well above what most of that colour costs. */
   CALLS:[
-    {k:'champagne',label:'Champagne',t:s=>s.kind==='sparkling'&&s.region==='Champagne'},
-    {k:'prosecco',label:'Prosecco',t:s=>s.kind==='sparkling'&&s.lead==='Glera'},
+    // What a wine is goes by its region, grape or label words, never the producer's name: "Marchesi di Barolo Barbera
+    // d'Alba" is not a Barolo, and a Prosecco with no grapes printed is still a Prosecco (Carey, 10 Dec 2026).
+    {k:'champagne',label:'Champagne',t:s=>s.kind==='sparkling'&&(s.region==='Champagne'||/\bchampagne\b/.test(s.label))},
+    {k:'prosecco',label:'Prosecco',t:s=>s.kind==='sparkling'&&(s.lead==='Glera'||/\bprosecco\b/.test(s.label))},
     {k:'nzsb',label:'New Zealand Sauvignon Blanc',t:s=>s.kind==='white'&&s.lead==='Sauvignon Blanc'&&s.country==='New Zealand'},
     {k:'pg',label:'Pinot Grigio',t:s=>s.kind==='white'&&/^Pinot Gri/.test(s.lead||'')},
     {k:'chard',label:'New World Chardonnay',t:s=>s.kind==='white'&&s.lead==='Chardonnay'&&!SellerMatch.OLD.includes(s.country)},
@@ -220,15 +244,19 @@ const SellerMatch = {
     {k:'pinot',label:'New World Pinot Noir',t:s=>s.kind==='red'&&s.lead==='Pinot Noir'&&!SellerMatch.OLD.includes(s.country)},
     {k:'cab',label:'New World Cabernet Sauvignon',t:s=>s.kind==='red'&&s.lead==='Cabernet Sauvignon'&&!SellerMatch.OLD.includes(s.country)},
     {k:'malbec',label:'Malbec',t:s=>s.kind==='red'&&s.lead==='Malbec'},
-    {k:'rioja',label:'Rioja',t:s=>s.kind==='red'&&s.region==='Rioja'},
-    {k:'amarone',label:'Amarone',t:s=>s.kind==='red'&&/amarone|amaron\b/.test(s.text)},
-    {k:'barolo',label:'Barolo',t:s=>s.kind==='red'&&/barolo/.test(s.text)},
-    {k:'picpoul',label:'Picpoul',t:s=>s.kind==='white'&&/picpoul|piquepoul/.test(s.text)},
-    {k:'chablis',label:'Chablis',t:s=>s.kind==='white'&&/chablis/.test(s.text)},
-    {k:'sancerre',label:'Sancerre',t:s=>s.kind==='white'&&/sancerre/.test(s.text)},
-    {k:'port',label:'Port',t:s=>s.kind==='fortified'&&!/vermouth|vermut/.test(s.text)},
-    {k:'icewine',label:'Icewine',t:s=>s.kind==='sweet'&&/icewine|ice wine/.test(s.text)},
+    {k:'rioja',label:'Rioja',t:s=>s.kind==='red'&&(s.region==='Rioja'||/\brioja\b/.test(s.label))},
+    {k:'amarone',label:'Amarone',t:s=>s.kind==='red'&&/amarone|amaron\b/.test(s.label)},
+    {k:'barolo',label:'Barolo',t:s=>s.kind==='red'&&/\bbarolo\b/.test(s.label)},
+    {k:'picpoul',label:'Picpoul',t:s=>s.kind==='white'&&/picpoul|piquepoul/.test(s.label)},
+    {k:'chablis',label:'Chablis',t:s=>s.kind==='white'&&(s.region==='Chablis'||/chablis/.test(s.label))},
+    {k:'sancerre',label:'Sancerre',t:s=>s.kind==='white'&&/sancerre/.test(s.label)},
+    // A Sherry, Madeira or Marsala is not a Port: a list with only an Amontillado still has no Port.
+    {k:'port',label:'Port',t:s=>s.kind==='fortified'&&!/vermouth|vermut|sherry|jerez|madeira|marsala|amontillado|oloroso|fino|manzanilla|palo cortado|pedro xim/.test(s.text)&&(s.region==='Douro'||/\b(port|porto|tawny|ruby|lbv|late bottled|colheita)\b/.test(s.label))},
+    {k:'icewine',label:'Icewine',t:s=>s.kind==='sweet'&&/icewine|ice wine|eiswein/.test(s.label)},
   ],
+  /* A region in the guide that sits inside another, legally: a Chablis is a white Burgundy. (Beaujolais is left apart,
+     since the trade lists and buys it as its own region.) */
+  PARENT:{Chablis:'Burgundy'},
   OLD:['France','Italy','Spain','Portugal','Germany','Austria','Greece','Hungary','Switzerland','Slovenia','Croatia','Georgia'],
   /* The ones asked for in this market (SellerMarket's `calls`): Icewine in Ontario, Picpoul and Chablis in the UK, Sancerre in the US. */
   calls(){ const ks=SellerMarket.get().calls; return this.CALLS.filter(c=>ks.includes(c.k)); },
@@ -278,10 +306,12 @@ const SellerMatch = {
     // A list often prints a sub-region's wines under the bigger region's heading (The Barbary's Chablis, Defaix ours among
     // them, under Burgundy), so a wine counts for every region its name or section names, not only the one its region
     // field resolves to: it once read "French list, no white from Chablis" beside four Chablis (Carey, 10 Dec 2026).
-    const named=w=>{ const rs=[S(w).region]; [w.name,w.sub_region,w.section,[w.producer,w.name].join(' ')].forEach(t=>{ if(!t) return; try{ const r=WineDNA.region({region:t,country:w.country}); if(r&&r!==w.country) rs.push(r); }catch(e){} }); return rs; };
+    const named=w=>{ const rs=[S(w).region]; [w.name,w.region,w.sub_region,w.section,[w.producer,w.name].join(' ')].forEach(t=>{ if(!t) return; try{ const r=WineDNA.region({region:t,country:w.country}); if(r&&r!==w.country) rs.push(r); }catch(e){} }); return rs; };
     const byC={}; ws.forEach(w=>{ (byC[w.country]||(byC[w.country]=[])).push(w); });
     Object.entries(byC).filter(([c,xs])=>c&&xs.length/ws.length>=this.MIX_SHARE).forEach(([c,xs])=>{ const have=new Set(xs.flatMap(w=>named(w).map(r=>r+'|'+S(w).colour))), seen=new Set();
       this.ours().forEach(o=>{ if(o.item.country===c){ const s=this.shape(o.item); have.add(s.region+'|'+s.colour); } });
+      // An appellation inside a bigger region counts for it too: four Chablis are white Burgundy.
+      [...have].forEach(k=>{ const [r,col]=k.split('|'), up=this.PARENT[r]; if(up) have.add(up+'|'+col); });
       SellerCatalogue.wines().filter(i=>i.country===c&&i.ml===750).forEach(i=>{ const s=this.shape(i), key=s.region+'|'+s.colour; if(!s.region||this.vague(s.region,c)||have.has(key)||seen.has(key)||!['Red','White'].includes(s.colour)) return; seen.add(key);
         out.push({k:'mix:'+key,kind:'mix',pts:10,tag:'Region',country:c,region:s.region,colour:s.colour,title:`${c==='Italy'?'Italian':c==='France'?'French':c} list, no ${s.colour.toLowerCase()} from ${s.region}`,
           fact:`${xs.length} of your ${ws.length} wines are from ${c}, across ${new Set(xs.map(w=>S(w).region)).size} regions, and there is no ${s.colour.toLowerCase()} from ${s.region}.`,basis:'list'}); }); });

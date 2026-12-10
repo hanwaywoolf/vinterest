@@ -1331,6 +1331,39 @@ test('a region their list prints under a bigger heading is not missing: Chablis 
   expect(await gap(p)).toBe(0);
 });
 
+test('a wine on their list is read by its label: the appellation, the house and the wine guests ask for by name', async ({ page }) => {
+  await page.goto('http://localhost:4173/agency/?agency=alliance'); await page.waitForSelector('[data-testid=seller-root]');
+  const read = (rows) => page.evaluate((rows) => rows.map(([producer, name, type, region, country, grapes]) => {
+    const s = SellerMatch.shape({ producer, name, type, region, country, grapes: grapes || [] });
+    return { region: s.region, calls: SellerMatch.CALLS.filter((c) => c.t(s)).map((c) => c.k) }; }), rows);
+  const r = await read([
+    ['Domaine Raveneau', 'Chablis 1er Cru', 'white', 'Burgundy', 'France', ['Chardonnay']],      // the label beats the heading
+    ['Jean Foillard', 'Morgon Côte du Py', 'red', 'Burgundy', 'France', ['Gamay']],
+    ['Bollinger', 'Special Cuvée', 'sparkling', '', 'France'],                                     // a house that makes one region's wine
+    ['Krug', 'Grande Cuvée', 'sparkling', 'France', 'France'],
+    ['Mumm Napa', 'Brut Prestige', 'sparkling', 'Napa Valley', 'USA'],                            // not Champagne
+    ['Guigal', 'St. Joseph', 'red', 'St. Joseph', 'France', ['Syrah']],                           // St. is Saint
+    ['Château Léoville Las Cases', 'Grand Vin', 'red', 'St. Julien', 'France'],
+    ['Rainoldi', 'Valtellina Superiore Grumello', 'red', 'Lombardy', 'Italy', ['Nebbiolo']],     // still Lombardy is not Franciacorta
+    ['António Maçaneta', 'Caracol dos Profetas', 'white', 'Porto Santo', 'Portugal'],            // Madeira's island, not the Douro
+    ['Marchesi di Barolo', "Barbera d'Alba", 'red', 'Piedmont', 'Italy', ['Barbera']],           // a house name isn't the wine
+    ['Lustau', 'Amontillado Los Arcos', 'fortified', 'Jerez', 'Spain'],                           // sherry is not port
+    ['Taylor\'s', '10 Year Old Tawny', 'fortified', 'Douro', 'Portugal'],
+    ['Sorelle Bronca', 'Prosecco Superiore Brut', 'sparkling', 'Veneto', 'Italy'],
+  ]);
+  expect(r[0]).toEqual({ region: 'Chablis', calls: ['chablis'] });
+  expect(r[1].region).toBe('Beaujolais');
+  expect(r[2].region).toBe('Champagne'); expect(r[2].calls).toContain('champagne');
+  expect(r[3].region).toBe('Champagne');
+  expect(r[4].calls).not.toContain('champagne');
+  expect(r[5].region).toBe('Rhône Valley'); expect(r[6].region).toBe('Bordeaux');
+  expect(r[7].region).not.toBe('Franciacorta');
+  expect(r[8].region).not.toBe('Douro'); expect(r[8].calls).not.toContain('port');
+  expect(r[9].calls).not.toContain('barolo');
+  expect(r[10].calls).not.toContain('port'); expect(r[11].calls).toContain('port');
+  expect(r[12].calls).toContain('prosecco');
+});
+
 test('a bottle on their list is matched to ours of the same colour and the nearest name, never the first that shares its words', async ({ page }) => {
   await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
   const p = PROSPECT(); p.id = 'p-rhone-1';
