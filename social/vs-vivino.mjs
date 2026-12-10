@@ -21,15 +21,16 @@ const shot = (n) => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 
 
 // Scenes: [seconds, html]. The clear area is x 60 to 930, y 220 to 1500.
 const X0 = SAFE.left, X1 = W - SAFE.right, Y0 = SAFE.top, Y1 = H - SAFE.bottom;
-const phone = (n, x, y, h) => { const w = Math.round(h * 684 / 1474);
-  return `<div class="ph a" style="left:${x}px;top:${y}px;width:${w + 16}px;height:${h + 16}px"><img src="${shot(n)}"></div>`; };
+const phone = (n, x, y, h, cls = 'a') => { const w = Math.round(h * 684 / 1474);
+  return `<div class="ph ${cls}" style="left:${x}px;top:${y}px;width:${w + 16}px;height:${h + 16}px"><img src="${shot(n)}"></div>`; };
 const head = (k, t) => `<div class="k a">${k}</div><h2 class="a">${t}</h2>`;
 const viv = (inner, line) => `<div class="viv a"><div class="vn">Vivino</div>${inner}<div class="vl">${line}</div></div>`;
 const ours = (line) => `<div class="ours a"><img src="${LOGO}"><div class="ol">${line}</div></div>`;
 const pair = (k, t, vivHtml, vivLine, n, line) => `${head(k, t)}${viv(vivHtml, vivLine)}
-  <div class="row">${phone(n, 0, 0, 760)}${ours(line)}</div>`;
+  <div class="row">${phone(n, 0, 0, 1080)}${ours(line)}</div>`;
 const SCENES = [
-  [3.6, `<div class="hook"><img class="a lg" src="${LOGO}"><h1 class="a">Vinterest<br><span>vs</span> Vivino.</h1><p class="a">Two wine apps. Here's what's different.</p></div>`],
+  [3.6, `<div class="hook top"><img class="a lg" src="${LOGO}"><h1 class="a">Vinterest<br><span>vs</span> Vivino.</h1><p class="a">Two wine apps. Here's what's different.</p></div>
+    <div class="fan">${phone('rules', 20, 130, 900, 'a f1')}${phone('match', 300, 0, 1000, 'a f2')}${phone('hub', 600, 130, 900, 'a f3')}</div>`],
   [8, pair('01 · Your match', 'Whose rating is it?', `<div class="stars">4.2 <span>★★★★</span><span class="dim">★</span></div><div class="cnt">12,481 ratings</div>`,
     'A star rating, averaged from everyone who has rated the bottle.', 'match',
     'A match: how likely <b>you</b> are to enjoy it, from your ratings alone. No crowd rating, and it shows its working.')],
@@ -40,38 +41,44 @@ const SCENES = [
     'A marketplace. It sells wine through its app and website.', 'hub',
     'Sells no wine. It <b>teaches</b> you the wines you drink, and shop links never change a match.')],
   [7, `${head('More in Vinterest', 'Know why you like what you like.')}
-    <div class="duo">${phone('quiz', 0, 0, 700)}${phone('mastery', 0, 0, 700)}</div>
-    <p class="a cap">A quiz for every grape and region you scan, and Mastery maps what you know.</p>`],
+    <p class="a cap">A quiz for every grape and region you scan, and Mastery maps what you know.</p>
+    <div class="duo">${phone('quiz', 0, 0, 920)}${phone('mastery', 0, 0, 920)}</div>`],
   [7, `${head('More in Vinterest', 'Train your palate.')}
-    <div class="duo">${phone('blind', 0, 0, 700)}${phone('palate', 0, 0, 700)}</div>
-    <p class="a cap">Blind Call: guess the body, acidity and tannins before you look, then see how close you were.</p>`],
+    <p class="a cap">Blind Call: guess the body, acidity and tannins before you look, then see how close you were.</p>
+    <div class="duo">${phone('blind', 0, 0, 920)}${phone('palate', 0, 0, 920)}</div>`],
   [5.5, `<div class="hook end"><img class="a lg" src="${LOGO}"><h1 class="a">The wine app<br>built just for <span>you.</span></h1>
     <p class="a">Free on iPhone and Android · link in bio</p>
-    <div class="fine a">Vivino is a trademark of Vivino ApS, which has no connection with Vinterest. Its side is our own drawing, not its app. Compared in November 2026.</div></div>`],
+    <div class="fine a">Vivino is a trademark of Vivino ApS, which has no connection with Vinterest. Its side is our own drawing, not its app. Compared in November 2026.</div></div>
+    <div class="fan low">${phone('portrait', 20, 130, 900, 'a f1')}${phone('vinny', 300, 0, 1000, 'a f2')}${phone('map', 600, 130, 900, 'a f3')}</div>`],
 ];
 const TOTAL = SCENES.reduce((s, [d]) => s + d, 0);
 
 const css = `${fontCss}*{box-sizing:border-box}html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#0b0a0b}
-body{font-family:Poppins,sans-serif;color:#fff;background:radial-gradient(ellipse 80% 45% at 45% 32%,#5e1222,transparent 72%),#0b0a0b}
-.sc{position:absolute;left:${X0}px;top:${Y0}px;width:${X1 - X0}px;height:${Y1 - Y0}px;display:flex;flex-direction:column;opacity:0}
-.k{font-size:24px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#ff8fa3}
-h2{font-size:66px;line-height:1.04;font-weight:800;letter-spacing:-1.6px;margin:8px 0 26px}
-h1{font-size:104px;line-height:1;font-weight:800;letter-spacing:-3px;margin:30px 0 0}h1 span{color:#ff8fa3}
-.hook{display:flex;flex-direction:column;justify-content:center;height:100%;padding-left:10px}.hook p{font-size:38px;color:rgba(255,255,255,.82);margin:30px 0 0}
-.lg{height:44px;width:auto;align-self:flex-start;filter:brightness(0) invert(1)}
-.viv{border:2px solid rgba(255,255,255,.16);border-radius:26px;padding:22px 28px;background:rgba(255,255,255,.04);margin-bottom:26px}
-.vn{font-size:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.vl{font-size:30px;line-height:1.35;color:rgba(255,255,255,.85);margin-top:10px}
-.stars{font-size:46px;font-weight:800;margin-top:8px}.stars span{color:#f2c14e}.stars .dim{color:rgba(255,255,255,.25)}.cnt{font-size:24px;color:rgba(255,255,255,.55)}
-.rev{font-size:30px;margin-top:8px;color:rgba(255,255,255,.9)}.rev span{color:#f2c14e;font-size:24px}
-.buy{display:flex;align-items:center;gap:22px;margin-top:10px}.buy span{font-size:40px;font-weight:800}.buy .btn{font-size:24px;font-weight:700;padding:12px 22px;border-radius:14px;background:rgba(255,255,255,.14)}
-.row{display:flex;gap:30px;align-items:center}.row .ph{position:relative;left:0;top:0}
-.ours{flex:1}.ours img{height:30px;filter:brightness(0) invert(1)}.ol{font-size:36px;line-height:1.3;font-weight:600;margin-top:16px}.ol b{color:#ff8fa3}
-.ph{position:absolute;padding:8px;border-radius:50px;background:#050505;box-shadow:0 0 0 3px #4d4c51,0 30px 80px rgba(0,0,0,.7),0 0 120px rgba(139,26,47,.35);flex:none}
-.ph img{width:100%;height:100%;display:block;border-radius:43px}
-.duo{display:flex;gap:26px;justify-content:center}.duo .ph{position:relative;left:0;top:0}
-.cap{font-size:34px;line-height:1.35;color:rgba(255,255,255,.88);margin:30px 0 0}
-.end h1{font-size:92px}.fine{font-size:20px;line-height:1.45;color:rgba(255,255,255,.45);margin-top:60px;max-width:760px}`;
+body{font-family:Poppins,sans-serif;color:#fff;background:radial-gradient(ellipse 90% 55% at 40% 45%,#5e1222,transparent 75%),#0b0a0b}
+.sc{position:absolute;inset:0;opacity:0}
+.k,h2,.viv,.row,.cap,.duo,.hook{position:relative;margin-left:${X0}px;width:${X1 - X0}px}
+.k{margin-top:${Y0 + 10}px;font-size:26px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#ff8fa3}
+h2{font-size:80px;line-height:1.02;font-weight:800;letter-spacing:-2px;margin-top:6px;margin-bottom:24px}
+h1{font-size:150px;line-height:.95;font-weight:800;letter-spacing:-5px;margin:26px 0 0}h1 span{color:#ff8fa3}
+.hook.top{margin-top:${Y0 + 20}px}.hook p{font-size:44px;line-height:1.25;color:rgba(255,255,255,.85);margin:28px 0 0}
+.lg{height:52px;width:auto;filter:brightness(0) invert(1)}
+.fan{position:absolute;left:0;right:0;top:820px;height:1100px}.fan .ph{position:absolute}
+.fan .f1{rotate:-8deg}.fan .f2{z-index:2}.fan .f3{rotate:8deg}
+.fan.low{top:1000px}.end{position:absolute;top:${Y0 + 20}px}
+.end h1{font-size:128px}
+.viv{border:2px solid rgba(255,255,255,.16);border-radius:28px;padding:22px 30px;background:rgba(255,255,255,.04);margin-bottom:26px}
+.vn{font-size:24px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.vl{font-size:34px;line-height:1.3;color:rgba(255,255,255,.88);margin-top:8px}
+.stars{font-size:52px;font-weight:800;margin-top:6px}.stars span{color:#f2c14e}.stars .dim{color:rgba(255,255,255,.25)}.cnt{font-size:26px;color:rgba(255,255,255,.55)}
+.rev{font-size:34px;margin-top:6px;color:rgba(255,255,255,.92)}.rev span{color:#f2c14e;font-size:28px}
+.buy{display:flex;align-items:center;gap:22px;margin-top:8px}.buy span{font-size:46px;font-weight:800}.buy .btn{font-size:26px;font-weight:700;padding:12px 22px;border-radius:14px;background:rgba(255,255,255,.14)}
+.row{display:flex;gap:28px;align-items:flex-start;margin-left:${X0 - 20}px}.row .ph{position:relative;left:0;top:0}
+.ours{flex:1;padding-top:170px}.ours img{height:34px;filter:brightness(0) invert(1)}.ol{font-size:42px;line-height:1.24;font-weight:700;margin-top:18px}.ol b{color:#ff8fa3}
+.ph{position:absolute;padding:8px;border-radius:58px;background:#050505;box-shadow:0 0 0 3px #4d4c51,0 30px 80px rgba(0,0,0,.7),0 0 120px rgba(139,26,47,.35);flex:none}
+.ph img{width:100%;height:100%;display:block;border-radius:50px}
+.duo{display:flex;gap:16px;justify-content:center;margin-left:${X0 - 30}px;width:${X1 - X0 + 50}px;margin-top:30px}.duo .ph{position:relative;left:0;top:0}
+.cap{font-size:38px;line-height:1.3;color:rgba(255,255,255,.9);margin-top:0}
+.fine{font-size:22px;line-height:1.45;color:rgba(255,255,255,.55);margin-top:40px;max-width:820px}`;
 
 const page = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
 ${SCENES.map(([d, h], i) => `<div class="sc" id="s${i}">${h}</div>`).join('')}
@@ -82,7 +89,7 @@ window.render=t=>{ let at=0;
   D.forEach((d,i)=>{ const el=document.getElementById('s'+i), lt=t-at, last=i===D.length-1;
     const fin=Math.min(1,lt/0.35), fout=last?1:Math.min(1,(d-lt)/0.35), on=lt>=-0.001&&lt<d+(last?99:0);
     el.style.opacity=on?Math.max(0,Math.min(fin,fout)):0;
-    el.querySelectorAll('.a').forEach((a,j)=>{ const p=ease((lt-0.15-j*0.22)/0.55);
+    el.querySelectorAll('.a').forEach((a,j)=>{ const p=ease((lt-0.15-Math.min(j,5)*0.2)/0.55);
       a.style.opacity=p; a.style.transform='translateY('+((1-p)*36).toFixed(2)+'px)'; });
     at+=d; }); };
 render(0);
@@ -112,7 +119,7 @@ try {
     await p.evaluate(([s, W, H]) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;inset:0;pointer-events:none;
       box-shadow:inset 0 ${s.top}px 0 rgba(0,160,255,.35),inset 0 -${s.bottom}px 0 rgba(0,160,255,.35),inset -${s.right}px 0 0 rgba(0,160,255,.35),inset ${s.left}px 0 0 rgba(0,160,255,.35)`;
       document.body.appendChild(d); }, [SAFE, W, H]);
-    for (const t of [2.5, 7, 15, 23, 30, 37, 45]) { await p.evaluate((t) => window.render(t), t); await p.screenshot({ path: path.join(process.env.SAFE_CHECK, `safe-${t}.jpg`), type: 'jpeg' }); }
+    for (const t of [3.2, 7, 15, 23, 30, 37, 46]) { await p.evaluate((t) => window.render(t), t); await p.screenshot({ path: path.join(process.env.SAFE_CHECK, `safe-${t}.jpg`), type: 'jpeg' }); }
   }
   console.log(`Saved ${path.relative(ROOT, OUT)} (${TOTAL.toFixed(1)}s, ${n} frames) and its cover`);
 } finally { await browser.close(); fs.rmSync(html, { force: true }); }
