@@ -357,7 +357,7 @@ const SellerMatch = {
     Object.entries(byC).filter(([c,xs])=>c&&xs.length/ws.length>=this.MIX_SHARE).forEach(([c,xs])=>{ const have=new Set(xs.flatMap(w=>named(w).map(r=>r+'|'+S(w).colour))), seen=new Set();
       this.ours().forEach(o=>{ if(o.item.country===c){ const s=this.shape(o.item); have.add(s.region+'|'+s.colour); } });
       // An appellation inside a bigger region counts for it too: four Chablis are white Burgundy.
-      [...have].forEach(k=>{ const [r,col]=k.split('|'), up=this.PARENT[r]; if(up) have.add(up+'|'+col); });
+      [...have].forEach(k=>{ const [r,col]=k.split('|'), up=this.PARENT[r]||(this.places().R[r]||{}).in; if(up) have.add(up+'|'+col); });
       // An appellation the guide doesn't hold (Madiran, Bierzo) is on their list when a wine of that colour names it.
       const named2=(r,col)=>{ const n=' '+this._norm(r)+' '; return n.trim()&&xs.some(w=>S(w).colour===col&&(' '+S(w).label+' '+this._norm(w.section||'')+' ').includes(n)); };
       SellerCatalogue.wines().filter(i=>i.country===c&&i.ml===750).forEach(i=>{ const s=this.shape(i), key=s.region+'|'+s.colour; if(!s.region||this.vague(s.region,c)||have.has(key)||seen.has(key)||!['Red','White'].includes(s.colour)||named2(s.region,s.colour)) return; seen.add(key);

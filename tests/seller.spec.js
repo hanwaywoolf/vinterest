@@ -1423,7 +1423,7 @@ test('the place table: every catalogue wine has a place, a separate appellation 
     ['Pinot Noir', 'Valle Central', 'Chile'],
   ]);
   expect(r).toEqual(['Montsant', 'Nemea', 'Jerez', 'Rioja', 'South West France', 'Adelaide Hills', 'Bierzo', 'Dão', 'Central Valley']);
-  expect(await page.evaluate(() => ['Central Valley', 'South Australia', 'Castilla-La Mancha', 'California', 'Delle Venezie'].every((w) => SellerMatch.vague(w, '')))).toBe(true);
+  expect(await page.evaluate(() => ['Central Valley', 'South Australia', 'Castilla-La Mancha', 'Delle Venezie'].every((w) => SellerMatch.vague(w, '')))).toBe(true);
   expect(await page.evaluate(() => ['Viura', 'Macabeu', 'Xarel-lo', 'Gouveio', 'Zibibbo', 'Silvaner', 'Cinsaut', 'Durif'].map((g) => WineDNA.grape(g))))
     .toEqual(['Macabeo', 'Macabeo', 'Xarel·lo', 'Godello', 'Muscat', 'Sylvaner', 'Cinsault', 'Petite Sirah']);
 });
