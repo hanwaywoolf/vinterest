@@ -141,12 +141,15 @@ const SellerProspect={
   /* Wine is made from grapes: a sake (its "grapes" are rice), a cider or a perry the reader filed among the wines is
      left out of everything Agency works out (Ki's list carried its sakes as wines, Archive's a cider). They still show
      under Their lists as read. */
-  NOT_WINE:/\b(sake|nihonshu|junmai|ginjo|daiginjo|honjozo|nigori|namazake|yamahai|kimoto|shochu|cider|cidre|sidra|sagardoa|sagardo|perry|poire|mead)\b/,
+  NOT_WINE:/\b(sake|nihonshu|junmai|ginjo|daiginjo|honjozo|nigori|namazake|yamahai|kimoto|shochu|umeshu|doburoku|shu|cider|cidre|sidra|sagardoa|sagardo|perry|poire|mead)\b/,
   RICE:/^(yamada nishiki|omachi|gohyakumangoku|miyama nishiki|dewasansan|yumesasara|sankei nishiki|aiyama|hattan nishiki|oseto|kame no o|ginpu|hitogokochi|akita sake komachi|rice|apples?|cider apples|pears?|honey)$/,
   grapeWines(p){ const n=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
     return (p.wines||[]).filter(w=>{ const gs=(w.grapes||[]).map(n); if(gs.length&&gs.every(g=>this.RICE.test(g))) return false;
-      // Never the section: Fat Rabbit prints its Cava under "SPARKLING / CIDER".
+      // A section counts only when it names nothing that is wine: Fat Rabbit prints its Cava under "SPARKLING / CIDER",
+      // Ki its sakes under "ginjō-shu" and "sake by the bottle".
+      const sec=n(w.section); if(sec&&this.NOT_WINE.test(sec)&&!this.WINE_WORD.test(sec)) return false;
       return !this.NOT_WINE.test(n([w.name,w.producer].join(' '))); }); },
+  WINE_WORD:/\b(wine|wines|vin|vino|vinho|wein|sparkling|champagne|cava|prosecco|red|white|rose|orange|fizz|bubbles|cremant)\b/,
   build(p){ const now=Date.now(), d=TeamData._empty(), a=p.analysis||{}, v=p.venue||{};
     d.venue={name:v.name,city:v.city,region:v.region||'',country:v.country,style:v.style,currency:v.currency,about:v.about,created:now,sample:'seller'};
     this.grapeWines(p).forEach((w,i)=>{ d.wines[w.id]={...w,onList:true,order:i,addedAt:now}; });

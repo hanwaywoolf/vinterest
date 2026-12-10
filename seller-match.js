@@ -140,13 +140,15 @@ const SellerMatch = {
      Niagara, Kamptal into Wachau), the table's place stands when the wine's region, sub-region or appellation names it. */
   OWN:['Montsant','Eden Valley','Prince Edward County','Kamptal','Kremstal','Terra Alta','Southern Oregon','Lake Erie North Shore','Similkameen Valley','Wagram','Traisental','Conca del Riu Anoia'],
   places(){ if(this._places) return this._places; let d={regions:{}}; try{ d=_loadJSON('data/wine-places.json'); }catch(e){}
-    const ix=[]; Object.entries(d.regions||{}).forEach(([k,R])=>[k,...(R.aliases||[])].forEach(a=>{ const t=this._norm(a); if(t) ix.push({t,k,c:R.country}); }));
+    const ix=[]; Object.entries(d.regions||{}).forEach(([k,R])=>[k,...(R.aliases||[])].forEach(a=>{ const t=this._pnorm(a); if(t) ix.push({t,k,c:R.country}); }));
     ix.sort((a,b)=>b.t.length-a.t.length); return this._places={R:d.regions||{},ix}; },
+  /* A place's name as the table compares it: a list's St. and Ste. are Saint and Sainte. */
+  _pnorm(s){ return this._norm(s).replace(/\bst\b/g,'saint').replace(/\bste\b/g,'sainte'); },
   wide(region){ const R=this.places().R[region]; return !!(R&&R.wide); },
   /* The most specific place the table finds for a wine: the appellation first, then the sub-region, the region and the
      name, the longest spelling inside each, in the wine's own country. */
   place(x,o){ const P=this.places(), c=x.country; let wide=null;
-    for(const [i,f] of [x.appellation,x.sub,x.sub_region,x.region,x.name].entries()){ if(!f) continue; const t=' '+this._norm(f)+' ';
+    for(const [i,f] of [x.appellation,x.sub,x.sub_region,x.region,x.name].entries()){ if(!f) continue; const t=' '+this._pnorm(f)+' ';
       // A real place anywhere beats a wide one: "Nemea" in the name over "Peloponnese" in the region.
       for(const e of P.ix){ if(!t.includes(' '+e.t+' ')||!this._sameCountry(e.c,c)) continue; if(!P.R[e.k].wide){ if(o) o.field=i===4?'name':'place'; return e.k; } if(!wide) wide=e.k; } }
     return wide; },
