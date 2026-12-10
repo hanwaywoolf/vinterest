@@ -6,7 +6,9 @@
 // Our side is the app's real screens, site/shots/*.jpg (npm run site:shots), each in a drawn iPhone.
 // Everything that matters sits inside the platforms' clear area (CLAUDE.md, "Social videos fit the platform's clear
 // area"): 220 from the top, 420 from the foot, 150 from the right, 60 from the left.
-// Run: node social/vs-vivino.mjs. Writes video/vs-vivino.mp4 and its cover (needs a full ffmpeg).
+// The three comparisons scroll their screen (the scan result, WineDNA, Learn) at a medium speed for as long as the scene
+// shows; those long screens come from social/vs-shots.mjs, so run that first.
+// Run: node social/vs-shots.mjs && node social/vs-vivino.mjs. Writes video/vs-vivino.mp4 and its cover (needs a full ffmpeg).
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -18,6 +20,17 @@ const FPS = 30, W = 1080, H = 1920, SAFE = { top: 220, bottom: 420, left: 60, ri
 const fontCss = fs.readFileSync(path.join(ROOT, 'dist/fonts/fonts.css'), 'utf8').replace(/url\((['"]?)([^)'"]+)\1\)/g, (m, q, u) => `url("file://${path.join(ROOT, 'dist/fonts', u)}")`);
 const LOGO = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'logo.png')).toString('base64');
 const shot = (n) => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'site/shots', n + '.jpg')).toString('base64');
+// The long screens (social/vs-shots.mjs): a header and navigation that stay put and a middle that scrolls.
+const VS = path.join(ROOT, 'video/vs'), LONG = JSON.parse(fs.readFileSync(path.join(VS, 'shots.json'), 'utf8'));
+const png = (f) => 'data:image/png;base64,' + fs.readFileSync(path.join(VS, f)).toString('base64');
+const SCROLL_PT = 90, STATUS = 59; // medium speed, in the phone's points a second; the iPhone's status bar
+const scroller = (n, h) => { const m = LONG[n], k = h / 852, w = Math.round(393 * k), px = (v) => Math.round(v * k);
+  const foot = m.foot && fs.existsSync(path.join(VS, n + '-foot.png'));
+  return `<div class="ph a" style="width:${w + 16}px;height:${h + 16}px"><div class="scr" style="height:${h}px;border-radius:50px">
+    <div class="sbar" style="height:${px(STATUS)}px;font-size:${px(17)}px;padding-left:${px(52)}px;padding-top:${px(19)}px">9:41<span class="isl" style="top:${px(11)}px;width:${px(126)}px;height:${px(37)}px"></span></div>
+    <div class="cut" style="height:${px(m.head - STATUS)}px"><img src="${png(n + '-head.png')}" style="margin-top:-${px(STATUS)}px;width:${w}px"></div>
+    <div class="cut" style="height:${h - px(m.head) - (foot ? px(m.foot) : 0)}px"><img class="scrl" data-max="${px(m.body - m.view)}" data-speed="${SCROLL_PT * k}" src="${png(n + '-body.png')}" style="width:${w}px"></div>
+    ${foot ? `<img src="${png(n + '-foot.png')}" style="width:${w}px;display:block">` : ''}</div></div>`; };
 
 // Scenes: [seconds, html]. The clear area is x 60 to 930, y 220 to 1500.
 const X0 = SAFE.left, X1 = W - SAFE.right, Y0 = SAFE.top, Y1 = H - SAFE.bottom;
@@ -27,18 +40,18 @@ const head = (k, t) => `<div class="k a">${k}</div><h2 class="a">${t}</h2>`;
 const viv = (inner, line) => `<div class="viv a"><div class="vn">Vivino</div>${inner}<div class="vl">${line}</div></div>`;
 const ours = (line) => `<div class="ours a"><img src="${LOGO}"><div class="ol">${line}</div></div>`;
 const pair = (k, t, vivHtml, vivLine, n, line) => `${head(k, t)}${viv(vivHtml, vivLine)}
-  <div class="row">${phone(n, 0, 0, 1080)}${ours(line)}</div>`;
+  <div class="row">${LONG[n] ? scroller(n, 1080) : phone(n, 0, 0, 1080)}${ours(line)}</div>`;
 const SCENES = [
   [3.6, `<div class="hook top"><img class="a lg" src="${LOGO}"><h1 class="a">Vinterest<br><span>vs</span> Vivino.</h1><p class="a">Two wine apps. Here's what's different.</p></div>
     <div class="fan">${phone('rules', 20, 130, 900, 'a f1')}${phone('match', 300, 0, 1000, 'a f2')}${phone('hub', 600, 130, 900, 'a f3')}</div>`],
   [8, pair('01 · Your match', 'Whose rating is it?', `<div class="stars">4.2 <span>★★★★</span><span class="dim">★</span></div><div class="cnt">12,481 ratings</div>`,
-    'A star rating, averaged from everyone who has rated the bottle.', 'match',
+    'A star rating, averaged from everyone who has rated the bottle.', 'result',
     'A match: how likely <b>you</b> are to enjoy it, from your ratings alone. No crowd rating, and it shows its working.')],
   [8, pair('02 · Your taste', 'Whose taste is it?', `<div class="rev">“Great with steak” <span>★★★★</span></div><div class="rev">“Too oaky for me” <span>★★</span></div>`,
-    'Reviews and tasting notes from its community.', 'rules',
+    'Reviews and tasting notes from its community.', 'dna',
     'WineDNA, built from <b>your</b> ratings and nobody else\'s: what to reach for next time you buy.')],
   [8, pair('03 · Teach, not sell', 'What is it for?', `<div class="buy"><span>£18.99</span><span class="btn">Add to basket</span></div>`,
-    'A marketplace. It sells wine through its app and website.', 'hub',
+    'A marketplace. It sells wine through its app and website.', 'learn',
     'Sells no wine. It <b>teaches</b> you the wines you drink, and shop links never change a match.')],
   [7, `${head('More in Vinterest', 'Know why you like what you like.')}
     <p class="a cap">A quiz for every grape and region you scan, and Mastery maps what you know.</p>
@@ -75,7 +88,10 @@ h1{font-size:150px;line-height:.95;font-weight:800;letter-spacing:-5px;margin:26
 .row{display:flex;gap:28px;align-items:flex-start;margin-left:${X0 - 20}px}.row .ph{position:relative;left:0;top:0}
 .ours{flex:1;padding-top:170px}.ours img{height:34px;filter:brightness(0) invert(1)}.ol{font-size:42px;line-height:1.24;font-weight:700;margin-top:18px}.ol b{color:#ff8fa3}
 .ph{position:absolute;padding:8px;border-radius:58px;background:#050505;box-shadow:0 0 0 3px #4d4c51,0 30px 80px rgba(0,0,0,.7),0 0 120px rgba(139,26,47,.35);flex:none}
-.ph img{width:100%;height:100%;display:block;border-radius:50px}
+.ph>img{width:100%;height:100%;display:block;border-radius:50px}
+.scr{position:relative;overflow:hidden;background:#111;display:flex;flex-direction:column}.scr img{display:block}
+.sbar{position:relative;flex:none;background:#141214;font-weight:600;color:#fff;line-height:1}.sbar .isl{position:absolute;left:50%;transform:translateX(-50%);border-radius:999px;background:#000}
+.cut{flex:none;overflow:hidden}
 .duo{display:flex;gap:16px;justify-content:center;margin-left:${X0 - 30}px;width:${X1 - X0 + 50}px;margin-top:30px}.duo .ph{position:relative;left:0;top:0}
 .cap{font-size:38px;line-height:1.3;color:rgba(255,255,255,.9);margin-top:0}
 .fine{font-size:22px;line-height:1.45;color:rgba(255,255,255,.55);margin-top:40px;max-width:820px}`;
@@ -91,6 +107,9 @@ window.render=t=>{ let at=0;
     el.style.opacity=on?Math.max(0,Math.min(fin,fout)):0;
     el.querySelectorAll('.a').forEach((a,j)=>{ const p=ease((lt-0.15-Math.min(j,5)*0.2)/0.55);
       a.style.opacity=p; a.style.transform='translateY('+((1-p)*36).toFixed(2)+'px)'; });
+    // A long screen scrolls at a steady medium speed for as long as its scene shows, easing in at the start.
+    el.querySelectorAll('.scrl').forEach(im=>{ const v=+im.dataset.speed, max=+im.dataset.max, u=lt-1.1;
+      const y=u<=0?0:u<0.6?v*u*u/1.2:v*(u-0.3); im.style.transform='translateY(-'+Math.min(max,y).toFixed(2)+'px)'; });
     at+=d; }); };
 render(0);
 </script></body></html>`;
