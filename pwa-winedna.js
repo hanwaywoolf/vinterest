@@ -197,6 +197,11 @@ const WineDNA = {
     'sangiovese grosso':'Sangiovese','brunello':'Sangiovese','prugnolo gentile':'Sangiovese','prugnolo':'Sangiovese','morellino':'Sangiovese',
     'nielluccio':'Sangiovese','sangioveto':'Sangiovese','sangiovese piccolo':'Sangiovese','chiavennasca':'Nebbiolo','spanna':'Nebbiolo',
     'tinta del pais':'Tempranillo','tinta del país':'Tempranillo','tinta fina':'Tempranillo','ull de llebre':'Tempranillo','aragonez':'Tempranillo',
+    // Short and local names a list prints (Carey, 10 Dec 2026): each is the same variety, never a look-alike.
+    'rulander':'Pinot Grigio','ruländer':'Pinot Grigio','samso':'Carignan','samsó':'Carignan','carignano':'Carignan','rolle':'Vermentino','pigato':'Vermentino','favorita':'Vermentino',
+    'melon':'Melon de Bourgogne','melon b':'Melon de Bourgogne','melon b.':'Melon de Bourgogne','kekfrankos':'Blaufränkisch','kékfrankos':'Blaufränkisch','jaen':'Mencía','jaén':'Mencía',
+    'garnacha blanca':'Grenache Blanc','gruner':'Grüner Veltliner','grüner':'Grüner Veltliner','meunier':'Pinot Meunier','cab sauv':'Cabernet Sauvignon','cabernet':'Cabernet Sauvignon',
+    'chenin':'Chenin Blanc','sauvignon':'Sauvignon Blanc','prosecco':'Glera','cabernet franc':'Cabernet Franc',
     'grenache noir':'Grenache','garnacha negra':'Grenache','blauburgunder':'Pinot Noir','pinot noir précoce':'Pinot Noir','weissburgunder':'Pinot Blanc',
     'pinot bianco':'Pinot Blanc','fumé blanc':'Sauvignon Blanc','fume blanc':'Sauvignon Blanc','steen':'Chenin Blanc','pinot grigio ramato':'Pinot Grigio'},
   /* The region a wine counts under whenever wines are grouped, counted or compared by region: the

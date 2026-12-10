@@ -1350,6 +1350,15 @@ test('a wine on their list is read by its label: the appellation, the house and 
     ['Lustau', 'Amontillado Los Arcos', 'fortified', 'Jerez', 'Spain'],                           // sherry is not port
     ['Taylor\'s', '10 Year Old Tawny', 'fortified', 'Douro', 'Portugal'],
     ['Sorelle Bronca', 'Prosecco Superiore Brut', 'sparkling', 'Veneto', 'Italy'],
+    ['Gallo', 'Chablis Blanc', 'white', 'California', 'USA'],                                     // 13: a protected name abroad
+    ['Korbel', 'California Champagne Brut', 'sparkling', 'California', 'USA'],
+    ['Seppelt', 'Para Tawny', 'fortified', 'Barossa Valley', 'Australia'],
+    ['Billecart-Salmon', 'Brut Rosé', 'rosé', 'Champagne', 'France', ['Pinot Noir']],             // 16: rosé Champagne is Champagne
+    ['Bisol', 'Prosecco Rosé Brut', 'rosé', 'Veneto', 'Italy', ['Glera']],
+    ['Trimbach', 'Pinot Gris Réserve', 'white', 'Alsace', 'France', ['Pinot Gris']],              // 18: not the Pinot Grigio guests ask for
+    ['Livio Felluga', 'Pinot Grigio', 'white', 'Friuli', 'Italy', ['Pinot Grigio']],
+    ['Quinta X', 'Moscatel do Douro', 'fortified', 'Douro', 'Portugal', ['Moscatel']],            // 20: not port
+    ['Cloudy Bay', 'Marlborough Sauvignon', 'white', '', 'New Zealand', ['Sauvignon']],           // 21: "Sauvignon" is Sauvignon Blanc
   ]);
   expect(r[0]).toEqual({ region: 'Chablis', calls: ['chablis'] });
   expect(r[1].region).toBe('Beaujolais');
@@ -1362,6 +1371,15 @@ test('a wine on their list is read by its label: the appellation, the house and 
   expect(r[9].calls).not.toContain('barolo');
   expect(r[10].calls).not.toContain('port'); expect(r[11].calls).toContain('port');
   expect(r[12].calls).toContain('prosecco');
+  for (const k of [13, 14, 15]) expect(r[k].calls).toEqual([]);
+  expect(r[13].region).not.toBe('Chablis'); expect(r[14].region).not.toBe('Champagne');
+  expect(r[16].calls).toContain('champagne'); expect(r[17].calls).toContain('prosecco');
+  expect(r[18].calls).not.toContain('pg'); expect(r[19].calls).toContain('pg');
+  expect(r[20].calls).not.toContain('port');
+  expect(r[21].calls).toContain('nzsb');
+  // The short and local names a list prints are one variety.
+  expect(await page.evaluate(() => ['Ruländer', 'Samsó', 'Rolle', 'Kékfrankos', 'Jaen', 'Meunier', 'Chenin', 'Sauvignon', 'Garnacha Blanca'].map((g) => WineDNA.grape(g))))
+    .toEqual(['Pinot Grigio', 'Carignan', 'Vermentino', 'Blaufränkisch', 'Mencía', 'Pinot Meunier', 'Chenin Blanc', 'Sauvignon Blanc', 'Grenache Blanc']);
 });
 
 test('white Burgundy is not taken for Chablis or Chardonnay, and a list deep in it with no Chablis is a stronger opening', async ({ page }) => {

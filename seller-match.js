@@ -153,8 +153,10 @@ const SellerMatch = {
   GENERIC_BURG:/^(?:white )?(?:burgundy|bourgogne(?: blanc| cote d or| hautes cotes de (?:nuits|beaune))?|hautes cotes de (?:nuits|beaune)(?: blanc)?|coteaux bourguignons(?: blanc)?|blanc)?$/,
   _grapeIn(gs,x){ const t=this._norm([x.name,x.producer].join(' ')); return gs.some(g=>t.includes(this._norm(g))); },
   shape(x){ const ours=!!x.cspc, grapes=(x.grapes||[]).map(g=>WineDNA.grape(String(g).replace(/\s*\(.*\)/,''))).filter(Boolean);
-    const kind=ours?x.type:TeamLearn.kindOf(x), place=ours?{region:x.appellation||x.region,sub_region:x.sub,name:x.name,country:x.country}:x;
+    let kind=ours?x.type:TeamLearn.kindOf(x); const place=ours?{region:x.appellation||x.region,sub_region:x.sub,name:x.name,country:x.country}:x;
     let region=null; try{ region=WineDNA.region(place)||null; }catch(e){}
+    // A protected name used abroad is not the place: Gallo's "Chablis" is Californian, Korbel's "Champagne" too.
+    if(region&&x.country&&typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions[region]&&!this._sameCountry(KNOWLEDGE.regions[region].country,x.country)) region=null;
     // On their list the label beats the heading: the reader gives a wine the region it was printed under, or the broad
     // one its name makes certain, so a Chablis arrives as Burgundy and a Morgon as Burgundy, while ours is read from its
     // appellation. A name that is itself a region in the guide, in the wine's own country, is where the wine is from.
@@ -171,7 +173,10 @@ const SellerMatch = {
     // and Pinot Gris are Burgundy's too. On their list a grape the reader only guessed (grapes_basis 'typical') is dropped for a
     // generic white Burgundy; a village or a Chablis on the label fixes it, and a grape printed or documented is kept.
     if(!ours&&kind==='white'&&region==='Burgundy'&&x.grapes_basis==='typical'&&!this._grapeIn(grapes,x)&&this.GENERIC_BURG.test(this._norm(x.name||''))) grapes.length=0;
-    return {ours,kind:kind==='dessert'?'sweet':kind,colour:this.colour(kind),grapes,lead:grapes[0]||null,country:x.country||'',region:region||(ours?x.region:x.region)||'',style,text:this._norm([x.producer,x.name,x.region,x.appellation,x.sub].join(' ')),label:this._norm([x.name,x.region,x.appellation,x.sub,x.sub_region].join(' '))}; },
+    // A rosé Champagne, Prosecco Rosé or rosé Cava is a sparkling wine first: the reader may file it under rosé.
+    const fizz=!ours&&kind==='rosé'&&(region==='Champagne'||/\b(champagne|prosecco|cava|cremant|franciacorta|spumante|sekt|brut|extra dry|pet nat|petillant|methode|traditional method|sparkling)\b/.test(this._norm([x.name,x.region,x.section].join(' '))));
+    if(fizz) kind='sparkling';
+    return {ours,kind:kind==='dessert'?'sweet':kind,colour:this.colour(kind),grapes,lead:grapes[0]||null,country:x.country||'',region:region||(ours?x.region:x.region)||'',style,text:this._norm([x.producer,x.name,x.region,x.appellation,x.sub].join(' ')),raw:this._norm((x.grapes||[]).join(' ')),label:this._norm([x.name,x.region,x.appellation,x.sub,x.sub_region].join(' '))}; },
   colour(kind){ return {sparkling:'Sparkling',white:'White','rosé':'Rosé',rose:'Rosé',orange:'Orange',red:'Red',sweet:'Sweet',dessert:'Sweet',fortified:'Fortified'}[kind]||'Other'; },
 
   /* ---- what they charge ---- */
@@ -238,26 +243,30 @@ const SellerMatch = {
 
   /* ---- what the list leaves room for ---- */
   /* Wines a guest asks for by name. An opening when the list has none, or only well above what most of that colour costs. */
+  /* A protected name is only the real thing from its own country: "California Champagne", Gallo's "Chablis" and an
+     Australian "Tawny" are not. A wine whose country the list doesn't give is taken at its word. */
+  _from(s,c){ return !s.country||s.country===c; },
   CALLS:[
     // What a wine is goes by its region, grape or label words, never the producer's name: "Marchesi di Barolo Barbera
     // d'Alba" is not a Barolo, and a Prosecco with no grapes printed is still a Prosecco (Carey, 10 Dec 2026).
-    {k:'champagne',label:'Champagne',t:s=>s.kind==='sparkling'&&(s.region==='Champagne'||/\bchampagne\b/.test(s.label))},
+    {k:'champagne',label:'Champagne',t:s=>s.kind==='sparkling'&&SellerMatch._from(s,'France')&&(s.region==='Champagne'||/\bchampagne\b/.test(s.label))},
     {k:'prosecco',label:'Prosecco',t:s=>s.kind==='sparkling'&&(s.lead==='Glera'||/\bprosecco\b/.test(s.label))},
     {k:'nzsb',label:'New Zealand Sauvignon Blanc',t:s=>s.kind==='white'&&s.lead==='Sauvignon Blanc'&&s.country==='New Zealand'},
-    {k:'pg',label:'Pinot Grigio',t:s=>s.kind==='white'&&/^Pinot Gri/.test(s.lead||'')},
+    // A guest asking for Pinot Grigio wants the light Italian style: an Alsace or Oregon Pinot Gris, the same grape made rich, isn't one.
+    {k:'pg',label:'Pinot Grigio',t:s=>s.kind==='white'&&/^Pinot Gri/.test(s.lead||'')&&(s.country==='Italy'||/grigio/.test(s.label+' '+s.raw))},
     {k:'chard',label:'New World Chardonnay',t:s=>s.kind==='white'&&s.lead==='Chardonnay'&&!SellerMatch.OLD.includes(s.country)},
     {k:'provrose',label:'Provence rosé',t:s=>s.kind==='rosé'&&s.region==='Provence'},
     {k:'pinot',label:'New World Pinot Noir',t:s=>s.kind==='red'&&s.lead==='Pinot Noir'&&!SellerMatch.OLD.includes(s.country)},
     {k:'cab',label:'New World Cabernet Sauvignon',t:s=>s.kind==='red'&&s.lead==='Cabernet Sauvignon'&&!SellerMatch.OLD.includes(s.country)},
     {k:'malbec',label:'Malbec',t:s=>s.kind==='red'&&s.lead==='Malbec'},
-    {k:'rioja',label:'Rioja',t:s=>s.kind==='red'&&(s.region==='Rioja'||/\brioja\b/.test(s.label))},
-    {k:'amarone',label:'Amarone',t:s=>s.kind==='red'&&/amarone|amaron\b/.test(s.label)},
-    {k:'barolo',label:'Barolo',t:s=>s.kind==='red'&&/\bbarolo\b/.test(s.label)},
-    {k:'picpoul',label:'Picpoul',t:s=>s.kind==='white'&&/picpoul|piquepoul/.test(s.label)},
-    {k:'chablis',label:'Chablis',t:s=>s.kind==='white'&&(s.region==='Chablis'||/chablis/.test(s.label))},
-    {k:'sancerre',label:'Sancerre',t:s=>s.kind==='white'&&/sancerre/.test(s.label)},
+    {k:'rioja',label:'Rioja',t:s=>s.kind==='red'&&SellerMatch._from(s,'Spain')&&(s.region==='Rioja'||/\brioja\b/.test(s.label))},
+    {k:'amarone',label:'Amarone',t:s=>s.kind==='red'&&SellerMatch._from(s,'Italy')&&/amarone|amaron\b/.test(s.label)},
+    {k:'barolo',label:'Barolo',t:s=>s.kind==='red'&&SellerMatch._from(s,'Italy')&&/\bbarolo\b/.test(s.label)},
+    {k:'picpoul',label:'Picpoul',t:s=>s.kind==='white'&&SellerMatch._from(s,'France')&&/picpoul|piquepoul/.test(s.label)},
+    {k:'chablis',label:'Chablis',t:s=>s.kind==='white'&&SellerMatch._from(s,'France')&&(s.region==='Chablis'||/chablis/.test(s.label))},
+    {k:'sancerre',label:'Sancerre',t:s=>s.kind==='white'&&SellerMatch._from(s,'France')&&/sancerre/.test(s.label)},
     // A Sherry, Madeira or Marsala is not a Port: a list with only an Amontillado still has no Port.
-    {k:'port',label:'Port',t:s=>s.kind==='fortified'&&!/vermouth|vermut|sherry|jerez|madeira|marsala|amontillado|oloroso|fino|manzanilla|palo cortado|pedro xim/.test(s.text)&&(s.region==='Douro'||/\b(port|porto|tawny|ruby|lbv|late bottled|colheita)\b/.test(s.label))},
+    {k:'port',label:'Port',t:s=>s.kind==='fortified'&&SellerMatch._from(s,'Portugal')&&!/vermouth|vermut|sherry|jerez|madeira|marsala|amontillado|oloroso|fino|manzanilla|palo cortado|pedro xim|moscatel|muscat/.test(s.text)&&(s.region==='Douro'||/\b(port|porto|tawny|ruby|lbv|late bottled|colheita)\b/.test(s.label))},
     {k:'icewine',label:'Icewine',t:s=>s.kind==='sweet'&&/icewine|ice wine|eiswein/.test(s.label)},
   ],
   /* A region in the guide that sits inside another, legally: a Chablis is a white Burgundy. (Beaujolais is left apart,
@@ -276,6 +285,7 @@ const SellerMatch = {
     const say=names.slice(0,this.NAMES).join(', ')+(names.length>this.NAMES?` and ${names.length-this.NAMES} more`:''), span=ps.length?(Math.min(...ps)===Math.max(...ps)?` at ${M(ps[0])}`:`, ${M(Math.min(...ps))} to ${M(Math.max(...ps))}`):'';
     return `You list ${burg.length} white Burgundies (${say})${span}, and no Chablis, the white Burgundy guests ask for by name.`; },
   _callFact(c,ws,S){ const M=n=>TeamData.money(Math.round(n)), h=this.CALL_HOME[c.k]||[], g=this.CALL_GRAPE[c.k], price=w=>this._m(w.bottle), span=xs=>{ const ps=xs.map(price).filter(Boolean); return ps.length?(Math.min(...ps)===Math.max(...ps)?M(ps[0]):`${M(Math.min(...ps))} to ${M(Math.max(...ps))}`):''; };
+    if(c.k==='pg'){ const gris=ws.filter(w=>S(w).lead===g&&S(w).kind==='white'); if(gris.length) return `Your ${gris.length===1?'Pinot Gris is':`${gris.length} Pinot Gris are`} from ${[...new Set(gris.map(w=>w.country))].join(' and ')}, at ${span(gris)}: the same grape made richer. A guest asking for a Pinot Grigio has nothing to order.`; }
     if(g){ const same=ws.filter(w=>S(w).lead===g&&S(w).kind===h[0]); if(same.length) return `Your ${same.length} ${g}${same.length===1?' is':'s are'} from ${[...new Set(same.map(w=>w.country))].join(' and ')}, at ${span(same)}. A guest asking for ${this._a(c.label).toLowerCase()} ${c.label} has nothing to order.`; return `There is no ${g} of any kind on the list, and it's one guests ask for by name.`; }
     if(h[1]){ const same=ws.filter(w=>S(w).kind===h[0]&&w.country===h[1]); const regs=[...new Set(same.map(w=>S(w).region).filter(Boolean))]; if(same.length) return `You list ${same.length} ${h[1]==='Spain'?'Spanish':'Italian'} ${h[0]}s (${regs.slice(0,4).join(', ')}${regs.length>4?' and more':''}) at ${span(same)}, and no ${c.label}.`; }
     if(h[0]==='sweet'){ const sw=ws.filter(w=>['sweet','fortified'].includes(S(w).kind)); return sw.length?`Your only sweet wine is ${sw.map(w=>TeamData.nick(w)).join(', ')}${sw[0].glass?` at ${sw[0].glass} a glass`:''}. There is no ${c.label}.`:`There is nothing sweet or fortified on the list, and no ${c.label}.`; }
@@ -300,16 +310,16 @@ const SellerMatch = {
       const local=home?ws.filter(w=>home.test(w)):[];
       if(home&&!pours.some(w=>home.test(w))) out.push({k:'glass:local',kind:'glass',pts:16,tag:'By the glass',say:`${home.a} wine by the glass`,t:s=>home.test(s)&&['white','red','rosé','sparkling'].includes(s.kind),room,floor:gmin,title:`No ${home.word} wine by the glass`,
         fact:`${local.length?`All ${local.length} ${home.adj} wines are bottle only`:`There is no ${home.adj} wine on the list`}, so a guest can't order a local glass. Your glasses run ${M(gmin)} to ${M(gmax)}.`,basis:'list'});
-      const fizz=pours.filter(w=>S(w).kind==='sparkling');
-      if(fizz.length&&fizz.every(w=>S(w).lead==='Glera')&&ws.some(w=>S(w).kind==='sparkling'&&S(w).lead!=='Glera')) out.push({k:'glass:fizz',kind:'glass',pts:16,tag:'By the glass',say:'A traditional-method sparkling by the glass',t:s=>s.kind==='sparkling'&&(s.region==='Champagne'||/traditionnelle|traditional|classico|franciacorta|cremant|\bcava\b/.test(s.text)),room,floor:gmin,title:'Prosecco is the only sparkling by the glass',
-        fact:`You sell ${ws.filter(w=>S(w).kind==='sparkling'&&S(w).lead!=='Glera').length} Champagnes and traditional-method sparkling wines by the bottle, but the only bubbles by the glass is ${nick(fizz[0])} at ${fizz[0].glass}.`,basis:'list'});
-      const desserts=TeamData.dishes().filter(d=>/dessert|pudding|sweet/i.test(d.section||'')), sweetPours=pours.filter(w=>['sweet','fortified'].includes(S(w).kind));
-      if(desserts.length>=2&&sweetPours.length<2) out.push({k:'glass:sweet',kind:'glass',pts:16,tag:'By the glass',t:s=>['sweet','fortified'].includes(s.kind)&&!/vermouth|vermut/.test(s.text),room,sweet:true,title:`${desserts.length} desserts, ${sweetPours.length?'one sweet pour':'no sweet pour'}`,
+      const fizz=pours.filter(w=>S(w).kind==='sparkling'), prosecco=sh=>sh.lead==='Glera'||/\bprosecco\b/.test(sh.label);
+      if(fizz.length&&fizz.every(w=>prosecco(S(w)))&&ws.some(w=>S(w).kind==='sparkling'&&!prosecco(S(w)))) out.push({k:'glass:fizz',kind:'glass',pts:16,tag:'By the glass',say:'A traditional-method sparkling by the glass',t:s=>s.kind==='sparkling'&&(['Champagne','Franciacorta','England','Penedès','Tasmania'].includes(s.region)||/traditionnelle|traditional|classico|franciacorta|cremant|\bcava\b|trento|cap classique|\bsekt\b/.test(s.text)),room,floor:gmin,title:'Prosecco is the only sparkling by the glass',
+        fact:`You sell ${ws.filter(w=>S(w).kind==='sparkling'&&!prosecco(S(w))).length} Champagnes and traditional-method sparkling wines by the bottle, but the only bubbles by the glass is ${nick(fizz[0])} at ${fizz[0].glass}.`,basis:'list'});
+      const desserts=TeamData.dishes().filter(d=>/dessert|pudding|sweet/i.test(d.section||'')), sweetPours=pours.filter(w=>['sweet','fortified'].includes(S(w).kind)&&!/vermouth|vermut|\bfino\b|manzanilla/.test(S(w).text)); // a Fino or a vermouth is no dessert pour
+      if(desserts.length>=2&&sweetPours.length<2) out.push({k:'glass:sweet',kind:'glass',pts:16,tag:'By the glass',t:s=>['sweet','fortified'].includes(s.kind)&&!/vermouth|vermut|\bfino\b|manzanilla|amontillado|dry sherry/.test(s.text),room,sweet:true,title:`${desserts.length} desserts, ${sweetPours.length?'one sweet pour':'no sweet pour'}`,
         fact:`There are ${desserts.length} desserts and ${sweetPours.length?`one sweet wine by the glass (${nick(sweetPours[0])})`:'nothing sweet by the glass'}, so there's no second thing to offer after dinner.`,basis:'list'}); }
     // 4. Desserts the list can't pour for: chocolate, coffee and caramel want a fortified wine, and there is none.
     const dark=TeamData.dishes().filter(d=>/dessert|pudding|sweet/i.test(d.section||'')&&/chocolate|coffee|caramel|toffee|nut/i.test([d.name,d.desc,d.main,(d.flav||[]).join(' ')].join(' ')));
     const review=(TeamBuyer.reviewed()||{}).weak||[];
-    if(dark.length&&!ws.some(w=>S(w).kind==='fortified')) out.push({k:'dish:dark',kind:'dish',pts:18,tag:'Menu',dishes:dark,t:s=>s.kind==='fortified'&&!/vermouth|vermut/.test(s.text),title:`Nothing to pour with ${dark.map(d=>d.name).join(' or ')}`,
+    if(dark.length&&!ws.some(w=>S(w).kind==='fortified')) out.push({k:'dish:dark',kind:'dish',pts:18,tag:'Menu',dishes:dark,t:s=>s.kind==='fortified'&&!/vermouth|vermut|\bfino\b|manzanilla|amontillado|dry sherry/.test(s.text),title:`Nothing to pour with ${dark.map(d=>d.name).join(' or ')}`,
       fact:`${dark.map(d=>d.name).join(' and ')} want a fortified wine, and the list has none: the nearest pours on your list for ${dark.length>1?'them':'it'} are a Sauternes and a dry wine.`,vinny:review.filter(r=>dark.some(d=>d.id===r.dish)).map(r=>r.why),basis:'list'});
     // (Bottles past their drinking window are not an opening: no buyer drops a wine to make room for ours. Martin, 4 Dec 2026.)
     // 6. A country they plainly buy from, with one of its regions missing in a colour the catalogue has.
@@ -324,7 +334,9 @@ const SellerMatch = {
       this.ours().forEach(o=>{ if(o.item.country===c){ const s=this.shape(o.item); have.add(s.region+'|'+s.colour); } });
       // An appellation inside a bigger region counts for it too: four Chablis are white Burgundy.
       [...have].forEach(k=>{ const [r,col]=k.split('|'), up=this.PARENT[r]; if(up) have.add(up+'|'+col); });
-      SellerCatalogue.wines().filter(i=>i.country===c&&i.ml===750).forEach(i=>{ const s=this.shape(i), key=s.region+'|'+s.colour; if(!s.region||this.vague(s.region,c)||have.has(key)||seen.has(key)||!['Red','White'].includes(s.colour)) return; seen.add(key);
+      // An appellation the guide doesn't hold (Madiran, Bierzo) is on their list when a wine of that colour names it.
+      const named2=(r,col)=>{ const n=' '+this._norm(r)+' '; return n.trim()&&xs.some(w=>S(w).colour===col&&(' '+S(w).label+' '+this._norm(w.section||'')+' ').includes(n)); };
+      SellerCatalogue.wines().filter(i=>i.country===c&&i.ml===750).forEach(i=>{ const s=this.shape(i), key=s.region+'|'+s.colour; if(!s.region||this.vague(s.region,c)||have.has(key)||seen.has(key)||!['Red','White'].includes(s.colour)||named2(s.region,s.colour)) return; seen.add(key);
         out.push({k:'mix:'+key,kind:'mix',pts:10,tag:'Region',country:c,region:s.region,colour:s.colour,title:`${c==='Italy'?'Italian':c==='France'?'French':c} list, no ${s.colour.toLowerCase()} from ${s.region}`,
           fact:`${xs.length} of your ${ws.length} wines are from ${c}, across ${new Set(xs.map(w=>S(w).region)).size} regions, and there is no ${s.colour.toLowerCase()} from ${s.region}.`,basis:'list'}); }); });
     // 7. Large formats: they sell them, so a magnum has a place.
