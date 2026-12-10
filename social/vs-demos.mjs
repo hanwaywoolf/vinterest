@@ -12,7 +12,7 @@ import { chromium } from '@playwright/test';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'video/vs'), PORT = 4190;
 // kind: its loop in seconds, as the website plays it (data-loop in site/index.html).
-const KINDS = { vsquiz: 46, vsshape: 17, vsblind: 17, vspalate: 34 };
+const KINDS = { vsquiz: 46, vsshape: 17, vsblind: 17, vspalate: 34, vsmatch: 11, vsrules: 10, vinny: 13, vshub: 38, reveal: 60 };
 const only = process.argv.slice(2);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
