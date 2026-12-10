@@ -1403,6 +1403,31 @@ test('white Burgundy is not taken for Chablis or Chardonnay, and a list deep in 
   expect(four.fact).not.toMatch(/Chardonnay/);
 });
 
+test('the place table: every catalogue wine has a place, a separate appellation keeps its name, and a wide area is never an opening', async ({ page }) => {
+  for (const a of ['awsm', 'charton', 'alliance']) {
+    await page.goto(`http://localhost:4173/agency/?agency=${a}`); await page.waitForSelector('[data-testid=seller-root]');
+    // Every wine resolves to a guide region, a region in the table, or an area the table knows is wide.
+    const loose = await page.evaluate(() => SellerCatalogue.wines().filter((i) => { const r = SellerMatch.shape(i).region; return !(KNOWLEDGE.regions[r] || SellerMatch.places().R[r] || SellerMatch.vague(r, i.country)); }).map((i) => i.name));
+    expect(loose, a).toEqual([]);
+  }
+  const read = (rows) => page.evaluate((rows) => rows.map(([name, region, country, appellation, sub, cspc]) => SellerMatch.shape({ name, type: 'red', region, country, appellation, sub, cspc, grapes: [] }).region), rows);
+  const r = await read([
+    ['Montsant Negre', 'Catalunya', 'Spain'],                       // a DO of its own, not Priorat
+    ['Nemea Grande Reserve', 'Peloponnese', 'Greece'],               // the appellation in the name beats the wide area
+    ['Fino', 'Andalucía', 'Spain', 'Jerez', 'Jerez', 'x1'],          // a catalogue appellation that is a known place stays
+    ['Reserva', 'Navarra', 'Spain', 'Rioja', '', 'x2'],
+    ['Malbec', 'South West France', 'France', 'Cahors', '', 'x3'],
+    ['Shiraz', 'South Australia', 'Australia', '', 'Adelaide Hills'],
+    ['Mencía', 'Castilla y León', 'Spain', '', 'Bierzo'],
+    ['Tinto', 'Dâo E Lafôes', 'Portugal'],
+    ['Pinot Noir', 'Valle Central', 'Chile'],
+  ]);
+  expect(r).toEqual(['Montsant', 'Nemea', 'Jerez', 'Rioja', 'South West France', 'Adelaide Hills', 'Bierzo', 'Dão', 'Central Valley']);
+  expect(await page.evaluate(() => ['Central Valley', 'South Australia', 'Castilla-La Mancha', 'California', 'Delle Venezie'].every((w) => SellerMatch.vague(w, '')))).toBe(true);
+  expect(await page.evaluate(() => ['Viura', 'Macabeu', 'Xarel-lo', 'Gouveio', 'Zibibbo', 'Silvaner', 'Cinsaut', 'Durif'].map((g) => WineDNA.grape(g))))
+    .toEqual(['Macabeo', 'Macabeo', 'Xarel·lo', 'Godello', 'Muscat', 'Sylvaner', 'Cinsault', 'Petite Sirah']);
+});
+
 test('a bottle on their list is matched to ours of the same colour and the nearest name, never the first that shares its words', async ({ page }) => {
   await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
   const p = PROSPECT(); p.id = 'p-rhone-1';

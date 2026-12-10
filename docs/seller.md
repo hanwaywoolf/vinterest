@@ -826,3 +826,19 @@ yet checked by Vinny"), and the rules' best two reasons for and one against (`pi
 `pairAgainst`). The names under "Also suits" carry their score in brackets. The sample and the website's demo use the
 earlier pairing, which has no score, and show none. On Eloise run as a loaded prospect the scores spread from 55 to 100
 (most between 70 and 85), so the figure tells pairs apart.
+
+## Reading a wine by its label (10 Dec 2026)
+
+Carey caught The Barbary told it had no Chablis while it listed four, printed under Burgundy. Everything that decides what a list has now reads the wine as the trade does (`SellerMatch.shape`):
+
+- **The label beats the heading.** A name that is a region in the wine's own country is where it's from (Chablis, Morgon); a Champagne house with no region printed is Champagne (`HOUSES`, the guide's classic producers).
+- **Protected names belong to their country** (`_from`): Gallo's Chablis, Korbel's California Champagne and an Australian Tawny are not Chablis, Champagne or Port; a region from the guide in another country is not the wine's region.
+- **Sparkling rosé is sparkling.** Pinot Grigio is the Italian style (an Alsace Pinot Gris doesn't fill that gap). Port is never Sherry, Madeira, Moscatel or vermouth; a Fino or vermouth is never a dessert pour.
+- **White Burgundy is not Chablis**, and a generic white Burgundy whose grape was only guessed has none (it may be Pinot Blanc). A list with three or more white Burgundies and no Chablis is a stronger Chablis opening (`CHABLIS_DEEP`).
+- **Spellings:** St. and Ste. are Saint and Sainte (`Regions._norm`, shared with the consumer app); local grape names group with their variety (`WineDNA.GRAPE_SYNONYMS`: Viura is Macabeo, Rolle is Vermentino, Kékfrankos is Blaufränkisch and so on).
+
+### The place table
+
+The consumer guide holds about 60 regions, each with a map pin, places and label terms, so it stays the size Learn needs. Agency reads `data/wine-places.json` beside it: 264 places (217 regions and 47 wide areas) across 27 countries, each with its country and the spellings lists and product sheets use (`SellerMatch.places`, `place`). Spain is at DO level, as the guide is (Bierzo, Toro, Montsant, Manchuela); France adds South West France, Jura, Savoie and Corsica; Italy adds Umbria, Marche, Sardinia, Lombardy and the other regions; Chile, Australia, South Africa, the US and Canada add their valleys and GIs. An area that is a state, a zone or a whole country (South Australia, Valle Central, Castilla-La Mancha, California, Delle Venezie) is marked `wide`: it's treated as vague and never makes a region opening. A real place anywhere on the wine beats a wide one ("Nemea" in the name over "Peloponnese"); a catalogue appellation that is a known place is never lifted to the sheet's broader region. `OWN` lists appellations the guide folds into a neighbour for its map that a buyer lists apart (Montsant, Eden Valley).
+
+On 10 Dec 2026 every wine in the three catalogues resolved to a guide region, a table region or a known wide area, and `tests/seller.spec.js` fails if one doesn't. A new catalogue's unplaced wines go into the table, not into code.

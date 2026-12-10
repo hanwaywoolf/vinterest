@@ -130,7 +130,24 @@ const SellerMatch = {
   _tokens(s){ return this._norm(s).split(' ').filter(t=>t.length>3&&!this.HOUSE_STOP.has(t)); },
   venue(){ return TeamData.get().venue||{}; },
   VAGUE:/^(sud[- ]est|south[- ]eastern australia|vin de france|vino d'italia|vino de espa[nñ]a|various|multi[- ]region(al)?|other)$/i,
-  vague(region,country){ const n=x=>String(x||'').trim().toLowerCase(), r=n(region); return !r||r===n(country)||this.VAGUE.test(r)||(this.OLD||[]).some(c=>n(c)===r); },
+  vague(region,country){ const n=x=>String(x||'').trim().toLowerCase(), r=n(region); return !r||r===n(country)||this.VAGUE.test(r)||(this.OLD||[]).some(c=>n(c)===r)||this.wide(region); },
+  /* The place table (data/wine-places.json, Agency's own): regions and appellations the consumer guide doesn't hold,
+     with their spellings and whether each is a wide area (a state, a zone, a whole country). A wide area never makes a
+     region opening: "no red from South Australia" says nothing a buyer can act on. */
+  _places:null,
+  /* Appellations the consumer guide folds into a neighbour for its map, which a buyer lists as their own. */
+  OWN:['Montsant','Eden Valley'],
+  places(){ if(this._places) return this._places; let d={regions:{}}; try{ d=_loadJSON('data/wine-places.json'); }catch(e){}
+    const ix=[]; Object.entries(d.regions||{}).forEach(([k,R])=>[k,...(R.aliases||[])].forEach(a=>{ const t=this._norm(a); if(t) ix.push({t,k,c:R.country}); }));
+    ix.sort((a,b)=>b.t.length-a.t.length); return this._places={R:d.regions||{},ix}; },
+  wide(region){ const R=this.places().R[region]; return !!(R&&R.wide); },
+  /* The most specific place the table finds for a wine: the appellation first, then the sub-region, the region and the
+     name, the longest spelling inside each, in the wine's own country. */
+  place(x){ const P=this.places(), c=x.country; let wide=null;
+    for(const f of [x.appellation,x.sub,x.sub_region,x.region,x.name]){ if(!f) continue; const t=' '+this._norm(f)+' ';
+      // A real place anywhere beats a wide one: "Nemea" in the name over "Peloponnese" in the region.
+      for(const e of P.ix){ if(!t.includes(' '+e.t+' ')||!this._sameCountry(e.c,c)) continue; if(!P.R[e.k].wide) return e.k; if(!wide) wide=e.k; } }
+    return wide; },
   /* What counts as local wine here: the market's own (SellerMarket), and only where the prospect is in that market. */
   home(){ const m=SellerMarket.get(); return TeamData.currency().code===m.currency?SellerMarket.local(this.venue()):null; },
   /* Forget what was worked out (the tier changed, so every price did). */
@@ -164,10 +181,17 @@ const SellerMatch = {
     // With no region printed, or only the country, a house that makes only one region's wine says where it's from:
     // "Bollinger Special Cuvée" is a Champagne.
     if(!ours&&(!region||this.vague(region,x.country))){ const r=this._houseRegion(x); if(r) region=r; }
+    // Beyond the guide: the place table names what the guide can't (Madiran, Adelaide Hills, Bierzo), and an area too
+    // wide to be a region (South Australia, Valle Central) is kept as one so it never makes an opening.
+    { const guide=region&&typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions[region]&&!this.vague(region,x.country), p=this.place(x);
+      if(p&&(!guide||(this.OWN.includes(p)&&p!==region))) region=p; }
     // The guide keeps Lombardy as an alias of Franciacorta for the consumer app's map; a still wine from Lombardy (a
     // Valtellina Nebbiolo, a Lugana) is not a Franciacorta, so it keeps the region its list printed.
     if(region==='Franciacorta'&&kind!=='sparkling'&&!/franciacorta/i.test([x.name,x.region,x.appellation,x.sub].join(' '))) region=x.region||region;
-    if(ours&&x.region&&(!region||region===x.appellation)){ try{ region=WineDNA.region({region:x.region,country:x.country})||region||x.region; }catch(e){ region=x.region; } }
+    // A catalogue wine's appellation that is a known place (Jerez, Ribeira Sacra, Rioja) stays its region; only an
+    // appellation nobody knows is lifted to the sheet's region.
+    const known=r=>r&&((typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions[r])||this.places().R[r]);
+    if(ours&&x.region&&(!region||(region===x.appellation&&!known(region)))){ try{ region=WineDNA.region({region:x.region,country:x.country})||region||x.region; }catch(e){ region=x.region; } }
     const style=ours?x.style:(TeamData.card(x.id)||{}).style||null;
     // A white Burgundy isn't necessarily a Chardonnay: Bourgogne Blanc may hold Pinot Blanc, and Aligoté, Sauvignon (Saint-Bris)
     // and Pinot Gris are Burgundy's too. On their list a grape the reader only guessed (grapes_basis 'typical') is dropped for a
@@ -328,7 +352,7 @@ const SellerMatch = {
     // A list often prints a sub-region's wines under the bigger region's heading (The Barbary's Chablis, Defaix ours among
     // them, under Burgundy), so a wine counts for every region its name or section names, not only the one its region
     // field resolves to: it once read "French list, no white from Chablis" beside four Chablis (Carey, 10 Dec 2026).
-    const named=w=>{ const rs=[S(w).region]; [w.name,w.region,w.sub_region,w.section,[w.producer,w.name].join(' ')].forEach(t=>{ if(!t) return; try{ const r=WineDNA.region({region:t,country:w.country}); if(r&&r!==w.country) rs.push(r); }catch(e){} }); return rs; };
+    const named=w=>{ const rs=[S(w).region]; [w.name,w.region,w.sub_region,w.section,[w.producer,w.name].join(' ')].forEach(t=>{ if(!t) return; try{ const r=WineDNA.region({region:t,country:w.country}); if(r&&r!==w.country) rs.push(r); }catch(e){} }); const p=this.place(w); if(p&&!this.wide(p)) rs.push(p); return rs; };
     const byC={}; ws.forEach(w=>{ (byC[w.country]||(byC[w.country]=[])).push(w); });
     Object.entries(byC).filter(([c,xs])=>c&&xs.length/ws.length>=this.MIX_SHARE).forEach(([c,xs])=>{ const have=new Set(xs.flatMap(w=>named(w).map(r=>r+'|'+S(w).colour))), seen=new Set();
       this.ours().forEach(o=>{ if(o.item.country===c){ const s=this.shape(o.item); have.add(s.region+'|'+s.colour); } });

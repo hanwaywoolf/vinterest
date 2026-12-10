@@ -198,16 +198,16 @@ test('one name per grape: WineDNA, Learn unlocks, articles and XP agree', async 
   await page.goto(`${BASE}/?demo=1#home`);
   const out = await page.evaluate(() => {
     const self = GRAPE_ALLOWLIST.filter((g) => WineDNA.grape(g) !== g);
-    const syn = [...new Set(Object.values(WineDNA.GRAPE_SYNONYMS))].filter((t) => !GRAPE_ALLOWLIST.includes(t));
+    const fold = (x) => WineDNA._fold(x);
+    // A synonym may name a grape outside the 50 (it has no quiz yet), but never a second spelling of one of them.
+    const syn = [...new Set(Object.values(WineDNA.GRAPE_SYNONYMS))].filter((t) => !GRAPE_ALLOWLIST.includes(t) && GRAPE_ALLOWLIST.some((g) => fold(g) === fold(t)));
     const labels = ['Pinot Gris', 'pinot grigio', 'Grauburgunder', 'Shiraz', 'Gewurztraminer', 'Albarino', 'Mourvedre', 'Primitivo', 'Zinfandel']
       .map((g) => [WineDNA.grape(g), GrapeUnlocks.key(g)]);
     return { self, syn, labels };
   });
-  // Every Learn grape keeps its own name, and every synonym lands on a Learn grape, except these
-  // that aren't among the 50 (so they have no quiz, and nothing to disagree with): local names a
-  // wine list prints (Jaen, Garnacha Blanca, Meunier, Prosecco) group with their variety all the same.
+  // Every Learn grape keeps its own name, and no synonym lands on another spelling of a Learn grape.
   expect(out.self).toEqual([]);
-  expect(out.syn.sort()).toEqual(['Blaufränkisch', 'Glera', 'Grenache Blanc', 'Mencía', 'Pinot Meunier', 'Plavac Mali']);
+  expect(out.syn).toEqual([]);
   expect(out.labels).toEqual([
     ['Pinot Grigio', 'Pinot Grigio'], ['Pinot Grigio', 'Pinot Grigio'], ['Pinot Grigio', 'Pinot Grigio'], ['Syrah', 'Syrah'],
     ['Gewürztraminer', 'Gewürztraminer'], ['Albariño', 'Albariño'], ['Mourvèdre', 'Mourvèdre'], ['Primitivo', 'Primitivo'], ['Zinfandel', 'Zinfandel'],
