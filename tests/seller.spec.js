@@ -1317,6 +1317,20 @@ test('the Worker keeps feedback behind the shared sign-in and checks what it is 
   } finally { globalThis.fetch = real; }
 });
 
+test('a region their list prints under a bigger heading is not missing: Chablis under Burgundy is still Chablis', async ({ page }) => {
+  await page.goto('http://localhost:4173/agency/?agency=alliance'); await page.waitForSelector('[data-testid=seller-root]');
+  const fr = (id, producer, name, type, region, grapes) => ({ id, producer, name, vintage: 2021, type, region, country: 'France', grapes, section: type === 'red' ? 'Red' : 'White', bottle: '£90' });
+  const base = () => { const p = PROSPECT(); p.id = 'p-chablis-1'; p.venue = { ...p.venue, name: 'Heading Bistro', city: 'London', country: 'GB', currency: { sym: '£', code: 'GBP' } };
+    p.wines = [fr('w-a', 'Château Lagrange', 'Saint-Julien', 'red', 'Bordeaux', ['Cabernet Sauvignon']), fr('w-b', 'Domaine Faiveley', 'Mercurey', 'red', 'Burgundy', ['Pinot Noir']),
+      fr('w-c', 'Domaine Vacheron', 'Sancerre', 'white', 'Loire', ['Sauvignon Blanc']), fr('w-d', 'Château Margaux', 'Pavillon Rouge', 'red', 'Bordeaux', ['Cabernet Sauvignon'])];
+    p.analysis.styles = Object.fromEntries(p.wines.map((w) => [w.id, w.type === 'red' ? { body: 4, acid: 3, tannin: 4, sweet: 1 } : { body: 2, acid: 4, tannin: 0, sweet: 1 }])); return p; };
+  const gap = (p) => page.evaluate((p) => { SellerProspect.put(p); return SellerMatch.openings().filter((o) => o.kind === 'mix' && o.region === 'Chablis' && o.colour === 'White').length; }, p);
+  // With no Chablis on the list, Chablis is an opening; with Raveneau's printed under the Burgundy heading, it isn't.
+  expect(await gap(base())).toBe(1);
+  const p = base(); p.wines.push(fr('w-e', 'Domaine Raveneau', 'Chablis 1er Cru Montée de Tonnerre', 'white', 'Burgundy', ['Chardonnay'])); p.analysis.styles['w-e'] = { body: 3, acid: 5, tannin: 0, sweet: 1 };
+  expect(await gap(p)).toBe(0);
+});
+
 test('a bottle on their list is matched to ours of the same colour and the nearest name, never the first that shares its words', async ({ page }) => {
   await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
   const p = PROSPECT(); p.id = 'p-rhone-1';

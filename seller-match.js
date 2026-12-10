@@ -275,8 +275,13 @@ const SellerMatch = {
     // 6. A country they plainly buy from, with one of its regions missing in a colour the catalogue has.
     // A catalogue region that is only the country's name or a catch-all (France for a Vin de France, Sud-Est, South Eastern
     // Australia) is not a region a list can be missing: it once read "French list, no red from France" (Carey, 5 Dec 2026).
+    // A list often prints a sub-region's wines under the bigger region's heading (The Barbary's Chablis, Defaix ours among
+    // them, under Burgundy), so a wine counts for every region its name or section names, not only the one its region
+    // field resolves to: it once read "French list, no white from Chablis" beside four Chablis (Carey, 10 Dec 2026).
+    const named=w=>{ const rs=[S(w).region]; [w.name,w.sub_region,w.section,[w.producer,w.name].join(' ')].forEach(t=>{ if(!t) return; try{ const r=WineDNA.region({region:t,country:w.country}); if(r&&r!==w.country) rs.push(r); }catch(e){} }); return rs; };
     const byC={}; ws.forEach(w=>{ (byC[w.country]||(byC[w.country]=[])).push(w); });
-    Object.entries(byC).filter(([c,xs])=>c&&xs.length/ws.length>=this.MIX_SHARE).forEach(([c,xs])=>{ const have=new Set(xs.map(w=>S(w).region+'|'+S(w).colour)), seen=new Set();
+    Object.entries(byC).filter(([c,xs])=>c&&xs.length/ws.length>=this.MIX_SHARE).forEach(([c,xs])=>{ const have=new Set(xs.flatMap(w=>named(w).map(r=>r+'|'+S(w).colour))), seen=new Set();
+      this.ours().forEach(o=>{ if(o.item.country===c){ const s=this.shape(o.item); have.add(s.region+'|'+s.colour); } });
       SellerCatalogue.wines().filter(i=>i.country===c&&i.ml===750).forEach(i=>{ const s=this.shape(i), key=s.region+'|'+s.colour; if(!s.region||this.vague(s.region,c)||have.has(key)||seen.has(key)||!['Red','White'].includes(s.colour)) return; seen.add(key);
         out.push({k:'mix:'+key,kind:'mix',pts:10,tag:'Region',country:c,region:s.region,colour:s.colour,title:`${c==='Italy'?'Italian':c==='France'?'French':c} list, no ${s.colour.toLowerCase()} from ${s.region}`,
           fact:`${xs.length} of your ${ws.length} wines are from ${c}, across ${new Set(xs.map(w=>S(w).region)).size} regions, and there is no ${s.colour.toLowerCase()} from ${s.region}.`,basis:'list'}); }); });
