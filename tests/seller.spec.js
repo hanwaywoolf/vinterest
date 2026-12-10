@@ -2450,13 +2450,16 @@ test('a wine is named as it is sold: Pinot Gris is not counted as Pinot Grigio, 
     p.wines.forEach((w) => { p.analysis.styles[w.id] = p.analysis.styles[w.id] || { body: 3, acid: 3, tannin: 0, sweet: 1 }; });
     SellerProspect.put(p);
     const M = SellerMatch, said = (x) => M.shape(x).said;
-    const titles = M.openings().map((o) => o.title);
+    const titles = M.openings().map((o) => o.title), notes = Object.fromEntries(M.openings().filter((o) => o.note).map((o) => [o.title, o.note]));
     const grigio = { producer: 'Alois Lageder', name: 'Pinot Grigio', region: 'Alto Adige', country: 'Italy', grapes: ['Pinot Grigio'], type: 'white' };
     return { gris: said({ name: 'Pinot Gris', country: 'France', grapes: ['Pinot Gris'] }), oregon: said({ name: 'Pinot Gris', country: 'USA', grapes: ['Pinot Grigio'] }), italy: said(grigio),
-      friuli: said({ name: 'Pinot Grigio', country: 'Slovenia', grapes: ['Pinot Gris'] }), lead: M.shape({ grapes: ['Pinot Gris'], country: 'France' }).lead, titles, gs: SellerFit.stats().gs };
+      friuli: said({ name: 'Pinot Grigio', country: 'Slovenia', grapes: ['Pinot Gris'] }), lead: M.shape({ grapes: ['Pinot Gris'], country: 'France' }).lead, titles, notes, gs: SellerFit.stats().gs };
   }, PROSPECT());
   expect(out).toMatchObject({ gris: 'Pinot Gris', oregon: 'Pinot Gris', italy: 'Pinot Grigio', friuli: 'Pinot Grigio', lead: 'Pinot Grigio' });
   // Their two Alsace bottles are counted as white Pinot Gris, never as Pinot Grigio.
   expect(out.gs['Pinot Gris|white']).toBe(2); expect(out.gs['Pinot Grigio|white']).toBeUndefined();
-  expect(out.titles).toContain('No red Rioja on the list'); expect(out.titles).not.toContain('No Rioja on the list');
+  expect(out.titles).toContain('No red Rioja on the list');
+  // What the buyer would say back is there as a note beside the finding.
+  expect(out.notes['No red Rioja on the list']).toMatch(/Gravonia.*white Rioja/);
+  expect(out.notes['No Pinot Grigio on the list']).toMatch(/Trimbach|Zind.*same grape.*Pinot Gris/); expect(out.titles).not.toContain('No Rioja on the list');
 });

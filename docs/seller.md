@@ -861,6 +861,13 @@ bottle's colour (`SellerFit.stats().gs`), so The Barbary's three white Pinot Gri
 led by Pinot Grigio" (Carey, 10 Dec 2026). A wine guests ask for by name whose list has it only in another colour says
 the colour in its title: "No red Rioja on the list" for a list with only a white one.
 
+Where a finding has a catch a buyer would raise, it carries a note (Carey, 10 Dec 2026: "include them as a note around
+any recommendations or findings"): an opening's `note` (`SellerMatch._callNote`: the same grape in another style, the
+name in another colour, white Burgundies that aren't Chablis) and a fit line's `note` (the alignment line when their
+bottles are the grape in another style), drawn as "Note" under it on the Brief, the phone's Meeting and How it scores
+(`_SNote`). A new opening or check asks what the buyer might say back and writes that as its note. Notes are for the
+rep: never on the leave-behind.
+
 ### The place table
 
 The consumer guide holds about 60 regions, each with a map pin, places and label terms, so it stays the size Learn needs. Agency reads `data/wine-places.json` beside it: 264 places (217 regions and 47 wide areas) across 27 countries, each with its country and the spellings lists and product sheets use (`SellerMatch.places`, `place`). Spain is at DO level, as the guide is (Bierzo, Toro, Montsant, Manchuela); France adds South West France, Jura, Savoie and Corsica; Italy adds Umbria, Marche, Sardinia, Lombardy and the other regions; Chile, Australia, South Africa, the US and Canada add their valleys and GIs. An area that is a state, a zone or a whole country (South Australia, Valle Central, Castilla-La Mancha, California, Delle Venezie) is marked `wide`: it's treated as vague and never makes a region opening. A real place anywhere on the wine beats a wide one ("Nemea" in the name over "Peloponnese"); a catalogue appellation that is a known place is never lifted to the sheet's broader region. `OWN` lists appellations the guide folds into a neighbour for its map that a buyer lists apart (Montsant, Eden Valley).

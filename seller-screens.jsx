@@ -78,7 +78,7 @@ function _SHow({f}){ const T=useTheme(), line={fontSize:14,fontFamily:C.P,color:
         {f.btg?<><_SParts testid="seller-parts-glass" parts={f.btg.parts} minus={f.btg.minus} note={`Weighed for a ${f.btg.strategy.words} glass program.`}/><_SGlassSums f={f}/></>:<div style={{...line,color:T.mid}}>{f.noGlass?<span data-testid="seller-no-glass">Not a glass pour here: it would be about {TeamData.money(Math.round(f.noGlass.glass))} a glass, and their dearest {f.noGlass.kind?f.noGlass.kind+' ':''}pour is {TeamData.money(Math.round(f.noGlass.top))}.</span>:SellerDNA.btg()?'Not a wine for their glass list: a sweet pour or a size other than a bottle.':'They print nothing by the glass.'}</div>}</div></div>; }
   return <div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:r.pts>0?'#6FD79C':'#F58B7C'}}>{r.pts>0?'+':'−'}{Math.abs(r.pts)}</span>
-      <span style={{flex:'1 1 220px',minWidth:0,...line,color:T.ink}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span></div>)}</div>; }
+      <span style={{flex:'1 1 220px',minWidth:0,...line,color:T.ink}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span><_SNote text={r.note} indent={44}/></div>)}</div>; }
 /* The working opened from a score, in place. */
 function _SWhy({f}){ const T=useTheme();
   return <div data-testid="seller-why" style={{margin:'12px 0 2px',padding:'12px 12px 8px',border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.03)'}}>
@@ -103,6 +103,9 @@ function SellerLogo({size=20}){ const T=useTheme(), imgH=size/(_LOGO.b-_LOGO.t),
     <div style={{width:w,height:size,overflow:'hidden',position:'relative'}}><img src="/logo.png" alt="" style={{position:'absolute',left:-imgW*_LOGO.l,top:-imgH*_LOGO.t,width:imgW,height:imgH,maxWidth:'none',display:'block',filter:T.dark?'invert(1) hue-rotate(180deg)':'none'}} onError={e=>{ e.target.style.display='none'; }}/></div>
     <div aria-hidden="true" style={{marginLeft:w*_LOGO.wordL,width:w*(_LOGO.wordR-_LOGO.wordL),display:'flex',justifyContent:'space-between',fontSize:Math.round(size*0.55)+'px',fontWeight:700,color:_sAcc(),fontFamily:C.P,lineHeight:1,marginTop:4}}>{'AGENCY'.split('').map((ch,i)=><span key={i}>{ch}</span>)}</div>
   </div>; }
+/* A consideration beside a finding (Carey, 10 Dec 2026): what the buyer might say back, said first. */
+function _SNote({text,indent}){ const T=useTheme(); if(!text) return null;
+  return <div data-testid="seller-note" style={{flex:'1 1 100%',marginLeft:indent||0,fontSize:13,fontFamily:C.P,color:T.ink2,lineHeight:1.45,marginTop:4}}><span data-cap style={{..._sCaps,fontSize:'10px',color:_sAcc(),marginRight:6}}>Note</span>{text}</div>; }
 const _sSweet=f=>['sweet','fortified'].includes(f.shape.kind);
 
 /* What it costs them and what it sells for: the bottle and the glass on their list, each with the multiple. */
@@ -189,7 +192,7 @@ function _SParts({f,parts,minus,note,testid}){ parts=parts||f.parts; minus=minus
             <span aria-hidden="true" style={{flex:'0 0 12px',color:T.mid,fontSize:13,fontFamily:C.P}}>{on?'−':'+'}</span></div>
           {!on&&top&&<div style={{...line,fontSize:13,color:T.mid,marginTop:3}}>{top.text}{p.lines.length>1?` · ${p.lines.length-1} more`:''}</div>}</button>
         {on&&<div style={{paddingBottom:8}}>{p.lines.map((r,j)=><div key={j} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'5px 0'}}>
-          {pt(r.pts)}<span style={{flex:'1 1 220px',minWidth:0,...line,color:r.pts?T.ink:T.mid}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span>
+          {pt(r.pts)}<span style={{flex:'1 1 220px',minWidth:0,...line,color:r.pts?T.ink:T.mid}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span><_SNote text={r.note} indent={44}/>
           {r.more&&<div data-testid="seller-reason-story" style={{flex:'1 1 100%',margin:'6px 0 4px',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07)}}>{r.more.map((x,q)=><div key={q} style={{marginTop:q?10:0}}><div data-cap style={{..._sCaps,fontSize:'10px',color:acc}}>{x.h}</div><div style={{...line,color:T.ink,marginTop:3}}>{x.t}</div></div>)}</div>}</div>)}</div>}</div>; })}
     {minus.map((r,j)=><div key={j} data-testid="seller-minus" style={{display:'flex',gap:10,alignItems:'baseline',padding:'9px 0',borderTop:`1px solid ${_sLine}`}}>{pt(r.pts)}<span style={{flex:1,minWidth:0,...line,color:T.ink}}>{r.text}</span></div>)}
   </div>; }
@@ -286,6 +289,7 @@ function SellerBrief({B,go,open}){ const T=useTheme(), acc=_sAcc(), [ref,w]=_c2W
           <div style={{minWidth:0}}><div data-cap style={{..._sCaps,fontSize:'11px',color:_S_TONE[o.kind],marginBottom:6}}>{o.tag}</div><div style={{fontSize:18,fontWeight:500,fontFamily:C.P,lineHeight:1.25}}>{o.title}</div></div>
           <div style={{minWidth:0}}>
             <div data-testid="seller-opening-fact" style={{fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.55}}>{o.fact}</div>
+            <_SNote text={o.note}/>
             {(o.facts||[]).filter(x=>x.label!=='We have').length>0&&<div style={{display:'grid',gridTemplateColumns:'auto minmax(0,1fr)',gap:'6px 14px',marginTop:10}}>{o.facts.filter(x=>x.label!=='We have').map((x,j)=><React.Fragment key={j}><span data-cap style={{...cap,paddingTop:3,whiteSpace:'nowrap'}}>{x.label}</span><span style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5}}>{x.text}</span></React.Fragment>)}</div>}
           </div>
           <div style={{minWidth:0}}>
@@ -599,7 +603,7 @@ function SellerAskVinny({tab,card,show,ctl}){ const T=useTheme(), acc=_sAcc(), o
       <TeamBtn primary onClick={()=>send()} testid="seller-ask-send">Ask</TeamBtn>
     </form>
   </div>; }
-Object.assign(window,{SellerAskVinny,SellerBring,SellerLogo,SellerBrief,SellerShortlist,SellerCatalogueTab,SellerSheet,SellerWineCard,_S_FLAT,_sFit});
+Object.assign(window,{_SNote,SellerAskVinny,SellerBring,SellerLogo,SellerBrief,SellerShortlist,SellerCatalogueTab,SellerSheet,SellerWineCard,_S_FLAT,_sFit});
 
 /* A new prospect from the rep's own files (seller-intake.js): the restaurant's name, its wine list, menu and cocktail
    list as PDFs or photos, read while the rep watches, checked on one screen, then built into a brief. It covers the

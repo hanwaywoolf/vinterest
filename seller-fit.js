@@ -57,7 +57,7 @@ const SellerFit = {
   fit(i){ const M=SellerMatch, out=M.ruledOut(i), sh=M.shape(i), L=M.landing(i), $=n=>TeamData.money(Math.round(n)), nick=w=>TeamData.nick(w);
     if(out) return {item:i,out,score:0,reasons:[],fills:[],landing:L,shape:sh,suits:[]};
     const W=this.weights(), parts=this.PARTS.map(([id,label],k)=>({id,label,max:W[k],pts:0,lines:[]})), P=Object.fromEntries(parts.map(p=>[p.id,p])), fills=[], S=this.stats();
-    const shared=[], add=(part,share,v,text,basis,o)=>{ const p=P[part]; p.lines.push({pts:Math.round(p.max*share*Math.max(0,Math.min(1,v))),text,basis,part:p.label}); if(o) fills.push(o); if(part==='excl'||part==='sell') shared.push({part,share,v,text,basis}); };
+    const shared=[], add=(part,share,v,text,basis,o)=>{ const p=P[part]; p.lines.push({pts:Math.round(p.max*share*Math.max(0,Math.min(1,v))),text,basis,part:p.label,note:o&&o.note||undefined}); if(o&&o.kind) fills.push(o); if(part==='excl'||part==='sell') shared.push({part,share,v,text,basis}); };
     const sweet=['sweet','fortified'].includes(sh.kind), std=i.ml===750, low=s=>String(s||'').toLowerCase(), plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
     // 1. List alignment: how much this bottle looks like what the buyer already buys.
@@ -67,7 +67,9 @@ const SellerFit = {
     // Points follow the grape; the words follow how the bottle is sold, so an Alsace-style Pinot Gris on their list is
     // never counted to the buyer as a Pinot Grigio (the placement line beside it says there is none).
     if(sh.lead){ const alt=sh.said==='Pinot Grigio'?'Pinot Gris':sh.said==='Pinot Gris'?'Pinot Grigio':null, same=S.gs[sh.said+'|'+sh.kind]||0, other=alt?S.gs[alt+'|'+sh.kind]||0:0;
-      add('align',A.grape,rel(ng,S.topG),same?`${plural(same,sh.kind==='white'||sh.kind==='red'||sh.kind==='rosé'?sh.kind+' wine':'wine')} led by ${sh.said}`:other?`${other} ${alt} on their list: the same grape in ${sh.said==='Pinot Grigio'?'a richer':'a lighter'} style`:ng?`${plural(ng,'wine')} of the same grape, in other styles`:`No ${sh.said} on their list`,'list'); }
+      add('align',A.grape,rel(ng,S.topG),same?`${plural(same,sh.kind==='white'||sh.kind==='red'||sh.kind==='rosé'?sh.kind+' wine':'wine')} led by ${sh.said}`:other?`${other} ${alt} on their list`:ng?`${plural(ng,'wine')} of the same grape`:`No ${sh.said} on their list`,'list',
+        // A consideration the rep should have before the buyer raises it (Carey, 10 Dec 2026): shown as "Note:" under the line.
+        !same&&other?{note:`${alt} is the same grape as ${sh.said}, made ${sh.said==='Pinot Grigio'?'richer and rounder':'lighter and crisper'}: not what a guest asking for ${sh.said} expects.`}:!same&&ng?{note:`Their ${sh.said} is made in another style (${[...new Set(M.list().map(w=>M.shape(w)).filter(x=>x.lead===sh.lead&&x.kind!==sh.kind).map(x=>x.kind))].join(', ')||'another colour'}), so it isn't the same wine on the list.`}:undefined); }
     const house=M.houseOn(i), mine=house&&M.ours().find(o=>o.wine.id===house.id);
     if(house) add('align',A.house,1,`Same house as ${TeamData.short(house)}, already on their list`,'list',{k:'house:'+M._tokens(i.producer)[0],kind:'house',pts:mine?16:12,tag:'Relationship',wine:house,title:`${i.supplier||i.producer} is already on the list`});
     const pos=SellerPosition.of(i), K=this.kind(), ka=SellerDNA.KINDS.findIndex(k=>k[0]===K.id), d=pos.at-ka, pv=d>=0?this.ABOVE[d]:this.BELOW[-d];
@@ -158,7 +160,7 @@ const SellerFit = {
     const gtop=same0.length>=2?same0[same0.length-1]:gmax, gceil=gtop*this.GLASS_STRETCH;
     if(B&&!sweet&&L.glass>gceil) noGlass={glass:L.glass,top:gtop,kind:same0.length>=2?low(sh.kind==='sparkling'?'sparkling':sh.colour||''):''};
     if(B&&!noGlass){ const GW=this.btgWeights(B), gp=this.BTG_PARTS.map(([id,label],k)=>({id,label,max:GW[k],pts:0,lines:[]})), G=Object.fromEntries(gp.map(p=>[p.id,p])), gfills=[], PL=SellerDNA.pours();
-      const gadd=(part,share,v,text,basis,o)=>{ const p=G[part]; p.lines.push({pts:Math.round(p.max*share*Math.max(0,Math.min(1,v))),text,basis,part:p.label}); if(o) gfills.push(o); };
+      const gadd=(part,share,v,text,basis,o)=>{ const p=G[part]; p.lines.push({pts:Math.round(p.max*share*Math.max(0,Math.min(1,v))),text,basis,part:p.label,note:o&&o.note||undefined}); if(o&&o.kind) gfills.push(o); };
       const g=L.glass, n=(SellerMarket.get().glass||{n:5}).n, per=i.price/n, gpg=g-per, margin=g?gpg/g:0, same=PL.list.filter(x=>x.sh.colour===sh.colour&&x.sh.kind===sh.kind).map(x=>x.g).sort((a,b)=>a-b);
       const lo=same.length?same[0]:gmin, hi=same.length?same[same.length-1]:gmax, mid=same.length?this._q(same,0.5):PL.mid, whose=same.length?`their ${low(sh.kind==='sparkling'?'sparkling':sh.colour||'')} pours`.replace('  ',' '):'their pours';
       // Where the glass sits in their own range: 0 at their cheapest pour, 1 at their dearest. The low end is where the volume is.
