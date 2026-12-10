@@ -443,6 +443,18 @@ A prospect's dishes are food only. A menu read can return the cocktail page as d
 
 Dish by dish opens on the best three pairings, names the next four, and Show all N dishes opens the rest.
 
+## On the home screen
+
+Agency installs to a phone's home screen (Carey, 10 Dec 2026, to demo it): `seller/manifest.webmanifest` (start and
+scope `/agency/`, full screen, black) with its own icon, the Vinterest mark on black with AGENCY in gold
+(`seller/icon.svg`, drawn into `seller/icons/` by `npm run agency:icons` after a build; committed, copied by the
+build). Opened from the icon it always shows the latest deploy of the address it was added from: the Worker serves
+everything under `/agency/` but its pictures with `no-store`, so a fresh open loads what is live, and an app left open in
+the background checks `/agency/version.json` (the bundle's hash, written by `buildSeller`) each time it comes back on
+screen and reloads when a newer build is out. It never reloads while something runs in the tab (`SellerWork.jobs()`: a
+prospect being built, a reading finished, a brief written); it checks again the next time. Added from
+`vinterest.pages.dev/agency/` it is `main`; added from a branch's preview it follows that branch.
+
 ## On a phone
 
 The fit score is a button on a phone. A tap on it, on Meeting or on a Shortlist summary, opens How it scores under the bottle's name (the six weighed parts for a prospect a rep loaded, the plain ledger for the sample) and a second tap closes it, so the working is one tap from the number on any prospect.
@@ -826,3 +838,19 @@ yet checked by Vinny"), and the rules' best two reasons for and one against (`pi
 `pairAgainst`). The names under "Also suits" carry their score in brackets. The sample and the website's demo use the
 earlier pairing, which has no score, and show none. On Eloise run as a loaded prospect the scores spread from 55 to 100
 (most between 70 and 85), so the figure tells pairs apart.
+
+## Reading a wine by its label (10 Dec 2026)
+
+Carey caught The Barbary told it had no Chablis while it listed four, printed under Burgundy. Everything that decides what a list has now reads the wine as the trade does (`SellerMatch.shape`):
+
+- **The label beats the heading.** A name that is a region in the wine's own country is where it's from (Chablis, Morgon); a Champagne house with no region printed is Champagne (`HOUSES`, the guide's classic producers).
+- **Protected names belong to their country** (`_from`): Gallo's Chablis, Korbel's California Champagne and an Australian Tawny are not Chablis, Champagne or Port; a region from the guide in another country is not the wine's region.
+- **Sparkling rosé is sparkling.** Pinot Grigio is the Italian style (an Alsace Pinot Gris doesn't fill that gap). Port is never Sherry, Madeira, Moscatel or vermouth; a Fino or vermouth is never a dessert pour.
+- **White Burgundy is not Chablis**, and a generic white Burgundy whose grape was only guessed has none (it may be Pinot Blanc). A list with three or more white Burgundies and no Chablis is a stronger Chablis opening (`CHABLIS_DEEP`).
+- **Spellings:** St. and Ste. are Saint and Sainte (`Regions._norm`, shared with the consumer app); local grape names group with their variety (`WineDNA.GRAPE_SYNONYMS`: Viura is Macabeo, Rolle is Vermentino, Kékfrankos is Blaufränkisch and so on).
+
+### The place table
+
+The consumer guide holds about 60 regions, each with a map pin, places and label terms, so it stays the size Learn needs. Agency reads `data/wine-places.json` beside it: 264 places (217 regions and 47 wide areas) across 27 countries, each with its country and the spellings lists and product sheets use (`SellerMatch.places`, `place`). Spain is at DO level, as the guide is (Bierzo, Toro, Montsant, Manchuela); France adds South West France, Jura, Savoie and Corsica; Italy adds Umbria, Marche, Sardinia, Lombardy and the other regions; Chile, Australia, South Africa, the US and Canada add their valleys and GIs. An area that is a state, a zone or a whole country (South Australia, Valle Central, Castilla-La Mancha, California, Delle Venezie) is marked `wide`: it's treated as vague and never makes a region opening. A real place anywhere on the wine beats a wide one ("Nemea" in the name over "Peloponnese"); a catalogue appellation that is a known place is never lifted to the sheet's broader region. `OWN` lists appellations the guide folds into a neighbour for its map that a buyer lists apart (Montsant, Eden Valley).
+
+On 10 Dec 2026 every wine in the three catalogues resolved to a guide region, a table region or a known wide area, and `tests/seller.spec.js` fails if one doesn't. A new catalogue's unplaced wines go into the table, not into code: `npm run seller:places` (`scripts/seller-places.mjs`, no network) reports, for each catalogue and each prospect list in the build, what the guide places, what the table places, what is only a wide area, what nothing places, where the two disagree, and grape names no synonym covers. Run it whenever an agency, market or prospect list comes in. With `SUPABASE_URL` and `SUPABASE_FEEDS_KEY` it also reads every prospect in the shared space (`agency_prospects`); the Agency places workflow (`.github/workflows/agency-places.yml`, on demand or a `claude/` commit with `[agency-places]`) runs it that way and posts the report on the commit. The table's `in` names the region a place sits inside (Napa Valley in California), so a list with a Napa red has a California red.

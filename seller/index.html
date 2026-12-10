@@ -7,7 +7,14 @@
 <meta name="theme-color" content="#000000"/>
 <meta name="robots" content="noindex"/>
 <meta name="claude-proxy" content="/claude"/>
-<link rel="icon" href="/icons/icon-192.png"/>
+<link rel="icon" href="/agency/icons/icon-192.png"/>
+<!-- Installable: added to a phone's home screen it opens full screen, and it always shows the latest deploy (below). -->
+<link rel="manifest" href="/agency/manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="/agency/icons/apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Agency"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="preload" href="/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="stylesheet" href="/fonts/fonts.css"/>
@@ -23,5 +30,25 @@
 <body>
 <div id="root"></div>
 <script src="seller.js"></script>
+<script>
+/* Always the latest deploy (docs/seller.md "On the home screen"). The page and its bundle are never cached
+   (_worker.js), so opening the app loads what is live; an app left open in the background is checked again each time
+   it comes back to the screen, against version.json, and reloaded when a newer build is out, unless Vinny is still
+   building or writing something in this tab, in which case it waits for the next time. */
+(function(){
+  var mine=((document.querySelector('script[src*="seller.js?v="]')||{}).src||'').split('v=')[1];
+  if(!mine||!window.fetch) return;
+  var busy=function(){ try{ return window.SellerWork&&SellerWork.jobs().length>0; }catch(e){ return false; } };
+  var check=function(){
+    if(document.visibilityState!=='visible') return;
+    fetch('/agency/version.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+      if(j&&j.v&&j.v!==mine&&!busy()) location.reload();
+    }).catch(function(){});
+  };
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('pageshow',function(e){ if(e.persisted) check(); });
+  window.addEventListener('focus',check);
+})();
+</script>
 </body>
 </html>

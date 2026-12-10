@@ -218,6 +218,11 @@ async function buildSeller(version, vendor) {
   fs.writeFileSync(path.join(dir, 'index.html'), html.replace(/seller\.js(\?v=[^"]*)?/, `seller.js?v=${hash}`));
   // The agency's logo (seller/brand/), beside the page.
   if (fs.existsSync(path.join(ROOT, 'seller/brand'))) fs.cpSync(path.join(ROOT, 'seller/brand'), path.join(dir, 'brand'), { recursive: true });
+  // On a phone's home screen (docs/seller.md "On the home screen"): the manifest, its icons (npm run agency:icons), and
+  // the build's version, which the page checks each time it comes back to the screen so it reloads onto a newer deploy.
+  fs.copyFileSync(path.join(ROOT, 'seller/manifest.webmanifest'), path.join(dir, 'manifest.webmanifest'));
+  fs.cpSync(path.join(ROOT, 'seller/icons'), path.join(dir, 'icons'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'version.json'), JSON.stringify({ v: hash, version }));
   return js;
 }
 

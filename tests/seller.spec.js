@@ -1317,6 +1317,132 @@ test('the Worker keeps feedback behind the shared sign-in and checks what it is 
   } finally { globalThis.fetch = real; }
 });
 
+test('a region their list prints under a bigger heading is not missing: Chablis under Burgundy is still Chablis', async ({ page }) => {
+  await page.goto('http://localhost:4173/agency/?agency=alliance'); await page.waitForSelector('[data-testid=seller-root]');
+  const fr = (id, producer, name, type, region, grapes) => ({ id, producer, name, vintage: 2021, type, region, country: 'France', grapes, section: type === 'red' ? 'Red' : 'White', bottle: '£90' });
+  const base = () => { const p = PROSPECT(); p.id = 'p-chablis-1'; p.venue = { ...p.venue, name: 'Heading Bistro', city: 'London', country: 'GB', currency: { sym: '£', code: 'GBP' } };
+    p.wines = [fr('w-a', 'Château Lagrange', 'Saint-Julien', 'red', 'Bordeaux', ['Cabernet Sauvignon']), fr('w-b', 'Domaine Faiveley', 'Mercurey', 'red', 'Burgundy', ['Pinot Noir']),
+      fr('w-c', 'Domaine Vacheron', 'Sancerre', 'white', 'Loire', ['Sauvignon Blanc']), fr('w-d', 'Château Margaux', 'Pavillon Rouge', 'red', 'Bordeaux', ['Cabernet Sauvignon'])];
+    p.analysis.styles = Object.fromEntries(p.wines.map((w) => [w.id, w.type === 'red' ? { body: 4, acid: 3, tannin: 4, sweet: 1 } : { body: 2, acid: 4, tannin: 0, sweet: 1 }])); return p; };
+  const gap = (p) => page.evaluate((p) => { SellerProspect.put(p); return SellerMatch.openings().filter((o) => o.kind === 'mix' && o.region === 'Chablis' && o.colour === 'White').length; }, p);
+  // With no Chablis on the list, Chablis is an opening; with Raveneau's printed under the Burgundy heading, it isn't.
+  expect(await gap(base())).toBe(1);
+  const p = base(); p.wines.push(fr('w-e', 'Domaine Raveneau', 'Chablis 1er Cru Montée de Tonnerre', 'white', 'Burgundy', ['Chardonnay'])); p.analysis.styles['w-e'] = { body: 3, acid: 5, tannin: 0, sweet: 1 };
+  expect(await gap(p)).toBe(0);
+});
+
+test('a wine on their list is read by its label: the appellation, the house and the wine guests ask for by name', async ({ page }) => {
+  await page.goto('http://localhost:4173/agency/?agency=alliance'); await page.waitForSelector('[data-testid=seller-root]');
+  const read = (rows) => page.evaluate((rows) => rows.map(([producer, name, type, region, country, grapes]) => {
+    const s = SellerMatch.shape({ producer, name, type, region, country, grapes: grapes || [] });
+    return { region: s.region, calls: SellerMatch.CALLS.filter((c) => c.t(s)).map((c) => c.k) }; }), rows);
+  const r = await read([
+    ['Domaine Raveneau', 'Chablis 1er Cru', 'white', 'Burgundy', 'France', ['Chardonnay']],      // the label beats the heading
+    ['Jean Foillard', 'Morgon Côte du Py', 'red', 'Burgundy', 'France', ['Gamay']],
+    ['Bollinger', 'Special Cuvée', 'sparkling', '', 'France'],                                     // a house that makes one region's wine
+    ['Krug', 'Grande Cuvée', 'sparkling', 'France', 'France'],
+    ['Mumm Napa', 'Brut Prestige', 'sparkling', 'Napa Valley', 'USA'],                            // not Champagne
+    ['Guigal', 'St. Joseph', 'red', 'St. Joseph', 'France', ['Syrah']],                           // St. is Saint
+    ['Château Léoville Las Cases', 'Grand Vin', 'red', 'St. Julien', 'France'],
+    ['Rainoldi', 'Valtellina Superiore Grumello', 'red', 'Lombardy', 'Italy', ['Nebbiolo']],     // still Lombardy is not Franciacorta
+    ['António Maçaneta', 'Caracol dos Profetas', 'white', 'Porto Santo', 'Portugal'],            // Madeira's island, not the Douro
+    ['Marchesi di Barolo', "Barbera d'Alba", 'red', 'Piedmont', 'Italy', ['Barbera']],           // a house name isn't the wine
+    ['Lustau', 'Amontillado Los Arcos', 'fortified', 'Jerez', 'Spain'],                           // sherry is not port
+    ['Taylor\'s', '10 Year Old Tawny', 'fortified', 'Douro', 'Portugal'],
+    ['Sorelle Bronca', 'Prosecco Superiore Brut', 'sparkling', 'Veneto', 'Italy'],
+    ['Gallo', 'Chablis Blanc', 'white', 'California', 'USA'],                                     // 13: a protected name abroad
+    ['Korbel', 'California Champagne Brut', 'sparkling', 'California', 'USA'],
+    ['Seppelt', 'Para Tawny', 'fortified', 'Barossa Valley', 'Australia'],
+    ['Billecart-Salmon', 'Brut Rosé', 'rosé', 'Champagne', 'France', ['Pinot Noir']],             // 16: rosé Champagne is Champagne
+    ['Bisol', 'Prosecco Rosé Brut', 'rosé', 'Veneto', 'Italy', ['Glera']],
+    ['Trimbach', 'Pinot Gris Réserve', 'white', 'Alsace', 'France', ['Pinot Gris']],              // 18: not the Pinot Grigio guests ask for
+    ['Livio Felluga', 'Pinot Grigio', 'white', 'Friuli', 'Italy', ['Pinot Grigio']],
+    ['Quinta X', 'Moscatel do Douro', 'fortified', 'Douro', 'Portugal', ['Moscatel']],            // 20: not port
+    ['Cloudy Bay', 'Marlborough Sauvignon', 'white', '', 'New Zealand', ['Sauvignon']],           // 21: "Sauvignon" is Sauvignon Blanc
+  ]);
+  expect(r[0]).toEqual({ region: 'Chablis', calls: ['chablis'] });
+  expect(r[1].region).toBe('Beaujolais');
+  expect(r[2].region).toBe('Champagne'); expect(r[2].calls).toContain('champagne');
+  expect(r[3].region).toBe('Champagne');
+  expect(r[4].calls).not.toContain('champagne');
+  expect(r[5].region).toBe('Rhône Valley'); expect(r[6].region).toBe('Bordeaux');
+  expect(r[7].region).not.toBe('Franciacorta');
+  expect(r[8].region).not.toBe('Douro'); expect(r[8].calls).not.toContain('port');
+  expect(r[9].calls).not.toContain('barolo');
+  expect(r[10].calls).not.toContain('port'); expect(r[11].calls).toContain('port');
+  expect(r[12].calls).toContain('prosecco');
+  for (const k of [13, 14, 15]) expect(r[k].calls).toEqual([]);
+  expect(r[13].region).not.toBe('Chablis'); expect(r[14].region).not.toBe('Champagne');
+  expect(r[16].calls).toContain('champagne'); expect(r[17].calls).toContain('prosecco');
+  expect(r[18].calls).not.toContain('pg'); expect(r[19].calls).toContain('pg');
+  expect(r[20].calls).not.toContain('port');
+  expect(r[21].calls).toContain('nzsb');
+  // The short and local names a list prints are one variety.
+  expect(await page.evaluate(() => ['Ruländer', 'Samsó', 'Rolle', 'Kékfrankos', 'Jaen', 'Meunier', 'Chenin', 'Sauvignon', 'Garnacha Blanca'].map((g) => WineDNA.grape(g))))
+    .toEqual(['Pinot Grigio', 'Carignan', 'Vermentino', 'Blaufränkisch', 'Mencía', 'Pinot Meunier', 'Chenin Blanc', 'Sauvignon Blanc', 'Grenache Blanc']);
+});
+
+test('white Burgundy is not taken for Chablis or Chardonnay, and a list deep in it with no Chablis is a stronger opening', async ({ page }) => {
+  await page.goto('http://localhost:4173/agency/?agency=alliance'); await page.waitForSelector('[data-testid=seller-root]');
+  const lead = (name, grapes, basis) => page.evaluate(([name, grapes, basis]) => SellerMatch.shape({ producer: 'Domaine X', name, type: 'white', region: 'Burgundy', country: 'France', grapes, grapes_basis: basis }).lead, [name, grapes, basis]);
+  // A plain Bourgogne Blanc may be Pinot Blanc: a guessed grape is dropped. A village, or a grape printed, is kept.
+  expect(await lead('Bourgogne Blanc', ['Chardonnay'], 'typical')).toBeNull();
+  expect(await lead('Meursault', ['Chardonnay'], 'typical')).toBe('Chardonnay');
+  expect(await lead('Bourgogne Chardonnay', ['Chardonnay'], 'typical')).toBe('Chardonnay');
+  expect(await lead('Bourgogne Aligoté', ['Aligoté'], 'label')).toBe('Aligoté');
+  const fr = (id, name, type, region, grapes, bottle) => ({ id, producer: 'Domaine ' + id, name, vintage: 2021, type, region, country: 'France', grapes, section: type === 'red' ? 'Red' : 'White', bottle });
+  const chablis = (whites) => { const p = PROSPECT(); p.id = 'p-burg-' + whites.length;
+    p.venue = { ...p.venue, name: 'Burgundy Bistro', city: 'London', country: 'GB', currency: { sym: '£', code: 'GBP' } };
+    p.wines = whites; p.analysis.styles = Object.fromEntries(whites.map((w) => [w.id, { body: 3, acid: 4, tannin: 0, sweet: 1 }]));
+    return page.evaluate((p) => { SellerProspect.put(p); return SellerMatch.openings().find((o) => o.k === 'call:chablis'); }, p); };
+  const one = await chablis([fr('a', 'Meursault', 'white', 'Burgundy', ['Chardonnay'], '£95'), fr('b', 'Sancerre', 'white', 'Loire', ['Sauvignon Blanc'], '£55')]);
+  const four = await chablis(['Meursault', 'Puligny-Montrachet', 'Saint-Aubin', 'Bourgogne Blanc'].map((n, k) => fr('w' + k, n, 'white', 'Burgundy', ['Chardonnay'], '£' + (60 + k * 20))));
+  expect(one.pts).toBe(18);
+  expect(four.pts).toBeGreaterThan(one.pts);
+  expect(four.fact).toMatch(/4 white Burgundies \(Meursault, Puligny-Montrachet, Saint-Aubin and 1 more\)/);
+  expect(four.fact).not.toMatch(/Chardonnay/);
+});
+
+test('the place table: every catalogue wine has a place, a separate appellation keeps its name, and a wide area is never an opening', async ({ page }) => {
+  test.setTimeout(120000); // reads all three catalogues, about 1,600 wines
+  for (const a of ['awsm', 'charton', 'alliance']) {
+    await page.goto(`http://localhost:4173/agency/?agency=${a}`); await page.waitForSelector('[data-testid=seller-root]');
+    // Every wine resolves to a guide region, a region in the table, or an area the table knows is wide.
+    const loose = await page.evaluate(() => SellerCatalogue.wines().filter((i) => { const r = SellerMatch.shape(i).region; return !(KNOWLEDGE.regions[r] || SellerMatch.places().R[r] || SellerMatch.vague(r, i.country)); }).map((i) => i.name));
+    expect(loose, a).toEqual([]);
+  }
+  const read = (rows) => page.evaluate((rows) => rows.map(([name, region, country, appellation, sub, cspc]) => SellerMatch.shape({ name, type: 'red', region, country, appellation, sub, cspc, grapes: [] }).region), rows);
+  const r = await read([
+    ['Montsant Negre', 'Catalunya', 'Spain'],                       // a DO of its own, not Priorat
+    ['Nemea Grande Reserve', 'Peloponnese', 'Greece'],               // the appellation in the name beats the wide area
+    ['Fino', 'Andalucía', 'Spain', 'Jerez', 'Jerez', 'x1'],          // a catalogue appellation that is a known place stays
+    ['Reserva', 'Navarra', 'Spain', 'Rioja', '', 'x2'],
+    ['Malbec', 'South West France', 'France', 'Cahors', '', 'x3'],
+    ['Shiraz', 'South Australia', 'Australia', '', 'Adelaide Hills'],
+    ['Mencía', 'Castilla y León', 'Spain', '', 'Bierzo'],
+    ['Tinto', 'Dâo E Lafôes', 'Portugal'],
+    ['Pinot Noir', 'Valle Central', 'Chile'],
+  ]);
+  expect(r).toEqual(['Montsant', 'Nemea', 'Jerez', 'Rioja', 'South West France', 'Adelaide Hills', 'Bierzo', 'Dão', 'Central Valley']);
+  // Places real lists printed (Dec 2026): a separate place the guide folds into a neighbour keeps its name, typos and
+  // abbreviations land, and a Chablis under its Burgundy heading is still Chablis.
+  const r2 = await read([
+    ['Pinot Noir', 'Prince Edward County, Ontario', 'Canada'], ['Riesling', 'Kamptal', 'Austria'], ['Garnatxa', 'Terra Alta, Catalunya', 'Spain'],
+    ['Shiraz', 'Borossa Valley', 'Australia'], ['Mencía', 'Riberia Sacra', 'Spain'], ['Grand Cru', 'Bonnes Mares', 'France'], ['Gamay', 'VdF', 'France'],
+    ['Chablis 1er Cru', 'Chablis, Burgundy', 'France'], ['Cabernet', 'Mount Veeder', 'United States'], ['Pinot Noir', 'Applegate Valley Oregon', 'USA'],
+  ]);
+  expect(r2).toEqual(['Prince Edward County', 'Kamptal', 'Terra Alta', 'Barossa Valley', 'Ribeira Sacra', 'Burgundy', 'France', 'Chablis', 'Napa Valley', 'Southern Oregon']);
+  // A sake (its "grapes" are rice) or a cider the reader filed among the wines is not a wine.
+  const kept = await page.evaluate(() => SellerProspect.grapeWines({ wines: [
+    { id: 'a', name: 'Junmai Daiginjo', type: 'white', grapes: ['Yamada Nishiki'] }, { id: 'b', name: 'Dry Cider', type: 'sparkling', grapes: ['Apple'] },
+    { id: 'c', name: 'Koshu', type: 'white', country: 'Japan', grapes: ['Koshu'] }, { id: 'd', name: 'Chablis', type: 'white', grapes: ['Chardonnay'] },
+    { id: 'e', name: 'Cava NV', type: 'sparkling', section: 'SPARKLING / CIDER', grapes: ['Xarel-lo'] }] }).map((w) => w.id));
+  expect(kept).toEqual(['c', 'd', 'e']); // the section never decides: Fat Rabbit's Cava sits under "SPARKLING / CIDER"
+  expect(await page.evaluate(() => ['Central Valley', 'South Australia', 'Castilla-La Mancha', 'Delle Venezie'].every((w) => SellerMatch.vague(w, '')))).toBe(true);
+  expect(await page.evaluate(() => ['Viura', 'Macabeu', 'Xarel-lo', 'Gouveio', 'Zibibbo', 'Silvaner', 'Cinsaut', 'Durif'].map((g) => WineDNA.grape(g))))
+    .toEqual(['Macabeo', 'Macabeo', 'Xarel·lo', 'Godello', 'Muscat', 'Sylvaner', 'Cinsault', 'Petite Sirah']);
+});
+
 test('a bottle on their list is matched to ours of the same colour and the nearest name, never the first that shares its words', async ({ page }) => {
   await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
   const p = PROSPECT(); p.id = 'p-rhone-1';
@@ -2278,4 +2404,34 @@ test('each dish in a pitch shows how sure we are of the pairing: its score, its 
   // The sample (the earlier scoring) has no pairing score, and shows none.
   await page.evaluate(() => { SellerProspect.note('pairs', null); SellerMatch.GLASS_FIRST = false; SellerMatch._tell(); });
   await expect(page.getByTestId('seller-pair-score')).toHaveCount(0);
+});
+
+// On a phone's home screen (docs/seller.md "On the home screen"): installable, and it reloads onto a newer deploy when
+// it comes back to the screen, never while Vinny is still at work in the tab.
+test('Agency installs to a home screen and reloads onto a newer deploy', async ({ context, page }) => {
+  const fs = require('fs'), path = require('path'), dist = path.join(__dirname, '..', 'dist');
+  await open(page, { width: 390, height: 844 });
+  const cdp = await context.newCDPSession(page);
+  const man = await cdp.send('Page.getAppManifest');
+  expect(man.errors).toEqual([]); expect(man.url).toContain('/agency/manifest.webmanifest');
+  expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
+  const m = JSON.parse(fs.readFileSync(path.join(dist, 'agency/manifest.webmanifest'), 'utf8'));
+  expect(m.start_url).toBe('/agency/'); expect(m.display).toBe('standalone');
+  for (const icon of m.icons) expect(fs.existsSync(path.join(dist, icon.src))).toBe(true);
+  await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href', '/agency/icons/apple-touch-icon.png');
+  // The version the page loaded is the one the build wrote.
+  const v = JSON.parse(fs.readFileSync(path.join(dist, 'agency/version.json'), 'utf8')).v;
+  expect(await page.evaluate(() => document.querySelector('script[src*="seller.js?v="]').src.split('v=')[1])).toBe(v);
+  const back = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  // The same version: nothing happens.
+  await page.evaluate(() => { window.__still = 1; }); await back(); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__still)).toBe(1);
+  // A newer one while Vinny is writing: it waits.
+  await page.route('**/agency/version.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ v: 'newer' }) }));
+  await page.evaluate(() => { window.__jobs = SellerWork.jobs; SellerWork.jobs = () => [{ k: 'brief' }]; }); await back(); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__still)).toBe(1);
+  // Once it's done, coming back to the screen loads the new one.
+  await page.evaluate(() => { SellerWork.jobs = window.__jobs; });
+  await Promise.all([page.waitForEvent('load'), back()]);
+  expect(await page.evaluate(() => window.__still)).toBeUndefined();
 });

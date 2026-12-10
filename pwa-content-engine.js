@@ -36,7 +36,11 @@ const RegionQuizLedger = Object.assign(_accountStore('vinterest_region_quiz_v1')
    each region's name and aliases ("Rioja Alta" → Rioja, "Châteauneuf-du-Pape" → Rhône Valley).
    null when none match: there are no checked facts to teach from. */
 const Regions = {
-  _norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); },
+  // "St. Julien" and "Saint-Julien" are one place: a label abbreviates Saint and Sainte, the guide spells them out.
+  _norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\bst\b/g,'saint').replace(/\bste\b/g,'sainte'); },
+  // Places whose names hold another region's alias and are not in it: Porto Santo is Madeira's island, not the Douro;
+  // Saint-Julien-en-Saint-Alban is a Rhône village, not Bordeaux's Saint-Julien.
+  _NOT:['porto santo','saint julien en saint alban'],
   _index:null,
   index(){
     if(this._index) return this._index;
@@ -49,7 +53,7 @@ const Regions = {
   _match(text){
     const k=String(text||'');
     if(this._matched.has(k)) return this._matched.get(k);
-    const x=' '+this._norm(text)+' ';
+    let x=' '+this._norm(text)+' '; this._NOT.forEach(n=>{ x=x.split(' '+n+' ').join(' '); });
     const hit=x.trim()===''?null:this.index().find(e=>x.includes(' '+e.t+' '));
     const key=hit?hit.key:null;
     if(this._matched.size>5000) this._matched.clear();
