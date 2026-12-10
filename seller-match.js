@@ -187,7 +187,7 @@ const SellerMatch = {
       if(p&&(!guide||(this.OWN.includes(p)&&p!==region))) region=p; }
     // The guide keeps Lombardy as an alias of Franciacorta for the consumer app's map; a still wine from Lombardy (a
     // Valtellina Nebbiolo, a Lugana) is not a Franciacorta, so it keeps the region its list printed.
-    if(region==='Franciacorta'&&kind!=='sparkling'&&!/franciacorta/i.test([x.name,x.region,x.appellation,x.sub].join(' '))) region=x.region||region;
+    if(region==='Franciacorta'&&kind!=='sparkling'&&!/franciacorta/i.test([x.name,x.region,x.appellation,x.sub].join(' '))) region=this.place(x)||x.region||region;
     // A catalogue wine's appellation that is a known place (Jerez, Ribeira Sacra, Rioja) stays its region; only an
     // appellation nobody knows is lifted to the sheet's region.
     const known=r=>r&&((typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions[r])||this.places().R[r]);

@@ -44,6 +44,7 @@
     "seller:brief": "node scripts/seller-brief.mjs",
     "seller:prospect": "node scripts/seller-prospect.mjs",
     "seller:catalogue": "node scripts/seller-catalogue.mjs",
+    "seller:places": "node scripts/seller-places.mjs",
     "agency:logo": "node scripts/agency-logo.mjs"
   },
   "keywords": [
