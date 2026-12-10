@@ -1,13 +1,14 @@
-// The ad trailer for Instagram and Facebook (1080 x 1920, 9:16, 40 seconds, silent: the sound is added in Ads Manager
+// The ad trailer for Instagram and Facebook (1080 x 1920, 9:16, 41.5 seconds, silent: the sound is added in Ads Manager
 // or the app it's posted from; the cuts sit on a half-second grid, so a 120 bpm track lands on them).
 // A cold open (the crowd's rating, then "none of them are you"), a title, three features given room (the scan story,
 // WineDNA, Learn), one beat against Vivino and the end card.
 // The app's side is the website's own demos recorded at an iPhone 15's app area (393 x 773: the screen less its status
-// bar and home-indicator strip) by `VS_SIZE=393x773 VS_OUT=video/ad node social/vs-demos.mjs reveal vsrules vshub
-// vsquiz vsshape`, played inside a drawn iPhone (titanium frame, side buttons, Dynamic Island, status bar, home
+// bar and home-indicator strip) by `VS_SIZE=393x773 VS_OUT=video/ad node social/vs-demos.mjs reveal vsrules vsscript
+// vshub vsarticle vsquiz`, played inside a drawn iPhone (titanium frame, side buttons, Dynamic Island, status bar, home
 // indicator) that tilts in space and that the camera moves in on.
 // What it says of Vivino is only what can be checked (docs/site-setup.md, "Comparing by name"): a star average from
-// its community, and that it sells wine. Its side is drawn, never its app or logo; the end card has the trademark line.
+// its community, and that it sells wine. It is named in words only, never its app or logo; the end card has the
+// trademark line.
 // Captions sit inside the platforms' clear area (220 top, 420 foot, 150 right, 60 left); the phone may run past it
 // while the camera is close, with what it's looking at kept inside.
 // Run: npm run site:build, the recording above, then node social/trailer-ad.mjs [--at 12.5 …]
@@ -47,17 +48,17 @@ const SHOTS = [
     cam: [C(0, 1, 0.5, 0.5, MID, -16), C(1.5, 1, 0.5, 0.5, MID, -10), C(2.4, 1.5, 0.5, A(0.44), ZY, -3), C(4.4, 1.58, 0.5, A(0.46), ZY, 3),
       C(5.0, 1.3, 0.5, A(0.42), ZY, 8), C(8.35, 1.36, 0.5, A(0.42), ZY, -6), C(8.9, 1.32, 0.5, A(0.4), ZY, -3), C(11, 1.42, 0.5, A(0.4), ZY, 2)] },
   { t0: 17, t1: 24.5, k: 'WineDNA',
-    segs: [['vsrules', 0, 6.6, 1.25]],
-    lines: [[0, 3.1, 'It learns <b>your</b> taste.'], [3.1, 7.5, 'And tells you what to <b>buy next.</b>']],
-    tags: [[4.2, 7.5, 'Worked out from every bottle you rate.']],
-    cam: [C(0, 1, 0.5, 0.5, MID, 14), C(2.4, 1, 0.5, 0.5, MID, 9), C(3.7, 1.5, 0.5, A(0.47), ZY, 2), C(7.5, 1.6, 0.5, A(0.47), ZY, -4)] },
+    segs: [['vsrules', 0, 2.6, 1.1], ['vsscript', 0, 10.4, 2]],
+    lines: [[0, 2.4, 'It learns <b>your</b> taste.'], [2.4, 7.5, 'Then writes your <b>sommelier script.</b>']],
+    tags: [[3.6, 7.5, 'What to say to get a bottle you’ll love.']],
+    cam: [C(0, 1, 0.5, 0.5, MID, 14), C(2.2, 1, 0.5, 0.5, MID, 9), C(3.3, 1.5, 0.5, A(0.36), ZY, 2), C(7.5, 1.6, 0.5, A(0.38), ZY, -4)] },
   { t0: 24.5, t1: 32.5, k: 'Learn',
-    segs: [['vshub', 0, 9, 4], ['vsquiz', 0.6, 5.9, 1.55], ['vsshape', 0, 3.4, 1.55]],
-    lines: [[0, 2.3, 'Actually <b>learn</b> wine.'], [2.3, 5.7, 'A <b>quiz</b> for every bottle you scan.'], [5.7, 8, 'Watch what you know <b>grow.</b>']],
+    segs: [['vshub', 0, 8, 4], ['vsarticle', 0, 7.5, 2.45], ['vsquiz', 0.6, 5.3, 1.6]],
+    lines: [[0, 2, 'Actually <b>learn</b> wine.'], [2, 5.05, 'Articles written from <b>your</b> bottles.'], [5.05, 8, 'A <b>quiz</b> for every bottle you scan.']],
     tags: [],
-    cam: [C(0, 1, 0.5, 0.5, MID, -14), C(2.2, 1.05, 0.5, 0.5, MID, -8), C(3.1, 1.45, 0.5, A(0.36), ZY, 3), C(5.6, 1.52, 0.5, A(0.38), ZY, 5), C(6.2, 1.34, 0.5, A(0.63), ZY + 40, -4), C(8, 1.42, 0.5, A(0.63), ZY + 40, -8)] },
+    cam: [C(0, 1, 0.5, 0.5, MID, -14), C(1.9, 1.05, 0.5, 0.5, MID, -8), C(2.8, 1.3, 0.5, A(0), 585, 4), C(4.9, 1.34, 0.5, A(0), 585, 7), C(5.5, 1.45, 0.5, A(0.36), ZY, -3), C(8, 1.52, 0.5, A(0.38), ZY, -6)] },
 ];
-const OPEN = 4.5, T1 = 6, VS0 = 32.5, END0 = 35.5, TOTAL = 40;
+const OPEN = 4.5, T1 = 6, VS0 = 32.5, END0 = 37, TOTAL = 41.5;
 const MASK = process.env.MASK ? process.env.MASK.split(',').map(Number) : [0.2, 0.82, 0.6, 0.052];
 
 const seqs = {}; const seq = (kind) => seqs[kind] || (seqs[kind] = (() => { const dir = path.join(AD, 'demo-' + kind);
@@ -108,14 +109,12 @@ body{font-family:Poppins,sans-serif;color:#fff}
 .card .n1{font-size:150px;font-weight:800;line-height:1;letter-spacing:-4px}.card .ss{font-size:70px;color:#f2c14e;letter-spacing:4px;margin-top:4px}.card .ss i{font-style:normal;color:rgba(255,255,255,.25)}
 .hk{font-size:66px;font-weight:700;line-height:1.12}.big{font-size:170px;font-weight:800;line-height:.93;letter-spacing:-6px}
 #ttl .lg{height:92px;filter:brightness(0) invert(1)}#ttl p{font-size:46px;font-weight:600;margin:34px 0 0;color:rgba(255,255,255,.92)}
-.vsr{position:absolute;left:${SAFE.left}px;width:${W - SAFE.left - SAFE.right}px;border-radius:36px;padding:38px 44px;text-align:left}
-.vsr .nm{font-size:26px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
-.vsr .ln{font-size:86px;font-weight:800;line-height:1;letter-spacing:-2.5px;margin-top:10px}.vsr .sm{font-size:34px;line-height:1.25;margin-top:14px}
-.vsa{top:${SAFE.top + 70}px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:rgba(255,255,255,.62)}
-.vsa .bsk{display:inline-flex;gap:18px;align-items:center;margin-top:20px;font-size:38px;font-weight:800;color:rgba(255,255,255,.75)}.vsa .bsk u{text-decoration:none;font-size:24px;padding:10px 18px;border-radius:12px;background:rgba(255,255,255,.14)}
-.vsb{top:${SAFE.top + 520}px;border:3px solid #ff8fa3;background:linear-gradient(140deg,rgba(150,28,56,.75),rgba(40,10,18,.9));box-shadow:0 0 120px rgba(255,90,130,.35)}
-.vsb img{height:40px;filter:brightness(0) invert(1);display:block}
-.vsx{position:absolute;left:${SAFE.left}px;width:${W - SAFE.left - SAFE.right}px;top:${SAFE.top + 1010}px;text-align:center;font-size:50px;font-weight:800;letter-spacing:-1px}
+.vsl{position:absolute;left:${SAFE.left}px;width:${W - SAFE.left - SAFE.right}px;top:${SAFE.top + 190}px;font-size:112px;font-weight:800;line-height:1.16;letter-spacing:-3.5px}
+.slot{position:relative;white-space:nowrap;vertical-align:top}.slot .old{display:inline-block;position:relative;transform-origin:20% 60%}
+.slot .new{position:absolute;left:0;top:0;color:#ff8fa3;opacity:0;transform-origin:0 70%}
+.sx{position:absolute;left:-3%;width:106%;top:52%;height:12px;border-radius:6px;background:#ff5c7c;transform:rotate(-4deg) scaleX(0);transform-origin:0 50%;box-shadow:0 0 18px rgba(255,90,124,.8)}
+.why{position:relative;display:inline-block;margin-top:60px;font-size:150px;letter-spacing:-5px;white-space:nowrap;line-height:1;transform-origin:20% 60%;opacity:0}.why b{color:#ff8fa3}
+.why svg{position:absolute;left:0;bottom:-34px;width:100%;height:34px;overflow:visible}.why path{fill:none;stroke:#ff8fa3;stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
 .end{position:absolute;left:${SAFE.left}px;width:${W - SAFE.left - SAFE.right}px;top:${SAFE.top + 30}px;text-align:center}
 .end .lg{height:64px;filter:brightness(0) invert(1)}.end h1{font-size:112px;line-height:.98;font-weight:800;letter-spacing:-4px;margin:26px 0 0}
 .cta{display:inline-block;margin-top:34px;font-size:40px;font-weight:800;padding:22px 46px;border-radius:999px;background:#fff;color:#7a1730}
@@ -138,15 +137,15 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</st
 ${shots.map((s, i) => `<div class="layer" id="s${i}"><div class="rig" style="left:${REST.L}px;top:${REST.T}px;width:${REST.w}px;height:${REST.h}px"><div class="tilt">${iphone(`<img class="dv">${s.mask ? '<i class="mk"></i>' : ''}`)}</div></div></div>`).join('')}
 <div id="scrim"></div><div id="scrimb"></div>
 ${shots.map((s, i) => `<div class="layer" id="c${i}"><div class="cap"><div class="k">${s.k}</div>${s.lines.map((l) => `<h2>${words(l[2])}</h2>`).join('')}</div>${s.tags.map((g) => `<div class="tag"><span>${g[2]}</span></div>`).join('')}</div>`).join('')}
-<div class="layer" id="vs">
-  <div class="vsr vsa"><div class="nm">Vivino</div><div class="ln">Sells you wine.</div><div class="bsk">£18.99 <u>Add to basket</u></div></div>
-  <div class="vsr vsb"><img src="${LOGO}"><div class="ln">${words('<b>Teaches</b> you wine.')}</div><div class="sm">Sells none. So nothing changes what it tells you.</div></div>
-  <div class="vsx">${words('Better bottles. Every time.')}</div>
-</div>
+<div class="layer" id="vs"><div class="vsl">
+  <span class="w slot"><span class="old">Vivino<i class="sx"></i></span><span class="new">Vinterest</span></span><br>
+  <span class="w slot"><span class="old">sells<i class="sx"></i></span><span class="new">tells</span></span> ${words('you the')}<br>${words('next bottle')}<br>${words('to buy')}
+  <div class="why">…and <b>why.</b><svg viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M6 20 C 90 4, 180 28, 394 10" pathLength="1"/></svg></div>
+</div></div>
 <div class="layer" id="end">
   <div class="fanw">${fan('rules', 'match', 'hub')}</div>
-  <div class="end"><img class="lg" src="${LOGO}"><h1>${words('The wine app built just for <b>you.</b>')}</h1><div class="cta">Download free</div><div class="free">iPhone and Android</div></div>
-  <div class="fine">Vivino is a trademark of Vivino ApS, which has no connection with Vinterest. Its side is our own drawing, not its app.</div>
+  <div class="end"><img class="lg" src="${LOGO}"><h1>${words('The wine app built for <b>you.</b>')}</h1><div class="cta">Download free</div><div class="free">iPhone and Android</div></div>
+  <div class="fine">Vivino is a trademark of Vivino ApS, which has no connection with Vinterest. </div>
 </div>
 <div id="streak"></div><div id="flash"></div>
 <script>
@@ -170,7 +169,7 @@ window.render=t=>{ waits=[];
   BK.forEach((b,i)=>{ const sz=14+(i*37%46), sp=26+(i*53%60), x=(i*197+Math.sin(t*0.5+i)*40)%1080, y=((2100-(t*sp+i*331))%2200+2200)%2200-140;
     b.style.width=b.style.height=sz+'px'; b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; b.style.opacity=cl((t-2)/1.5)*(0.07+(i%5)*0.035); });
   let flash=0, st=0, sx=0; CUTS.forEach(c=>{ const d=t-c; if(d>=0&&d<0.24) flash=Math.max(flash,0.2*(1-d/0.24)); if(d>=-0.14&&d<0.3){ const u=(d+0.14)/0.44; st=Math.sin(u*Math.PI); sx=-500+u*2000; } });
-  { const d=t-2.0; if(d>=0&&d<0.3) flash=Math.max(flash,0.34*(1-d/0.3)); }
+  [2.0,VS0+3.0].forEach(c=>{ const d=t-c; if(d>=0&&d<0.3) flash=Math.max(flash,0.34*(1-d/0.3)); });
   $('flash').style.opacity=flash.toFixed(3); const sk=$('streak'); sk.style.opacity=(st*0.7).toFixed(3); sk.style.transform='translateX('+sx.toFixed(1)+'px) skewX(-16deg)';
 
   // The cold open: the crowd's rating, a breath, then the line.
@@ -217,14 +216,18 @@ window.render=t=>{ waits=[];
   $('scrim').style.opacity=scrim.toFixed(3); $('scrimb').style.opacity=(scrim*0.92).toFixed(3);
   $('bg').style.setProperty('--g',glow.join(','));
 
-  // One beat against Vivino: what each is for.
+  // One line about Vivino, corrected by hand: two words struck out and replaced, then the two that matter.
   { const el=$('vs'), lt=t-VS0, d=END0-VS0, on=lt>=0&&lt<d; el.style.opacity=on?1:0;
-    if(on){ const a=el.querySelector('.vsa'), b=el.querySelector('.vsb'), x=el.querySelector('.vsx'), out=cl((lt-(d-0.25))/0.25);
-      const ai=eo(lt/0.4), dim=cl((lt-1.0)/0.3);
-      a.style.opacity=(ai*(1-dim*0.45)).toFixed(3); a.style.transform='translateX('+((1-ai)*-500).toFixed(1)+'px) scale('+(1-dim*0.06).toFixed(4)+')'; a.style.filter='saturate('+(1-dim)+')';
-      const bi=back((lt-1.0)/0.5); b.style.opacity=cl((lt-1.0)/0.15); b.style.transform='translateX('+((1-eo((lt-1.0)/0.45))*600).toFixed(1)+'px) scale('+(0.85+0.15*bi).toFixed(4)+')';
-      pop(b.querySelector('.ln'),lt-1.15,0.1); b.querySelector('.sm').style.opacity=eo((lt-1.7)/0.3);
-      pop(x,lt-2.0,0.09);
+    if(on){ const out=cl((lt-(d-0.25))/0.25), L=el.querySelector('.vsl'); pop(L,lt-0.1,0.1);
+      L.querySelectorAll('.slot').forEach((sl,j)=>{ const o=sl.querySelector('.old'), n=sl.querySelector('.new'), a=1.3+j*0.3, c=1.95+j*0.3;
+        if(!sl.dataset.w){ sl.dataset.w=o.offsetWidth+','+n.offsetWidth; } const [wo,wn]=sl.dataset.w.split(',').map(Number);
+        sl.querySelector('.sx').style.transform='rotate(-4deg) scaleX('+eo((lt-a)/0.22).toFixed(4)+')';
+        const dr=cl((lt-c)/0.55), np=back((lt-c)/0.4);
+        o.style.transform='translate('+(dr*-40).toFixed(1)+'px,'+(dr*dr*900).toFixed(1)+'px) rotate('+(dr*-38).toFixed(2)+'deg)'; o.style.opacity=lt<c?(1-cl((lt-a)/0.3)*0.45):(1-cl(dr*1.6)).toFixed(3);
+        n.style.opacity=cl((lt-c)/0.12); n.style.transform='scale('+(1.5-0.5*np).toFixed(4)+')';
+        sl.style.display='inline-block'; sl.style.width=(wo+(wn-wo)*eo((lt-c)/0.3)).toFixed(1)+'px'; });
+      const w=el.querySelector('.why'), wp=back((lt-3.0)/0.42); w.style.opacity=cl((lt-3.0)/0.1); w.style.transform='rotate(-4deg) scale('+(2.4-1.4*wp).toFixed(4)+')';
+      w.querySelector('path').style.strokeDashoffset=(1-eo((lt-3.35)/0.4)).toFixed(4);
       el.style.transform='scale('+(1+out*0.35).toFixed(4)+')'; el.style.filter=out>0?'blur('+(out*14).toFixed(1)+'px)':''; if(out>0) el.style.opacity=(1-out).toFixed(3); } }
 
   // The end card.
