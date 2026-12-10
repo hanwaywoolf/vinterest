@@ -150,6 +150,8 @@ const SellerMatch = {
     return found.length===1?found[0]:null; },
   _nameRegion(x){ if(typeof Regions==='undefined'||typeof KNOWLEDGE==='undefined') return null; let r=null; try{ r=Regions._match(x.name); }catch(e){}
     return r&&this._sameCountry((KNOWLEDGE.regions[r]||{}).country,x.country)?r:null; },
+  GENERIC_BURG:/^(?:white )?(?:burgundy|bourgogne(?: blanc| cote d or| hautes cotes de (?:nuits|beaune))?|hautes cotes de (?:nuits|beaune)(?: blanc)?|coteaux bourguignons(?: blanc)?|blanc)?$/,
+  _grapeIn(gs,x){ const t=this._norm([x.name,x.producer].join(' ')); return gs.some(g=>t.includes(this._norm(g))); },
   shape(x){ const ours=!!x.cspc, grapes=(x.grapes||[]).map(g=>WineDNA.grape(String(g).replace(/\s*\(.*\)/,''))).filter(Boolean);
     const kind=ours?x.type:TeamLearn.kindOf(x), place=ours?{region:x.appellation||x.region,sub_region:x.sub,name:x.name,country:x.country}:x;
     let region=null; try{ region=WineDNA.region(place)||null; }catch(e){}
@@ -165,6 +167,10 @@ const SellerMatch = {
     if(region==='Franciacorta'&&kind!=='sparkling'&&!/franciacorta/i.test([x.name,x.region,x.appellation,x.sub].join(' '))) region=x.region||region;
     if(ours&&x.region&&(!region||region===x.appellation)){ try{ region=WineDNA.region({region:x.region,country:x.country})||region||x.region; }catch(e){ region=x.region; } }
     const style=ours?x.style:(TeamData.card(x.id)||{}).style||null;
+    // A white Burgundy isn't necessarily a Chardonnay: Bourgogne Blanc may hold Pinot Blanc, and Aligoté, Sauvignon (Saint-Bris)
+    // and Pinot Gris are Burgundy's too. On their list a grape the reader only guessed (grapes_basis 'typical') is dropped for a
+    // generic white Burgundy; a village or a Chablis on the label fixes it, and a grape printed or documented is kept.
+    if(!ours&&kind==='white'&&region==='Burgundy'&&x.grapes_basis==='typical'&&!this._grapeIn(grapes,x)&&this.GENERIC_BURG.test(this._norm(x.name||''))) grapes.length=0;
     return {ours,kind:kind==='dessert'?'sweet':kind,colour:this.colour(kind),grapes,lead:grapes[0]||null,country:x.country||'',region:region||(ours?x.region:x.region)||'',style,text:this._norm([x.producer,x.name,x.region,x.appellation,x.sub].join(' ')),label:this._norm([x.name,x.region,x.appellation,x.sub,x.sub_region].join(' '))}; },
   colour(kind){ return {sparkling:'Sparkling',white:'White','rosé':'Rosé',rose:'Rosé',orange:'Orange',red:'Red',sweet:'Sweet',dessert:'Sweet',fortified:'Fortified'}[kind]||'Other'; },
 
@@ -265,6 +271,10 @@ const SellerMatch = {
      same grape from somewhere else. */
   CALL_HOME:{picpoul:['white',null],chablis:['white',null],sancerre:['white',null],rioja:['red','Spain'],amarone:['red','Italy'],port:['sweet',null],icewine:['sweet',null],provrose:['rosé',null],chard:['white',null],cab:['red',null],malbec:['red',null],nzsb:['white',null],pg:['white',null],pinot:['red',null],prosecco:['sparkling',null],champagne:['sparkling',null],barolo:['red','Italy']},
   CALL_GRAPE:{chard:'Chardonnay',cab:'Cabernet Sauvignon',malbec:'Malbec',nzsb:'Sauvignon Blanc',pg:'Pinot Grigio',pinot:'Pinot Noir'},
+  CHABLIS_DEEP:3,
+  _burgFact(burg){ const M=n=>TeamData.money(Math.round(n)), ps=burg.map(w=>this._m(w.bottle)).filter(Boolean), names=[...new Set(burg.map(w=>String(w.name||'').split(/[,"“]/)[0].trim()).filter(Boolean))];
+    const say=names.slice(0,this.NAMES).join(', ')+(names.length>this.NAMES?` and ${names.length-this.NAMES} more`:''), span=ps.length?(Math.min(...ps)===Math.max(...ps)?` at ${M(ps[0])}`:`, ${M(Math.min(...ps))} to ${M(Math.max(...ps))}`):'';
+    return `You list ${burg.length} white Burgundies (${say})${span}, and no Chablis, the white Burgundy guests ask for by name.`; },
   _callFact(c,ws,S){ const M=n=>TeamData.money(Math.round(n)), h=this.CALL_HOME[c.k]||[], g=this.CALL_GRAPE[c.k], price=w=>this._m(w.bottle), span=xs=>{ const ps=xs.map(price).filter(Boolean); return ps.length?(Math.min(...ps)===Math.max(...ps)?M(ps[0]):`${M(Math.min(...ps))} to ${M(Math.max(...ps))}`):''; };
     if(g){ const same=ws.filter(w=>S(w).lead===g&&S(w).kind===h[0]); if(same.length) return `Your ${same.length} ${g}${same.length===1?' is':'s are'} from ${[...new Set(same.map(w=>w.country))].join(' and ')}, at ${span(same)}. A guest asking for ${this._a(c.label).toLowerCase()} ${c.label} has nothing to order.`; return `There is no ${g} of any kind on the list, and it's one guests ask for by name.`; }
     if(h[1]){ const same=ws.filter(w=>S(w).kind===h[0]&&w.country===h[1]); const regs=[...new Set(same.map(w=>S(w).region).filter(Boolean))]; if(same.length) return `You list ${same.length} ${h[1]==='Spain'?'Spanish':'Italian'} ${h[0]}s (${regs.slice(0,4).join(', ')}${regs.length>4?' and more':''}) at ${span(same)}, and no ${c.label}.`; }
@@ -280,7 +290,9 @@ const SellerMatch = {
     // 2. Wines guests ask for by name.
     this.calls().forEach(c=>{ const has=ws.filter(w=>c.t(S(w))), col=has[0]?S(has[0]).colour:null, ps=has.map(w=>this._m(w.bottle)).filter(Boolean), cheapest=ps.length?Math.min(...ps):null;
       const lane=col?med(bottles.filter(w=>S(w).colour===col).map(w=>this._m(w.bottle))):0;
-      if(!has.length) out.push({k:'call:'+c.k,kind:'call',pts:18,tag:'Missing',call:c,title:`No ${c.label} on the list`,fact:`${this._callFact(c,ws,S)}`,basis:'list'});
+      // A list deep in white Burgundy with no Chablis is a stronger opening: its buyer already sells the region.
+      const burg=c.k==='chablis'?ws.filter(w=>S(w).kind==='white'&&S(w).region==='Burgundy'):[], deep=burg.length>=this.CHABLIS_DEEP;
+      if(!has.length) out.push({k:'call:'+c.k,kind:'call',pts:deep?22:18,tag:'Missing',call:c,title:`No ${c.label} on the list`,fact:deep?this._burgFact(burg):`${this._callFact(c,ws,S)}`,basis:'list'});
       else if(cheapest&&lane&&cheapest>=lane*this.FAR_X&&!has.some(TeamData.byGlass)) out.push({k:'call:'+c.k,kind:'call',pts:14,tag:'Out of reach',call:c,under:cheapest,title:`${c.label} starts at ${M(cheapest)}`,fact:`The only ${c.label} is ${nick(has[0])}${has.length>1?` and ${has.length-1} more`:''}, from ${M(cheapest)}; most of your ${col.toLowerCase()} bottles are around ${M(lane)}.`,basis:'list'}); });
     // 3. By the glass: local wine, a proper sparkling, something sweet for the desserts.
     const gmax=Math.max(0,...pours.map(w=>this._m(w.glass))), gmin=pours.length?Math.min(...pours.map(w=>this._m(w.glass))):0, room=Math.round(gmax*this.GLASS_ROOM);

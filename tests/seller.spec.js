@@ -1364,6 +1364,27 @@ test('a wine on their list is read by its label: the appellation, the house and 
   expect(r[12].calls).toContain('prosecco');
 });
 
+test('white Burgundy is not taken for Chablis or Chardonnay, and a list deep in it with no Chablis is a stronger opening', async ({ page }) => {
+  await page.goto('http://localhost:4173/agency/?agency=alliance'); await page.waitForSelector('[data-testid=seller-root]');
+  const lead = (name, grapes, basis) => page.evaluate(([name, grapes, basis]) => SellerMatch.shape({ producer: 'Domaine X', name, type: 'white', region: 'Burgundy', country: 'France', grapes, grapes_basis: basis }).lead, [name, grapes, basis]);
+  // A plain Bourgogne Blanc may be Pinot Blanc: a guessed grape is dropped. A village, or a grape printed, is kept.
+  expect(await lead('Bourgogne Blanc', ['Chardonnay'], 'typical')).toBeNull();
+  expect(await lead('Meursault', ['Chardonnay'], 'typical')).toBe('Chardonnay');
+  expect(await lead('Bourgogne Chardonnay', ['Chardonnay'], 'typical')).toBe('Chardonnay');
+  expect(await lead('Bourgogne Aligoté', ['Aligoté'], 'label')).toBe('Aligoté');
+  const fr = (id, name, type, region, grapes, bottle) => ({ id, producer: 'Domaine ' + id, name, vintage: 2021, type, region, country: 'France', grapes, section: type === 'red' ? 'Red' : 'White', bottle });
+  const chablis = (whites) => { const p = PROSPECT(); p.id = 'p-burg-' + whites.length;
+    p.venue = { ...p.venue, name: 'Burgundy Bistro', city: 'London', country: 'GB', currency: { sym: '£', code: 'GBP' } };
+    p.wines = whites; p.analysis.styles = Object.fromEntries(whites.map((w) => [w.id, { body: 3, acid: 4, tannin: 0, sweet: 1 }]));
+    return page.evaluate((p) => { SellerProspect.put(p); return SellerMatch.openings().find((o) => o.k === 'call:chablis'); }, p); };
+  const one = await chablis([fr('a', 'Meursault', 'white', 'Burgundy', ['Chardonnay'], '£95'), fr('b', 'Sancerre', 'white', 'Loire', ['Sauvignon Blanc'], '£55')]);
+  const four = await chablis(['Meursault', 'Puligny-Montrachet', 'Saint-Aubin', 'Bourgogne Blanc'].map((n, k) => fr('w' + k, n, 'white', 'Burgundy', ['Chardonnay'], '£' + (60 + k * 20))));
+  expect(one.pts).toBe(18);
+  expect(four.pts).toBeGreaterThan(one.pts);
+  expect(four.fact).toMatch(/4 white Burgundies \(Meursault, Puligny-Montrachet, Saint-Aubin and 1 more\)/);
+  expect(four.fact).not.toMatch(/Chardonnay/);
+});
+
 test('a bottle on their list is matched to ours of the same colour and the nearest name, never the first that shares its words', async ({ page }) => {
   await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
   const p = PROSPECT(); p.id = 'p-rhone-1';
