@@ -1375,22 +1375,32 @@ async function handleShopMatch(request, env) {
   const w = body && body.wine, gl = String((body && body.country) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2);
   if (!w || !w.name) return json(400, { error: "shop-match needs wine.name.", code: "invalid_shop_match" });
   const cfg = await retailersConfig(env, request);
-  const shop = cfg.retailers.find((r) => r.enabled && r.feed && r.country === gl);
-  if (!shop || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(200, { items: [] });
+  // Every switched-on partner with a feed for this country is asked (Winebuyers, 8wines…).
+  const shops = cfg.retailers.filter((r) => r.enabled && r.feed && r.country === gl);
+  if (!shops.length || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(200, { items: [] });
   const wine = { name: _clean(w.name, 120), producer: _clean(w.producer, 80), region: _clean(w.region, 60), country: _clean(w.country, 40), type: _clean(w.type, 20), grapes: (Array.isArray(w.grapes) ? w.grapes : []).slice(0, 6).map((g) => _clean(g, 30)) };
   const vintage = /^(18|19|20)\d{2}$/.test(String(w.vintage || "")) ? +w.vintage : null;
+  const found = (await Promise.all(shops.map((shop) => _shopMatchOne(env, shop, wine, vintage)))).filter((o) => o && o.items.length);
+  // More than one partner has it: the one with the scanned vintage, then the lower price a bottle. Never
+  // who pays more: what a partner pays changes nothing anyone is shown.
+  const per = (o) => (o.items[0] ? o.items[0].perBottle : Infinity);
+  found.sort((a, b) => !!b.exact - !!a.exact || per(a) - per(b));
+  return json(200, found[0] || { items: [] });
+}
+// One partner's listings for a wine: its exact vintage (best single 75cl bottle) and up to three others.
+async function _shopMatchOne(env, shop, wine, vintage) {
   const k = `shopmatch:v1:${shop.id}:${_slug(wine.producer)}:${_slug(wine.name)}:${vintage || "nv"}`;
   const hit = await priceCacheGet(env, k);
-  if (hit) return json(200, JSON.parse(hit));
+  if (hit) return JSON.parse(hit);
   const ww = _shopWineWords(wine);
   const query = [...ww.nameT, ...ww.prodT];
-  if (!query.length) return json(200, { items: [] });
+  if (!query.length) return null;
   let rows;
   try {
     const r = await db(env, "rpc/shop_candidates", { method: "POST", body: JSON.stringify({ p_shop: shop.id, p_words: query, p_limit: 60 }) });
-    if (!r.ok) return json(200, { items: [] });
+    if (!r.ok) return null;
     rows = await r.json();
-  } catch (e) { return json(200, { items: [] }); }
+  } catch (e) { return null; }
   const scored = rows.map((p) => ({ p, s: shopScore(ww, p) })).filter((x) => x.s >= 0.75);
   const top = scored.length ? Math.max(...scored.map((x) => x.s)) : 0;
   // Only the listings as good as the best (within a whisker): one wine, its vintages and packs.
@@ -1403,7 +1413,7 @@ async function handleShopMatch(request, env) {
     .sort((a, b) => (vintage ? Math.abs(a.y - vintage) - Math.abs(b.y - vintage) : b.y - a.y)).slice(0, 3).map((x) => _shopItem(x.p));
   const out = { shop: { id: shop.id, name: shop.name }, vintage, exact, others, items: [exact, ...others].filter(Boolean) };
   await priceCachePut(env, k, JSON.stringify(out), SHOP_MATCH_TTL_S);
-  return json(200, out);
+  return out;
 }
 
 /* ── LCBO stock near an Ontario user (beta) ──
