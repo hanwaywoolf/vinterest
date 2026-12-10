@@ -10,16 +10,19 @@ import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const OUT = path.join(ROOT, 'video/vs'), PORT = 4190;
+// VS_SIZE=393x773 VS_OUT=video/ad records the app's own area of an iPhone 15 screen (393 x 852 less the status bar
+// and the home indicator's strip), for social/trailer-ad.mjs, which draws the phone round it.
+const [PW, PHH] = (process.env.VS_SIZE || '390x844').split('x').map(Number);
+const OUT = path.join(ROOT, process.env.VS_OUT || 'video/vs'), PORT = 4190;
 // kind: its loop in seconds, as the website plays it (data-loop in site/index.html).
 const KINDS = { vsquiz: 46, vsshape: 17, vsblind: 17, vspalate: 34, vsmatch: 11, vsrules: 10, vinny: 13, vshub: 38, reveal: 60 };
 const only = process.argv.slice(2);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
-<link rel="stylesheet" href="/site.css"><style>html,body{margin:0;width:780px;height:1688px;overflow:hidden;background:#000}
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=${PW}">
+<link rel="stylesheet" href="/site.css"><style>html,body{margin:0;width:${PW * 2}px;height:${PHH * 2}px;overflow:hidden;background:#000}
 body{zoom:2}
-.phone-screen{border-radius:0!important}</style></head>
+.phone-screen{border-radius:0!important;width:${PW}px!important;height:${PHH}px!important}</style></head>
 <body><div class="phone-screen"><div class="phone-app" id="app"></div></div><script src="/demo.js"></script></body></html>`;
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -30,7 +33,7 @@ try {
   for (const [kind, loop] of Object.entries(KINDS).filter(([k]) => !only.length || only.includes(k))) {
     const tmp = path.join(OUT, 'rec-' + kind);
     fs.rmSync(tmp, { recursive: true, force: true });
-    const context = await browser.newContext({ viewport: { width: 780, height: 1688 }, deviceScaleFactor: 1, recordVideo: { dir: tmp, size: { width: 780, height: 1688 } } });
+    const context = await browser.newContext({ viewport: { width: PW * 2, height: PHH * 2 }, deviceScaleFactor: 1, recordVideo: { dir: tmp, size: { width: PW * 2, height: PHH * 2 } } });
     const t0 = Date.now();
     const page = await context.newPage();
     await page.route(`http://localhost:${PORT}/__demo.html`, (r) => r.fulfill({ contentType: 'text/html', body: PAGE }));
