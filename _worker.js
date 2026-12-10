@@ -391,6 +391,12 @@ export default {
     if (url.pathname === "/agency" || url.pathname.startsWith("/agency/")) {
       if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
       const headers = new Headers(res.headers);
+      // The bundle is named by its hash (seller.js?v=…), so it can be kept for good: a fresh page names the next one.
+      // Sent no-store it was 2.3MB again on every open of the home-screen app.
+      if (url.pathname.endsWith("/seller.js") && url.searchParams.get("v")) {
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+        return new Response(res.body, { status: res.status, headers });
+      }
       headers.set("Cache-Control", "no-store, must-revalidate");
       if (url.pathname.endsWith(".webmanifest")) headers.set("Content-Type", "application/manifest+json");
       return new Response(res.body, { status: res.status, headers });

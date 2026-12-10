@@ -449,7 +449,9 @@ Agency installs to a phone's home screen (Carey, 10 Dec 2026, to demo it): `sell
 scope `/agency/`, full screen, black) with its own icon, the Vinterest mark on black with AGENCY in gold
 (`seller/icon.svg`, drawn into `seller/icons/` by `npm run agency:icons` after a build; committed, copied by the
 build). Opened from the icon it always shows the latest deploy of the address it was added from: the Worker serves
-everything under `/agency/` but its pictures with `no-store`, so a fresh open loads what is live, and an app left open in
+the page, manifest and version under `/agency/` with `no-store`, so a fresh open loads what is live, and the bundle,
+named by its hash (`seller.js?v=`), as immutable, so it downloads once per build (sent no-store it was 2.3MB on every
+open and the app crawled); and an app left open in
 the background checks `/agency/version.json` (the bundle's hash, written by `buildSeller`) each time it comes back on
 screen and reloads when a newer build is out. It never reloads while something runs in the tab (`SellerWork.jobs()`: a
 prospect being built, a reading finished, a brief written); it checks again the next time. Added from
