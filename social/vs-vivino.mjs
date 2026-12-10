@@ -69,7 +69,7 @@ const SCENES = [
     ['vsshape', 0, 15, 2.2, '<b>Mastery</b> maps what you know: your shape, your grapes, your wine map.']]),
   demo('Train your palate.', [
     ['vsblind', 0, 17, 2.2, '<b>Blind Call</b>: guess the body, tannins and acidity before you look, then see how close you were.'],
-    ['vspalate', 0, 11.8, 1.6, 'Your <b>palate</b>: what body means, how to notice it, and every call you made.']]),
+    ['vspalate', 0, 11.8, 1.6, 'Your <b>palate</b>: body, acidity, tannins and texture, each with what it means, how to notice it and every call you made.']]),
   [5, `<div class="hook end"><img class="a lg" src="${LOGO}"><h1 class="a">The wine app<br>built just for <span>you.</span></h1>
     <p class="a">Free on iPhone and Android · link in bio</p>
     <div class="fine a">Vivino is a trademark of Vivino ApS, which has no connection with Vinterest. Its side is our own drawing, not its app. Compared in November 2026.</div></div>
