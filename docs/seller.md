@@ -851,6 +851,16 @@ Carey caught The Barbary told it had no Chablis while it listed four, printed un
 - **White Burgundy is not Chablis**, and a generic white Burgundy whose grape was only guessed has none (it may be Pinot Blanc). A list with three or more white Burgundies and no Chablis is a stronger Chablis opening (`CHABLIS_DEEP`).
 - **Spellings:** St. and Ste. are Saint and Sainte (`Regions._norm`, shared with the consumer app); local grape names group with their variety (`WineDNA.GRAPE_SYNONYMS`: Viura is Macabeo, Rolle is Vermentino, Kékfrankos is Blaufränkisch and so on).
 
+### One grape, two wines
+
+Grouping keeps one name per grape (`WineDNA.grape`), but what a rep reads names a bottle as it is sold
+(`SellerMatch.said`, a shape's `said`): an Alsace, Loire, Oregon or German bottle is Pinot Gris, an Italian one or one
+labelled Grigio is Pinot Grigio, the label's own word first. The fit's list alignment counts by that name and the
+bottle's colour (`SellerFit.stats().gs`), so The Barbary's three white Pinot Gris and one orange Friulian Grigio read as
+"3 Pinot Gris on their list: the same grape in a richer style" beside "No Pinot Grigio on the list", never "5 wines
+led by Pinot Grigio" (Carey, 10 Dec 2026). A wine guests ask for by name whose list has it only in another colour says
+the colour in its title: "No red Rioja on the list" for a list with only a white one.
+
 ### The place table
 
 The consumer guide holds about 60 regions, each with a map pin, places and label terms, so it stays the size Learn needs. Agency reads `data/wine-places.json` beside it: 264 places (217 regions and 47 wide areas) across 27 countries, each with its country and the spellings lists and product sheets use (`SellerMatch.places`, `place`). Spain is at DO level, as the guide is (Bierzo, Toro, Montsant, Manchuela); France adds South West France, Jura, Savoie and Corsica; Italy adds Umbria, Marche, Sardinia, Lombardy and the other regions; Chile, Australia, South Africa, the US and Canada add their valleys and GIs. An area that is a state, a zone or a whole country (South Australia, Valle Central, Castilla-La Mancha, California, Delle Venezie) is marked `wide`: it's treated as vague and never makes a region opening. A real place anywhere on the wine beats a wide one ("Nemea" in the name over "Peloponnese"); a catalogue appellation that is a known place is never lifted to the sheet's broader region. `OWN` lists appellations the guide folds into a neighbour for its map that a buyer lists apart (Montsant, Eden Valley).

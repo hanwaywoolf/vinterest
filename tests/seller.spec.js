@@ -2435,3 +2435,28 @@ test('Agency installs to a home screen and reloads onto a newer deploy', async (
   await Promise.all([page.waitForEvent('load'), back()]);
   expect(await page.evaluate(() => window.__still)).toBeUndefined();
 });
+
+// One grape, two wines (Carey, 10 Dec 2026, on The Barbary): an Alsace Pinot Gris is not the Pinot Grigio a guest asks
+// for, so the fit never says "5 wines led by Pinot Grigio" beside "No Pinot Grigio on the list"; and a list with only a
+// white Rioja says "No red Rioja", never "No Rioja" beside "1 wine from Rioja".
+test('a wine is named as it is sold: Pinot Gris is not counted as Pinot Grigio, a white Rioja is not a red one', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const out = await page.evaluate((p) => {
+    p.id = 'p-gris'; p.venue = { ...p.venue, name: 'Gris Bistro', country: 'GB', currency: { sym: '£', code: 'GBP' } };
+    const W = (id, o) => ({ id, vintage: 2021, type: 'white', section: 'White', bottle: '£48', ...o });
+    p.wines.push(W('w-trimbach-pg', { producer: 'Trimbach', name: 'Pinot Gris Réserve', region: 'Alsace', country: 'France', grapes: ['Pinot Gris'] }),
+      W('w-zind-pg', { producer: 'Zind-Humbrecht', name: 'Pinot Gris Roche Calcaire', region: 'Alsace', country: 'France', grapes: ['Pinot Gris'] }),
+      W('w-lopez-blanco', { producer: 'López de Heredia', name: 'Viña Gravonia Blanco', region: 'Rioja', country: 'Spain', grapes: ['Viura'] }));
+    p.wines.forEach((w) => { p.analysis.styles[w.id] = p.analysis.styles[w.id] || { body: 3, acid: 3, tannin: 0, sweet: 1 }; });
+    SellerProspect.put(p);
+    const M = SellerMatch, said = (x) => M.shape(x).said;
+    const titles = M.openings().map((o) => o.title);
+    const grigio = { producer: 'Alois Lageder', name: 'Pinot Grigio', region: 'Alto Adige', country: 'Italy', grapes: ['Pinot Grigio'], type: 'white' };
+    return { gris: said({ name: 'Pinot Gris', country: 'France', grapes: ['Pinot Gris'] }), oregon: said({ name: 'Pinot Gris', country: 'USA', grapes: ['Pinot Grigio'] }), italy: said(grigio),
+      friuli: said({ name: 'Pinot Grigio', country: 'Slovenia', grapes: ['Pinot Gris'] }), lead: M.shape({ grapes: ['Pinot Gris'], country: 'France' }).lead, titles, gs: SellerFit.stats().gs };
+  }, PROSPECT());
+  expect(out).toMatchObject({ gris: 'Pinot Gris', oregon: 'Pinot Gris', italy: 'Pinot Grigio', friuli: 'Pinot Grigio', lead: 'Pinot Grigio' });
+  // Their two Alsace bottles are counted as white Pinot Gris, never as Pinot Grigio.
+  expect(out.gs['Pinot Gris|white']).toBe(2); expect(out.gs['Pinot Grigio|white']).toBeUndefined();
+  expect(out.titles).toContain('No red Rioja on the list'); expect(out.titles).not.toContain('No Rioja on the list');
+});

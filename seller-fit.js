@@ -50,9 +50,9 @@ const SellerFit = {
   btgWeights(B){ return SellerDNA.blend(this.BTG_WEIGHTS,SellerDNA.BTG.map(k=>k[0]),B.mix); },
   /* What their list is made of, counted once a prospect: wines by country, region and lead grape, and what a bottle earns them. */
   stats(){ const M=SellerMatch; if(this._s&&this._sFor===TeamData.get()&&this._sCat===SellerCatalogue.data()) return this._s; const c={}, r={}, g={}, inc=(o,k)=>{ if(k) o[k]=(o[k]||0)+1; };
-    M.list().forEach(w=>{ const s=M.shape(w); inc(c,s.country); inc(r,s.region); inc(g,s.lead); });
+    const gs={}; M.list().forEach(w=>{ const s=M.shape(w); inc(c,s.country); inc(r,s.region); inc(g,s.lead); inc(gs,s.said+'|'+s.kind); });
     const top=o=>Math.max(1,...Object.values(o)), ms=M._points().map(p=>M._m(p.w.bottle)-p.cost).filter(x=>x>0).sort((a,b)=>a-b);
-    this._s={n:M.list().length,c,r,g,topC:top(c),topR:top(r),topG:top(g),margin:ms.length>=3?ms[Math.floor(ms.length/2)]:0}; this._sFor=TeamData.get(); this._sCat=SellerCatalogue.data(); return this._s; },
+    this._s={n:M.list().length,c,r,g,gs,topC:top(c),topR:top(r),topG:top(g),margin:ms.length>=3?ms[Math.floor(ms.length/2)]:0}; this._sFor=TeamData.get(); this._sCat=SellerCatalogue.data(); return this._s; },
   _q(xs,p){ return xs.length?xs[Math.min(xs.length-1,Math.floor(xs.length*p))]:0; },
   fit(i){ const M=SellerMatch, out=M.ruledOut(i), sh=M.shape(i), L=M.landing(i), $=n=>TeamData.money(Math.round(n)), nick=w=>TeamData.nick(w);
     if(out) return {item:i,out,score:0,reasons:[],fills:[],landing:L,shape:sh,suits:[]};
@@ -64,7 +64,10 @@ const SellerFit = {
     const A=this.ALIGN, rel=(n,top)=>n?0.25+0.75*Math.sqrt(n/top):0, nc=S.c[sh.country]||0, nr=S.r[sh.region]||0, ng=S.g[sh.lead]||0;
     if(sh.country) add('align',A.country,rel(nc,S.topC),nc?`${plural(nc,'wine')} on their list ${nc===1?'is':'are'} from ${sh.country}`:`Nothing on their list is from ${sh.country}`,'list');
     if(sh.region) add('align',A.region,rel(nr,S.topR),nr?`${plural(nr,'wine')} from ${sh.region}`:`No ${sh.region} on their list`,'list');
-    if(sh.lead) add('align',A.grape,rel(ng,S.topG),ng?`${plural(ng,'wine')} led by ${sh.lead}`:`No ${sh.lead} on their list`,'list');
+    // Points follow the grape; the words follow how the bottle is sold, so an Alsace-style Pinot Gris on their list is
+    // never counted to the buyer as a Pinot Grigio (the placement line beside it says there is none).
+    if(sh.lead){ const alt=sh.said==='Pinot Grigio'?'Pinot Gris':sh.said==='Pinot Gris'?'Pinot Grigio':null, same=S.gs[sh.said+'|'+sh.kind]||0, other=alt?S.gs[alt+'|'+sh.kind]||0:0;
+      add('align',A.grape,rel(ng,S.topG),same?`${plural(same,sh.kind==='white'||sh.kind==='red'||sh.kind==='rosé'?sh.kind+' wine':'wine')} led by ${sh.said}`:other?`${other} ${alt} on their list: the same grape in ${sh.said==='Pinot Grigio'?'a richer':'a lighter'} style`:ng?`${plural(ng,'wine')} of the same grape, in other styles`:`No ${sh.said} on their list`,'list'); }
     const house=M.houseOn(i), mine=house&&M.ours().find(o=>o.wine.id===house.id);
     if(house) add('align',A.house,1,`Same house as ${TeamData.short(house)}, already on their list`,'list',{k:'house:'+M._tokens(i.producer)[0],kind:'house',pts:mine?16:12,tag:'Relationship',wine:house,title:`${i.supplier||i.producer} is already on the list`});
     const pos=SellerPosition.of(i), K=this.kind(), ka=SellerDNA.KINDS.findIndex(k=>k[0]===K.id), d=pos.at-ka, pv=d>=0?this.ABOVE[d]:this.BELOW[-d];
@@ -171,8 +174,8 @@ const SellerFit = {
       else gadd('price',0.25,0.5,'No like-for-like pour of theirs to set its profit beside','estimate');
       const fam=SellerDNA.familiar(i), pa=Math.max(0,Math.min(4,pos.at)), aff=[this.AFF_VALUE[pa],fam?1:0.25,0.3+0.7*Math.min(1,dishes/this.VERSATILE),(fam?0.2:1)*(pa>=2?1:0.6),this.AFF_PREMIUM[pa]], al=B.mix.reduce((a,v,j)=>a+v*aff[j],0);
       gadd('strategy',0.5,al,`${fam?'A name guests know':'One to hand-sell'} from ${low(M._a(pos.label))} ${low(pos.label)} producer: ${al>=0.65?'in step with':al>=0.4?'partly in step with':'out of step with'} a ${low(SellerDNA.short(B.label))} glass program`,'estimate');
-      const ng2=sh.lead?PL.list.filter(x=>x.sh.lead===sh.lead).length:0, nc2=sh.country?PL.list.filter(x=>x.sh.country===sh.country).length:0;
-      gadd('strategy',0.25,ng2?1:nc2?0.6:0.2,ng2?`${plural(ng2,'pour')} of theirs ${ng2===1?'is':'are'} led by ${sh.lead}`:nc2?`${plural(nc2,'pour')} of theirs ${nc2===1?'is':'are'} from ${sh.country}`:'Nothing like it among their pours','list');
+      const ng2=sh.lead?PL.list.filter(x=>x.sh.said===sh.said).length:0, nc2=sh.country?PL.list.filter(x=>x.sh.country===sh.country).length:0;
+      gadd('strategy',0.25,ng2?1:nc2?0.6:0.2,ng2?`${plural(ng2,'pour')} of theirs ${ng2===1?'is':'are'} led by ${sh.said}`:nc2?`${plural(nc2,'pour')} of theirs ${nc2===1?'is':'are'} from ${sh.country}`:'Nothing like it among their pours','list');
       if(mine) gadd('strategy',0.25,1,'They already buy this house from us: one order, one rep','list'); else if(house) gadd('strategy',0.25,0.7,'A house already on their list','list');
       gcands.sort((a,b)=>b.v-a.v);
       if(!gcands.length) gadd('place',1,0.1,'No pour of theirs it would replace or sit beside at this price','list');
@@ -180,7 +183,7 @@ const SellerFit = {
       gadd('food',1,Math.min(1,dishes/this.VERSATILE),savoury.length?`Pours with ${savoury.length} dish${savoury.length===1?'':'es'} on the menu`:'No dish on the menu it is the natural pour for','estimate');
       const thin=sup.k==='now'&&sup.n<this.THIN_POUR, sv=sup.k==='now'?(sup.n>=this.STOCK_FULL?1:!thin?0.7:sup.n>this.LAST?0.3:0):sup.k==='transit'?0.5:sup.k==='unknown'?0.7:0.1;
       gadd('supply',1,sv,`${sup.line}${more}${thin?': thin for a pour that runs every night':''}`,'sheet');
-      gadd('access',1,fam?1:0.2,fam?`${sh.lead||i.name}: a name guests order without help`:`${sh.lead||'This wine'} needs a hand-sell`,'estimate');
+      gadd('access',1,fam?1:0.2,fam?`${sh.said||i.name}: a name guests order without help`:`${sh.said||'This wine'} needs a hand-sell`,'estimate');
       shared.forEach(x=>{ gadd(x.part,x.share,x.v,x.text,x.basis); if(x.more){ const L=G[x.part].lines; L[L.length-1].more=x.more; } });
       gp.forEach(p=>{ p.pts=Math.min(p.max,p.lines.reduce((a,l)=>a+l.pts,0)); p.lines.sort((a,b)=>b.pts-a.pts); });
       const gminus=[]; let gs=clamp(gp.reduce((a,p)=>a+p.pts,0));
