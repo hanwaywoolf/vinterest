@@ -10,7 +10,7 @@ on:
 jobs:
   places:
     if: github.event_name != 'push' || contains(github.event.head_commit.message, '[agency-places]')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.56 has no build for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     permissions:
       contents: write # to post the report as a comment on the commit
