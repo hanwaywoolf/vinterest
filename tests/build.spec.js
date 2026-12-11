@@ -31,7 +31,7 @@ test('dist/app.js has no synchronous XHR and inlines every loader path', async (
   const inlined = assets(app), teamInlined = assets(team), sellerInlined = assets(seller);
   for (const file of fs.readdirSync(path.join(ROOT, 'data'))) {
     if (file === 'tts-say.json') continue; // read by the Worker as deployed (ttsApply), never by the app
-    const own = file.startsWith('seller-') ? sellerInlined : file.startsWith('team-') ? teamInlined : inlined;
+    const own = file.startsWith('seller-') || file === 'wine-places.json' ? sellerInlined : file.startsWith('team-') ? teamInlined : inlined;
     expect(own[`data/${file}`], `data/${file}`).toBe(fs.readFileSync(path.join(ROOT, 'data', file), 'utf8'));
   }
 });
