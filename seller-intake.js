@@ -201,9 +201,16 @@ const SellerIntake={
     const hit=parts.find(x=>n(x).length>3&&(h.includes(n(x))||n(x).includes(h)))||parts.find(x=>n(x.split(' ')[0]).length>3&&h.startsWith(n(x.split(' ')[0])));
     return (hit||parts.find(x=>!/^(menus?|home|welcome|food|dinner|lunch|drinks?|wine list|our menus?)$/i.test(x))||parts[0]||'').slice(0,60); },
   /* What the rep checks before the brief is built. */
-  review(p,got){ const parts=['list','menu','drinks','bar'].flatMap(k=>got[k]?got[k].parts.map(x=>({...x,kind:k})):[]);
+  /* A file read for more than one list (`shared`: the kinds whose files are also another kind's, by name and size)
+     has pages with nothing of each kind on them as a matter of course, so those pages aren't each called empty; only a
+     kind that found nothing in the whole file is said (`none`). Martin, 8 Dec 2026: one PDF for every list read as
+     three failures. */
+  shared(F){ const sig=f=>(f.name||'')+'|'+(f.size||(f.data&&f.data.length)||(f.parts||[]).length), by={}; Object.entries(F).forEach(([k,fs])=>(fs||[]).forEach(f=>{ (by[sig(f)]=by[sig(f)]||new Set()).add(k); }));
+    const out=new Set(); Object.values(by).forEach(ks=>{ if(ks.size>1) ks.forEach(k=>out.add(k)); }); if(out.has('drinks')) out.add('bar'); return [...out]; },
+  review(p,got,o){ const sh=new Set((o&&o.shared)||[]), parts=['list','menu','drinks','bar'].flatMap(k=>got[k]?got[k].parts.map(x=>({...x,kind:k})):[]);
+    const none=[...sh].filter(k=>got[k]&&!got[k].parts.some(x=>x.n)&&got[k].parts.some(x=>!x.failed));
     return {wines:p.wines.length,glass:p.wines.filter(w=>w.glass).length,dishes:p.dishes.length,cocktails:p.cocktails.length,spirits:p.bar?p.bar.spirits.length:0,beers:p.bar?p.bar.beers.length:0,unpriced:p.wines.filter(w=>!w.glass&&!w.bottle),
-      failed:parts.filter(x=>x.failed),empty:parts.filter(x=>!x.failed&&!x.n),parts}; },
+      failed:parts.filter(x=>x.failed),empty:parts.filter(x=>!x.failed&&!x.n&&!sh.has(x.kind)),none,shared:[...sh],parts}; },
   /* Loads the prospect, has Seller read it, loads it again with that reading. Resolves to analyse()'s report. */
   /* How long building takes, from the size of what was read: a call per WINES_PER wines and per DISHES_PER dishes,
      AT_ONCE at a time at about SECS_A_CALL each, and never faster than the Worker's limit on calls lets them through. */

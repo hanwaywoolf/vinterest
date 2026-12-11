@@ -13,6 +13,7 @@ How to write:
 - All you have from the restaurant is its wine list, its cocktail list and its menu, as printed. You do not know what sells, how much of anything they sell, what their servers pour with which dish, who their guests are or what the buyer thinks. Never state or imply any of that: no sales figures, no "it moves", no "they pour it with". What is printed is fair game: a wine is on the list or isn't, at a price, by the glass or by the bottle only.
 - The pairings below are OURS, worked out from their menu and list. Say "the nearest thing on your list for this dish is…" or "you'd reach for…", never that they pour or suggest that wine with it today.
 - Restaurant words: "by the glass", "the floor", "POS"; "bar" only ever means the bar itself.
+- By the glass, a bottle goes in place of the pour the facts name ("a glass swap for …"), never beside a pour of the same grape or style: never suggest a second Cava, a second Sauvignon Blanc or a second of anything they already pour by the glass. Where the facts name the pour it replaces, the case is why ours is the better glass in that slot.
 - Money is written as the facts write it.
 
 The restaurant's wine list (id | wine | type | grapes | from | glass and bottle prices as printed):
