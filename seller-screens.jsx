@@ -69,7 +69,24 @@ function _SProfileBar({title,stops,at,mix,words,by,testid,phone,wordsId,kind}){ 
 function _SProfiles({phone,style}){ const P=SellerDNA.profile(), B=SellerDNA.btg(), by={rep:'Your pick',vinny:'Vinny’s read',figures:'From the list, an estimate'};
   return <div data-testid="seller-profiles" style={{display:'grid',gridTemplateColumns:phone||!B?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?22:'18px 40px',...style}}>
     <_SProfileBar testid="seller-profile-list" wordsId="seller-dna-kind" kind={P.id} title="Bottle list" stops={SellerDNA.KINDS} at={P.at} words={P.words} by={by[P.by]} phone={phone}/>
-    {B&&<_SProfileBar testid="seller-profile-glass" title={`By the glass · ${B.n} pours`} wordsId="seller-dna-btg" stops={SellerDNA.BTG} at={B.at} mix={B.mix} words={B.words} by={by[B.by]} phone={phone}/>}</div>; }
+    {B&&<_SProfileBar testid="seller-profile-glass" title={`By the glass · ${B.n} pours`} wordsId="seller-dna-btg" stops={SellerDNA.BTG} at={B.at} mix={B.mix} words={B.words} by={by[B.by]} phone={phone}/>}
+    <_SProfileKey P={P} B={B} phone={phone}/></div>; }
+/* What the profiles mean and how they're worked out (Carey, 11 Dec 2026): closed under the bars until asked, each
+   category in a sentence, the one this restaurant sits at marked, then the working. Text from SellerDNA.MEANS. */
+function _SProfileKey({P,B,phone}){ const T=useTheme(), [open,setOpen]=React.useState(false), D=SellerDNA;
+  const row=(id,label,text,on,share)=><div key={id} data-testid="seller-key-row" data-on={on?'1':'0'} style={{padding:'7px 0 7px 10px',borderLeft:`2px solid ${on?_sAcc():'rgba(255,255,255,0.12)'}`,marginTop:6}}>
+      <div style={{fontSize:14,fontFamily:C.P,fontWeight:500,color:on?T.ink:T.ink2}}>{label}{share!=null&&<span style={{fontWeight:400,color:T.mid}}> · {share}%</span>}{on&&<span data-cap style={{..._sCaps,fontSize:'10px',color:_sAcc(),marginLeft:8}}>Here</span>}</div>
+      <div style={{fontSize:13,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:2}}>{text}</div></div>;
+  const how=t=><div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:10}}><span data-cap style={{..._sCaps,fontSize:'10px',color:T.mid,marginRight:6}}>How it’s worked out</span>{t}</div>;
+  const head=t=><div data-cap style={{..._sCaps,color:_sAcc(),marginTop:4}}>{t}</div>;
+  return <div style={{gridColumn:'1 / -1',minWidth:0}}>
+    <span role="button" tabIndex={0} data-testid="seller-key-toggle" aria-expanded={open} onClick={()=>setOpen(!open)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setOpen(!open); } }}
+      style={{..._sCaps,fontSize:'11px',color:_sAcc(),cursor:'pointer'}}>{open?'Hide what these mean ▴':'What these mean ▾'}</span>
+    {open&&<div data-testid="seller-key" style={{display:'grid',gridTemplateColumns:phone||!B?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?20:'14px 40px',marginTop:10}}>
+      <div style={{minWidth:0}}>{head('Bottle list profiles')}{D.KINDS.map(([id,l])=>row(id,l,D.MEANS[id],id===P.id))}{how(D.HOW_LIST)}</div>
+      {B&&<div style={{minWidth:0}}>{head('By the glass strategies')}{D.BTG.map(([id,l],j)=>row(id,l,D.BTG_MEANS[id],id===B.id,Math.round(B.mix[j]*100)))}{how(D.HOW_GLASS)}
+        <div style={{fontSize:13,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:10}}><span data-cap style={{..._sCaps,fontSize:'10px',color:T.mid,marginRight:6}}>Each pour’s purpose</span>{Object.entries(D.PURPOSE_MEANS).map(([k,t])=>`${D.PURPOSES[k][0].toUpperCase()+D.PURPOSES[k].slice(1)}: ${t}`).join('. ')}.{B.purposes.length?` Here: ${B.purposes.map(p=>`${p.n} ${p.label}${p.n>1?'s':''}`).join(', ')}.`:''}</div></div>}
+    </div>}</div>; }
 /* How a score was reached, on its own: the six weighed parts for the next fit, the plain ledger for the earlier one. */
 function _SHow({f}){ const T=useTheme(), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
   if(f.v2){ const head=(t,n,testid)=><div data-testid={testid} style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10,margin:'4px 0 6px'}}><span data-cap style={{..._sCaps,color:_sAcc()}}>{t}</span><span style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:n==null?T.mid:_sFit(n)}}>{n==null?'–':n}<span style={{color:T.mid,fontWeight:400,fontSize:13}}>{n==null?'':' of 100'}</span></span></div>;

@@ -732,6 +732,15 @@ list's bar, so the two are scored and drawn apart. Fit 2.0 prospects only (`Sell
 Not built: data confidence as a fourth measurement, Vinny's DNA read choosing the glass strategy, pitches written
 from the glass fit, seasonal, tasting-menu and preservation purposes, and the website's pictures (still the old labels).
 
+
+**What the categories mean.** Under the two profiles, "What these mean" (closed until tapped) gives every bottle list
+profile, glass strategy and pour purpose a sentence a rep can say, marks the one this restaurant has, and says how each
+is worked out: the bottle list from a 0 to 100 figure over the middle bottle against the middle main, list length, aged
+wines, glass share and how far the top runs (cuts at 15, 30, 50 and 70), the glass program as shares from its pours.
+The text is fixed in `SellerDNA` (`MEANS`, `BTG_MEANS`, `PURPOSE_MEANS`, `HOW_LIST`, `HOW_GLASS`), and Ask Vinny is
+given it as Agency terms with this restaurant's own reading and figures (`SellerDNA.explain()`), so "what does Balanced
+& Curated mean?" and "why is this list that?" get the same answer the screen gives.
+
 ## A reading that stopped short
 
 Ki (8 Dec 2026) came in with 272 wines, 79 dishes and 9 cocktails read from its files, and then looked as if its menu had never been picked up. The files were read in full. What failed was our own reading of them straight after: 7 calls for the wines' styles and 9 for the dishes' pours went out together, on top of the calls that had just read a long list, and the Worker's limit of 40 calls in five minutes refused most of them. A refused call was dropped without a word, so the prospect was kept with a style for 80 of its wines and a pour for none of its dishes.
