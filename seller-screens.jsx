@@ -92,7 +92,7 @@ function _SHow({f}){ const T=useTheme(), line={fontSize:14,fontFamily:C.P,color:
   if(f.v2){ const head=(t,n,testid)=><div data-testid={testid} style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10,margin:'4px 0 6px'}}><span data-cap style={{..._sCaps,color:_sAcc()}}>{t}</span><span style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:n==null?T.mid:_sFit(n)}}>{n==null?'–':n}<span style={{color:T.mid,fontWeight:400,fontSize:13}}>{n==null?'':' of 100'}</span></span></div>;
     return <div>{head('Bottle list fit',f.list,'seller-how-list')}<_SParts parts={f.parts} minus={f.minus} note={`Weighed for a ${f.profile.words} bottle list.`}/><_SPosition f={f}/>
       <div style={{marginTop:16,paddingTop:12,borderTop:`1px solid ${_sLine}`}}>{head('By the glass fit',f.btg?f.btg.score:null,'seller-how-glass')}
-        {f.btg?<><_SParts testid="seller-parts-glass" parts={f.btg.parts} minus={f.btg.minus} note={`Weighed for a ${f.btg.strategy.words} glass program.`}/><_SGlassSums f={f}/></>:<div style={{...line,color:T.mid}}>{f.noGlass?<span data-testid="seller-no-glass">Not a glass pour here: it would be about {TeamData.money(Math.round(f.noGlass.glass))} a glass, and their dearest {f.noGlass.kind?f.noGlass.kind+' ':''}pour is {TeamData.money(Math.round(f.noGlass.top))}.</span>:SellerDNA.btg()?'Not a wine for their glass list: a sweet pour or a size other than a bottle.':'They print nothing by the glass.'}</div>}</div></div>; }
+        {f.btg?<><_SParts testid="seller-parts-glass" parts={f.btg.parts} minus={f.btg.minus} note={`Weighed for a ${f.btg.strategy.words} glass program.`}/><_SGlassSums f={f}/></>:<div style={{...line,color:T.mid}}>{f.noGlass?<span data-testid="seller-no-glass">{f.noGlass.stock!=null?<>Not a glass pour: a pour runs every night and needs {f.noGlass.min} cases behind it, and we have {f.noGlass.stock?`${f.noGlass.stock} in the warehouse and on the way`:'none in the warehouse or on the way'}.</>:<>Not a glass pour here: it would be about {TeamData.money(Math.round(f.noGlass.glass))} a glass, and their dearest {f.noGlass.kind?f.noGlass.kind+' ':''}pour is {TeamData.money(Math.round(f.noGlass.top))}.</>}</span>:SellerDNA.btg()?'Not a wine for their glass list: a sweet pour or a size other than a bottle.':'They print nothing by the glass.'}</div>}</div></div>; }
   return <div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
       <span style={{width:34,flexShrink:0,textAlign:'right',fontSize:14,fontFamily:C.P,fontWeight:500,color:r.pts>0?'#6FD79C':'#F58B7C'}}>{r.pts>0?'+':'−'}{Math.abs(r.pts)}</span>
       <span style={{flex:'1 1 220px',minWidth:0,...line,color:T.ink}}>{r.text}</span><span style={{marginLeft:44}}><_SBasis b={r.basis}/></span><_SNote text={r.note} indent={44}/></div>)}</div>; }
@@ -659,16 +659,19 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
   const readMore=async k=>{ const fs=files[k].filter(f=>!f.big); if(!fs.length||more.busy||!res) return; setMore({busy:k,step:'Starting',err:null});
     try{ const cur=I.CURRENCIES.find(c=>c.code===res.form.currency), got={...res.got}; got[k]=await I.read(k,fs,cur,(d,t)=>setMore(m=>({...m,step:`${d} of ${t} parts`})));
       if(k==='drinks') got.bar=await I.read('bar',fs,cur,(d,t)=>setMore(m=>({...m,step:`Spirits and beer: ${d} of ${t} parts`})));
-      const p=I.prospect(res.form,got), r=I.review(p,got); setOff(I.menus(p).filter(m=>m.off).map(m=>m.name)); setRes({p,r,got,form:res.form});
+      const p=I.prospect(res.form,got), r=I.review(p,got,{shared:res.r.shared}); setOff(I.menus(p).filter(m=>m.off).map(m=>m.name)); setRes({p,r,got,form:res.form});
       const why=(got[k].parts.find(x=>x.why)||{}).why; setMore({busy:null,step:'',err:got[k].rows.length?null:`Nothing could be read from that${why?': '+why:''}.`}); }
     catch(e){ setMore({busy:null,step:'',err:(e&&e.message)||'That could not be read just now.'}); } };
-  const usable=k=>files[k].filter(f=>!f.big), ready=form.name.trim()&&usable('list').length>0;
-  const read=async(fs,fm)=>{ const F=fs&&fs.list?fs:files, form2=fm&&fm.name?fm:form, usable=k=>F[k].filter(f=>!f.big); if(!(form2.name.trim()&&usable('list').length)) return; setErr(null); setStep('reading'); setProg({});
+  // One file can hold everything (Martin, 8 Dec 2026: the same PDF given as the wine list, the menu and the cocktails
+  // read as three lists that each looked for one thing): with `one` on, the wine list's file is read for all of them.
+  const [one,setOne]=React.useState(false);
+  const usable=k=>(one?files.list:files[k]).filter(f=>!f.big), ready=form.name.trim()&&usable('list').length>0;
+  const read=async(fs,fm)=>{ const F=fs&&fs.list?fs:files, form2=fm&&fm.name?fm:form, usable=k=>(one?F.list:F[k]).filter(f=>!f.big); if(!(form2.name.trim()&&usable('list').length)) return; setErr(null); setStep('reading'); setProg({});
     const cur=I.CURRENCIES.find(c=>c.code===form2.currency), got={};
     try{ for(const k of ['list','menu','drinks']){ if(usable(k).length) got[k]=await I.read(k,usable(k),cur,(d,t)=>setProg(p=>({...p,[k]:{d,t}}))); }
       // The back bar and the beer are on the drinks list: it is read once more for them.
       if(usable('drinks').length) got.bar=await I.read('bar',usable('drinks'),cur,(d,t)=>setProg(p=>({...p,bar:{d,t}})));
-      const p=I.prospect(form2,got), r=I.review(p,got);
+      const p=I.prospect(form2,got), r=I.review(p,got,{shared:I.shared(['list','menu','drinks'].reduce((o,k)=>({...o,[k]:usable(k)}),{}))});
       if(!r.wines){ const why=(got.list.parts.find(x=>x.why)||{}).why; setErr(`No wines could be read from the wine list${why?': '+why:''}. Check the file is the list itself, then try again.`); setStep('form'); return; }
       setOff(I.menus(p).filter(m=>m.off).map(m=>m.name)); setRes({p,r,got,form:form2}); setStep('review'); SellerNotice.read(form2.name.trim(),r); }
     catch(e){ setErr((e&&e.message)||'The files could not be read just now.'); setStep('form'); SellerNotice.readFailed(e); } };
@@ -702,11 +705,15 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
           <div><label style={lab} htmlFor="si-region">State or province</label><input id="si-region" data-testid="seller-intake-region" style={inp} value={form.region} onChange={e=>setForm({...form,region:e.target.value})} placeholder="Says what local wine means" autoComplete="off"/></div>
           <div><span style={lab}>Their prices are in</span><div style={{display:'flex',gap:6}}>{I.CURRENCIES.map(c=><_SPill key={c.code} on={form.currency===c.code} onClick={()=>setForm({...form,currency:c.code})} testid={'seller-intake-cur-'+c.code}>{c.label}</_SPill>)}</div></div>
         </div>
-        <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(3, minmax(0, 1fr))',gap:14}}>
+        <div data-testid="seller-intake-one" role="switch" aria-checked={one} tabIndex={0} onClick={()=>setOne(!one)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setOne(!one); } }} style={{display:'flex',gap:10,alignItems:'center',cursor:'pointer',marginBottom:12,fontSize:14,fontFamily:C.P,color:T.ink}}>
+          <span aria-hidden style={{width:16,height:16,border:`1px solid ${one?acc:_sLine}`,background:one?acc:'transparent',color:inkOn(acc),fontSize:'12px',lineHeight:'16px',textAlign:'center',flexShrink:0}}>{one?'✓':''}</span>
+          <span>One file holds everything <span style={{color:T.mid}}>· their wine list, menu, cocktails, spirits and beer in one PDF</span></span></div>
+        {one?<_SFiles testid="seller-intake-list" label="Everything in one file" need hint="The whole document: we read it once for the wines, once for the dishes and once for the cocktails, spirits and beer, and keep each apart." files={files.list} add={add('list')} drop={drop('list')} put={put('list')}/>
+        :<div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(3, minmax(0, 1fr))',gap:14}}>
           <_SFiles testid="seller-intake-list" label="Wine list" need hint="Every page with wines on it, by the glass and by the bottle." files={files.list} add={add('list')} drop={drop('list')} put={put('list')}/>
           <_SFiles testid="seller-intake-menu" label="Menu" hint="Dinner, and dessert if it's separate. It's what tells us which dishes a bottle suits." files={files.menu} add={add('menu')} drop={drop('menu')} put={put('menu')}/>
-          <_SFiles testid="seller-intake-drinks" label="Drinks list" hint="Cocktails, spirits and beer: where the rest of the portfolio fits." files={files.drinks} add={add('drinks')} drop={drop('drinks')} put={put('drinks')}/>
-        </div>
+          <_SFiles testid="seller-intake-drinks" label="Drinks list" hint="Cocktails, spirits and beer: where the rest of the portfolio fits. If it's all one document, tick One file holds everything above." files={files.drinks} add={add('drinks')} drop={drop('drinks')} put={put('drinks')}/>
+        </div>}
         {err&&<div data-testid="seller-intake-error" style={{marginTop:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>{err}</div>}
         <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap',marginTop:22}}>
           <TeamBtn primary solid={!!ready} disabled={!ready} onClick={read} testid="seller-intake-read">Read them</TeamBtn>
@@ -727,11 +734,12 @@ function SellerIntakeScreen({close,done,start}){ const T=useTheme(), acc=_sAcc()
           <_STile testid="seller-intake-n-wines" label="Wines" value={res.r.wines} note={res.r.unpriced.length?`${res.r.unpriced.length} with no price read`:'every one with a price'} col={res.r.unpriced.length?'#F2B84B':null}/>
           <_STile label="By the glass" value={res.r.glass} note={res.r.glass?'with a glass price':'none printed by the glass'}/>
           <_STile testid="seller-intake-n-dishes" label="Dishes" value={res.r.dishes} note={res.r.dishes?'on the menu':'no menu: bottles will be matched on the list alone'} col={res.r.dishes?null:'#F2B84B'}/>
-          <_STile label="Cocktails" value={res.r.cocktails} note={res.r.cocktails?'at the bar':'none uploaded'}/>
+          <_STile label="Cocktails" value={res.r.cocktails} note={res.r.spirits||res.r.beers?[res.r.spirits&&`${res.r.spirits} spirits`,res.r.beers&&`${res.r.beers} beers`].filter(Boolean).join(' and ')+' too':res.r.cocktails?'at the bar':'none uploaded'}/>
         </div>
-        {(res.r.failed.length>0||res.r.empty.length>0)&&<div data-testid="seller-intake-warn" style={{border:'1px solid rgba(242,184,75,0.5)',padding:'12px 16px',marginBottom:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>
+        {(res.r.failed.length>0||res.r.empty.length>0||(res.r.none||[]).length>0)&&<div data-testid="seller-intake-warn" style={{border:'1px solid rgba(242,184,75,0.5)',padding:'12px 16px',marginBottom:16,fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5}}>
           {res.r.failed.map((x,i)=><div key={'f'+i}>{I.KINDS[x.kind].label}: {x.label} could not be read{x.why?` (${x.why})`:''}.</div>)}
-          {res.r.empty.map((x,i)=><div key={'e'+i}>{I.KINDS[x.kind].label}: nothing was found on {x.label}. Fine if that part has none.</div>)}</div>}
+          {res.r.empty.map((x,i)=><div key={'e'+i}>{I.KINDS[x.kind].label}: nothing was found on {x.label}. Fine if that part has none.</div>)}
+          {(res.r.none||[]).map(k=><div key={'n'+k} data-testid="seller-intake-none">{k==='bar'?'No spirits or beer':k==='drinks'?'No cocktails':k==='menu'?'No dishes':'No wines'} found in the shared file.</div>)}</div>}
         {step==='review'&&(!res.r.dishes||!res.r.cocktails)&&<div data-testid="seller-intake-more" style={{border:`1px solid ${_alpha(acc,0.45)}`,background:_alpha(acc,0.05),padding:'16px 18px',marginBottom:16}}>
           <div style={{..._sCaps,color:acc,marginBottom:6}}>{!res.r.dishes?'No menu came in':'No cocktail list came in'}</div>
           <div style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginBottom:12}}>Add it here before you build: a PDF, photos, or the address of the page it's on. The wine list isn't read again.</div>

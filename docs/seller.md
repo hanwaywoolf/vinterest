@@ -79,6 +79,20 @@ The retail general list can be left out for a prospect. Higher-end restaurants l
 
 What they already carry of ours is its own section (`SellerCarry`, `seller-ours`), straight under the Brief's headline and on the phone's Meeting screen, shown only when there is something in it. A card each: a wine with their price, ours and the multiple that isn't an estimate, and what else that house makes; a spirit (`SellerBar.carried`) with where it is on their bar or in which cocktail, its price from us and what a pour costs them. It loads no bottle pictures, so the Brief asks nothing of another host.
 
+## Martin's notes of 10 December
+
+Five notes from Martin's testing on Fat Rabbit and Canoe, all acted on.
+
+A bottle we can't deliver is never presented. With nothing in our warehouse and nothing on the way (nothing at all, or only on the LCBO's store shelves), `SellerMatch.ruledOut` rules it out with the reason said, so it reaches no opening, shortlist or brief. It was a Batasiolo Barolo Riserva with no stock, sitting in an opening. This holds for every scoring, the sample's included, where it took the Domaines Ott rosé off Eloise's shortlist.
+
+A glass pour needs 30 cases behind it. `SellerFit.POUR_MIN` (30) cases in the warehouse and on the way together (`SellerFit.available`), or the wine has no glass fit at all and How it scores says why (`noGlass.stock`). A price list with no stock figures is neither held back nor counted for.
+
+Leave out means everything on the LCBO's shelves. The switch once took only the General List and Vintages Essentials, so Vintages, seasonal and specialty releases still showed. `SellerMatch.retail().shelf` is now all six listing codes; consignment, private orders and spirits stay. The exclusivity line in the fit still tells the General List from a limited release.
+
+Never a second pour of one style. Where they already pour a wine of the same style by the glass (`SellerFit.alike`, by `styleOf`: the grape for a still wine; for a sparkling wine its named kind, Cava, Prosecco, Champagne, Crémant, pét-nat and so on, or else its region), ours can only go in that pour's place: it's the only pour it can replace, no glass opening or new pour is offered beside it, and when it can't replace it (dearer, or too far off in style) the placement line says so. At Fat Rabbit the Poema Cava was set against the Mason pét-nat and now replaces the Pares Balta Cava. Vinny's brief prompt says the same.
+
+One file can be every list. On New prospect, "One file holds everything" takes one PDF and reads it for the wines, the dishes, the cocktails and the spirits and beer. A file read for more than one list (that, or the same file put in two boxes, `SellerIntake.shared`) isn't called empty page by page on the check screen, since a page of wines has no cocktails on it as a matter of course; only a kind that found nothing in the whole file is said (`review().none`).
+
 ## By the glass first (4 Dec 2026, ahead of fit 2.0)
 
 Martin's note on Canoe, where a Dom Pérignon P2 led the shortlist for filling a price gap: a list might sell one such bottle a year, the money is by the glass, and that is where a visit should lead. He is writing criteria for the next fit; until then three rules, in `SellerMatch.fit`:
