@@ -2087,6 +2087,22 @@ test("the Brief's sections fold to a line of what's in them, and stay folded", a
   await expect(page.getByTestId('seller-ours').getByTestId('seller-carry-item').first()).toBeVisible();
 });
 
+test('the profiles say what each category means and how it is worked out, and Vinny knows it', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  await page.evaluate(() => { SellerMatch.GLASS_FIRST = true; SellerMatch._tell(); });
+  const dna = page.getByTestId('seller-dna'); await expect(dna.getByTestId('seller-profiles')).toBeVisible();
+  await expect(dna.getByTestId('seller-key')).toHaveCount(0);                            // closed until asked
+  await dna.getByTestId('seller-key-toggle').click();
+  const key = dna.getByTestId('seller-key'); await expect(key).toContainText('How it’s worked out'); await expect(key).toContainText('Each pour’s purpose');
+  const r = await page.evaluate(() => ({ kinds: SellerDNA.KINDS.map((k) => !!SellerDNA.MEANS[k[0]]), btg: SellerDNA.BTG.map((k) => !!SellerDNA.BTG_MEANS[k[0]]), list: SellerDNA.profile().id, glass: (SellerDNA.btg() || {}).id,
+    prompt: SellerAsk.prompt('What does Balanced & Curated mean, and why is this list that profile?').text }));
+  expect(r.kinds.every(Boolean)).toBe(true); expect(r.btg.every(Boolean)).toBe(true);
+  await expect(key.locator('[data-testid=seller-key-row][data-on="1"]')).toHaveCount(r.glass ? 2 : 1);   // this restaurant's stop marked in each
+  expect(r.prompt).toContain('[Agency terms: Bottle list profile: Balanced & Curated]');           // the definition reaches Vinny
+  expect(r.prompt).toContain('Bottle list profile: ');                                             // and this restaurant's own reading
+  expect(r.prompt).toMatch(/scores \d+ of 100/);
+});
+
 test('a reading that stopped short says so on the Brief, and Finish the reading reads only what was left', async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
   const p = PROSPECT(); p.id = 'p-short-1';

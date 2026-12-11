@@ -39,6 +39,35 @@ const SellerDNA = {
       old:placed?old/placed:null,vintage:{dated:dated.length,aged,share:dated.length?aged/dated.length:0,mid:this._q(ages,0.5),oldest:dated.length?Math.min(...dated):null},houses:Object.keys(house).length,deep,
       menu:{n:ds.length,main,mains:mains.length},multiple:xs.length>=3?{x:this._q(xs,0.5),n:xs.length}:null,ours:M.ours().length,index,figured:this.KINDS[at][0]};
     this._for=M._stamp(); return this._r; },
+  /* What each category means and how it is worked out, in words a rep can say (Carey, 11 Dec 2026: a seller should
+     understand every category, and Vinny should know the answer if asked). Fixed text, shown by the profiles' key
+     (_SProfileKey) and handed to Ask Vinny as units (SellerAsk.units) with this restaurant's own reading (explain). */
+  MEANS:{
+    volume:'Built to sell a lot of wine at an easy price: a shorter list, most bottles near the entry price, few with age and plenty by the glass. The buyer wants dependable wines, a strong margin and steady supply.',
+    casual:'Built around what guests already know: familiar grapes and regions at a comfortable price. The buyer adds a bottle a guest will order without help.',
+    modern:'A considered list across prices and styles, known names beside a few finds. The buyer wants each wine to earn its place and fill a clear role.',
+    premium:'A longer list that rewards a curious guest: smaller producers, less-known places, more bottles with age, prices running well above the food. The buyer wants a wine with a story.',
+    fine:'A deep list priced far above the food, with older vintages, top houses in depth and large formats. The buyer wants reputation, allocation and rarity.'},
+  BTG_MEANS:{
+    value:'Glasses priced low beside the mains, in a narrow range: house pours that move quickly and keep the margin.',
+    familiar:'Mostly names guests order without help, such as Pinot Grigio, Malbec and Prosecco: easy to sell with no explaining.',
+    balanced:'Known names beside a few finds, across colours and grapes, so there is a glass for every part of the menu.',
+    discovery:'Mostly wines that need a word from the server: lesser-known grapes and places, poured to set the place apart.',
+    premium:'Glasses priced high beside the mains and premium pours well above the rest: wine by the glass as an occasion.'},
+  PURPOSE_MEANS:{
+    house:'the cheapest still pour of its colour',
+    core:'a grape or name guests order without help',
+    discovery:'a wine that needs a word from the server',
+    premium:'a pour at 1.4 times their middle glass price or more',
+    sparkling:'any sparkling wine by the glass'},
+  HOW_LIST:'Worked out from the list and menu as printed, with no call: a figure from 0 to 100 that weighs the middle bottle price against the middle main course (35%), how long the list is (20%), the share of dated wines 8 or more years old (20%), how few wines are by the glass (10%) and how far the top of the list runs above its middle (15%). Under 15 is Value & Volume, 15 to 30 Consumer, 30 to 50 Balanced, 50 to 70 Quality & Discovery, 70 and over Prestige; a figure between two stops shows as both. Vinny’s read replaces the figure, and the rep’s own pick replaces both. It sets how the bottle list fit is weighed, nothing else.',
+  HOW_GLASS:'Worked out from the pours alone (sweet and fortified wines left out). Each pour is given a purpose: sparkling; premium, at 1.4 times their middle glass or more; house, the cheapest of its colour; core, a name guests know; else discovery. Then each of the five strategies gets a share from what a glass costs beside a main, how many pours are familiar names and how many need a hand-sell, how many are premium, how wide the glass prices run and how many colours and grapes are poured. A program usually sits across two or three, so it shows as percentages. The rep’s own pick replaces it. It sets how the by-the-glass fit is weighed.',
+  /* This restaurant's reading, in sentences, for Vinny. */
+  explain(){ const r=this.read(), P=this.profile(), B=this.btg(), by={rep:'the rep’s own pick',vinny:'Vinny’s read',figures:'worked out from the list'}, M=n=>this._money(n), out=[];
+    out.push(`Bottle list profile: ${P.words} (${by[P.by]}). ${this.MEANS[P.id]||''}${r.index!=null?` On the figures it scores ${r.index} of 100: ${r.n} wines${r.price&&r.menu.main?`, a middle bottle of ${M(r.price.mid)} against a middle main of ${M(r.menu.main)}`:''}, ${Math.round(r.vintage.share*100)}% of dated wines 8 or more years old, ${Math.round(r.glass.share*100)}% by the glass.`:''}`);
+    if(B) out.push(`By the glass: ${B.words} (${by[B.by]}), from ${B.n} pours: ${this.BTG.map((x,j)=>`${this.short(x[1])} ${Math.round(B.mix[j]*100)}%`).join(', ')}. Their pours are ${B.purposes.map(p=>`${p.n} ${p.label}${p.n>1?'s':''}`).join(', ')}; middle glass ${M(B.mid)}.`);
+    else out.push('By the glass: they print nothing by the glass.');
+    return out.join('\n'); },
   label(id){ const k=this.KINDS.find(x=>x[0]===id); return k?k[1]:''; },
   short(label){ return String(label||'').replace(/ Driven$/,''); },
   /* Where the bottle list sits along the five profiles, 0 to 4: the rep's or Vinny's pick lands on its stop, the
