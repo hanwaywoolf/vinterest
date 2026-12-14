@@ -67,12 +67,21 @@ const SellerIntake={
      links is followed (a "Menus" page that only lists its PDFs). What it couldn't find it says, and the rep uploads
      that part. Nothing is guessed: a page with no prices on it is never passed off as a menu. */
   WORDS:{list:/\b(wine|wines|vin|vins|vino|vini|cellar|bottle list|by the glass)\b/i,drinks:/\b(cocktail|cocktails|drinks?|beverages?|bar menu|spirits|libations)\b/i,menu:/\b(menus?|dinner|food|lunch|carte|a la carte|kitchen|eat|dine|dining|restaurants?|mains)\b/i},
-  SKIP:/brunch|breakfast|kids|children|catering|private|events?\b|gift|career|jobs|reserv|book(ing)?\b|contact|about|press|instagram|facebook|twitter|tiktok|linkedin|mailto|order online|delivery|take ?out|takeaway|shop|merch|privacy|terms|login|account|cart|newsletter|group|christmas|valentine|new year|happy hour|dessert/i,
+  SKIP:/brunch|breakfast|kids|children|catering|private|events?\b|gift|career|jobs|reserv|book(ing)?\b|contact|about|press|instagram|facebook|twitter|tiktok|linkedin|mailto|order online|delivery|take ?out|takeaway|shop|merch|privacy|terms|login|account|cart\b|newsletter|group|christmas|valentine|new year|happy hour|dessert/i,
   PREFER:{menu:/dinner|a la carte|main|evening|food/i,list:/wine list|wine/i,drinks:/cocktail/i},
   _get(url,file){ let res; try{ SellerCosts.fetched(); }catch(e){} return fetch(Platform.api('/agency-fetch'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,...(file?{file:true}:{})})}).catch(()=>{ throw new Error("The website couldn't be reached from here."); })
       .then(r=>{ res=r; return r.json().catch(()=>null); }).then(j=>{ if(!res.ok||!j) throw Object.assign(new Error((j&&j.error)||"The website couldn't be read."),{code:j&&j.code}); return j; }); },
   /* How many prices a page's text holds: what tells a menu from a page about the restaurant. */
-  prices(text){ return (String(text||'').match(/(?:[$£€]\s?\d{1,4}(?:\.\d{2})?)|(?:^|\s)\d{1,3}(?:\.\d{2})?\s*$/gm)||[]).length; },
+  /* A bare figure counts at the end of a line with words before it ("LOBSTER BISQUE COGNAC CREAM 24"), or alone on
+     its line when it has two figures or more (Langdon Hall prints "39" under each dish): a slideshow's numbered dots
+     (1, 2, 3 on lines of their own) once made BlueBlood's home page read as a menu. */
+  prices(text){ return (String(text||'').match(/(?:[$£€]\s?\d{1,4}(?:\.\d{2})?)|(?:[A-Za-z][^\n]*[ \t])\d{1,3}(?:\.\d{2})?[ \t]*$|^[ \t]*\d{2,3}(?:\.\d{2})?[ \t]*$/gm)||[]).length; },
+  /* The site's own map of its pages, as links: for a site whose pages are drawn in the browser, so the home page
+     comes back with no links to follow (BlueBlood: its menu is at /menus/a-la-carte, listed only in its sitemap). */
+  async sitemap(home){ let j; try{ j=await this._get(new URL('/sitemap.xml',home.url).href); }catch(e){ return []; }
+    const urls=[...new Set((String(j.text||'').match(/https?:\/\/[^\s<>"]+/g)||[]))].slice(0,this.SITEMAP_MAX);
+    return urls.map(u=>{ const href=u.replace(/^http:/,'https:'); let path=''; try{ path=decodeURIComponent(new URL(href).pathname); }catch(e){} return {href,text:path.replace(/[-_/.+]+/g,' ').trim()}; }).filter(l=>l.text); },
+  SITEMAP_MAX:200,
   /* A page's links sorted into the three things we want, best first. */
   sort(page){ const host=h=>{ try{ return new URL(h).hostname.replace(/^www\./,''); }catch(e){ return ''; } }, home=host(page.url), out={list:[],menu:[],drinks:[]};
     (page.links||[]).forEach(l=>{ const path=(()=>{ try{ return decodeURIComponent(new URL(l.href).pathname); }catch(e){ return ''; } })(), words=(l.text+' '+path.replace(/[-_/.+\s]+/g,' ')).toLowerCase(), pdf=/\.pdf($|\?)/i.test(l.href), same=host(l.href)===home;
@@ -81,7 +90,10 @@ const SellerIntake={
     Object.values(out).forEach(a=>a.sort((x,y)=>y.score-x.score)); return out; },
   async _image(j){ try{ const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=`data:${j.type};base64,${j.data}`; }), k=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.86).split(',')[1]; }catch(e){ return null; } },
   /* One link fetched and made into a file for the reader, or null with why. */
-  async _file(link,label,host){ const j=await this._get(link.href,true), from=`${label} from ${host}`;
+  /* A page drawn in the browser that came back empty is asked for once more after a pause: Cloudflare's browser
+     turns pages away when several are asked for in a row. */
+  SCRIPTED_WAIT_MS:6000,
+  async _file(link,label,host){ let j=await this._get(link.href,true); if(j.kind==='page'&&j.scripted){ await new Promise(ok=>setTimeout(ok,window.VINTEREST_SCRIPTED_WAIT!=null?window.VINTEREST_SCRIPTED_WAIT:this.SCRIPTED_WAIT_MS)); try{ j=await this._get(link.href,true); }catch(e){} } const from=`${label} from ${host}`;
     if(j.kind==='pdf') return {file:await this.prepare({kind:'pdf',data:j.data,name:`${from} (PDF)`,web:j.url}),page:null};
     if(j.kind==='image'){ const data=await this._image(j); return data?{file:{kind:'image',data,name:`${from} (picture)`,web:j.url},page:null}:{file:null,page:null}; }
     return {file:this.prices(j.text)>=this.MIN_PRICES?{kind:'text',data:j.text,name:`${from} (web page)`,web:j.url}:null,page:j}; },
@@ -106,11 +118,16 @@ const SellerIntake={
       let got; const also=['list','drinks'].includes(kind)?this._also(link,kind):[]; try{ got=await this._file(link,L[kind].label,host); }catch(e){ notes.push(`${L[kind].label}: ${e.message}`); return false; }
       // A page's own links are looked through once, whether or not it was the thing itself: the menu page is where the wine list's PDF is linked.
       if(got.page){ const deeper=this.sort(got.page); ['list','drinks','menu'].forEach(k=>deeper[k].forEach(l=>{ if(!pools[k].some(x=>x.href===l.href)) pools[k].push({...l,deep:true}); })); Object.values(pools).forEach(a=>a.sort((x,y)=>y.score-x.score)); }
+      if(!got.file&&got.page&&got.page.scripted) notes.push(`${L[kind].label}: ${got.page.url||link.href} is drawn in the browser and couldn't be opened from here. Open it, print it to a PDF and add it below.`);
       if(got.file){ found[kind].push(got.file); also.forEach(k=>{ if(!found[k].length){ found[k].push({...got.file,name:got.file.name.replace(L[kind].label,L[k].label)}); tried.add(k+link.href); } }); return true; }
       return false; };
     for(const kind of ['menu','list','drinks']){ for(let n=0;n<3&&!found[kind].length&&pools[kind].length;n++){ const link=pools[kind].find(l=>!tried.has(kind+l.href)); if(!link) break; await take(kind,link); } }
     // A second look once menu pages have shown their own links.
     for(const kind of ['list','drinks','menu']){ for(let n=0;n<2&&!found[kind].length;n++){ const link=pools[kind].find(l=>!tried.has(kind+l.href)); if(!link) break; await take(kind,link); } }
+    // Still missing something: the site's own map of its pages, once, for the links the home page didn't give.
+    if(['list','menu','drinks'].some(k=>!found[k].length)){ const more=this.sort({url:home.url,links:await this.sitemap(home)});
+      ['list','drinks','menu'].forEach(k=>more[k].forEach(l=>{ if(!pools[k].some(x=>x.href===l.href)) pools[k].push({...l,map:true}); }));
+      for(const kind of ['menu','list','drinks']){ for(let n=0;n<3&&!found[kind].length;n++){ const link=pools[kind].find(l=>!tried.has(kind+l.href)); if(!link) break; await take(kind,link); } } }
     // A one-page site: the page itself is the menu when it's full of prices.
     if(!found.menu.length&&this.prices(home.text)>=this.MIN_PRICES) found.menu.push({kind:'text',data:home.text,name:`Menu from ${host} (web page)`,web:home.url});
     // Wine printed on the drinks list or the menu, with no list of its own.

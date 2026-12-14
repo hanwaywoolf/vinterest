@@ -1186,6 +1186,36 @@ test('a website with nothing readable says so and leaves the upload as it was', 
   await expect(page.getByTestId('seller-intake-list-pick')).toBeVisible();
 });
 
+test('a site drawn in the browser: its sitemap finds the menu, a slideshow is never a menu, and a busy browser is tried again', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const menu = ['APPETIZERS', 'HAMACHI USUZUKURI YELLOW TAIL, SERRANO 35', 'LOBSTER BISQUE COGNAC CREAM 24', 'PRIME STEAK TARTARE 36', 'SHORT RIB RAVIOLI 29', 'GRILLED OCTOPUS 31', 'BONE IN RIBEYE 95', 'DRY AGED STRIPLOIN 88'].join('\n');
+  const asked = []; let carte = 0;
+  await page.route('**/agency-fetch', async (route) => { const b = route.request().postDataJSON(), u = b.url; asked.push(u);
+    const page_ = (url, text, more = {}) => ({ kind: 'page', url, host: 'bloodtest.example.org', title: 'Blood Test | Home', text, links: [], ...more });
+    let hit;
+    if (/sitemap\.xml$/.test(u)) hit = page_(u, ['http://www.bloodtest.example.org/', 'http://www.bloodtest.example.org/menus', 'http://www.bloodtest.example.org/menus/a-la-carte', 'http://www.bloodtest.example.org/shop/cart', 'http://www.bloodtest.example.org/private-dining/menus', 'http://www.bloodtest.example.org/team'].join('\n2026-11-02\nweekly\n'));
+    else if (/a-la-carte$/.test(u)) hit = ++carte === 1 ? page_(u, '', { scripted: true }) : page_(u, menu, { rendered: true });
+    else if (/\/menus$/.test(u)) hit = page_(u, 'Menus\nA la Carte Wine List', { rendered: true });
+    else hit = page_('https://www.bloodtest.example.org/', ['Concept', 'Menus', 'RESERVE', '1', '2', '3', '4', '5', '6', 'Casa Test | Other Test'].join('\n'), { rendered: true });
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hit) }); });
+  const r = await page.evaluate(async () => { window.VINTEREST_SCRIPTED_WAIT = 0; const f = await SellerIntake.web('bloodtest.example.org');
+    return { menu: f.found.menu.map((x) => x.web), list: f.found.list.map((x) => x.web), notes: f.notes, dots: SellerIntake.prices('1\n2\n3\n4\n5\n6'), dishes: SellerIntake.prices('LOBSTER BISQUE 24\nTART $14') }; });
+  expect(r.dots).toBe(0); expect(r.dishes).toBe(2);
+  expect(r.menu).toEqual(['https://www.bloodtest.example.org/menus/a-la-carte']); // "carte" is never a shop's cart
+  expect(carte).toBe(2); // came back empty once, asked again
+  expect(asked.some((u) => /shop\/cart|private-dining|\/team$/.test(u))).toBe(false);
+  expect(r.list).toEqual(['https://www.bloodtest.example.org/menus/a-la-carte']); expect(r.notes.join(' ')).toContain('No separate wine list');
+  // The Worker waits out a busy browser once and tries again.
+  const path = require('path'), fs = require('fs'), worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-render-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default, realFetch = global.fetch; let tries = 0;
+  global.fetch = async (u, init = {}) => { const p = new URL(u);
+    if (p.hostname === 'api.cloudflare.com') { tries++; return tries === 1 ? new Response('busy', { status: 429, headers: { 'retry-after': '1' } }) : new Response(JSON.stringify({ success: true, result: '<html><body>' + menu.split('\n').map((l) => `<p>${l}</p>`).join('') + '</body></html>' }), { status: 200, headers: { 'content-type': 'application/json' } }); }
+    if (p.pathname === '/robots.txt') return new Response('', { status: 404 });
+    return new Response('<html><body><div id="app"></div><script src="/a.js"></script></body></html>', { status: 200, headers: { 'content-type': 'text/html' } }); };
+  try { const res = await worker.fetch(new Request('https://vinterest.pages.dev/agency-fetch', { method: 'POST', headers: { origin: 'https://vinterest.pages.dev', 'content-type': 'application/json', 'cf-connecting-ip': '9.7.7.7' }, body: JSON.stringify({ url: 'https://www.cheztest.example.org/menus/a-la-carte', file: true }) }), { CF_ACCOUNT_ID: 'a', CF_BROWSER_TOKEN: 't' }, { waitUntil() {} });
+    const j = await res.json(); expect(tries).toBe(2); expect(j.rendered).toBe(true); expect(j.text).toContain('LOBSTER BISQUE');
+  } finally { global.fetch = realFetch; }
+});
+
 test('beyond the wine: their spirits and beer are read, and each spirit of ours has a plain place or none', async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
   // The sample's bar hasn't been read into the test fixture's view of it unless its file carries one: both cases are honest.

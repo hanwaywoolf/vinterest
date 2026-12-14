@@ -458,6 +458,9 @@ which menu each dish sits under (`menu` on a dish). The check screen then lists 
 how many dishes each has, and the rep keeps or leaves out each one; a holiday or group menu starts left out
 (`SEASONAL`). The brief is built from the dishes kept (`without`). A file with one menu shows no choice.
 
+
+BlueBlood (14 Dec 2026): its home page, drawn in the browser, carries no links, so the reader also reads the site's sitemap; "à la carte" no longer matches the skip list's "cart"; a slideshow's numbered dots no longer count as prices; and a drawn page that comes back empty is tried again, by the Worker when Cloudflare's browser is busy and by the app after a pause.
+
 ## Spirits and beer
 
 Wine earns the meeting; the rest of a portfolio rides on the relationship (Carey, 29 Nov 2026). Larger agencies carry spirits and beer, spirits carry the best margin, and a competitor built on pairing wine to dishes can't follow there. So this is plainer than the wine matching and makes no call beyond the reading: no fit score and no dish pairing.
