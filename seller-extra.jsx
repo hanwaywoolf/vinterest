@@ -233,13 +233,32 @@ function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayout
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:18}}>
       <_SCard title="Next">
         <div style={lab}>Follow up on</div><input type="date" data-testid="seller-visit-next" defaultValue={v.next||''} onChange={e=>O.next(e.target.value)} style={{..._sField,width:200}}/>
-        <div style={{...lab,marginTop:14}}>Anything else worth keeping</div><textarea data-testid="seller-visit-note" defaultValue={v.note||''} onBlur={e=>O.note(e.target.value)} rows={3} placeholder="Who was in the meeting, what they asked for, what to bring next time." style={{..._sField,resize:'vertical',lineHeight:1.5}}/>
+        <div style={{...lab,marginTop:14}}>What you promised to send</div><input data-testid="seller-visit-promised" defaultValue={v.promised||''} onBlur={e=>O.set2('promised',e.target.value)} placeholder="Prices for the magnums, a sample of the Riesling" style={_sField}/>
       </_SCard>
+      <_SCard title="Your notes" right={`Up to ${O.NOTE_MAX.toLocaleString()} characters`} testid="seller-visit-notes">
+        <textarea data-testid="seller-visit-note" defaultValue={v.note||''} onBlur={e=>O.note(e.target.value)} rows={8} maxLength={O.NOTE_MAX} placeholder="Who was in the meeting and who decides, what they asked for, what they said about each wine, what to bring next time." style={{..._sField,resize:'vertical',lineHeight:1.5}}/>
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>Kept with the prospect, so anyone signed in sees them. Saved when you click away.</div>
+      </_SCard>
+      <SellerFollowUp B={B}/>
       <_SCard title="What goes on the account" right="To your CRM, once one is connected" testid="seller-visit-out">
         {s.lines.length?s.lines.map((l,k)=><div key={k} data-testid="seller-visit-line" style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.55}}>{l}</div>):<div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>Say what happened to a bottle and it is written here as it will go on the account.</div>}
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12,lineHeight:1.5}}>Agency keeps the result of a visit, not a pipeline. The fit stays the reasons added up until there are enough results to check it against.</div>
       </_SCard></div>
   </div>; }
+
+/* The follow-up email (Martin, 11 Dec 2026), written from the results, who they met and what was promised. */
+function SellerFollowUp({B}){ const T=useTheme(), O=SellerOutcome, v=O.get(), e=O.email(B), [copied,setCopied]=React.useState(false), lab={..._sCaps,color:T.mid,marginBottom:6};
+  const copy=()=>{ const t=`Subject: ${e.subject}\n\n${e.body}`; try{ navigator.clipboard.writeText(t).then(()=>setCopied(true),()=>setCopied(false)); }catch(x){} };
+  return <_SCard title="The follow-up email" right="Check it, then send it from your own email" testid="seller-followup" style={{gridColumn:'1 / -1'}}>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
+      <div><div style={lab}>Who you met</div><input data-testid="seller-followup-buyer" defaultValue={v.buyer||''} onBlur={x=>O.set2('buyer',x.target.value)} placeholder="Their name" style={_sField}/></div>
+      <div><div style={lab}>Their email</div><input data-testid="seller-followup-email" type="email" defaultValue={v.email||''} onBlur={x=>O.set2('email',x.target.value)} placeholder="name@restaurant.com" style={_sField}/></div></div>
+    <label style={{display:'flex',gap:8,alignItems:'center',fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:12,cursor:'pointer'}}><input type="checkbox" data-testid="seller-followup-include" checked={!!v.include} onChange={x=>O.setInclude(x.target.checked)}/>Put my notes in the email</label>
+    <div data-testid="seller-followup-subject" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:14}}><span style={{color:T.mid}}>Subject: </span>{e.subject}</div>
+    <pre data-testid="seller-followup-body" style={{whiteSpace:'pre-wrap',fontFamily:C.P,fontSize:14,lineHeight:1.55,color:T.ink,border:`1px solid ${_sLine}`,padding:'12px 14px',marginTop:8,background:'rgba(255,255,255,0.02)'}}>{e.body}</pre>
+    <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'center',marginTop:12}}>
+      <TeamBtn onClick={copy} testid="seller-followup-copy">{copied?'Copied':'Copy the email'}</TeamBtn>
+      <a data-testid="seller-followup-open" href={e.mailto} style={{..._sCaps,fontSize:'12px',color:_sAcc(),textDecoration:'none'}}>Open in my email →</a></div></_SCard>; }
 
 /* ---- practise: play the buyer, and know the wines ---- */
 function SellerPractise({B,open,go}){ const [mode,setMode]=React.useState(null);
@@ -655,11 +674,18 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
       {SellerDNA.KINDS.map(([id,label])=><span key={id} role="button" tabIndex={0} data-pill data-testid="seller-dna-pick" data-kind={id} aria-pressed={k.id===id} onClick={()=>SellerDNA.setKind(id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setKind(id); }}
         style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${k.id===id?acc:_sLine}`,background:k.id===id?acc:'transparent',color:k.id===id?inkOn(acc):T.ink}}>{SellerDNA.short(label)}</span>)}
       <span data-testid="seller-dna-by" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{by}{k.by==='rep'&&<> · <span role="button" data-testid="seller-dna-clear" onClick={()=>SellerDNA.clearKind()} style={{textDecoration:'underline',cursor:'pointer'}}>Undo</span></>}</span></div>
+    {(()=>{ const P=SellerDNA.profile(), S=P.second, rep=SellerProspect.noted('kind2'); return <div data-testid="seller-dna-second-row" style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:8}}>
+      <span style={{...cap,flex:'0 0 100%',marginTop:6}}>Secondary profile · a second way the list leans</span>
+      {SellerDNA.KINDS.filter(x=>x[0]!==P.id).map(([id,label])=>{ const on=S&&S.id===id; return <span key={id} role="button" tabIndex={0} data-pill data-testid="seller-dna-second" data-kind={id} aria-pressed={!!on} onClick={()=>SellerDNA.setSecond(rep===id?null:id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setSecond(rep===id?null:id); }}
+        style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${on?acc:_sLine}`,background:on&&rep===id?acc:on?_alpha(acc,0.18):'transparent',color:on&&rep===id?inkOn(acc):T.ink}}>{SellerDNA.short(label)}</span>; })}
+      <span role="button" tabIndex={0} data-pill data-testid="seller-dna-second" data-kind="none" aria-pressed={rep==='none'} onClick={()=>SellerDNA.setSecond(rep==='none'?null:'none')} style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${rep==='none'?acc:_sLine}`,background:rep==='none'?acc:'transparent',color:rep==='none'?inkOn(acc):T.ink}}>None</span>
+      <span data-testid="seller-dna-second-by" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{rep==='none'?'Your pick: one profile only':S?{rep:'Your pick · press it again to undo',vinny:'Vinny’s read',blend:'Where the list’s figures fall, between two',figures:'From the list’s make-up, an estimate'}[S.by]:'None shows clearly'}{S&&S.by!=='blend'?` · weighed ${Math.round(SellerDNA.SECOND_W*100)}%`:''}</span></div>; })()}
     {(()=>{ const G=SellerDNA.btg(); if(!G) return null; return <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:8}}>
       <span style={{...cap,flex:'0 0 100%',marginTop:6}}>The glass program · set it if you know how they buy their pours</span>
       {SellerDNA.BTG.map(([id,label])=>{ const on=G.by==='rep'&&G.id===id; return <span key={id} role="button" tabIndex={0} data-pill data-testid="seller-btg-pick" data-btg={id} aria-pressed={on} onClick={()=>SellerDNA.setBtg(on?null:id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setBtg(on?null:id); }}
         style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${on?acc:_sLine}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink}}>{SellerDNA.short(label)}</span>; })}
       <span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{G.by==='rep'?'Your pick · press it again to undo':'A blend, from the pours themselves'}</span></div>; })()}
+    <_SDNASettings phone={phone}/>
     <div style={{display:'grid',gridTemplateColumns:phone?'1fr 1fr':'repeat(auto-fit,minmax(170px,1fr))',gap:10,marginTop:16}}>
       <_STile testid="seller-dna-size" label="The list" value={`${r.n} wines`} note={`${r.houses} producers · ${r.countries} ${r.countries===1?'country':'countries'}`}/>
       {r.price&&<_STile testid="seller-dna-price" label="Bottles" value={`${M(r.price.q1)} to ${M(r.price.q3)}`} note={`Half the list sits here · from ${M(r.price.entry)} to ${M(r.price.top)}`}/>}
@@ -672,8 +698,10 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
     {(r.deep.length>0||r.old!=null)&&<div style={{display:'flex',gap:'8px 10px',flexWrap:'wrap',alignItems:'center',marginTop:18}}>
       {r.old!=null&&<_STag text={`${pc(r.old)} Old World`}/>}{r.ours>0&&<_STag text={`${r.ours} of ours on it`} tone={acc}/>}
       {r.deep.length>0&&<><span style={{...cap,marginLeft:4}}>Goes deep with</span>{r.deep.slice(0,8).map(d=><span key={d.name} data-pill data-testid="seller-dna-house" style={{fontSize:13,fontFamily:C.P,color:T.ink,padding:'4px 9px',border:`1px solid ${_sLine}`}}>{d.name} · {d.n}</span>)}</>}</div>}
+    <_SDNAHow r={r} v={v} phone={phone}/>
     <div style={{borderTop:`1px solid ${_sLine}`,marginTop:18,paddingTop:16}}>
-      {v?<div data-testid="seller-dna-vinny"><div style={cap}>How this buyer buys · Vinny’s read of the list</div>
+      {v?<div data-testid="seller-dna-vinny"><div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'baseline',flexWrap:'wrap'}}><div style={cap}>How this buyer buys · Vinny’s read of the list</div>
+          <span role="button" tabIndex={0} data-testid="seller-dna-reread" onClick={busy?undefined:read} onKeyDown={e=>{ if(e.key==='Enter'&&!busy) read(); }} style={{fontSize:13,fontFamily:C.P,color:acc,cursor:busy?'default':'pointer'}}>{busy?'Reading it again…':(v.makers||v.shelf)?'Read it again':'Read it again, with who they buy from'}</span></div>
           {/* At a glance first: one sentence, then what they say yes and no to as a label and a few words. The paragraphs are the longer read, one tap away. */}
           {one&&<div data-testid="seller-dna-full-line" style={{fontSize:phone?15:16,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:8,maxWidth:860}}>{one}</div>}
           {(yes.length>0||no.length>0)&&<div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?'14px':'10px 32px',marginTop:14}}>{says('Says yes to',yes,'seller-dna-full-yes','#3DDC84')}{says('Unlikely to list',no,'seller-dna-full-no','#F2B84B')}</div>}
@@ -712,6 +740,49 @@ function SellerPriorityCard({item}){ const T=useTheme(), acc=_sAcc(); if(!Seller
 /* `shown` is a tag already beside these (what the bottle answers): the aim's reason isn't said twice, as "Glass swap" and "A glass swap" once were. */
 function SellerPriorityTags({f,shown}){ if(!SellerAim.on()) return null; const r=SellerAim.rank(f,{...SellerAim.get(),wine:SellerAim.theOne()}), norm=t=>String(t||'').toLowerCase().replace(/^an? /,'').trim(), tags=[r.why,...r.priority.tags].filter(t=>t&&norm(t)!==norm(shown)); if(!tags.length) return null;
   return <span data-testid="seller-priority-tags" style={{display:'inline-flex',gap:6,flexWrap:'wrap'}}>{tags.map(t=><_STag key={t} text={t} tone={_sAcc()}/>)}</span>; }
+/* Two things the rep knows that the list may not show (Martin, 11 Dec 2026): the glass they pour, which every glass
+   sum follows, and whether there is a reserve list and where it starts. */
+function _SDNASettings({phone}){ const T=useTheme(), acc=_sAcc(), G=SellerMarket.glass(), R=SellerDNA.reserve(), [from,setFrom]=React.useState(R.set?String(R.from):''), cap={..._sCaps,fontSize:'10px',color:T.mid};
+  const pill=(on,label,click,testid,extra)=><span role="button" tabIndex={0} data-pill data-testid={testid} {...(extra||{})} aria-pressed={on} onClick={click} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); click(); } }}
+    style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${on?acc:_sLine}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink}}>{label}</span>;
+  const put=()=>{ const n=Number(String(from).replace(/[^\d.]/g,'')); SellerDNA.setReserve({from:n>0?n:null}); };
+  return <div data-testid="seller-dna-settings" style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?14:'10px 32px',marginTop:14}}>
+    <div data-testid="seller-pour" style={{minWidth:0}}><div style={cap}>Their glass</div>
+      <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:6}}>{(G.steps||[G.size]).map(z=>pill(G.size===z,`${z}${G.unit}`,()=>SellerMarket.setPour(z),'seller-pour-pick',{'data-size':z}))}</div>
+      <div data-testid="seller-pour-line" style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:6,lineHeight:1.4}}>{G.set?`${G.label} pours, about ${G.n} glasses a bottle: every glass sum follows.`:`The standard ${G.label}, ${G.n} glasses a bottle. Set it if they pour more or less.`}</div></div>
+    <div data-testid="seller-reserve" style={{minWidth:0}}><div style={cap}>Reserve list</div>
+      <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:6}}>{pill(R.on,'On',()=>SellerDNA.setReserve({on:true}),'seller-reserve-on')}{pill(!R.on,'Off',()=>SellerDNA.setReserve({on:false}),'seller-reserve-off')}
+        {R.on&&<label style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:13,fontFamily:C.P,color:T.ink2}}>starts at
+          <input data-testid="seller-reserve-from" inputMode="decimal" value={from} placeholder={String(Math.round(R.from))} onChange={e=>setFrom(e.target.value)} onBlur={put} onKeyDown={e=>{ if(e.key==='Enter') put(); }}
+            style={{width:72,background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,fontFamily:C.P,fontSize:14,padding:'5px 7px'}}/></label>}</div>
+      <div data-testid="seller-reserve-line" style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:6,lineHeight:1.4}}>{R.on?`Bottles from ${TeamData.money(Math.round(R.from))} are weighed against the reserve${R.set?'':', where their dearest tenth starts: set it if theirs starts elsewhere'}.`:R.auto?'Off by your pick.':'Off: on by itself only for a Prestige list. Switch it on if you know they keep one.'}</div></div></div>; }
+/* How they buy, in three groups (Martin, 11 Dec 2026, what he reads first on a list): the price structure, who they buy
+   from and where, and how the list is made up. Counted from the list as printed; who the producers are and whether a
+   guest could find the wines in a shop take judgement, so those lines are Vinny's once he has read the list. */
+function _SDNAHow({r,v,phone}){ const T=useTheme(), h=r.how; if(!h) return null; const M=x=>TeamData.money(Math.round(x)), pc=x=>Math.round(x*100)+'%', cap={..._sCaps,fontSize:'10px',color:T.mid}, G=SellerMarket.glass();
+  const line=(label,value,testid)=>value?<div data-testid={testid} style={{padding:'6px 0',borderTop:`1px solid ${_sLine}`,fontFamily:C.P,lineHeight:1.4}}><div style={cap}>{label}</div><div style={{fontSize:14,color:T.ink,marginTop:2}}>{value}</div></div>:null;
+  const bv=h.bottleVsGlass, bvWord=bv?(bv.x<0.97?`A bottle costs ${pc(1-bv.x)} less than ${G.n} glasses`:bv.x>1.03?`A bottle costs ${pc(bv.x-1)} more than ${G.n} glasses`:`A bottle costs about what ${G.n} glasses do`):null;
+  const group=(title,kids,testid)=><div data-testid={testid} style={{minWidth:0}}><div data-cap style={{..._sCaps,color:_sAcc(),marginBottom:4}}>{title}</div>{kids}</div>;
+  const vv=k=>v&&v[k]?v[k][0].toUpperCase()+v[k].slice(1):null;
+  return <div data-testid="seller-dna-how" style={{borderTop:`1px solid ${_sLine}`,marginTop:18,paddingTop:14}}>
+    <div style={{fontSize:phone?16:18,fontWeight:300,fontFamily:C.P,color:T.ink,marginBottom:10}}>How they buy</div>
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(3,minmax(0,1fr))',gap:phone?16:'10px 28px'}}>
+      {group('Price structure',<>
+        {r.price&&line('Entry prices',`Bottle ${M(r.price.entry)}${h.glassLo?` · glass ${M(h.glassLo)}`:''}`,'seller-how-entry')}
+        {r.price&&line('Where most bottles sit',`${M(r.price.q1)} to ${M(r.price.q3)}, middle ${M(r.price.mid)}`,'seller-how-mid')}
+        {h.spread&&line('Entry to top',`The dearest bottle is ${h.spread>=10?Math.round(h.spread):h.spread.toFixed(1)}× the cheapest (${M(r.price.top)})`,'seller-how-spread')}
+        {bvWord&&line('Bottle against the glass',`${bvWord} (${G.label} pours), across ${bv.n} wines poured both ways`,'seller-how-bvg')}</>,'seller-how-price')}
+      {group('Producers and provenance',<>
+        {line('Who they buy from',vv('makers')||(r.deep.length?`Goes deep with ${r.deep.slice(0,3).map(d=>d.name).join(', ')}`:`${r.houses} producers for ${r.n} wines`),'seller-how-makers')}
+        {vv('shelf')&&line('In shops or through an agency',vv('shelf'),'seller-how-shelf')}
+        {line('Grape or appellation',vv('labels')||(h.byGrape>=0.55?`Mostly named by grape (${pc(h.byGrape)})`:h.byPlace>=0.55?`Mostly named by place (${pc(h.byPlace)})`:`Grape names and places about evenly (${pc(h.byGrape)} by grape)`),'seller-how-labels')}
+        {line('Established or emerging',vv('regions')||(h.emerging>0?`${pc(h.emerging)} from emerging countries`:'Established regions only'),'seller-how-regions')}</>,'seller-how-producers')}
+      {group('The list’s make-up',<>
+        {r.old!=null&&line('Old World and New',`${pc(r.old)} Old World · ${pc(1-r.old)} New World`,'seller-how-world')}
+        {h.localName&&line(`${h.localName} wine`,h.local?`${pc(h.local)} of the list`:'None on the list','seller-how-local')}
+        {h.deepRegions.length>0&&line('Depth',h.deepRegions.map(d=>`${d.name} (${d.n} producers)`).join(' · '),'seller-how-depth')}
+        {line('Traditional or alternative',h.alt?`${pc(h.alt)} orange, natural or other alternative styles`:'Traditional styles only','seller-how-alt')}
+        {h.famGlass!=null&&line('By the glass against the list',`${pc(h.famGlass)} of pours are names guests know, against ${pc(h.famList)} of the list`,'seller-how-btg')}</>,'seller-how-makeup')}</div></div>; }
 Object.assign(window,{SellerCarry,SellerRetail,SellerStoryCard,SellerDNACard,SellerAimCard,SellerPriorityCard,SellerPriorityTags});
 
 /* What each prospect has cost to run (SellerCosts): Vinterest's own team only, never a customer. */

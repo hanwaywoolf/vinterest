@@ -54,6 +54,16 @@ const SellerFit = {
   styleOf(sh){ if(sh.kind==='sparkling'){ const t=String(sh.text||'')+' '+String(sh.label||''), n=(this.FIZZ.find(([re])=>re.test(t.toLowerCase()))||[])[1]; if(n) return {key:'fizz:'+n,word:n}; if(sh.region==='Penedès') return {key:'fizz:Cava',word:'Cava'}; if(sh.region==='Champagne') return {key:'fizz:Champagne',word:'Champagne'}; return sh.region?{key:'fizz@'+sh.region,word:`sparkling from ${sh.region}`}:null; }
     return sh.said?{key:sh.kind+':'+sh.said,word:sh.said}:null; },
   /* Their pours of the same kind and style as this bottle. */
+  /* A visit to a list being rebuilt (Martin, 11 Dec 2026: rewriting for spring, say) is the one time a same-style pour
+     may go beside theirs: the rep is there to swap as much as they can, so the same-style rule is set aside. */
+  /* The cost sums for one bottle: what a glass and a bottle cost them as a share of the menu price before tax, against
+     the usual range for this kind of list (SellerDNA.COST), and a bottle against the glasses it pours. */
+  cost(f){ const L=f.landing||{}, i=f.item, t=(SellerMarket.get().menuTax||{}).rate||0, net=x=>x/(1+t), n=SellerMarket.glasses(), C=SellerDNA.cost(), std=i.ml===750||!i.ml;
+    const bottle=L.bottle&&i.price?Math.round(100*i.price/net(L.bottle)):null, glass=L.glass&&i.price&&std?Math.round(100*(i.price/n)/net(L.glass)):null;
+    const tone=(v,r)=>v==null?null:v<r[0]?'under':v>r[1]?'over':'in';
+    const vs=L.glass&&L.bottle&&std?L.bottle/(L.glass*n):null;
+    return {bottle,glass,ranges:C,bottleTone:tone(bottle,C.bottle),glassTone:tone(glass,C.glass),vs,vsWord:vs==null?null:vs<0.85?'a bottle well under the glasses it pours: more than a slim margin':vs<0.98?'a bottle a little under the glasses it pours, as it should be':vs<=1.02?'a bottle the same as the glasses it pours, so a guest gains nothing by ordering the bottle':'priced as they price the rest, a bottle comes to more than the glasses it pours; a bottle a little under them gives a guest a reason to order it'}; },
+  rebuild(){ return typeof SellerAim!=='undefined'&&SellerAim.get().id==='rebuild'; },
   alike(sh){ const me=this.styleOf(sh); if(!me) return []; return SellerDNA.pours().list.filter(x=>x.sh.kind===sh.kind&&(this.styleOf(x.sh)||{}).key===me.key); },
   available(i){ const sup=SellerCatalogue.supply(i), s=i.stock||{}, way=(s.transit||[]).reduce((a,x)=>a+x.qty,0); return sup.k==='unknown'?null:(s.warehouse>0?s.warehouse:0)+way; },
   kind(){ return SellerDNA.kind(); },
@@ -89,8 +99,9 @@ const SellerFit = {
 
     // 2. Price and profit: where it lands among their bottles, the glass that goes with it, and what a bottle earns them.
     const {gls,gmin,gmax,p90}=M._listStats(), lane=(L.lane.length>=6?L.lane.map(y=>y.p):M.list().map(w=>M._m(w.bottle)).filter(Boolean).sort((a,b)=>a-b)), q1=this._q(lane,0.25), q3=this._q(lane,0.75), col=L.lane.length>=6?low(sh.colour)+' bottles':'bottles';
-    const pours=gls.length>0&&std&&!sweet, sh1=sweet?0.75:0.65, sh3=sweet?0.25:0.35, at=L.per750;
+    const RS=SellerDNA.reserve(), pours=gls.length>0&&std&&!sweet, sh1=sweet?0.75:0.65, sh3=sweet?0.25:0.35, at=L.per750;
     if(sweet) add('price',sh1,0.8,'Sold by the small pour, so the bottle ladder does not apply','list');
+    else if(RS.on&&at>=RS.from) add('price',sh1,0.8,`Lands at ${$(L.bottle)}, on their reserve list (from ${$(RS.from)}), with the bottles kept for the guests who want them`,'estimate');
     else if(p90&&at>p90) add('price',sh1,0.15,`Lands at ${$(L.bottle)}, above nine in ten of their bottles, a price few guests reach`,'estimate');
     else if(at>=q1&&at<=q3) add('price',sh1,1,`Lands at ${$(L.bottle)}, where half their ${col} sit (${$(q1)} to ${$(q3)})`,'estimate');
     else add('price',sh1,at<q1?0.55:0.4,`Lands at ${$(L.bottle)}, in the ${at<q1?'lower':'upper'} quarter of their ${col}`,'estimate');
@@ -105,12 +116,12 @@ const SellerFit = {
     opens.forEach(o=>{ const full=Math.min(1,o.pts/this.OPEN_FULL);
       if(o.kind==='ladder'&&std&&sh.colour===o.colour&&L.bottle>o.lo*1.08&&L.bottle<o.hi*0.92){ const mid=L.lane.length?L.lane[Math.floor(L.lane.length/2)].p:0; cand(full*(mid&&L.bottle>mid?Math.max(M.GAP_MIN,mid/L.bottle):1),o.title,'estimate',o); }
       if(o.kind==='call'&&o.call.t(sh)&&(std||sweet)){ if(!o.under) cand(full,o.title,'sheet',o); else if(L.bottle<o.under*0.85) cand(full,o.title,'estimate',o); }
-      if(o.kind==='glass'&&o.t(sh)&&(std||sweet)&&!(pours&&this.alike(sh).length)){ const g=sweet?null:L.glass; if(sweet||(g<=o.room&&g>=o.floor*0.9)) gcand(full,o.title,sweet?'sheet':'estimate',o); }
+      if(o.kind==='glass'&&o.t(sh)&&(std||sweet)&&!(pours&&!this.rebuild()&&this.alike(sh).length)){ const g=sweet?null:L.glass; if(sweet||(g<=o.room&&g>=o.floor*0.9)) gcand(full,o.title,sweet?'sheet':'estimate',o); }
       if(o.kind==='dish'&&o.t(sh)) cand(full,o.title,'sheet',o);
       if(o.kind==='mix'&&std&&sh.country===o.country&&sh.region===o.region&&sh.colour===o.colour) cand(full,o.title,'sheet',o);
       if(o.kind==='format'&&i.ml>=1500) cand(full,o.title,'sheet',o); });
     const glassy=()=>gcands.some(c=>c.o&&c.o.kind==='glass'); let near=null;
-    const twins=pours?this.alike(sh):[], tw=twins.length?new Set(twins.map(x=>x.w.id)):null, me=twins.length?this.styleOf(sh):null; let twinLine=null;
+    const twins=pours&&!this.rebuild()?this.alike(sh):[], tw=twins.length?new Set(twins.map(x=>x.w.id)):null, me=twins.length?this.styleOf(sh):null; let twinLine=null;
     if(pours&&!glassy()){ // a glass substitution: one of their pours of the same kind and about the same style, at their price or under
       // Where they pour this style already, that pour is the only one it can replace (never a second Cava beside theirs).
       const st=sh.style; near=M.list().filter(TeamData.byGlass).filter(w=>!tw||tw.has(w.id)).map(w=>{ const s=M.shape(w), g=M._m(w.glass); if(s.kind!==sh.kind||!g||L.glass>g*1.05||L.glass<gmin*0.9) return null;
@@ -179,7 +190,7 @@ const SellerFit = {
     else if(B&&!sweet&&L.glass>gceil) noGlass={glass:L.glass,top:gtop,kind:same0.length>=2?low(sh.kind==='sparkling'?'sparkling':sh.colour||''):''};
     if(B&&!noGlass){ const GW=this.btgWeights(B), gp=this.BTG_PARTS.map(([id,label],k)=>({id,label,max:GW[k],pts:0,lines:[]})), G=Object.fromEntries(gp.map(p=>[p.id,p])), gfills=[], PL=SellerDNA.pours();
       const gadd=(part,share,v,text,basis,o)=>{ const p=G[part]; p.lines.push({pts:Math.round(p.max*share*Math.max(0,Math.min(1,v))),text,basis,part:p.label,note:o&&o.note||undefined}); if(o&&o.kind) gfills.push(o); };
-      const g=L.glass, n=(SellerMarket.get().glass||{n:5}).n, per=i.price/n, gpg=g-per, margin=g?gpg/g:0, same=PL.list.filter(x=>x.sh.colour===sh.colour&&x.sh.kind===sh.kind).map(x=>x.g).sort((a,b)=>a-b);
+      const g=L.glass, n=SellerMarket.glasses(), per=i.price/n, gpg=g-per, margin=g?gpg/g:0, same=PL.list.filter(x=>x.sh.colour===sh.colour&&x.sh.kind===sh.kind).map(x=>x.g).sort((a,b)=>a-b);
       const lo=same.length?same[0]:gmin, hi=same.length?same[same.length-1]:gmax, mid=same.length?this._q(same,0.5):PL.mid, whose=same.length?`their ${low(sh.kind==='sparkling'?'sparkling':sh.colour||'')} pours`.replace('  ',' '):'their pours';
       // Where the glass sits in their own range: 0 at their cheapest pour, 1 at their dearest. The low end is where the volume is.
       const gt=sweet?0:gtop>lo?(g-lo)/(gtop-lo):g>gtop?1.01:0, where=gt<=0.34?'at the low end of':gt<=0.67?'in the middle of':'at the top end of';
@@ -209,7 +220,7 @@ const SellerFit = {
       const gminus=[]; let gs=clamp(gp.reduce((a,p)=>a+p.pts,0));
       if(last&&gs>=M.LEAD){ gminus.push({pts:M.LEAD-1-gs,text:'Too little stock to lead with',basis:'sheet',part:'Supply'}); gs=M.LEAD-1; }
       if(!sweet&&gt>this.GLASS_TOP&&gs>=M.LEAD){ gminus.push({pts:M.LEAD-1-gs,text:`Not the pour to lead with: at ${$(g)} it sits at the top of what they pour, and the volume is lower down`,basis:'estimate',part:'Price and profit'}); gs=M.LEAD-1; }
-      btg={score:gs,word:M.word(gs),parts:gp,minus:gminus,strategy:B,thin,replaces:near?near.w:null,sums:{cost:i.price,glass:g,glasses:n,size:(SellerMarket.get().glass||{}).label||'',per,profit:gpg,bottle:gpg*n,margin,first:i.price?g/i.price:0,theirs:near?near.g:null}};
+      btg={score:gs,word:M.word(gs),parts:gp,minus:gminus,strategy:B,thin,replaces:near?near.w:null,sums:{cost:i.price,glass:g,glasses:n,size:SellerMarket.glass().label,per,profit:gpg,bottle:gpg*n,margin,first:i.price?g/i.price:0,theirs:near?near.g:null}};
       gfills.forEach(o=>fills.push(o)); fills.sort((a,b)=>order(a)-order(b)); }
     // What the shortlist goes by is the better of the two: a bottle earns its place on the list or in the glass.
     const score=Math.max(list,btg?btg.score:0), lead=btg&&btg.score>list?btg:null;

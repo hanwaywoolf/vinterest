@@ -38,6 +38,9 @@ const SellerCloud={
   feedbackAdd(row){ return this._call({op:'feedback_add',...row}); },
   feedbackList(){ return this._call({op:'feedback_list'}).then(r=>r.feedback||[]); },
   feedbackSet(id,status){ return this._call({op:'feedback_set',id,status}); },
+  /* What this person has seen of Vinny's walkthroughs (seller-tour.js): the last release and the newest note looked at. */
+  seenGet(){ return this._call({op:'seen_get'}).then(r=>r.seen||null); },
+  seenSet(v){ return this._call({op:'seen_set',value:v}); },
   /* What the team adds about an agency's wines and houses (SellerShared below). */
   notes(){ return this._call({op:'notes_list'}).then(r=>{ try{ SellerCosts.allow(r.costs); }catch(e){} return r.notes||[]; }); },
   noteSave(row){ return this._call({op:'notes_save',...row}); },

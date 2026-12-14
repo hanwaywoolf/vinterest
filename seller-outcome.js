@@ -38,7 +38,25 @@ const SellerOutcome={
   /* One bottle's result. Picking the same result again clears it; a reason only stays with a No. */
   set(id,r){ const v=this.get(), was=v.bottles[id]; if(was&&was.r===r){ delete v.bottles[id]; } else v.bottles[id]={r,why:r==='no'&&was?was.why||null:null}; this._save(v); },
   why(id,k){ const v=this.get(); if(v.bottles[id]&&v.bottles[id].r==='no'){ v.bottles[id].why=v.bottles[id].why===k?null:k; this._save(v); } },
-  note(text){ const v=this.get(); v.note=String(text||'').slice(0,600); this._save(v); },
+  NOTE_MAX:4000,
+  note(text){ const v=this.get(); v.note=String(text||'').slice(0,this.NOTE_MAX); this._save(v); },
+  /* The rep's own notes beyond the one line (Martin, 11 Dec 2026: reps need a place to add their own, and the
+     follow-up email with all the notes matters most): who they met, what they promised to send, and the email. */
+  set2(k,val){ const v=this.get(), max={buyer:80,email:120,promised:600}[k]; if(!max) return; v[k]=String(val||'').slice(0,max); this._save(v); },
+  setInclude(on){ const v=this.get(); v.include=!!on; this._save(v); },
+  /* The follow-up email, written from what was recorded: no sentence about a wine but its name, so nothing here is a
+     pitch assembled from parts. The rep's notes go in only when they say so, since some are for them alone. */
+  email(B){ const v=this.get(), rows=this.rows(B), by=k=>rows.filter(x=>x.got&&x.got.r===k).map(x=>x.name), list=xs=>xs.length<3?xs.join(' and '):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1];
+    const rep=typeof SellerLeave!=='undefined'?SellerLeave.rep():{}, a=(SellerCatalogue.agency()||{}).name||'', venue=B.venue.name, out=[];
+    out.push(`Hi ${(v.buyer||'').trim().split(/\s+/)[0]||'there'},`,'',`Thank you for your time at ${venue} and for tasting with me.`);
+    const L=by('listed'), G=by('glass'), K=by('thinking');
+    if(L.length||G.length) out.push('',[L.length?`I'm glad the ${list(L)} ${L.length>1?'are':'is'} going on your list`:'',G.length?`${L.length?', and that ':'I\'m glad '}the ${list(G)} ${G.length>1?'are':'is'} going on by the glass`:''].join('')+'. I\'ll confirm the order and delivery with you.');
+    if(K.length) out.push('',`For the ${list(K)}, I'll check back with you${v.next?` on ${SellerMarket.date(v.next+'T12:00:00',{weekday:'long',day:'numeric',month:'long'})}`:' soon'}.`);
+    if((v.promised||'').trim()) out.push('',`As promised, I'll send ${v.promised.trim().replace(/[.]+$/,'')}.`);
+    if(v.include&&(v.note||'').trim()) out.push('','Notes from our meeting:',v.note.trim());
+    out.push('','Best,',rep.name||'',[a,rep.contact].filter(Boolean).join(' · '));
+    const body=out.join('\n').replace(/\n{3,}/g,'\n\n').trim(), subject=`Following up on our tasting at ${venue}`;
+    return {subject,body,to:v.email||'',mailto:`mailto:${encodeURIComponent(v.email||'')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}; },
   next(date){ const v=this.get(); v.next=/^\d{4}-\d{2}-\d{2}$/.test(date||'')?date:null; this._save(v); },
   /* The bottles to answer for: the shortlist, each with what was recorded. */
   rows(B){ const v=this.get(); return B.shortlist.map(f=>({f,id:f.item.id,name:SellerCatalogue.label(f.item),score:f.score,got:v.bottles[f.item.id]||null})); },

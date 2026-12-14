@@ -15,7 +15,7 @@ const SellerMarket={
   MARKETS:{
     'ca-on':{key:'ca-on',name:'Ontario',country:'Canada',locale:'en-CA',currency:'CAD',
       local:{countries:['Canada'],word:'Canadian',a:'A Canadian',adj:'Canadian'},
-      pour:{ml:59,label:'2oz'},glass:{n:5,label:'5oz'},spiritPour:{ml:30,label:'1oz'},menuTax:null,shopToTrade:1,round:{under:200,small:5,large:10},
+      pour:{ml:59,label:'2oz'},glass:{n:5,label:'5oz',unit:'oz',size:5,steps:[4,5,6,7,8,9]},spiritPour:{ml:30,label:'1oz'},menuTax:null,shopToTrade:1,round:{under:200,small:5,large:10},
       calls:['champagne','prosecco','nzsb','pg','chard','provrose','pinot','cab','malbec','rioja','amarone','barolo','port','icewine'],ledgers:['qbo'],tiers:false,home:'Ontario',
       regions:{Ontario:['ON',/ontario|niagara|prince edward county|lake erie|twenty mile|beamsville|short hills|pelee/],'British Columbia':['BC',/british columbia|okanagan|similkameen|vancouver island|fraser valley|naramata|kelowna/,'BC'],Quebec:['QC',/qu[eé]bec/],'Nova Scotia':['NS',/nova scotia|annapolis|tidal bay|gaspereau/]},
       sku:'CSPC',stock:'our warehouse',price:'Licensee price',board:{name:'the LCBO',note:'The LCBO sets one price for every licensee.'},
@@ -26,12 +26,12 @@ const SellerMarket={
         shelf:{short:'LCBO shelf',label:'the LCBO shelves',note:'The General List, Vintages Essentials and the Vintages, seasonal and specialty releases: wines a guest can buy at the LCBO'}}},
     'uk':{key:'uk',name:'the UK',country:'United Kingdom',locale:'en-GB',currency:'GBP',
       local:{countries:['England','Wales','United Kingdom'],word:'English',a:'An English',adj:'English'},
-      pour:{ml:50,label:'50ml'},glass:{n:4,label:'175ml'},spiritPour:{ml:25,label:'25ml'},menuTax:{rate:0.2,word:'VAT'},position:[7,11,22,55],shopToTrade:0.6,round:{under:100,small:1,large:5},
+      pour:{ml:50,label:'50ml'},glass:{n:4,label:'175ml',unit:'ml',size:175,steps:[125,150,175,250]},spiritPour:{ml:25,label:'25ml'},menuTax:{rate:0.2,word:'VAT'},position:[7,11,22,55],shopToTrade:0.6,round:{under:100,small:1,large:5},
       calls:['champagne','prosecco','nzsb','pg','picpoul','chablis','provrose','malbec','rioja','port'],ledgers:['xero','sage'],tiers:true,
       sku:'Product code',stock:'our bond',price:'Trade price, duty paid, before VAT',board:null},
     'us':{key:'us',name:'the US',country:'United States',locale:'en-US',currency:'USD',
       local:{countries:['United States','USA'],word:'domestic',a:'A domestic',adj:'American'},
-      pour:{ml:59,label:'2oz'},glass:{n:5,label:'5oz'},spiritPour:{ml:44,label:'1.5oz'},menuTax:null,position:[9,14,28,70],shopToTrade:0.67,round:{under:200,small:1,large:5},
+      pour:{ml:59,label:'2oz'},glass:{n:5,label:'5oz',unit:'oz',size:5,steps:[4,5,6,7,8,9]},spiritPour:{ml:44,label:'1.5oz'},menuTax:null,position:[9,14,28,70],shopToTrade:0.67,round:{under:200,small:1,large:5},
       calls:['champagne','prosecco','nzsb','pg','chard','sancerre','provrose','pinot','cab','malbec','barolo','port'],ledgers:['qbo'],tiers:true,
       regions:{California:['CA',/california|napa|sonoma|paso robles|santa barbara|central coast|mendocino|lodi|russian river|santa cruz|monterey|anderson valley/],Oregon:['OR',/oregon|willamette|dundee|rogue valley/],Washington:['WA',/washington|columbia valley|walla walla|yakima|red mountain/],'New York':['NY',/new york|finger lakes|long island|hudson valley|north fork/],Virginia:['VA',/virginia|monticello/],Texas:['TX',/texas|hill country/],Michigan:['MI',/michigan|leelanau|old mission/]},
       sku:'SKU',stock:'our warehouse',price:'Wholesale price',board:null},
@@ -65,6 +65,15 @@ const SellerMarket={
   local(venue){ const m=this.get(), L=m.local, rs=m.regions||{}, words=x=>[x.region,x.sub,x.appellation,x.text,x.name].filter(Boolean).join(' ').toLowerCase(), st=this.state(venue)||m.home||null;
     if(st&&rs[st]){ const re=rs[st][1], w=rs[st][2]||st, an=/^[AEIOU]/.test(w)?'An':'A'; return {word:w,a:`${an} ${w}`,adj:w,state:st,test:x=>L.countries.includes(x.country)&&re.test(words(x))}; }
     return {...L,test:x=>L.countries.includes(x.country)}; },
+  /* The glass this restaurant pours (Martin, 11 Dec 2026: 5oz is the standard, but some pour 4 to 6oz and a large
+     pour runs 8 or 9). The rep sets it for the prospect (`note('pour')`, in the market's own unit); until then it is
+     the market's standard glass. `n` is glasses from a 750ml bottle, kept whole for the standard glass. */
+  OZ:29.5735,
+  glass(){ const g=this.get().glass||{n:5,label:'5oz',unit:'oz',size:5,steps:[5]}, set=typeof SellerProspect!=='undefined'?Number(SellerProspect.noted('pour')):0, size=set&&set>0?set:g.size;
+    if(!size||size===g.size) return {...g,size:g.size,set:false};
+    const ml=g.unit==='oz'?size*this.OZ:size; return {...g,size,n:Math.round(750/ml*10)/10,label:`${size}${g.unit}`,set:true}; },
+  glasses(){ return this.glass().n; },
+  setPour(size){ const g=this.get().glass||{}; SellerProspect.note('pour',size&&size!==g.size?size:null); if(typeof SellerMatch!=='undefined') SellerMatch._tell(); },
   date(d,opt){ return (d instanceof Date?d:new Date(d)).toLocaleDateString(this.get().locale,opt||{day:'numeric',month:'short',year:'numeric'}); },
   /* A list price as a restaurant in this market would print it. */
   round(p){ const r=this.get().round; return p<r.under?Math.round(p/r.small)*r.small:Math.round(p/r.large)*r.large; },

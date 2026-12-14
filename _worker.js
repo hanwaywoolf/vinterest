@@ -783,6 +783,19 @@ async function handleAgency(request, env) {
       if (!r.ok) return fail(r);
       return json(200, { value: pub(value), cached: false, ...(env.AGENCY_COSTS !== "0" ? { usage: found.usage } : {}) });
     }
+    // What each person has seen of Vinny's walkthroughs (seller-tour.js): one row per username, theirs alone.
+    if (b.op === "seen_get") {
+      const r = await db(env, `agency_notes?agency=eq.all&kind=eq.seen&key=eq.${encodeURIComponent(who)}&select=value`);
+      if (!r.ok) return fail(r);
+      return json(200, { seen: ((await r.json())[0] || {}).value || null });
+    }
+    if (b.op === "seen_set") {
+      const v = b.value && typeof b.value === "object" && !Array.isArray(b.value) ? b.value : null, ok = (x) => x === undefined || (typeof x === "string" && x.length <= 40);
+      if (!v || !ok(v.updates) || !ok(v.feedback) || Object.keys(v).some((k) => !["updates", "feedback"].includes(k))) return json(400, { error: "Bad request." });
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ agency: "all", kind: "seen", key: who, value: v, updated_by: who, updated_at: new Date().toISOString() }) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
     if (b.op === "notes_save") {
       const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;
       const fits = kind === "story" ? v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 12000

@@ -79,6 +79,43 @@ The retail general list can be left out for a prospect. Higher-end restaurants l
 
 What they already carry of ours is its own section (`SellerCarry`, `seller-ours`), straight under the Brief's headline and on the phone's Meeting screen, shown only when there is something in it. A card each: a wine with their price, ours and the multiple that isn't an estimate, and what else that house makes; a spirit (`SellerBar.carried`) with where it is on their bar or in which cocktail, its price from us and what a pour costs them. It loads no bottle pictures, so the Brief asks nothing of another host.
 
+## Martin's answers of 11 December
+
+Martin answered the questions in the 11 December release notes. Each was acted on, built 14 December 2026.
+
+- **A primary and a secondary profile** (Q1). One line isn't enough: a steakhouse is Prestige and still needs names
+  guests know. `SellerDNA.profile()` carries a `second`: the rep's pick (or None), Vinny's read, the figures' own
+  blend between two stops, or what the list's make-up clearly shows (two thirds names guests know is Consumer Led; a
+  majority of finds, emerging countries or alternative styles is Quality & Discovery; age or a long top end is
+  Prestige; plenty by the glass at an easy price is Value & Volume). It is weighed 30% (`SECOND_W`).
+- **Consumer Led** (Q2) replaces Consumer Driven. The five stay; their meanings are in What these mean.
+- **How they buy** (Q4): his three groups, on the DNA card's full read. Price structure (entry bottle and glass, where
+  most sit, entry to top, a bottle against its glasses), producers and provenance (who they buy from and whether a
+  guest could find the wines in a shop are Vinny's judgement; grape or appellation, established or emerging are
+  counted), and the list's make-up (Old and New World, local wine, depth by region, alternative styles, the glass
+  list against the bottle list).
+- **By the glass first** (Q3): a glass-capable bottle moves up the order by up to `GLASS_LEAN` points on every aim but
+  One wine. **A reserve list** only for Prestige, or where the rep switches it on, starting where the rep says, or at
+  their dearest tenth until they do.
+- **Rebuilding the list** (Q16): a visit aim where swaps come first and a same-style glass can go beside theirs.
+- **The numbers** (Q5, Q17): the rep sets the glass (4 to 9oz). Pour cost and bottle cost are worked out apart, wine
+  only, against usual ranges by profile that are our estimates until Martin's figures from the trade replace them.
+- **After the visit** (Q6): the rep's own notes, what was promised, and a follow-up email put together from what was
+  recorded. The buyer types stay as they are.
+
+## Vinny's walkthroughs
+
+Carey, 14 Dec 2026: when Martin signs in, Vinny should say what has changed and offer to walk him through it, drawing
+his attention to what to review; when Carey signs in, Vinny should show where Martin left feedback and what it said.
+
+`SellerTour` (`seller-tour.js`) runs both for anyone signed in to the shared space. What's new is offered when
+`UPDATES` holds a release (`rel`) newer than the person last saw: each step names a tab and a test id to light up, what
+changed and what to look at. Notes left is offered when someone else's open feedback is newer than the newest the
+person has looked at: each note is opened where it was left (its agency, which reloads the page, its prospect and
+tab), its part lit up by `SellerFeedback.find`, with the note, who wrote it and Done. Notes on the internal page are
+shown with where on that page they were left. Finishing or closing a walkthrough marks it seen, on the device and on the
+server (`seen_get`, `seen_set`; agency_notes kind `seen`, key the username). Every release adds its steps to `UPDATES`.
+
 ## Martin's notes of 10 December
 
 Five notes from Martin's testing on Fat Rabbit and Canoe, all acted on.
@@ -712,7 +749,7 @@ Carey, 5 Dec 2026, on the table above: "build all of them."
 ## Beverage Program Profile (proposed, 8 Dec 2026)
 
 Martin's note of 8 December: classify how a restaurant's beverage program buys, not what kind of restaurant it is. Five
-profiles replace the five kinds: Value & Volume Driven, Consumer Driven, Balanced & Curated, Quality & Discovery Driven,
+profiles replace the five kinds: Value & Volume Driven, Consumer Driven (Consumer Led from 14 Dec 2026), Balanced & Curated, Quality & Discovery Driven,
 Prestige & Exclusivity Driven. A restaurant can sit between two, and by the glass, the list and a reserve list can each
 sit somewhere different with their own weights. Carey's design: one horizontal bar, copper to gold, the five named from
 left to right and a marker where the restaurant sits, never red to green, since no profile is worse than another.
@@ -726,7 +763,7 @@ under tab `release-notes` with targets `b-ask li 1` to `b-ask li 6`.
 From Martin's "BTG – Buying Strategy, Profiles & Fit Scoring". Carey: the glass program doesn't sit on the bottle
 list's bar, so the two are scored and drawn apart. Fit 2.0 prospects only (`SellerMatch.v2()`).
 
-- **Profiles.** `SellerDNA.KINDS` keeps its ids and takes Martin's names (Value & Volume Driven, Consumer Driven,
+- **Profiles.** `SellerDNA.KINDS` keeps its ids and takes Martin's names (Value & Volume Driven, Consumer Driven (Consumer Led from 14 Dec 2026),
   Balanced & Curated, Quality & Discovery Driven, Prestige & Exclusivity Driven). `SellerDNA.profile()` places the
   bottle list between two (`at`, `mix`) and `SellerFit.weights()` blends the two weight rows by that mix.
 - **Glass strategies.** `SellerDNA.BTG`: value, familiar, balanced, discovery, premium. `SellerDNA.btg()` reads shares
