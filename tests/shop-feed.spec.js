@@ -163,3 +163,21 @@ test('the Shop tab shows the bottle at Winebuyers with Buy, through /go with Awi
   expect(u.searchParams.get('p')).toBe('buy');
   expect(u.searchParams.get('u')).toBe('https://winebuyers.com/en_GB/products/p1');
 });
+
+test('the bottle at 8wines: no "Find it at Winebuyers" under it', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_wineDNA_unlock_seen: '1' });
+  await stubNetwork(context, { claudeText: () => '' });
+  const at8 = { ...FOUND, shop: { id: '8wines', name: '8wines' } };
+  await context.route('**/shop-match', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(at8) }));
+  const wine = { ...TIG, vintage: 2019, rating: 94 };
+  await page.goto(`${BASE}/#home`);
+  await page.evaluate((w) => { WineHistory.save([w]); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w })); }, wine);
+  await page.goto(`${BASE}/?d=1#detail`);
+  const root = page.locator('#root');
+  await root.getByText('Shop', { exact: true }).click();
+  await expect(root.getByTestId('shop-bottle')).toContainText('At 8wines');
+  // The partner's Buy button is the way to buy it: no second button to another shop's search.
+  await expect(root.getByText(/^Find it/)).toHaveCount(0);
+  await expect(root.getByText('Partner', { exact: true })).toHaveCount(1);
+});
