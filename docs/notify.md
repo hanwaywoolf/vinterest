@@ -25,6 +25,9 @@ sends:
   for any other app the merge touched (Teams, the consumer app, the websites), worked out from the files;
 - the release notes the merge added or changed in `site/teams/_internal-notes.html`, in full, each post with
   its link (`https://internal.vinterest.team/#rn-YYYY-MM-DD`) and "For Martin to review" numbered;
+- a post counts as brought by the merge when it is new or gained or lost a group or a point; a post whose wording
+  alone was touched isn't sent again. To send an earlier post with a merge (work that reached main before and
+  wasn't emailed), put `[notes rn-YYYY-MM-DD]` in the merge's message;
 - when the merge brought no new notes, a line saying so and a link to the latest post.
 
 A push to main that isn't a merge sends nothing. Pictures in the notes stay on the internal page, behind its
