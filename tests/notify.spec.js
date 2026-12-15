@@ -87,3 +87,12 @@ test('a note Martin leaves in Agency or on the internal page is emailed to Carey
     expect(r.status).toBe(200); expect(mails.length).toBe(2); expect(mails[1].to).toEqual(['carey@vinterest.app']); expect(mails[1].text).toContain('Section: For Martin to review'); expect(mails[1].text).toContain('https://internal.vinterest.team/');
   } finally { globalThis.fetch = real; }
 });
+
+test("the workflow's conditions survive YAML: none is cut short at a # or left unbalanced", () => {
+  const y = fs.readFileSync(path.join(ROOT, '.github/workflows/notify.yml'), 'utf8');
+  const ifs = [...y.matchAll(/^\s+if:\s*(.+)$/gm)].map((m) => m[1].trim());
+  expect(ifs.length).toBe(2);
+  for (const v of ifs) { const plain = !/^["']/.test(v), body = (plain ? v.split(/\s#/)[0] : v.slice(1, -1)).replace(/'[^']*'/g, "''");
+    if (plain) expect(v).not.toMatch(/\s#/);                                       // a plain value stops at " #"
+    expect((body.match(/\(/g) || []).length).toBe((body.match(/\)/g) || []).length); }
+});

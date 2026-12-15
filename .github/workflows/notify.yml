@@ -45,7 +45,9 @@ jobs:
   # Every merge of a pull request to main: an email to RELEASE_TO (Martin) with what merged, the release notes it
   # added or changed and links to them and to main (scripts/release-email.mjs, docs/notify.md "With every merge").
   release:
-    if: github.event_name == 'push' && (startsWith(github.event.head_commit.message, 'Merge pull request #') || contains(github.event.head_commit.message, '(#'))
+    # Quoted: a space and a # in a plain YAML value starts a comment, which cut this line short and stopped the whole
+    # workflow from loading (15 Dec 2026).
+    if: "github.event_name == 'push' && (startsWith(github.event.head_commit.message, 'Merge pull request') || contains(github.event.head_commit.message, '(#'))"
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
