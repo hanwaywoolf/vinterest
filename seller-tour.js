@@ -32,7 +32,7 @@ const SellerTour = {
       what:'Tap Why under a bottle’s score. The glass maths now gives the pour cost as a share of the menu price before tax, the bottle has its own maths and cost, and each is set against the usual range for the kind of list.',
       review:'The usual ranges are our starting figures. Replace them with what you hear from the trade.'},
     {rel:'2026-12-14',tab:'visit',at:'seller-visit-notes',title:'Your notes',
-      what:'A notes section of your own after the visit, up to 4,000 characters, kept with the prospect so the team sees it, and a line for what you promised to send.',
+      what:'A notes section of your own after the visit, up to 20,000 characters, kept with the prospect so the team sees it, and a list of what to send in the follow-up: add an item, then the next, and tap one to edit it.',
       review:'Write up a real visit here. Is anything missing?'},
     {rel:'2026-12-14',tab:'visit',at:'seller-followup',title:'The follow-up email',
       what:'The follow-up email, written from what you recorded: thanks for the tasting, what they are listing or pouring, what they are thinking over with when you’ll check back, and what you promised. Your notes go in only when you tick it. Copy it, or open it in your email.',

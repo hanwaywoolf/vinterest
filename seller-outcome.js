@@ -43,6 +43,15 @@ const SellerOutcome={
   /* The rep's own notes beyond the one line (Martin, 11 Dec 2026: reps need a place to add their own, and the
      follow-up email with all the notes matters most): who they met, what they promised to send, and the email. */
   set2(k,val){ const v=this.get(), max={buyer:80,email:120,promised:600}[k]; if(!max) return; v[k]=String(val||'').slice(0,max); this._save(v); },
+  /* What to send in the follow-up, one item at a time (Carey, 15 Dec 2026: add an item, then another, each one a bullet
+     that can be edited). A visit recorded before this kept one line, `promised`, which reads as the first item. */
+  ITEM_MAX:240, ITEMS_MAX:20,
+  items(){ const v=this.get(); return Array.isArray(v.items)?v.items.slice():(v.promised||'').trim()?[v.promised.trim()]:[]; },
+  _items(xs){ const v=this.get(); v.items=xs.map(x=>String(x||'').replace(/\s+/g,' ').trim().slice(0,this.ITEM_MAX)).filter(Boolean).slice(0,this.ITEMS_MAX); delete v.promised; this._save(v); },
+  addItem(text){ const t=String(text||'').trim(); if(!t) return false; const xs=this.items(); if(xs.length>=this.ITEMS_MAX) return false; this._items([...xs,t]); return true; },
+  /* An item edited to nothing is taken off the list. */
+  editItem(k,text){ const xs=this.items(); if(k<0||k>=xs.length) return; xs[k]=text; this._items(xs); },
+  removeItem(k){ this._items(this.items().filter((x,j)=>j!==k)); },
   setInclude(on){ const v=this.get(); v.include=!!on; this._save(v); },
   /* The follow-up email, written from what was recorded: no sentence about a wine but its name, so nothing here is a
      pitch assembled from parts. The rep's notes go in only when they say so, since some are for them alone. */
@@ -52,7 +61,7 @@ const SellerOutcome={
     const L=by('listed'), G=by('glass'), K=by('thinking');
     if(L.length||G.length) out.push('',[L.length?`I'm glad the ${list(L)} ${L.length>1?'are':'is'} going on your list`:'',G.length?`${L.length?', and that ':'I\'m glad '}the ${list(G)} ${G.length>1?'are':'is'} going on by the glass`:''].join('')+'. I\'ll confirm the order and delivery with you.');
     if(K.length) out.push('',`For the ${list(K)}, I'll check back with you${v.next?` on ${SellerMarket.date(v.next+'T12:00:00',{weekday:'long',day:'numeric',month:'long'})}`:' soon'}.`);
-    if((v.promised||'').trim()) out.push('',`As promised, I'll send ${v.promised.trim().replace(/[.]+$/,'')}.`);
+    const S=this.items(); if(S.length===1) out.push('',`As promised, I'll send ${S[0].replace(/[.]+$/,'')}.`); else if(S.length) out.push('',"As promised, I'll send:",...S.map(x=>`- ${x}`));
     if(v.include&&(v.note||'').trim()) out.push('','Notes from our meeting:',v.note.trim());
     out.push('','Best,',rep.name||'',[a,rep.contact].filter(Boolean).join(' · '));
     const body=out.join('\n').replace(/\n{3,}/g,'\n\n').trim(), subject=`Following up on our tasting at ${venue}`;

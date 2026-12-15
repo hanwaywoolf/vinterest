@@ -2658,3 +2658,22 @@ test('the Worker keeps what each person has seen of the walkthroughs as theirs a
   expect(src).toMatch(/op === "seen_get"[\s\S]{0,200}key=eq\.\$\{encodeURIComponent\(who\)\}/); expect(src).toMatch(/kind: "seen", key: who/);
   const sql = require('fs').readFileSync(require('path').join(__dirname, '..', 'supabase', 'migrations', '0023_agency_seen.sql'), 'utf8'); expect(sql).toContain("'seen'");
 });
+
+test("what to send in the follow-up is a list: an item is added and the box is ready for the next, a tap edits one, and the email lists them", async ({ page }) => {
+  await page.route('**chgwebmedia**', (r) => r.abort()); await page.setViewportSize({ width: 1366, height: 1024 }); await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-brief]');
+  await page.getByTestId('seller-tab-visit').click(); const box = page.getByTestId('seller-visit-item-new');
+  await box.fill('Prices for the magnums'); await box.press('Enter'); await expect(box).toHaveValue(''); await expect(box).toBeFocused();   // ready for another
+  await box.fill('A sample of the Riesling'); await page.getByTestId('seller-visit-item-add').click();
+  await expect(page.getByTestId('seller-visit-item')).toHaveCount(2);
+  await expect(page.getByTestId('seller-followup-body')).toContainText("As promised, I'll send:"); await expect(page.getByTestId('seller-followup-body')).toContainText('- A sample of the Riesling');
+  await page.getByTestId('seller-visit-item-text').first().click();                                    // a tap on an item edits it
+  await page.getByTestId('seller-visit-item-box').fill('Case prices for the magnums'); await page.getByTestId('seller-visit-item-box').press('Enter');
+  await expect(page.getByTestId('seller-visit-item-text').first()).toHaveText('Case prices for the magnums');
+  await page.getByTestId('seller-visit-item-edit').nth(1).click(); await page.getByTestId('seller-visit-item-box').fill(''); await page.getByTestId('seller-visit-item-box').press('Enter'); // edited to nothing, it comes off
+  await expect(page.getByTestId('seller-visit-item')).toHaveCount(1);
+  await expect(page.getByTestId('seller-followup-body')).toContainText("As promised, I'll send Case prices for the magnums.");
+  const r = await page.evaluate(() => { const O = SellerOutcome, v = O.get(); delete v.items; v.promised = 'the old single line'; O._save(v); const old = O.items(); O.addItem('x'.repeat(999)); return { old, kept: O.items(), max: O.NOTE_MAX, gone: !('promised' in O.get()) }; });
+  expect(r.old).toEqual(['the old single line']); expect(r.kept.length).toBe(2); expect(r.kept[1].length).toBe(240); expect(r.gone).toBe(true); expect(r.max).toBe(20000);
+  const w = await page.evaluate(() => { const n = document.querySelector('[data-testid=seller-visit-notes]').getBoundingClientRect(), s = document.querySelector('[data-testid=seller-visit-send]').getBoundingClientRect(); return { notes: n.width, send: s.width, page: innerWidth }; });
+  expect(w.notes).toBeGreaterThan(w.page * 0.5); expect(w.notes).toBeGreaterThan(w.send * 1.5);        // the notes take the width on an iPad
+});
