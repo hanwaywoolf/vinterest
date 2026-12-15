@@ -636,7 +636,7 @@ test('the internal page lists every restaurant with its links and counts, and st
   await expect(page.locator('[data-view="agency"] > section')).toHaveCount(4);
   expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['martin', 'agency-book', 'buying', 'agency-notes']);
   await expect(page.locator('#m-tasks ol > li')).toHaveCount(5); await expect(page.locator('#b-ask ol > li')).toHaveCount(6);
-  await expect(page.locator('[data-backlog] a')).toHaveCount(44); await expect(page.locator('[data-waiting]')).toHaveText('44');   // nothing answered where the notes can't be reached
+  await expect(page.locator('[data-backlog] a')).toHaveCount(47); await expect(page.locator('[data-waiting]')).toHaveText('47');   // nothing answered where the notes can't be reached
   await expect(seller.locator('[data-agency]')).toHaveCount(2); await expect(seller).toContainText('Charton Hobbs'); await expect(seller.locator('tr[data-sample]')).toContainText('Eloise');
   await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Driven', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
   expect(await page.locator('[data-view="agency"]').evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);
@@ -673,8 +673,8 @@ test('a right click on the release notes leaves a note where it was made', async
   await expect(q1.locator('.in-said')).toContainText('Fine dining should weigh exclusivity at 20.'); await expect(q1.locator('.in-said')).toContainText('martin');
   await expect(page.locator('#in-notebar')).toContainText('1 open note'); await expect(page.locator('#in-notebar')).toContainText('Right-click');
   // Martin's list counts what is waiting, and the backlog shows each item with where it stands and the latest answer.
-  await expect(page.locator('[data-waiting]')).toHaveText('43'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
-  await expect(page.locator('[data-backlog] a')).toHaveCount(43);
+  await expect(page.locator('[data-waiting]')).toHaveText('46'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
+  await expect(page.locator('[data-backlog] a')).toHaveCount(46);
   await page.locator('[data-filter] [data-f="answered"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(1);
   await expect(page.locator('[data-backlog] a')).toContainText('The weights by kind of restaurant'); await expect(page.locator('[data-backlog] a')).toContainText('Fine dining should weigh exclusivity at 20.');
   // The prospects in the shared space, a row each under the sample.

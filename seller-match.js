@@ -239,7 +239,9 @@ const SellerMatch = {
      restaurant that wants what the shops don't have rules them out, so the rep can leave them out for a prospect:
      kept with the prospect, wines only (a spirit on the shelf at every shop still belongs on a back bar). */
   _retailKey(){ try{ return String(SellerProspect.noted('retail')||''); }catch(e){ return ''; } },
-  retail(){ const R=SellerMarket.retail(); if(!R) return null; const n=SellerCatalogue.wines().filter(i=>R.codes.includes(i.listing)).length; return n?{...R,n,out:this._retailKey()==='out'}:null; },
+  /* Leave out takes every wine on the shops' shelves, the general list and its limited releases alike (`shelf`). */
+  retail(){ const R=SellerMarket.retail(); if(!R) return null; const shelf=[...R.codes,...(R.limited||[])], n=SellerCatalogue.wines().filter(i=>shelf.includes(i.listing)).length;
+    return n?{...R,...(R.shelf||{}),general:R.label,shelf,n,out:this._retailKey()==='out'}:null; },
   setRetail(keep){ SellerProspect.note('retail',keep?null:'out'); this._tell(); },
   _same(s){ return !!s&&s[0]===TeamData.get()&&s[1]===SellerCatalogue.data()&&s[2]===this._retailKey()&&s[3]===this._fitKey(); },
   _points(){ if(this._pts&&this._same(this._ptsFor)) return this._pts; const own=Object.fromEntries(this.ours().map(o=>[o.wine.id,o.item.price]));
@@ -448,7 +450,9 @@ const SellerMatch = {
   ruledOut(i){ const sh=this.shape(i), L=this.landing(i), opens=this.openings();
     if(i.kind!=='wine') return 'A spirit: see the back bar';
     if(this.ours().some(o=>o.item.id===i.id)) return 'Already on their list';
-    const R=this.retail(); if(R&&R.out&&R.codes.includes(i.listing)) return `On ${R.label}, left out for this visit`;
+    const R=this.retail(); if(R&&R.out&&R.shelf.includes(i.listing)) return `On ${R.label}, left out for this visit`;
+    // A bottle we can't deliver is never presented (Martin, 10 Dec 2026: a Barolo Riserva with nothing in stock was in an opening).
+    { const sup=SellerCatalogue.supply(i); if(sup.k==='none') return 'Nothing in stock or on the way'; if(sup.k==='store') return 'Nothing in our warehouse or on the way: in the shops only'; }
     if(i.ml>=3000) return 'Too large a format for this list';
     if(i.ml>=1500&&!opens.some(o=>o.kind==='format')) return 'They list no large formats';
     if(i.ml<750&&!['sweet','fortified'].includes(sh.kind)) return 'They list no half bottles';

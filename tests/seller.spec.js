@@ -377,9 +377,9 @@ test('Vinny writes the brief: a few calls, checked before it is shown', async ({
     return { calls, asked, cached: prompts.every((p) => p.split('[[cache-above]]')[0] === prompts[0].split('[[cache-above]]')[0]), report: res.report, rioja: !!d.bottles['a-353184'],
       against: d.bottles['a-157586'].against.bottle === SellerMatch.shortlist().find((f) => f.item.id === 'a-157586').landing.bottle,
       stories: [d.bottles['a-317057'], d.bottles['a-616276']].map((b) => b.story.length), heads: d.bottles['a-157586'].story.map((p) => p.h), stray: Object.values(d.bottles).some((b) => 'd-not-a-dish' in b.dishes), quoted: d.bottles['a-157586'].objections[0].q, stored: Object.keys(localStorage).filter((k) => /seller/i.test(k)) }; });
-  expect(r.calls).toBe(10); expect(r.cached).toBe(true); // the openings, then two bottles a call from each writer, the same cached head on each, and one more for the line to say the checks left out
+  expect(r.calls).toBe(8); expect(r.cached).toBe(true); // the openings, then two bottles a call from each writer (six bottles: the Ott rosé, in the shops only, isn't presented), the same cached head on each, and one more for the line to say the checks left out
   // Two writers: what is about the buyer's list on the brief's own purpose, the wine and the food on the quick one.
-  expect(r.asked[0][0]).toBe('seller_brief'); expect(r.asked.filter((a) => a[0] === 'seller_wine').length).toBe(4); expect(r.asked.filter((a) => a[0] === 'seller_wine').every((a) => /The wine/.test(a[1]))).toBe(true);
+  expect(r.asked[0][0]).toBe('seller_brief'); expect(r.asked.filter((a) => a[0] === 'seller_wine').length).toBe(3); expect(r.asked.filter((a) => a[0] === 'seller_wine').every((a) => /The wine/.test(a[1]))).toBe(true);
   expect(r.asked.slice(1).filter((a) => a[0] === 'seller_brief').every((a) => /say/.test(a[1]))).toBe(true);
   expect(r.rioja).toBe(false); expect(r.report.missing).toEqual(['a-353184']); // a made-up price leaves the bottle unwritten
   expect(r.against).toBe(true); // the figures are the engine's, never the answer's
@@ -1541,12 +1541,12 @@ test("Martin's first notes: no past-their-best opening, the general list can be 
   const n = await page.evaluate(() => SellerMatch.brief().ours.length + SellerBar.carried().length); await expect(ours.getByTestId('seller-carry-item')).toHaveCount(n);
   const top = await ours.boundingBox(), lead = await page.getByTestId('seller-lead').boundingBox(); expect(top.y).toBeLessThan(lead.y);
   // The general list: in by default; left out, none of its wines is on the shortlist or answers an opening, spirits stay, and it comes back.
-  const before = await page.evaluate(() => { const R = SellerMatch.retail(); return { n: R.n, out: R.out, codes: R.codes, ruled: SellerMatch.all().filter((f) => f.out).length, spirits: SellerBar.rows().length }; });
+  const before = await page.evaluate(() => { const R = SellerMatch.retail(); return { n: R.n, out: R.out, codes: R.shelf, ruled: SellerMatch.all().filter((f) => f.out).length, spirits: SellerBar.rows().length }; });
   expect(before.n).toBeGreaterThan(0); expect(before.out).toBe(false); await expect(page.getByTestId('seller-retail-in')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('seller-retail-out').click(); await expect(page.getByTestId('seller-retail-out')).toHaveAttribute('aria-pressed', 'true');
   const after = await page.evaluate((codes) => ({ short: SellerMatch.shortlist().filter((f) => codes.includes(f.item.listing)).length, answers: SellerMatch.answered().flatMap((o) => o.wines).filter((f) => codes.includes(f.item.listing)).length,
     why: (SellerMatch.all().find((f) => f.item.kind === 'wine' && codes.includes(f.item.listing) && /left out/.test(f.out || '')) || {}).out, ruled: SellerMatch.all().filter((f) => f.out).length, spirits: SellerBar.rows().length }), before.codes);
-  expect(after.short).toBe(0); expect(after.answers).toBe(0); expect(after.why).toMatch(/General List, left out for this visit/); expect(after.ruled).toBeGreaterThan(before.ruled); expect(after.spirits).toBe(before.spirits);
+  expect(after.short).toBe(0); expect(after.answers).toBe(0); expect(after.why).toMatch(/LCBO shelves, left out for this visit/); expect(after.ruled).toBeGreaterThan(before.ruled); expect(after.spirits).toBe(before.spirits);
   await page.getByTestId('seller-tab-shortlist').click(); await expect(page.getByTestId('seller-retail-out')).toHaveAttribute('aria-pressed', 'true'); await page.getByTestId('seller-retail-in').click();
   expect(await page.evaluate(() => SellerMatch.all().filter((f) => f.out).length)).toBe(before.ruled);
   // Another market has no such list, so no switch.
@@ -2303,7 +2303,7 @@ test("a glass of ours lands inside what they pour: best at the low end, a little
   // Nothing is scored as a pour above a little over their dearest pour of its kind, and those bottles stand on their list fit alone.
   const still = r.glass.filter((x) => ['red', 'white'].includes(x.colour) && x.kind !== 'sparkling' && !['sweet', 'fortified'].includes(x.kind));
   for (const x of still) expect(x.g).toBeLessThanOrEqual((x.colour === 'red' ? 30 : 24) * 1.15 + 0.01);
-  for (const x of r.no) { expect(x.g).toBeGreaterThan(x.top * 1.15); expect(x.btg).toBe(false); expect(x.score).toBe(x.list); }
+  for (const x of r.no.filter((x) => x.g != null)) { expect(x.g).toBeGreaterThan(x.top * 1.15); expect(x.btg).toBe(false); expect(x.score).toBe(x.list); }
   // The lower the glass, the more the price line earns (as a share of what it can), and the top of their range never leads.
   const reds = still.filter((x) => x.colour === 'red' && x.pts != null).sort((a, b) => a.g - b.g);
   expect(reds.length).toBeGreaterThan(3);
@@ -2478,4 +2478,68 @@ test('a wine is named as it is sold: Pinot Gris is not counted as Pinot Grigio, 
   // What the buyer would say back is there as a note beside the finding.
   expect(out.notes['No red Rioja on the list']).toMatch(/Gravonia.*white Rioja/);
   expect(out.notes['No Pinot Grigio on the list']).toMatch(/Trimbach|Zind.*same grape.*Pinot Gris/); expect(out.titles).not.toContain('No Rioja on the list');
+});
+
+test("Martin's notes of 10 December: one file for every list, 30 cases to pour by the glass, nothing presented that we can't deliver or that's on the LCBO's shelves when left out, and never a second pour of one style", async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**chgwebmedia**', (r) => r.abort());
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
+  // A restaurant like Fat Rabbit: a Cava and a Niagara pét-nat by the glass, reds and whites by the glass and the bottle.
+  const p = PROSPECT(); p.id = 'p-martin-10';
+  p.venue = { ...p.venue, name: 'Rabbit Test', city: 'Toronto', region: 'Ontario' };
+  p.wines = [['Sparkling', 'Pares Balta', 'Cava NV', 'sparkling', 'Penedès', 'Spain', 'Xarel-lo', '15', '75'], ['Sparkling', 'Mason', "Farmer's Wine Pét-Nat", 'sparkling', 'Niagara', 'Canada', 'Cabernet Sauvignon', '16', '76'],
+    ['White', 'Vietti', 'Arneis Roero', 'white', 'Piedmont', 'Italy', 'Arneis', '17', '80'], ['White', 'Celler Frisach', "L'Abrunet Blanc", 'white', 'Terra Alta', 'Spain', 'Garnacha Blanca', '15', '70'],
+    ['Red', 'Le Pur Fruit de Causse', 'Malbec', 'red', 'Cahors', 'France', 'Malbec', '16', '76'], ['Red', 'D. Ferrand', 'Mistral', 'red', 'Rhône', 'France', 'Grenache', '17', '80'], ['Red', 'Tawse', 'Gamay', 'red', 'Niagara', 'Canada', 'Gamay', '', '90'], ['Red', 'Produttori', 'Barbaresco', 'red', 'Piedmont', 'Italy', 'Nebbiolo', '', '160']]
+    .map(([section, producer, name, type, region, country, g, glass, bottle], k) => ({ id: 'w-m' + k, section, producer, name, vintage: type === 'sparkling' ? null : '2021', type, region, country, grapes: [g], grapes_basis: 'label', glass: glass ? '$' + glass : '', bottle: '$' + bottle }));
+  p.analysis = { at: 1, styles: Object.fromEntries(p.wines.map((w) => [w.id, { body: w.type === 'red' ? 3 : 2, acid: 3, tannin: w.type === 'red' ? 3 : 0, sweet: 1 }])), retail: {}, pairings: {}, unread: { wines: [], dishes: [] } };
+  const r = await page.evaluate((p) => { SellerProspect.put(p); SellerMatch.setRetail(true);
+    const all = SellerMatch.all(), sup = (f) => SellerCatalogue.supply(f.item), shown = () => [...SellerMatch.shortlist(), ...SellerMatch.answered().flatMap((o) => o.wines)];
+    const nothing = all.filter((f) => f.item.kind === 'wine' && ['none', 'store'].includes(sup(f).k));
+    const avail = (f) => SellerFit.available(f.item);
+    const glass = all.filter((f) => !f.out && f.btg), few = all.filter((f) => !f.out && f.item.kind === 'wine' && avail(f) != null && avail(f) < SellerFit.POUR_MIN);
+    const cavas = all.filter((f) => !f.out && f.btg && /cava/i.test(SellerCatalogue.short(f.item)));
+    const twins = glass.filter((f) => SellerFit.alike(f.shape).length);
+    const out = { nothing: nothing.length, nothingOut: nothing.every((f) => /Nothing in/.test(f.out || '')), nothingShown: shown().filter((f) => ['none', 'store'].includes(sup(f).k)).length,
+      glassMin: glass.every((f) => avail(f) == null || avail(f) >= 30), few: few.length, fewNoGlass: few.every((f) => !f.btg) && few.some((f) => f.noGlass && f.noGlass.min === 30),
+      cava: cavas.map((f) => f.btg.replaces ? f.btg.replaces.producer : f.btg.parts.find((x) => x.id === 'place').lines.some((l) => /Pares Balta.*same style \(Cava\)/.test(l.text)) ? 'said' : 'neither'),
+      twins: twins.length, twinsOk: twins.every((f) => !f.btg.replaces || SellerFit.alike(f.shape).some((x) => x.w.id === f.btg.replaces.id)), twinsNoNew: twins.every((f) => !f.fills.some((o) => o.kind === 'glass' && !o.swap)) };
+    // Leave out: nothing a guest can buy at the LCBO, the general list or its Vintages, seasonal and specialty releases.
+    SellerMatch.setRetail(false); const R = SellerMatch.retail();
+    out.shelf = R.shelf; out.short = R.short; out.leftShown = shown().filter((f) => R.shelf.includes(f.item.listing)).length; out.why = (SellerMatch.all().find((f) => f.item.listing === 'Vint' && f.item.kind === 'wine') || {}).out;
+    out.kept = SellerMatch.all().filter((f) => !f.out && ['CONS', 'HVC', 'MISC'].includes(f.item.listing)).length;
+    SellerMatch.setRetail(true); return out; }, p);
+  expect(r.nothing).toBeGreaterThan(0); expect(r.nothingOut).toBe(true); expect(r.nothingShown).toBe(0);
+  expect(r.glassMin).toBe(true); expect(r.few).toBeGreaterThan(0); expect(r.fewNoGlass).toBe(true);
+  expect(r.cava.length).toBeGreaterThan(0); expect(r.cava.every((x) => x === 'Pares Balta' || x === 'said')).toBe(true); // in place of their Cava, never beside it or the pét-nat
+  expect(r.twins).toBeGreaterThan(0); expect(r.twinsOk).toBe(true); expect(r.twinsNoNew).toBe(true);
+  expect(r.shelf).toEqual(expect.arrayContaining(['Core', 'VE', 'Vint', 'SEAS', 'XMAS', 'SPCHS'])); expect(r.short).toBe('LCBO shelf');
+  expect(r.leftShown).toBe(0); expect(r.why).toMatch(/LCBO shelves, left out for this visit/); expect(r.kept).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('one file holds everything: a single PDF is read for the wines, the dishes, the cocktails and the spirits and beer, and its pages aren\'t each called empty', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  await page.evaluate(() => { window.__calls = []; window.claude = { complete: async ({ purpose, messages }) => { const c = messages[0].content, text = typeof c === 'string' ? c : c.find((b) => b.type === 'text').text;
+    window.__calls.push({ purpose, text, page: (/pages? (\d)/.exec(text) || [])[1] });
+    if (purpose !== 'seller_read') return '{}';
+    const first = /pages? 1\b/.test(text); // the wines are on pages 1 to 2, the food and the bar on pages 3 to 4
+    if (/"wines":\[/.test(text)) return JSON.stringify({ wines: first ? [{ sec: 'Red', p: 'Catena', n: 'Malbec', v: '2021', t: 'red', r: 'Mendoza', c: 'Argentina', g: ['Malbec'], gb: 'label', gl: '16', bt: '70' }, { sec: 'White', p: 'Domaine Laroche', n: 'Chablis', v: '2022', t: 'white', r: 'Chablis', c: 'France', g: ['Chardonnay'], gb: 'label', bt: '95' }] : [] });
+    if (/"dishes":\[/.test(text)) return JSON.stringify({ dishes: first ? [] : [{ sec: 'Mains', n: 'Steak Frites', d: 'striploin', pr: '48', main: 'beef', cook: 'grilled', flav: ['rich'] }] });
+    if (/"items":\[/.test(text)) return JSON.stringify({ items: first ? [] : [{ k: 'beer', sec: 'On Tap', n: 'Steam Whistle Pilsner', cat: 'pilsner', by: 'Steam Whistle', fmt: 'draft', size: '16oz', pr: '10' }, { k: 'spirit', sec: 'Gin', n: "Hendrick's", cat: 'gin', size: '1oz', pr: '14' }] });
+    return JSON.stringify({ cocktails: first ? [] : [{ sec: 'Classics', n: 'Negroni', base: 'gin', ing: ['gin', 'Campari', 'vermouth'], pr: '19' }] }); } }; });
+  await page.getByTestId('seller-prospects').click(); await page.getByTestId('seller-new-prospect').click();
+  await page.getByTestId('seller-intake-name').fill('One File');
+  await page.getByTestId('seller-intake-one').click(); await expect(page.getByTestId('seller-intake-one')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('seller-intake-menu')).toHaveCount(0); await expect(page.getByTestId('seller-intake-drinks')).toHaveCount(0);
+  await expect(page.getByTestId('seller-intake-list')).toContainText('Everything in one file');
+  const pdf = Buffer.from('%PDF-1.4\n' + Array.from({ length: 4 }, () => '<< /Type /Page >>').join('\n') + '\n%%EOF');
+  await page.getByTestId('seller-intake-list-input').setInputFiles({ name: 'MENU - Dec 2.pdf', mimeType: 'application/pdf', buffer: pdf });
+  await page.getByTestId('seller-intake-read').click();
+  await expect(page.getByTestId('seller-intake-review')).toContainText('One File: 2 wines, 1 dishes, 1 cocktails, 1 spirits, 1 beers');
+  // A page with no cocktails on it is no failure when the file holds the wine list too.
+  await expect(page.getByTestId('seller-intake-warn')).toHaveCount(0);
+  const kinds = await page.evaluate(() => { const k = (t) => /"wines":\[/.test(t) ? 'list' : /"dishes":\[/.test(t) ? 'menu' : /"items":\[/.test(t) ? 'bar' : 'drinks'; return [...new Set(window.__calls.filter((c) => c.purpose === 'seller_read').map((c) => k(c.text)))].sort(); });
+  expect(kinds).toEqual(['bar', 'drinks', 'list', 'menu']);
+  // The same file put in two boxes reads the same way.
+  expect(await page.evaluate(() => SellerIntake.shared({ list: [{ name: 'a.pdf', data: 'xx' }], menu: [{ name: 'a.pdf', data: 'xx' }], drinks: [{ name: 'b.pdf', data: 'y' }] }).sort())).toEqual(['list', 'menu']);
 });

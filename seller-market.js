@@ -20,7 +20,10 @@ const SellerMarket={
       regions:{Ontario:['ON',/ontario|niagara|prince edward county|lake erie|twenty mile|beamsville|short hills|pelee/],'British Columbia':['BC',/british columbia|okanagan|similkameen|vancouver island|fraser valley|naramata|kelowna/,'BC'],Quebec:['QC',/qu[eé]bec/],'Nova Scotia':['NS',/nova scotia|annapolis|tidal bay|gaspereau/]},
       sku:'CSPC',stock:'our warehouse',price:'Licensee price',board:{name:'the LCBO',note:'The LCBO sets one price for every licensee.'},
       position:[14,22,45,110],
-      retail:{codes:['Core','VE'],limited:['Vint','SEAS','XMAS','SPCHS'],label:'the LCBO General List',short:'LCBO General List',note:'General List and Vintages Essentials: on the shelf at the shops'}},
+      retail:{codes:['Core','VE'],limited:['Vint','SEAS','XMAS','SPCHS'],label:'the LCBO General List',short:'LCBO General List',note:'General List and Vintages Essentials: on the shelf at the shops',
+        // What "Leave out" takes away (Martin, 10 Dec 2026: with it on he still saw LCBO wines): everything a guest can buy
+        // at the LCBO, the general list and its Vintages, seasonal and specialty releases. Consignment and private orders stay.
+        shelf:{short:'LCBO shelf',label:'the LCBO shelves',note:'The General List, Vintages Essentials and the Vintages, seasonal and specialty releases: wines a guest can buy at the LCBO'}}},
     'uk':{key:'uk',name:'the UK',country:'United Kingdom',locale:'en-GB',currency:'GBP',
       local:{countries:['England','Wales','United Kingdom'],word:'English',a:'An English',adj:'English'},
       pour:{ml:50,label:'50ml'},glass:{n:4,label:'175ml'},spiritPour:{ml:25,label:'25ml'},menuTax:{rate:0.2,word:'VAT'},position:[7,11,22,55],shopToTrade:0.6,round:{under:100,small:1,large:5},

@@ -567,7 +567,7 @@ function SellerRetail({slim}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutS
   return <div data-testid="seller-retail" style={{display:'flex',gap:'8px 14px',alignItems:'center',flexWrap:'wrap',margin:slim?'12px 0 0':'0 0 16px'}}>
     <span style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{R.short} wines <span style={{color:T.mid}}>({R.n} of ours)</span></span>
     <span style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(!R.out,'Include','seller-retail-in',true)}{seg(R.out,'Leave out','seller-retail-out',false)}</span>
-    {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Spirits stay.':R.note+'.'}</span>}</div>; }
+    {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Consignment, private orders and spirits stay.':R.note+'.'}</span>}</div>; }
 /* Vinny's background on a wine, on its lesson (seller-practice.js SellerStory): asked for once, then kept and shared.
    On screen it is never "the story": that word is the product sheet's own text in a pitch (Carey, 6 Dec 2026). */
 function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,setV]=React.useState(()=>SellerStory.get(i)), [busy,setBusy]=React.useState(SellerStory.writing(i)), [err,setErr]=React.useState('');
