@@ -55,7 +55,7 @@ const TeamBuyer = {
   thinDishes(){ return TeamData.dishes().map(x=>{ const p=TeamData.pairing(x.id)||{}, picks=(p.best||[]).map(b=>TeamData.wine(b.id)).filter(Boolean), why=[];
       if(picks.length<2) why.push(picks.length?'only one wine suggested':'no wine suggested'); if(!p.glass&&!picks.some(TeamData.byGlass)) why.push('nothing by the glass'); if(picks.length&&!picks.some(w=>!TeamData.byGlass(w))) why.push('no bottle to step up to');
       return why.length?{dish:x,why}:null; }).filter(Boolean); },
-  /* The glass list: bottles selling well enough to pour (GLASS_FROM a week or more, under the dearest glass wine's
+  /* The glass list: bottles selling well enough to pour (GLASS_FROM a week or more, under the most expensive glass wine's
      bottle price), and glasses that barely move. */
   GLASS_FROM:1.5,
   glassProgramme(){ const sold=this._sold(); if(!sold) return {add:[],slow:[]}; const cap=Math.max(0,...this.wines().filter(TeamData.byGlass).map(w=>this._m(w.bottle)));

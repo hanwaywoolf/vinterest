@@ -341,7 +341,7 @@ for (const [slug, total, only] of [['eloise', 76, 64], ['princess-royal', 132, 9
     await expect(em).toHaveCSS('opacity', '1');
     await expect(page.locator('.cellar')).toHaveAttribute('data-mode', 'bottle', { timeout: 8000 });
     await expect(page.locator('.cellar-cap')).toContainText(`${only} are bottle only`);
-    await expect(page.locator('.cellar-grid i.pick')).toHaveCount(1, { timeout: 8000 });   // the dearest bottle-only wine names itself
+    await expect(page.locator('.cellar-grid i.pick')).toHaveCount(1, { timeout: 8000 });   // the most expensive bottle-only wine names itself
     await expect(page.locator('.cellar-pick')).toContainText('bottle only');
     const fact = page.locator('.pr-fact b').first(), want = await page.evaluate(() => document.querySelector('.pr-fact b').textContent);
     await page.locator('.pr-facts').scrollIntoViewIfNeeded();
@@ -520,7 +520,7 @@ test('the page generator reads a seed and drafts a page the build accepts', asyn
   // A list of non-alcoholic bottles and magnums doesn't bend the figures (The Princess Royal's has both).
   const b = analyse(read('data/team-princess-royal-list.json'), read('data/team-princess-royal.json'));
   expect(b.moves.find((m) => m.k === 'fizz').why).not.toMatch(/non-alc/i);
-  // The stories are chosen per restaurant. The Barbary's glass list is already dear bottles, so trading up tells nothing;
+  // The stories are chosen per restaurant. The Barbary's glass list is already expensive bottles, so trading up tells nothing;
   // its own stories are its mains cut for the table, a bottle priced at 5.4 glasses, and its bottles with age (by the week).
   const c = analyse(read('data/team-barbary-list.json'), read('data/team-barbary.json'));
   expect(c.moves.map((m) => [m.k, m.price, m.per || 'day'])).toEqual([['share', 65, 'day'], ['size', 20, 'day'], ['aged', 200, 'week'], ['fizz', 17, 'day']]);
@@ -636,7 +636,7 @@ test('the internal page lists every restaurant with its links and counts, and st
   await expect(page.locator('[data-view="agency"] > section')).toHaveCount(4);
   expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['martin', 'agency-book', 'buying', 'agency-notes']);
   await expect(page.locator('#m-tasks ol > li')).toHaveCount(5); await expect(page.locator('#b-ask ol > li')).toHaveCount(6);
-  await expect(page.locator('[data-backlog] a')).toHaveCount(57); await expect(page.locator('[data-waiting]')).toHaveText('57');   // nothing answered where the notes can't be reached
+  await expect(page.locator('[data-backlog] a')).toHaveCount(61); await expect(page.locator('[data-waiting]')).toHaveText('61');   // nothing answered where the notes can't be reached
   await expect(seller.locator('[data-agency]')).toHaveCount(2); await expect(seller).toContainText('Charton Hobbs'); await expect(seller.locator('tr[data-sample]')).toContainText('Eloise');
   await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Led', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
   expect(await page.locator('[data-view="agency"]').evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);
@@ -673,8 +673,8 @@ test('a right click on the release notes leaves a note where it was made', async
   await expect(q1.locator('.in-said')).toContainText('Fine dining should weigh exclusivity at 20.'); await expect(q1.locator('.in-said')).toContainText('martin');
   await expect(page.locator('#in-notebar')).toContainText('1 open note'); await expect(page.locator('#in-notebar')).toContainText('Right-click');
   // Martin's list counts what is waiting, and the backlog shows each item with where it stands and the latest answer.
-  await expect(page.locator('[data-waiting]')).toHaveText('56'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
-  await expect(page.locator('[data-backlog] a')).toHaveCount(56);
+  await expect(page.locator('[data-waiting]')).toHaveText('60'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
+  await expect(page.locator('[data-backlog] a')).toHaveCount(60);
   await page.locator('[data-filter] [data-f="answered"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(1);
   await expect(page.locator('[data-backlog] a')).toContainText('The weights by kind of restaurant'); await expect(page.locator('[data-backlog] a')).toContainText('Fine dining should weigh exclusivity at 20.');
   // The prospects in the shared space, a row each under the sample.

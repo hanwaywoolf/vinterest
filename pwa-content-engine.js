@@ -332,7 +332,7 @@ const SommelierScript = {
     return ps.length?this._range(ps,rc):this._prefRange(UserPrefs.budget(rc),rc);
   },
   /* What the same bottles cost on a restaurant's wine list: the multiple of the shop price restaurants
-     usually charge, highest on cheap bottles and lowest on dear ones ([shop price in USD, multiple],
+     usually charge, highest on cheap bottles and lowest on expensive ones ([shop price in USD, multiple],
      straight lines between). Canada's shop prices (the LCBO's) already carry most of the tax, so its
      restaurants charge a smaller multiple of them. An estimate, and the script's note says so. */
   LIST_MARKUP:{ default:[[0,3.2],[20,3],[50,2.5],[120,2],[400,1.7]], CAD:[[0,2.4],[20,2.2],[50,1.9],[120,1.7],[400,1.5]] },

@@ -117,7 +117,7 @@ const SellerDNA = {
     const best=Object.entries(lean).filter(([id,v])=>ok(id)&&v>0).sort((a,b)=>b[1]-a[1])[0]; return best?{id:best[0],by:'figures'}:null; },
   /* A reserve list (Martin, 11 Dec 2026): only where the list reads as Prestige, or where the rep switches it on from
      what they know of the place. Reserve means different things on different lists, so no fixed price starts it: the
-     rep sets where it starts, and until they do it starts where the dearest tenth of their bottles does. A bottle that
+     rep sets where it starts, and until they do it starts where the most expensive tenth of their bottles does. A bottle that
      lands on the reserve is weighed against the reserve, not called a price few guests reach. */
   reserve(){ const x=SellerProspect.noted('reserve')||{}, P=this.profile(), auto=P.id==='fine', on=x.on!=null?!!x.on:auto, r=this.read();
     const p90=r.price?r.price.p90:0, from=x.from>0?x.from:p90; return {on:!!(on&&from),from,set:x.from>0,by:x.on!=null?'rep':'profile',auto}; },
@@ -126,7 +126,7 @@ const SellerDNA = {
      a bottle are costed apart; the target is never shared, so a rep works from what is usual for the concept). By
      profile, a glass then a bottle, [low, high] as cost over the menu price before tax. Hand-set starting figures,
      said to be estimates, until Martin's figures from the trade replace them. A top-selling glass runs a higher cost
-     and thinner margin; dearer bottles carry a lower cost and a higher margin. */
+     and thinner margin; more expensive bottles carry a lower cost and a higher margin. */
   COST:{volume:{glass:[26,32],bottle:[28,34]},casual:{glass:[25,31],bottle:[27,33]},modern:{glass:[24,30],bottle:[25,31]},premium:{glass:[23,29],bottle:[24,30]},fine:{glass:[22,28],bottle:[22,28]}},
   cost(){ const P=this.profile(); return {...this.COST[P.id],id:P.id,label:this.short(P.label)}; },
   setSecond(id){ SellerProspect.note('kind2',id==='none'||this.label(id)?id:null); SellerMatch._tell(); },

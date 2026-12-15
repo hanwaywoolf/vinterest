@@ -516,7 +516,7 @@ const WineDNA = {
     const pr=pw.length>=8?this._r(pw.map(w=>Math.log(this.priceOf(w))),pw.map(w=>w.rating)):null;
     const ar=aw.length>=8?this._r(aw.map(w=>year-parseInt(w.vintage)),aw.map(w=>w.rating)):null;
     const money=pr==null?null:pr>=0.3?`Your ratings climb with price: the more a ${L.replace(/s$/,'')} costs, the more you tend to like it.`
-      :pr<=-0.2?`Price doesn't buy your favourites: your cheaper ${L} rating as well as or better than the dear ones.`
+      :pr<=-0.2?`Price doesn't buy your favourites: your cheaper ${L} rating as well as or better than the expensive ones.`
       :`Price barely moves your ratings, so the best value is where your top ratings and lower prices meet.`;
     const age=ar==null?null:ar>=0.3?`You rate older ${L} higher: bottle age suits you.`:ar<=-0.3?`You rate younger ${L} higher: you like them fresh rather than aged.`:null;
     // In words: what each favourite is like, and the bottles that show it.

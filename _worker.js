@@ -676,6 +676,25 @@ function agencyBriefKeys(brief) {
   return [...(brief.venue ? [""] : []), ...others];
 }
 
+/* A note left in feedback is emailed to whoever reads it (Carey, 15 Dec 2026: an email to me when Martin leaves
+   feedback): the note, who left it and where, and a link. To FEEDBACK_TO (default carey@vinterest.app), never for a
+   note that person left themselves, and only where RESEND_API_KEY is set; a failure never fails the save. */
+export function feedbackEmail(env, n) {
+  const to = String(env.FEEDBACK_TO || "carey@vinterest.app").split(",").map((x) => x.trim()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x) && x.split("@")[0].toLowerCase() !== String(n.who || "").toLowerCase());
+  if (!to.length) return null;
+  const e = (x) => String(x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const name = String(n.who || "Someone").replace(/^./, (c) => c.toUpperCase()), where = (n.where || []).filter(([, v]) => v);
+  const place = (where.find(([k]) => k === "Tab") || where[0] || [])[1], link = /^https:\/\//.test(n.link || "") ? n.link : "https://vinterest.pages.dev/agency/";
+  const subject = `${name} left a note${place ? ` on ${place}` : ""}`.slice(0, 160);
+  const text = `${name} left a note${n.product ? ` in ${n.product}` : ""}:\n\n${n.note}\n\n${where.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nSee it here: ${link}`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#15110A;max-width:620px"><p style="margin:0 0 12px">${e(name)} left a note${n.product ? ` in ${e(n.product)}` : ""}:</p><blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #8B1A2F;background:#f6f2ee;white-space:pre-wrap">${e(n.note)}</blockquote>${where.length ? `<table style="font-size:14px;margin:0 0 16px;border-collapse:collapse">${where.map(([k, v]) => `<tr><td style="padding:2px 14px 2px 0;color:#6b6b72;vertical-align:top">${e(k)}</td><td style="padding:2px 0">${e(v)}</td></tr>`).join("")}</table>` : ""}<p style="margin:0"><a href="${e(link)}" style="display:inline-block;padding:11px 18px;background:#8B1A2F;color:#fff;text-decoration:none;font-weight:bold">See it</a></p></div>`;
+  return { to, subject, text, html };
+}
+async function sendFeedbackEmail(env, n) {
+  const msg = env.RESEND_API_KEY ? feedbackEmail(env, n) : null; if (!msg) return;
+  try { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ from: env.RESEND_FROM || "Vinterest <hello@vinterest.app>", ...msg }) });
+    if (!r.ok) console.warn("Resend refused a feedback email:", r.status); } catch (err) { console.warn("Resend couldn't be reached:", err && err.message); }
+}
 async function handleAgency(request, env) {
   const users = agencyUsers(env);
   // Set but unreadable is said plainly (smart quotes or a missing brace are easy to paste in): it would otherwise look switched off.
@@ -754,6 +773,8 @@ async function handleAgency(request, env) {
       const r = await db(env, "agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: s(b.tab, 40), target: s(b.target, 400), snippet: s(b.snippet, 400), context: ctx, added_by: who }) });
       if (!r.ok) return fail(r);
       const out = (await r.json())[0] || {};
+      await sendFeedbackEmail(env, { who, note, product: "Vinterest Agency", link: new URL("/agency/", request.url).href,
+        where: [["Tab", ctx.tabName || s(b.tab, 40)], ["Prospect", ctx.prospect], ["Agency", ctx.agency], ["Market", ctx.market], ["Bottle", ctx.bottle || ctx.wine], ["The words there", s(b.snippet, 400)]] });
       return json(200, { ok: true, id: out.id, created_at: out.created_at });
     }
     if (b.op === "feedback_list") {

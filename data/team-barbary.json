@@ -6551,7 +6551,7 @@
      "decoys": [
       {
        "id": "w-sordo-barolo",
-       "why": "Barolo is much firmer and more tannic, and at £24 a glass it is dearer, so it fails the 'not too heavy' request."
+       "why": "Barolo is much firmer and more tannic, and at £24 a glass it is more expensive, so it fails the 'not too heavy' request."
       },
       {
        "id": "w-chateau-des-graviers-margaux",
@@ -6559,7 +6559,7 @@
       },
       {
        "id": "w-il-palazzone-brunello-di-montalcino",
-       "why": "Brunello is a powerful, grippy red at £35 a glass, far too heavy and too dear for this request."
+       "why": "Brunello is a powerful, grippy red at £35 a glass, far too heavy and too expensive for this request."
       }
      ],
      "wrong": [
@@ -7271,7 +7271,7 @@
      "decoys": [
       {
        "id": "w-joseph-pascal-puligny-montrachet",
-       "why": "It is a rounder Burgundy white at £35 a glass, too dear and not crisp enough for this request."
+       "why": "It is a rounder Burgundy white at £35 a glass, too expensive and not crisp enough for this request."
       },
       {
        "id": "w-danbury-ridge-chardonnay-2023",
@@ -7296,7 +7296,7 @@
      "ans": "The Monologato is £74 a bottle, while the Martinsancho is £59.",
      "acc": [
       "Monologato £74, Martinsancho £59",
-      "The Monologato is dearer at £74",
+      "The Monologato is more expensive at £74",
       "£74 versus £59"
      ],
      "why": "The list prints the Monologato at £74 a bottle and the Martinsancho Verdejo at £59.",

@@ -226,7 +226,7 @@ const SellerMatch = {
   /* ---- what they charge ---- */
   /* The restaurant's multiple on a bottle that costs about this much, from its own list: the K_NEAR wines nearest in
      shop price whose shop price we know (Vinny's estimate from the buyer review, or exactly, where the bottle is one
-     of ours). Lists mark up cheap bottles more than dear ones, so one multiple for the whole list would put a $20
+     of ours). Lists mark up cheap bottles more than expensive ones, so one multiple for the whole list would put a $20
      wine too low and a $100 wine too high. */
   K_NEAR:7, X_DEFAULT:3, COLOUR_FAR:0.35,
   /* What a kept result was worked out from: the prospect's document and the catalogue open. Either changing (a new
@@ -699,7 +699,7 @@ const SellerMatch = {
 
   /* ---- the back bar ---- */
   /* Ours that one of their cocktails could be made with: the same base spirit (never a flavoured one for a plain one,
-     never a bottle too dear to mix), or for a liqueur the same kind of liqueur as the menu's ingredient names. */
+     never a bottle too expensive to mix), or for a liqueur the same kind of liqueur as the menu's ingredient names. */
   backBar(){ const cs=TeamData.cocktails?TeamData.cocktails():[]; return SellerBar.products().map(({main:i})=>{ const text=(i.family+' '+i.name).toLowerCase(), cat=SellerBar.CATS.find(([,re])=>re.test(text)), kind=SellerBar.kind(text); if(!cat&&!kind) return null;
       const loose=!kind&&cat&&/liqueur|amaro|vermouth|ouzo/.test(cat[0]), dear=i.price*750/i.ml>SellerBar.MIX_MAX, flavoured=/flavou?red|cream|cocktail/.test(text);
       const uses=loose||dear||(flavoured&&!kind)?[]:cs.map(c=>{ const ing=(c.ingredients||[]).find(x=>{ const t=String(x).toLowerCase(); return kind?SellerBar.kind(t)===kind:cat[1].test(t)&&!/non-?alcoholic|0%|zero/.test(t); }); return ing?{cocktail:c,ingredient:ing}:null; }).filter(Boolean);

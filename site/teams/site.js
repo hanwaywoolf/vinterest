@@ -157,7 +157,7 @@
     const end = at[at.length - 1];
     after(end + 500, () => { cap.textContent = MODES.all.cap(data.length); landed(); el.classList.add('ready'); });
     after(end + 1700, () => set('bottle'));
-    // Then the dearest bottle nobody can taste first lifts and names itself, as a hint that each one opens.
+    // Then the most expensive bottle nobody can taste first lifts and names itself, as a hint that each one opens.
     after(end + 3600, () => { if (held || el.dataset.mode !== 'bottle') return; for (let i = data.length - 1; i >= 0; i--) if (!data[i][2]) { show(bottles[i]); break; } });
   };
   if (!('IntersectionObserver' in window)) { play(); return; }

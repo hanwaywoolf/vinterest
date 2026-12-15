@@ -2,7 +2,8 @@
 # (scripts/notify.mjs, docs/notify.md). Two ways to send:
 #   - by hand: Actions → Notify → Run workflow, with the words and the link;
 #   - on a push to main whose commit message has [notify] (a pull request's title or description carries it into the
-#     merge commit), or on every push to main while the NOTIFY_ON_MAIN variable is 1.
+#     merge commit), or on every push to main while the NOTIFY_ON_MAIN variable is 1;
+#   - and, as its own job, every merge of a pull request to main emails RELEASE_TO with the release notes.
 name: Notify
 on:
   workflow_dispatch:
@@ -41,3 +42,30 @@ jobs:
           NOTIFY_LINK: ${{ inputs.link }}
           NOTIFY_COMMIT: ${{ github.event.head_commit.message }}
         run: node scripts/notify.mjs
+  # Every merge of a pull request to main: an email to RELEASE_TO (Martin) with what merged, the release notes it
+  # added or changed and links to them and to main (scripts/release-email.mjs, docs/notify.md "With every merge").
+  release:
+    if: github.event_name == 'push' && (startsWith(github.event.head_commit.message, 'Merge pull request #') || contains(github.event.head_commit.message, '(#'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for Cloudflare to deploy main
+        run: sleep 120
+      - name: Send
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM: ${{ vars.RESEND_FROM }}
+          RELEASE_TO: ${{ vars.RELEASE_TO || 'martin@vinterest.app' }}
+          NOTIFY_REPLY_TO: ${{ vars.NOTIFY_REPLY_TO }}
+          RELEASE_COMMIT: ${{ github.event.head_commit.message }}
+        run: |
+          git show HEAD^1:site/teams/_internal-notes.html > "$RUNNER_TEMP/notes-before.html" 2>/dev/null || true
+          RELEASE_FILES="$(git diff --name-only HEAD^1 HEAD)" RELEASE_BEFORE="$RUNNER_TEMP/notes-before.html" node scripts/release-email.mjs
