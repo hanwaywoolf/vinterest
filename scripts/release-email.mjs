@@ -43,10 +43,14 @@ export function posts(html) {
   });
 }
 
-// The posts this merge added or changed, newest first.
-export function changed(before, after) {
-  const old = new Map(posts(before).map((p) => [p.id, p.raw]));
-  return posts(after).filter((p) => old.get(p.id) !== p.raw);
+// The posts this merge brought, newest first: a new post, one that gained or lost a group or a point, and any the
+// merge names in its message as "[notes rn-2026-12-14]" (work that reached main earlier and wasn't emailed). A post
+// whose wording alone was touched isn't sent again.
+const shape = (p) => p.groups.map((g) => `${g.id}:${g.points.length}`).join('|');
+export const named = (commit) => [...String(commit || '').matchAll(/\[notes\s+(rn-\d{4}-\d{2}-\d{2})\]/gi)].map((m) => m[1]);
+export function changed(before, after, also = []) {
+  const old = new Map(posts(before).map((p) => [p.id, shape(p)]));
+  return posts(after).filter((p) => also.includes(p.id) || old.get(p.id) !== shape(p));
 }
 
 // Where what changed can be seen on main, Agency first since the notes are Agency's.
@@ -67,7 +71,7 @@ export function appsOf(files) {
 export function compose(e, notesBefore, notesAfter) {
   const what = titleOf(e.RELEASE_COMMIT).replace(/^Agency\s*[:\-–]\s*/i, ''), pr = prOf(e.RELEASE_COMMIT);
   const apps = appsOf(e.RELEASE_FILES), main = apps[0], agency = apps.some((a) => a === APPS[0]);
-  const fresh = changed(notesBefore, notesAfter), latest = posts(notesAfter)[0];
+  const fresh = changed(notesBefore, notesAfter, named(e.RELEASE_COMMIT)), latest = posts(notesAfter)[0];
   const subject = `${agency ? 'Vinterest Agency' : 'Vinterest'}: ${what || 'a new update is live'}`.slice(0, 160);
   const link = (p) => `${NOTES_URL}#${p.id}`;
   const intro = `${what ? `"${what}" is now on main` : 'A new update is on main'} and will be live within a couple of minutes.`;

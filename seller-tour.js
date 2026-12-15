@@ -16,6 +16,12 @@ const SellerTour = {
   KEY:'vagency_seen_v1', AT:'vagency_tour_v1', INTERNAL:'https://internal.vinterest.team/',
   /* Each step: the release it belongs to, the tab, the part to light up (a test id), what to do first, the words. */
   UPDATES:[
+    {rel:'2026-12-15',tab:'visit',at:'seller-visit-notes',title:'Wider notes, and longer',
+      what:'On an iPad or a computer your notes now take most of the row and hold up to 20,000 characters.',
+      review:'Write up a real visit. Is the box big enough to work in?'},
+    {rel:'2026-12-15',tab:'visit',at:'seller-visit-send',title:'What to send, as a list',
+      what:'Type one thing you said you’d send and press Add; the box clears for the next. Tap an item, or Edit beside it, to change it. The follow-up email lists them.',
+      review:'Add three things, change one and remove one. Does the email list them the way you’d write it?'},
     {rel:'2026-12-14',tab:'brief',at:'seller-dna-second-row',prep:'dna',title:'A primary and a secondary profile',
       what:'A list can lean two ways now, a steakhouse that is Prestige and still built on names guests know. The bottle list shows a primary and a secondary profile, weighed 70 and 30, and you can set the secondary yourself. Consumer is now called Consumer Led.',
       review:'Open a few prospects you know. Is the secondary the one you would pick? Set it where it isn’t.'},
@@ -32,7 +38,7 @@ const SellerTour = {
       what:'Tap Why under a bottle’s score. The glass maths now gives the pour cost as a share of the menu price before tax, the bottle has its own maths and cost, and each is set against the usual range for the kind of list.',
       review:'The usual ranges are our starting figures. Replace them with what you hear from the trade.'},
     {rel:'2026-12-14',tab:'visit',at:'seller-visit-notes',title:'Your notes',
-      what:'A notes section of your own after the visit, up to 4,000 characters, kept with the prospect so the team sees it, and a line for what you promised to send.',
+      what:'A notes section of your own after the visit, up to 20,000 characters, kept with the prospect so the team sees it, and a list of what to send in the follow-up: add an item, then the next, and tap one to edit it.',
       review:'Write up a real visit here. Is anything missing?'},
     {rel:'2026-12-14',tab:'visit',at:'seller-followup',title:'The follow-up email',
       what:'The follow-up email, written from what you recorded: thanks for the tasting, what they are listing or pouring, what they are thinking over with when you’ll check back, and what you promised. Your notes go in only when you tick it. Copy it, or open it in your email.',

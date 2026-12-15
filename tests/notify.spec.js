@@ -54,6 +54,13 @@ test('a merge with no new notes says so and links the latest; every app it touch
   expect(m.apps).toEqual(['https://vinterest.pages.dev/team/', 'https://vinterest.pages.dev/']);
 });
 
+test('a post whose wording alone changed is not sent again, and a merge can name an earlier post to send', () => {
+  const reworded = old.replace('Already sent.', 'Already sent, reworded.'), env = { RELEASE_FILES: 'seller-fit.js' };
+  expect(release({ ...env, RELEASE_COMMIT: 'Merge pull request #158 from a/b\n\nAgency: words' }, page(old), page(reworded)).posts).toEqual([]);
+  const m = release({ ...env, RELEASE_COMMIT: 'Merge pull request #158 from a/b\n\nAgency: words [notes rn-2026-12-11]' }, page(old), page(reworded));
+  expect(m.posts).toEqual(['rn-2026-12-11']); expect(m.subject).toBe('Vinterest Agency: words'); expect(m.text).toContain('Already sent, reworded.');
+});
+
 test('a push to main that is not a merge sends nothing, and with no address nothing is sent', () => {
   const run = (env) => execFileSync('node', ['scripts/release-email.mjs'], { cwd: ROOT, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
   expect(run({ RELEASE_COMMIT: 'Fix a typo' })).toContain('Not a merge');

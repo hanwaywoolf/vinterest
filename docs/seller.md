@@ -100,7 +100,7 @@ Martin answered the questions in the 11 December release notes. Each was acted o
 - **Rebuilding the list** (Q16): a visit aim where swaps come first and a same-style glass can go beside theirs.
 - **The numbers** (Q5, Q17): the rep sets the glass (4 to 9oz). Pour cost and bottle cost are worked out apart, wine
   only, against usual ranges by profile that are our estimates until Martin's figures from the trade replace them.
-- **After the visit** (Q6): the rep's own notes, what was promised, and a follow-up email put together from what was
+- **After the visit** (Q6): the rep's own notes (up to 20,000 characters), what to send as a list of items the rep adds one at a time and can edit, and a follow-up email put together from what was
   recorded. The buyer types stay as they are.
 
 ## Vinny's walkthroughs

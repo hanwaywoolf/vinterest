@@ -230,20 +230,38 @@ function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayout
       </div>)}
       {!rows.length&&<div style={{fontSize:14,fontFamily:C.P,color:T.mid}}>Nothing on the shortlist for this prospect yet.</div>}
     </_SCard>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:18}}>
+    {/* Next is narrow and the notes take the rest of the row: on an iPad the notes sat in a third of the width
+        beside an empty column (Carey, 15 Dec 2026). The email and the account lines run the full width under them. */}
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'minmax(300px,1fr) minmax(0,2fr)',gap:18,alignItems:'stretch'}}>
       <_SCard title="Next">
         <div style={lab}>Follow up on</div><input type="date" data-testid="seller-visit-next" defaultValue={v.next||''} onChange={e=>O.next(e.target.value)} style={{..._sField,width:200}}/>
-        <div style={{...lab,marginTop:14}}>What you promised to send</div><input data-testid="seller-visit-promised" defaultValue={v.promised||''} onBlur={e=>O.set2('promised',e.target.value)} placeholder="Prices for the magnums, a sample of the Riesling" style={_sField}/>
+        <div style={{...lab,marginTop:14}}>What to send in the follow-up</div><SellerSendList/>
       </_SCard>
       <_SCard title="Your notes" right={`Up to ${O.NOTE_MAX.toLocaleString()} characters`} testid="seller-visit-notes">
         <textarea data-testid="seller-visit-note" defaultValue={v.note||''} onBlur={e=>O.note(e.target.value)} rows={8} maxLength={O.NOTE_MAX} placeholder="Who was in the meeting and who decides, what they asked for, what they said about each wine, what to bring next time." style={{..._sField,resize:'vertical',lineHeight:1.5}}/>
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>Kept with the prospect, so anyone signed in sees them. Saved when you click away.</div>
       </_SCard>
-      <SellerFollowUp B={B}/>
-      <_SCard title="What goes on the account" right="To your CRM, once one is connected" testid="seller-visit-out">
+      <div style={{gridColumn:'1 / -1'}}><SellerFollowUp B={B}/></div>
+      <_SCard style={{gridColumn:'1 / -1'}} title="What goes on the account" right="To your CRM, once one is connected" testid="seller-visit-out">
         {s.lines.length?s.lines.map((l,k)=><div key={k} data-testid="seller-visit-line" style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.55}}>{l}</div>):<div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>Say what happened to a bottle and it is written here as it will go on the account.</div>}
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12,lineHeight:1.5}}>Agency keeps the result of a visit, not a pipeline. The fit stays the reasons added up until there are enough results to check it against.</div>
       </_SCard></div>
+  </div>; }
+
+/* What to send in the follow-up, as a list: type an item and add it, and the box is ready for the next; an item is
+   edited by a tap on it or its Edit, and one edited to nothing comes off the list (Carey, 15 Dec 2026). */
+function SellerSendList(){ const T=useTheme(), O=SellerOutcome, xs=O.items(), [text,setText]=React.useState(''), [at,setAt]=React.useState(-1), [draft,setDraft]=React.useState(''), box=React.useRef(null), full=xs.length>=O.ITEMS_MAX;
+  const add=()=>{ if(O.addItem(text)){ setText(''); } try{ box.current&&box.current.focus(); }catch(e){} };
+  const edit=k=>{ setAt(k); setDraft(xs[k]); }, done=()=>{ if(at>=0){ O.editItem(at,draft); setAt(-1); } }, link={..._sCaps,fontSize:'11px',color:_sAcc(),cursor:'pointer',whiteSpace:'nowrap',padding:'4px 0'};
+  return <div data-testid="seller-visit-send">
+    {!!xs.length&&<ul data-testid="seller-visit-items" style={{margin:'0 0 10px',padding:0,listStyle:'none'}}>{xs.map((x,k)=><li key={k+':'+x} data-testid="seller-visit-item" style={{display:'flex',gap:10,alignItems:'baseline',padding:'7px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
+      <span aria-hidden="true" style={{color:_sAcc(),fontSize:14,fontFamily:C.P}}>•</span>
+      {at===k?<input autoFocus data-testid="seller-visit-item-box" value={draft} maxLength={O.ITEM_MAX} onChange={e=>setDraft(e.target.value)} onBlur={done} onKeyDown={e=>{ if(e.key==='Enter') done(); if(e.key==='Escape') setAt(-1); }} style={{..._sField,flex:1,minWidth:0}}/>
+        :<span role="button" tabIndex={0} data-testid="seller-visit-item-text" onClick={()=>edit(k)} onKeyDown={e=>{ if(e.key==='Enter') edit(k); }} style={{flex:1,minWidth:0,fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.5,cursor:'text',overflowWrap:'anywhere'}}>{x}</span>}
+      {at===k?<span role="button" data-cap data-testid="seller-visit-item-done" onMouseDown={e=>e.preventDefault()} onClick={done} style={link}>Done</span>
+        :<><span role="button" tabIndex={0} data-cap data-testid="seller-visit-item-edit" onClick={()=>edit(k)} onKeyDown={e=>{ if(e.key==='Enter') edit(k); }} style={link}>Edit</span><span role="button" tabIndex={0} data-cap aria-label={'Remove '+x} data-testid="seller-visit-item-remove" onClick={()=>O.removeItem(k)} onKeyDown={e=>{ if(e.key==='Enter') O.removeItem(k); }} style={{...link,color:T.mid}}>Remove</span></>}</li>)}</ul>}
+    {full?<div style={{fontSize:13,fontFamily:C.P,color:T.mid}}>That's {O.ITEMS_MAX} items, the most the list holds.</div>
+      :<div style={{display:'flex',gap:8,alignItems:'center'}}><input ref={box} data-testid="seller-visit-item-new" value={text} maxLength={O.ITEM_MAX} onChange={e=>setText(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') add(); }} placeholder={xs.length?'Add another':'Prices for the magnums'} style={{..._sField,flex:1,minWidth:0}}/><TeamBtn small primary={!!text.trim()} onClick={add} testid="seller-visit-item-add">Add</TeamBtn></div>}
   </div>; }
 
 /* The follow-up email (Martin, 11 Dec 2026), written from the results, who they met and what was promised. */
