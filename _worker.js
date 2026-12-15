@@ -604,14 +604,27 @@ async function fetchPublic(u, accept) {
    Rendering - Edit), such a page is opened in Cloudflare's headless browser and read as it was drawn. Only ever a
    fallback for a page that came back with nothing, after robots.txt has said yes; without the pair nothing changes. */
 const RENDER_UNDER = 200, RENDER_MS = 28000;
+/* Cloudflare's browser opens only so many pages a minute, and the site reader asks for several in a row (BlueBlood's
+   menu, wine list and sitemap pages, 14 Dec 2026, failed as often as they opened). A busy answer (429, or a 5xx) is
+   waited out once, for its Retry-After up to RENDER_WAIT_MS, and tried again. */
+const RENDER_TRIES = 2, RENDER_WAIT_MS = 8000;
 async function renderPage(env, u) {
+  let d = null;
+  for (let n = 0; n < RENDER_TRIES; n++) {
+    d = await renderOnce(env, u);
+    if (!d.busy || n === RENDER_TRIES - 1) break;
+    await new Promise(ok => setTimeout(ok, Math.min(RENDER_WAIT_MS, d.wait || RENDER_WAIT_MS)));
+  }
+  const { busy, wait, ...out } = d; return out;
+}
+async function renderOnce(env, u) {
   if (!env || !env.CF_ACCOUNT_ID || !env.CF_BROWSER_TOKEN) return { why: "unset" };
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), RENDER_MS);
   try {
     const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(String(env.CF_ACCOUNT_ID).trim())}/browser-rendering/content`, { method: "POST", signal: ctl.signal,
       headers: { authorization: "Bearer " + String(env.CF_BROWSER_TOKEN).trim(), "content-type": "application/json" },
       body: JSON.stringify({ url: u.href, rejectResourceTypes: ["image", "media", "font"], gotoOptions: { waitUntil: "networkidle2", timeout: 20000 } }) });
-    if (!r.ok) return { why: "status_" + r.status };
+    if (!r.ok) return { why: "status_" + r.status, busy: r.status === 429 || r.status >= 500, wait: (Number(r.headers.get("retry-after")) || 0) * 1000 };
     const j = await r.json(), res = j && j.result, html = typeof res === "string" ? res : res && (res.html || res.content);
     if (!j || j.success === false || typeof html !== "string") return { why: "answer" };
     const fin = publicUrl((j.meta && j.meta.finalUrl) || (res && res.meta && res.meta.finalUrl) || "", u.href);
@@ -782,6 +795,19 @@ async function handleAgency(request, env) {
         body: JSON.stringify({ agency, kind: "acclaim", key, value, updated_by: who, updated_at: new Date().toISOString() }) });
       if (!r.ok) return fail(r);
       return json(200, { value: pub(value), cached: false, ...(env.AGENCY_COSTS !== "0" ? { usage: found.usage } : {}) });
+    }
+    // What each person has seen of Vinny's walkthroughs (seller-tour.js): one row per username, theirs alone.
+    if (b.op === "seen_get") {
+      const r = await db(env, `agency_notes?agency=eq.all&kind=eq.seen&key=eq.${encodeURIComponent(who)}&select=value`);
+      if (!r.ok) return fail(r);
+      return json(200, { seen: ((await r.json())[0] || {}).value || null });
+    }
+    if (b.op === "seen_set") {
+      const v = b.value && typeof b.value === "object" && !Array.isArray(b.value) ? b.value : null, ok = (x) => x === undefined || (typeof x === "string" && x.length <= 40);
+      if (!v || !ok(v.updates) || !ok(v.feedback) || Object.keys(v).some((k) => !["updates", "feedback"].includes(k))) return json(400, { error: "Bad request." });
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ agency: "all", kind: "seen", key: who, value: v, updated_by: who, updated_at: new Date().toISOString() }) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
     }
     if (b.op === "notes_save") {
       const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;

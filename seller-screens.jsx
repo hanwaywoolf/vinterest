@@ -68,7 +68,7 @@ function _SProfileBar({title,stops,at,mix,words,by,testid,phone,wordsId,kind}){ 
 /* The two profiles side by side: how the bottle list buys, and how the glass program buys. */
 function _SProfiles({phone,style}){ const P=SellerDNA.profile(), B=SellerDNA.btg(), by={rep:'Your pick',vinny:'Vinny’s read',figures:'From the list, an estimate'};
   return <div data-testid="seller-profiles" style={{display:'grid',gridTemplateColumns:phone||!B?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?22:'18px 40px',...style}}>
-    <_SProfileBar testid="seller-profile-list" wordsId="seller-dna-kind" kind={P.id} title="Bottle list" stops={SellerDNA.KINDS} at={P.at} words={P.words} by={by[P.by]} phone={phone}/>
+    <_SProfileBar testid="seller-profile-list" wordsId="seller-dna-kind" kind={P.id} title="Bottle list" stops={SellerDNA.KINDS} at={P.at} mix={P.second&&P.second.by!=='blend'?P.mix:undefined} words={P.words} by={by[P.by]+(P.second&&P.second.by!=='blend'?` · secondary: ${{rep:'your pick',vinny:'Vinny’s read',figures:'an estimate'}[P.second.by]}`:'')} phone={phone}/>
     {B&&<_SProfileBar testid="seller-profile-glass" title={`By the glass · ${B.n} pours`} wordsId="seller-dna-btg" stops={SellerDNA.BTG} at={B.at} mix={B.mix} words={B.words} by={by[B.by]} phone={phone}/>}
     <_SProfileKey P={P} B={B} phone={phone}/></div>; }
 /* What the profiles mean and how they're worked out (Carey, 11 Dec 2026): closed under the bars until asked, each
@@ -90,7 +90,7 @@ function _SProfileKey({P,B,phone}){ const T=useTheme(), [open,setOpen]=React.use
 /* How a score was reached, on its own: the six weighed parts for the next fit, the plain ledger for the earlier one. */
 function _SHow({f}){ const T=useTheme(), line={fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.6};
   if(f.v2){ const head=(t,n,testid)=><div data-testid={testid} style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10,margin:'4px 0 6px'}}><span data-cap style={{..._sCaps,color:_sAcc()}}>{t}</span><span style={{fontSize:16,fontWeight:500,fontFamily:C.P,color:n==null?T.mid:_sFit(n)}}>{n==null?'–':n}<span style={{color:T.mid,fontWeight:400,fontSize:13}}>{n==null?'':' of 100'}</span></span></div>;
-    return <div>{head('Bottle list fit',f.list,'seller-how-list')}<_SParts parts={f.parts} minus={f.minus} note={`Weighed for a ${f.profile.words} bottle list.`}/><_SPosition f={f}/>
+    return <div>{head('Bottle list fit',f.list,'seller-how-list')}<_SParts parts={f.parts} minus={f.minus} note={`Weighed for a ${f.profile.words} bottle list.`}/><_SPosition f={f}/><_SBottleSums f={f}/>
       <div style={{marginTop:16,paddingTop:12,borderTop:`1px solid ${_sLine}`}}>{head('By the glass fit',f.btg?f.btg.score:null,'seller-how-glass')}
         {f.btg?<><_SParts testid="seller-parts-glass" parts={f.btg.parts} minus={f.btg.minus} note={`Weighed for a ${f.btg.strategy.words} glass program.`}/><_SGlassSums f={f}/></>:<div style={{...line,color:T.mid}}>{f.noGlass?<span data-testid="seller-no-glass">{f.noGlass.stock!=null?<>Not a glass pour: a pour runs every night and needs {f.noGlass.min} cases behind it, and we have {f.noGlass.stock?`${f.noGlass.stock} in the warehouse and on the way`:'none in the warehouse or on the way'}.</>:<>Not a glass pour here: it would be about {TeamData.money(Math.round(f.noGlass.glass))} a glass, and their dearest {f.noGlass.kind?f.noGlass.kind+' ':''}pour is {TeamData.money(Math.round(f.noGlass.top))}.</>}</span>:SellerDNA.btg()?'Not a wine for their glass list: a sweet pour or a size other than a bottle.':'They print nothing by the glass.'}</div>}</div></div>; }
   return <div>{f.reasons.map((r,k)=><div key={k} data-testid="seller-reason" style={{display:'flex',gap:'2px 10px',flexWrap:'wrap',alignItems:'baseline',padding:'6px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
@@ -221,8 +221,21 @@ function _SGlassSums({f}){ const T=useTheme(), x=f.btg&&f.btg.sums; if(!x) retur
     <div data-cap style={{..._sCaps,fontSize:'10px',color:_sAcc(),marginBottom:8}}>The glass maths · an estimate</div>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(104px,1fr))',gap:'10px 14px'}}>
       {cell('Bottle costs them',A(x.cost))}{cell('Glass at',M(x.glass))}{cell(`Glasses, ${x.size||'a bottle'}`,x.glasses)}{cell('Cost a glass',A(x.per))}{cell('Profit a glass',`${A(x.profit)} · ${Math.round(x.margin*100)}%`)}{cell('Profit a bottle',M(x.bottle))}</div>
+    <_SCostLine f={f} kind="glass"/>
     {f.btg.replaces&&<div style={{fontSize:13,fontFamily:C.P,color:T.mid,lineHeight:1.45,marginTop:9}}>Against {TeamData.nick(f.btg.replaces)}, which they pour at {M(x.theirs)}. What they pay for that wine isn't ours to know.</div>}
     {f.btg.thin&&<div data-testid="seller-glass-thin" style={{fontSize:13,fontFamily:C.P,color:'#F2B84B',lineHeight:1.45,marginTop:6}}>Stock is thin for a pour that runs every night: check supply before offering it as one.</div>}</div>; }
+/* Cost % against what's usual for the kind of list, for the glass or the bottle, and a bottle against its glasses. */
+function _SCostLine({f,kind}){ const T=useTheme(), c=SellerFit.cost(f), v=c[kind], r=c.ranges[kind]; if(v==null) return null; const col={in:'#6FD79C',under:'#9CC9F5',over:'#F2B84B'}[c[kind+'Tone']];
+  return <div data-testid={'seller-cost-'+kind} style={{fontSize:13,fontFamily:C.P,color:T.ink2,lineHeight:1.45,marginTop:9}}>
+    <span style={{color:col,fontWeight:500}}>{kind==='glass'?'Pour cost':'Bottle cost'} {v}%</span> of the menu price before tax · usual for a {c.ranges.label} list {r[0]} to {r[1]}% <span style={{color:T.mid}}>(our estimate; their target is their own)</span>
+    {kind==='bottle'&&c.vsWord&&<div data-testid="seller-cost-vs" style={{color:T.mid,marginTop:3}}>By the glass and the bottle: {c.vsWord}.</div>}</div>; }
+/* The bottle's own sums, the twin of the glass maths. */
+function _SBottleSums({f}){ const T=useTheme(), L=f.landing; if(!L||!L.bottle) return null; const A=n=>SellerCatalogue.money(n,2), M=n=>TeamData.money(Math.round(n));
+  const cell=(l,v)=><div style={{minWidth:0}}><div data-cap style={{..._sCaps,fontSize:'10px',color:T.mid}}>{l}</div><div style={{fontSize:15,fontFamily:C.P,color:T.ink,marginTop:2}}>{v}</div></div>;
+  return <div data-testid="seller-bottle-sums" style={{marginTop:12,padding:'12px 14px',border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.03)'}}>
+    <div data-cap style={{..._sCaps,fontSize:'10px',color:_sAcc(),marginBottom:8}}>The bottle maths · an estimate</div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(104px,1fr))',gap:'10px 14px'}}>{cell('Costs them',A(f.item.price))}{cell('On their list at',M(L.bottle))}{cell('Profit a bottle',M(L.bottle/(1+((SellerMarket.get().menuTax||{}).rate||0))-f.item.price))}</div>
+    <_SCostLine f={f} kind="bottle"/></div>; }
 /* How the producer is positioned, and the agency's own word on it: one line, with the five steps a tap away. */
 function _SPosition({f}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), pos=SellerPosition.of(f.item), by={agency:'Set by you',vinny:"Vinny's estimate",figures:'Placed by its prices'}[pos.by];
   return <div data-testid="seller-position" style={{marginTop:14,paddingTop:12,borderTop:`1px solid ${_sLine}`}}>
@@ -802,7 +815,7 @@ function SellerAgencySwitch({rows}){ const T=useTheme(), acc=_sAcc(), [open,setO
 function SellerProspects({go,fresh,label,notes}){ const T=useTheme(), acc=_sAcc(), [open,setOpen]=React.useState(false), [ask,setAsk]=React.useState(null), list=SellerProspect.saved(), here=SellerProspect.openId();
   const [login,setLogin]=React.useState({user:'',pass:'',busy:false,err:null,show:false}), inC=SellerCloud.signedIn(), st=SellerProspect.shared;
   React.useEffect(()=>{ if(open&&SellerCloud.signedIn()) SellerProspect.sync(); },[open]);
-  const signIn=e=>{ e&&e.preventDefault(); setLogin(l=>({...l,busy:true,err:null})); SellerCloud.signIn(login.user,login.pass).then(()=>{ setLogin({user:'',pass:'',busy:false,err:null,show:false}); return SellerProspect.sync(); }).catch(er=>setLogin(l=>({...l,busy:false,err:(er&&er.message)||'That did not work.'}))); };
+  const signIn=e=>{ e&&e.preventDefault(); setLogin(l=>({...l,busy:true,err:null})); SellerCloud.signIn(login.user,login.pass).then(()=>{ setLogin({user:'',pass:'',busy:false,err:null,show:false}); SellerTour._asked=false; try{ window.dispatchEvent(new Event('vinterest:seller-signin')); }catch(x){} return SellerProspect.sync(); }).catch(er=>setLogin(l=>({...l,busy:false,err:(er&&er.message)||'That did not work.'}))); };
   const lin={background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,padding:'9px 10px',fontSize:'16px',fontFamily:C.P,outline:'none',width:'100%',minWidth:0};
   const pick=id=>{ setOpen(false); setAsk(null); if(SellerProspect.open(id)) go('brief'); }, day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
   const row=(id,name,note,rm)=><div key={id} data-testid="seller-prospect-row" data-id={id} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',borderTop:`1px solid ${_sLine}`,borderLeft:`2px solid ${here===id?acc:'transparent'}`}}>

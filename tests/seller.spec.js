@@ -1186,6 +1186,36 @@ test('a website with nothing readable says so and leaves the upload as it was', 
   await expect(page.getByTestId('seller-intake-list-pick')).toBeVisible();
 });
 
+test('a site drawn in the browser: its sitemap finds the menu, a slideshow is never a menu, and a busy browser is tried again', async ({ page }) => {
+  await open(page, { width: 1440, height: 900 });
+  const menu = ['APPETIZERS', 'HAMACHI USUZUKURI YELLOW TAIL, SERRANO 35', 'LOBSTER BISQUE COGNAC CREAM 24', 'PRIME STEAK TARTARE 36', 'SHORT RIB RAVIOLI 29', 'GRILLED OCTOPUS 31', 'BONE IN RIBEYE 95', 'DRY AGED STRIPLOIN 88'].join('\n');
+  const asked = []; let carte = 0;
+  await page.route('**/agency-fetch', async (route) => { const b = route.request().postDataJSON(), u = b.url; asked.push(u);
+    const page_ = (url, text, more = {}) => ({ kind: 'page', url, host: 'bloodtest.example.org', title: 'Blood Test | Home', text, links: [], ...more });
+    let hit;
+    if (/sitemap\.xml$/.test(u)) hit = page_(u, ['http://www.bloodtest.example.org/', 'http://www.bloodtest.example.org/menus', 'http://www.bloodtest.example.org/menus/a-la-carte', 'http://www.bloodtest.example.org/shop/cart', 'http://www.bloodtest.example.org/private-dining/menus', 'http://www.bloodtest.example.org/team'].join('\n2026-11-02\nweekly\n'));
+    else if (/a-la-carte$/.test(u)) hit = ++carte === 1 ? page_(u, '', { scripted: true }) : page_(u, menu, { rendered: true });
+    else if (/\/menus$/.test(u)) hit = page_(u, 'Menus\nA la Carte Wine List', { rendered: true });
+    else hit = page_('https://www.bloodtest.example.org/', ['Concept', 'Menus', 'RESERVE', '1', '2', '3', '4', '5', '6', 'Casa Test | Other Test'].join('\n'), { rendered: true });
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hit) }); });
+  const r = await page.evaluate(async () => { window.VINTEREST_SCRIPTED_WAIT = 0; const f = await SellerIntake.web('bloodtest.example.org');
+    return { menu: f.found.menu.map((x) => x.web), list: f.found.list.map((x) => x.web), notes: f.notes, dots: SellerIntake.prices('1\n2\n3\n4\n5\n6'), dishes: SellerIntake.prices('LOBSTER BISQUE 24\nTART $14') }; });
+  expect(r.dots).toBe(0); expect(r.dishes).toBe(2);
+  expect(r.menu).toEqual(['https://www.bloodtest.example.org/menus/a-la-carte']); // "carte" is never a shop's cart
+  expect(carte).toBe(2); // came back empty once, asked again
+  expect(asked.some((u) => /shop\/cart|private-dining|\/team$/.test(u))).toBe(false);
+  expect(r.list).toEqual(['https://www.bloodtest.example.org/menus/a-la-carte']); expect(r.notes.join(' ')).toContain('No separate wine list');
+  // The Worker waits out a busy browser once and tries again.
+  const path = require('path'), fs = require('fs'), worker = (await import(require('url').pathToFileURL((() => { const c = path.join(require('os').tmpdir(), `worker-render-${process.pid}.mjs`); fs.copyFileSync(path.join(__dirname, '..', '_worker.js'), c); return c; })()).href + `?t=${Date.now()}`)).default, realFetch = global.fetch; let tries = 0;
+  global.fetch = async (u, init = {}) => { const p = new URL(u);
+    if (p.hostname === 'api.cloudflare.com') { tries++; return tries === 1 ? new Response('busy', { status: 429, headers: { 'retry-after': '1' } }) : new Response(JSON.stringify({ success: true, result: '<html><body>' + menu.split('\n').map((l) => `<p>${l}</p>`).join('') + '</body></html>' }), { status: 200, headers: { 'content-type': 'application/json' } }); }
+    if (p.pathname === '/robots.txt') return new Response('', { status: 404 });
+    return new Response('<html><body><div id="app"></div><script src="/a.js"></script></body></html>', { status: 200, headers: { 'content-type': 'text/html' } }); };
+  try { const res = await worker.fetch(new Request('https://vinterest.pages.dev/agency-fetch', { method: 'POST', headers: { origin: 'https://vinterest.pages.dev', 'content-type': 'application/json', 'cf-connecting-ip': '9.7.7.7' }, body: JSON.stringify({ url: 'https://www.cheztest.example.org/menus/a-la-carte', file: true }) }), { CF_ACCOUNT_ID: 'a', CF_BROWSER_TOKEN: 't' }, { waitUntil() {} });
+    const j = await res.json(); expect(tries).toBe(2); expect(j.rendered).toBe(true); expect(j.text).toContain('LOBSTER BISQUE');
+  } finally { global.fetch = realFetch; }
+});
+
 test('beyond the wine: their spirits and beer are read, and each spirit of ours has a plain place or none', async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
   // The sample's bar hasn't been read into the test fixture's view of it unless its file carries one: both cases are honest.
@@ -1986,7 +2016,7 @@ test('Agency Priority and the aim of the visit put the shortlist in order and ne
   expect(r.local.some((x) => x.kind === 'priority' && x.key === 'w:' + r.id && x.value.incentive === 1 && x.value.margin === 1)).toBe(true); expect(r.local.some((x) => x.key.startsWith('b:') && x.value === true)).toBe(true);
   expect(r.local.some((x) => /pick/.test(JSON.stringify(x)))).toBe(false);                 // a rep's own picks stay on their device
   expect(r.after).toMatchObject({ brand: false, incentive: false, margin: false });       // a colleague taking one back takes it back here
-  expect(r.back).toBe(true); expect(r.line).toBe('Best fit first.');
+  expect(r.back).toBe(true); expect(r.line).toBe('Best fit first, glass pours a little ahead.');
   // On screen: the aim on the Brief, the switches on a wine card, the tags on the shortlist.
   await expect(page.locator('[data-testid=seller-aim]').first()).toBeVisible();
   await page.click('[data-testid=seller-aim-glass]'); await expect(page.locator('[data-testid=seller-aim]').first()).toHaveAttribute('data-aim', 'glass');
@@ -2542,4 +2572,89 @@ test('one file holds everything: a single PDF is read for the wines, the dishes,
   expect(kinds).toEqual(['bar', 'drinks', 'list', 'menu']);
   // The same file put in two boxes reads the same way.
   expect(await page.evaluate(() => SellerIntake.shared({ list: [{ name: 'a.pdf', data: 'xx' }], menu: [{ name: 'a.pdf', data: 'xx' }], drinks: [{ name: 'b.pdf', data: 'y' }] }).sort())).toEqual(['list', 'menu']);
+});
+
+test("Martin's answers of 11 December: a primary and a secondary profile, how they buy, their glass, a reserve list, rebuilding the list, pour and bottle cost, and the follow-up email", async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**chgwebmedia**', (r) => r.abort());
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('http://localhost:4173/agency/?agency=charton'); await page.waitForSelector('[data-testid=seller-root]');
+  const p = PROSPECT(); p.id = 'p-martin-11';
+  p.venue = { ...p.venue, name: 'Rabbit Test', city: 'Toronto', region: 'Ontario' };
+  p.wines = [['Sparkling', 'Pares Balta', 'Cava NV', 'sparkling', 'Penedès', 'Spain', 'Xarel-lo', '15', '75'], ['White', 'Vietti', 'Arneis Roero', 'white', 'Piedmont', 'Italy', 'Arneis', '17', '80'],
+    ['Red', 'Le Pur Fruit de Causse', 'Malbec', 'red', 'Cahors', 'France', 'Malbec', '16', '76'], ['Red', 'D. Ferrand', 'Mistral', 'red', 'Rhône', 'France', 'Grenache', '17', '80'], ['Red', 'Tawse', 'Gamay', 'red', 'Niagara', 'Canada', 'Gamay', '', '90'], ['Red', 'Produttori', 'Barbaresco', 'red', 'Piedmont', 'Italy', 'Nebbiolo', '', '160']]
+    .map(([section, producer, name, type, region, country, g, glass, bottle], k) => ({ id: 'w-n' + k, section, producer, name, vintage: type === 'sparkling' ? null : '2021', type, region, country, grapes: [g], grapes_basis: 'label', glass: glass ? '$' + glass : '', bottle: '$' + bottle }));
+  p.analysis = { at: 1, styles: Object.fromEntries(p.wines.map((w) => [w.id, { body: w.type === 'red' ? 3 : 2, acid: 3, tannin: w.type === 'red' ? 3 : 0, sweet: 1 }])), retail: {}, pairings: {}, unread: { wines: [], dishes: [] } };
+  const r = await page.evaluate((p) => { SellerProspect.put(p); const out = {};
+    out.consumer = SellerDNA.label('casual'); const h = SellerDNA.read().how; out.how = h && ['glassLo', 'spread', 'byGrape', 'emerging', 'local', 'deepRegions', 'alt', 'famList'].every((k) => k in h);
+    const w0 = SellerFit.weights().join(); SellerDNA.setSecond('fine'); const P = SellerDNA.profile();
+    out.second = P.second; out.words = P.words; out.mix = Math.round(P.mix.reduce((a, b) => a + b, 0) * 100); out.fine = P.mix[4]; out.moved = SellerFit.weights().join() !== w0;
+    SellerDNA.setSecond('none'); out.none = SellerDNA.profile().second; SellerDNA.setSecond(null);
+    // Their glass: 8oz is about 3.2 glasses a bottle, and the glass maths follows.
+    SellerMarket.setPour(8); out.glasses = SellerMarket.glasses(); const g = SellerMatch.all().find((f) => !f.out && f.btg); out.sums = g ? g.btg.sums.glasses : null; out.label = SellerMarket.glass().label; SellerMarket.setPour(null); out.back = SellerMarket.glasses();
+    // A reserve list from $100: a bottle landing there is weighed against the reserve, never called a price few guests reach.
+    SellerDNA.setReserve({ on: true, from: 100 }); const lines = SellerMatch.all().filter((f) => !f.out && f.landing && f.landing.bottle >= 100).flatMap((f) => f.parts.find((x) => x.id === 'price').lines.map((l) => l.text));
+    out.reserve = lines.some((t) => /reserve list/.test(t)); out.few = lines.some((t) => /few guests reach/.test(t)); SellerDNA.setReserve({ on: false, from: null });
+    // Rebuilding the list: the same-style rule is set aside.
+    SellerAim.set('rebuild'); out.rebuild = SellerFit.rebuild(); out.twinLines = SellerMatch.all().filter((f) => f.btg).flatMap((f) => f.btg.parts.flatMap((x) => x.lines)).filter((l) => /never beside it|could only take its place/.test(l.text)).length; SellerAim.set('fit');
+    const f = SellerMatch.all().find((x) => !x.out && x.btg); out.cost = f ? SellerFit.cost(f) : null;
+    // The follow-up email from what was recorded.
+    const B = SellerMatch.brief(), rows = SellerOutcome.rows(B); if (rows[0]) SellerOutcome.set(rows[0].id, 'listed'); if (rows[1]) SellerOutcome.set(rows[1].id, 'thinking');
+    SellerOutcome.set2('buyer', 'Sam Rivers'); SellerOutcome.set2('promised', 'prices for the magnums'); SellerOutcome.note('Private: the GM decides.'); out.email = SellerOutcome.email(B);
+    SellerOutcome.setInclude(true); out.withNotes = SellerOutcome.email(B).body; out.names = rows.slice(0, 2).map((x) => x.name); return out; }, p);
+  expect(r.consumer).toBe('Consumer Led'); expect(r.how).toBe(true);
+  expect(r.second).toEqual({ id: 'fine', by: 'rep' }); expect(r.words).toMatch(/, with Prestige & Exclusivity$/); expect(r.mix).toBe(100); expect(r.fine).toBeCloseTo(0.3); expect(r.moved).toBe(true); expect(r.none).toBe(null);
+  expect(r.glasses).toBeCloseTo(3.2, 1); expect(r.label).toBe('8oz'); if (r.sums != null) expect(r.sums).toBeCloseTo(3.2, 1); expect(r.back).toBe(5);
+  expect(r.reserve).toBe(true); expect(r.few).toBe(false);
+  expect(r.rebuild).toBe(true); expect(r.twinLines).toBe(0);
+  if (r.cost) { expect(r.cost.ranges.glass.length).toBe(2); expect(typeof r.cost.glass).toBe('number'); }
+  expect(r.email.subject).toBe('Following up on our tasting at Rabbit Test'); expect(r.email.body).toMatch(/^Hi Sam,/);
+  if (r.names[0]) expect(r.email.body).toContain(r.names[0]); expect(r.email.body).toContain("I'll send prices for the magnums.");
+  expect(r.email.body).not.toContain('Private'); expect(r.withNotes).toContain('Private: the GM decides.'); expect(r.email.mailto).toMatch(/^mailto:/);
+  // On screen: the secondary row, how they buy, their glass and the reserve, on the DNA card's full read.
+  await page.evaluate(() => { SellerDNA.setView('full'); SellerMatch._tell(); });
+  await expect(page.getByTestId('seller-dna-second-row')).toBeVisible(); await expect(page.getByTestId('seller-dna-how')).toContainText('Price structure');
+  await page.locator('[data-testid=seller-pour-pick][data-size="6"]').click(); await expect(page.getByTestId('seller-pour-line')).toContainText('6oz pours');
+  await page.getByTestId('seller-reserve-on').click(); await expect(page.getByTestId('seller-reserve-line')).toContainText('weighed against the reserve');
+  await page.getByTestId('seller-tab-visit').click(); await expect(page.getByTestId('seller-followup-body')).toContainText('Hi Sam');
+  expect(errors).toEqual([]);
+});
+
+test("Vinny's walkthroughs: a signed-in person is offered what's new and the notes others left, taken to each, and not asked again", async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const rows = [{ id: '11111111-1111-1111-1111-111111111111', note: 'The score here should say why.', status: 'open', tab: 'shortlist', target: 'seller-score', snippet: '', context: { prospect: 'Eloise', agency: 'Authentic Wines & Spirits' }, added_by: 'martin', created_at: '2026-12-11T10:00:00Z' },
+    { id: '22222222-2222-2222-2222-222222222222', note: 'On the internal page.', status: 'open', tab: 'release-notes', target: 'n-martin li 7', snippet: 'Question 16', context: {}, added_by: 'martin', created_at: '2026-12-11T11:00:00Z' },
+    { id: '33333333-3333-3333-3333-333333333333', note: 'My own note.', status: 'open', tab: 'brief', target: 'seller-dna', snippet: '', context: {}, added_by: 'carey', created_at: '2026-12-12T11:00:00Z' }];
+  let seen = null; const sets = [];
+  await page.route('**/agency-api', async (route) => { const b = JSON.parse(route.request().postData()); let j = { ok: true };
+    if (b.op === 'login') j = { user: 'carey' }; else if (b.op === 'feedback_list') j = { feedback: rows }; else if (b.op === 'seen_get') j = { seen }; else if (b.op === 'seen_set') { seen = b.value; sets.push(b.value); }
+    else if (b.op === 'feedback_set') { const x = rows.find((r) => r.id === b.id); x.status = b.status; } else if (b.op === 'index') j = { prospects: [] }; else if (b.op === 'notes_list') j = { notes: [] };
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) }); });
+  await page.addInitScript(() => { localStorage.setItem('vagency_login_v1', JSON.stringify({ user: 'carey', pass: 'x' })); });
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-root]');
+  const texts = page.locator('[data-testid=seller-notice-text]');
+  await expect(texts).toHaveCount(2); await expect(texts.nth(0)).toContainText('Agency has changed'); await expect(texts.nth(1)).toContainText('Martin left 2 new notes: 1 in the app and 1 on the internal page');
+  // The notes: taken to the shortlist, the part lit up, the note shown; Done clears it; the internal page's note links there.
+  await page.locator('[data-testid=seller-notice-go]').nth(1).click();
+  await expect(page.getByTestId('seller-tour')).toHaveAttribute('data-kind', 'notes'); await expect(page.getByTestId('seller-tour-note')).toHaveText('The score here should say why.');
+  await expect(page.getByTestId('seller-tab-shortlist')).toHaveAttribute('aria-selected', 'true'); await expect(page.getByTestId('seller-tour-light')).toBeVisible();
+  await page.getByTestId('seller-tour-done').click(); await expect(page.getByTestId('seller-tour-note')).toHaveText('On the internal page.'); expect(rows[0].status).toBe('done');
+  await expect(page.getByTestId('seller-tour-page')).toHaveAttribute('href', /internal\.vinterest\.team/);
+  await page.getByTestId('seller-tour-next').click(); await expect(page.getByTestId('seller-tour')).toHaveCount(0);
+  // What's new: a step a tab at a time, each with what to look at, and the last one ends it.
+  await page.locator('[data-testid=seller-notice-go]').first().click();
+  const n = await page.evaluate(() => SellerTour.fresh().length); expect(n).toBeGreaterThan(3);
+  await expect(page.getByTestId('seller-tour-title')).toHaveText('A primary and a secondary profile'); await expect(page.getByTestId('seller-tour-review')).not.toBeEmpty();
+  for (let k = 1; k < n; k++) await page.getByTestId('seller-tour-next').click();
+  await expect(page.getByTestId('seller-tab-visit')).toHaveAttribute('aria-selected', 'true'); await page.getByTestId('seller-tour-next').click(); await expect(page.getByTestId('seller-tour')).toHaveCount(0);
+  expect(seen).toMatchObject({ updates: await page.evaluate(() => SellerTour.latest()), feedback: '2026-12-11T11:00:00Z' });
+  // Not asked again, on this device or another.
+  await page.evaluate(() => localStorage.removeItem('vagency_seen_v1')); await page.reload(); await page.waitForSelector('[data-testid=seller-root]'); await page.waitForTimeout(2500);
+  await expect(page.locator('[data-testid=seller-notice-text]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the Worker keeps what each person has seen of the walkthroughs as theirs alone, in its own shape', async () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', '_worker.js'), 'utf8');
+  expect(src).toMatch(/op === "seen_get"[\s\S]{0,200}key=eq\.\$\{encodeURIComponent\(who\)\}/); expect(src).toMatch(/kind: "seen", key: who/);
+  const sql = require('fs').readFileSync(require('path').join(__dirname, '..', 'supabase', 'migrations', '0023_agency_seen.sql'), 'utf8'); expect(sql).toContain("'seen'");
 });

@@ -234,7 +234,7 @@ const SellerMatch = {
   _stamp(){ return [TeamData.get(),SellerCatalogue.data(),this._retailKey(),this._fitKey()]; },
   /* What the next fit also turns on: the kind of restaurant (the rep's word or Vinny's; the figures' own follows the
      list) and the producers' positions as corrected. */
-  _fitKey(){ if(!this.v2()) return ''; try{ const d=SellerProspect.noted('dna'); return [SellerProspect.noted('kind')||'',SellerProspect.noted('btg')||'',(d&&d.v&&d.v.kind)||'',typeof SellerPosition!=='undefined'?SellerPosition.rev:0,typeof SellerAcclaim!=='undefined'?SellerAcclaim.rev:0].join('|'); }catch(e){ return ''; } },
+  _fitKey(){ if(!this.v2()) return ''; try{ const d=SellerProspect.noted('dna'); const rs=SellerProspect.noted('reserve'), am=SellerProspect.noted('aim'); return [am&&am.id==='rebuild'?'rebuild':'',SellerProspect.noted('kind')||'',SellerProspect.noted('kind2')||'',(d&&d.v&&d.v.second)||'',SellerProspect.noted('pour')||'',rs?JSON.stringify(rs):'',SellerProspect.noted('btg')||'',(d&&d.v&&d.v.kind)||'',typeof SellerPosition!=='undefined'?SellerPosition.rev:0,typeof SellerAcclaim!=='undefined'?SellerAcclaim.rev:0].join('|'); }catch(e){ return ''; } },
   /* Wines the market's retail shops carry on their general list (SellerMarket.retail: its codes and its name). A
      restaurant that wants what the shops don't have rules them out, so the rep can leave them out for a prospect:
      kept with the prospect, wines only (a spirit on the shelf at every shop still belongs on a back bar). */
@@ -500,7 +500,7 @@ const SellerMatch = {
     const sup=SellerCatalogue.supply(i); if(sup.k==='now') add(sup.n>=5?6:3,sup.line,'sheet'); else if(sup.k==='transit') add(1,sup.line,'sheet'); else if(sup.k==='store') add(-2,'LCBO stores only: nothing in the agency warehouse','sheet'); else add(-8,sup.line,'sheet');
     if(i.basis.grapes!=='sheet'&&!sh.lead) add(-4,'The sheet gives no grapes, so less of this could be checked','sheet');
     // A price few guests reach: above nine in ten of their bottles.
-    if(G&&std&&!sweet&&p90&&L.bottle>p90) add(-this.TOP_PTS,`Lands above nine in ten of their bottles, a price few guests reach`,'list');
+    if(G&&std&&!sweet&&p90&&L.bottle>p90&&!(SellerDNA.reserve().on&&L.bottle>=SellerDNA.reserve().from)) add(-this.TOP_PTS,`Lands above nine in ten of their bottles, a price few guests reach`,'list');
     // Only a wine that can be poured by the glass is one to lead with, where they pour by the glass at all.
     const raw=30+reasons.reduce((a,r)=>a+r.pts,0); if(G&&fills.length&&gls.length&&!sweet&&!fills.some(o=>o.kind==='glass')&&raw>=this.LEAD) add(this.LEAD-1-Math.min(99,raw),'Not a by-the-glass wine here, so not one to lead with','list');
     const openPts=reasons.filter(r=>r.pts>0).reduce((a,r)=>a+r.pts,0), score=fills.length?Math.max(0,Math.min(99,30+reasons.reduce((a,r)=>a+r.pts,0))):Math.max(0,Math.min(45,20+reasons.reduce((a,r)=>a+r.pts,0)));
