@@ -632,11 +632,14 @@ test('the internal page lists every restaurant with its links and counts, and st
   expect(await notes.evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);   // never a running cost or a model
   { const fs = require('node:fs'), path = require('node:path'), dist = path.join(__dirname, '..', 'site-teams-dist');
     expect(fs.existsSync(path.join(dist, 'internal'))).toBe(false); expect(fs.existsSync(path.join(dist, '_internal-notes.html'))).toBe(false); }
-  // Agency opens on Martin's list, then the agencies and prospects, the buying proposal and the release notes.
+  // Agency opens on the latest release notes (earlier posts folded under them), then Martin's list, the agencies and prospects and the buying proposal.
   await expect(page.locator('[data-view="agency"] > section')).toHaveCount(4);
-  expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['martin', 'agency-book', 'buying', 'agency-notes']);
+  expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['agency-notes', 'martin', 'agency-book', 'buying']);
   await expect(page.locator('#m-tasks ol > li')).toHaveCount(5); await expect(page.locator('#b-ask ol > li')).toHaveCount(6);
-  await expect(page.locator('[data-backlog] a')).toHaveCount(61); await expect(page.locator('[data-waiting]')).toHaveText('61');   // nothing answered where the notes can't be reached
+  await expect(page.locator('[data-backlog] a')).toHaveCount(45); await expect(page.locator('[data-waiting]')).toHaveText('45');   // 61 less the 16 the page itself says are settled; nothing answered where the notes can't be reached
+  await expect(page.locator('#agency-notes > .in-date')).toHaveCount(1); await expect(page.locator('#rn-older')).not.toHaveAttribute('open', ''); await expect(page.locator('#rn-older .in-date').first()).toBeHidden();
+  await page.locator('[data-filter] [data-f="closed"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(16); await expect(page.locator('[data-backlog] a').first()).toContainText('Read and answered, 11 December');
+  await page.locator('[data-backlog] a', { hasText: 'Thin stock' }).click(); await expect(page.locator('#rn-older')).toHaveAttribute('open', ''); await page.locator('[data-filter] [data-f="open"]').click();
   await expect(seller.locator('[data-agency]')).toHaveCount(2); await expect(seller).toContainText('Charton Hobbs'); await expect(seller.locator('tr[data-sample]')).toContainText('Eloise');
   await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Led', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
   expect(await page.locator('[data-view="agency"]').evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);
@@ -668,19 +671,20 @@ test('a right click on the release notes leaves a note where it was made', async
     return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
   await page.goto(`${BASE}/internal`);
   const notes = page.locator('[data-notes="agency"]');
+  await page.locator('#rn-older > summary').click();   // the earlier posts, where these questions are
   // A note already left shows on its question, with who wrote it, and the bar counts it.
   const q1 = notes.locator('#n-martin ol > li').first();
   await expect(q1.locator('.in-said')).toContainText('Fine dining should weigh exclusivity at 20.'); await expect(q1.locator('.in-said')).toContainText('martin');
   await expect(page.locator('#in-notebar')).toContainText('1 open note'); await expect(page.locator('#in-notebar')).toContainText('Right-click');
   // Martin's list counts what is waiting, and the backlog shows each item with where it stands and the latest answer.
-  await expect(page.locator('[data-waiting]')).toHaveText('60'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
-  await expect(page.locator('[data-backlog] a')).toHaveCount(60);
+  await expect(page.locator('[data-waiting]')).toHaveText('44'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
+  await expect(page.locator('[data-backlog] a')).toHaveCount(44);
   await page.locator('[data-filter] [data-f="answered"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(1);
   await expect(page.locator('[data-backlog] a')).toContainText('The weights by kind of restaurant'); await expect(page.locator('[data-backlog] a')).toContainText('Fine dining should weigh exclusivity at 20.');
   // The prospects in the shared space, a row each under the sample.
   await expect(page.locator('tr[data-prospect]')).toContainText('Fat Rabbit'); await expect(page.locator('tr[data-prospect]')).toContainText('92 wines');
   // A task takes an answer from its button, filed as a task.
-  const t2 = page.locator('#m-tasks ol > li').nth(1); await t2.locator('.in-reply').click();
+  const t2 = page.locator('#m-tasks ol > li').nth(1); await t2.locator('.in-reply').first().click();
   await expect(page.locator('[data-notebox]')).toContainText('Task 2: Check Fat Rabbit.'); await page.locator('[data-notebox] [data-cancel]').click();
   // A right click on the seventh question opens the box, naming it; an empty note isn't sent.
   const q7 = notes.locator('#n-martin ol > li').nth(6);
@@ -701,6 +705,10 @@ test('a right click on the release notes leaves a note where it was made', async
   await q1.locator('[data-done]').click(); await expect(q1).toHaveAttribute('data-state', 'closed'); await expect(q1.locator('.in-said .was')).toContainText('Fine dining should weigh'); await expect(q1.locator('[data-done]')).toHaveCount(0);
   expect(sent.find((b) => b.op === 'set')).toEqual({ op: 'set', id: kept[0].id, status: 'done' });
   await expect(notes.locator('#n-martin ol > li')).toHaveCount(19);   // the notes are never counted as questions
+  // A task with nothing more to say is closed with a reason, kept under it; one the page itself says is settled has no buttons.
+  await t2.locator('[data-shut]').click(); await expect(box).toContainText('Closing: Task 2'); await box.locator('textarea').fill('Checked on a call.'); await box.locator('button[type=submit]').click();
+  await expect(t2).toHaveAttribute('data-state', 'closed'); await expect(t2.locator('.in-said .was')).toContainText('Checked on a call.'); await expect(t2.locator('[data-shut]')).toHaveCount(0);
+  const t1 = page.locator('#m-tasks ol > li').first(); await expect(t1).toHaveAttribute('data-state', 'closed'); await expect(t1.locator('.in-st')).toContainText('Read and answered'); await expect(t1.locator('.in-reply')).toHaveCount(0);
 });
 
 // The internal page sits behind a username and password (the INTERNAL_USERS secret), at internal.vinterest.team.

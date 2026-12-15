@@ -53,7 +53,8 @@ body.in { background: var(--dark); color: #fff; }
 .in-back { margin: 12px 24px 24px; border: 1px solid var(--dline); } .in-back a { display: grid; grid-template-columns: 84px minmax(0, 5fr) minmax(0, 6fr) 160px; gap: 14px; align-items: baseline; padding: 12px 14px; border-top: 1px solid var(--dline); color: #fff; text-decoration: none; font-size: 15px; font-weight: 300; line-height: 1.45; } .in-back a:first-child { border-top: 0; } .in-back a:hover { background: rgba(255,255,255,.04); }
 .in-back .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); } .in-back .r { color: var(--dim); overflow-wrap: anywhere; } .in-back .r b { color: #fff; font-weight: 400; } .in-back .none { padding: 14px; color: var(--dim); font-weight: 300; font-size: 14px; }
 .in-st { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; white-space: nowrap; } .in-st.open { color: #e0b64a; } .in-st.answered { color: #7fd69a; } .in-st.closed { color: var(--dim); }
-.in-ask ol li .in-st { display: block; margin-top: 10px; } .in-reply { display: inline-block; margin-top: 10px; background: none; border: 1px solid #e0b64a; color: #e0b64a; font: 500 11px/1 Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 9px 12px; cursor: pointer; } .in-reply:hover { background: #e0b64a; color: #111; }
+.in-ask ol li .in-st { display: block; margin-top: 10px; white-space: normal; } .in-ask ol li[data-state=closed] { opacity: .55; } .in-reply.shut { margin-left: 8px; border-color: var(--dline); color: var(--dim); }
+.in-older > summary { cursor: pointer; list-style: none; margin: 8px 24px 24px; padding: 14px 16px; border: 1px solid var(--dline); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #e0b64a; } .in-older > summary::-webkit-details-marker { display: none; } .in-older[open] > summary { color: var(--dim); } .in-reply { display: inline-block; margin-top: 10px; background: none; border: 1px solid #e0b64a; color: #e0b64a; font: 500 11px/1 Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 9px 12px; cursor: pointer; } .in-reply:hover { background: #e0b64a; color: #111; }
 .in-said div.was { opacity: .6; } .in-ask.one ol { grid-template-columns: 1fr; } .in-ask.one ol li:first-child { grid-column: auto; }
 /* Agencies and prospects. */
 .in-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--dline); border-top: 1px solid var(--dline); } .in-book > div { background: var(--dark); padding: 18px 24px 20px; } .in-book h3 { font-size: 20px; font-weight: 700; margin: 0 0 2px; } .in-book p { margin: 0 0 12px; color: var(--dim); font-weight: 300; font-size: 14px; }
@@ -93,11 +94,11 @@ body.in { background: var(--dark); color: #fff; }
     <div class="eyebrow" id="in-hi" data-default="Restaurants and demos">Restaurants and demos</div>
   </section>
   <!--view:agency--><div data-view="agency">
-    <div class="in-view-h"><h1>Agency, <em>in one place.</em></h1><p>What's waiting on Martin, the agencies and the prospects loaded so far, what we're proposing next and what has shipped. Restaurants and their Teams demos are on the Teams page.</p></div>
+    <div class="in-view-h"><h1>Agency, <em>in one place.</em></h1><p>What changed most recently, what's waiting on Martin, the agencies and the prospects loaded so far, and what we're proposing next. Restaurants and their Teams demos are on the Teams page.</p></div>
+    %%NOTES%%
     %%DESK%%
     %%BOOK%%
     %%BUYING%%
-    %%NOTES%%
   </div><!--/view:agency-->
   <!--view:teams--><div data-view="teams">
     <div class="in-view-h"><h1>Every restaurant, <em>in one place.</em></h1>
@@ -168,18 +169,22 @@ body.in { background: var(--dark); color: #fff; }
       var inside = kind(u) === 'figure' || kind(u) === 'li' || kind(u) === 'stat'; (inside ? u : u.parentNode).insertBefore(said, inside ? null : u.nextSibling); });
     // The backlog: every task and question, where it stands and the latest answer.
     var tally = { open: 0, answered: 0, closed: 0 }, rows = [];
-    asks.forEach(function (u) { var mine = by[keyOf(u)] || [], state = !mine.length ? 'open' : mine.some(function (n) { return n.status === 'open'; }) ? 'answered' : 'closed', last = mine[mine.length - 1];
+    asks.forEach(function (u) { var mine = by[keyOf(u)] || [], fixed = u.getAttribute('data-closed'), state = fixed != null ? 'closed' : !mine.length ? 'open' : mine.some(function (n) { return n.status === 'open'; }) ? 'answered' : 'closed', last = mine[mine.length - 1];
       tally[state]++; u.setAttribute('data-state', state);
-      var st = document.createElement('span'); st.className = 'in-st ' + state; st.textContent = LABEL[state]; u.appendChild(st);
-      if (live) { var go = document.createElement('button'); go.type = 'button'; go.className = 'in-reply'; go.textContent = mine.length ? 'Add to it' : 'Answer'; go.onclick = function () { ask(u); }; u.appendChild(go); }
-      rows.push({ u: u, state: state, last: last }); });
+      var st = document.createElement('span'); st.className = 'in-st ' + state; st.textContent = LABEL[state] + (fixed ? ' · ' + fixed : ''); u.appendChild(st);
+      if (live && fixed == null) { var go = document.createElement('button'); go.type = 'button'; go.className = 'in-reply'; go.textContent = mine.length ? 'Add to it' : 'Answer'; go.onclick = function () { ask(u); }; u.appendChild(go);
+        // Closing one with nothing more to say: the reason is kept under it as a closed note.
+        if (state === 'open') { var shut = document.createElement('button'); shut.type = 'button'; shut.className = 'in-reply shut'; shut.textContent = 'Close it'; shut.setAttribute('data-shut', ''); shut.onclick = function () { ask(u, true); }; u.appendChild(shut); } }
+      rows.push({ u: u, state: state, last: last, fixed: fixed }); });
+    rows = rows.filter(function (r) { return group(r.u) === 'm-tasks'; }).concat(rows.filter(function (r) { return group(r.u) !== 'm-tasks'; }));   // tasks lead, then the questions newest post first
     if (back) { back.textContent = ''; var show = rows.filter(function (r) { return filter === 'all' || r.state === filter; });
       show.forEach(function (r) { var a = document.createElement('a'), task = group(r.u) === 'm-tasks'; a.href = '#'; a.setAttribute('data-item', keyOf(r.u)); a.setAttribute('data-state', r.state);
         a.innerHTML = '<span class="k"></span><span class="t"></span><span class="r"></span><span class="in-st ' + r.state + '"></span>';
-        a.children[0].textContent = task ? 'Task' : section(r.u) === 'Questions for Martin' ? 'Buying' : 'Scoring'; a.children[1].textContent = say(r.u.querySelector('b')).replace(/\.$/, '');
+        a.children[0].textContent = task ? 'Task' : section(r.u) === 'Questions for Martin' ? 'Buying' : /^rn-/.test(group(r.u)) ? 'To test' : 'Scoring'; a.children[1].textContent = (say(r.u.querySelector('b')) || say(r.u).slice(0, 60)).replace(/\.$/, '');
         if (r.last) { var w = document.createElement('b'); w.textContent = (r.last.added_by || 'Someone') + ', ' + when(r.last.created_at) + ': '; a.children[2].appendChild(w); a.children[2].appendChild(document.createTextNode(r.last.note.length > 150 ? r.last.note.slice(0, 147) + '…' : r.last.note)); }
+        else if (r.fixed) a.children[2].textContent = r.fixed;
         a.children[3].textContent = LABEL[r.state];
-        a.onclick = function (e) { e.preventDefault(); r.u.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+        a.onclick = function (e) { e.preventDefault(); reveal(r.u); r.u.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
         back.appendChild(a); });
       if (!show.length) { var none = document.createElement('div'); none.className = 'none'; none.textContent = filter === 'open' ? 'Nothing is waiting on you.' : 'Nothing here yet.'; back.appendChild(none); }
       [].forEach.call(root.querySelectorAll('[data-filter] button'), function (b) { var f = b.getAttribute('data-f'); b.setAttribute('aria-pressed', String(f === filter)); b.textContent = (f === 'all' ? 'All' : f === 'open' ? 'Waiting' : LABEL[f]) + ' · ' + (f === 'all' ? rows.length : tally[f]); }); }
@@ -187,17 +192,18 @@ body.in { background: var(--dark); color: #fff; }
     if (w) w.textContent = tally.open; if (t) t.textContent = 'waiting on you · ' + tally.answered + ' answered · ' + tally.closed + ' closed';
     if (bar) { bar.querySelector('[data-count]').textContent = open.length ? open.length + ' open note' + (open.length > 1 ? 's' : '') : 'No notes yet'; bar.querySelector('[data-toggle]').hidden = !open.length; }
   }
-  function ask(u) { if (box) return; var key = keyOf(u);
+  function ask(u, shut) { if (box) return; var key = keyOf(u);
     box = document.createElement('div'); box.className = 'in-box'; box.setAttribute('data-notebox', '');
     box.innerHTML = '<form><h4>Your note</h4><p></p><textarea maxlength="40000" placeholder="What do you think? A figure to change, a yes or no, anything."></textarea><div class="row"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" data-cancel>Cancel</button><span class="err" role="alert"></span></div></form>';
-    box.querySelector('p').textContent = 'On: ' + words(u);
+    box.querySelector('p').textContent = (shut ? 'Closing: ' : 'On: ') + words(u);
+    if (shut) { box.querySelector('h4').textContent = 'Close it'; box.querySelector('textarea').placeholder = 'Why it is closed: done, no longer needed, covered somewhere else.'; box.querySelector('[type=submit]').textContent = 'Close it'; }
     var ta = box.querySelector('textarea'), err = box.querySelector('.err'), close = function () { if (box) { box.remove(); box = null; } };
     box.querySelector('[data-cancel]').onclick = close; box.onmousedown = function (e) { if (e.target === box) close(); };
     box.onkeydown = function (e) { if (e.key === 'Escape') close(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) box.querySelector('form').requestSubmit(); };
     box.querySelector('form').onsubmit = function (e) { e.preventDefault(); var text = ta.value.trim(); if (!text) { err.textContent = 'Write a note first.'; return; }
       var go = box.querySelector('[type=submit]'); go.disabled = true; err.textContent = '';
       api({ op: 'add', note: text, target: key, snippet: words(u), section: section(u), screen: innerWidth + '×' + innerHeight })
-        .then(function (r) { notes.push({ id: r.id, note: text, status: 'open', target: key, added_by: r.added_by || me, created_at: r.created_at || new Date().toISOString() }); close(); draw(); })
+        .then(function (r) { var n = { id: r.id, note: text, status: 'open', target: key, added_by: r.added_by || me, created_at: r.created_at || new Date().toISOString() }; notes.push(n); close(); if (shut) setDone(n, true); else draw(); })
         .catch(function (x) { go.disabled = false; err.textContent = x.message; }); };
     document.body.appendChild(box); ta.focus(); }
   var unitAt = function (el) { if (!el || !el.closest || el.closest('.in-mark, .in-said, .in-box, a, button')) return null; var u = el.closest('[data-unit]'); return u && root.contains(u) ? u : null; };
@@ -209,6 +215,10 @@ body.in { background: var(--dark); color: #fff; }
     root.addEventListener('touchend', stop); root.addEventListener('touchcancel', stop);
     if (bar) bar.querySelector('[data-toggle]').onclick = function () { var off = root.classList.toggle('nomarks'); this.textContent = off ? 'Show them' : 'Hide them'; }; }
   [].forEach.call(root.querySelectorAll('[data-filter] button'), function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); draw(); }; });
+  // Earlier release notes are folded under the latest post: a link or a backlog row that lands inside opens them.
+  function reveal(el) { var d = el && el.closest && el.closest('details'); if (d) d.open = true; }
+  var landed = function () { var el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (el && root.contains(el)) { reveal(el); el.scrollIntoView({ block: 'start' }); } };
+  addEventListener('hashchange', landed); landed();
   draw();
   api({ op: 'list' }).then(function (r) { notes = r.notes || []; me = r.user || ''; arm(); draw(); }).catch(function () {});
   // The prospects in Agency's shared space, a row each under the built-in sample.
