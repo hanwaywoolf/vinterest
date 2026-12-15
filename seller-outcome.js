@@ -38,7 +38,7 @@ const SellerOutcome={
   /* One bottle's result. Picking the same result again clears it; a reason only stays with a No. */
   set(id,r){ const v=this.get(), was=v.bottles[id]; if(was&&was.r===r){ delete v.bottles[id]; } else v.bottles[id]={r,why:r==='no'&&was?was.why||null:null}; this._save(v); },
   why(id,k){ const v=this.get(); if(v.bottles[id]&&v.bottles[id].r==='no'){ v.bottles[id].why=v.bottles[id].why===k?null:k; this._save(v); } },
-  NOTE_MAX:4000,
+  NOTE_MAX:20000,
   note(text){ const v=this.get(); v.note=String(text||'').slice(0,this.NOTE_MAX); this._save(v); },
   /* The rep's own notes beyond the one line (Martin, 11 Dec 2026: reps need a place to add their own, and the
      follow-up email with all the notes matters most): who they met, what they promised to send, and the email. */

@@ -230,7 +230,9 @@ function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayout
       </div>)}
       {!rows.length&&<div style={{fontSize:14,fontFamily:C.P,color:T.mid}}>Nothing on the shortlist for this prospect yet.</div>}
     </_SCard>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:18}}>
+    {/* Next is narrow and the notes take the rest of the row: on an iPad the notes sat in a third of the width
+        beside an empty column (Carey, 15 Dec 2026). The email and the account lines run the full width under them. */}
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'minmax(260px,1fr) minmax(0,2.2fr)',gap:18,alignItems:'stretch'}}>
       <_SCard title="Next">
         <div style={lab}>Follow up on</div><input type="date" data-testid="seller-visit-next" defaultValue={v.next||''} onChange={e=>O.next(e.target.value)} style={{..._sField,width:200}}/>
         <div style={{...lab,marginTop:14}}>What you promised to send</div><input data-testid="seller-visit-promised" defaultValue={v.promised||''} onBlur={e=>O.set2('promised',e.target.value)} placeholder="Prices for the magnums, a sample of the Riesling" style={_sField}/>
@@ -239,8 +241,8 @@ function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayout
         <textarea data-testid="seller-visit-note" defaultValue={v.note||''} onBlur={e=>O.note(e.target.value)} rows={8} maxLength={O.NOTE_MAX} placeholder="Who was in the meeting and who decides, what they asked for, what they said about each wine, what to bring next time." style={{..._sField,resize:'vertical',lineHeight:1.5}}/>
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>Kept with the prospect, so anyone signed in sees them. Saved when you click away.</div>
       </_SCard>
-      <SellerFollowUp B={B}/>
-      <_SCard title="What goes on the account" right="To your CRM, once one is connected" testid="seller-visit-out">
+      <div style={{gridColumn:'1 / -1'}}><SellerFollowUp B={B}/></div>
+      <_SCard style={{gridColumn:'1 / -1'}} title="What goes on the account" right="To your CRM, once one is connected" testid="seller-visit-out">
         {s.lines.length?s.lines.map((l,k)=><div key={k} data-testid="seller-visit-line" style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.55}}>{l}</div>):<div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>Say what happened to a bottle and it is written here as it will go on the account.</div>}
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12,lineHeight:1.5}}>Agency keeps the result of a visit, not a pipeline. The fit stays the reasons added up until there are enough results to check it against.</div>
       </_SCard></div>
