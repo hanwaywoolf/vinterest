@@ -63,7 +63,7 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_FROM: ${{ vars.RESEND_FROM }}
-          RELEASE_TO: ${{ vars.RELEASE_TO }}
+          RELEASE_TO: ${{ vars.RELEASE_TO || 'martin@vinterest.app' }}
           NOTIFY_REPLY_TO: ${{ vars.NOTIFY_REPLY_TO }}
           RELEASE_COMMIT: ${{ github.event.head_commit.message }}
         run: |

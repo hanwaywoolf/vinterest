@@ -59,3 +59,24 @@ test('a push to main that is not a merge sends nothing, and with no address noth
   expect(run({ RELEASE_COMMIT: 'Fix a typo' })).toContain('Not a merge');
   const out = run({ RELEASE_COMMIT: 'Merge pull request #1 from a/b\n\nX' }); expect(out).toContain('Nothing sent'); expect(out).toContain('RELEASE_TO');
 });
+
+// A note left in feedback is emailed to whoever reads it (feedbackEmail in _worker.js and site/teams/_worker.js).
+test('a note Martin leaves in Agency or on the internal page is emailed to Carey; her own are not, and nothing is sent without a key', async () => {
+  const load = async (file, tag) => { const c = path.join(os.tmpdir(), `worker-${tag}-${process.pid}.mjs`); fs.copyFileSync(path.join(ROOT, file), c); return (await import(require('url').pathToFileURL(c).href + `?t=${Date.now()}`)).default; };
+  const agency = await load('_worker.js', 'fbmail'), site = await load('site/teams/_worker.js', 'fbmail-site'), mails = [], real = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => { if (String(u).includes('api.resend.com')) { mails.push(JSON.parse(init.body)); return new Response('{}', { status: 200 }); }
+    return new Response(JSON.stringify([{ id: '11111111-2222-4333-8444-555555555555', created_at: 't' }]), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  const basic = (a) => ({ authorization: 'Basic ' + Buffer.from(a).toString('base64') }), db = { SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
+  const env = { ...db, AGENCY_USERS: '{"carey":"pw-one-1","martin":"pw-two-2"}', INTERNAL_USERS: '{"carey":"pw-one-1","martin":"pw-two-2"}', RESEND_API_KEY: 're_x' };
+  const add = (auth, e = env) => agency.fetch(new Request('https://vinterest.pages.dev/agency-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...basic(auth) }, body: JSON.stringify({ op: 'feedback_add', note: 'The glass price <b>looks</b> high.', tab: 'short', snippet: 'About $18 a glass', context: { tabName: 'Shortlist', prospect: 'Canoe Restaurant', agency: 'Charton Hobbs' } }) }), e, { waitUntil() {} });
+  try {
+    expect((await add('martin:pw-two-2')).status).toBe(200); expect(mails.length).toBe(1);
+    expect(mails[0].to).toEqual(['carey@vinterest.app']); expect(mails[0].subject).toBe('Martin left a note on Shortlist');
+    expect(mails[0].text).toContain('The glass price <b>looks</b> high.'); expect(mails[0].text).toContain('Prospect: Canoe Restaurant'); expect(mails[0].text).toContain('https://vinterest.pages.dev/agency/');
+    expect(mails[0].html).toContain('&lt;b&gt;looks&lt;/b&gt;');                                    // what was typed is text, never markup
+    expect((await add('carey:pw-one-1')).status).toBe(200); expect(mails.length).toBe(1);            // her own note isn't sent to her
+    const { RESEND_API_KEY, ...quiet } = env; expect((await add('martin:pw-two-2', quiet)).status).toBe(200); expect(mails.length).toBe(1);
+    const r = await site.fetch(new Request('https://internal.vinterest.team/api/internal-notes', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://internal.vinterest.team', ...basic('martin:pw-two-2') }, body: JSON.stringify({ op: 'add', note: 'Make it 20.', section: 'For Martin to review', snippet: 'Question 1' }) }), env, { waitUntil() {} });
+    expect(r.status).toBe(200); expect(mails.length).toBe(2); expect(mails[1].to).toEqual(['carey@vinterest.app']); expect(mails[1].text).toContain('Section: For Martin to review'); expect(mails[1].text).toContain('https://internal.vinterest.team/');
+  } finally { globalThis.fetch = real; }
+});
