@@ -639,7 +639,15 @@ test('the internal page lists every restaurant with its links and counts, and st
   await expect(page.locator('[data-backlog] a')).toHaveCount(45); await expect(page.locator('[data-waiting]')).toHaveText('45');   // 61 less the 16 the page itself says are settled; nothing answered where the notes can't be reached
   await expect(page.locator('#agency-notes > .in-date')).toHaveCount(1); await expect(page.locator('#rn-older')).not.toHaveAttribute('open', ''); await expect(page.locator('#rn-older .in-date').first()).toBeHidden();
   await page.locator('[data-filter] [data-f="closed"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(16); await expect(page.locator('[data-backlog] a').first()).toContainText('Read and answered, 11 December');
-  await page.locator('[data-backlog] a', { hasText: 'Thin stock' }).click(); await expect(page.locator('#rn-older')).toHaveAttribute('open', ''); await page.locator('[data-filter] [data-f="open"]').click();
+  // The list is three kinds of group, tasks first; a row opens in place on the whole item, and from there shows where it is in the notes.
+  expect(await page.locator('[data-backlog] [data-group]').evaluateAll((gs) => gs.map((g) => g.getAttribute('data-group')))).toEqual(['do', 'test-2026-12-11', 'decide']);
+  await page.locator('[data-group="decide"] > summary').click(); await page.locator('[data-backlog] a', { hasText: 'Thin stock' }).click();
+  const det = page.locator('[data-detail="n-martin li 6"]'); await expect(det).toContainText('One case left loses 12 points'); await expect(det).toContainText('From For Martin to check or decide');
+  await det.locator('.acts a').click(); await expect(page.locator('#rn-older')).toHaveAttribute('open', ''); await page.locator('[data-filter] [data-f="open"]').click();
+  expect(await page.locator('[data-backlog] [data-group]').evaluateAll((gs) => gs.map((g) => g.getAttribute('data-group') + (g.open ? ' open' : '')))).toEqual(['do open', 'test-2026-12-15 open', 'test-2026-12-14', 'test-2026-12-11', 'decide']);
+  await expect(page.locator('#m-tasks')).toBeHidden(); await expect(page.locator('#b-ask ol')).toBeHidden(); await page.locator('#b-ask .in-showall').click(); await expect(page.locator('#b-ask ol')).toBeVisible();
+  await expect(page.locator('#agency-notes > nav.in-jump a')).toHaveCount(2);   // the latest post and its list for Martin
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-view="agency"] *')].filter((e) => { const c = getComputedStyle(e); return [c.color, c.borderTopColor, c.backgroundColor].some((v) => /rgb\((232, 83, 107|139, 26, 47|176, 36, 64)\)/.test(v)); }).length)).toBe(0);   // gold, never crimson
   await expect(seller.locator('[data-agency]')).toHaveCount(2); await expect(seller).toContainText('Charton Hobbs'); await expect(seller.locator('tr[data-sample]')).toContainText('Eloise');
   await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Led', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
   expect(await page.locator('[data-view="agency"]').evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);
@@ -684,7 +692,8 @@ test('a right click on the release notes leaves a note where it was made', async
   // The prospects in the shared space, a row each under the sample.
   await expect(page.locator('tr[data-prospect]')).toContainText('Fat Rabbit'); await expect(page.locator('tr[data-prospect]')).toContainText('92 wines');
   // A task takes an answer from its button, filed as a task.
-  const t2 = page.locator('#m-tasks ol > li').nth(1); await t2.locator('.in-reply').first().click();
+  const t2 = page.locator('#m-tasks ol > li').nth(1); await page.locator('[data-filter] [data-f="open"]').click(); await page.locator('[data-backlog] a', { hasText: 'Check Fat Rabbit' }).click();
+  const d2 = page.locator('[data-detail="m-tasks li 2"]'); await expect(d2).toContainText('Is the shortlist what you'); await d2.locator('[data-answer]').click();
   await expect(page.locator('[data-notebox]')).toContainText('Task 2: Check Fat Rabbit.'); await page.locator('[data-notebox] [data-cancel]').click();
   // A right click on the seventh question opens the box, naming it; an empty note isn't sent.
   const q7 = notes.locator('#n-martin ol > li').nth(6);
@@ -706,8 +715,8 @@ test('a right click on the release notes leaves a note where it was made', async
   expect(sent.find((b) => b.op === 'set')).toEqual({ op: 'set', id: kept[0].id, status: 'done' });
   await expect(notes.locator('#n-martin ol > li')).toHaveCount(19);   // the notes are never counted as questions
   // A task with nothing more to say is closed with a reason, kept under it; one the page itself says is settled has no buttons.
-  await t2.locator('[data-shut]').click(); await expect(box).toContainText('Closing: Task 2'); await box.locator('textarea').fill('Checked on a call.'); await box.locator('button[type=submit]').click();
-  await expect(t2).toHaveAttribute('data-state', 'closed'); await expect(t2.locator('.in-said .was')).toContainText('Checked on a call.'); await expect(t2.locator('[data-shut]')).toHaveCount(0);
+  await d2.locator('[data-shut]').click(); await expect(box).toContainText('Closing: Task 2'); await box.locator('textarea').fill('Checked on a call.'); await box.locator('button[type=submit]').click();
+  await expect(t2).toHaveAttribute('data-state', 'closed'); await expect(t2.locator('.in-said .was')).toContainText('Checked on a call.'); await expect(page.locator('[data-backlog] a', { hasText: 'Check Fat Rabbit' })).toHaveCount(0);
   const t1 = page.locator('#m-tasks ol > li').first(); await expect(t1).toHaveAttribute('data-state', 'closed'); await expect(t1.locator('.in-st')).toContainText('Read and answered'); await expect(t1.locator('.in-reply')).toHaveCount(0);
 });
 
