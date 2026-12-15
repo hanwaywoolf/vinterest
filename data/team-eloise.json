@@ -4743,7 +4743,7 @@
       "$157 for the Pigato, $98 for the Vermentino",
       "The Pigato costs $59 more a bottle, at $157 against $98"
      ],
-     "why": "The Pigato is $59 dearer a bottle ($157 against $98), so the Vermentino is the one to offer a guest who wants a herby, coastal Italian white for less.",
+     "why": "The Pigato is $59 more expensive a bottle ($157 against $98), so the Vermentino is the one to offer a guest who wants a herby, coastal Italian white for less.",
      "id": "w-maria-donata-bianchi-pigato#5",
      "wine": "w-maria-donata-bianchi-pigato"
     }
@@ -10074,7 +10074,7 @@
      "acc": [
       "Valdicava $820, Cordella $181",
       "The Valdicava costs $820 and the Cordella $181",
-      "The Valdicava is far dearer at $820, against $181 for the Cordella"
+      "The Valdicava is far more expensive at $820, against $181 for the Cordella"
      ],
      "why": "Both are Sangiovese from Montalcino, but the Valdicava is a Riserva from the older 2010 vintage, which helps explain why it costs $820 against the Cordella's $181.",
      "id": "w-valdicava-brunello-di-montalcino-riserva-madonna-del-piano#5",
@@ -10509,7 +10509,7 @@
      "ans": "The Masciarelli is all Montepulciano from Abruzzo at $160; the Cocci Grifoni blends Montepulciano with Sangiovese, comes from the Marche and costs $70.",
      "acc": [
       "Masciarelli is pure Montepulciano from Abruzzo, Cocci is a Montepulciano and Sangiovese blend from the Marche",
-      "Masciarelli is the dearer single-grape wine from Abruzzo, Cocci is the cheaper blend from the Marche"
+      "Masciarelli is the more expensive single-grape wine from Abruzzo, Cocci is the cheaper blend from the Marche"
      ],
      "why": "Both lean on Montepulciano, so a server needs to know the grapes, the region and the price to choose between them.",
      "id": "w-masciarelli-marina-cvetic-montepulciano-d-abruzzo#5"

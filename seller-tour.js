@@ -24,7 +24,7 @@ const SellerTour = {
       review:'Do these read the list the way you would? Anything missing from your three groups?'},
     {rel:'2026-12-14',tab:'brief',at:'seller-dna-settings',prep:'dna',title:'Their glass, and a reserve list',
       what:'Set the glass they pour, 4 to 9oz, and every glass sum follows. The reserve list is on by itself only for a Prestige list; switch it on for anywhere you know keeps one, and say where it starts.',
-      review:'Try a large pour on a prospect and check the glass maths. Is the dearest tenth a fair place for a reserve to start until you set it?'},
+      review:'Try a large pour on a prospect and check the glass maths. Is the most expensive tenth a fair place for a reserve to start until you set it?'},
     {rel:'2026-12-14',tab:'brief',at:'seller-aim',title:'Rebuilding the list, and the glass first',
       what:'A new aim for the visit, Rebuilding the list: swaps come first, and a pour of the same grape or style can go beside theirs, the one time that rule is set aside. On every aim but One wine, a bottle that can be poured by the glass now moves up the shortlist a little.',
       review:'Pick Rebuilding the list on a prospect with a same-grape pour and see what the shortlist offers.'},

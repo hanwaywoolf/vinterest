@@ -151,7 +151,7 @@ medians sit a tenth apart); then sparkling to start, a sweet glass and a better 
 the restaurant's own, the most valuable a day first, and fills to four with the standard ones. The facts are weighted the
 same way. Two things only a person knows go in the list file: `venue.menu: "daily"` adds a section on pairing each day's
 menu before service, and `venue.home` {label, countries, regions} names the wines from where the food is from. The Barbary
-is the case that made this: its by-the-glass wines are already dear bottles, so trading up was worth £10 and said nothing,
+is the case that made this: its by-the-glass wines are already expensive bottles, so trading up was worth £10 and said nothing,
 while its sharing mains, a bottle priced at 5.4 glasses and fourteen bottles from 2006 or earlier are the pitch.
 
 A new restaurant still needs its seed rows before either command: its list file `data/team-<name>-list.json`, an empty

@@ -24,3 +24,38 @@ test('with no key or nobody to send to, nothing is sent and it says what is miss
   const out = run({}, []);
   expect(out).toContain('Nothing sent'); expect(out).toContain('RESEND_API_KEY'); expect(out).toContain('NOTIFY_TO');
 });
+
+// The email with every merge to main (scripts/release-email.mjs, the workflow's `release` job).
+const fs = require('fs'), os = require('os');
+const note = (date, groups) => `<div class="in-date" id="rn-${date}"><h3>${date}</h3><a href="#rn-${date}">Link to this post</a></div>\n` + groups.map(([id, t, li, ask]) => `<div class="in-n${ask ? ' in-ask' : ''}" id="rn-${date}-${id}"><h3>${t}</h3><ul>${li.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('\n');
+const page = (...ps) => `<section class="in-v in-notes" id="agency-notes">\n${ps.join('\n')}\n</section>`;
+const release = (env, before, after) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rel-')), b = path.join(dir, 'b.html'), a = path.join(dir, 'a.html');
+  fs.writeFileSync(b, before); fs.writeFileSync(a, after);
+  return JSON.parse(execFileSync('node', ['scripts/release-email.mjs', '--dry'], { cwd: ROOT, env: { PATH: process.env.PATH, RELEASE_BEFORE: b, RELEASE_AFTER: a, ...env }, encoding: 'utf8' }));
+};
+const old = note('2026-12-11', [['a', 'Earlier', ['<b>Old.</b> Already sent.']]]);
+
+test('a merge carries the release notes it added, with links to them and to main', () => {
+  const fresh = note('2026-12-15', [['notes', 'After the visit', ['<b>Wider notes.</b> The box takes the row&#39;s width.']], ['martin', 'For Martin to review', ['Write a long note on an iPad.'], true]]);
+  const m = release({ RELEASE_TO: 'm@example.com', RELEASE_COMMIT: 'Merge pull request #156 from hanwaywoolf/claude/visit-notes\n\nAgency: wider visit notes, 20,000 characters', RELEASE_FILES: 'seller-extra.jsx\nsite/teams/_internal-notes.html' }, page(old), page(fresh, old));
+  expect(m.to).toBe(1);
+  expect(m.subject).toBe('Vinterest Agency: wider visit notes, 20,000 characters');
+  expect(m.posts).toEqual(['rn-2026-12-15']);
+  expect(m.text).toContain('https://internal.vinterest.team/#rn-2026-12-15'); expect(m.text).toContain('https://vinterest.pages.dev/agency/');
+  expect(m.text).toContain("- Wider notes. The box takes the row's width."); expect(m.text).not.toContain('Already sent');
+  expect(m.html).toContain('<b>Wider notes.</b>'); expect(m.html).toContain('<ol'); // the questions for Martin are numbered
+});
+
+test('a merge with no new notes says so and links the latest; every app it touched is linked', () => {
+  const m = release({ RELEASE_COMMIT: 'Merge pull request #157 from hanwaywoolf/claude/x\n\nTeams: a fix', RELEASE_FILES: 'team-learn.js\npwa-components.jsx' }, page(old), page(old));
+  expect(m.posts).toEqual([]); expect(m.subject).toBe('Vinterest: Teams: a fix');
+  expect(m.text).toContain('No new release notes came with this merge. The latest are here: https://internal.vinterest.team/#rn-2026-12-11');
+  expect(m.apps).toEqual(['https://vinterest.pages.dev/team/', 'https://vinterest.pages.dev/']);
+});
+
+test('a push to main that is not a merge sends nothing, and with no address nothing is sent', () => {
+  const run = (env) => execFileSync('node', ['scripts/release-email.mjs'], { cwd: ROOT, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
+  expect(run({ RELEASE_COMMIT: 'Fix a typo' })).toContain('Not a merge');
+  const out = run({ RELEASE_COMMIT: 'Merge pull request #1 from a/b\n\nX' }); expect(out).toContain('Nothing sent'); expect(out).toContain('RELEASE_TO');
+});

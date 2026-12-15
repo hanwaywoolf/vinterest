@@ -14,6 +14,23 @@ internal page (https://internal.vinterest.team/).
 - **On every push to main.** Set the `NOTIFY_ON_MAIN` variable to `1`. Off by default: `main` takes several
   merges a day.
 
+## With every merge
+
+Every merge of a pull request to `main` also emails the people in the `RELEASE_TO` variable (Martin), as its
+own job in the same workflow (`scripts/release-email.mjs`). It waits two minutes for Cloudflare to deploy, then
+sends:
+
+- what merged, by the pull request's title (an "Agency:" prefix becomes "Vinterest Agency: …" in the subject);
+- a button to the main deploy of what changed, Agency first (https://vinterest.pages.dev/agency/), and a line
+  for any other app the merge touched (Teams, the consumer app, the websites), worked out from the files;
+- the release notes the merge added or changed in `site/teams/_internal-notes.html`, in full, each post with
+  its link (`https://internal.vinterest.team/#rn-YYYY-MM-DD`) and "For Martin to review" numbered;
+- when the merge brought no new notes, a line saying so and a link to the latest post.
+
+A push to main that isn't a merge sends nothing. Pictures in the notes stay on the internal page, behind its
+sign-in. `node scripts/release-email.mjs --dry` with `RELEASE_COMMIT`, `RELEASE_FILES`, `RELEASE_BEFORE` and
+`RELEASE_AFTER` prints the email instead of sending it.
+
 ## Set up once
 
 Repository Settings → Secrets and variables → Actions:
@@ -24,7 +41,8 @@ Repository Settings → Secrets and variables → Actions:
 | Variable | `NOTIFY_TO` | Who gets it: one address, or several separated by commas |
 | Variable | `NOTIFY_REPLY_TO` | Optional: where a reply goes |
 | Variable | `RESEND_FROM` | Optional: the sender, default `Vinterest <hello@vinterest.app>` |
+| Variable | `RELEASE_TO` | Who gets the email with every merge: Martin's address (several separated by commas) |
 | Variable | `NOTIFY_ON_MAIN` | Optional: `1` to email on every push to main |
 
-Until the key and `NOTIFY_TO` are set the workflow runs, sends nothing and says which is missing.
+Until the key and `NOTIFY_TO` (or `RELEASE_TO`) are set the workflow runs, sends nothing and says which is missing.
 Addresses stay in GitHub's settings, never in the repo.

@@ -506,7 +506,7 @@ const _c2Chip=(T,label,on,onClick,tid)=>{ const acc=_c2Acc(T); return <span key=
 
 /* ── Wines ── */
 /* ── Wines: the list as the sommelier and the buyer read it. Training lives on the Training page. ── */
-/* The price ladder as rungs: one price band a rung, dearest at the top, on one scale for every colour. Each rung
+/* The price ladder as rungs: one price band a rung, most expensive at the top, on one scale for every colour. Each rung
    says what's listed there against what sells, then names its bottles colour by colour as chips that wrap, so the
    names fit on a laptop, an iPad or a phone. An empty band inside a colour's own range is said as a gap. */
 const _C2_LADDER_PREVIEW=6;
@@ -597,7 +597,7 @@ function _C2Wines({open,setSection,two}){ const T=useTheme(), acc=_c2Acc(T), B=T
         </_C2Card>
         <_C2Card title="Price ladder · bottles" right={<span data-testid="c2-ladder-key" style={{display:'inline-flex',alignItems:'center',gap:6}}><Icon n="glass" sz={13} col={T.mid}/>also by the glass · each bottle in its wine's colour</span>} fit={480} testid="c2-ladder" summary={(()=>{ const b=B.bands(); return b?`${b.listed} bottles across ${b.edges.length} price bands${gaps?` · ${gaps} ${gaps===1?'gap':'gaps'}`:''}`:null; })()}>
           <_C2Ladder open={open} two={two}/>
-          {odd.length>0&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:10,paddingTop:10,borderTop:'1px solid rgba(255,255,255,0.08)'}}><span style={{fontWeight:500,color:T.ink}}>Glass against bottle:</span> most of your wines are about {odd[0].med.toFixed(1)} glasses to the bottle price. {odd.slice(0,2).map(o=>`The ${TeamData.nick(o.w)} is ${o.r.toFixed(1)} (${o.w.glass} a glass, ${o.w.bottle} a bottle), so its glass looks ${o.dear?'dear':'cheap'}`).join('; ')}.</div>}
+          {odd.length>0&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:10,paddingTop:10,borderTop:'1px solid rgba(255,255,255,0.08)'}}><span style={{fontWeight:500,color:T.ink}}>Glass against bottle:</span> most of your wines are about {odd[0].med.toFixed(1)} glasses to the bottle price. {odd.slice(0,2).map(o=>`The ${TeamData.nick(o.w)} is ${o.r.toFixed(1)} (${o.w.glass} a glass, ${o.w.bottle} a bottle), so its glass looks ${o.dear?'expensive':'cheap'}`).join('; ')}.</div>}
         </_C2Card>
     </>}}>{(S,E)=><div style={{display:'grid',gridTemplateColumns:two&&!E.left&&!E.right?'minmax(0,1fr) minmax(0,2.2fr)':'minmax(0,1fr)',gap:16,alignItems:'start'}}>{!E.left&&<div style={{display:'flex',flexDirection:'column',gap:16,minWidth:0}}>{S.left}</div>}{!E.right&&<div style={{display:'flex',flexDirection:'column',gap:16,minWidth:0}}>{S.right}</div>}</div>}</_C2Board>
     <div ref={listRef} style={{marginTop:16,scrollMarginTop:16}}>

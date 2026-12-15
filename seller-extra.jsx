@@ -755,7 +755,7 @@ function _SDNASettings({phone}){ const T=useTheme(), acc=_sAcc(), G=SellerMarket
         {R.on&&<label style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:13,fontFamily:C.P,color:T.ink2}}>starts at
           <input data-testid="seller-reserve-from" inputMode="decimal" value={from} placeholder={String(Math.round(R.from))} onChange={e=>setFrom(e.target.value)} onBlur={put} onKeyDown={e=>{ if(e.key==='Enter') put(); }}
             style={{width:72,background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,fontFamily:C.P,fontSize:14,padding:'5px 7px'}}/></label>}</div>
-      <div data-testid="seller-reserve-line" style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:6,lineHeight:1.4}}>{R.on?`Bottles from ${TeamData.money(Math.round(R.from))} are weighed against the reserve${R.set?'':', where their dearest tenth starts: set it if theirs starts elsewhere'}.`:R.auto?'Off by your pick.':'Off: on by itself only for a Prestige list. Switch it on if you know they keep one.'}</div></div></div>; }
+      <div data-testid="seller-reserve-line" style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:6,lineHeight:1.4}}>{R.on?`Bottles from ${TeamData.money(Math.round(R.from))} are weighed against the reserve${R.set?'':', where their most expensive tenth starts: set it if theirs starts elsewhere'}.`:R.auto?'Off by your pick.':'Off: on by itself only for a Prestige list. Switch it on if you know they keep one.'}</div></div></div>; }
 /* How they buy, in three groups (Martin, 11 Dec 2026, what he reads first on a list): the price structure, who they buy
    from and where, and how the list is made up. Counted from the list as printed; who the producers are and whether a
    guest could find the wines in a shop take judgement, so those lines are Vinny's once he has read the list. */
@@ -770,7 +770,7 @@ function _SDNAHow({r,v,phone}){ const T=useTheme(), h=r.how; if(!h) return null;
       {group('Price structure',<>
         {r.price&&line('Entry prices',`Bottle ${M(r.price.entry)}${h.glassLo?` · glass ${M(h.glassLo)}`:''}`,'seller-how-entry')}
         {r.price&&line('Where most bottles sit',`${M(r.price.q1)} to ${M(r.price.q3)}, middle ${M(r.price.mid)}`,'seller-how-mid')}
-        {h.spread&&line('Entry to top',`The dearest bottle is ${h.spread>=10?Math.round(h.spread):h.spread.toFixed(1)}× the cheapest (${M(r.price.top)})`,'seller-how-spread')}
+        {h.spread&&line('Entry to top',`The most expensive bottle is ${h.spread>=10?Math.round(h.spread):h.spread.toFixed(1)}× the cheapest (${M(r.price.top)})`,'seller-how-spread')}
         {bvWord&&line('Bottle against the glass',`${bvWord} (${G.label} pours), across ${bv.n} wines poured both ways`,'seller-how-bvg')}</>,'seller-how-price')}
       {group('Producers and provenance',<>
         {line('Who they buy from',vv('makers')||(r.deep.length?`Goes deep with ${r.deep.slice(0,3).map(d=>d.name).join(', ')}`:`${r.houses} producers for ${r.n} wines`),'seller-how-makers')}
@@ -797,7 +797,7 @@ function SellerCostsTab(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useSta
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10,marginBottom:14}}>
       <_STile testid="seller-costs-this" label="This prospect" value={mine?M(mine.usd):'$0'} note={mine?`${N(mine.calls)} calls`:'Nothing counted yet'}/>
       <_STile testid="seller-costs-all" label="Every prospect" value={M(all)} note={`${rows.length} with a cost`}/>
-      <_STile label="Dearest" value={rows[0]?M(rows[0].usd):'$0'} note={rows[0]?name(rows[0]):''}/></div>
+      <_STile label="Most expensive" value={rows[0]?M(rows[0].usd):'$0'} note={rows[0]?name(rows[0]):''}/></div>
     <_SCard title="This prospect, by what it was for" testid="seller-costs-lines" right={mine?name(mine):null}>
       {!mine?<div style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>Nothing has been counted for this prospect yet. Costs are counted from the first call made after this tab shipped.</div>:
       <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>For</th><th style={th}>Model</th><th style={{...th,...num}}>Calls</th><th style={{...th,...num}}>Tokens in</th><th style={{...th,...num}}>From cache</th><th style={{...th,...num}}>Tokens out</th><th style={{...th,...num}}>Cost</th></tr></thead>
@@ -807,7 +807,7 @@ function SellerCostsTab(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useSta
     <div style={{height:14}}/>
     <_SCard title="Every prospect" testid="seller-costs-prospects" right={M(all)}>
       {!rows.length?<div style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>Nothing counted yet.</div>:
-      <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>Prospect</th><th style={th}>Dearest part</th><th style={th}>By</th><th style={th}>Last</th><th style={{...th,...num}}>Calls</th><th style={{...th,...num}}>Cost</th></tr></thead>
+      <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>Prospect</th><th style={th}>Most expensive part</th><th style={th}>By</th><th style={th}>Last</th><th style={{...th,...num}}>Calls</th><th style={{...th,...num}}>Cost</th></tr></thead>
         <tbody>{rows.map(r=><tr key={r.id} data-testid="seller-costs-prospect"><td style={{...td,fontWeight:r.id===open?500:400}}>{name(r)}</td><td style={{...td,color:T.ink2}}>{r.lines[0]?`${r.lines[0].label} ${M(r.lines[0].usd)}`:''}</td><td style={{...td,color:T.ink2}}>{r.people.join(', ')}</td><td style={{...td,color:T.ink2}}>{day(r.last)}</td><td style={{...td,...num}}>{N(r.calls)}</td><td style={{...td,...num,color:acc}}>{M(r.usd)}</td></tr>)}</tbody></table></div>}
     </_SCard>
     <div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:12}}>Claude calls are priced from their own token counts at each model's list price. The voice is ${SellerCosts.TTS_PER_1K.toFixed(2)} per 1,000 characters and counts a line the server already had as if it were new; a web search adds ${SellerCosts.SEARCH_EACH.toFixed(2)}. Work done signed out stays on that device until it signs in.</div>

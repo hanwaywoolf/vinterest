@@ -22,7 +22,7 @@ const SellerIntake={
   /* The file's size as sent (base64 is a third larger than the file), and whether it can go. */
   tooBig(f){ return f.kind!=='text'&&(f.data||'').length*0.75>this.MAX_FILE; },
   /* A PDF cut into two-page PDFs (pdf-lib, in Agency's bundle as VinterestPDF), so each call carries only the pages it
-     reads: a long list is no dearer per call, never over the Worker's size limit as a whole, and no reader has to
+     reads: a long list is no more expensive per call, never over the Worker's size limit as a whole, and no reader has to
      count pages. null when it's two pages or fewer, or can't be opened (then it goes whole, as before). */
   async cut(f){ const P=TeamData.PDF_PAGES; if(!f||f.kind!=='pdf'||typeof VinterestPDF==='undefined') return null;
     try{ const D=VinterestPDF.PDFDocument, src=await D.load(f.data,{ignoreEncryption:true}), n=src.getPageCount(), out=[]; if(n<=P) return null;

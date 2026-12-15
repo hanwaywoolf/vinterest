@@ -96,7 +96,7 @@ Martin answered the questions in the 11 December release notes. Each was acted o
   list against the bottle list).
 - **By the glass first** (Q3): a glass-capable bottle moves up the order by up to `GLASS_LEAN` points on every aim but
   One wine. **A reserve list** only for Prestige, or where the rep switches it on, starting where the rep says, or at
-  their dearest tenth until they do.
+  their most expensive tenth until they do.
 - **Rebuilding the list** (Q16): a visit aim where swaps come first and a same-style glass can go beside theirs.
 - **The numbers** (Q5, Q17): the rep sets the glass (4 to 9oz). Pour cost and bottle cost are worked out apart, wine
   only, against usual ranges by profile that are our estimates until Martin's figures from the trade replace them.
@@ -126,7 +126,7 @@ A glass pour needs 30 cases behind it. `SellerFit.POUR_MIN` (30) cases in the wa
 
 Leave out means everything on the LCBO's shelves. The switch once took only the General List and Vintages Essentials, so Vintages, seasonal and specialty releases still showed. `SellerMatch.retail().shelf` is now all six listing codes; consignment, private orders and spirits stay. The exclusivity line in the fit still tells the General List from a limited release.
 
-Never a second pour of one style. Where they already pour a wine of the same style by the glass (`SellerFit.alike`, by `styleOf`: the grape for a still wine; for a sparkling wine its named kind, Cava, Prosecco, Champagne, Crémant, pét-nat and so on, or else its region), ours can only go in that pour's place: it's the only pour it can replace, no glass opening or new pour is offered beside it, and when it can't replace it (dearer, or too far off in style) the placement line says so. At Fat Rabbit the Poema Cava was set against the Mason pét-nat and now replaces the Pares Balta Cava. Vinny's brief prompt says the same.
+Never a second pour of one style. Where they already pour a wine of the same style by the glass (`SellerFit.alike`, by `styleOf`: the grape for a still wine; for a sparkling wine its named kind, Cava, Prosecco, Champagne, Crémant, pét-nat and so on, or else its region), ours can only go in that pour's place: it's the only pour it can replace, no glass opening or new pour is offered beside it, and when it can't replace it (more expensive, or too far off in style) the placement line says so. At Fat Rabbit the Poema Cava was set against the Mason pét-nat and now replaces the Pares Balta Cava. Vinny's brief prompt says the same.
 
 One file can be every list. On New prospect, "One file holds everything" takes one PDF and reads it for the wines, the dishes, the cocktails and the spirits and beer. A file read for more than one list (that, or the same file put in two boxes, `SellerIntake.shared`) isn't called empty page by page on the check screen, since a page of wines has no cocktails on it as a matter of course; only a kind that found nothing in the whole file is said (`review().none`).
 
@@ -241,7 +241,7 @@ hand and judged by reading the brief. An agency's sales history is what would le
 - The prospect lives in memory (`seller-store.js`). `/agency/` shares an origin with `/team/`, and an agency's
   prices, stock and customers belong on a server behind a sign-in, never on a device.
 - A bottle is priced onto their list at their own multiple for a bottle of that cost, since lists mark up
-  cheap bottles more than dear ones. One wine of AWSM's is already on Eloise's list, which gives one exact
+  cheap bottles more than expensive ones. One wine of AWSM's is already on Eloise's list, which gives one exact
   multiple; the rest come from the buyer review's shop-price estimates.
 - A wine that would need more than the most they put on any bottle to reach their cheapest bottle is ruled
   out as too cheap, and the Catalogue tab says so. Ruling out is as useful to a rep as recommending.
@@ -853,9 +853,9 @@ is added before the prospect is built (`seller-intake-more`) and read alone; the
 Martin, 8 Dec 2026: by the glass leads with the lower-priced wines, because that is where the volume is, and their
 current pours are the guide to where a glass of ours can land. So the glass fit's price line is scored on where our
 glass sits in their own range for that kind of wine (their pours of any kind where they pour fewer than two of it):
-best at the low end, less the higher it sits. A glass may push a little past their dearest pour (`GLASS_STRETCH`, 15%)
+best at the low end, less the higher it sits. A glass may push a little past their most expensive pour (`GLASS_STRETCH`, 15%)
 and no further: above that the bottle has no glass fit at all, How it scores says why ("it would be about $100 a glass,
-and their dearest pour is $30"), and it stands on its list fit. A glass in the top quarter of their range, or in the
+and their most expensive pour is $30"), and it stands on its list fit. A glass in the top quarter of their range, or in the
 stretch, is never the pour to lead with. Sweet and fortified pours, sold by the small glass, are left out of this.
 
 ## A long list

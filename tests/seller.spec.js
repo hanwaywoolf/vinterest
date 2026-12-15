@@ -1538,7 +1538,7 @@ test('spirits show once each and go in a cocktail only as the same kind of thing
   // One row per spirit however many sizes it comes in, and nothing with no price or sold duty free only.
   expect(new Set(r.rows.map((x) => x.name)).size).toBe(r.rows.length);
   expect(r.items.every((i) => i.price > 0 && i.listing !== 'Dfree')).toBe(true);
-  // A passion-fruit liqueur or a maple cream is never offered for a Margarita's orange liqueur, nor a dear bottle to mix.
+  // A passion-fruit liqueur or a maple cream is never offered for a Margarita's orange liqueur, nor an expensive bottle to mix.
   const flat = r.lines.flatMap((g) => g.items.map((i) => g.category + ' ' + i.producer + ' ' + i.name));
   expect(flat.join(' | ')).not.toMatch(/Aliz|Maple|Limoncello|Maraschino|Amaretto|Volcan/);
   expect(r.lines.every((g) => g.category !== 'liqueur' && g.items.length <= 3 && g.items.every((i) => i.price * 750 / i.ml <= 80))).toBe(true);
@@ -2033,7 +2033,7 @@ test("a bottle whose one thing to say fails the checks is asked for that line ag
   await page.route('**chgwebmedia**', (r) => r.abort()); await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('http://localhost:4173/agency/'); await page.waitForSelector('[data-testid=seller-brief]');
   const r = await page.evaluate(async () => { const asked = [], real = window.claude.complete, short = SellerMatch.shortlist(), two = short.slice(0, 2).map((f) => f.item.id);
     window.claude.complete = async (o) => { const p = o.messages[0].content, tail = p.split('In this call, write only')[1], ids = [...tail.matchAll(/^BOTTLE (\S+): .*, \d/gm)].map((m) => m[1]), say = /ONLY "say" for each bottle/.test(tail); asked.push({ ids, say, avoid: (tail.match(/could not be used[^\n]*/) || [''])[0] });
-      const b = {}; ids.forEach((id) => { b[id] = say ? { say: 'Your list has room here for something quite different, numbered ' + id + '.' } : { say: two.includes(id) ? 'Your list leaves a guest who asks for something bright with nowhere to go.' : ['Reds stop short early.', 'Whites lack a middle rung.', 'Sparkling starts too dear.', 'Dessert pours number one.', 'Rosé choices look alike.', 'Nothing local is poured.', 'Magnums are absent entirely.', 'Italy has no north.', 'Spain is thin overall.', 'Burgundy climbs too fast.', 'Rhône has one bottle.', 'Loire is missing altogether.'][short.findIndex((f) => f.item.id === id) % 12] + ' Your pick ' + id + '.', story: [], dishes: {}, objections: [] }; });
+      const b = {}; ids.forEach((id) => { b[id] = say ? { say: 'Your list has room here for something quite different, numbered ' + id + '.' } : { say: two.includes(id) ? 'Your list leaves a guest who asks for something bright with nowhere to go.' : ['Reds stop short early.', 'Whites lack a middle rung.', 'Sparkling starts too expensive.', 'Dessert pours number one.', 'Rosé choices look alike.', 'Nothing local is poured.', 'Magnums are absent entirely.', 'Italy has no north.', 'Spain is thin overall.', 'Burgundy climbs too fast.', 'Rhône has one bottle.', 'Loire is missing altogether.'][short.findIndex((f) => f.item.id === id) % 12] + ' Your pick ' + id + '.', story: [], dishes: {}, objections: [] }; });
       return JSON.stringify({ openings: {}, bottles: b }); };
     const w = await SellerVinny.write(); window.claude.complete = real; const d = SellerVinny.held(); SellerVinny.reset();
     return { asked: asked.filter((a) => a.say), written: Object.keys(d.bottles).length, of: short.length, second: two[1], say: (d.bottles[two[1]] || {}).say, retried: w.report.retried }; });
@@ -2317,7 +2317,7 @@ test("on the check screen, a menu that didn't come in is added from the address 
 });
 
 // ---- by the glass follows their own pours (Martin, 8 Dec 2026) ----
-test("a glass of ours lands inside what they pour: best at the low end, a little over their dearest at most, never far above", async ({ page }) => {
+test("a glass of ours lands inside what they pour: best at the low end, a little over their most expensive at most, never far above", async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
   const p = PROSPECT(); p.id = 'p-glass-1';
   // Their pours run $12 to $30: three reds and two whites by the glass.
@@ -2330,7 +2330,7 @@ test("a glass of ours lands inside what they pour: best at the low end, a little
     return { n: fits.length, glass: fits.filter((f) => f.btg).map((f) => ({ kind: f.shape.kind, colour: String(f.shape.colour || '').toLowerCase(), g: f.landing.glass, score: f.btg.score, pts: line(f) ? line(f).pts : null, max: f.btg.parts.find((x) => x.id === 'price').max, text: line(f) ? line(f).text : '', lead: f.btg.score >= SellerMatch.LEAD })),
       no: fits.filter((f) => f.noGlass).map((f) => ({ g: f.noGlass.glass, top: f.noGlass.top, btg: !!f.btg, score: f.score, list: f.list })) }; }, p);
   expect(r.glass.length).toBeGreaterThan(5); expect(r.no.length).toBeGreaterThan(0);
-  // Nothing is scored as a pour above a little over their dearest pour of its kind, and those bottles stand on their list fit alone.
+  // Nothing is scored as a pour above a little over their most expensive pour of its kind, and those bottles stand on their list fit alone.
   const still = r.glass.filter((x) => ['red', 'white'].includes(x.colour) && x.kind !== 'sparkling' && !['sweet', 'fortified'].includes(x.kind));
   for (const x of still) expect(x.g).toBeLessThanOrEqual((x.colour === 'red' ? 30 : 24) * 1.15 + 0.01);
   for (const x of r.no.filter((x) => x.g != null)) { expect(x.g).toBeGreaterThan(x.top * 1.15); expect(x.btg).toBe(false); expect(x.score).toBe(x.list); }

@@ -41,7 +41,7 @@ const SellerFit = {
   /* How a producer's positioning sits with each glass strategy, by SellerPosition's five steps. */
   AFF_VALUE:[1,0.9,0.5,0.15,0], AFF_PREMIUM:[0,0.15,0.5,0.9,1], REPLACE:0.55, REPLACE_LESS:0.15, REPLACE_ALIKE:0.15, POUR_NEW:0.35, STOCK_FULL:12, VERSATILE:12, MARGIN_FROM:0.6, MARGIN_SPAN:0.25,
   /* Their own pours set where a glass of ours can land (Martin, 8 Dec 2026): the volume is at the low end, so a glass
-     scores best there and less the higher it sits; it may push a little past their dearest pour (GLASS_STRETCH) and
+     scores best there and less the higher it sits; it may push a little past their most expensive pour (GLASS_STRETCH) and
      no further, and one in the top of their range (GLASS_TOP) or the stretch is never the pour to lead with. */
   GLASS_STRETCH:1.15, GLASS_TOP:0.75,
   /* A pour runs every night, so a wine is a glass pour only with POUR_MIN cases behind it, in the warehouse and on the
@@ -183,7 +183,7 @@ const SellerFit = {
     // the pour of theirs it would replace, the menu, the stock behind it, and whether a guest orders it without help.
     // Carrying a wine like it is never held against it: a competitive replacement is the opening.
     let btg=null, noGlass=null; const B=pours?SellerDNA.btg():null, PL0=B?SellerDNA.pours():null, same0=PL0?PL0.list.filter(x=>x.sh.colour===sh.colour&&x.sh.kind===sh.kind).map(x=>x.g).sort((a,b)=>a-b):[];
-    // The ceiling is their dearest pour of this kind (of any kind, where they pour fewer than two of it), and a little over.
+    // The ceiling is their most expensive pour of this kind (of any kind, where they pour fewer than two of it), and a little over.
     const gtop=same0.length>=2?same0[same0.length-1]:gmax, gceil=gtop*this.GLASS_STRETCH;
     const avail=this.available(i);
     if(B&&avail!=null&&avail<this.POUR_MIN) noGlass={stock:avail,min:this.POUR_MIN};
@@ -192,13 +192,13 @@ const SellerFit = {
       const gadd=(part,share,v,text,basis,o)=>{ const p=G[part]; p.lines.push({pts:Math.round(p.max*share*Math.max(0,Math.min(1,v))),text,basis,part:p.label,note:o&&o.note||undefined}); if(o&&o.kind) gfills.push(o); };
       const g=L.glass, n=SellerMarket.glasses(), per=i.price/n, gpg=g-per, margin=g?gpg/g:0, same=PL.list.filter(x=>x.sh.colour===sh.colour&&x.sh.kind===sh.kind).map(x=>x.g).sort((a,b)=>a-b);
       const lo=same.length?same[0]:gmin, hi=same.length?same[same.length-1]:gmax, mid=same.length?this._q(same,0.5):PL.mid, whose=same.length?`their ${low(sh.kind==='sparkling'?'sparkling':sh.colour||'')} pours`.replace('  ',' '):'their pours';
-      // Where the glass sits in their own range: 0 at their cheapest pour, 1 at their dearest. The low end is where the volume is.
+      // Where the glass sits in their own range: 0 at their cheapest pour, 1 at their most expensive. The low end is where the volume is.
       const gt=sweet?0:gtop>lo?(g-lo)/(gtop-lo):g>gtop?1.01:0, where=gt<=0.34?'at the low end of':gt<=0.67?'in the middle of':'at the top end of';
       if(sweet) gadd('price',0.45,0.7,`Pours at about ${$(g)} a glass`,'estimate');
       else if(g<lo) gadd('price',0.45,0.9,`About ${$(g)} a glass, under their cheapest ${same.length?whose.replace(/^their /,'').replace(/s$/,''):'pour'} (${$(lo)}): priced for volume`,'estimate');
       else if(gtop<=lo&&g<=gtop) gadd('price',0.45,1,`About ${$(g)} a glass, the price of ${same.length===1?'the one '+whose.replace(/^their /,'').replace(/s$/,'')+' they have':whose}`,'estimate');
       else if(g<=gtop) gadd('price',0.45,1-0.7*gt,`About ${$(g)} a glass, ${where} ${whose} (${$(lo)} to ${$(gtop)})${gt<=0.34?', where the volume is':''}`,'estimate');
-      else gadd('price',0.45,0.15,`About ${$(g)} a glass, a little above their dearest ${same.length>=2?whose.replace(/^their /,'').replace(/s$/,''):'pour'} (${$(gtop)}): a stretch for them`,'estimate');
+      else gadd('price',0.45,0.15,`About ${$(g)} a glass, a little above their most expensive ${same.length>=2?whose.replace(/^their /,'').replace(/s$/,''):'pour'} (${$(gtop)}): a stretch for them`,'estimate');
       gadd('price',0.3,(margin-this.MARGIN_FROM)/this.MARGIN_SPAN,`About ${$(gpg)} gross profit a glass (${Math.round(margin*100)}%), ${$(gpg*n)} a bottle`,'estimate');
       if(near&&g<near.g) gadd('price',0.25,1,`Poured at their ${$(near.g)} it earns ${$(near.g-g)} more a glass with no change to the menu`,'estimate');
       else if(near) gadd('price',0.25,0.7,'Sits at the price of the pour it would replace','estimate');
