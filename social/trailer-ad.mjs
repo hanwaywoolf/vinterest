@@ -1,4 +1,4 @@
-// The Instagram ad (1080 x 1920, 9:16, 25 seconds, silent: the sound is added in Ads Manager).
+// The Instagram ad (1080 x 1920, 9:16, 26 seconds, silent: the sound is added in Ads Manager).
 // Made to the way a Reels ad is watched: the first frame already shows the product and says what it is (a phone
 // scanning a bottle under "The wine app you've been waiting for"), the logo stays on screen, one idea a beat in few
 // large words that read with the sound off, and it ends on the name, the tag line and what to do.
@@ -47,20 +47,20 @@ const BEATS = [
   { t0: 3.2, t1: 8, h: 'Will <b>you</b> like it?', sub: 'Your match, from your own taste. Not the crowd’s.', green: [2.3, 4.8], burst: 2.35,
     segs: [['story', 3.2, 6.2, 3], ['story', 6.4, 10.8, 1.2]],
     cams: [C(0, 1.1, 0.5, A(0.33), 960, 6), C(0.9, 1.12, 0.5, A(0.34), 950, 4), C(1.8, 1.5, 0.5, A(0.45), ZY, -3), C(4.8, 1.62, 0.5, A(0.46), ZY, 4)] },
-  { t0: 8, t1: 12, h: 'Know <b>why</b> you like what you like.', chips: [[0.25, 1.5, 'How it tastes'], [1.5, 2.75, 'Its grape'], [2.75, 4, 'Where it’s from']],
-    segs: [['story', 12.8, 16.2, 2.7], ['story', 20, 23.2, 2.55], ['story', 28.2, 31.6, 2.7]],
-    cams: [C(0, 1.34, 0.5, A(0.4), ZY, -8), C(4, 1.42, 0.5, A(0.4), ZY, 7)] },
-  { t0: 12, t1: 16.4, h: 'Never be afraid to <b>order</b> again.', sub: 'It writes what to say to the sommelier.',
+  { t0: 8, t1: 13, h: 'Know <b>why</b> you like what you like.', chips: [[0.1, 1.62, 'How it tastes'], [1.62, 3.24, 'Its grape'], [3.24, 5, 'Where it’s from']],
+    segs: [['story', 12.8, 16.4, 2.22], ['story', 20, 23.4, 2.1], ['story', 28.2, 31.8, 2.1]],
+    cams: [C(0, 1.34, 0.5, A(0.4), ZY + 20, -8), C(5, 1.42, 0.5, A(0.4), ZY + 20, 7)] },
+  { t0: 13, t1: 17.4, h: 'Never be afraid to <b>order</b> again.', sub: 'It writes what to say to the sommelier.',
     segs: [['vsscript', 0, 9.4, 2.15]],
     cams: [C(0, 1.25, 0.5, A(0.3), ZY, 9), C(1.2, 1.5, 0.5, A(0.33), ZY, 3), C(4.4, 1.6, 0.5, A(0.36), ZY, -5)] },
-  { t0: 16.4, t1: 20.4, h: 'Learn wine <b>your</b> way.', sub: 'Articles and quizzes from your own bottles.',
+  { t0: 17.4, t1: 21.4, h: 'Learn wine <b>your</b> way.', sub: 'Articles and quizzes from your own bottles.',
     segs: [['vsarticle', 0, 4.6, 2.4], ['vsquiz', 0.7, 5.3, 2.2]],
     cams: [C(0, 1.3, 0.5, A(0), 660, -9), C(1.9, 1.34, 0.5, A(0), 660, -4), C(2.5, 1.46, 0.5, A(0.36), ZY, 4), C(4, 1.52, 0.5, A(0.38), ZY, 7)] },
-  { t0: 20.4, t1: 25, end: true,
+  { t0: 21.4, t1: 26, end: true,
     segs: [['story', 10.6, 10.7, 0.02]],
     cams: [C(0, 1.2, 0.5, A(0.44), 1380, 8), C(0.9, 0.95, 0.5, A(0.3), 1150, -10), C(4.6, 0.99, 0.5, A(0.3), 1145, -6)] },
 ];
-const TOTAL = 25, FLIP = 0.2;
+const TOTAL = 26, FLIP = 0.2;
 const MASK = process.env.MASK ? process.env.MASK.split(',').map(Number) : [0.2, 0.82, 0.6, 0.052];
 
 const seqs = {}; const seq = (kind) => seqs[kind] || (seqs[kind] = (() => { const dir = path.join(AD, 'demo-' + kind);
@@ -116,8 +116,9 @@ body{font-family:Poppins,sans-serif;color:#fff}
 .pill{display:inline-block;font-size:24px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:7px 20px 7px 24px;border-radius:999px;background:#ff8fa3;color:#3a0a16;margin-bottom:10px}
 .cap h2{font-size:82px;line-height:1.03;font-weight:800;letter-spacing:-3px;margin:0}
 .cap .sub{font-size:37px;line-height:1.22;font-weight:600;color:rgba(255,255,255,.9);margin-top:16px}
-.cap .chips{position:relative;height:74px;margin-top:16px}.chip{position:absolute;left:0;right:0;top:0;opacity:0}
-.chip span{display:inline-block;font-size:35px;font-weight:700;padding:13px 30px;border-radius:999px;background:rgba(255,143,163,.16);border:2px solid rgba(255,143,163,.7)}
+.cap .chips{position:relative;height:96px;margin-top:20px}.chip{position:absolute;left:0;right:0;top:0;opacity:0}
+.chip span{display:inline-flex;align-items:center;gap:18px;font-size:50px;font-weight:800;letter-spacing:-1px;line-height:1;padding:17px 38px 17px 18px;border-radius:999px;background:#ff8fa3;color:#2a0710;box-shadow:0 0 60px rgba(255,120,150,.55)}
+.chip u{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:#2a0710;color:#ff8fa3;font-size:32px}
 .w{display:inline-block}h2 b,h1 b{color:#ff8fa3;font-weight:800}
 .end{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 14}px;text-align:center}
 .end .lg{height:74px;filter:brightness(0) invert(1)}.end h1{font-size:104px;line-height:.98;font-weight:800;letter-spacing:-4px;margin:26px 0 0}
@@ -135,7 +136,7 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</st
 ${Array.from({ length: 18 }, () => '<i class="bu"></i>').join('')}
 <div id="scrim"></div><div id="scrimb"></div>
 <div id="brand"><img src="${LOGO}"></div>
-${beats.map((s, i) => s.end ? '' : `<div class="layer" id="c${i}"><div class="cap">${s.pill ? `<div class="pill">${s.pill}</div><br>` : ''}<h2>${words(s.h)}</h2>${s.sub ? `<div class="sub">${s.sub}</div>` : ''}${s.chips ? `<div class="chips">${s.chips.map((c) => `<div class="chip"><span>${c[2]}</span></div>`).join('')}</div>` : ''}</div></div>`).join('')}
+${beats.map((s, i) => s.end ? '' : `<div class="layer" id="c${i}"><div class="cap">${s.pill ? `<div class="pill">${s.pill}</div><br>` : ''}<h2>${words(s.h)}</h2>${s.sub ? `<div class="sub">${s.sub}</div>` : ''}${s.chips ? `<div class="chips">${s.chips.map((c, n) => `<div class="chip"><span><u>${n + 1}</u>${c[2]}</span></div>`).join('')}</div>` : ''}</div></div>`).join('')}
 <div class="layer" id="end"><div class="end"><img class="lg" src="${LOGO}"><h1>${words('The wine app built for <b>you.</b>')}</h1><div class="cta">Download free</div><div class="free">On the App Store and Google Play</div></div></div>
 <div id="streak"></div><div id="flash"></div>
 <script>
@@ -161,6 +162,7 @@ window.render=t=>{ waits=[];
   BK.forEach((b,i)=>{ const sz=14+(i*37%46), sp=26+(i*53%60), x=(i*197+Math.sin(t*0.5+i)*40)%1080, y=((2100-((t+9)*sp+i*331))%2200+2200)%2200-140;
     b.style.width=b.style.height=sz+'px'; b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; b.style.opacity=0.07+(i%5)*0.035; });
   let flash=0, st=0, sx=0; CUTS.forEach(c=>{ const d=t-c; if(d>=0&&d<0.22) flash=Math.max(flash,(c===S[1].t0?0.6:0.14)*(1-d/0.22)); if(d>=-0.14&&d<0.3){ const u=(d+0.14)/0.44; st=Math.sin(u*Math.PI); sx=-500+u*2000; } });
+  S.forEach(b=>(b.chips||[]).slice(1).forEach(c=>{ const d=t-b.t0-c[0]; if(d>=0&&d<0.18) flash=Math.max(flash,0.12*(1-d/0.18)); }));
   $('flash').style.opacity=flash.toFixed(3); const sk=$('streak'); sk.style.opacity=(st*0.6).toFixed(3); sk.style.transform='translateX('+sx.toFixed(1)+'px) skewX(-16deg)';
 
   let i=0; S.forEach((s,j)=>{ if(t>=s.t0) i=j; }); const s=S[i], lt=t-s.t0, d=s.t1-s.t0;
@@ -203,7 +205,8 @@ window.render=t=>{ waits=[];
     const first=j===0, h=cp.querySelector('h2'); pop(h,first?9:lt-0.14); if(first){ h.style.transform='scale('+(1.04-0.04*eo(lt/0.8)).toFixed(4)+')'; }
     const pl=cp.querySelector('.pill'); if(pl){ pl.style.transform='scale('+(1+0.06*Math.sin(lt*5)).toFixed(4)+')'; }
     const sub=cp.querySelector('.sub'); if(sub){ const p=first?1:eo((lt-0.5)/0.35); sub.style.opacity=p; sub.style.transform='translateY('+((1-p)*18).toFixed(1)+'px)'; }
-    cp.querySelectorAll('.chip').forEach((c,k)=>{ const [a,e]=b.chips[k], p=back((lt-a)/0.34); c.style.opacity=cl(Math.min((lt-a)/0.12,(e-lt)/0.12)); c.style.transform='scale('+(0.8+0.2*p).toFixed(4)+')'; }); });
+    cp.querySelectorAll('.chip').forEach((c,k)=>{ const [a,e]=b.chips[k], p=back((lt-a)/0.4), o=cl((lt-(e-0.14))/0.14); c.style.opacity=cl((lt-a)/0.1)*(1-o);
+      c.style.transform='translateY('+((1-eo((lt-a)/0.3))*70-o*50).toFixed(1)+'px) scale('+(0.7+0.3*p).toFixed(4)+')'; }); });
   $('brand').style.opacity=s.end?0:1;
   // The end card: the name, the line, what to do.
   { const el=$('end'), on=!!s.end; el.style.opacity=on?1:0;
