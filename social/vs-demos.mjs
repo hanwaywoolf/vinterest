@@ -40,6 +40,9 @@ try {
     await page.goto(`http://localhost:${PORT}/__demo.html`);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() => window.VinterestDemo);
+    // VS_PRE is run in the page before the demo mounts (the ad trailer has the story scan the hero's bottle), and
+    // VS_AS names the folder it's kept in.
+    if (process.env.VS_PRE) await page.evaluate(process.env.VS_PRE);
     await page.evaluate((kind) => { window.__api = window.VinterestDemo.mount(document.getElementById('app'), kind); window.__api.update(0); }, kind);
     await wait(2500); // the screen settles on its first frame
     const start = (Date.now() - t0) / 1000;
@@ -50,7 +53,7 @@ try {
     await wait(2500); // the last frame held
     await context.close();
     const webm = fs.readdirSync(tmp).find((f) => f.endsWith('.webm'));
-    const dir = path.join(OUT, 'demo-' + kind);
+    const dir = path.join(OUT, 'demo-' + (process.env.VS_AS || kind));
     fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
     const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', path.join(tmp, webm), '-vf', 'fps=30', '-q:v', '3', path.join(dir, '%05d.jpg')]);
     if (r.status) throw new Error('ffmpeg: ' + r.stderr);
