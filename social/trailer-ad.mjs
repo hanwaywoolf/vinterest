@@ -1,4 +1,4 @@
-// The Instagram ad (1080 x 1920, 9:16, 29 seconds, silent: the sound is added in Ads Manager).
+// The Instagram ad (1080 x 1920, 9:16, about 47 seconds, silent: the sound is added in Ads Manager).
 // Made to the way a Reels ad is watched: the first frame already shows the product and says what it is (a phone
 // scanning a bottle under "The wine app you've been waiting for"), the logo stays on screen, one idea a beat in few
 // large words that read with the sound off, and it ends on the name, the tag line and what to do.
@@ -69,7 +69,12 @@ const BEATS = [
     segs: [['story', 10.6, 10.7, 0.02]],
     cams: [C(0, 1.2, 0.5, A(0.44), 1380, 8), C(0.9, 0.95, 0.5, A(0.3), 1225, -10), C(4.6, 0.98, 0.5, A(0.3), 1225, -6)] },
 ];
-const TOTAL = 29.2, FLIP = 0.2;
+// The pace: every scene is held longer than it was first cut (the opening a third, a card about half as long again,
+// a short card twice, a screen two thirds), with what plays in the phone slowed to match.
+const PACE = (s) => (s.cam ? 1.35 : s.card ? (s.tint ? 2 : 1.6) : s.end ? 1.2 : 1.7);
+{ let at = 0; BEATS.forEach((s) => { const f = PACE(s), d = (s.t1 - s.t0) * f; s.f = f; s.t0 = +at.toFixed(3); s.t1 = +(at + d).toFixed(3); at += d;
+  (s.cams || []).forEach((k) => { k[0] *= f; }); (s.segs || []).forEach((g) => { g[3] /= f; }); if (s.green) s.green = s.green.map((x) => x * f); if (s.burst) s.burst *= f; }); }
+const TOTAL = BEATS[BEATS.length - 1].t1, FLIP = 0.2;
 const MASK = process.env.MASK ? process.env.MASK.split(',').map(Number) : [0.2, 0.82, 0.6, 0.052];
 
 const seqs = {}; const seq = (kind) => seqs[kind] || (seqs[kind] = (() => { const dir = path.join(AD, 'demo-' + kind);
@@ -184,7 +189,7 @@ window.render=t=>{ waits=[];
   rig.style.display=s.card?'none':'block'; if(s.card){ ip.style.setProperty('--gl','200,40,80'); }
   // What the phone shows: the camera, or the recording's frame for this moment.
   camv.style.display=s.cam?'block':'none'; im.style.display=s.cam?'none':'block';
-  if(s.card){ /* words alone */ } else if(s.cam){ fill(sb,'#000'); fill(fb,'#000'); mk.style.opacity=0;
+  if(s.card){ /* words alone */ } else if(s.cam){ const lt=(t-s.t0)/s.f; fill(sb,'#000'); fill(fb,'#000'); mk.style.opacity=0;
     const bot=camv.querySelector('.bot'), fo=Math.sin(cl((lt-0.5)/0.7)*Math.PI)*0.5, read=cl((lt-1.7)/0.25), sl=camv.querySelector('.scanl');
     bot.style.transform='translate('+(Math.sin(lt*1.7)*7*(1-read)+Math.sin(lt*0.9)*3).toFixed(2)+'px,'+(Math.cos(lt*1.3)*6*(1-read)).toFixed(2)+'px) scale('+(1.07-0.07*eo(lt/1.6)).toFixed(4)+')';
     bot.style.filter='drop-shadow(0 30px 60px rgba(0,0,0,.7)) blur('+(fo*5).toFixed(1)+'px)';
@@ -221,7 +226,7 @@ window.render=t=>{ waits=[];
 
   // The words: the opening's are there from the first frame; a card's land a word at a time and grow; a screen's line fades in.
   S.forEach((b,j)=>{ const cp=$('c'+j); if(!cp) return; const on=j===i; cp.style.opacity=on?1:0; if(!on) return;
-    if(b.card){ const c=cp.querySelector('.card div'); c.querySelectorAll('.ln').forEach((l,k)=>{ l.style.opacity=b.tint||lt>=k*0.13?1:0; }); c.style.transform='scale('+(0.97+0.08*lt/d).toFixed(4)+')'; return; }
+    if(b.card){ const c=cp.querySelector('.card div'); c.querySelectorAll('.ln').forEach((l,k)=>{ l.style.opacity=b.tint||lt>=k*0.2?1:0; }); c.style.transform='scale('+(0.97+0.08*lt/d).toFixed(4)+')'; return; }
     if(b.line){ const l=cp.querySelector('.line'), p=eo((lt-0.1)/0.3); l.style.opacity=p; l.style.transform='translateY('+((1-p)*16).toFixed(1)+'px)'; return; }
     const h=cp.querySelector('h2'); pop(h,9); h.style.transform='scale('+(1.04-0.04*eo(lt/0.8)).toFixed(4)+')';
     cp.querySelector('.pill').style.transform='scale('+(1+0.06*Math.sin(lt*5)).toFixed(4)+')'; cp.style.opacity=(1-cl((lt-(d-0.12))/0.1)).toFixed(3); });
@@ -263,6 +268,6 @@ try {
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
     }
     ff.stdin.end(); await done;
-    console.log(`Saved ${path.relative(ROOT, OUT)} (${TOTAL}s) and its cover`);
+    console.log(`Saved ${path.relative(ROOT, OUT)} (${TOTAL.toFixed(1)}s) and its cover`);
   }
 } finally { await browser.close(); fs.rmSync(html, { force: true }); }
