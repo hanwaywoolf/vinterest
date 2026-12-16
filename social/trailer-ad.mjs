@@ -1,4 +1,4 @@
-// The Instagram ad (1080 x 1920, 9:16, 27.5 seconds, silent: the sound is added in Ads Manager).
+// The Instagram ad (1080 x 1920, 9:16, 29 seconds, silent: the sound is added in Ads Manager).
 // Made to the way a Reels ad is watched: the first frame already shows the product and says what it is (a phone
 // scanning a bottle under "The wine app you've been waiting for"), the logo stays on screen, one idea a beat in few
 // large words that read with the sound off, and it ends on the name, the tag line and what to do.
@@ -41,34 +41,35 @@ const MID = PT + REST.h / 2, ZY = 985;
 // sits (y), the phone's turn in degrees]); when the glow turns green and the match's burst fires.
 const C = (t, z = 1, fx = 0.5, fy = 0.5, cy = MID, ry = -12) => [t, z, fx, fy, CX, cy, ry];
 // A scene is one of: the opening (`cam`: the drawn camera, with the headline), a card (`card`: the main words alone,
-// thrown up large between screens; `tint` is a short one on crimson), a screen (the phone, with at most one line
-// over it) or the end card. Screens are cut to, never slid between; the phone turns in only for the end card.
+// thrown up large between screens, each line a hard cut; `tint` is a short one on crimson), a screen (the phone
+// alone: every word is on a card) or the end card. Screens are cut to, never slid between; the phone turns in only for the end card.
 const BEATS = [
   { t0: 0, t1: 3.2, cam: true, pill: 'New', h: 'The wine app you’ve been <b>waiting for.</b>', sub: 'Scan any bottle. It’s built around you.', solid: 662,
     segs: [], cams: [C(0, 1, 0.5, A(0), 790, -14), C(3.2, 1.08, 0.5, A(0), 790, -5)] },
-  { t0: 3.2, t1: 4.2, card: 'Will <b>you</b> | like it?' },
-  { t0: 4.2, t1: 7.6, line: 'From your taste. Not the crowd’s.', green: [1.1, 3.4], burst: 1.2,
-    segs: [['story', 6.4, 10.9, 1.3]], cams: [C(0, 1.34, 0.5, A(0.36), 850, 7), C(3.4, 1.58, 0.5, A(0.44), 870, -4)] },
-  { t0: 7.6, t1: 8.8, card: 'Know <b>why</b> | you like | what you | like.' },
-  { t0: 8.8, t1: 9.3, card: 'How it <b>tastes.</b>', tint: true },
-  { t0: 9.3, t1: 10.5, segs: [['story', 14.2, 16.6, 1.9]], cams: [C(0, 1.4, 0.5, A(0.37), 860, -8), C(1.2, 1.47, 0.5, A(0.37), 860, -4)] },
-  { t0: 10.5, t1: 11, card: 'Its <b>grape.</b>', tint: true },
-  { t0: 11, t1: 12.2, segs: [['story', 21, 23.6, 2.1]], cams: [C(0, 1.4, 0.5, A(0.38), 860, 8), C(1.2, 1.47, 0.5, A(0.38), 860, 4)] },
-  { t0: 12.2, t1: 12.7, card: 'Where it’s <b>from.</b>', tint: true },
-  { t0: 12.7, t1: 13.9, segs: [['story', 28.6, 31.8, 2.6]], cams: [C(0, 1.42, 0.5, A(0.36), 860, -7), C(1.2, 1.5, 0.5, A(0.36), 860, -3)] },
-  { t0: 13.9, t1: 15.1, card: 'Never be | afraid | to <b>order</b> | again.' },
-  { t0: 15.1, t1: 18.3, line: 'It writes what to say to the sommelier.',
-    segs: [['vsscript', 1.5, 9.1, 2.35]], cams: [C(0, 1.36, 0.5, A(0.3), 850, 6), C(3.2, 1.55, 0.5, A(0.36), 860, -5)] },
-  { t0: 18.3, t1: 19.3, card: 'Learn wine | <b>your</b> way.' },
-  { t0: 19.3, t1: 20.9, line: 'Articles written from your own bottles.',
-    segs: [['vsarticle', 0, 4, 2.5]], cams: [C(0, 1.3, 0.5, A(0.22), 850, -7), C(1.6, 1.36, 0.5, A(0.24), 850, -3)] },
-  { t0: 20.9, t1: 22.9, line: 'A quiz for every bottle you scan.',
-    segs: [['vsquiz', 1.6, 5.4, 1.9]], cams: [C(0, 1.44, 0.5, A(0.36), 860, 5), C(2, 1.52, 0.5, A(0.37), 860, 8)] },
-  { t0: 22.9, t1: 27.5, end: true, solid: 0,
+  { t0: 3.2, t1: 4.1, card: 'Will <b>you</b> | like it?' },
+  { t0: 4.1, t1: 7.1, green: [1.0, 3.0], burst: 1.15,
+    segs: [['story', 6.4, 10.6, 1.4]], cams: [C(0, 1.34, 0.5, A(0.36), 800, 7), C(3, 1.56, 0.5, A(0.43), 810, -4)] },
+  { t0: 7.1, t1: 8.2, card: '<b>Your</b> taste. | Not the | crowd’s.' },
+  { t0: 8.2, t1: 9.3, card: 'Know <b>why</b> | you like | what you | like.' },
+  { t0: 9.3, t1: 9.8, card: 'How it | <b>tastes.</b>', tint: true },
+  { t0: 9.8, t1: 11, segs: [['story', 14.2, 16.6, 1.9]], cams: [C(0, 1.4, 0.5, A(0.37), 800, -8), C(1.2, 1.47, 0.5, A(0.37), 800, -4)] },
+  { t0: 11, t1: 11.5, card: 'Its | <b>grape.</b>', tint: true },
+  { t0: 11.5, t1: 12.7, segs: [['story', 21, 23.6, 2.1]], cams: [C(0, 1.4, 0.5, A(0.38), 800, 8), C(1.2, 1.47, 0.5, A(0.38), 800, 4)] },
+  { t0: 12.7, t1: 13.2, card: 'Where | it’s | <b>from.</b>', tint: true },
+  { t0: 13.2, t1: 14.4, segs: [['story', 28.6, 31.8, 2.6]], cams: [C(0, 1.42, 0.5, A(0.36), 800, -7), C(1.2, 1.5, 0.5, A(0.36), 800, -3)] },
+  { t0: 14.4, t1: 15.5, card: 'Never be | afraid | to <b>order</b> | again.' },
+  { t0: 15.5, t1: 16.3, card: 'See your | <b>sommelier</b> | script.', tint: true },
+  { t0: 16.3, t1: 19.1, segs: [['vsscript', 1.5, 9.1, 2.7]], cams: [C(0, 1.36, 0.5, A(0.3), 790, 6), C(2.8, 1.55, 0.5, A(0.36), 800, -5)] },
+  { t0: 19.1, t1: 20, card: 'Learn wine | <b>your</b> way.' },
+  { t0: 20, t1: 20.6, card: 'Articles | written | <b>for you.</b>', tint: true },
+  { t0: 20.6, t1: 22.1, segs: [['vsarticle', 0, 4, 2.65]], cams: [C(0, 1.3, 0.5, A(0.22), 790, -7), C(1.5, 1.36, 0.5, A(0.24), 790, -3)] },
+  { t0: 22.1, t1: 22.7, card: 'A quiz | for every | <b>bottle.</b>', tint: true },
+  { t0: 22.7, t1: 24.6, segs: [['vsquiz', 1.6, 5.4, 2]], cams: [C(0, 1.44, 0.5, A(0.36), 800, 5), C(1.9, 1.52, 0.5, A(0.37), 800, 8)] },
+  { t0: 24.6, t1: 29.2, end: true, solid: 0,
     segs: [['story', 10.6, 10.7, 0.02]],
     cams: [C(0, 1.2, 0.5, A(0.44), 1380, 8), C(0.9, 0.95, 0.5, A(0.3), 1225, -10), C(4.6, 0.98, 0.5, A(0.3), 1225, -6)] },
 ];
-const TOTAL = 27.5, FLIP = 0.2;
+const TOTAL = 29.2, FLIP = 0.2;
 const MASK = process.env.MASK ? process.env.MASK.split(',').map(Number) : [0.2, 0.82, 0.6, 0.052];
 
 const seqs = {}; const seq = (kind) => seqs[kind] || (seqs[kind] = (() => { const dir = path.join(AD, 'demo-' + kind);
@@ -128,7 +129,7 @@ body{font-family:Poppins,sans-serif;color:#fff}
 .card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:${SAFE.top + 60}px ${SAFE.left}px ${SAFE.bottom}px}
 .card.dk{background:radial-gradient(ellipse 80% 45% at 50% 42%,#7a1730,#12080b 70%,#060506)}
 .card.ti{background:radial-gradient(ellipse 90% 60% at 50% 42%,#b3243f,#7a1730 60%,#3d0b17)}
-.card div{white-space:nowrap;font-size:150px;line-height:.95;font-weight:800;letter-spacing:-6px}.card.ti div{font-size:176px}.card.ti b{color:#fff;text-decoration:underline;text-decoration-color:#ffb3c1;text-decoration-thickness:10px;text-underline-offset:14px}
+.ln{display:block;white-space:nowrap}.card div{font-size:150px;line-height:.95;font-weight:800;letter-spacing:-6px}.card.ti div{font-size:176px}.card.ti b{color:#fff;text-decoration:underline;text-decoration-color:#ffb3c1;text-decoration-thickness:10px;text-underline-offset:14px}
 .card b{color:#ff8fa3;font-weight:800}
 .w{display:inline-block}h2 b,h1 b{color:#ff8fa3;font-weight:800}
 .end{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 14}px;text-align:center}
@@ -146,7 +147,7 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</st
     <div class="st"><span>9:41</span>${ICONS}</div><i class="isl"></i><i class="hi"></i><i class="gl"></i></div></div></div></div>
 ${Array.from({ length: 18 }, () => '<i class="bu"></i>').join('')}
 <div id="scrim"></div><div id="scrimb"></div>
-${beats.map((s, i) => s.card ? `<div class="layer" id="c${i}"><div class="card ${s.tint ? 'ti' : 'dk'}"><div>${words(s.card)}</div></div></div>`
+${beats.map((s, i) => s.card ? `<div class="layer" id="c${i}"><div class="card ${s.tint ? 'ti' : 'dk'}"><div>${s.card.split(' | ').map((l) => `<span class="ln">${l}</span>`).join('')}</div></div></div>`
   : s.h ? `<div class="layer" id="c${i}"><div class="cap">${s.pill ? `<div class="pill">${s.pill}</div><br>` : ''}<h2>${words(s.h)}</h2><div class="sub">${s.sub}</div></div></div>`
   : s.line ? `<div class="layer" id="c${i}"><div class="line">${s.line}</div></div>` : '').join('')}
 <div id="brand"><img src="${LOGO}"></div>
@@ -166,6 +167,8 @@ const cam=(K,lt)=>{let a=K[0],b=K[K.length-1];for(let i=0;i<K.length-1;i++)if(lt
 const BK=[...document.querySelectorAll('.bk')], BU=[...document.querySelectorAll('.bu')], CUTS=S.slice(1).map(s=>s.t0), LAST=S.length-1;
 const rig=q('.rig'), tilt=q('.tilt'), ip=q('.ip'), im=q('.dv'), camv=q('.camv'), mk=q('.mk'), sb=q('.sb'), fb=q('.fb');
 let waits=[];
+// A card's words never run wider than the clear area: its type steps down until its longest line fits.
+window.fit=()=>document.querySelectorAll('.card div').forEach(c=>{ let fs=parseFloat(getComputedStyle(c).fontSize); while(c.offsetWidth>${Math.round(TW * 0.93)}&&fs>70){ fs-=4; c.style.fontSize=fs+'px'; } });
 // The status bar and the strip under the app take the colour of the app's own top and bottom rows.
 const edge=(cv,y)=>{ try{ cv.getContext('2d').drawImage(im,0,y,im.naturalWidth,2,0,0,64,1); }catch(e){} };
 const fill=(cv,c)=>{ const x=cv.getContext('2d'); x.fillStyle=c; x.fillRect(0,0,64,1); };
@@ -213,12 +216,12 @@ window.render=t=>{ waits=[];
     b.style.opacity=u>0&&u<1?(1-u)*0.95:0; b.style.transform='translate('+(CX+Math.cos(a)*r-8).toFixed(1)+'px,'+(${ZY}-(${A(0.45)}-${A(0.34)})*R.h*z+Math.sin(a)*r-8).toFixed(1)+'px) scale('+(1.2-u*0.8).toFixed(3)+')'; });
   $('scrimb').style.opacity=s.card?0:cl((z-1.05)/0.25).toFixed(3);
   // The dark band behind the words over a screen: as deep as that scene's words.
-  { const solid=s.card||s.end?0:(s.solid||(s.line?440:330)), sc=$('scrim'); sc.style.height=(solid+110)+'px'; sc.style.opacity=solid?1:0;
+  { const solid=s.card||s.end?0:(s.solid||340), sc=$('scrim'); sc.style.height=(solid+110)+'px'; sc.style.opacity=solid?1:0;
     sc.style.background='linear-gradient(#060506 0,#060506 '+(solid/(solid+110)*100).toFixed(1)+'%,transparent)'; }
 
   // The words: the opening's are there from the first frame; a card's land a word at a time and grow; a screen's line fades in.
   S.forEach((b,j)=>{ const cp=$('c'+j); if(!cp) return; const on=j===i; cp.style.opacity=on?1:0; if(!on) return;
-    if(b.card){ const c=cp.querySelector('.card div'); pop(c,lt-0.02,b.tint?0.05:0.085,0.26); c.style.transform='scale('+(0.96+0.1*lt/d).toFixed(4)+')'; return; }
+    if(b.card){ const c=cp.querySelector('.card div'); c.querySelectorAll('.ln').forEach((l,k)=>{ l.style.opacity=b.tint||lt>=k*0.13?1:0; }); c.style.transform='scale('+(0.97+0.08*lt/d).toFixed(4)+')'; return; }
     if(b.line){ const l=cp.querySelector('.line'), p=eo((lt-0.1)/0.3); l.style.opacity=p; l.style.transform='translateY('+((1-p)*16).toFixed(1)+'px)'; return; }
     const h=cp.querySelector('h2'); pop(h,9); h.style.transform='scale('+(1.04-0.04*eo(lt/0.8)).toFixed(4)+')';
     cp.querySelector('.pill').style.transform='scale('+(1+0.06*Math.sin(lt*5)).toFixed(4)+')'; cp.style.opacity=(1-cl((lt-(d-0.12))/0.1)).toFixed(3); });
@@ -242,7 +245,7 @@ try {
   const p = await browser.newPage({ viewport: { width: W, height: H } });
   await p.goto('file://' + html);
   await p.evaluate(() => document.fonts.ready);
-  await p.evaluate(() => window.render(0));
+  await p.evaluate(() => { window.fit(); return window.render(0); });
   if (ats.length) {
     const dir = process.env.SAFE_CHECK || path.join(ROOT, 'video');
     if (!process.env.NO_ZONES) await p.evaluate(([s]) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:99;
