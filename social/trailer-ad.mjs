@@ -34,7 +34,7 @@ const SW = 470, K = SW / 393, ST = Math.round(59 * K), APP = Math.round(773 * K)
 const CX = W / 2, PT = 640, TW = W - SAFE.left - SAFE.right;
 const REST = { L: Math.round(CX - SW / 2 - FR), T: PT, w: SW + 2 * FR, h: SH + 2 * FR };
 const A = (a) => (FR + ST + APP * a) / REST.h; // a point down the app's area, as a point down the phone
-const MID = PT + REST.h / 2, ZY = 925;
+const MID = PT + REST.h / 2, ZY = 985;
 
 // A beat: when it runs; its headline and the line under it (or `chips`, one after another); what plays in the phone
 // ([kind, from s, to s, speed], one after another; `cam` is the drawn camera); the camera ([second into the beat,
@@ -43,10 +43,10 @@ const MID = PT + REST.h / 2, ZY = 925;
 const C = (t, z = 1, fx = 0.5, fy = 0.5, cy = MID, ry = -12) => [t, z, fx, fy, CX, cy, ry];
 const BEATS = [
   { t0: 0, t1: 3.2, cam: true, pill: 'New', h: 'The wine app you’ve been <b>waiting for.</b>', sub: 'Scan any bottle. It’s built around you.',
-    segs: [], cams: [C(0, 1, 0.5, A(0.3), 960, -14), C(3.2, 1.1, 0.5, A(0.33), 960, -5)] },
+    segs: [], cams: [C(0, 1, 0.5, A(0), 790, -14), C(3.2, 1.08, 0.5, A(0), 790, -5)] },
   { t0: 3.2, t1: 8, h: 'Will <b>you</b> like it?', sub: 'Your match, from your own taste. Not the crowd’s.', green: [2.3, 4.8], burst: 2.35,
     segs: [['story', 3.2, 6.2, 3], ['story', 6.4, 10.8, 1.2]],
-    cams: [C(0, 1.1, 0.5, A(0.33), 960, 6), C(0.9, 1.12, 0.5, A(0.34), 950, 4), C(1.8, 1.5, 0.5, A(0.45), ZY, -3), C(4.8, 1.62, 0.5, A(0.46), ZY, 4)] },
+    cams: [C(0, 1.08, 0.5, A(0), 790, 6), C(0.9, 1.1, 0.5, A(0), 790, 4), C(1.8, 1.5, 0.5, A(0.45), ZY, -3), C(4.8, 1.62, 0.5, A(0.46), ZY, 4)] },
   { t0: 8, t1: 13, h: 'Know <b>why</b> you like what you like.', chips: [[0.1, 1.62, 'How it tastes'], [1.62, 3.24, 'Its grape'], [3.24, 5, 'Where it’s from']],
     segs: [['story', 12.8, 16.4, 2.22], ['story', 20, 23.4, 2.1], ['story', 28.2, 31.8, 2.1]],
     cams: [C(0, 1.34, 0.5, A(0.4), ZY + 20, -8), C(5, 1.42, 0.5, A(0.4), ZY + 20, 7)] },
@@ -55,10 +55,10 @@ const BEATS = [
     cams: [C(0, 1.25, 0.5, A(0.3), ZY, 9), C(1.2, 1.5, 0.5, A(0.33), ZY, 3), C(4.4, 1.6, 0.5, A(0.36), ZY, -5)] },
   { t0: 17.4, t1: 21.4, h: 'Learn wine <b>your</b> way.', sub: 'Articles and quizzes from your own bottles.',
     segs: [['vsarticle', 0, 4.6, 2.4], ['vsquiz', 0.7, 5.3, 2.2]],
-    cams: [C(0, 1.3, 0.5, A(0), 660, -9), C(1.9, 1.34, 0.5, A(0), 660, -4), C(2.5, 1.46, 0.5, A(0.36), ZY, 4), C(4, 1.52, 0.5, A(0.38), ZY, 7)] },
+    cams: [C(0, 1.3, 0.5, A(0), 790, -9), C(1.9, 1.34, 0.5, A(0), 790, -4), C(2.5, 1.46, 0.5, A(0.36), ZY, 4), C(4, 1.52, 0.5, A(0.38), ZY, 7)] },
   { t0: 21.4, t1: 26, end: true,
     segs: [['story', 10.6, 10.7, 0.02]],
-    cams: [C(0, 1.2, 0.5, A(0.44), 1380, 8), C(0.9, 0.95, 0.5, A(0.3), 1150, -10), C(4.6, 0.99, 0.5, A(0.3), 1145, -6)] },
+    cams: [C(0, 1.2, 0.5, A(0.44), 1380, 8), C(0.9, 0.95, 0.5, A(0.3), 1225, -10), C(4.6, 0.98, 0.5, A(0.3), 1225, -6)] },
 ];
 const TOTAL = 26, FLIP = 0.2;
 const MASK = process.env.MASK ? process.env.MASK.split(',').map(Number) : [0.2, 0.82, 0.6, 0.052];
@@ -109,7 +109,7 @@ body{font-family:Poppins,sans-serif;color:#fff}
 .chint,.can{position:absolute;left:0;right:0;top:3.5%;text-align:center;font-size:24px;font-weight:600}
 .chint span,.can span{display:inline-block;padding:10px 22px;border-radius:999px;background:rgba(0,0,0,.55)}
 .shut{position:absolute;left:50%;bottom:44px;width:96px;height:96px;margin-left:-48px;border-radius:50%;border:5px solid #fff}.shut i{position:absolute;inset:7px;border-radius:50%;background:#e0354f}
-#scrim{position:absolute;left:0;right:0;top:0;height:760px;background:linear-gradient(#060506 0,#060506 70%,rgba(6,5,6,.88) 84%,transparent)}
+#scrim{position:absolute;left:0;right:0;top:0;height:770px;background:linear-gradient(#060506 0,#060506 86%,rgba(6,5,6,.8) 93%,transparent)}
 #scrimb{position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(transparent,rgba(6,5,6,.82) 60%,#060506);opacity:0}
 #brand{position:absolute;left:0;right:0;top:${SAFE.top + 18}px;text-align:center}#brand img{height:40px;filter:brightness(0) invert(1)}
 .cap{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 78}px;text-align:center}
