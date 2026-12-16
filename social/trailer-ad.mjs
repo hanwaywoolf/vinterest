@@ -1,4 +1,4 @@
-// The Instagram ad (1080 x 1920, 9:16, 26 seconds, silent: the sound is added in Ads Manager).
+// The Instagram ad (1080 x 1920, 9:16, 27.5 seconds, silent: the sound is added in Ads Manager).
 // Made to the way a Reels ad is watched: the first frame already shows the product and says what it is (a phone
 // scanning a bottle under "The wine app you've been waiting for"), the logo stays on screen, one idea a beat in few
 // large words that read with the sound off, and it ends on the name, the tag line and what to do.
@@ -36,37 +36,45 @@ const REST = { L: Math.round(CX - SW / 2 - FR), T: PT, w: SW + 2 * FR, h: SH + 2
 const A = (a) => (FR + ST + APP * a) / REST.h; // a point down the app's area, as a point down the phone
 const MID = PT + REST.h / 2, ZY = 985;
 
-// A beat: when it runs; its headline and the line under it (or `chips`, one after another); what plays in the phone
-// ([kind, from s, to s, speed], one after another; `cam` is the drawn camera); the camera ([second into the beat,
-// zoom, the point of the phone it looks at (x, y from 0 to 1), where on the frame that point sits (y), the phone's
-// turn in degrees]); when the glow turns green and the match's burst fires.
+// Each scene: when it runs; what plays in the phone ([kind, from s, to s, speed], one after another); the camera
+// ([second into the scene, zoom, the point of the phone it looks at (x, y from 0 to 1), where on the frame that point
+// sits (y), the phone's turn in degrees]); when the glow turns green and the match's burst fires.
 const C = (t, z = 1, fx = 0.5, fy = 0.5, cy = MID, ry = -12) => [t, z, fx, fy, CX, cy, ry];
+// A scene is one of: the opening (`cam`: the drawn camera, with the headline), a card (`card`: the main words alone,
+// thrown up large between screens; `tint` is a short one on crimson), a screen (the phone, with at most one line
+// over it) or the end card. Screens are cut to, never slid between; the phone turns in only for the end card.
 const BEATS = [
-  { t0: 0, t1: 3.2, cam: true, pill: 'New', h: 'The wine app you’ve been <b>waiting for.</b>', sub: 'Scan any bottle. It’s built around you.',
+  { t0: 0, t1: 3.2, cam: true, pill: 'New', h: 'The wine app you’ve been <b>waiting for.</b>', sub: 'Scan any bottle. It’s built around you.', solid: 662,
     segs: [], cams: [C(0, 1, 0.5, A(0), 790, -14), C(3.2, 1.08, 0.5, A(0), 790, -5)] },
-  { t0: 3.2, t1: 8, h: 'Will <b>you</b> like it?', sub: 'Your match, from your own taste. Not the crowd’s.', green: [2.3, 4.8], burst: 2.35,
-    segs: [['story', 3.2, 6.2, 3], ['story', 6.4, 10.8, 1.2]],
-    cams: [C(0, 1.08, 0.5, A(0), 790, 6), C(0.9, 1.1, 0.5, A(0), 790, 4), C(1.8, 1.5, 0.5, A(0.45), ZY, -3), C(4.8, 1.62, 0.5, A(0.46), ZY, 4)] },
-  { t0: 8, t1: 13, h: 'Know <b>why</b> you like what you like.', chips: [[0.1, 1.62, 'How it tastes'], [1.62, 3.24, 'Its grape'], [3.24, 5, 'Where it’s from']],
-    segs: [['story', 12.8, 16.4, 2.22], ['story', 20, 23.4, 2.1], ['story', 28.2, 31.8, 2.1]],
-    cams: [C(0, 1.34, 0.5, A(0.4), ZY + 20, -8), C(5, 1.42, 0.5, A(0.4), ZY + 20, 7)] },
-  { t0: 13, t1: 17.4, h: 'Never be afraid to <b>order</b> again.', sub: 'It writes what to say to the sommelier.',
-    segs: [['vsscript', 0, 9.4, 2.15]],
-    cams: [C(0, 1.25, 0.5, A(0.3), ZY, 9), C(1.2, 1.5, 0.5, A(0.33), ZY, 3), C(4.4, 1.6, 0.5, A(0.36), ZY, -5)] },
-  { t0: 17.4, t1: 21.4, h: 'Learn wine <b>your</b> way.', sub: 'Articles and quizzes from your own bottles.',
-    segs: [['vsarticle', 0, 4.6, 2.4], ['vsquiz', 0.7, 5.3, 2.2]],
-    cams: [C(0, 1.3, 0.5, A(0), 790, -9), C(1.9, 1.34, 0.5, A(0), 790, -4), C(2.5, 1.46, 0.5, A(0.36), ZY, 4), C(4, 1.52, 0.5, A(0.38), ZY, 7)] },
-  { t0: 21.4, t1: 26, end: true,
+  { t0: 3.2, t1: 4.2, card: 'Will <b>you</b> | like it?' },
+  { t0: 4.2, t1: 7.6, line: 'From your taste. Not the crowd’s.', green: [1.1, 3.4], burst: 1.2,
+    segs: [['story', 6.4, 10.9, 1.3]], cams: [C(0, 1.34, 0.5, A(0.36), 850, 7), C(3.4, 1.58, 0.5, A(0.44), 870, -4)] },
+  { t0: 7.6, t1: 8.8, card: 'Know <b>why</b> | you like | what you | like.' },
+  { t0: 8.8, t1: 9.3, card: 'How it <b>tastes.</b>', tint: true },
+  { t0: 9.3, t1: 10.5, segs: [['story', 14.2, 16.6, 1.9]], cams: [C(0, 1.4, 0.5, A(0.37), 860, -8), C(1.2, 1.47, 0.5, A(0.37), 860, -4)] },
+  { t0: 10.5, t1: 11, card: 'Its <b>grape.</b>', tint: true },
+  { t0: 11, t1: 12.2, segs: [['story', 21, 23.6, 2.1]], cams: [C(0, 1.4, 0.5, A(0.38), 860, 8), C(1.2, 1.47, 0.5, A(0.38), 860, 4)] },
+  { t0: 12.2, t1: 12.7, card: 'Where it’s <b>from.</b>', tint: true },
+  { t0: 12.7, t1: 13.9, segs: [['story', 28.6, 31.8, 2.6]], cams: [C(0, 1.42, 0.5, A(0.36), 860, -7), C(1.2, 1.5, 0.5, A(0.36), 860, -3)] },
+  { t0: 13.9, t1: 15.1, card: 'Never be | afraid | to <b>order</b> | again.' },
+  { t0: 15.1, t1: 18.3, line: 'It writes what to say to the sommelier.',
+    segs: [['vsscript', 1.5, 9.1, 2.35]], cams: [C(0, 1.36, 0.5, A(0.3), 850, 6), C(3.2, 1.55, 0.5, A(0.36), 860, -5)] },
+  { t0: 18.3, t1: 19.3, card: 'Learn wine | <b>your</b> way.' },
+  { t0: 19.3, t1: 20.9, line: 'Articles written from your own bottles.',
+    segs: [['vsarticle', 0, 4, 2.5]], cams: [C(0, 1.3, 0.5, A(0.22), 850, -7), C(1.6, 1.36, 0.5, A(0.24), 850, -3)] },
+  { t0: 20.9, t1: 22.9, line: 'A quiz for every bottle you scan.',
+    segs: [['vsquiz', 1.6, 5.4, 1.9]], cams: [C(0, 1.44, 0.5, A(0.36), 860, 5), C(2, 1.52, 0.5, A(0.37), 860, 8)] },
+  { t0: 22.9, t1: 27.5, end: true, solid: 0,
     segs: [['story', 10.6, 10.7, 0.02]],
     cams: [C(0, 1.2, 0.5, A(0.44), 1380, 8), C(0.9, 0.95, 0.5, A(0.3), 1225, -10), C(4.6, 0.98, 0.5, A(0.3), 1225, -6)] },
 ];
-const TOTAL = 26, FLIP = 0.2;
+const TOTAL = 27.5, FLIP = 0.2;
 const MASK = process.env.MASK ? process.env.MASK.split(',').map(Number) : [0.2, 0.82, 0.6, 0.052];
 
 const seqs = {}; const seq = (kind) => seqs[kind] || (seqs[kind] = (() => { const dir = path.join(AD, 'demo-' + kind);
   return { kind, dir: 'file://' + dir + '/', n: fs.readdirSync(dir).filter((f) => f.endsWith('.jpg')).length, start: Math.round(+fs.readFileSync(path.join(dir, 'start.txt'), 'utf8') * FPS) + 1 }; })());
-const beats = BEATS.map((s) => { let at = 0; return { ...s, segs: s.segs.map(([k, a, b, r]) => { const x = { ...seq(k), from: a, rate: r, a: at, b: at + (b - a) / r }; at = x.b; return x; }) }; });
-const words = (h) => h.replace(/<b>(.*?)<\/b>/g, (m, x) => x.split(' ').map((w) => `<b>${w}</b>`).join(' ')).split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
+const beats = BEATS.map((s) => { let at = 0; return { ...s, segs: (s.segs || []).map(([k, a, b, r]) => { const x = { ...seq(k), from: a, rate: r, a: at, b: at + (b - a) / r }; at = x.b; return x; }) }; });
+const words = (h) => h.replace(/<b>(.*?)<\/b>/g, (m, x) => x.split(' ').map((w) => `<b>${w}</b>`).join(' ')).split(' ').map((w) => (w === '|' ? '<br>' : `<span class="w">${w}</span>`)).join(' '); // `|` breaks the line
 const ICONS = `<svg viewBox="0 0 78 14" width="${Math.round(78 * K)}" height="${Math.round(14 * K)}" fill="#fff"><rect x="0" y="9" width="3.4" height="4" rx="1"/><rect x="5" y="6.5" width="3.4" height="6.5" rx="1"/><rect x="10" y="3.5" width="3.4" height="9.5" rx="1"/><rect x="15" y="0.5" width="3.4" height="12.5" rx="1"/>
   <path d="M25.5 5.6a10.6 10.6 0 0 1 15 0l-1.5 1.5a8.500 8.500 0 0 0-12 0zM28.300 8.400a6.700 6.700 0 0 1 9.400 0l-1.500 1.500a4.600 4.600 0 0 0-6.400 0zM31 11.100a2.900 2.900 0 0 1 4 0L33 13.200z"/>
   <rect x="50.500" y="1" width="23" height="12" rx="3.600" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="52" y="2.500" width="20" height="9" rx="2.300"/><rect x="75" y="4.800" width="1.800" height="4.400" rx=".9" fill-opacity=".5"/></svg>`;
@@ -109,16 +117,19 @@ body{font-family:Poppins,sans-serif;color:#fff}
 .chint,.can{position:absolute;left:0;right:0;top:3.5%;text-align:center;font-size:24px;font-weight:600}
 .chint span,.can span{display:inline-block;padding:10px 22px;border-radius:999px;background:rgba(0,0,0,.55)}
 .shut{position:absolute;left:50%;bottom:44px;width:96px;height:96px;margin-left:-48px;border-radius:50%;border:5px solid #fff}.shut i{position:absolute;inset:7px;border-radius:50%;background:#e0354f}
-#scrim{position:absolute;left:0;right:0;top:0;height:770px;background:linear-gradient(#060506 0,#060506 86%,rgba(6,5,6,.8) 93%,transparent)}
+#scrim{position:absolute;left:0;right:0;top:0}
 #scrimb{position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(transparent,rgba(6,5,6,.82) 60%,#060506);opacity:0}
 #brand{position:absolute;left:0;right:0;top:${SAFE.top + 18}px;text-align:center}#brand img{height:40px;filter:brightness(0) invert(1)}
 .cap{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 78}px;text-align:center}
 .pill{display:inline-block;font-size:24px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:7px 20px 7px 24px;border-radius:999px;background:#ff8fa3;color:#3a0a16;margin-bottom:10px}
 .cap h2{font-size:82px;line-height:1.03;font-weight:800;letter-spacing:-3px;margin:0}
 .cap .sub{font-size:37px;line-height:1.22;font-weight:600;color:rgba(255,255,255,.9);margin-top:16px}
-.cap .chips{position:relative;height:96px;margin-top:20px}.chip{position:absolute;left:0;right:0;top:0;opacity:0}
-.chip span{display:inline-flex;align-items:center;gap:18px;font-size:50px;font-weight:800;letter-spacing:-1px;line-height:1;padding:17px 38px 17px 18px;border-radius:999px;background:#ff8fa3;color:#2a0710;box-shadow:0 0 60px rgba(255,120,150,.55)}
-.chip u{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:#2a0710;color:#ff8fa3;font-size:32px}
+.line{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 74}px;text-align:center;font-size:42px;line-height:1.2;font-weight:700}
+.card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:${SAFE.top + 60}px ${SAFE.left}px ${SAFE.bottom}px}
+.card.dk{background:radial-gradient(ellipse 80% 45% at 50% 42%,#7a1730,#12080b 70%,#060506)}
+.card.ti{background:radial-gradient(ellipse 90% 60% at 50% 42%,#b3243f,#7a1730 60%,#3d0b17)}
+.card div{white-space:nowrap;font-size:150px;line-height:.95;font-weight:800;letter-spacing:-6px}.card.ti div{font-size:176px}.card.ti b{color:#fff;text-decoration:underline;text-decoration-color:#ffb3c1;text-decoration-thickness:10px;text-underline-offset:14px}
+.card b{color:#ff8fa3;font-weight:800}
 .w{display:inline-block}h2 b,h1 b{color:#ff8fa3;font-weight:800}
 .end{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 14}px;text-align:center}
 .end .lg{height:74px;filter:brightness(0) invert(1)}.end h1{font-size:104px;line-height:.98;font-weight:800;letter-spacing:-4px;margin:26px 0 0}
@@ -135,8 +146,10 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</st
     <div class="st"><span>9:41</span>${ICONS}</div><i class="isl"></i><i class="hi"></i><i class="gl"></i></div></div></div></div>
 ${Array.from({ length: 18 }, () => '<i class="bu"></i>').join('')}
 <div id="scrim"></div><div id="scrimb"></div>
+${beats.map((s, i) => s.card ? `<div class="layer" id="c${i}"><div class="card ${s.tint ? 'ti' : 'dk'}"><div>${words(s.card)}</div></div></div>`
+  : s.h ? `<div class="layer" id="c${i}"><div class="cap">${s.pill ? `<div class="pill">${s.pill}</div><br>` : ''}<h2>${words(s.h)}</h2><div class="sub">${s.sub}</div></div></div>`
+  : s.line ? `<div class="layer" id="c${i}"><div class="line">${s.line}</div></div>` : '').join('')}
 <div id="brand"><img src="${LOGO}"></div>
-${beats.map((s, i) => s.end ? '' : `<div class="layer" id="c${i}"><div class="cap">${s.pill ? `<div class="pill">${s.pill}</div><br>` : ''}<h2>${words(s.h)}</h2>${s.sub ? `<div class="sub">${s.sub}</div>` : ''}${s.chips ? `<div class="chips">${s.chips.map((c, n) => `<div class="chip"><span><u>${n + 1}</u>${c[2]}</span></div>`).join('')}</div>` : ''}</div></div>`).join('')}
 <div class="layer" id="end"><div class="end"><img class="lg" src="${LOGO}"><h1>${words('The wine app built for <b>you.</b>')}</h1><div class="cta">Download free</div><div class="free">On the App Store and Google Play</div></div></div>
 <div id="streak"></div><div id="flash"></div>
 <script>
@@ -150,7 +163,7 @@ const pop=(root,lt,gap=0.07,dur=0.32)=>{ root.querySelectorAll('.w').forEach((w,
   const o=cl(1-lt/0.45)*8; root.style.textShadow=o>0.2&&lt>0?o.toFixed(1)+'px 0 rgba(255,60,100,.7),'+(-o).toFixed(1)+'px 0 rgba(80,200,255,.6)':''; };
 const cam=(K,lt)=>{let a=K[0],b=K[K.length-1];for(let i=0;i<K.length-1;i++)if(lt>=K[i][0]&&lt<=K[i+1][0]){a=K[i];b=K[i+1];break;}
   if(lt<=K[0][0])b=a; if(lt>=K[K.length-1][0])a=b; const u=a===b?0:eio((lt-a[0])/(b[0]-a[0]));return a.map((v,i)=>v+(b[i]-v)*u);};
-const BK=[...document.querySelectorAll('.bk')], BU=[...document.querySelectorAll('.bu')], CUTS=S.slice(1).map(s=>s.t0);
+const BK=[...document.querySelectorAll('.bk')], BU=[...document.querySelectorAll('.bu')], CUTS=S.slice(1).map(s=>s.t0), LAST=S.length-1;
 const rig=q('.rig'), tilt=q('.tilt'), ip=q('.ip'), im=q('.dv'), camv=q('.camv'), mk=q('.mk'), sb=q('.sb'), fb=q('.fb');
 let waits=[];
 // The status bar and the strip under the app take the colour of the app's own top and bottom rows.
@@ -161,14 +174,14 @@ window.render=t=>{ waits=[];
   $('bg2').style.transform='translate('+(Math.cos(g*1.4)*270).toFixed(1)+'px,'+(Math.sin(g*1.1)*400).toFixed(1)+'px)';
   BK.forEach((b,i)=>{ const sz=14+(i*37%46), sp=26+(i*53%60), x=(i*197+Math.sin(t*0.5+i)*40)%1080, y=((2100-((t+9)*sp+i*331))%2200+2200)%2200-140;
     b.style.width=b.style.height=sz+'px'; b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; b.style.opacity=0.07+(i%5)*0.035; });
-  let flash=0, st=0, sx=0; CUTS.forEach(c=>{ const d=t-c; if(d>=0&&d<0.22) flash=Math.max(flash,(c===S[1].t0?0.6:0.14)*(1-d/0.22)); if(d>=-0.14&&d<0.3){ const u=(d+0.14)/0.44; st=Math.sin(u*Math.PI); sx=-500+u*2000; } });
-  S.forEach(b=>(b.chips||[]).slice(1).forEach(c=>{ const d=t-b.t0-c[0]; if(d>=0&&d<0.18) flash=Math.max(flash,0.12*(1-d/0.18)); }));
+  let flash=0, st=0, sx=0; CUTS.forEach((c,k)=>{ const d=t-c, big=k===0||k===LAST-1; if(d>=0&&d<0.16) flash=Math.max(flash,(big?0.5:0.16)*(1-d/0.16)); if(big&&d>=-0.14&&d<0.3){ const u=(d+0.14)/0.44; st=Math.sin(u*Math.PI); sx=-500+u*2000; } });
   $('flash').style.opacity=flash.toFixed(3); const sk=$('streak'); sk.style.opacity=(st*0.6).toFixed(3); sk.style.transform='translateX('+sx.toFixed(1)+'px) skewX(-16deg)';
 
   let i=0; S.forEach((s,j)=>{ if(t>=s.t0) i=j; }); const s=S[i], lt=t-s.t0, d=s.t1-s.t0;
+  rig.style.display=s.card?'none':'block'; if(s.card){ ip.style.setProperty('--gl','200,40,80'); }
   // What the phone shows: the camera, or the recording's frame for this moment.
   camv.style.display=s.cam?'block':'none'; im.style.display=s.cam?'none':'block';
-  if(s.cam){ fill(sb,'#000'); fill(fb,'#000'); mk.style.opacity=0;
+  if(s.card){ /* words alone */ } else if(s.cam){ fill(sb,'#000'); fill(fb,'#000'); mk.style.opacity=0;
     const bot=camv.querySelector('.bot'), fo=Math.sin(cl((lt-0.5)/0.7)*Math.PI)*0.5, read=cl((lt-1.7)/0.25), sl=camv.querySelector('.scanl');
     bot.style.transform='translate('+(Math.sin(lt*1.7)*7*(1-read)+Math.sin(lt*0.9)*3).toFixed(2)+'px,'+(Math.cos(lt*1.3)*6*(1-read)).toFixed(2)+'px) scale('+(1.07-0.07*eo(lt/1.6)).toFixed(4)+')';
     bot.style.filter='drop-shadow(0 30px 60px rgba(0,0,0,.7)) blur('+(fo*5).toFixed(1)+'px)';
@@ -183,10 +196,10 @@ window.render=t=>{ waits=[];
     const gi=s.segs.indexOf(sg), ed=Math.min(gi>0?lt-sg.a:9, gi<s.segs.length-1?sg.b-lt:9); im.style.opacity=cl(ed/0.1,0.08,1);
     mk.style.opacity=sg.kind==='story'?1:0; }
   // The camera on the phone; at each change the phone turns edge-on and comes back showing the next thing.
-  const [,z,fx,fy,cx,cy,ry0]=cam(s.cams,lt);
+  const [,z,fx,fy,cx,cy,ry0]=cam(s.cams||[[0,1,.5,.5,CX,900,0]],lt);
   let ry=ry0+3.2*Math.sin(t*0.9), rx=2*Math.sin(t*0.7+1), zz=1, blur=0;
-  const dn=i<S.length-1?t-S[i+1].t0:-9, dp=i>0?lt:9;
-  if(dn>-FLIP){ const u=1+dn/FLIP; ry+=u*u*88; zz=1-0.1*u; blur=u*5; } else if(dp<FLIP){ const u=1-dp/FLIP; ry-=u*u*88; zz=1-0.1*u; blur=u*5; }
+  // A cut lands with a small settle; only the end card's phone turns in.
+  if(s.end&&lt<FLIP*1.6){ const u=1-lt/(FLIP*1.6); ry-=u*u*88; zz=1-0.1*u; blur=u*5; } else if(!s.end&&!s.cam){ zz=1+0.05*(1-eo(lt/0.3)); }
   const Z=z*zz, tx=cx-R.L-fx*R.w*Z, ty=cy-R.T-fy*R.h*Z;
   rig.style.transform='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+Z.toFixed(5)+')';
   tilt.style.transform='perspective(2600px) rotateY('+ry.toFixed(3)+'deg) rotateX('+rx.toFixed(3)+'deg)';
@@ -198,15 +211,17 @@ window.render=t=>{ waits=[];
   // The match lands: a ring of sparks from the dial.
   BU.forEach((b,j)=>{ const u=s.burst?cl((lt-s.burst)/0.7):0, a=j/BU.length*Math.PI*2, r=120+eo(u)*(260+(j%3)*70);
     b.style.opacity=u>0&&u<1?(1-u)*0.95:0; b.style.transform='translate('+(CX+Math.cos(a)*r-8).toFixed(1)+'px,'+(${ZY}-(${A(0.45)}-${A(0.34)})*R.h*z+Math.sin(a)*r-8).toFixed(1)+'px) scale('+(1.2-u*0.8).toFixed(3)+')'; });
-  $('scrimb').style.opacity=cl((z-1.05)/0.25).toFixed(3);
+  $('scrimb').style.opacity=s.card?0:cl((z-1.05)/0.25).toFixed(3);
+  // The dark band behind the words over a screen: as deep as that scene's words.
+  { const solid=s.card||s.end?0:(s.solid||(s.line?440:330)), sc=$('scrim'); sc.style.height=(solid+110)+'px'; sc.style.opacity=solid?1:0;
+    sc.style.background='linear-gradient(#060506 0,#060506 '+(solid/(solid+110)*100).toFixed(1)+'%,transparent)'; }
 
-  // The words: the first beat's are there from the first frame; the rest land a word at a time.
-  S.forEach((b,j)=>{ if(b.end) return; const cp=$('c'+j), on=j===i; cp.style.opacity=on?(1-cl((lt-(d-0.16))/0.14)).toFixed(3):0; if(!on) return;
-    const first=j===0, h=cp.querySelector('h2'); pop(h,first?9:lt-0.14); if(first){ h.style.transform='scale('+(1.04-0.04*eo(lt/0.8)).toFixed(4)+')'; }
-    const pl=cp.querySelector('.pill'); if(pl){ pl.style.transform='scale('+(1+0.06*Math.sin(lt*5)).toFixed(4)+')'; }
-    const sub=cp.querySelector('.sub'); if(sub){ const p=first?1:eo((lt-0.5)/0.35); sub.style.opacity=p; sub.style.transform='translateY('+((1-p)*18).toFixed(1)+'px)'; }
-    cp.querySelectorAll('.chip').forEach((c,k)=>{ const [a,e]=b.chips[k], p=back((lt-a)/0.4), o=cl((lt-(e-0.14))/0.14); c.style.opacity=cl((lt-a)/0.1)*(1-o);
-      c.style.transform='translateY('+((1-eo((lt-a)/0.3))*70-o*50).toFixed(1)+'px) scale('+(0.7+0.3*p).toFixed(4)+')'; }); });
+  // The words: the opening's are there from the first frame; a card's land a word at a time and grow; a screen's line fades in.
+  S.forEach((b,j)=>{ const cp=$('c'+j); if(!cp) return; const on=j===i; cp.style.opacity=on?1:0; if(!on) return;
+    if(b.card){ const c=cp.querySelector('.card div'); pop(c,lt-0.02,b.tint?0.05:0.085,0.26); c.style.transform='scale('+(0.96+0.1*lt/d).toFixed(4)+')'; return; }
+    if(b.line){ const l=cp.querySelector('.line'), p=eo((lt-0.1)/0.3); l.style.opacity=p; l.style.transform='translateY('+((1-p)*16).toFixed(1)+'px)'; return; }
+    const h=cp.querySelector('h2'); pop(h,9); h.style.transform='scale('+(1.04-0.04*eo(lt/0.8)).toFixed(4)+')';
+    cp.querySelector('.pill').style.transform='scale('+(1+0.06*Math.sin(lt*5)).toFixed(4)+')'; cp.style.opacity=(1-cl((lt-(d-0.12))/0.1)).toFixed(3); });
   $('brand').style.opacity=s.end?0:1;
   // The end card: the name, the line, what to do.
   { const el=$('end'), on=!!s.end; el.style.opacity=on?1:0;
