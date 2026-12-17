@@ -188,7 +188,7 @@ test('wine list: real match results per wine, and a tapped wine is saved as a sh
   ] };
   await setup(context, page, { list, seed: { vinterest_pro: '1' } });
   await page.goto(`${BASE}/?demo=1#camera`);
-  await page.getByText('Wine List', { exact: true }).click();
+  await page.getByTestId('scan-mode-list').click();
   await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
   const root = page.locator('#root');
   await expect(root).toContainText('Wine List Results');
@@ -247,7 +247,7 @@ test('Travel Mode: a list abroad is compared with the local shop price, in the l
   await stubNetwork(context, { claudeRequests: requests, claudeText: (b) => b.purpose === 'list_scan' ? JSON.stringify(LIST_ABROAD)
     : b.purpose === 'price' ? JSON.stringify({ low: 20, mid: 24, high: 30, currency: 'EUR', tier: 'premium', note: 'Test.' }) : '' });
   await page.goto(`${BASE}/?demo=1#camera`);
-  await page.getByText('Wine List', { exact: true }).click();
+  await page.getByTestId('scan-mode-list').click();
   await expect(page.getByText('List prices in EUR')).toBeVisible();
   await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
   const root = page.locator('#root');
@@ -266,7 +266,7 @@ test('at home, a list priced in another currency is converted before comparing',
   await page.goto(`${BASE}/?demo=1#home`);
   const fx = await page.evaluate(() => ({ eur: USD_FX.EUR, gbp: USD_FX.GBP }));
   await page.goto(`${BASE}/?demo=1#camera`);
-  await page.getByText('Wine List', { exact: true }).click();
+  await page.getByTestId('scan-mode-list').click();
   await page.getByText('List prices in GBP').click();
   await page.getByText('EUR', { exact: true }).click();
   await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
@@ -822,8 +822,8 @@ test('a shelf scan lists each wine it could read once, best match first, says wh
   await setup(context, page, { shelf: SHELF });
   await page.goto(`${BASE}/?demo=1#camera`);
   const root = page.locator('#root');
-  await page.getByText('Shelf', { exact: true }).click();
-  await expect(root).toContainText('Frame the bottles, close enough to read');
+  await page.getByTestId('scan-mode-shelf').click();
+  await expect(root).toContainText('A shop shelf · frame the bottles up close');
   await expect(page.getByTestId('shelf-left')).toHaveText('2 free shelf scans left this month');
   await page.getByTestId('scan-file').setInputFiles({ name: 'shelf.png', mimeType: 'image/png', buffer: PNG });
   await expect(root).toContainText('On This Shelf');
@@ -845,12 +845,12 @@ test('a shelf scan lists each wine it could read once, best match first, says wh
 
   // The second is the last free one this month; then Shelf opens the Pro sheet and nothing is sent.
   await page.goto(`${BASE}/?demo=1#camera`);
-  await page.getByText('Shelf', { exact: true }).click();
+  await page.getByTestId('scan-mode-shelf').click();
   await expect(page.getByTestId('shelf-left')).toHaveText('1 free shelf scan left this month');
   await page.getByTestId('scan-file').setInputFiles({ name: 'shelf.png', mimeType: 'image/png', buffer: PNG });
   await expect(root).toContainText('On This Shelf');
   await page.goto(`${BASE}/?demo=1#camera`);
-  await page.getByText('Shelf', { exact: true }).click();
+  await page.getByTestId('scan-mode-shelf').click();
   await expect(page.locator('[data-sheet="pro"]')).toContainText('your 2 free shelf scans this month');
   await expect(page.getByTestId('shelf-left')).toHaveCount(0);
 });
@@ -858,7 +858,7 @@ test('a shelf scan lists each wine it could read once, best match first, says wh
 test('a shelf with nothing readable says to move closer, and a new user is told why there is no match yet', async ({ context, page }) => {
   await setup(context, page, { shelf: '{"error":"no_bottles"}' });
   await page.goto(`${BASE}/?demo=1#camera`);
-  await page.getByText('Shelf', { exact: true }).click();
+  await page.getByTestId('scan-mode-shelf').click();
   await page.getByTestId('scan-file').setInputFiles({ name: 'shelf.png', mimeType: 'image/png', buffer: PNG });
   const root = page.locator('#root');
   await expect(root).toContainText('No labels could be read');
@@ -885,7 +885,7 @@ test('Wine List on the camera: the Pro sheet without Pro; sign-in first when acc
   await setup(context, page);
   await page.goto(`${BASE}/?demo=1#camera`);
   const root = page.locator('#root');
-  await page.getByText('Wine List', { exact: true }).click();
+  await page.getByTestId('scan-mode-list').click();
   await expect(page.getByText('List prices in GBP')).toHaveCount(0);
   await expect(root).toContainText('Pro');
   expect(await page.evaluate(() => Entitlement.listScanNeeds())).toBe('pro');
@@ -895,7 +895,7 @@ test('Wine List on the camera: the Pro sheet without Pro; sign-in first when acc
   await page2.addInitScript(() => { window.VINTEREST_SUPABASE = { url: 'https://sb.test', key: 'sb_publishable_test' }; localStorage.setItem('vinterest_pro', '1'); });
   await page2.goto(`${BASE}/?demo=1#camera`);
   expect(await page2.evaluate(() => Entitlement.listScanNeeds())).toBe('signin');
-  await page2.getByText('Wine List', { exact: true }).click();
+  await page2.getByTestId('scan-mode-list').click();
   await expect(page2.locator('#root')).toContainText('Sign in to scan wine lists');
   await expect(page2.locator('#root input[type="email"]')).toBeVisible();
 });
@@ -908,7 +908,7 @@ test('a list scan the server refuses says why: sign in, Pro, or (only for an unr
   let n = 0;
   const scanList = async () => {
     await page.goto(`${BASE}/?demo=1&n=${++n}#camera`);
-    await page.getByText('Wine List', { exact: true }).click();
+    await page.getByTestId('scan-mode-list').click();
     await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
     await expect(root).toContainText('Wine List Results');
   };
@@ -1056,7 +1056,7 @@ test('a bottle they rated shows their rating, on a list (sorted first) and on it
   await context.unrouteAll({ behavior: 'ignoreErrors' });
   await setup(context, page, { list, seed: { vinterest_pro: '1' } });
   await page.goto(`${BASE}/?demo=1#camera`);
-  await page.getByText('Wine List', { exact: true }).click();
+  await page.getByTestId('scan-mode-list').click();
   await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
   const root = page.locator('#root');
   await expect(page.getByTestId('list-rated')).toHaveText(`You rated ${top.rating}`);
