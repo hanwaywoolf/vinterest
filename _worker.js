@@ -50,6 +50,7 @@
 const CLAUDE_PURPOSE_LIMITS = {
   label_scan: 4096,       // pwa-screens-main.jsx — photo -> wine JSON
   list_scan: 8192,         // pwa-screens-main.jsx — photo of a wine list -> wine[]
+  menu_scan: 8192,         // TRIAL (17 Dec 2026): the wines out of a QR menu's text, to measure cost; no screen calls it yet
   shelf_scan: 8192,        // pwa-screens-main.jsx — photo of a shop shelf -> the wines whose labels can be read (prompts/shelf-scan.txt)
   scancard: 2048,          // pwa-scancards.jsx — the scan story's line to say and a fact
   wine_deep: 4096,         // pwa-deep.js WineDeep — "Learn more about this wine" cards, on demand
@@ -163,6 +164,8 @@ function modelFor(purpose, env, draft) {
   if (purpose === "seller_read") return env.SELLER_READ_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
+  // TRIAL: a QR menu's wines are copied out of clean text, so it is measured on the small model.
+  if (purpose === "menu_scan") return env.MENU_MODEL || "claude-haiku-5-5";
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
 }
 
