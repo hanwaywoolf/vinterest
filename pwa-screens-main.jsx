@@ -296,8 +296,10 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
           the shutter off the bottom of the screen. */}
       <div style={{flex:1,minHeight:0,position:'relative',zIndex:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
         {/* The frame takes the shape of what's being scanned (squarer for a label, wide for a shelf,
-            tall for a page), smaller than the space so the four modes under it are read at a glance. */}
-        <div ref={frameRef} data-testid="scan-frame" onPointerUp={tapFocus} style={{...(mode==='list'?{width:'84%',height:'100%'}:mode==='shelf'?{width:'94%',aspectRatio:'1.3',maxHeight:'100%'}:{height:'82%',aspectRatio:'0.84',maxWidth:'80%'}),position:'relative',cursor:'crosshair',transition:'width .25s, height .25s'}}>
+            tall for a page), smaller than the space so the four modes under it are read at a glance. Plain
+            width and height, changed at once: animating the frame's size (it carries the 2000px dim
+            around it, over live video) crashed the page on a phone when List was tapped. */}
+        <div ref={frameRef} data-testid="scan-frame" onPointerUp={tapFocus} style={{...(mode==='list'?{width:'84%',height:'100%'}:mode==='shelf'?{width:'94%',height:'60%'}:{width:'70%',height:'80%'}),position:'relative',cursor:'crosshair'}}>
           {focusAt&&<div key={focusAt.k} data-testid="focus-ring" aria-hidden="true" style={{position:'absolute',zIndex:3,left:focusAt.x-34,top:focusAt.y-34,width:68,height:68,borderRadius:34,border:'2px solid #fff',boxShadow:'0 0 12px rgba(0,0,0,0.5)',pointerEvents:'none',animation:'vinFocus .9s ease-out forwards'}}><style>{'@keyframes vinFocus{0%{transform:scale(1.4);opacity:0}20%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}'}</style></div>}
           {/* Dim overlay outside frame */}
           <div style={{position:'absolute',top:0,left:0,right:0,bottom:0,boxShadow:'0 0 0 2000px rgba(0,0,0,0.52)',pointerEvents:'none',zIndex:1}}/>
