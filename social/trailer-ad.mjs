@@ -1,6 +1,6 @@
 // The Instagram ad (1080 x 1920, 9:16, about 47 seconds, silent: the sound is added in Ads Manager).
-// Made to the way a Reels ad is watched: the first frame already shows the product and says what it is (a phone
-// scanning a bottle under "The wine app you've been waiting for"), the logo stays on screen, one idea a beat in few
+// Made to the way a Reels ad is watched: it opens on the words alone ("The wine app you've been waiting for", then what it
+// scans), then the phone scanning a bottle, the logo stays on screen, one idea a beat in few
 // large words that read with the sound off, and it ends on the name, the tag line and what to do.
 // The beats: scan a bottle; your match; why you like what you like (its taste, grape and place); never be afraid to
 // order (the sommelier script); learn wine your way (an article, a quiz); the end card.
@@ -44,28 +44,25 @@ const C = (t, z = 1, fx = 0.5, fy = 0.5, cy = MID, ry = -12) => [t, z, fx, fy, C
 // thrown up large between screens, each line a hard cut; `tint` is a short one on crimson), a screen (the phone
 // alone: every word is on a card) or the end card. Screens are cut to, never slid between; the phone turns in only for the end card.
 const BEATS = [
-  { t0: 0, t1: 3.2, cam: true, pill: 'New', h: 'The wine app you’ve been <b>waiting for.</b>', sub: 'Scan any bottle. It’s built around you.', solid: 662,
-    segs: [], cams: [C(0, 1, 0.5, A(0), 790, -14), C(3.2, 1.08, 0.5, A(0), 790, -5)] },
-  { t0: 3.2, t1: 4.1, card: 'Will <b>you</b> | like it?' },
-  { t0: 4.1, t1: 7.1, green: [1.0, 3.0], burst: 1.15,
-    segs: [['story', 6.4, 10.6, 1.4]], cams: [C(0, 1.34, 0.5, A(0.36), 800, 7), C(3, 1.56, 0.5, A(0.43), 810, -4)] },
-  { t0: 7.1, t1: 8.2, card: '<b>Your</b> taste. | Not the | crowd’s.' },
-  { t0: 8.2, t1: 9.3, card: 'Know <b>why</b> | you like | what you | like.' },
-  { t0: 9.3, t1: 9.8, card: 'How it | <b>tastes.</b>', tint: true },
-  { t0: 9.8, t1: 11, segs: [['story', 14.2, 16.6, 1.9]], cams: [C(0, 1.4, 0.5, A(0.37), 800, -8), C(1.2, 1.47, 0.5, A(0.37), 800, -4)] },
-  { t0: 11, t1: 11.5, card: 'Its | <b>grape.</b>', tint: true },
-  { t0: 11.5, t1: 12.7, segs: [['story', 21, 23.6, 2.1]], cams: [C(0, 1.4, 0.5, A(0.38), 800, 8), C(1.2, 1.47, 0.5, A(0.38), 800, 4)] },
-  { t0: 12.7, t1: 13.2, card: 'Where | it’s | <b>from.</b>', tint: true },
-  { t0: 13.2, t1: 14.4, segs: [['story', 28.6, 31.8, 2.6]], cams: [C(0, 1.42, 0.5, A(0.36), 800, -7), C(1.2, 1.5, 0.5, A(0.36), 800, -3)] },
-  { t0: 14.4, t1: 15.5, card: 'Never be | afraid | to <b>order</b> | again.' },
-  { t0: 15.5, t1: 16.3, card: 'See your | <b>sommelier</b> | script.', tint: true },
-  { t0: 16.3, t1: 19.1, segs: [['vsscript', 1.5, 9.1, 2.7]], cams: [C(0, 1.36, 0.5, A(0.3), 790, 6), C(2.8, 1.55, 0.5, A(0.36), 800, -5)] },
-  { t0: 19.1, t1: 20, card: 'Learn wine | <b>your</b> way.' },
-  { t0: 20, t1: 20.6, card: 'Articles | written | <b>for you.</b>', tint: true },
-  { t0: 20.6, t1: 22.1, segs: [['vsarticle', 0, 4, 2.65]], cams: [C(0, 1.3, 0.5, A(0.22), 790, -7), C(1.5, 1.36, 0.5, A(0.24), 790, -3)] },
-  { t0: 22.1, t1: 22.7, card: 'A quiz | for every | <b>bottle.</b>', tint: true },
-  { t0: 22.7, t1: 24.6, segs: [['vsquiz', 1.6, 5.4, 2]], cams: [C(0, 1.44, 0.5, A(0.36), 800, 5), C(1.9, 1.52, 0.5, A(0.37), 800, 8)] },
-  { t0: 24.6, t1: 29.2, end: true, solid: 0,
+  { t0: 0, t1: 1.3, card: 'The wine app | you’ve been | <b>waiting for.</b>' },
+  { t0: 0, t1: 1.2, card: 'Scan any | <b>bottle,</b> | <b>shelf</b> or <b>list.</b>' },
+  { t0: 0, t1: 3.2, cam: true, segs: [], cams: [C(0, 1.08, 0.5, A(0.36), 850, -13), C(3.2, 1.2, 0.5, A(0.36), 850, -4)] },
+  { t0: 0, t1: 1.1, card: 'A <b>match</b> | made just | for you.' },
+  { t0: 0, t1: 3, green: [1.0, 3.0], burst: 1.15,
+    segs: [['story', 6.4, 10.6, 1.4]], cams: [C(0, 1.34, 0.5, A(0.36), 830, 7), C(3, 1.56, 0.5, A(0.43), 840, -4)] },
+  { t0: 0, t1: 1.3, card: '<b>Not</b> from | critic scores | or community | ratings.' },
+  { t0: 0, t1: 1.3, segs: [['story', 21, 23.6, 2]], cams: [C(0, 1.4, 0.5, A(0.38), 830, 8), C(1.3, 1.47, 0.5, A(0.38), 830, 4)] },
+  { t0: 0, t1: 0.6, card: 'Learn | the <b>grape.</b>', tint: true },
+  { t0: 0, t1: 1.3, segs: [['story', 28.6, 31.8, 2.45]], cams: [C(0, 1.42, 0.5, A(0.36), 830, -7), C(1.3, 1.5, 0.5, A(0.36), 830, -3)] },
+  { t0: 0, t1: 0.6, card: '…and the | <b>region.</b>', tint: true },
+  { t0: 0, t1: 1.2, card: 'Just the | thing to say | to the | <b>sommelier.</b>' },
+  { t0: 0, t1: 2.6, segs: [['vsscript', 0.3, 6.2, 2.27]], cams: [C(0, 1.36, 0.5, A(0.3), 820, 6), C(2.6, 1.55, 0.5, A(0.34), 830, -5)] },
+  { t0: 0, t1: 1.1, card: 'Learn <b>why</b> | you like | what you | like.' },
+  { t0: 0, t1: 1.9, segs: [['vsquiz', 1.6, 5.4, 2]], cams: [C(0, 1.44, 0.5, A(0.36), 830, 5), C(1.9, 1.52, 0.5, A(0.37), 830, 8)] },
+  { t0: 0, t1: 0.8, card: 'Through | <b>quizzes</b> | on your grapes | and regions.', tint: true },
+  { t0: 0, t1: 1.5, segs: [['vsarticle', 0, 4, 2.65]], cams: [C(0, 1.3, 0.5, A(0.22), 820, -7), C(1.5, 1.36, 0.5, A(0.24), 820, -3)] },
+  { t0: 0, t1: 0.9, card: '…and 1:1 | <b>articles</b> | written for you | from your | WineDNA.', tint: true },
+  { t0: 0, t1: 4.6, end: true, solid: 0,
     segs: [['story', 10.6, 10.7, 0.02]],
     cams: [C(0, 1.2, 0.5, A(0.44), 1380, 8), C(0.9, 0.95, 0.5, A(0.3), 1225, -10), C(4.6, 0.98, 0.5, A(0.3), 1225, -6)] },
 ];
@@ -182,7 +179,7 @@ window.render=t=>{ waits=[];
   $('bg2').style.transform='translate('+(Math.cos(g*1.4)*270).toFixed(1)+'px,'+(Math.sin(g*1.1)*400).toFixed(1)+'px)';
   BK.forEach((b,i)=>{ const sz=14+(i*37%46), sp=26+(i*53%60), x=(i*197+Math.sin(t*0.5+i)*40)%1080, y=((2100-((t+9)*sp+i*331))%2200+2200)%2200-140;
     b.style.width=b.style.height=sz+'px'; b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; b.style.opacity=0.07+(i%5)*0.035; });
-  let flash=0, st=0, sx=0; CUTS.forEach((c,k)=>{ const d=t-c, big=k===0||k===LAST-1; if(d>=0&&d<0.16) flash=Math.max(flash,(big?0.5:0.16)*(1-d/0.16)); if(big&&d>=-0.14&&d<0.3){ const u=(d+0.14)/0.44; st=Math.sin(u*Math.PI); sx=-500+u*2000; } });
+  let flash=0, st=0, sx=0; CUTS.forEach((c,k)=>{ const d=t-c, big=!!(S[k+1].end||S[k].cam); if(d>=0&&d<0.16) flash=Math.max(flash,(big?0.5:0.16)*(1-d/0.16)); if(big&&d>=-0.14&&d<0.3){ const u=(d+0.14)/0.44; st=Math.sin(u*Math.PI); sx=-500+u*2000; } });
   $('flash').style.opacity=flash.toFixed(3); const sk=$('streak'); sk.style.opacity=(st*0.6).toFixed(3); sk.style.transform='translateX('+sx.toFixed(1)+'px) skewX(-16deg)';
 
   let i=0; S.forEach((s,j)=>{ if(t>=s.t0) i=j; }); const s=S[i], lt=t-s.t0, d=s.t1-s.t0;
@@ -221,16 +218,16 @@ window.render=t=>{ waits=[];
     b.style.opacity=u>0&&u<1?(1-u)*0.95:0; b.style.transform='translate('+(CX+Math.cos(a)*r-8).toFixed(1)+'px,'+(${ZY}-(${A(0.45)}-${A(0.34)})*R.h*z+Math.sin(a)*r-8).toFixed(1)+'px) scale('+(1.2-u*0.8).toFixed(3)+')'; });
   $('scrimb').style.opacity=s.card?0:cl((z-1.05)/0.25).toFixed(3);
   // The dark band behind the words over a screen: as deep as that scene's words.
-  { const solid=s.card||s.end?0:(s.solid||340), sc=$('scrim'); sc.style.height=(solid+110)+'px'; sc.style.opacity=solid?1:0;
+  { const solid=s.card||s.end?0:(s.solid||395), sc=$('scrim'); sc.style.height=(solid+110)+'px'; sc.style.opacity=solid?1:0;
     sc.style.background='linear-gradient(#060506 0,#060506 '+(solid/(solid+110)*100).toFixed(1)+'%,transparent)'; }
 
   // The words: the opening's are there from the first frame; a card's land a word at a time and grow; a screen's line fades in.
   S.forEach((b,j)=>{ const cp=$('c'+j); if(!cp) return; const on=j===i; cp.style.opacity=on?1:0; if(!on) return;
-    if(b.card){ const c=cp.querySelector('.card div'); c.querySelectorAll('.ln').forEach((l,k)=>{ l.style.opacity=b.tint||lt>=k*0.2?1:0; }); c.style.transform='scale('+(0.97+0.08*lt/d).toFixed(4)+')'; return; }
+    if(b.card){ const c=cp.querySelector('.card div'); c.querySelectorAll('.ln').forEach((l,k)=>{ l.style.opacity=b.tint||j===0||lt>=k*0.2?1:0; }); c.style.transform='scale('+(0.97+0.08*lt/d).toFixed(4)+')'; return; }
     if(b.line){ const l=cp.querySelector('.line'), p=eo((lt-0.1)/0.3); l.style.opacity=p; l.style.transform='translateY('+((1-p)*16).toFixed(1)+'px)'; return; }
     const h=cp.querySelector('h2'); pop(h,9); h.style.transform='scale('+(1.04-0.04*eo(lt/0.8)).toFixed(4)+')';
     cp.querySelector('.pill').style.transform='scale('+(1+0.06*Math.sin(lt*5)).toFixed(4)+')'; cp.style.opacity=(1-cl((lt-(d-0.12))/0.1)).toFixed(3); });
-  $('brand').style.opacity=s.end?0:1;
+  $('brand').style.opacity=s.end?0:1; q('#brand img').style.height=(s.card?46:66)+'px'; // the name larger over a screen
   // The end card: the name, the line, what to do.
   { const el=$('end'), on=!!s.end; el.style.opacity=on?1:0;
     if(on){ const lg=el.querySelector('.lg'), li=back((lt-0.1)/0.45); lg.style.opacity=cl((lt-0.1)/0.2); lg.style.transform='scale('+(0.6+0.4*li).toFixed(4)+')';
