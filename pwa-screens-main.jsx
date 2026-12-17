@@ -41,6 +41,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   const [mode,setMode]=React.useState(()=>{ if(onComplete) return 'bottle'; const m=Handoff.cameraMode.take();
     return m==='list'&&!Entitlement.listScanNeeds()?'list':m==='shelf'&&Entitlement.shelfLeft()>0?'shelf':'bottle'; }); // bottle | shelf | list
   const [camErr,setCamErr]=React.useState(false);
+  const [listAsk,setListAsk]=React.useState(false); // the sign-in sheet for List, signed out
   // The phone's torch, for dark restaurants: only offered when the camera says it has one (Android
   // Chrome does; iPhone Safari doesn't let a web page use it, so the button stays hidden there).
   const [torchOk,setTorchOk]=React.useState(false);
@@ -233,7 +234,9 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   function pickList(){
     const needs=Entitlement.listScanNeeds();
     if(!needs){ setMode('list'); return; }
-    if(needs==='signin'){ Handoff.accountIntent.set('listscan'); nav('account'); return; }
+    // Signed out: ask here, over the camera, and leave only when they choose to sign in. Tapping List
+    // used to jump straight to Profile, which read as the camera crashing.
+    if(needs==='signin'){ setListAsk(true); return; }
     if(showPro) showPro('wine-list');
   }
 
@@ -373,6 +376,14 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
         </div>
         <input ref={fileRef} type="file" accept="image/*" onChange={onPickFile} data-testid="scan-file" style={{display:'none'}}/>
       </div>
+      {listAsk&&<div data-testid="list-signin" onClick={()=>setListAsk(false)} style={{position:'absolute',inset:0,zIndex:20,background:'rgba(0,0,0,0.62)',display:'flex',alignItems:'flex-end'}}>
+        <div role="dialog" aria-label="Sign in to scan wine lists" onClick={e=>e.stopPropagation()} style={{width:'calc(100% - 20px)',margin:'0 10px calc(14px + env(safe-area-inset-bottom,0px))',boxSizing:'border-box',background:'#141414',border:'1px solid rgba(255,255,255,0.16)',borderRadius:4,padding:'22px 20px 18px',display:'flex',flexDirection:'column',gap:10}}>
+          <span style={{fontSize:19,fontWeight:600,color:'#fff',fontFamily:C.P}}>Sign in to scan wine lists</span>
+          <span style={{fontSize:15,color:'rgba(255,255,255,0.75)',fontFamily:C.P,lineHeight:1.45}}>Wine list scanning is part of Pro, which belongs to your account. Sign in first, then come back to the camera.</span>
+          <div role="button" data-testid="list-signin-go" onClick={()=>{ Handoff.accountIntent.set('listscan'); nav('account'); }} style={{marginTop:8,padding:'14px 0',borderRadius:2,textAlign:'center',background:_SCAN_PINK,color:'#2a0710',fontSize:15,fontWeight:600,fontFamily:C.P,cursor:'pointer'}}>Sign in</div>
+          <div role="button" onClick={()=>setListAsk(false)} style={{padding:'12px 0',textAlign:'center',color:'rgba(255,255,255,0.75)',fontSize:15,fontFamily:C.P,cursor:'pointer'}}>Not now</div>
+        </div>
+      </div>}
     </div>
   );
 }

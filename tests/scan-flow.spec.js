@@ -896,7 +896,10 @@ test('Wine List on the camera: the Pro sheet without Pro; sign-in first when acc
   await page2.goto(`${BASE}/?demo=1#camera`);
   expect(await page2.evaluate(() => Entitlement.listScanNeeds())).toBe('signin');
   await page2.getByTestId('scan-mode-list').click();
-  await expect(page2.locator('#root')).toContainText('Sign in to scan wine lists');
+  // It asks over the camera first, and leaves for Profile only on Sign in.
+  await expect(page2.getByTestId('list-signin')).toContainText('Sign in to scan wine lists');
+  expect(await page2.evaluate(() => location.hash)).toBe('#camera');
+  await page2.getByTestId('list-signin-go').click();
   await expect(page2.locator('#root input[type="email"]')).toBeVisible();
 });
 
