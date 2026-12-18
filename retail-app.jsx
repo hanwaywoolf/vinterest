@@ -2,7 +2,7 @@
    sign-in screen; signed in, two tabs: the Catalogue and My range, with a wine's card opening over either. Booted
    instead of the consumer app's shell (RETAIL_ALL in scripts/app-sources.mjs); retail-store.js keeps the shared code's storage
    in memory, and the store's range comes from the server (RetailRange). The accent is blue (RetailBrand.BLUE). */
-const RETAIL_TABS=[{k:'catalogue',label:'Catalogue'},{k:'range',label:'My range'}];
+const RETAIL_TABS=[{k:'catalogue',label:'Catalogue'},{k:'range',label:'My range'},{k:'area',label:'Your area'}];
 function RetailApp(){ const T=_R_FLAT, acc=RetailBrand.BLUE, R=useRetailRange(), [signed,setSigned]=React.useState(()=>RetailCloud.signedIn()), [tab,setTab]=React.useState('catalogue'), [filter,setFilter]=React.useState({}), [card,setCard]=React.useState(null), scrollRef=React.useRef(null);
   const phone=useLayoutSize()==='phone';
   React.useEffect(()=>{ if(signed) R.load(); },[signed]);
@@ -11,7 +11,7 @@ function RetailApp(){ const T=_R_FLAT, acc=RetailBrand.BLUE, R=useRetailRange(),
   // A tab opens at its top.
   React.useLayoutEffect(()=>{ if(scrollRef.current) scrollRef.current.scrollTop=0; },[tab]);
   const go=(k,f)=>{ setCard(null); if(f) setFilter(f); setTab(k); if(scrollRef.current) scrollRef.current.scrollTop=0; };
-  const out=()=>{ RetailCloud.signOut(); R.clear(); setSigned(false); };
+  const out=()=>{ RetailCloud.signOut(); R.clear(); RetailAround.clear(); setSigned(false); };
   if(!signed) return <DeckTheme.Provider value={T}><div data-testid="retail-root" style={{position:'absolute',inset:0,background:'#000',color:T.ink}}><ScreenErrorBoundary><RetailSignIn done={()=>setSigned(true)}/></ScreenErrorBoundary></div></DeckTheme.Provider>;
   const store=R.store, M=RetailMarket.get();
   return <DeckTheme.Provider value={T}>
@@ -35,7 +35,7 @@ function RetailApp(){ const T=_R_FLAT, acc=RetailBrand.BLUE, R=useRetailRange(),
       </div>
       <div ref={scrollRef} data-scroll style={{flex:1,minHeight:0,overflowY:'auto',padding:phone?'18px 14px calc(env(safe-area-inset-bottom) + 28px)':'26px 24px calc(env(safe-area-inset-bottom) + 40px)'}}><div style={{maxWidth:1180,margin:'0 auto'}}><ScreenErrorBoundary>
         {R.error&&R.loaded&&<div data-testid="retail-error" role="alert" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5,marginBottom:16}}>{R.error}</div>}
-        {tab==='profile'?<RetailProfileTab signOut={out}/>:tab==='range'?<RetailRangeTab open={setCard} go={go}/>:<RetailCatalogueTab open={setCard} filter={filter} setFilter={setFilter}/>}
+        {tab==='profile'?<RetailProfileTab signOut={out}/>:tab==='area'?<RetailAreaTab go={go}/>:tab==='range'?<RetailRangeTab open={setCard} go={go}/>:<RetailCatalogueTab open={setCard} filter={filter} setFilter={setFilter}/>}
       </ScreenErrorBoundary></div></div>
       {card&&<ScreenErrorBoundary><RetailWineCard sku={card} close={()=>setCard(null)}/></ScreenErrorBoundary>}
     </div>

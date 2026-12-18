@@ -742,6 +742,16 @@ async function shelfPriceFetch(url) {
     if (!r.ok) return { status: r.status }; return { status: 200, price: shelfPriceIn((await r.text()).slice(0, 1500000)) }; }
   catch (e) { return { status: 0 }; } finally { clearTimeout(t); }
 }
+// Where a store is (docs/store.md "Your area"): its address placed on the map by OpenStreetMap's geocoder, the whole
+// address first and the postal code alone if that finds nothing. One request when an address is saved, never in bulk.
+const STORE_GEOCODER = "https://nominatim.openstreetmap.org/search";
+async function storePlace(q, postal, country) {
+  const ask = async (params) => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try { const r = await fetch(`${STORE_GEOCODER}?format=jsonv2&limit=1&countrycodes=${country}&${params}`, { headers: { accept: "application/json", "user-agent": "VinterestStore/1.0 (+https://vinterest.store)" }, signal: ctl.signal });
+      if (!r.ok) return null; const j = await r.json(), lat = Number(j && j[0] && j[0].lat), lng = Number(j && j[0] && j[0].lon); return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null; }
+    catch (e) { return null; } finally { clearTimeout(t); } };
+  return (q && await ask("q=" + encodeURIComponent(q))) || (postal && await ask("postalcode=" + encodeURIComponent(postal))) || null;
+}
 async function handleStore(request, env) {
   const users = agencyUsers(env);
   if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
@@ -801,8 +811,18 @@ async function handleStore(request, env) {
       const zone = /^Z[0-9]$/.test(String(b.zone || "")) ? b.zone : null;
       // A postal or zip code as typed, spaces and case tidied; which codes a market takes is the app's to say.
       const postal = b.postal === undefined ? undefined : s(b.postal, 12).toUpperCase(); if (postal && !/^[A-Z0-9][A-Z0-9 -]{2,10}$/.test(postal)) return json(400, { error: "That postal code can't be saved." });
-      const r = await db(env, `retail_stores?id=eq.${STORE_ID}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ name, city: s(b.city, 120), ...(zone ? { zone } : {}), ...(b.address !== undefined ? { address: s(b.address, 200) } : {}), ...(postal !== undefined ? { postal } : {}), updated_at: new Date().toISOString() }) });
+      // An address or postal code is placed on the map as it is saved; one that can't be found leaves the store unplaced.
+      let at = {};
+      if (b.address !== undefined || postal !== undefined) { const country = /^[a-z]{2}$/.test(String(b.country || "")) ? b.country : "ca", addr = s(b.address, 200), city = s(b.city, 120), region = s(b.region, 40);
+        const q = addr || city ? [addr, city, region, postal].filter(Boolean).join(", ") : "", spot = addr || postal ? await storePlace(addr ? q : "", postal || "", country) : null; at = { lat: spot ? spot.lat : null, lng: spot ? spot.lng : null }; }
+      const r = await db(env, `retail_stores?id=eq.${STORE_ID}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ name, city: s(b.city, 120), ...(zone ? { zone } : {}), ...(b.address !== undefined ? { address: s(b.address, 200) } : {}), ...(postal !== undefined ? { postal } : {}), ...at, updated_at: new Date().toISOString() }) });
       return r.ok ? json(200, { ok: true, store: (await r.json())[0] || null }) : fail(r);
+    }
+    if (b.op === "around") {
+      const st = await store(); if (st.fail) return fail(st.fail);
+      if (!st.row || st.row.lat == null || st.row.lng == null) return json(200, { placed: false, store: st.row });
+      const r = await db(env, "rpc/retail_around", { method: "POST", body: JSON.stringify({ p_lat: st.row.lat, p_lng: st.row.lng }) });
+      return r.ok ? json(200, { placed: true, store: st.row, around: await r.json() }) : fail(r);
     }
     return json(400, { error: "Bad request." });
   } catch (err) { return json(502, { error: "The store couldn't be reached just now.", code: "db" }); }

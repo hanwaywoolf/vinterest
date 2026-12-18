@@ -26,6 +26,7 @@ const RetailCloud = {
   range() { return this._call({ op: 'range' }); },
   set(row) { return this._call({ op: 'set', ...row }); },
   store(row) { return this._call({ op: 'store', ...row }); },
+  around() { return this._call({ op: 'around' }); },
   shelf(sku, page) { return this._call({ op: 'shelf', sku, page }); },
 };
 Object.assign(window, { RetailCloud });

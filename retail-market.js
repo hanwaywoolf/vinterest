@@ -19,7 +19,10 @@ const RetailMarket = {
       local: { word: 'Ontario VQA', short: 'VQA', means: 'Made from Ontario grapes to the Vintners Quality Alliance standard.' },
       // A store's postal code: what it is called, how it is written, and which ones are in this market.
       postal: { word: 'Postal code', hint: 'M5V 2T6', re: /^[KLMNP]\d[A-Z]\s?\d[A-Z]\d$/, wrong: 'An Ontario postal code starts with K, L, M, N or P and looks like M5V 2T6.' },
-      province: 'ON',
+      province: 'ON', countryCode: 'ca',
+      // The rings round a store, in km, and what each is in words.
+      rings: [{ r: 0.5, label: '500 m', means: 'a short walk' }, { r: 2, label: '2 km', means: 'a long walk or a short drive' }, { r: 5, label: '5 km', means: 'a short drive' }, { r: 15, label: '15 km', means: 'a drive' }],
+      census: { name: '2021 Census', by: 'Statistics Canada', incomeYear: 2020, all: 'Ontario', drinkingAge: 19 },
       // The wholesaler's own shops: what their price is called, and where a wine's page is.
       shop: { price: 'LCBO price', at: 'at the LCBO', site: 'lcbo.com', base: 'https://www.lcbo.com/en/', find: 'https://www.lcbo.com/en/catalogsearch/result/?q=', note: 'The shelf price at the LCBO, tax and deposit included, read from its website when you ask.' },
       fromWholesaler: 'Ships from the LCBO', direct: 'Ships direct from the supplier',

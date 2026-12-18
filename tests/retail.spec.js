@@ -3,18 +3,26 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
 
 // The Worker's /store-api, faked: one demo store whose range is kept for the test.
-async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0 } = {}) {
+// A small town's figures, as the Worker's `around` gives them: nobody's point inside 500 m, one LCBO 1.6 km away.
+const RING = (r, areas, pop, hh, income, h, a) => ({ r, areas, pop, households: hh, income, h_u40: h[0], h_40: h[1], h_70: h[2], h_100: h[3], h_150: h[4], h_200: h[5], a_u20: a[0], a_20: a[1], a_35: a[2], a_50: a[3], a_65: a[4] });
+const AROUND = { rings: [RING(0.5, 0, 0, 0, null, [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0]), RING(2, 6, 3100, 1500, 68000, [420, 430, 260, 250, 90, 50], [520, 430, 480, 760, 910]), RING(5, 9, 4300, 2050, 71000, [540, 600, 360, 360, 120, 70], [700, 600, 680, 1050, 1270]), RING(15, 22, 9800, 4500, 74000, [1100, 1300, 800, 850, 280, 170], [1700, 1400, 1600, 2400, 2700])],
+  nearest: { id: 'x', km: 0.3, pop: 520, households: 240, land_km2: 4.2, income: 66000, h_u40: 70, h_40: 70, h_70: 40, h_100: 40, h_150: 12, h_200: 8, a_u20: 90, a_20: 70, a_35: 80, a_50: 130, a_65: 150 },
+  province: { pop: 14200000, households: 5490000, income: 91000, h_u40: 1000000, h_40: 1100000, h_70: 950000, h_100: 1200000, h_150: 650000, h_200: 590000, a_u20: 3100000, a_20: 2900000, a_35: 2800000, a_50: 2900000, a_65: 2600000 },
+  outlets: [{ id: 'n1', name: 'LCBO', kind: 'store', city: 'Bancroft', address: '315 Hastings St N', lat: 45.07, lng: -77.855, km: 1.6 }, { id: 'n2', name: 'LCBO', city: 'Maynooth', address: '', lat: 45.23, lng: -77.94, km: 20.4 }],
+  outlet_counts: [{ r: 0.5, n: 0 }, { r: 2, n: 1 }, { r: 5, n: 1 }, { r: 15, n: 1 }], outlets_known: 680 };
+async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND } = {}) {
   const errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], look = { used, cap: 10 };
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  const store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1' };
+  const store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1', ...(placed ? { address: '1 Hastings St N', city: 'Bancroft', postal: 'K0L 1C0', lat: 45.056, lng: -77.853 } : {}) };
   await page.route('**/store-api', async (route) => { const b = JSON.parse(route.request().postData()), auth = route.request().headers().authorization || ''; calls.push(b);
     if (Buffer.from(auth.replace(/^Basic /, ''), 'base64').toString() !== 'carey:grape-press-1') return route.fulfill({ status: 401, json: { error: 'That username and password were not recognised.' } });
     if (b.op === 'login') return route.fulfill({ json: { user: 'carey', store } });
     if (b.op === 'range') return route.fulfill({ json: { user: 'carey', store, range: [...kept.values()], shelf, lookups: { ...look } } });
     if (b.op === 'shelf') { if (look.used >= look.cap) return route.fulfill({ status: 429, json: { error: "That's today's 10 price lookups used. More open up tomorrow.", code: 'lookup_limit', lookups: { ...look } } }); look.used++; return route.fulfill({ json: { ok: true, row: { sku: b.sku, price: 12, url: 'https://www.lcbo.com/en/' + b.page, fetched_at: '2026-12-18T15:00:00Z' }, lookups: { ...look } } }); }
     if (b.op === 'set') { if (b.carried === false) kept.delete(b.sku); else kept.set(b.sku, { sku: b.sku, count: b.count, cost: b.cost, shelf: b.shelf, updated_by: 'carey', updated_at: '2026-12-18T12:00:00Z' }); return route.fulfill({ json: { ok: true, row: kept.get(b.sku) } }); }
-    if (b.op === 'store') { Object.assign(store, { name: b.name, address: b.address, city: b.city, postal: b.postal, zone: b.zone, updated_at: 't' + calls.length }); return route.fulfill({ json: { ok: true, store: { ...store } } }); }
+    if (b.op === 'around') return route.fulfill({ json: store.lat == null ? { placed: false, store } : { placed: true, store, around } });
+    if (b.op === 'store') { Object.assign(store, { name: b.name, address: b.address, city: b.city, postal: b.postal, zone: b.zone, updated_at: 't' + calls.length }); if (b.postal) Object.assign(store, { lat: 45.056, lng: -77.853 }); return route.fulfill({ json: { ok: true, store: { ...store } } }); }
     return route.fulfill({ status: 400, json: { error: 'Bad request.' } }); });
   if (vp) await page.setViewportSize(vp);
   if (signedIn) await page.addInitScript(() => { try { localStorage.setItem('vstore_login_v1', JSON.stringify({ user: 'carey', pass: 'grape-press-1' })); } catch (e) {} });
@@ -191,7 +199,7 @@ test('Profile: the signed-in name top right opens it, and the store keeps its ad
   // A code from another province isn't taken, and nothing is sent.
   await page.getByTestId('retail-p-postal').fill('V6B 1A1'); await expect(page.getByTestId('retail-p-postal-wrong')).toContainText('K, L, M, N or P'); await page.getByTestId('retail-p-save').click(); expect(calls.filter((c) => c.op === 'store')).toEqual([]);
   await page.getByTestId('retail-p-postal').fill('k0l1c0'); await page.getByTestId('retail-p-save').click(); await expect(page.getByTestId('retail-p-msg')).toHaveText('Saved.');
-  expect(calls.filter((c) => c.op === 'store')).toEqual([{ op: 'store', name: 'Demo Store', address: '1 Main Street West', city: 'Bancroft', postal: 'K0L 1C0', zone: 'Z2' }]);
+  expect(calls.filter((c) => c.op === 'store')).toEqual([{ op: 'store', name: 'Demo Store', address: '1 Main Street West', city: 'Bancroft', postal: 'K0L 1C0', zone: 'Z2', region: 'ON', country: 'ca' }]);
   await expect(page.getByTestId('retail-p-postal')).toHaveValue('K0L 1C0'); await expect(page.getByTestId('retail-store')).toContainText('Bancroft');
   expect(errors).toEqual([]);
 });
@@ -213,6 +221,34 @@ test("the LCBO's shelf price is looked up one wine at a time, against a daily ca
   const none = await page.evaluate(() => RetailCatalogue.wines().find((w) => !w.page).sku); await page.getByTestId('retail-card-close').click(); await page.evaluate((sku) => window.__open && window.__open(sku), none);
   expect(await page.evaluate(() => { const w = RetailCatalogue.wines().find((x) => !x.page); return RetailMarket.shopUrl(w) === 'https://www.lcbo.com/en/catalogsearch/result/?q=' + w.sku; })).toBe(true);
   expect(await page.evaluate(() => RetailCatalogue.wines().filter((w) => w.page).length)).toBeGreaterThan(1200);
+  expect(errors).toEqual([]);
+});
+
+test('Your area: with no address it asks for one; with one it shows who lives in each ring, their income against the province and the nearest LCBO', async ({ page }) => {
+  let { errors } = await open(page, { vp: { width: 1280, height: 900 } });
+  await page.getByTestId('retail-tab-area').click(); await expect(page.getByTestId('retail-area-unplaced')).toContainText('Add your street address'); await page.getByTestId('retail-area-profile').click(); await expect(page.getByTestId('retail-profile')).toBeVisible();
+  // Saving an address places the store, and the page then has its figures.
+  await page.getByTestId('retail-p-address').fill('1 Hastings St N'); await page.getByTestId('retail-p-postal').fill('K0L 1C0'); await page.getByTestId('retail-p-save').click(); await expect(page.getByTestId('retail-p-msg')).toHaveText('Saved.');
+  await page.getByTestId('retail-tab-area').click(); await expect(page.getByTestId('retail-area')).toBeVisible();
+  await expect(page.getByTestId('retail-area-head')).toContainText('1 LCBO store within 2 km'); await expect(page.getByTestId('retail-area-head')).toContainText('1.6 km');
+  await expect(page.getByTestId('retail-area-pop')).toContainText('3,100'); await expect(page.getByTestId('retail-area-income')).toContainText('$68,000'); await expect(page.getByTestId('retail-area-income')).toContainText("25% below Ontario's $91,000");
+  await expect(page.getByTestId('retail-area-adults')).toContainText('2,580'); await expect(page.getByTestId('retail-income-bars')).toContainText('Under $40k'); await expect(page.getByTestId('retail-income-bars')).toContainText('28%');
+  await expect(page.getByTestId('retail-outlet')).toHaveCount(2); await expect(page.getByTestId('retail-area-source')).toContainText('OpenStreetMap');
+  // A ring with no census area's centre in it is estimated from the area the store is in, and says so.
+  await page.getByTestId('retail-ring-0_5').click(); await expect(page.getByTestId('retail-area-est')).toContainText('estimate'); await expect(page.getByTestId('retail-area-pop')).toContainText('97');
+  expect(await page.evaluate(() => { const o = RetailAround.ring(0.5), n = RetailAround.data.nearest; return o.est && o.pop === Math.round(n.pop * Math.PI * 0.25 / n.land_km2) && o.income === n.income; })).toBe(true);
+  await page.getByTestId('retail-ring-15').click(); await expect(page.getByTestId('retail-area-pop')).toContainText('9,800'); await expect(page.getByTestId('retail-area-est')).toHaveCount(0);
+  await expect(page.getByTestId('retail-area-prices')).toContainText('Type a shelf price');
+  expect(errors).toEqual([]);
+});
+
+test('Your area: with no LCBO within 5 km it says so and how many people that leaves, and sets the range\'s prices beside the area', async ({ page }) => {
+  const far = { ...AROUND, outlets: [{ id: 'n2', name: 'LCBO', city: 'Maynooth', address: '', lat: 45.23, lng: -77.94, km: 20.4 }], outlet_counts: [0.5, 2, 5, 15].map((r) => ({ r, n: 0 })) };
+  const { errors } = await open(page, { vp: { width: 390, height: 844 }, placed: true, around: far, range: [['166', 12.95], ['620', 10.95], ['44194', 24.95]].map(([sku, shelf]) => ({ sku, count: 1, cost: 9, shelf, updated_by: 'carey', updated_at: 't' })) });
+  await page.getByTestId('retail-tab-area').click();
+  await expect(page.getByTestId('retail-area-head')).toContainText('The nearest LCBO is 20 km away'); await expect(page.getByTestId('retail-area-head')).toContainText('9,800 people live within 15 km of you, with none closer');
+  await expect(page.getByTestId('retail-area-read')).toContainText('1 of your 3 priced wines is $20 or more'); await expect(page.getByTestId('retail-price-bars')).toContainText('33%');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -264,9 +300,11 @@ test('the catalogue script reads the spreadsheet itself: one product a SKU, with
 test('the Worker keeps a store behind the sign-in: a 404 until it is set up, then the range, a wine set and taken off', async () => {
   const copy = path.join(require('os').tmpdir(), `worker-store-${process.pid}.mjs`); fs.copyFileSync(path.join(ROOT, '_worker.js'), copy);
   const worker = (await import(require('url').pathToFileURL(copy).href + `?t=${Date.now()}`)).default;
-  const range = new Map(), shelf = new Map(), pages = []; let extra = 0; const seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+  const range = new Map(), shelf = new Map(), pages = [], asked = []; let extra = 0; const seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
   let store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1' };
   global.fetch = async (url, init = {}) => { const u = new URL(url), m = init.method || 'GET', sku = (/sku=eq\.([^&]+)/.exec(u.search) || [])[1]; seen.push(`${u.hostname} ${m} ${u.pathname} ${init.headers.apikey}`);
+    if (u.hostname === 'nominatim.openstreetmap.org') { asked.push(u.search); return ok(u.searchParams.get('q') && !/nowhere/.test(u.search) ? [{ lat: '45.056', lon: '-77.853' }] : u.searchParams.get('postalcode') === 'K0L 1C0' ? [{ lat: '45.05', lon: '-77.86' }] : []); }
+    if (/rpc\/retail_around/.test(u.pathname)) { return ok({ rings: [], got: JSON.parse(init.body) }); }
     if (u.hostname === 'www.lcbo.com') { pages.push(u.pathname); return /nopage/.test(u.pathname) ? new Response('gone', { status: 404 }) : new Response('<html><meta property="product:price:amount" content="12.5"/></html>', { status: 200 }); }
     if (/retail_shelf_prices/.test(u.pathname)) { if (m === 'POST') { const r = JSON.parse(init.body); shelf.set(r.sku, r); return ok([]); } const q = sku ? [...shelf.values()].filter((r) => r.sku === sku) : /store_id=eq/.test(u.search) ? [...shelf.values(), ...Array(extra).fill({ sku: 'x' })] : [...shelf.values()]; return ok(q); }
     if (/retail_stores/.test(u.pathname)) { if (m === 'PATCH') store = { ...store, ...JSON.parse(init.body) }; return ok([store]); }
@@ -294,6 +332,13 @@ test('the Worker keeps a store behind the sign-in: a 404 until it is set up, the
     extra = 10; const capped = await call({ op: 'shelf', sku: '77', page: 'another-wine-77' }); expect(capped.status).toBe(429); expect(capped.j.code).toBe('lookup_limit'); expect(pages.length).toBe(2); extra = 0;
     expect((await call({ op: 'range' })).j).toMatchObject({ shelf: [{ sku: '166' }], lookups: { cap: 10 } });
     expect((await call({ op: 'store', name: 'Corner Market', city: 'Guelph', zone: 'Z4' })).j.store).toMatchObject({ name: 'Corner Market', zone: 'Z4' });
+    // An address is placed on the map as it is saved: the whole address first, the postal code alone if that fails.
+    expect((await call({ op: 'around' })).j.placed).toBe(false);
+    const placed = await call({ op: 'store', name: 'Corner Market', address: '1 Hastings St N', city: 'Bancroft', postal: 'k0l 1c0', region: 'ON', country: 'ca' }); expect(placed.j.store).toMatchObject({ postal: 'K0L 1C0', lat: 45.056, lng: -77.853 });
+    expect(decodeURIComponent(asked[0])).toContain('q=1 Hastings St N, Bancroft, ON, K0L 1C0'); expect(asked[0]).toContain('countrycodes=ca');
+    expect((await call({ op: 'store', name: 'Corner Market', address: 'nowhere road', city: 'Bancroft', postal: 'K0L 1C0' })).j.store).toMatchObject({ lat: 45.05, lng: -77.86 });
+    expect((await call({ op: 'around' })).j).toMatchObject({ placed: true, around: { got: { p_lat: 45.05, p_lng: -77.86 } } });
+    expect((await call({ op: 'store', name: 'Corner Market', address: 'nowhere road', city: '', postal: 'K0L 9Z9' })).j.store).toMatchObject({ lat: null, lng: null });
     expect((await call({ op: 'nope' })).status).toBe(400);
     expect(seen.every((s) => /^db\.example /.test(s) ? / server-key$/.test(s) : / undefined$/.test(s))).toBe(true); // the database only ever with the server's key, and the key never sent anywhere else
     // vinterest.store opens the app, and its page is never served from a cache.

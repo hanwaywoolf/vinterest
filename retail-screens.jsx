@@ -271,7 +271,7 @@ function RetailProfileTab({signOut}){ const T=useTheme(), acc=_rAcc(), R=useReta
   const set=(k,v)=>{ setF(x=>({...x,[k]:v})); setMsg(null); };
   const postal=f.postal.trim()?RetailMarket.postal(f.postal):'', badPostal=postal===null, was=from(st), dirty=Object.keys(f).some(k=>String(f[k]).trim()!==String(was[k]).trim());
   const save=async()=>{ if(busy) return; if(!f.name.trim()){ setMsg({bad:true,t:'A store needs a name.'}); return; } if(badPostal){ setMsg({bad:true,t:M.postal.wrong}); return; }
-    setBusy(true); const r=await R.saveStore({name:f.name.trim(),address:f.address.trim(),city:f.city.trim(),postal:postal||'',zone:f.zone}); setBusy(false); setMsg(r.ok?{t:'Saved.'}:{bad:true,t:`That wasn't saved: ${r.error}`}); };
+    setBusy(true); const r=await R.saveStore({name:f.name.trim(),address:f.address.trim(),city:f.city.trim(),postal:postal||'',zone:f.zone,region:M.province,country:M.countryCode}); if(r.ok) RetailAround.clear(); setBusy(false); setMsg(r.ok?{t:(f.address.trim()||postal)&&RetailRange.store&&RetailRange.store.lat==null?"Saved, but we couldn't find that address on the map.":'Saved.'}:{bad:true,t:`That wasn't saved: ${r.error}`}); };
   const where=[st.address,st.city,st.postal].filter(Boolean).join(', ');
   return <div data-testid="retail-profile" style={{display:'flex',flexDirection:'column',gap:18,maxWidth:760}}>
     <_RCard title="Your store" testid="retail-profile-store" fold summary={[st.name,where].filter(Boolean).join(' · ')}>
@@ -297,4 +297,88 @@ function RetailProfileTab({signOut}){ const T=useTheme(), acc=_rAcc(), R=useReta
         <div><div data-testid="retail-p-user" style={{fontSize:18,fontWeight:400,color:T.ink}}>{RetailCloud.user()}</div><div style={{fontSize:13,color:T.mid,marginTop:4}}>{st.name||'Your store'}</div></div>
         <_RBtn small onClick={signOut} testid="retail-p-signout">Sign out</_RBtn></div>
     </_RCard>
+  </div>; }
+
+/* Your area (docs/store.md "Your area"): who lives round the store, ring by ring, and how far the wholesaler's own
+   shops are. Every figure is RetailAround's; the screen only draws. One hue for magnitude (the accent), text in the
+   page's own inks, the whole market's share as a tick on each bar. */
+function _RBars({rows,testid,allLabel}){ const T=useTheme(), acc=_rAcc(), max=Math.max(0.01,...rows.map(r=>Math.max(r.share,r.all||0)));
+  return <div data-testid={testid} style={{display:'flex',flexDirection:'column',gap:9,fontFamily:C.P}}>
+    {rows.map(r=>{ const pct=Math.round(r.share*100), d=r.all!=null?Math.round((r.share-r.all)*100):null;
+      return <div key={r.label} title={`${r.label}: ${pct}%${r.n!=null?` (${r.n.toLocaleString('en')})`:''}${r.all!=null?` · ${allLabel} ${Math.round(r.all*100)}%`:''}`} style={{display:'grid',gridTemplateColumns:'118px 1fr 44px',alignItems:'center',gap:10}}>
+        <div style={{fontSize:'13px',color:T.ink}}>{r.label}</div>
+        <div style={{position:'relative',height:14,background:'rgba(255,255,255,0.06)'}}>
+          <div style={{position:'absolute',left:0,top:0,bottom:0,width:`${r.share/max*100}%`,background:acc,borderRadius:'0 4px 4px 0',transition:'width .35s ease'}}/>
+          {r.all!=null&&<div aria-hidden="true" style={{position:'absolute',top:-3,bottom:-3,left:`calc(${r.all/max*100}% - 1px)`,width:2,background:T.ink}}/>}</div>
+        <div style={{fontSize:'13px',color:T.ink,textAlign:'right',fontVariantNumeric:'tabular-nums'}}>{pct}%</div></div>; })}
+    {rows.some(r=>r.all!=null)&&<div style={{display:'flex',alignItems:'center',gap:8,fontSize:'12px',color:T.mid,marginTop:2}}><span aria-hidden="true" style={{width:2,height:12,background:T.ink,display:'inline-block'}}/>{allLabel}</div>}
+  </div>; }
+/* The rings as a picture: the store at the centre, each ring with the people inside it, the wholesaler's shops where
+   they are. Rings are evenly spaced (a step a ring), so a shop is drawn in the right ring and direction, not to scale. */
+function _RRings({rings,pick,setPick,store}){ const T=useTheme(), acc=_rAcc(), M=RetailMarket.get(), S=340, c=S/2, step=(c-22)/rings.length;
+  const px=km=>{ let prev=0; for(let i=0;i<rings.length;i++){ const r=rings[i].r; if(km<=r) return (i+(km-prev)/(r-prev))*step; prev=r; } return null; };
+  const shops=RetailAround.outlets().map(o=>({...o,d:px(o.km),b:RetailAround.bearing(store,o)})).filter(o=>o.d!=null);
+  return <svg data-testid="retail-rings" viewBox={`0 0 ${S} ${S}`} role="img" aria-label={`Rings round the store: ${rings.map(g=>{ const o=RetailAround.ring(g.r); return `${g.label}, ${o?o.pop.toLocaleString('en'):0} people`; }).join('; ')}`} style={{width:'100%',maxWidth:S,height:'auto',display:'block',margin:'0 auto'}}>
+    {rings.slice().reverse().map((g,ri)=>{ const i=rings.length-1-ri, on=g.r===pick, o=RetailAround.ring(g.r);
+      return <g key={g.r} onClick={()=>setPick(g.r)} style={{cursor:'pointer'}}>
+        <circle cx={c} cy={c} r={(i+1)*step} fill={on?_alpha(acc,0.16):'rgba(255,255,255,0.025)'} stroke={on?acc:'rgba(255,255,255,0.22)'} strokeWidth={on?2:1}/>
+        <text x={c} y={c+(i+1)*step-7} textAnchor="middle" style={{fontFamily:C.P,fontSize:'10px',letterSpacing:'0.1em',fill:on?T.ink:T.mid,textTransform:'uppercase',paintOrder:'stroke',stroke:'#000',strokeWidth:3}}>{g.label}{o?` · ${o.pop>=10000?Math.round(o.pop/1000)+'k':o.pop.toLocaleString('en')}`:''}</text></g>; })}
+    {shops.map(o=>{ const a=(o.b-90)*Math.PI/180, x=c+Math.cos(a)*o.d, y=c+Math.sin(a)*o.d; return <g key={o.id}><title>{`${o.name}${o.city?', '+o.city:''}: ${RetailAround.km(o.km)}`}</title><rect x={x-5} y={y-5} width="10" height="10" fill="#000" stroke={T.ink} strokeWidth="2" transform={`rotate(45 ${x} ${y})`}/></g>; })}
+    <circle cx={c} cy={c} r="6" fill={acc} stroke="#000" strokeWidth="2"/>
+  </svg>; }
+function RetailAreaTab({go}){ const T=useTheme(), acc=_rAcc(), R=useRetailRange(), M=RetailMarket.get(), A=RetailAround, rings=M.rings, [pick,setPick]=React.useState(rings[1].r), phone=useLayoutSize()==='phone';
+  React.useEffect(()=>{ A.load(); },[]);
+  const st=R.store||{};
+  const tile=(n,cap,testid,sub)=><div data-testid={testid} style={{flex:'1 1 150px',border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.035)',padding:'12px 14px',minWidth:0,fontFamily:C.P}}><div data-card-big style={{fontSize:24,fontWeight:300,color:T.ink}}>{n}</div><div data-cap style={{..._rCaps,fontSize:'10px',color:T.mid,marginTop:5,lineHeight:1.4}}>{cap}</div>{sub&&<div style={{fontSize:13,color:T.ink2||T.mid,marginTop:6,lineHeight:1.4}}>{sub}</div>}</div>;
+  if(A.error) return <div data-testid="retail-area-error" role="alert" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B'}}>Your area couldn't be loaded: {A.error}</div>;
+  if(A.placed===null) return <div data-testid="retail-area-loading" style={{fontSize:14,fontFamily:C.P,color:T.mid}}>Working out who lives around you…</div>;
+  if(!A.placed) return <_RCard title="Your area" testid="retail-area-unplaced"><div style={{fontSize:15,color:T.ink,lineHeight:1.5,fontFamily:C.P,maxWidth:560}}>{st.address||st.postal?"We couldn't find that address on the map. Check the street address and postal code.":'Add your street address and postal code, and this page shows who lives around your store and how far the nearest '+M.wholesaler+' is.'}</div><div style={{marginTop:14}}><_RBtn primary onClick={()=>go('profile')} testid="retail-area-profile">Open your profile</_RBtn></div></_RCard>;
+  const outletCard=(shops,near)=><_RCard title={`Nearest ${M.wholesaler}`} testid="retail-area-outlets" fold summary={near?`${A.km(near.km)} · ${near.name}${near.city?', '+near.city:''}`:'None on the map'}>
+        {shops.length?<div style={{fontFamily:C.P}}>{shops.map((s,i)=><div key={s.id} data-testid="retail-outlet" style={{display:'flex',justifyContent:'space-between',gap:14,padding:'9px 0',borderTop:i?`1px solid ${_rLine}`:'none'}}>
+            <div style={{minWidth:0}}><div style={{fontSize:14,color:T.ink}}>{s.name}</div><div style={{fontSize:13,color:T.mid,marginTop:2}}>{[s.address,s.city].filter(Boolean).join(', ')||'On the map'}</div></div>
+            <div style={{fontSize:16,color:T.ink,fontWeight:i?400:500,whiteSpace:'nowrap'}}>{A.km(s.km)}</div></div>)}
+          <div style={{fontSize:13,color:T.mid,lineHeight:1.45,marginTop:10}}>{rings.map(x=>`${A.outletsIn(x.r)} within ${x.label}`).join(' · ')}. Distances are in a straight line.</div></div>
+        :<div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>The {M.wholesaler}'s stores aren't loaded yet.</div>}</_RCard>;
+  // Before the census figures are in, the page still says how far the wholesaler's shops are.
+  if(!A.ready()){ const shops=A.outlets(), near=shops[0]; return <div data-testid="retail-area-nodata" style={{display:'flex',flexDirection:'column',gap:18,maxWidth:760}}>
+      {near&&<div data-testid="retail-area-head" style={{fontSize:phone?22:30,fontWeight:300,color:T.ink,lineHeight:1.25,fontFamily:C.P}}>The nearest {M.wholesaler} is <span style={{fontWeight:500,color:acc}}>{A.km(near.km)}</span> away.</div>}
+      {outletCard(shops,near)}
+      <div style={{fontSize:14,color:T.mid,lineHeight:1.5,fontFamily:C.P}}>Who lives around you (people, households, income and age) isn't loaded yet.</div></div>; }
+  const o=A.ring(pick), g=rings.find(x=>x.r===pick), vs=A.incomeVs(o), P=A.province(), shops=A.outlets(), near=shops[0], empty=A.outletsKnown()?A.emptyRing(rings):null, eo=empty?A.ring(empty.r):null, priced=A.priced();
+  const money=n=>n==null?'–':M.currency.sym+Math.round(n).toLocaleString('en');
+  const inc=A.shares(o,A.INCOME), ages=A.shares(o,A.AGES), top=inc.slice(3).reduce((s,x)=>s+x.share,0), topAll=inc.slice(3).reduce((s,x)=>s+x.all,0);
+  return <div data-testid="retail-area" style={{display:'flex',flexDirection:'column',gap:18}}>
+    <div style={{fontFamily:C.P}}>
+      <div data-testid="retail-area-head" style={{fontSize:phone?22:30,fontWeight:300,color:T.ink,lineHeight:1.25}}>{near&&empty&&empty.r>=5?<>The nearest {M.wholesaler} is <span style={{fontWeight:500,color:acc}}>{A.km(near.km)}</span> away. <span style={{fontWeight:500}}>{eo.pop.toLocaleString('en')}</span> people live within {empty.label} of you, with none closer.</>
+        :near?<>There {A.outletsIn(pick)===1?'is':'are'} <span style={{fontWeight:500,color:acc}}>{A.outletsIn(pick)||'no'}</span> {M.wholesaler} {A.outletsIn(pick)===1?'store':'stores'} within {g.label} of you, the nearest {A.km(near.km)} away.</>
+        :<><span style={{fontWeight:500}}>{o.pop.toLocaleString('en')}</span> people live within {g.label} of you.</>}</div>
+      <div style={{fontSize:13,color:T.mid,marginTop:8}}>{[st.address,st.city,st.postal].filter(Boolean).join(', ')}</div></div>
+    <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}} data-testid="retail-area-rings">{rings.map(x=><_RPill key={x.r} testid={'retail-ring-'+String(x.r).replace('.','_')} on={x.r===pick} onClick={()=>setPick(x.r)}>{x.label}</_RPill>)}<span style={{fontSize:13,color:T.mid,fontFamily:C.P,marginLeft:6}}>{g.means}</span></div>
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'minmax(280px,360px) 1fr',gap:18,alignItems:'start'}}>
+      <_RCard title="Around you" testid="retail-area-map" fold summary={rings.map(x=>{ const q=A.ring(x.r); return `${x.label} ${q.pop.toLocaleString('en')}`; }).join(' · ')}>
+        <_RRings rings={rings} pick={pick} setPick={setPick} store={st}/>
+        <div style={{display:'flex',gap:16,flexWrap:'wrap',justifyContent:'center',fontSize:'12px',color:T.mid,fontFamily:C.P,marginTop:10}}><span><span aria-hidden="true" style={{display:'inline-block',width:9,height:9,borderRadius:5,background:acc,marginRight:6}}/>Your store</span><span><span aria-hidden="true" style={{display:'inline-block',width:8,height:8,border:`2px solid ${T.ink}`,transform:'rotate(45deg)',marginRight:8}}/>{M.wholesaler}</span><span>People in each ring</span></div>
+      </_RCard>
+      <div style={{display:'flex',flexDirection:'column',gap:18,minWidth:0}}>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          {tile(o.pop.toLocaleString('en'),`People within ${g.label}`,'retail-area-pop')}
+          {tile(o.households.toLocaleString('en'),'Households','retail-area-hh')}
+          {tile(money(o.income),'Typical household income','retail-area-income',vs==null?null:vs===0?`The same as ${M.census.all}`:`${Math.abs(vs)}% ${vs>0?'above':'below'} ${M.census.all}'s ${money(P.income)}`)}
+          {tile(o.adults.toLocaleString('en'),'Adults 20 and over','retail-area-adults')}</div>
+        {o.est&&<div data-testid="retail-area-est" style={{fontSize:13,color:'#F2B84B',fontFamily:C.P,lineHeight:1.45}}>Homes are spread out here, so {g.label} is an estimate from the census area your store is in.</div>}
+        <_RCard title="Household income" testid="retail-area-incomes" fold summary={`${Math.round(top*100)}% of households at $100k or more · ${M.census.all} ${Math.round(topAll*100)}%`}>
+          <_RBars rows={inc} testid="retail-income-bars" allLabel={`${M.census.all} overall`}/></_RCard>
+      </div>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'1fr 1fr',gap:18,alignItems:'start'}}>
+      <_RCard title="Adults by age" testid="retail-area-ages" fold summary={ages.slice().sort((a,b)=>b.share-a.share).slice(0,1).map(x=>`Most are ${x.label}: ${Math.round(x.share*100)}%`).join('')}>
+        <_RBars rows={ages} testid="retail-age-bars" allLabel={`${M.census.all} overall`}/></_RCard>
+      {outletCard(shops,near)}
+    </div>
+    <_RCard title="Your prices beside your area" testid="retail-area-prices" fold summary={priced.total?`${priced.total} priced ${priced.total===1?'wine':'wines'} · ${Math.round(priced.bands[3].share*100)}% at $20 and over`:'No shelf prices yet'}>
+      {priced.total?<div style={{display:'grid',gridTemplateColumns:phone?'1fr':'1fr 1fr',gap:22,alignItems:'start'}}>
+          <_RBars rows={priced.bands} testid="retail-price-bars"/>
+          <div data-testid="retail-area-read" style={{fontSize:15,color:T.ink,lineHeight:1.55,fontFamily:C.P}}>{vs==null?`Households within ${g.label} have no published income.`:`Households within ${g.label} earn ${vs===0?'the same as':Math.abs(vs)+'% '+(vs>0?'more than':'less than')} ${M.census.all}'s typical household, and ${Math.round(top*100)}% of them bring in $100k or more.`} {priced.bands[3].n} of your {priced.total} priced {priced.total===1?'wine':'wines'} {priced.bands[3].n===1?'is':'are'} $20 or more, and {priced.bands[0].n} {priced.bands[0].n===1?'is':'are'} under $12.</div></div>
+        :<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>Type a shelf price on the wines in your range and they show here in price bands, beside what households around you earn.</div>}</_RCard>
+    <div data-testid="retail-area-source" style={{fontSize:12,color:T.mid,lineHeight:1.5,fontFamily:C.P,maxWidth:760}}>People, households, income and age are from {M.census.by}'s {M.census.name}, added up from the census areas whose centre falls inside each ring; incomes are for {M.census.incomeYear}, before tax, and the typical income is the areas' medians weighted by their households. {M.wholesaler} locations and the store's place on the map are © OpenStreetMap contributors.</div>
   </div>; }

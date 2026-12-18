@@ -197,6 +197,41 @@ terms forbid collecting its data for commercial use; this is Carey's call, kept 
 
 The wording and addresses are the market's (`RetailMarket.get().shop`, `shopUrl`).
 
+## Your area
+
+The Your area tab (`RetailAreaTab` over `RetailAround`, `retail-around.js`) shows who lives round the store and how far
+the nearest LCBO is, from the address on the Profile tab.
+
+- **Placing the store.** When an address or postal code is saved, the Worker asks OpenStreetMap's geocoder
+  (Nominatim) once: the whole address first, the postal code alone if that finds nothing, and keeps `lat` and `lng`
+  on the store. An address it can't find leaves the store unplaced and the Profile says so.
+- **The figures.** `retail_areas` (migration `0027`) is one row a 2021 Census dissemination area at its representative
+  point: people, households, land area, median and average household income, households in six income bands and people
+  in five age groups. Supabase's `retail_around(lat, lng)` adds up the areas whose point is inside each ring (500 m,
+  2 km, 5 km, 15 km: `RetailMarket.get().rings`), gives the nearest area, the whole province for comparison, the three
+  nearest LCBO stores and how many are inside each ring. The Worker's op `around` returns it.
+- **A ring with no area's point in it** (a short walk in the country) is estimated from the area the store is in, by
+  how densely it is lived in, and the screen says it is an estimate (`RetailAround.ring`, `est`).
+- **Typical household income** is the areas' medians weighted by their households, an approximation of the ring's
+  median, set against the same figure for all of Ontario. Incomes are for 2020, before tax.
+- **The screen**: a headline (how many LCBO stores within the ring and the nearest, or, with none within 5 km, how far
+  the nearest is and how many people live in the widest ring with none), ring pills, the rings as a picture with the
+  people in each and the LCBO stores in their direction, four figures, household income bands and adult age groups as
+  bars with Ontario's share as a tick, the nearest stores, and the store's own shelf prices in bands beside a sentence
+  on what the households around it earn. It states figures and never tells the buyer what to stock.
+- **LCBO stores** are `retail_outlets`, from OpenStreetMap (731 in Ontario, 32 named as agency stores or outlets).
+  Distances are straight lines. OpenStreetMap is credited on the screen, as its licence asks.
+
+`scripts/retail-areas-load.mjs` loads both tables from the Store areas workflow (`.github/workflows/store-areas.yml`:
+Run workflow, or a `claude/` commit with `[store-areas]`, or `[store-areas-report]` to load nothing). Statistics Canada
+turns automated downloads away with a security check, from GitHub's runners as from here, so its two files are
+downloaded by a person and attached to a GitHub release tagged `store-data`, which the workflow reads:
+
+1. The Census Profile, dissemination areas, Ontario (catalogue 98-401-X2021006, the CSV download for Ontario).
+2. The 2021 Geographic Attribute File (catalogue 92-151-X, `2021_92-151_X.zip`).
+
+Until they are in, the tab shows the nearest LCBO stores alone.
+
 ## Not built yet
 
 - Buying suggestions and a fit score. With no sales, the likely first drivers are the range's gaps against the

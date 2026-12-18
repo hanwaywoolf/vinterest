@@ -58,8 +58,15 @@ const download = (url, to) => { const code = execFileSync('curl', ['-sSL', '-m',
 const zipList = (zip) => execFileSync('unzip', ['-Z1', zip]).toString().split('\n').filter(Boolean);
 const lines = (zip, member) => { const p = spawn('unzip', ['-p', zip, member], { stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.setEncoding('latin1'); return readline.createInterface({ input: p.stdout, crlfDelay: Infinity }); };
 
+/* Statistics Canada's site turns automated downloads away (a "Security Check" page, 403), from GitHub's runners too.
+   So the two zips can be handed in: downloaded by a person in a browser and attached to this repo's `store-data`
+   release, which the workflow fetches into STORE_DATA_DIR. A zip is told by what is inside it, not by its name. */
+const HANDED = process.env.STORE_DATA_DIR && fs.existsSync(process.env.STORE_DATA_DIR) ? fs.readdirSync(process.env.STORE_DATA_DIR).filter((f) => /\.zip$/i.test(f)).map((f) => path.join(process.env.STORE_DATA_DIR, f)) : [];
+const handed = (re) => HANDED.find((z) => { try { return zipList(z).some((m) => re.test(m)); } catch (e) { return false; } });
+const fetchZip = (label, url, to, re) => { const h = handed(re); if (h) { say(`${label}: from the store-data release, ${(fs.statSync(h).size / 1e6).toFixed(0)} MB`); return h; } say(`${label}: ${(download(url, to) / 1e6).toFixed(0)} MB`); return to; };
+
 /* The representative point of every Ontario dissemination area, from the Geographic Attribute File. */
-async function points(tmp) { const zip = path.join(tmp, 'attrs.zip'); say(`Geographic Attribute File: ${(download(ATTRS, zip) / 1e6).toFixed(0)} MB`);
+async function points(tmp) { const zip = fetchZip('Geographic Attribute File', ATTRS, path.join(tmp, 'attrs.zip'), /92-151/);
   const member = zipList(zip).find((f) => /\.csv$/i.test(f)); if (!member) throw new Error('No CSV in the attribute file: ' + zipList(zip).join(', '));
   let head = null, c = {}; const out = new Map(), sums = new Map();
   for await (const line of lines(zip, member)) { const f = csvLine(line);
@@ -73,7 +80,7 @@ async function points(tmp) { const zip = path.join(tmp, 'attrs.zip'); say(`Geogr
   say(`  ${out.size} Ontario areas with a point`); return out; }
 
 /* Each Ontario dissemination area's figures, from the Census Profile. */
-async function profile(tmp) { const zip = path.join(tmp, 'profile.zip'); say(`Census Profile, Ontario: ${(download(PROFILE, zip) / 1e6).toFixed(0)} MB`);
+async function profile(tmp) { const zip = fetchZip('Census Profile, Ontario', PROFILE, path.join(tmp, 'profile.zip'), /98-401/);
   const members = zipList(zip).filter((f) => /\.csv$/i.test(f) && !/geo_starting|starting_row|metadata/i.test(f)); say(`  files: ${members.join(', ')}`);
   const out = new Map(), ids = new Map(), matched = []; let rows = 0;
   for (const member of members) { let head = null, c = {}, heading = '', cur = null, learned = ids.size > 0;
