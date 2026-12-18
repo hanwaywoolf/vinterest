@@ -60,7 +60,7 @@ const BEATS = [
   { t0: 0, t1: 1.1, card: 'Learn <b>why</b> | you like | what you | like.' },
   { t0: 0, t1: 0.8, card: 'Through | <b>quizzes</b> | on your grapes | and regions.', tint: true },
   { t0: 0, t1: 1.9, segs: [['vsquiz', 1.6, 5.4, 2]], cams: [C(0, 1.44, 0.5, A(0.36), 830, 5), C(1.9, 1.52, 0.5, A(0.37), 830, 8)] },
-  { t0: 0, t1: 0.9, card: '…and 1:1 | <b>articles</b> | written for you | from your | WineDNA.', tint: true },
+  { t0: 0, t1: 0.9, card: '…and <b>articles</b> | written | just for you | from your | WineDNA.', tint: true },
   { t0: 0, t1: 1.5, segs: [['vsarticle', 0, 4, 2.65]], cams: [C(0, 1.3, 0.5, A(0.22), 820, -7), C(1.5, 1.36, 0.5, A(0.24), 820, -3)] },
   { t0: 0, t1: 4.6, end: true, solid: 0,
     segs: [['story', 10.6, 10.7, 0.02]],
