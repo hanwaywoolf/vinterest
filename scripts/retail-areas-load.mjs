@@ -51,7 +51,10 @@ export function wanted(name, heading) { const n = name.trim();
   if (/Age groups of the population/.test(heading)) for (const [re, col] of AGES) if (re.test(n)) return { col, add: true };
   return null; }
 
-const download = (url, to) => { execFileSync('curl', ['-sSL', '--fail', '-m', '1500', '--retry', '2', '-A', UA, '-H', 'accept: */*', '-H', 'accept-language: en-CA,en;q=0.8', '-o', to, url], { stdio: ['ignore', 'inherit', 'inherit'] }); return fs.statSync(to).size; };
+const download = (url, to) => { const code = execFileSync('curl', ['-sSL', '-m', '1500', '--retry', '2', '-A', UA, '-H', 'accept: text/html,application/zip,*/*', '-H', 'accept-language: en-CA,en;q=0.8', '-o', to, '-w', '%{http_code} %{content_type}', url]).toString().trim(), size = fs.existsSync(to) ? fs.statSync(to).size : 0;
+  const head = size ? fs.readFileSync(to).subarray(0, 4) : Buffer.alloc(0);
+  if (!code.startsWith('200') || head[0] !== 0x50 || head[1] !== 0x4b) throw new Error(`${url} answered ${code}, ${size} bytes, not a zip: ${size ? fs.readFileSync(to).subarray(0, 300).toString('latin1').replace(/\s+/g, ' ') : ''}`);
+  return size; };
 const zipList = (zip) => execFileSync('unzip', ['-Z1', zip]).toString().split('\n').filter(Boolean);
 const lines = (zip, member) => { const p = spawn('unzip', ['-p', zip, member], { stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.setEncoding('latin1'); return readline.createInterface({ input: p.stdout, crlfDelay: Infinity }); };
 
@@ -90,7 +93,7 @@ async function profile(tmp) { const zip = path.join(tmp, 'profile.zip'); say(`Ce
 
 async function outlets() { const q = '[out:json][timeout:120];(nwr["brand"="LCBO"](41.6,-95.2,56.9,-74.3);nwr["shop"~"alcohol|wine|beverages"]["name"~"LCBO",i](41.6,-95.2,56.9,-74.3););out center tags;';
   let data = null, err = '';
-  for (const url of OVERPASS) { try { const r = execFileSync('curl', ['-sS', '--fail', '-m', '200', '-A', 'vinterest-store-areas/1.0', '--data-urlencode', 'data=' + q, url], { maxBuffer: 64 * 1024 * 1024 }).toString(); data = JSON.parse(r); if (data.elements && data.elements.length) break; } catch (e) { err = String(e.message || e).slice(0, 200); } }
+  for (const url of OVERPASS) { let r = ''; try { r = execFileSync('curl', ['-sS', '-m', '200', '-A', 'vinterest-store-areas/1.0', '--data-urlencode', 'data=' + q, url], { maxBuffer: 64 * 1024 * 1024 }).toString(); data = JSON.parse(r); if (data.elements && data.elements.length) break; data = null; err = 'no stores in the answer'; } catch (e) { data = null; err = `${url}: ${String(e.message || e).slice(0, 120)} ${r.replace(/\s+/g, ' ').slice(0, 500)}`; } }
   if (!data || !data.elements) throw new Error('OpenStreetMap could not be asked for the LCBO stores: ' + err);
   const seen = [], out = [];
   for (const e of data.elements) { const lat = e.lat ?? (e.center && e.center.lat), lng = e.lon ?? (e.center && e.center.lon), t = e.tags || {}; if (lat == null || lng == null) continue;
