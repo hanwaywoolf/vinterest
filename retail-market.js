@@ -20,6 +20,8 @@ const RetailMarket = {
       // A store's postal code: what it is called, how it is written, and which ones are in this market.
       postal: { word: 'Postal code', hint: 'M5V 2T6', re: /^[KLMNP]\d[A-Z]\s?\d[A-Z]\d$/, wrong: 'An Ontario postal code starts with K, L, M, N or P and looks like M5V 2T6.' },
       province: 'ON',
+      // The wholesaler's own shops: what their price is called, and where a wine's page is.
+      shop: { price: 'LCBO price', at: 'at the LCBO', site: 'lcbo.com', base: 'https://www.lcbo.com/en/', find: 'https://www.lcbo.com/en/catalogsearch/result/?q=', note: 'The shelf price at the LCBO, tax and deposit included, read from its website when you ask.' },
       fromWholesaler: 'Ships from the LCBO', direct: 'Ships direct from the supplier',
       floors: {
         includes: 'Includes HST and the container deposit.',
@@ -41,6 +43,8 @@ const RetailMarket = {
   date(iso) { if (!iso) return ''; const d = new Date(iso + (String(iso).length === 10 ? 'T12:00:00Z' : '')); return isNaN(d) ? '' : d.toLocaleDateString(this.get().locale, { day: 'numeric', month: 'long', year: 'numeric' }); },
   /* A postal code as this market writes it ("m5v2t6" → "M5V 2T6"), or null when it isn't one of this market's. */
   postal(x) { const t = String(x || '').toUpperCase().replace(/\s+/g, ''), P = this.get().postal; if (!P.re.test(t)) return null; return t.length === 6 ? t.slice(0, 3) + ' ' + t.slice(3) : t; },
+  /* A wine's page on the wholesaler's shop site, or a search of that site for it. */
+  shopUrl(w) { const S = this.get().shop; return w && w.page ? S.base + w.page : S.find + encodeURIComponent(w ? w.sku : ''); },
   zone(z) { return this.get().zones[z] || z; },
   /* A size's floor from a table. A size the table lacks is priced from the next smaller size, by volume, and never
      above the next larger size's price: the guides' own rule. Smaller than the smallest listed takes the smallest. */

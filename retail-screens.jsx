@@ -137,6 +137,23 @@ function _RField({label,value,onSave,money,testid,width}){ const T=useTheme(), [
     {label&&<span data-cap style={{..._rCaps,fontSize:'10px',color:T.mid}}>{label}</span>}
     <span style={{position:'relative',display:'block'}}>{money&&<span style={{position:'absolute',left:9,top:'50%',transform:'translateY(-50%)',fontSize:'14px',color:T.mid,pointerEvents:'none'}}>{M.currency.sym}</span>}
       <input data-testid={testid} aria-label={label} inputMode={money?'decimal':'numeric'} value={v} onChange={e=>setV(e.target.value)} onBlur={commit} onKeyDown={e=>{ if(e.key==='Enter') e.target.blur(); }} placeholder="–" style={{..._rInput(T),fontSize:'14px',padding:money?'8px 8px 8px 21px':'8px 9px',width:width||92}}/></span></label>; }
+/* The wholesaler's own shop price for one wine (docs/store.md "The LCBO's shelf price"): looked up one wine at a time
+   when the buyer asks, kept a week, a set number a day. Beside it, where the store's own shelf price sits. */
+function _RShopPrice({wine,label,tile}){ const T=useTheme(), R=useRetailRange(), M=RetailMarket.get(), S=M.shop, sp=R.shopPrice(wine.sku), left=R.lookupsLeft(), busy=R.looking===String(wine.sku), [err,setErr]=React.useState(null);
+  const row=R.get(wine.sku), gap=R.vsShop(wine.sku);
+  const go=async()=>{ setErr(null); const r=await R.lookup(wine); if(!r.ok&&r.error) setErr(r.error); };
+  return <div data-testid="retail-shop">
+    <div>{label(S.price)}</div>
+    {sp?<div style={{display:'flex',gap:8}}>
+        {tile(RetailMarket.money(sp.price),`${S.price} · ${RetailMarket.date(sp.at)}`,'retail-shop-price')}
+        {gap!=null&&tile(gap===0?'The same':RetailMarket.money(Math.abs(gap)),gap===0?`Your shelf price ${S.at}`:gap>0?`You charge more than ${S.at.replace(/^at /,'')}`:`You charge less than ${S.at.replace(/^at /,'')}`,'retail-shop-gap')}</div>
+      :wine.page?<div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+        <_RBtn primary small onClick={go} disabled={busy||left===0} testid="retail-shop-look">{busy?'Looking it up…':`Look up the ${S.price}`}</_RBtn>
+        {left!=null&&<span data-testid="retail-shop-left" style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{left===0?'No lookups left today':`${left} of ${R.lookups.cap} lookups left today`}</span>}</div>
+      :<div data-testid="retail-shop-none" style={{fontSize:14,color:T.mid,lineHeight:1.5}}>This wine has no page on {S.site}, so there is no price to look up.</div>}
+    {err&&<div data-testid="retail-shop-error" role="alert" style={{fontSize:13,color:'#F2B84B',marginTop:8,lineHeight:1.45}}>{err}</div>}
+    <div style={{fontSize:12,color:T.mid,lineHeight:1.45,marginTop:8}}>{S.note}{row&&row.shelf==null&&sp?' Type your shelf price above to see it beside this.':''} <a data-testid="retail-shop-link" href={RetailMarket.shopUrl(wine)} target="_blank" rel="noopener noreferrer" style={{color:_rAcc()}}>See it on {S.site}</a></div>
+  </div>; }
 /* What a carried wine makes, or that its shelf price is under the legal minimum. */
 function _RMargin({wine,row}){ const T=useTheme(), m=RetailRange.margin(row), under=RetailRange.under(wine,row);
   if(under!=null) return <span data-testid="retail-under" style={{fontSize:13,fontFamily:C.P,color:'#F28B7D',lineHeight:1.4}}>Under the minimum of {RetailMarket.money(under)}</span>;
@@ -232,6 +249,8 @@ function RetailWineCard({sku,close}){ const T=useTheme(), R=useRetailRange(), M=
       <div>{label('Price floors')}</div>
       <div style={{display:'flex',gap:8}}>{tile(buy==null?'–':RetailMarket.money(buy),'Lowest you can be charged','retail-floor-buy')}{tile(sell==null?'–':RetailMarket.money(sell),'Lowest you can sell at','retail-floor-sell')}</div>
       <div style={{fontSize:12,color:T.mid,lineHeight:1.45,marginTop:8}}>The legal minimums for a wine of this size, not what it costs. {M.floors.includes}{own?'':` At over ${M.floors.ownPriceMaxAbv}% alcohol, a store may not set its own price for this one.`} Your own price to confirm when you order.</div>
+
+      <_RShopPrice wine={w} label={label} tile={tile}/>
 
       <div>{label('From the catalogue')}</div>
       {fact(M.sku,w.sku)}{fact('UPC',w.upc)}{fact('Producer',w.producer)}{fact('Agent',w.agent)}{fact('Container',w.container)}{fact('Deposit',w.deposit?RetailMarket.money(w.deposit)+' a unit':null)}

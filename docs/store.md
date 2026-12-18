@@ -176,6 +176,27 @@ come.
 The address is what the neighbourhood figures (who lives within a short walk and a short drive, by household income
 and age) and the distance to the nearest wholesaler's shop will be worked out from. Neither is built yet.
 
+## The LCBO's shelf price
+
+Carey, 18 Dec 2026: LCBO.dev is dead (0 of 31 of our wines answered, its store list errors), so the price comes from
+lcbo.com itself, one wine at a time, and if the LCBO objects we go back to the buyer typing it in. The LCBO's website
+terms forbid collecting its data for commercial use; this is Carey's call, kept small on purpose.
+
+- `npm run store:pages` (`scripts/retail-pages.mjs`) reads lcbo.com's public sitemap once and keeps, for the wines in
+  our catalogue, the name of each one's product page (`intake/lcbo/pages.json`; 1,288 of 1,507 have one). The catalogue
+  cut puts it on the wine as `page`. Search, GraphQL and `/catalog/` are disallowed by the site's robots file and are
+  never read; product pages are not disallowed.
+- On a wine's card, "Look up the LCBO price" calls `/store-api` op `shelf` with the SKU and the page. The Worker only
+  opens `https://www.lcbo.com/en/<page>` where the page ends in that SKU, reads the price from the page's own
+  `product:price:amount`, and keeps it in `retail_shelf_prices` (migration `0026`).
+- A reading is kept a week for everyone (`STORE_SHELF_KEEP_MS`), and a store gets `STORE_SHELF_DAILY` (10) new
+  readings in any 24 hours; past that the Worker answers 429 `lookup_limit` and the button is off.
+- The card shows the price with its date and, for a carried wine with a shelf price, how far the store's price is
+  above or below it. A wine with no page says so. "See it on lcbo.com" opens the page, or a search of the site, in the
+  buyer's own browser.
+
+The wording and addresses are the market's (`RetailMarket.get().shop`, `shopUrl`).
+
 ## Not built yet
 
 - Buying suggestions and a fit score. With no sales, the likely first drivers are the range's gaps against the

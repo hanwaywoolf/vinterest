@@ -724,6 +724,24 @@ async function sendFeedbackEmail(env, n) {
    set (one wine: carried or not, with its count, what the store pays and what it charges) and store (its name, city
    and delivery region). Money is whatever the buyer typed, never a price of ours. */
 const STORE_SKU_RE = /^[A-Za-z0-9-]{1,24}$/, STORE_ID = "demo";
+// The wholesaler's own shop price for one wine (docs/store.md "The LCBO's shelf price"): its public product page, one
+// wine a tap, never in bulk. A reading is kept a week for everyone, and a store may ask for STORE_SHELF_DAILY new
+// ones in any 24 hours. The page's name comes from the site's own sitemap (scripts/retail-pages.mjs) and must end in
+// the SKU, so nothing else on the site can be asked for.
+const STORE_SHELF_BASE = "https://www.lcbo.com/en/";
+const STORE_SHELF_DAILY = 10;
+const STORE_SHELF_KEEP_MS = 7 * 24 * 3600 * 1000;
+const STORE_SHELF_TIMEOUT_MS = 12000;
+function shelfPriceIn(html) {
+  const m = /<meta[^>]+property="product:price:amount"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /itemprop="price"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /data-price-amount="([0-9]+(?:\.[0-9]+)?)"[^>]*data-price-type="finalPrice"/i.exec(html);
+  const n = m ? Math.round(Number(m[1]) * 100) / 100 : NaN; return Number.isFinite(n) && n > 0 && n < 100000 ? n : null;
+}
+async function shelfPriceFetch(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), STORE_SHELF_TIMEOUT_MS);
+  try { const r = await fetch(url, { headers: { accept: "text/html", "accept-language": "en-CA,en;q=0.8", "user-agent": "Mozilla/5.0 (compatible; VinterestStore/1.0; +https://vinterest.store)" }, redirect: "follow", signal: ctl.signal });
+    if (!r.ok) return { status: r.status }; return { status: 200, price: shelfPriceIn((await r.text()).slice(0, 1500000)) }; }
+  catch (e) { return { status: 0 }; } finally { clearTimeout(t); }
+}
 async function handleStore(request, env) {
   const users = agencyUsers(env);
   if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
@@ -745,7 +763,29 @@ async function handleStore(request, env) {
     if (b.op === "range") {
       const st = await store(); if (st.fail) return fail(st.fail);
       const r = await db(env, `retail_range?store_id=eq.${STORE_ID}&select=sku,count,cost,shelf,updated_by,updated_at&order=updated_at.desc&limit=5000`);
-      return r.ok ? json(200, { user: who, store: st.row, range: await r.json() }) : fail(r);
+      if (!r.ok) return fail(r);
+      // The shop prices already read, and how many new readings this store has asked for in the last day.
+      const sp = await db(env, "retail_shelf_prices?select=sku,price,url,fetched_at&order=fetched_at.desc&limit=5000"), shelf = sp.ok ? await sp.json() : [];
+      const u = await db(env, `retail_shelf_prices?store_id=eq.${STORE_ID}&fetched_at=gte.${encodeURIComponent(new Date(Date.now() - 24 * 3600 * 1000).toISOString())}&select=sku`), used = u.ok ? (await u.json()).length : 0;
+      return json(200, { user: who, store: st.row, range: await r.json(), shelf, lookups: { used, cap: STORE_SHELF_DAILY } });
+    }
+    if (b.op === "shelf") {
+      const sku = String(b.sku || ""), page = String(b.page || "");
+      if (!STORE_SKU_RE.test(sku) || !/^[a-z0-9-]{1,160}$/.test(page) || !page.endsWith("-" + sku)) return json(400, { error: "Bad request." });
+      const dayAgo = encodeURIComponent(new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+      const count = async () => { const u = await db(env, `retail_shelf_prices?store_id=eq.${STORE_ID}&fetched_at=gte.${dayAgo}&select=sku`); return u.ok ? (await u.json()).length : 0; };
+      const had = await db(env, `retail_shelf_prices?sku=eq.${encodeURIComponent(sku)}&select=sku,price,url,fetched_at`); if (!had.ok) return fail(had);
+      const row0 = (await had.json())[0];
+      if (row0 && Date.now() - Date.parse(row0.fetched_at) < STORE_SHELF_KEEP_MS) return json(200, { ok: true, row: row0, kept: true, lookups: { used: await count(), cap: STORE_SHELF_DAILY } });
+      const used = await count();
+      if (used >= STORE_SHELF_DAILY) return json(429, { error: `That's today's ${STORE_SHELF_DAILY} price lookups used. More open up tomorrow.`, code: "lookup_limit", lookups: { used, cap: STORE_SHELF_DAILY } });
+      const url = STORE_SHELF_BASE + page, got = await shelfPriceFetch(url);
+      if (got.status === 404) return json(404, { error: "That wine's page wasn't found.", code: "no_page" });
+      if (got.status !== 200) return json(502, { error: "The price couldn't be read just now.", code: "shelf_unreachable" });
+      if (got.price === null) return json(404, { error: "That wine's page shows no price.", code: "no_price" });
+      const row = { sku, price: got.price, url, store_id: STORE_ID, fetched_by: who, fetched_at: new Date().toISOString() };
+      const r = await db(env, "retail_shelf_prices?on_conflict=sku", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) });
+      return r.ok ? json(200, { ok: true, row: { sku, price: row.price, url, fetched_at: row.fetched_at }, lookups: { used: used + 1, cap: STORE_SHELF_DAILY } }) : fail(r);
     }
     if (b.op === "set") {
       const sku = String(b.sku || ""); if (!STORE_SKU_RE.test(sku)) return json(400, { error: "Bad request." });

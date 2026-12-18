@@ -15,9 +15,9 @@ const RetailCloud = {
     let res; try { res = await fetch(Platform.api('/store-api'), { method: 'POST', headers: { 'content-type': 'application/json', authorization: this._basic(cred.user, cred.pass) }, body: JSON.stringify(body) }); }
     catch (e) { throw Object.assign(new Error("The store can't be reached just now."), { status: 0 }); }
     let j = null; try { j = await res.json(); } catch (e) {}
-    if (res.status === 404) { this.off = true; throw Object.assign(new Error("Signing in isn't set up here yet."), { status: 404 }); }
+    if (res.status === 404 && !(j && j.code)) { this.off = true; throw Object.assign(new Error("Signing in isn't set up here yet."), { status: 404 }); }
     if (res.status === 401) throw Object.assign(new Error((j && j.error) || 'That username and password were not recognised.'), { status: 401 });
-    if (!res.ok) throw Object.assign(new Error((j && j.error) || 'The store answered with an error.'), { status: res.status });
+    if (!res.ok) throw Object.assign(new Error((j && j.error) || 'The store answered with an error.'), { status: res.status, code: j && j.code, lookups: j && j.lookups });
     return j || {}; },
   async signIn(user, pass) { const cred = { user: String(user || '').trim().toLowerCase(), pass: String(pass || '') }; if (!cred.user || !cred.pass) throw new Error('A username and a password, please.');
     const r = await this._call({ op: 'login' }, cred); RetailDevice.set(this.KEY, JSON.stringify({ user: r.user || cred.user, pass: cred.pass })); this._out = false; return r; },
@@ -26,5 +26,6 @@ const RetailCloud = {
   range() { return this._call({ op: 'range' }); },
   set(row) { return this._call({ op: 'set', ...row }); },
   store(row) { return this._call({ op: 'store', ...row }); },
+  shelf(sku, page) { return this._call({ op: 'shelf', sku, page }); },
 };
 Object.assign(window, { RetailCloud });

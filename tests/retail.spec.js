@@ -3,15 +3,16 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
 
 // The Worker's /store-api, faked: one demo store whose range is kept for the test.
-async function open(page, { vp, signedIn = true, range = [] } = {}) {
-  const errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [];
+async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0 } = {}) {
+  const errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], look = { used, cap: 10 };
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1' };
   await page.route('**/store-api', async (route) => { const b = JSON.parse(route.request().postData()), auth = route.request().headers().authorization || ''; calls.push(b);
     if (Buffer.from(auth.replace(/^Basic /, ''), 'base64').toString() !== 'carey:grape-press-1') return route.fulfill({ status: 401, json: { error: 'That username and password were not recognised.' } });
     if (b.op === 'login') return route.fulfill({ json: { user: 'carey', store } });
-    if (b.op === 'range') return route.fulfill({ json: { user: 'carey', store, range: [...kept.values()] } });
+    if (b.op === 'range') return route.fulfill({ json: { user: 'carey', store, range: [...kept.values()], shelf, lookups: { ...look } } });
+    if (b.op === 'shelf') { if (look.used >= look.cap) return route.fulfill({ status: 429, json: { error: "That's today's 10 price lookups used. More open up tomorrow.", code: 'lookup_limit', lookups: { ...look } } }); look.used++; return route.fulfill({ json: { ok: true, row: { sku: b.sku, price: 12, url: 'https://www.lcbo.com/en/' + b.page, fetched_at: '2026-12-18T15:00:00Z' }, lookups: { ...look } } }); }
     if (b.op === 'set') { if (b.carried === false) kept.delete(b.sku); else kept.set(b.sku, { sku: b.sku, count: b.count, cost: b.cost, shelf: b.shelf, updated_by: 'carey', updated_at: '2026-12-18T12:00:00Z' }); return route.fulfill({ json: { ok: true, row: kept.get(b.sku) } }); }
     if (b.op === 'store') { Object.assign(store, { name: b.name, address: b.address, city: b.city, postal: b.postal, zone: b.zone, updated_at: 't' + calls.length }); return route.fulfill({ json: { ok: true, store: { ...store } } }); }
     return route.fulfill({ status: 400, json: { error: 'Bad request.' } }); });
@@ -195,6 +196,26 @@ test('Profile: the signed-in name top right opens it, and the store keeps its ad
   expect(errors).toEqual([]);
 });
 
+test("the LCBO's shelf price is looked up one wine at a time, against a daily cap, and set beside the store's own", async ({ page }) => {
+  const { errors, calls } = await open(page, { vp: { width: 1280, height: 860 }, range: [{ sku: MATEUS, count: 3, cost: 10, shelf: 12.95, updated_by: 'carey', updated_at: 't' }], used: 8 });
+  await page.getByTestId('retail-search').fill('mateus rose'); await page.locator(`[data-sku="${MATEUS}"]`).click();
+  const shop = page.getByTestId('retail-shop'); await expect(shop.getByTestId('retail-shop-left')).toHaveText('2 of 10 lookups left today');
+  await expect(shop.getByTestId('retail-shop-link')).toHaveAttribute('href', 'https://www.lcbo.com/en/sogrape-mateus-ros-c-166');
+  await shop.getByTestId('retail-shop-look').click();
+  await expect(shop.getByTestId('retail-shop-price')).toContainText('$12.00'); await expect(shop.getByTestId('retail-shop-gap')).toContainText('$0.95'); await expect(shop.getByTestId('retail-shop-gap')).toContainText('You charge more');
+  expect(calls.filter((c) => c.op === 'shelf')).toEqual([{ op: 'shelf', sku: MATEUS, page: 'sogrape-mateus-ros-c-166' }]);
+  // At the cap the button is off and the server's own words show if it is asked anyway.
+  await page.getByTestId('retail-card-close').click(); await page.getByTestId('retail-search').fill('yellow tail shiraz'); await page.locator('[data-testid=retail-wine]').first().click();
+  await page.getByTestId('retail-shop-look').click(); await expect(page.getByTestId('retail-shop-price')).toBeVisible();
+  await page.getByTestId('retail-card-close').click(); await page.getByTestId('retail-search').fill('santa margherita pinot grigio'); await page.locator('[data-testid=retail-wine]').first().click();
+  await expect(page.getByTestId('retail-shop-left')).toHaveText('No lookups left today'); await expect(page.getByTestId('retail-shop-look')).toHaveAttribute('aria-disabled', 'true');
+  // A wine the shop site has no page for says so, with a search link and no button.
+  const none = await page.evaluate(() => RetailCatalogue.wines().find((w) => !w.page).sku); await page.getByTestId('retail-card-close').click(); await page.evaluate((sku) => window.__open && window.__open(sku), none);
+  expect(await page.evaluate(() => { const w = RetailCatalogue.wines().find((x) => !x.page); return RetailMarket.shopUrl(w) === 'https://www.lcbo.com/en/catalogsearch/result/?q=' + w.sku; })).toBe(true);
+  expect(await page.evaluate(() => RetailCatalogue.wines().filter((w) => w.page).length)).toBeGreaterThan(1200);
+  expect(errors).toEqual([]);
+});
+
 test('on a phone the catalogue, a card and the range fit the screen', async ({ page }) => {
   const { errors } = await open(page, { vp: { width: 375, height: 667 }, range: [{ sku: MATEUS, count: 3, cost: 10, shelf: 12, updated_by: 'carey', updated_at: 't' }] });
   const wide = () => page.evaluate(() => document.querySelector('[data-scroll]').scrollWidth - document.querySelector('[data-scroll]').clientWidth);
@@ -243,9 +264,11 @@ test('the catalogue script reads the spreadsheet itself: one product a SKU, with
 test('the Worker keeps a store behind the sign-in: a 404 until it is set up, then the range, a wine set and taken off', async () => {
   const copy = path.join(require('os').tmpdir(), `worker-store-${process.pid}.mjs`); fs.copyFileSync(path.join(ROOT, '_worker.js'), copy);
   const worker = (await import(require('url').pathToFileURL(copy).href + `?t=${Date.now()}`)).default;
-  const range = new Map(), seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+  const range = new Map(), shelf = new Map(), pages = []; let extra = 0; const seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
   let store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1' };
-  global.fetch = async (url, init = {}) => { const u = new URL(url), m = init.method || 'GET', sku = (/sku=eq\.([^&]+)/.exec(u.search) || [])[1]; seen.push(`${m} ${u.pathname} ${init.headers.apikey}`);
+  global.fetch = async (url, init = {}) => { const u = new URL(url), m = init.method || 'GET', sku = (/sku=eq\.([^&]+)/.exec(u.search) || [])[1]; seen.push(`${u.hostname} ${m} ${u.pathname} ${init.headers.apikey}`);
+    if (u.hostname === 'www.lcbo.com') { pages.push(u.pathname); return /nopage/.test(u.pathname) ? new Response('gone', { status: 404 }) : new Response('<html><meta property="product:price:amount" content="12.5"/></html>', { status: 200 }); }
+    if (/retail_shelf_prices/.test(u.pathname)) { if (m === 'POST') { const r = JSON.parse(init.body); shelf.set(r.sku, r); return ok([]); } const q = sku ? [...shelf.values()].filter((r) => r.sku === sku) : /store_id=eq/.test(u.search) ? [...shelf.values(), ...Array(extra).fill({ sku: 'x' })] : [...shelf.values()]; return ok(q); }
     if (/retail_stores/.test(u.pathname)) { if (m === 'PATCH') store = { ...store, ...JSON.parse(init.body) }; return ok([store]); }
     if (m === 'GET') return ok([...range.values()]);
     if (m === 'POST') { const r = JSON.parse(init.body); range.set(r.sku, r); return ok([r]); }
@@ -262,9 +285,17 @@ test('the Worker keeps a store behind the sign-in: a 404 until it is set up, the
     expect((await call({ op: 'range' })).j.range.length).toBe(1);
     expect((await call({ op: 'set', sku: '166', carried: true, shelf: -1 })).status).toBe(400); expect((await call({ op: 'set', sku: "1'; drop", carried: true })).status).toBe(400);
     expect((await call({ op: 'set', sku: '166', carried: false })).j).toMatchObject({ ok: true, carried: false }); expect(range.size).toBe(0);
+    // The shop price: one page a wine, named by the sitemap and ending in its SKU; kept a week; capped a day.
+    expect((await call({ op: 'shelf', sku: '166', page: 'catalogsearch/result' })).status).toBe(400); expect((await call({ op: 'shelf', sku: '166', page: 'some-other-wine-167' })).status).toBe(400);
+    const look = await call({ op: 'shelf', sku: '166', page: 'sogrape-mateus-ros-c-166' }); expect(look.j).toMatchObject({ ok: true, row: { sku: '166', price: 12.5 }, lookups: { used: 1, cap: 10 } }); expect(pages).toEqual(['/en/sogrape-mateus-ros-c-166']);
+    expect(shelf.get('166')).toMatchObject({ store_id: 'demo', fetched_by: 'carey', price: 12.5 });
+    expect((await call({ op: 'shelf', sku: '166', page: 'sogrape-mateus-ros-c-166' })).j.kept).toBe(true); expect(pages.length).toBe(1);
+    expect((await call({ op: 'shelf', sku: '9', page: 'nopage-9' })).j.code).toBe('no_page');
+    extra = 10; const capped = await call({ op: 'shelf', sku: '77', page: 'another-wine-77' }); expect(capped.status).toBe(429); expect(capped.j.code).toBe('lookup_limit'); expect(pages.length).toBe(2); extra = 0;
+    expect((await call({ op: 'range' })).j).toMatchObject({ shelf: [{ sku: '166' }], lookups: { cap: 10 } });
     expect((await call({ op: 'store', name: 'Corner Market', city: 'Guelph', zone: 'Z4' })).j.store).toMatchObject({ name: 'Corner Market', zone: 'Z4' });
     expect((await call({ op: 'nope' })).status).toBe(400);
-    expect(seen.every((s) => / server-key$/.test(s))).toBe(true); // only ever with the server's key
+    expect(seen.every((s) => /^db\.example /.test(s) ? / server-key$/.test(s) : / undefined$/.test(s))).toBe(true); // the database only ever with the server's key, and the key never sent anywhere else
     // vinterest.store opens the app, and its page is never served from a cache.
     const root = await worker.fetch(new Request('https://vinterest.store/'), { ...env, ASSETS: { fetch: async () => new Response('x') } }, { waitUntil() {} });
     expect(root.status).toBe(302); expect(root.headers.get('location')).toBe('https://vinterest.store/store/');

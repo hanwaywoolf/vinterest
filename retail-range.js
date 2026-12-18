@@ -8,15 +8,24 @@
    minimum), `summary` (the range in figures) and `against` (the range beside the catalogue, by kind, country or
    grape). Nothing here is a price of ours: money is what the buyer typed, or the market's published floors. */
 const RetailRange = {
-  store: null, rows: new Map(), loaded: false, loading: false, error: null, saving: 0,
+  store: null, shop: new Map(), lookups: null, looking: null, rows: new Map(), loaded: false, loading: false, error: null, saving: 0,
   _tell() { try { window.dispatchEvent(new CustomEvent('vinterest:retail-range')); } catch (e) {} },
   async load() { if (this.loading) return; this.loading = true; this.error = null; this._tell();
-    try { const r = await RetailCloud.range(); this.store = r.store || null; this.rows = new Map((r.range || []).map((x) => [String(x.sku), { count: x.count, cost: x.cost == null ? null : Number(x.cost), shelf: x.shelf == null ? null : Number(x.shelf), by: x.updated_by, at: x.updated_at }])); this.loaded = true; }
+    try { const r = await RetailCloud.range(); this.store = r.store || null; this.rows = new Map((r.range || []).map((x) => [String(x.sku), { count: x.count, cost: x.cost == null ? null : Number(x.cost), shelf: x.shelf == null ? null : Number(x.shelf), by: x.updated_by, at: x.updated_at }])); this.shop = new Map((r.shelf || []).map((x) => [String(x.sku), { price: Number(x.price), at: x.fetched_at, url: x.url }])); this.lookups = r.lookups || null; this.loaded = true; }
     catch (e) { this.error = e.message || String(e); if (e.status === 401) RetailCloud.signOut(); }
     this.loading = false; this._tell(); },
+  /* What a wine sells for at the wholesaler's own shops, once someone has looked it up: {price, at}. */
+  shopPrice(sku) { return this.shop.get(String(sku)) || null; },
+  lookupsLeft() { return this.lookups ? Math.max(0, this.lookups.cap - this.lookups.used) : null; },
+  /* Look one wine's shop price up: one page read on the server, kept a week, a set number a day for the store. */
+  async lookup(wine) { if (!wine || !wine.page || this.looking) return { ok: false }; this.looking = String(wine.sku); this._tell();
+    try { const r = await RetailCloud.shelf(String(wine.sku), wine.page); if (r.row) this.shop.set(String(wine.sku), { price: Number(r.row.price), at: r.row.fetched_at, url: r.row.url }); if (r.lookups) this.lookups = r.lookups; this.looking = null; this._tell(); return { ok: true }; }
+    catch (e) { this.looking = null; if (e.lookups) this.lookups = e.lookups; this._tell(); return { ok: false, error: e.message || String(e) }; } },
+  /* A carried wine's shelf price against the shop's: positive when the store charges more. */
+  vsShop(sku) { const r = this.rows.get(String(sku)), s = this.shop.get(String(sku)); return r && r.shelf != null && s ? Math.round((r.shelf - s.price) * 100) / 100 : null; },
   /* The store's own details (name, street address, city, postal code, delivery region), kept on the server. */
   async saveStore(row) { this.saving++; this._tell(); try { const r = await RetailCloud.store(row); if (r.store) this.store = r.store; this.saving--; this._tell(); return { ok: true }; } catch (e) { this.saving--; this._tell(); return { ok: false, error: e.message || String(e) }; } },
-  clear() { this.store = null; this.rows = new Map(); this.loaded = false; this.error = null; this._tell(); },
+  clear() { this.shop = new Map(); this.lookups = null; this.store = null; this.rows = new Map(); this.loaded = false; this.error = null; this._tell(); },
   has(sku) { return this.rows.has(String(sku)); },
   get(sku) { return this.rows.get(String(sku)) || null; },
   /* Every carried wine with its catalogue record; one the catalogue no longer lists is kept and marked `gone`. */

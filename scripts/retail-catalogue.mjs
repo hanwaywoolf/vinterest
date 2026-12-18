@@ -80,7 +80,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const source = JSON.parse(fs.readFileSync(path.join(DIR, 'source.json'), 'utf8'));
   const all = products(sheetRows(fs.readFileSync(path.join(DIR, source.file))));
   const written = fs.existsSync(path.join(DIR, 'written.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'written.json'), 'utf8')) : {};
-  const wines = all.filter((p) => p.category === 'WINES').map(({ category, ...p }) => { const w = written[p.sku]; return w ? { ...p, read: true, ...w } : { ...p, read: false }; })
+  // Where each wine's page is on the wholesaler's own shop site (npm run store:pages), for the shelf-price lookup.
+  const pages = fs.existsSync(path.join(DIR, 'pages.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'pages.json'), 'utf8')).pages || {} : {};
+  const wines = all.filter((p) => p.category === 'WINES').map(({ category, ...p }) => { const w = written[p.sku], pg = pages[p.sku] ? { page: pages[p.sku] } : {}; return w ? { ...p, ...pg, read: true, ...w } : { ...p, ...pg, read: false }; })
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
   const counts = {}; all.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; });
   const out = { market: 'ca-on', catalogue: source.catalogue, effective: source.effective, file: source.file, page: source.page, products: all.length, categories: counts, wines };
