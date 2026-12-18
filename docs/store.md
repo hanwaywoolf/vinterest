@@ -164,6 +164,18 @@ The Worker lists `https://vinterest.store` among its allowed origins, sends its 
 the bare domain. To put the app on the domain, add `vinterest.store` (and `www`) as custom domains on the vinterest
 Pages project in Cloudflare. Until then the app is at `/store/` on the project's own address and on branch previews.
 
+## The store's profile
+
+The signed-in name at the top right opens Profile (`RetailProfileTab`): the store's name, street address, city, postal
+code and delivery region, saved to `retail_stores` (migration `0025`, which also adds `lat` and `lng` for the point the
+store is placed at). A postal code is the market's own (`RetailMarket.postal`: Ontario's start with K, L, M, N or P), and
+one from elsewhere is refused before anything is sent. Sign out is here too. For the demo the address is typed in by
+hand; an owner's onboarding will ask for it. More than one person in a store (staff, for wine basics training) is to
+come.
+
+The address is what the neighbourhood figures (who lives within a short walk and a short drive, by household income
+and age) and the distance to the nearest wholesaler's shop will be worked out from. Neither is built yet.
+
 ## Not built yet
 
 - Buying suggestions and a fit score. With no sales, the likely first drivers are the range's gaps against the

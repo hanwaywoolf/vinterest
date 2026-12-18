@@ -13,6 +13,7 @@ async function open(page, { vp, signedIn = true, range = [] } = {}) {
     if (b.op === 'login') return route.fulfill({ json: { user: 'carey', store } });
     if (b.op === 'range') return route.fulfill({ json: { user: 'carey', store, range: [...kept.values()] } });
     if (b.op === 'set') { if (b.carried === false) kept.delete(b.sku); else kept.set(b.sku, { sku: b.sku, count: b.count, cost: b.cost, shelf: b.shelf, updated_by: 'carey', updated_at: '2026-12-18T12:00:00Z' }); return route.fulfill({ json: { ok: true, row: kept.get(b.sku) } }); }
+    if (b.op === 'store') { Object.assign(store, { name: b.name, address: b.address, city: b.city, postal: b.postal, zone: b.zone, updated_at: 't' + calls.length }); return route.fulfill({ json: { ok: true, store: { ...store } } }); }
     return route.fulfill({ status: 400, json: { error: 'Bad request.' } }); });
   if (vp) await page.setViewportSize(vp);
   if (signedIn) await page.addInitScript(() => { try { localStorage.setItem('vstore_login_v1', JSON.stringify({ user: 'carey', pass: 'grape-press-1' })); } catch (e) {} });
@@ -35,7 +36,7 @@ test('it opens on the sign-in, and signing in opens the catalogue with no errors
   await expect(page.getByTestId('retail-count')).toHaveText('1,507 wines');
   expect(await page.getByTestId('retail-wine').count()).toBe(60); // a page at a time, never 1,507 rows at once
   // Signing out returns to the sign-in.
-  await page.getByTestId('retail-signout').click(); await expect(page.getByTestId('retail-signin')).toBeVisible();
+  await page.getByTestId('retail-user').click(); await page.getByTestId('retail-p-signout').click(); await expect(page.getByTestId('retail-signin')).toBeVisible();
   expect(errors.filter((e) => !/401/.test(e))).toEqual([]);
 });
 
@@ -179,6 +180,19 @@ test('the accent is blue: no crimson or gold anywhere, and a filled pill or butt
   await page.getByTestId('retail-card-close').click(); await page.getByTestId('retail-tab-range').click(); await page.waitForSelector('[data-testid=retail-against]');
   r = await scan(); expect(r.bad).toEqual([]); expect(r.low).toEqual([]);
   expect(await page.evaluate(() => [RetailBrand.BLUE, inkOn(RetailBrand.BLUE), C.cr])).toEqual(['#4DA3FF', '#151515', '#4DA3FF']);
+});
+
+test('Profile: the signed-in name top right opens it, and the store keeps its address and an Ontario postal code on the server', async ({ page }) => {
+  const { errors, calls } = await open(page, { vp: { width: 1280, height: 860 } });
+  await expect(page.getByTestId('retail-user')).toContainText('carey'); await page.getByTestId('retail-user').click();
+  await expect(page.getByTestId('retail-p-user')).toHaveText('carey'); await expect(page.getByTestId('retail-p-name')).toHaveValue('Demo Store'); await expect(page.getByTestId('retail-p-save')).toHaveAttribute('aria-disabled', 'true');
+  await page.getByTestId('retail-p-address').fill('1 Main Street West'); await page.getByTestId('retail-p-city').fill('Bancroft'); await page.getByTestId('retail-p-zone').selectOption('Z2');
+  // A code from another province isn't taken, and nothing is sent.
+  await page.getByTestId('retail-p-postal').fill('V6B 1A1'); await expect(page.getByTestId('retail-p-postal-wrong')).toContainText('K, L, M, N or P'); await page.getByTestId('retail-p-save').click(); expect(calls.filter((c) => c.op === 'store')).toEqual([]);
+  await page.getByTestId('retail-p-postal').fill('k0l1c0'); await page.getByTestId('retail-p-save').click(); await expect(page.getByTestId('retail-p-msg')).toHaveText('Saved.');
+  expect(calls.filter((c) => c.op === 'store')).toEqual([{ op: 'store', name: 'Demo Store', address: '1 Main Street West', city: 'Bancroft', postal: 'K0L 1C0', zone: 'Z2' }]);
+  await expect(page.getByTestId('retail-p-postal')).toHaveValue('K0L 1C0'); await expect(page.getByTestId('retail-store')).toContainText('Bancroft');
+  expect(errors).toEqual([]);
 });
 
 test('on a phone the catalogue, a card and the range fit the screen', async ({ page }) => {

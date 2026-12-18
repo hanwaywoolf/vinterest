@@ -17,6 +17,9 @@ const RetailMarket = {
       zones: { Z1: 'Central', Z2: 'East', Z3: 'Northeast', Z4: 'Southwest', Z5: 'Northwest' },
       // What a local wine is here, and the flag on the catalogue that says so.
       local: { word: 'Ontario VQA', short: 'VQA', means: 'Made from Ontario grapes to the Vintners Quality Alliance standard.' },
+      // A store's postal code: what it is called, how it is written, and which ones are in this market.
+      postal: { word: 'Postal code', hint: 'M5V 2T6', re: /^[KLMNP]\d[A-Z]\s?\d[A-Z]\d$/, wrong: 'An Ontario postal code starts with K, L, M, N or P and looks like M5V 2T6.' },
+      province: 'ON',
       fromWholesaler: 'Ships from the LCBO', direct: 'Ships direct from the supplier',
       floors: {
         includes: 'Includes HST and the container deposit.',
@@ -36,6 +39,8 @@ const RetailMarket = {
   get() { return this.MARKETS[this.id()]; },
   money(n, dp) { const m = this.get(); if (n == null || !Number.isFinite(Number(n))) return ''; return m.currency.sym + Number(n).toLocaleString(m.locale, { minimumFractionDigits: dp == null ? 2 : dp, maximumFractionDigits: dp == null ? 2 : dp }); },
   date(iso) { if (!iso) return ''; const d = new Date(iso + (String(iso).length === 10 ? 'T12:00:00Z' : '')); return isNaN(d) ? '' : d.toLocaleDateString(this.get().locale, { day: 'numeric', month: 'long', year: 'numeric' }); },
+  /* A postal code as this market writes it ("m5v2t6" → "M5V 2T6"), or null when it isn't one of this market's. */
+  postal(x) { const t = String(x || '').toUpperCase().replace(/\s+/g, ''), P = this.get().postal; if (!P.re.test(t)) return null; return t.length === 6 ? t.slice(0, 3) + ' ' + t.slice(3) : t; },
   zone(z) { return this.get().zones[z] || z; },
   /* A size's floor from a table. A size the table lacks is priced from the next smaller size, by volume, and never
      above the next larger size's price: the guides' own rule. Smaller than the smallest listed takes the smallest. */

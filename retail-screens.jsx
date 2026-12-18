@@ -238,3 +238,44 @@ function RetailWineCard({sku,close}){ const T=useTheme(), R=useRetailRange(), M=
       {fact('Listed',RetailMarket.date(w.listed))}{fact('Delivery regions',w.zones.length===Object.keys(M.zones).length?'All '+w.zones.length:w.zones.map(z=>RetailMarket.zone(z)).join(', '))}{fact('Supply',w.direct?M.direct:M.fromWholesaler)}
     </div></div>; }
 Object.assign(window,{RetailBrand,_RBtn,RetailLogo,RetailSignIn,RetailCatalogueTab,RetailRangeTab,RetailWineCard});
+
+/* Profile (docs/store.md "The store's profile"): who is signed in and where the store is. The address and postal code
+   are what the neighbourhood figures and the distance to the wholesaler's nearest shop will be worked out from. */
+function _RText({label,value,onChange,testid,hint,width,bad}){ const T=useTheme();
+  return <label style={{display:'flex',flexDirection:'column',gap:6,fontFamily:C.P,minWidth:0,flex:width?`0 0 ${width}px`:'1 1 220px'}}>
+    <span data-cap style={{..._rCaps,fontSize:'10px',color:T.mid}}>{label}</span>
+    <input data-testid={testid} aria-label={label} value={value} placeholder={hint||''} onChange={e=>onChange(e.target.value)} style={{..._rInput(T),width:'100%',boxSizing:'border-box',borderColor:bad?'#F2B84B':'rgba(255,255,255,0.2)'}}/></label>; }
+function RetailProfileTab({signOut}){ const T=useTheme(), acc=_rAcc(), R=useRetailRange(), M=RetailMarket.get(), st=R.store||{};
+  const from=s=>({name:s.name||'',address:s.address||'',city:s.city||'',postal:s.postal||'',zone:s.zone||Object.keys(M.zones)[0]});
+  const [f,setF]=React.useState(()=>from(st)), [msg,setMsg]=React.useState(null), [busy,setBusy]=React.useState(false);
+  React.useEffect(()=>{ setF(from(R.store||{})); },[R.store&&R.store.updated_at]);
+  const set=(k,v)=>{ setF(x=>({...x,[k]:v})); setMsg(null); };
+  const postal=f.postal.trim()?RetailMarket.postal(f.postal):'', badPostal=postal===null, was=from(st), dirty=Object.keys(f).some(k=>String(f[k]).trim()!==String(was[k]).trim());
+  const save=async()=>{ if(busy) return; if(!f.name.trim()){ setMsg({bad:true,t:'A store needs a name.'}); return; } if(badPostal){ setMsg({bad:true,t:M.postal.wrong}); return; }
+    setBusy(true); const r=await R.saveStore({name:f.name.trim(),address:f.address.trim(),city:f.city.trim(),postal:postal||'',zone:f.zone}); setBusy(false); setMsg(r.ok?{t:'Saved.'}:{bad:true,t:`That wasn't saved: ${r.error}`}); };
+  const where=[st.address,st.city,st.postal].filter(Boolean).join(', ');
+  return <div data-testid="retail-profile" style={{display:'flex',flexDirection:'column',gap:18,maxWidth:760}}>
+    <_RCard title="Your store" testid="retail-profile-store" fold summary={[st.name,where].filter(Boolean).join(' · ')}>
+      <div style={{display:'flex',flexWrap:'wrap',gap:14}}>
+        <_RText label="Store name" value={f.name} onChange={v=>set('name',v)} testid="retail-p-name"/>
+        <_RText label="Street address" value={f.address} onChange={v=>set('address',v)} testid="retail-p-address" hint="Number and street"/>
+      </div>
+      <div style={{display:'flex',flexWrap:'wrap',gap:14,marginTop:14}}>
+        <_RText label="City or town" value={f.city} onChange={v=>set('city',v)} testid="retail-p-city"/>
+        <_RText label={M.postal.word} value={f.postal} onChange={v=>set('postal',v)} testid="retail-p-postal" hint={M.postal.hint} width={150} bad={badPostal}/>
+        <label style={{display:'flex',flexDirection:'column',gap:6,fontFamily:C.P,flex:'0 0 190px'}}><span data-cap style={{..._rCaps,fontSize:'10px',color:T.mid}}>Delivery region</span>
+          <select data-testid="retail-p-zone" aria-label="Delivery region" value={f.zone} onChange={e=>set('zone',e.target.value)} style={{..._rInput(T),width:'100%'}}>{Object.keys(M.zones).map(z=><option key={z} value={z}>{M.zones[z]}</option>)}</select></label>
+      </div>
+      {badPostal&&<div data-testid="retail-p-postal-wrong" style={{fontSize:13,color:'#F2B84B',marginTop:10,lineHeight:1.45,fontFamily:C.P}}>{M.postal.wrong}</div>}
+      <div style={{display:'flex',alignItems:'center',gap:14,marginTop:18,flexWrap:'wrap'}}>
+        <_RBtn primary onClick={save} disabled={busy||!dirty} testid="retail-p-save">{busy?'Saving…':'Save'}</_RBtn>
+        {msg&&<span data-testid="retail-p-msg" role="status" style={{fontSize:14,fontFamily:C.P,color:msg.bad?'#F2B84B':T.mid}}>{msg.t}</span>}
+      </div>
+      <div style={{fontSize:13,color:T.mid,lineHeight:1.5,marginTop:14,fontFamily:C.P}}>Your address places the store on the map, so the app can show who lives around it and how far the nearest {M.wholesaler} is.</div>
+    </_RCard>
+    <_RCard title="Signed in" testid="retail-profile-user" fold summary={RetailCloud.user()}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:14,flexWrap:'wrap',fontFamily:C.P}}>
+        <div><div data-testid="retail-p-user" style={{fontSize:18,fontWeight:400,color:T.ink}}>{RetailCloud.user()}</div><div style={{fontSize:13,color:T.mid,marginTop:4}}>{st.name||'Your store'}</div></div>
+        <_RBtn small onClick={signOut} testid="retail-p-signout">Sign out</_RBtn></div>
+    </_RCard>
+  </div>; }

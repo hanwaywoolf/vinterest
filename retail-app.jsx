@@ -26,14 +26,16 @@ function RetailApp(){ const T=_R_FLAT, acc=RetailBrand.BLUE, R=useRetailRange(),
           </div>
           <div style={{display:'flex',alignItems:'center',gap:12,flexShrink:0,fontFamily:C.P}}>
             {R.saving>0&&<span data-testid="retail-saving" style={{fontSize:13,color:T.mid}}>Saving…</span>}
-            {!phone&&<span style={{fontSize:13,color:T.mid}}>{RetailCloud.user()}</span>}
-            <_RBtn small onClick={out} testid="retail-signout">Sign out</_RBtn></div>
+            <div role="button" tabIndex={0} data-testid="retail-user" aria-label={`Profile: ${RetailCloud.user()}`} aria-current={tab==='profile'?'page':undefined} onClick={()=>go('profile')} onKeyDown={e=>{ if(e.key==='Enter') go('profile'); }}
+              style={{display:'flex',alignItems:'center',gap:9,cursor:'pointer',padding:'5px 10px 5px 5px',border:`1px solid ${tab==='profile'?acc:'rgba(255,255,255,0.2)'}`}}>
+              <span aria-hidden="true" style={{width:26,height:26,borderRadius:13,background:acc,color:inkOn(acc),display:'flex',alignItems:'center',justifyContent:'center',fontSize:'13px',fontWeight:600}}>{(RetailCloud.user()||'?')[0].toUpperCase()}</span>
+              <span style={{fontSize:'13px',color:T.ink,maxWidth:phone?80:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{RetailCloud.user()}</span></div></div>
         </div>
         <div role="tablist" style={{display:'flex',gap:4,marginTop:14}}>{RETAIL_TABS.map(t=><div key={t.k} role="tab" aria-selected={tab===t.k} data-testid={'retail-tab-'+t.k} onClick={()=>go(t.k)} style={{padding:'9px 14px 11px',fontSize:'12px',letterSpacing:'0.12em',textTransform:'uppercase',fontWeight:500,fontFamily:C.P,color:tab===t.k?T.ink:T.mid,borderBottom:`2px solid ${tab===t.k?acc:'transparent'}`,cursor:'pointer',whiteSpace:'nowrap'}}>{t.label}{t.k==='range'&&R.loaded&&<span data-testid="retail-tab-count"> ({R.rows.size})</span>}</div>)}</div>
       </div>
       <div ref={scrollRef} data-scroll style={{flex:1,minHeight:0,overflowY:'auto',padding:phone?'18px 14px calc(env(safe-area-inset-bottom) + 28px)':'26px 24px calc(env(safe-area-inset-bottom) + 40px)'}}><div style={{maxWidth:1180,margin:'0 auto'}}><ScreenErrorBoundary>
         {R.error&&R.loaded&&<div data-testid="retail-error" role="alert" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5,marginBottom:16}}>{R.error}</div>}
-        {tab==='range'?<RetailRangeTab open={setCard} go={go}/>:<RetailCatalogueTab open={setCard} filter={filter} setFilter={setFilter}/>}
+        {tab==='profile'?<RetailProfileTab signOut={out}/>:tab==='range'?<RetailRangeTab open={setCard} go={go}/>:<RetailCatalogueTab open={setCard} filter={filter} setFilter={setFilter}/>}
       </ScreenErrorBoundary></div></div>
       {card&&<ScreenErrorBoundary><RetailWineCard sku={card} close={()=>setCard(null)}/></ScreenErrorBoundary>}
     </div>

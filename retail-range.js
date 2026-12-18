@@ -14,6 +14,8 @@ const RetailRange = {
     try { const r = await RetailCloud.range(); this.store = r.store || null; this.rows = new Map((r.range || []).map((x) => [String(x.sku), { count: x.count, cost: x.cost == null ? null : Number(x.cost), shelf: x.shelf == null ? null : Number(x.shelf), by: x.updated_by, at: x.updated_at }])); this.loaded = true; }
     catch (e) { this.error = e.message || String(e); if (e.status === 401) RetailCloud.signOut(); }
     this.loading = false; this._tell(); },
+  /* The store's own details (name, street address, city, postal code, delivery region), kept on the server. */
+  async saveStore(row) { this.saving++; this._tell(); try { const r = await RetailCloud.store(row); if (r.store) this.store = r.store; this.saving--; this._tell(); return { ok: true }; } catch (e) { this.saving--; this._tell(); return { ok: false, error: e.message || String(e) }; } },
   clear() { this.store = null; this.rows = new Map(); this.loaded = false; this.error = null; this._tell(); },
   has(sku) { return this.rows.has(String(sku)); },
   get(sku) { return this.rows.get(String(sku)) || null; },

@@ -739,7 +739,7 @@ async function handleStore(request, env) {
   const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
   // A typed amount: a number from 0 to 99,999.99, or nothing.
   const money = (x) => { if (x === null || x === undefined || x === "") return null; const n = Math.round(Number(x) * 100) / 100; return Number.isFinite(n) && n >= 0 && n < 100000 ? n : undefined; };
-  const store = async () => { const r = await db(env, `retail_stores?id=eq.${STORE_ID}&select=id,name,city,zone,updated_at`); if (!r.ok) return { fail: r }; return { row: (await r.json())[0] || null }; };
+  const store = async () => { const r = await db(env, `retail_stores?id=eq.${STORE_ID}&select=id,name,address,city,postal,zone,lat,lng,updated_at`); if (!r.ok) return { fail: r }; return { row: (await r.json())[0] || null }; };
   try {
     if (b.op === "login") { const st = await store(); if (st.fail) return fail(st.fail); return json(200, { user: who, store: st.row }); }
     if (b.op === "range") {
@@ -759,7 +759,9 @@ async function handleStore(request, env) {
     if (b.op === "store") {
       const name = s(b.name, 120); if (!name) return json(400, { error: "A store needs a name." });
       const zone = /^Z[0-9]$/.test(String(b.zone || "")) ? b.zone : null;
-      const r = await db(env, `retail_stores?id=eq.${STORE_ID}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ name, city: s(b.city, 120), ...(zone ? { zone } : {}), updated_at: new Date().toISOString() }) });
+      // A postal or zip code as typed, spaces and case tidied; which codes a market takes is the app's to say.
+      const postal = b.postal === undefined ? undefined : s(b.postal, 12).toUpperCase(); if (postal && !/^[A-Z0-9][A-Z0-9 -]{2,10}$/.test(postal)) return json(400, { error: "That postal code can't be saved." });
+      const r = await db(env, `retail_stores?id=eq.${STORE_ID}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ name, city: s(b.city, 120), ...(zone ? { zone } : {}), ...(b.address !== undefined ? { address: s(b.address, 200) } : {}), ...(postal !== undefined ? { postal } : {}), updated_at: new Date().toISOString() }) });
       return r.ok ? json(200, { ok: true, store: (await r.json())[0] || null }) : fail(r);
     }
     return json(400, { error: "Bad request." });
