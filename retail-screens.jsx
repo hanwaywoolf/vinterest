@@ -55,8 +55,8 @@ function useRetailRange(){ const [,set]=React.useState(0); React.useEffect(()=>{
 function _RTick({sku,name,big}){ const R=useRetailRange(), on=R.has(sku), acc=_rAcc(), s=big?26:22;
   return <div role="checkbox" aria-checked={on} tabIndex={0} data-testid="retail-tick" aria-label={on?`${name}: in your range. Take it off`:`${name}: add to your range`} title={on?'In your range':'Add to your range'}
     onClick={e=>{ e.stopPropagation(); R.toggle(sku); }} onKeyDown={e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); R.toggle(sku); } }}
-    style={{width:s,height:s,flexShrink:0,border:`1px solid ${on?acc:'rgba(255,255,255,0.35)'}`,background:on?acc:'transparent',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
-    {on&&<svg width={s-8} height={s-8} viewBox="0 0 14 14"><path d="M2.5 7.4 5.6 10.5 11.5 3.8" fill="none" stroke={inkOn(acc)} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>}</div>; }
+    style={{width:s,height:s,flexShrink:0,border:`1px solid ${on?acc:'rgba(255,255,255,0.35)'}`,background:on?acc:'transparent',color:on?inkOn(acc):'inherit',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+    {on&&<svg width={s-8} height={s-8} viewBox="0 0 14 14"><path d="M2.5 7.4 5.6 10.5 11.5 3.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>}</div>; }
 
 /* One wine as a row: its colour down the left edge, the tick, its name, then what it is in a line. */
 function _RWineRow({w,open,right}){ const T=useTheme(), M=RetailMarket.get(), k=RetailCatalogue.kind(w);

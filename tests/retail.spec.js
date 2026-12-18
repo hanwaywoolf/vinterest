@@ -1,0 +1,259 @@
+// Vinterest Store (docs/store.md): a store's buyer against the wholesale catalogue, at /store/.
+const { test, expect } = require('@playwright/test');
+const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
+
+// The Worker's /store-api, faked: one demo store whose range is kept for the test.
+async function open(page, { vp, signedIn = true, range = [] } = {}) {
+  const errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1' };
+  await page.route('**/store-api', async (route) => { const b = JSON.parse(route.request().postData()), auth = route.request().headers().authorization || ''; calls.push(b);
+    if (Buffer.from(auth.replace(/^Basic /, ''), 'base64').toString() !== 'carey:grape-press-1') return route.fulfill({ status: 401, json: { error: 'That username and password were not recognised.' } });
+    if (b.op === 'login') return route.fulfill({ json: { user: 'carey', store } });
+    if (b.op === 'range') return route.fulfill({ json: { user: 'carey', store, range: [...kept.values()] } });
+    if (b.op === 'set') { if (b.carried === false) kept.delete(b.sku); else kept.set(b.sku, { sku: b.sku, count: b.count, cost: b.cost, shelf: b.shelf, updated_by: 'carey', updated_at: '2026-12-18T12:00:00Z' }); return route.fulfill({ json: { ok: true, row: kept.get(b.sku) } }); }
+    return route.fulfill({ status: 400, json: { error: 'Bad request.' } }); });
+  if (vp) await page.setViewportSize(vp);
+  if (signedIn) await page.addInitScript(() => { try { localStorage.setItem('vstore_login_v1', JSON.stringify({ user: 'carey', pass: 'grape-press-1' })); } catch (e) {} });
+  await page.goto('http://localhost:4173/store/');
+  await page.waitForSelector(signedIn ? '[data-testid=retail-catalogue]' : '[data-testid=retail-signin]');
+  return { errors, kept, calls };
+}
+const MATEUS = '166'; // Sogrape Mateus Rosé, 750 mL, 11%
+
+test('it opens on the sign-in, and signing in opens the catalogue with no errors', async ({ page }) => {
+  const { errors } = await open(page, { vp: { width: 1440, height: 900 }, signedIn: false });
+  await expect(page.getByTestId('retail-logo')).toHaveAttribute('aria-label', 'Vinterest Store'); await expect(page.getByTestId('retail-logo')).toContainText('STORE');
+  await expect(page).toHaveTitle('Vinterest Store');
+  // A wrong password is said in the server's words and nothing opens.
+  await page.getByTestId('retail-signin-user').fill('carey'); await page.getByTestId('retail-signin-pass').fill('nope'); await page.getByTestId('retail-signin-go').click();
+  await expect(page.getByTestId('retail-signin-error')).toContainText('not recognised');
+  await page.getByTestId('retail-signin-pass').fill('grape-press-1'); await page.getByTestId('retail-signin-go').click();
+  await expect(page.getByTestId('retail-catalogue')).toContainText('1,507 wines');
+  await expect(page.getByTestId('retail-store')).toContainText('Demo Store'); await expect(page.getByTestId('retail-store')).toContainText('Central delivery');
+  await expect(page.getByTestId('retail-count')).toHaveText('1,507 wines');
+  expect(await page.getByTestId('retail-wine').count()).toBe(60); // a page at a time, never 1,507 rows at once
+  // Signing out returns to the sign-in.
+  await page.getByTestId('retail-signout').click(); await expect(page.getByTestId('retail-signin')).toBeVisible();
+  expect(errors.filter((e) => !/401/.test(e))).toEqual([]);
+});
+
+test('the catalogue is the wholesaler\'s sheet, wine only, with Vinny\'s reading on every wine and no price', async ({ page }) => {
+  await open(page);
+  const d = await page.evaluate(() => { const C = RetailCatalogue, w = C.wines();
+    return { n: w.length, products: C.data().products, effective: C.data().effective, skus: new Set(w.map((x) => x.sku)).size, read: w.filter((x) => x.read).length,
+      kinds: C.counts('kind').map((x) => x.k), badKind: w.filter((x) => x.read && !C.KINDS.some((k) => k.k === x.type)).length,
+      noBest: w.filter((x) => x.read && !x.best).length, keys: [...new Set(w.flatMap((x) => Object.keys(x)))].sort(),
+      mateus: C.get('166'), size: [C.size(C.get('166')), C.size(w.find((x) => x.pack > 1))], zones: w.filter((x) => !x.zones.length).length,
+      money: w.filter((x) => x.read && /[$£€]\s?\d/.test(x.best || '')).length }; });
+  expect(d.n).toBe(1507); expect(d.products).toBe(4205); expect(d.skus).toBe(1507); expect(d.effective).toBe('2026-12-14'); expect(d.zones).toBe(0);
+  // Every wine has been read, into a kind the app knows, with a line that says the best of it and never an amount.
+  expect(d.read).toBe(d.n); expect(d.badKind).toBe(0); expect(d.noBest).toBeLessThan(d.n * 0.02); expect(d.money).toBe(0);
+  for (const k of ['red', 'white', 'rosé', 'sparkling']) expect(d.kinds).toContain(k);
+  // No price of any sort is in the catalogue: the sheet has none, and we don't invent one.
+  expect(d.keys.filter((k) => /price|cost|retail|wholesale/i.test(k))).toEqual([]);
+  expect(d.mateus.name).toMatch(/Mateus/); expect(d.mateus.type).toBe('rosé'); expect(d.mateus.country).toBe('Portugal'); expect(d.mateus.producer).toBe('Sogrape Vinhos de Portugal, SA');
+  expect(d.size[0]).toBe('750 mL'); expect(d.size[1]).toMatch(/^\d+ x \d/);
+});
+
+test('search and filters narrow the catalogue, and the kind pills count what is left', async ({ page }) => {
+  await open(page, { vp: { width: 1440, height: 900 } });
+  await page.getByTestId('retail-search').fill('pinot grigio');
+  const n = Number((await page.getByTestId('retail-count').textContent()).replace(/\D/g, '')); expect(n).toBeGreaterThan(50); expect(n).toBeLessThan(250);
+  await expect(page.getByTestId('retail-wine').first()).toContainText(/Pinot Grigio/i);
+  // An accent typed or not finds the same wines, and a producer or a place is searched too.
+  await page.getByTestId('retail-search').fill('rose mateus'); await expect(page.getByTestId('retail-wine').first()).toContainText('Mateus');
+  await page.getByTestId('retail-search').fill('');
+  await page.getByTestId('retail-kind-sparkling').click(); await expect(page.getByTestId('retail-kind-sparkling')).toHaveAttribute('aria-pressed', 'true');
+  const sparkling = Number((await page.getByTestId('retail-count').textContent()).replace(/\D/g, '')); expect(sparkling).toBeGreaterThan(40); expect(sparkling).toBeLessThan(400);
+  await page.getByTestId('retail-country').selectOption('Italy');
+  const italian = Number((await page.getByTestId('retail-count').textContent()).replace(/\D/g, '')); expect(italian).toBeLessThan(sparkling); expect(italian).toBeGreaterThan(5);
+  await page.getByTestId('retail-clear').click(); await expect(page.getByTestId('retail-count')).toHaveText('1,507 wines');
+  // The local flag is the sheet's own.
+  await page.getByTestId('retail-f-local').click();
+  expect(await page.evaluate(() => RetailCatalogue.wines().filter((w) => w.vqa).length)).toBe(Number((await page.getByTestId('retail-count').textContent()).replace(/\D/g, '')));
+  await page.getByTestId('retail-search').fill('zzzz no such wine'); await expect(page.getByTestId('retail-none')).toBeVisible();
+});
+
+test('a wine card shows the reading as ours, the sheet\'s facts and the two legal price floors', async ({ page }) => {
+  await open(page, { vp: { width: 1440, height: 900 } });
+  await page.getByTestId('retail-search').fill('mateus rose'); await page.locator(`[data-sku="${MATEUS}"]`).click();
+  const card = page.getByTestId('retail-card'); await expect(card).toContainText('Mateus');
+  await expect(card).toContainText('Rosé'); await expect(page.getByTestId('retail-card-best')).not.toBeEmpty();
+  await expect(page.getByTestId('retail-card-basis')).toContainText("Vinny's reading"); await expect(page.getByTestId('retail-card-basis')).toContainText('Our estimate');
+  await expect(page.getByTestId('retail-floor-buy')).toContainText('$9.55'); await expect(page.getByTestId('retail-floor-sell')).toContainText('$10.95');
+  await expect(card).toContainText('not what it costs'); await expect(card).toContainText('LCBO SKU'); await expect(card).toContainText('166'); await expect(card).toContainText('Charton Hobbs');
+  await expect(card).toContainText('All 5'); await expect(card).toContainText('June 1, 1962');
+  // Nothing on the card says what the wine costs.
+  expect((await card.textContent()).match(/\$\d/g).length).toBe(3); // the two floors and the deposit
+  await page.keyboard.press('Escape'); await expect(card).toHaveCount(0);
+});
+
+test('the price floors follow the published tables, and a size the tables lack is worked out by their rule', async ({ page }) => {
+  await open(page);
+  const f = await page.evaluate(() => { const M = RetailMarket, w = (ml, abv, type) => ({ ml, abv, type });
+    return { b750: M.floorBuy(w(750, 12.5)), s750: M.floorSell(w(750, 12.5)), bLow: M.floorBuy(w(250, 5.5)), bHigh: M.floorBuy(w(250, 12)), bFort: M.floorBuy(w(750, 19.5)), bFortType: M.floorBuy(w(750, 17, 'fortified')),
+      s1500: M.floorSell(w(1500, 12)), s4000: M.floorSell(w(4000, 12)), s187: M.floorSell(w(187, 12)), s700: M.floorSell(w(700, 12)), s735: M.floorSell(w(735, 12)), s6000: M.floorSell(w(6000, 12)), none: M.floorSell(w(null, 12)), money: M.money(1234.5) }; });
+  expect(f.b750).toBe(9.55); expect(f.s750).toBe(10.95); expect(f.bLow).toBe(3.6); expect(f.bHigh).toBe(4.1); expect(f.bFort).toBe(10.45); expect(f.bFortType).toBe(10.45);
+  expect(f.s1500).toBe(20.15); expect(f.s4000).toBe(49.35);
+  // From the next smaller size by volume ($0.85 for 50 mL would be $3.18 at 187 mL)...
+  expect(f.s187).toBe(3.18); expect(f.s700).toBe(10.5);
+  // ...and never above the next larger size's price.
+  expect(f.s735).toBe(10.87); expect(f.s6000).toBe(73.5); expect(f.none).toBeNull(); expect(f.money).toBe('$1,234.50');
+});
+
+test('ticking a wine carries it; its count and prices are kept on the server and give a margin or a warning', async ({ page }) => {
+  const { kept, calls, errors } = await open(page, { vp: { width: 1440, height: 900 } });
+  await page.getByTestId('retail-search').fill('mateus rose');
+  await page.locator(`[data-sku="${MATEUS}"]`).getByTestId('retail-tick').click();
+  await expect(page.getByTestId('retail-tab-count')).toHaveText(' (1)'); await expect.poll(() => kept.has(MATEUS)).toBe(true);
+  await page.locator(`[data-sku="${MATEUS}"]`).click();
+  await page.getByTestId('retail-card-count').fill('12'); await page.getByTestId('retail-card-cost').fill('10.40'); await page.getByTestId('retail-card-shelf').fill('13.95'); await page.getByTestId('retail-card-shelf').press('Enter');
+  await expect(page.getByTestId('retail-margin').first()).toHaveText('$3.55 · 25%');
+  await expect.poll(() => kept.get(MATEUS) && kept.get(MATEUS).shelf).toBe(13.95); expect(kept.get(MATEUS).count).toBe(12); expect(kept.get(MATEUS).cost).toBe(10.4);
+  // A shelf price under the legal minimum is said, with the minimum.
+  await page.getByTestId('retail-card-shelf').fill('10.50'); await page.getByTestId('retail-card-shelf').press('Enter');
+  await expect(page.getByTestId('retail-under').first()).toContainText('Under the minimum of $10.95');
+  // Nothing that isn't a number is kept.
+  await page.getByTestId('retail-card-count').fill('lots'); await page.getByTestId('retail-card-count').press('Enter');
+  await expect(page.getByTestId('retail-error')).toContainText("isn't a number"); expect(kept.get(MATEUS).count).toBe(12);
+  await page.getByTestId('retail-card-close').click();
+  // The range lives on the server and in memory, never on the device: only the sign-in and folded cards are there.
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'vstore_login_v1' && k !== 'vstore_fold_v1'))).toEqual([]);
+  expect(calls.every((c) => ['login', 'range', 'set'].includes(c.op))).toBe(true); expect(errors).toEqual([]);
+});
+
+test('a change the server refuses is put back and said', async ({ page }) => {
+  await open(page, { vp: { width: 1440, height: 900 } });
+  await page.route('**/store-api', (route) => route.fulfill({ status: 502, json: { error: "The store couldn't be reached just now." } }));
+  await page.getByTestId('retail-wine').first().getByTestId('retail-tick').click();
+  await expect(page.getByTestId('retail-error')).toContainText("wasn't saved"); await expect(page.getByTestId('retail-tab-count')).toHaveText(' (0)');
+  await expect(page.getByTestId('retail-wine').first().getByTestId('retail-tick')).toHaveAttribute('aria-checked', 'false');
+});
+
+test('My range shows the store in figures, each wine with its prices, and the range beside the catalogue', async ({ page }) => {
+  const mine = await (async () => { await open(page); return page.evaluate(() => { const C = RetailCatalogue, pick = (kind, n) => C.wines().filter((w) => w.type === kind && w.ml === 750).slice(0, n).map((w) => w.sku); return [...pick('red', 3), ...pick('white', 2), ...pick('sparkling', 1)]; }); })();
+  const range = mine.map((sku, i) => ({ sku, count: i === 0 ? 0 : 6, cost: 10, shelf: i === 1 ? 9.95 : 12.5, updated_by: 'carey', updated_at: '2026-12-18T12:00:00Z' }));
+  range.push({ sku: '99999999', count: 1, cost: null, shelf: null, updated_by: 'carey', updated_at: '2026-12-18T12:00:00Z' }); // a wine since dropped from the catalogue
+  const { errors } = await open(page, { vp: { width: 1440, height: 900 }, range });
+  await page.getByTestId('retail-tab-range').click();
+  const R = page.getByTestId('retail-range'); await expect(R).toContainText('7 wines'); await expect(R).toContainText('most of them red');
+  await expect(page.getByTestId('retail-tile-wines')).toContainText('7'); await expect(page.getByTestId('retail-tile-under')).toContainText('1');
+  await expect(page.getByTestId('retail-tile-margin')).toContainText('%'); await expect(page.getByTestId('retail-gone')).toContainText('no longer in the catalogue');
+  expect(await page.getByTestId('retail-carried').getByTestId('retail-wine').count()).toBe(6);
+  // Beside the catalogue: what they carry first, then what they carry none of; a row opens the ones they don't carry.
+  const rows = page.getByTestId('retail-against-row'); await expect(rows.first()).toContainText('Red'); await expect(rows.first()).toContainText('3 of');
+  await expect(page.getByTestId('retail-against')).toContainText('None of');
+  await page.getByTestId('retail-dim-country').click(); await expect(rows.first()).toContainText(' of ');
+  await page.getByTestId('retail-dim-kind').click(); await rows.first().click();
+  await expect(page.getByTestId('retail-kind-red')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByTestId('retail-f-notmine')).toHaveAttribute('aria-pressed', 'true');
+  const reds = await page.evaluate(() => RetailCatalogue.wines().filter((w) => w.type === 'red').length);
+  await expect(page.getByTestId('retail-count')).toHaveText(`${(reds - 3).toLocaleString('en')} wines`);
+  // A card folds to a line of what's in it and stays folded.
+  await page.getByTestId('retail-tab-range').click(); await page.getByTestId('retail-carried').getByTestId('retail-fold').click();
+  await expect(page.getByTestId('retail-carried').getByTestId('retail-fold-summary')).toContainText('7 wines');
+  await page.reload(); await page.getByTestId('retail-tab-range').click(); await expect(page.getByTestId('retail-carried').getByTestId('retail-fold-summary')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('with nothing carried, My range says how to start', async ({ page }) => {
+  await open(page); await page.getByTestId('retail-tab-range').click();
+  await expect(page.getByTestId('retail-range-empty')).toContainText('Tick the wines you carry'); await page.getByTestId('retail-range-start').click(); await expect(page.getByTestId('retail-catalogue')).toBeVisible();
+});
+
+test('the accent is blue: no crimson or gold anywhere, and a filled pill or button has text that reads on it', async ({ page }) => {
+  await open(page, { vp: { width: 1440, height: 900 }, range: [{ sku: MATEUS, count: 3, cost: 10, shelf: 12, updated_by: 'carey', updated_at: 't' }] });
+  const scan = () => page.evaluate(() => { const rgb = (s) => (String(s).match(/[\d.]+/g) || []).slice(0, 4).map(Number), lum = (c) => { const L = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2]; };
+    const bad = [], low = []; const near = (c, t) => Math.abs(c[0] - t[0]) + Math.abs(c[1] - t[1]) + Math.abs(c[2] - t[2]) < 40;
+    // A wine's kind keeps the consumer app's wine colours (a red's is the lifted crimson), so those exact colours are allowed.
+    const probe = document.createElement('i'); document.body.appendChild(probe); const wine = Object.values(_TYPE_COLORS).map((h) => { probe.style.color = _DECK_DARK.lift(h); return rgb(getComputedStyle(probe).color).slice(0, 3).join(); }); probe.remove();
+    for (const el of document.querySelectorAll('[data-testid=retail-root] *')) { const cs = getComputedStyle(el);
+      for (const p of ['color', 'backgroundColor', 'borderTopColor']) { const c = rgb(cs[p]); if (c.length < 3 || c[3] === 0 || wine.includes(c.slice(0, 3).join())) continue; if (near(c, [139, 26, 47]) || near(c, [224, 90, 116]) || near(c, [212, 168, 75])) bad.push(el.tagName + ' ' + p + ' ' + cs[p]); }
+      const bg = rgb(cs.backgroundColor); if ((el.hasAttribute('data-pill') || el.hasAttribute('data-retail-btn') || el.getAttribute('role') === 'checkbox') && bg.length >= 3 && (bg[3] === undefined || bg[3] === 1)) { const a = lum(bg), b = lum(rgb(cs.color)), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (ratio < 4.5) low.push((el.textContent || '').trim().slice(0, 30) + ' ' + ratio.toFixed(1)); } }
+    return { bad: [...new Set(bad)], low }; });
+  await page.getByTestId('retail-kind-red').click(); await page.getByTestId('retail-f-local').click();
+  let r = await scan(); expect(r.bad).toEqual([]); expect(r.low).toEqual([]);
+  await page.getByTestId('retail-clear').click(); await page.getByTestId('retail-search').fill('mateus rose'); await page.locator(`[data-sku="${MATEUS}"]`).click(); await page.waitForSelector('[data-testid=retail-card]');
+  r = await scan(); expect(r.bad).toEqual([]); expect(r.low).toEqual([]);
+  await page.getByTestId('retail-card-close').click(); await page.getByTestId('retail-tab-range').click(); await page.waitForSelector('[data-testid=retail-against]');
+  r = await scan(); expect(r.bad).toEqual([]); expect(r.low).toEqual([]);
+  expect(await page.evaluate(() => [RetailBrand.BLUE, inkOn(RetailBrand.BLUE), C.cr])).toEqual(['#4DA3FF', '#151515', '#4DA3FF']);
+});
+
+test('on a phone the catalogue, a card and the range fit the screen', async ({ page }) => {
+  const { errors } = await open(page, { vp: { width: 375, height: 667 }, range: [{ sku: MATEUS, count: 3, cost: 10, shelf: 12, updated_by: 'carey', updated_at: 't' }] });
+  const wide = () => page.evaluate(() => document.querySelector('[data-scroll]').scrollWidth - document.querySelector('[data-scroll]').clientWidth);
+  expect(await wide()).toBeLessThanOrEqual(1);
+  await page.getByTestId('retail-wine').first().click(); const box = await page.getByTestId('retail-card').boundingBox(); expect(box.width).toBe(375);
+  await page.getByTestId('retail-card-close').click(); await page.getByTestId('retail-tab-range').click(); await expect(page.getByTestId('retail-carried')).toBeVisible(); expect(await wide()).toBeLessThanOrEqual(1);
+  expect(errors).toEqual([]);
+});
+
+test('Store is compartmentalised: no Teams or Agency file in its bundle, and only the market module names a market', async () => {
+  const { RETAIL_ALL, RETAIL_SOURCES } = await import(require('url').pathToFileURL(path.join(ROOT, 'scripts/app-sources.mjs')).href);
+  expect(RETAIL_ALL.filter((f) => /^(team|seller)-/.test(f))).toEqual([]); expect(RETAIL_ALL).not.toContain('pwa-app.jsx');
+  expect(RETAIL_ALL.indexOf('retail-store.js')).toBe(RETAIL_ALL.indexOf('pwa-store.js') + 1);
+  const code = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  for (const f of ['retail-store.js', ...RETAIL_SOURCES]) {
+    const c = code(f);
+    // Nothing of Teams', Agency's or the consumer's data is read, and the device is reached only through RetailDevice.
+    expect(c.match(/\b(Team[A-Z]\w*|Seller[A-Z]\w*|WineHistory|vbiz_|vinterest_)\b/g) || [], f).toEqual([]);
+    if (f !== 'retail-store.js') expect(c.match(/localStorage|sessionStorage/g) || [], f).toEqual([]);
+    if (f !== 'retail-market.js') expect(c.match(/Ontario|LCBO|VQA|HST|en-CA|Toronto/g) || [], f).toEqual([]);
+  }
+  // The only data files Store's own code reads are its own.
+  expect([...new Set(RETAIL_SOURCES.flatMap((f) => [...code(f).matchAll(/_loadJSON\('([^']+)'\)/g)].map((m) => m[1])))]).toEqual(['data/retail-lcbo.json']);
+  // Nothing a customer can open says what a call costs or which model wrote it.
+  for (const f of RETAIL_SOURCES.filter((x) => /\.jsx$/.test(x))) expect(code(f).match(/token|claude|sonnet|opus|\bmodel\b/gi) || [], f).toEqual([]);
+});
+
+test('the catalogue script reads the spreadsheet itself: one product a SKU, with its delivery regions', async () => {
+  const { products, sheetRows, nameCase } = await import(require('url').pathToFileURL(path.join(ROOT, 'scripts/retail-catalogue.mjs')).href);
+  const source = JSON.parse(fs.readFileSync(path.join(ROOT, 'intake/lcbo/source.json'), 'utf8')), rows = sheetRows(fs.readFileSync(path.join(ROOT, 'intake/lcbo', source.file)));
+  expect(rows.length).toBe(21009); expect(rows[0][3]).toBe('SKU#');
+  const all = products(rows), by = (sku) => all.find((p) => p.sku === sku);
+  expect(all.length).toBe(4205); expect(all.filter((p) => p.category === 'WINES').length).toBe(1507);
+  expect(by('166')).toMatchObject({ name: 'Sogrape Mateus Rosé', ml: 750, abv: 11, perCase: 12, country: 'Portugal', agent: 'Charton Hobbs Inc', vqa: false, direct: false, listed: '1962-06-01', zones: ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'] });
+  expect(by('18')).toMatchObject({ name: 'Heineken', category: 'BEER', pack: 6, ml: 1980 });
+  expect(all.filter((p) => p.zones.length < 5).length).toBe(8);
+  expect(nameCase('SOGRAPE VINHOS DE PORTUGAL, SA')).toBe('Sogrape Vinhos de Portugal, SA'); expect(nameCase('Tawse Winery Inc')).toBe('Tawse Winery Inc');
+  // The readings are kept only for wines in the sheet, each in the shape the app reads.
+  const written = JSON.parse(fs.readFileSync(path.join(ROOT, 'intake/lcbo/written.json'), 'utf8')), wines = new Set(all.filter((p) => p.category === 'WINES').map((p) => p.sku));
+  expect(Object.keys(written).filter((k) => !wines.has(k))).toEqual([]);
+  const { clean } = await import(require('url').pathToFileURL(path.join(ROOT, 'scripts/retail-read.mjs')).href);
+  expect(clean({ sku: '1', t: 'Red', g: ['Malbec'], r: 'Mendoza', b: 4, a: 3, n: 9, s: 1, f: ['Plum', 'violet'], k: 'Ripe and "smooth" with dark fruit.', c: 2 })).toEqual({ type: 'red', grapes: ['Malbec'], region: 'Mendoza', style: { body: 4, acidity: 3, tannin: 5, sweetness: 1 }, flavours: ['plum', 'violet'], best: 'Ripe and smooth with dark fruit.', sure: 2 });
+  expect(clean({ t: 'beer' })).toBeNull(); expect(clean({ t: 'white', k: 'A steal at $12.' }).best).toBeNull();
+});
+
+test('the Worker keeps a store behind the sign-in: a 404 until it is set up, then the range, a wine set and taken off', async () => {
+  const copy = path.join(require('os').tmpdir(), `worker-store-${process.pid}.mjs`); fs.copyFileSync(path.join(ROOT, '_worker.js'), copy);
+  const worker = (await import(require('url').pathToFileURL(copy).href + `?t=${Date.now()}`)).default;
+  const range = new Map(), seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+  let store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1' };
+  global.fetch = async (url, init = {}) => { const u = new URL(url), m = init.method || 'GET', sku = (/sku=eq\.([^&]+)/.exec(u.search) || [])[1]; seen.push(`${m} ${u.pathname} ${init.headers.apikey}`);
+    if (/retail_stores/.test(u.pathname)) { if (m === 'PATCH') store = { ...store, ...JSON.parse(init.body) }; return ok([store]); }
+    if (m === 'GET') return ok([...range.values()]);
+    if (m === 'POST') { const r = JSON.parse(init.body); range.set(r.sku, r); return ok([r]); }
+    if (m === 'DELETE') { range.delete(sku); return ok([]); } return new Response('no', { status: 500 }); };
+  const env = { AGENCY_USERS: JSON.stringify({ Carey: 'grape-press-1' }), SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'server-key' };
+  const call = async (body, auth = 'carey:grape-press-1', e = env, origin = 'https://vinterest.store') => { const r = await worker.fetch(new Request('https://vinterest.pages.dev/store-api', { method: 'POST', headers: { 'content-type': 'application/json', origin, ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(body) }), e, { waitUntil() {} }); return { status: r.status, j: await r.json().catch(() => null) }; };
+  try {
+    expect((await call({ op: 'range' }, undefined, { ...env, AGENCY_USERS: '' })).status).toBe(404);
+    expect((await call({ op: 'range' }, 'carey:wrong')).status).toBe(401); expect((await call({ op: 'range' }, null)).status).toBe(401);
+    expect((await call({ op: 'range' }, undefined, env, 'https://elsewhere.example')).status).toBe(403);
+    const login = await call({ op: 'login' }); expect(login.j).toMatchObject({ user: 'carey', store: { name: 'Demo Store' } });
+    const set = await call({ op: 'set', sku: '166', carried: true, count: '12', cost: '10.404', shelf: 13.95 }); expect(set.status).toBe(200);
+    expect(range.get('166')).toMatchObject({ store_id: 'demo', sku: '166', count: 12, cost: 10.4, shelf: 13.95, updated_by: 'carey' });
+    expect((await call({ op: 'range' })).j.range.length).toBe(1);
+    expect((await call({ op: 'set', sku: '166', carried: true, shelf: -1 })).status).toBe(400); expect((await call({ op: 'set', sku: "1'; drop", carried: true })).status).toBe(400);
+    expect((await call({ op: 'set', sku: '166', carried: false })).j).toMatchObject({ ok: true, carried: false }); expect(range.size).toBe(0);
+    expect((await call({ op: 'store', name: 'Corner Market', city: 'Guelph', zone: 'Z4' })).j.store).toMatchObject({ name: 'Corner Market', zone: 'Z4' });
+    expect((await call({ op: 'nope' })).status).toBe(400);
+    expect(seen.every((s) => / server-key$/.test(s))).toBe(true); // only ever with the server's key
+    // vinterest.store opens the app, and its page is never served from a cache.
+    const root = await worker.fetch(new Request('https://vinterest.store/'), { ...env, ASSETS: { fetch: async () => new Response('x') } }, { waitUntil() {} });
+    expect(root.status).toBe(302); expect(root.headers.get('location')).toBe('https://vinterest.store/store/');
+    const www = await worker.fetch(new Request('https://www.vinterest.store/store/'), env, { waitUntil() {} }); expect(www.status).toBe(301); expect(www.headers.get('location')).toBe('https://vinterest.store/store/');
+  } finally { global.fetch = realFetch; fs.rmSync(copy, { force: true }); }
+});

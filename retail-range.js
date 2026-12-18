@@ -19,7 +19,7 @@ const RetailRange = {
   get(sku) { return this.rows.get(String(sku)) || null; },
   /* Every carried wine with its catalogue record; one the catalogue no longer lists is kept and marked `gone`. */
   list() { return [...this.rows.entries()].map(([sku, row]) => { const wine = RetailCatalogue.get(sku); return { sku, row, wine, gone: !wine }; }); },
-  _num(x, whole) { if (x === '' || x == null) return null; const n = Number(String(x).replace(/[^0-9.]/g, '')); if (!Number.isFinite(n) || n < 0) return undefined; return whole ? Math.round(n) : Math.round(n * 100) / 100; },
+  _num(x, whole) { if (x === '' || x == null) return null; const t = String(x).trim().replace(/^\$/, '').replace(/,/g, ''); if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) return undefined; const n = Number(t); return whole ? Math.round(n) : Math.round(n * 100) / 100; },
   /* Carry a wine, or change what is kept about it: {count, cost, shelf}, each a number, '' to clear, or left out. */
   async set(sku, patch) { sku = String(sku); const before = this.rows.get(sku) || null, next = { count: null, cost: null, shelf: null, ...(before || {}) };
     for (const k of ['count', 'cost', 'shelf']) if (patch && k in patch) { const v = this._num(patch[k], k === 'count'); if (v === undefined) { this.error = "That isn't a number we can keep."; this._tell(); return false; } next[k] = v; }

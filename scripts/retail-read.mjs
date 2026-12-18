@@ -45,9 +45,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const source = JSON.parse(fs.readFileSync(path.join(DIR, 'source.json'), 'utf8')), prompt = fs.readFileSync(path.join(ROOT, 'prompts/retail-read.txt'), 'utf8');
   const wines = products(sheetRows(fs.readFileSync(path.join(DIR, source.file)))).filter((p) => p.category === 'WINES');
   const written = !arg('--all') && fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
-  let todo = wines.filter((w) => !written[w.sku]); if (arg('--limit')) todo = todo.slice(0, Number(arg('--limit')));
+  const unread = wines.filter((w) => !written[w.sku]), todo = arg('--limit') ? unread.slice(0, Number(arg('--limit'))) : unread;
   const batches = []; for (let i = 0; i < todo.length; i += PER) batches.push(todo.slice(i, i + PER));
-  console.log(`${todo.length} wines to read in ${batches.length} calls to ${API} (${wines.length - todo.length} already read)`);
+  console.log(`${todo.length} wines to read in ${batches.length} calls to ${API} (${wines.length - unread.length} of ${wines.length} already read)`);
   const used = {}; let done = 0, lost = 0;
   const save = () => fs.writeFileSync(FILE, JSON.stringify(Object.fromEntries(Object.keys(written).sort().map((k) => [k, written[k]])), null, 0).replace(/\},"/g, '},\n"') + '\n');
   const run = async (batch) => {

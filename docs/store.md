@@ -1,0 +1,179 @@
+# Vinterest Store
+
+A fourth Vinterest product, beside the consumer app, Teams and Agency, for vinterest.store (registered and in
+Cloudflare, 18 Dec 2026). It is for the person who buys wine for a convenience store, a small wine shop or a grocery
+store. It helps them organize what they carry and buy the next wines well from the catalogue they can order from.
+It starts in Ontario and is never only Ontario.
+
+The name people see is Vinterest Store. In code it is `retail`: files `retail-*`, modules `Retail*`, purposes
+`retail_*`. `Store` is already the storage module and `Shops` the consumer app's partner shops, so neither word is
+used for code (Carey, 18 Dec 2026). It is built to `dist/store/` and served at `/store/`.
+
+This is the first cut: the shell, the catalogue with a wine card, and a store's own range kept in the database.
+
+## What was decided (Carey, 18 Dec 2026)
+
+- **Wine only.** The LCBO's sheet holds 4,205 products (1,926 beers, 1,507 wines, 639 ready-to-drink, 133 ciders).
+  The first cut is the 1,507 wines.
+- **The spreadsheet is free to use.** It is published on the LCBO's trade site, so it is committed to
+  `intake/lcbo/` and its wines ship in the build. This covers that spreadsheet. The consumer app's rule of only
+  linking to lcbo.com (`docs/lcbo.md`) is unchanged, and nothing here reads lcbo.com.
+- **A store's stock is in a database from the start**, even as one demo store. The first way in is ticking wines in
+  the catalogue. A POS export, scanning barcodes and reading invoices are all ways we mean to offer later.
+- **Sign-in is Agency's**: the same usernames and passwords Carey and Martin use there.
+- **Vinny reads every wine once**, and picks out the best of it.
+- **No wholesale prices yet** ("Build without prices"). See "Prices" below.
+
+## How it is put together
+
+`RETAIL_ALL` in `scripts/app-sources.mjs` is the consumer app's shared code without its shell, with `retail-store.js`
+straight after `pwa-store.js`, then Store's own files. No Teams or Agency file is in it, so the bundle carries no
+restaurant's or agency's data. `buildRetail` in `scripts/build.mjs` writes `dist/store/` (`retail.js`, the page from
+`retail/index.html`, `version.json`). `scripts/native.mjs` drops it from the phone apps.
+
+| File | What it owns |
+|---|---|
+| `retail-store.js` | Points the shared `Store` at memory, as Agency does, because `/store/` shares an origin with the consumer app, `/team/` and `/agency/`. `RetailDevice` is the only way to the device (`vstore_*` keys): the sign-in and which cards are folded (`RetailFold`). |
+| `retail-market.js` | `RetailMarket`: everything that differs by market. |
+| `retail-catalogue.js` | `RetailCatalogue`: the wines, search, filters, counts. |
+| `retail-cloud.js` | `RetailCloud`: the sign-in and the calls to `/store-api`. |
+| `retail-range.js` | `RetailRange`: what the store carries, margins, the range beside the catalogue. |
+| `retail-screens.jsx` | The screens. They only draw. |
+| `retail-app.jsx` | The shell: sign-in, two tabs, the wine card. |
+
+Data is compartmentalised, as Agency's is from Teams. Store reads only its own catalogue and what a retailer gives
+it. It never reads a Teams restaurant, an agency's prospects or catalogue, or a consumer's wines.
+`tests/retail.spec.js` fails if a Store file names a Teams, Agency or consumer module or key.
+
+## The look
+
+Agency's, which is the Teams console's new look: flat black, Poppins 300 headlines with the telling word at 500,
+small spaced capitals, squared hollow buttons that fill under the pointer, hairline cards that fold to their title and
+a line of what's in them. The accent is blue, `RetailBrand.BLUE` (`#4DA3FF`), where Agency's is gold. `retail-app.jsx`
+sets `C.cr` to it so nothing shared draws in crimson. A filled pill, button or tick takes `inkOn` of its fill (near
+black on the blue). A test reads every element on the three screens and fails on crimson, gold or a filled control
+under 4.5:1.
+
+A wine's kind keeps the consumer app's wine colours (`_TYPE_COLORS`): a rule down the left of its row and card, and
+its pill.
+
+## Markets
+
+Ontario is the first market. What differs by market is in `RetailMarket` (`MARKETS`, `ca-on`) and nowhere else: the
+wholesaler's name and its catalogue's name, what a SKU is called, the delivery regions, what a local wine is and the
+flag that says so, the words for where a wine ships from, currency and dates, and the two price floors. A test fails
+if any other `retail-*` file names Ontario, the LCBO, VQA, HST or Toronto, so a new line takes its wording from the
+market. `?market=` or `window.VINTEREST_STORE_MARKET` will show another market once there is one.
+
+## The catalogue
+
+The source is the LCBO's Convenience Product Catalogue, a spreadsheet on its trade site's "Product Catalogue &
+Updates" page (`intake/lcbo/source.json` holds the file's name, the date it took effect and its address). The same
+page carries three more: Grocery, Grocery Colocate and Grocery Wine Boutique. They aren't read yet.
+
+The sheet is one row per product and delivery region (21,008 rows for 4,205 products over five regions). Each product
+has its SKU, UPC, name, units per case, volume, alcohol, units per pack, container, producer, agent, country, VQA and
+kosher flags, deposit, case dimensions, category and listing date. It has no price, no stock, and nothing about the
+wine itself: no colour, grape, region, vintage or style.
+
+`npm run store:catalogue` (`scripts/retail-catalogue.mjs`) cuts it to `data/retail-lcbo.json`: the wines, one record a
+SKU with the regions it is offered in, producers and agents put in ordinary capitals, joined to Vinny's reading. It
+reads the `.xlsx` itself with no library (a zip of XML). No network.
+
+### Vinny's reading
+
+`npm run store:read` (`scripts/retail-read.mjs`, billed) sends the wines 40 a call to the deployed Worker's `/claude`
+(purpose `retail_read`, `prompts/retail-read.txt`, on the quick model unless `RETAIL_READ_MODEL` is set) and keeps
+each one's kind, grapes, region, style figures (body, acidity, tannin, sweetness), three flavours, the best of it in
+one sentence, and how sure Vinny is (`sure`: 2 knows the wine, 1 read from its name and kind, 0 the name says
+little). `clean` keeps only wines that were asked about, in kinds the app knows, and drops a line with an amount or a
+score in it. The readings are kept in `intake/lcbo/written.json`, saved after every call, so a run that stops is
+carried on by running it again, and a new catalogue file costs only its new wines.
+
+Every reading is our estimate from a name, and the wine card says so: "Vinny's reading from the wine's name… Our
+estimate, not the LCBO's or the producer's." Nothing a customer can open says what a call costs or which model
+wrote it.
+
+## Prices
+
+The sheet has none, and the first cut shows none of ours.
+
+What we learned (the LCBO's trade site, read 18 Dec 2026):
+
+- Until 1 April 2026 a store's price was a discount off the LCBO's retail price. That model is gone. "Your purchase
+  price will no longer depend on the LCBO retail price… your wholesale price will be determined by adding mark-ups and
+  fees to the alcohol supplier's price."
+- The formula is in the LCBO's Wholesale Pricing Estimation Tool. For wine, a case: landed cost (the supplier's
+  quote, plus duty, federal excise on imports and freight), plus a markup on the landed cost (66% at 7.1% alcohol and
+  under, 68% to 18%, 70% above), plus a cost-of-service amount per litre by origin (none for Canada), then HST and
+  the deposit. The supplier's quote is private, so the price can't be worked out from outside. LCBO retail is the
+  wholesale price plus a discretionary markup that isn't published, so it can't be worked back from the shelf price
+  either.
+- The same pages call it a uniform wholesale price, "consistent, regardless of the business", and count hospitality
+  licensees among the wholesale customers. So an agency's price list for restaurants may be the same price a store
+  pays. Not confirmed: one real store invoice would settle it. Until then no supplier's price is shown in Store.
+
+What Store shows instead is the two legal floors, which are published and exact, from the wine's size alone
+(`RetailMarket.floorBuy`, `floorSell`):
+
+- the lowest the LCBO may charge a store (Minimum Wholesale Price Guide for wine, Table B, grocery and convenience,
+  updated 29 May 2026; fortified wine and wine over 18% take the fortified column), and
+- the lowest a store may charge a shopper (Minimum Retail Pricing Guide 2026, Table C, effective January 2026).
+
+Both include HST and the deposit. For a 750 mL bottle they are $9.55 and $10.95. A size the tables lack is priced
+from the next smaller size by volume and never above the next larger size's price, which is the retail guide's own
+rule; the wholesale guide gives no rule, so the same one is used. A store sets its own price only for wine at 18%
+and under, and the card says so for anything stronger. Both tables are re-indexed or reissued by the LCBO; when they
+change, the rows in `retail-market.js` change with them.
+
+The buyer can type what they pay and what they charge for a wine they carry. From those Store shows the margin on a
+unit (the shelf price less the cost, and as a share of the shelf price) and flags a shelf price under the legal
+minimum. The two should be typed on the same footing, both with tax or both without; the card says so.
+
+## My range
+
+A wine is carried once it is ticked, in a catalogue row or on its card. Each carried wine can hold a count, what the
+store pays and its shelf price, all optional, each saved as the buyer leaves the box. `RetailRange` holds it in memory
+for the visit and sends each change to the server; a change the server refuses is put back and said.
+
+The My range tab shows:
+
+- figures: wines carried, units counted, average margin, out of stock (a count of 0), priced under the minimum;
+- What you carry: each wine with its three boxes and its margin or warning. A carried wine the catalogue no longer
+  lists is kept and marked, with Take off;
+- Your range beside the catalogue: by kind, country or lead grape, how many the store carries of how many it could
+  order, what it carries first and then what it carries none of. A row opens the catalogue on the ones not carried.
+
+## The store on the server
+
+`POST /store-api` in `_worker.js` (`handleStore`) keeps a store and its range in Supabase: `retail_stores` and
+`retail_range` (migration `0024`, applied 18 Dec 2026). Row-level security is on with no policy, so only the Worker's
+server key reaches them. It is behind `AGENCY_USERS`, the same sign-ins as Agency's shared space, HTTP Basic on every
+call, a 404 until the secret and the Supabase pair are set. Someone already signed in to Agency in a browser is
+signed in to Store there.
+
+Ops: `login` (who, and the store), `range` (the store and every wine it carries), `set` (one wine: carried or not,
+its count, cost and shelf price) and `store` (its name, city and delivery region; no screen uses it yet).
+
+There is one store, `demo`. Everyone who can sign in sees and edits it. A retailer's own account, seeing only its own
+store (Supabase sign-in, memberships and policies on the same tables), comes before a second store uses it.
+
+## vinterest.store
+
+The Worker lists `https://vinterest.store` among its allowed origins, sends its root to `/store/` and sends `www` to
+the bare domain. To put the app on the domain, add `vinterest.store` (and `www`) as custom domains on the vinterest
+Pages project in Cloudflare. Until then the app is at `/store/` on the project's own address and on branch previews.
+
+## Not built yet
+
+- Buying suggestions and a fit score. With no sales, the likely first drivers are the range's gaps against the
+  catalogue (a kind, country or grape the store carries little of), new listings, and local wines.
+- Wholesale prices, once there is a source.
+- The daily check of the LCBO's page for a new catalogue file: fetch it, cut it, and say what was added and removed.
+  The catalogue would then move from the build to the database. Before it runs on a schedule, confirm with the LCBO's
+  grocery and convenience contact that fetching the files by script is fine: the trade site's terms link to
+  lcbo.com's own.
+- The other three catalogues (grocery, grocery colocate, wine boutique), and beer, ready-to-drink and cider.
+- Stock from a POS export, barcode scanning (the sheet has every UPC) and invoices.
+- A store's own account, and more than one store.
+- Ask Vinny, Vinny's notices, feedback by right click, a phone layout of its own, the internal page's block.
