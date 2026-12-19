@@ -269,6 +269,17 @@ Progress is `retail_training` (migration `0029`: store, username, key, state; ro
 
 The buying tools to come read the same table of styles: `RetailLearn.cover()` is which customers the range can answer today, so a gap in the range is a customer the store can't serve, and the training for a style and the reason to stock it are one thing.
 
+### Levels and the question bank
+
+Carey, 19 Dec 2026: a course had six questions asked five at a time, so a second round was one new question and four repeats. A course now never runs out, and what a person knows is a level.
+
+- **One bank for everyone.** `retail_questions` (migration `0030`, row-level security on with no policy) holds every question of every course, the same for all stores and people, so a question is written and paid for once. The Worker's `questions` op hands a course's questions to the app; `learn` also returns how many each course has at each depth. The few questions written by hand in `data/retail-training.json` are depth 1 and are what a course asks if the bank can't be reached.
+- **Five depths a course.** For a kind of wine: the basics, grapes and styles, places and labels, food and occasions, telling wines apart. At the counter has its own five. A banked question's id starts with its depth (`3-1x9k2f`), so a level can be read from progress alone.
+- **Six levels**: Newcomer, Learner, Confident, Advisor, Expert, Wine Master (`RetailLearn.LEVELS`). A depth is passed with `PASS` (10) questions there right first time, or every question there right. A course's level is the depths passed in a row. A person's level overall is the lowest of red, white, sparkling and rosé, so a Wine Master is one in all four.
+- **Rounds of five, never padded** (`RetailLearn.round`): up to `MISSED` (2) questions they missed before, then new ones at the depth they are working on, then deeper. A question already right is never asked again, so a short round is only what is left, and with nothing left the course says new ones are being added. A miss is saved (`miss`) so it comes back; right with no miss before it is `first`, which is what a level counts.
+- **Writing the bank** (`npm run store:questions`, `scripts/retail-questions.mjs`, billed): for each course and depth it asks for a batch (`prompts/retail-questions.txt`), drops any that repeat one already held, give the answer away by length, name a market or a price (`fair`), then has a second reader answer each blind with the options reordered (`prompts/retail-qcheck.txt`) and keeps only those it gets right and calls sound. Kept in `intake/store-training/questions.json`, saved after every batch. `--top-up` adds 20 wherever someone is within 10 of the end of a depth. `npm run store:questions:load` puts the file and the hand-written questions in the database; the Store questions workflow does the same from a `claude/` commit with `[store-questions]`, and tops up when run by hand with `top_up`. Both purposes run on the quick model unless `RETAIL_QUESTIONS_MODEL` is set. Measured: about half a cent a question with its check.
+- Not yet read by a person: Martin should read a sample of each course before a store relies on it. A question found wrong is switched off with `active = false`, never deleted, since progress points at its id.
+
 ## Not built yet
 
 - Buying suggestions and a fit score. With no sales, the likely first drivers are the range's gaps against the

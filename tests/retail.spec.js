@@ -10,7 +10,7 @@ const AROUND = { rings: [RING(0.5, 0, 0, 0, null, [0, 0, 0, 0, 0, 0], [0, 0, 0, 
   province: { pop: 14200000, households: 5490000, income: 91000, h_u40: 1000000, h_40: 1100000, h_70: 950000, h_100: 1200000, h_150: 650000, h_200: 590000, a_u20: 3100000, a_20: 2900000, a_35: 2800000, a_50: 2900000, a_65: 2600000 },
   outlets: [{ id: 'n1', name: 'LCBO', kind: 'store', city: 'Bancroft', address: '315 Hastings St N', lat: 45.07, lng: -77.855, km: 1.6 }, { id: 'n2', name: 'LCBO', city: 'Maynooth', address: '', lat: 45.23, lng: -77.94, km: 20.4 }],
   outlet_counts: [{ r: 0.5, n: 0 }, { r: 2, n: 1 }, { r: 5, n: 1 }, { r: 15, n: 1 }], outlets_known: 680 };
-async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND, learn = {} } = {}) {
+async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND, learn = {}, bank = {} } = {}) {
   const learned = { ...learn }, errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], tiles = [], look = { used, cap: 10 };
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -21,7 +21,8 @@ async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 
     if (b.op === 'range') return route.fulfill({ json: { user: 'carey', store, range: [...kept.values()], shelf, lookups: { ...look } } });
     if (b.op === 'shelf') { if (look.used >= look.cap) return route.fulfill({ status: 429, json: { error: "That's today's 10 price lookups used. More open up tomorrow.", code: 'lookup_limit', lookups: { ...look } } }); look.used++; return route.fulfill({ json: { ok: true, row: { sku: b.sku, price: 12, url: 'https://www.lcbo.com/en/' + b.page, fetched_at: '2026-12-18T15:00:00Z' }, lookups: { ...look } } }); }
     if (b.op === 'set') { if (b.carried === false) kept.delete(b.sku); else kept.set(b.sku, { sku: b.sku, count: b.count, cost: b.cost, shelf: b.shelf, updated_by: 'carey', updated_at: '2026-12-18T12:00:00Z' }); return route.fulfill({ json: { ok: true, row: kept.get(b.sku) } }); }
-    if (b.op === 'learn') return route.fulfill({ json: { user: 'carey', rows: Object.keys(learned).map((key) => ({ key, state: learned[key] })) } });
+    if (b.op === 'learn') { const counts = {}; for (const c in bank) { counts[c] = {}; bank[c].forEach((q) => { counts[c][q.depth] = (counts[c][q.depth] || 0) + 1; }); } return route.fulfill({ json: { user: 'carey', rows: Object.keys(learned).map((key) => ({ key, state: learned[key] })), bank: counts } }); }
+    if (b.op === 'questions') return route.fulfill({ json: { course: b.course, questions: bank[b.course] || [] } });
     if (b.op === 'learn_save') { learned[b.key] = b.state; return route.fulfill({ json: { ok: true } }); }
     if (b.op === 'around') return route.fulfill({ json: store.lat == null ? { placed: false, store } : { placed: true, store, around } });
     if (b.op === 'store') { Object.assign(store, { name: b.name, address: b.address, city: b.city, postal: b.postal, zone: b.zone, updated_at: 't' + calls.length }); if (b.postal) Object.assign(store, { lat: 45.056, lng: -77.853 }); return route.fulfill({ json: { ok: true, store: { ...store } } }); }
@@ -304,10 +305,11 @@ test('the basics are checked text: eight courses, every question a fair choice o
   expect(JSON.stringify(T)).not.toMatch(/LCBO|Ontario|VQA|\$\d|dearest|dearer/);
 });
 
-test('Training: a course is lessons then customer questions, a question counts once right, and progress is saved for the person', async ({ page }) => {
+test('Training: lessons, then rounds of what was missed and what is new, never a repeat, and progress is saved for the person', async ({ page }) => {
   const { errors, calls, learned } = await open(page, { vp: { width: 1440, height: 900 } });
   await page.getByTestId('retail-tab-train').click();
-  await expect(page.getByTestId('retail-train-head')).toContainText('0 of 8 basics finished'); await expect(page.getByTestId('retail-train')).toContainText('your own progress, carey');
+  await expect(page.getByTestId('retail-train-head')).toContainText('Your level: Newcomer'); await expect(page.getByTestId('retail-train')).toContainText('your own progress, carey');
+  await expect(page.getByTestId('retail-train-levels')).toHaveAttribute('data-level', '0'); await expect(page.getByTestId('retail-train-levels')).toContainText('Wine Master');
   await expect(page.getByTestId('retail-train-nowines')).toBeVisible();
   for (const id of ['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter']) await expect(page.getByTestId('retail-course-row-' + id)).toBeVisible();
   await expect(page.getByTestId('retail-train-next')).toContainText('Start with Red wine'); await page.getByTestId('retail-train-next').click();
@@ -315,20 +317,72 @@ test('Training: a course is lessons then customer questions, a question counts o
   for (let i = 0; i < 3; i++) await page.locator('[data-testid^=retail-lesson-got-]').first().click();
   await expect(page.getByTestId('retail-lesson-read')).toHaveCount(3); await expect(page.getByTestId('retail-course-progress')).toContainText('3 of 3 lessons');
   expect(Object.keys(learned['course:red'].read).length).toBe(3);
-  // A round of five: one missed, so it isn't finished; the next round asks what is left first.
-  await page.getByTestId('retail-course-quiz').click(); await answer(page, false); for (let i = 0; i < 4; i++) await answer(page);
-  await expect(page.getByTestId('retail-quiz-end')).toBeVisible(); await expect(page.getByTestId('retail-quiz-left')).toContainText('2 questions still to get right');
-  expect(Object.keys(learned['course:red'].right).length).toBe(4);
-  await page.getByTestId('retail-quiz-again').click(); const first = await page.getByTestId('retail-quiz').getAttribute('data-qid'); expect(learned['course:red'].right[first]).toBeFalsy();
-  await answer(page); await answer(page); for (let i = 0; i < 3 && await page.getByTestId('retail-quiz').count(); i++) await answer(page);
-  await expect(page.getByTestId('retail-quiz-left')).toContainText('Every question here answered right'); await page.getByTestId('retail-quiz-done').click();
-  expect(Object.keys(learned['course:red'].right).length).toBe(6);
-  expect(calls.filter((c) => c.op === 'learn_save').every((c) => c.key === 'course:red')).toBe(true);
-  // It is the server's copy: a fresh page shows the course done and moves on to the next.
+  // With no bank to hand the course asks the six written with it. A round of five, one missed: the miss is kept.
+  await expect(page.getByTestId('retail-course-next')).toContainText('Learner: 6 right first time at The basics (0 so far)');
+  await page.getByTestId('retail-course-quiz').click(); const missed = await page.getByTestId('retail-quiz').getAttribute('data-qid'); await answer(page, false); for (let i = 0; i < 4; i++) await answer(page);
+  await expect(page.getByTestId('retail-quiz-end')).toContainText('4 of 5'); await expect(page.getByTestId('retail-quiz-left')).toContainText('The one you missed comes back');
+  expect(Object.keys(learned['course:red'].right).length).toBe(4); expect(learned['course:red'].miss).toEqual({ [missed]: 1 }); expect(Object.keys(learned['course:red'].first).length).toBe(4);
+  // The next round is only what is left: the one missed and the one not yet asked. It is never padded with known ones.
+  await page.getByTestId('retail-quiz-again').click(); const ids = [];
+  for (let i = 0; i < 2; i++) { ids.push(await page.getByTestId('retail-quiz').getAttribute('data-qid')); await expect(page.getByTestId('retail-quiz')).toContainText('of 2'); await answer(page); }
+  expect(ids).toContain(missed); expect(ids.every((id) => id === missed || !learned['course:red'].first[id] || ids.includes(id))).toBe(true);
+  await expect(page.getByTestId('retail-quiz-end')).toContainText('2 of 2'); await expect(page.getByTestId('retail-quiz-up')).toContainText("You've reached Learner"); // every question at the step right
+  await expect(page.getByTestId('retail-quiz-levels')).toHaveAttribute('data-level', '1'); await expect(page.getByTestId('retail-quiz-again')).toHaveCount(0); await page.getByTestId('retail-quiz-done').click();
+  await expect(page.getByTestId('retail-course-all')).toContainText('answered every question here'); await expect(page.getByTestId('retail-course-quiz')).toHaveCount(0);
+  expect(Object.keys(learned['course:red'].right).length).toBe(6); expect(learned['course:red'].first[missed]).toBeFalsy();
+  expect(calls.filter((c) => c.op === 'learn_save').every((c) => c.key === 'course:red')).toBe(true); expect(calls.some((c) => c.op === 'questions' && c.course === 'red')).toBe(true);
+  // It is the server's copy: a fresh page shows red a step up, the person still a Newcomer overall, and what's next.
   await page.reload(); await page.waitForSelector('[data-testid=retail-catalogue]'); await page.getByTestId('retail-tab-train').click();
-  await expect(page.getByTestId('retail-train-head')).toContainText('1 of 8 basics finished'); await expect(page.getByTestId('retail-course-row-red').getByTestId('retail-done')).toBeVisible();
-  await expect(page.getByTestId('retail-train-next')).toContainText('White wine');
+  await expect(page.getByTestId('retail-course-level-red')).toHaveText('Learner'); await expect(page.getByTestId('retail-course-level-white')).toHaveText('Newcomer');
+  await expect(page.getByTestId('retail-train-level')).toHaveText('Newcomer'); await expect(page.getByTestId('retail-train-next')).toContainText('White wine');
   expect(errors).toEqual([]);
+});
+
+const BANK = (course, per = 12) => [1, 2, 3, 4, 5].flatMap((d) => Array.from({ length: per }, (_, i) => ({ id: `${d}-q${i}`, depth: d, q: `A customer asks about ${course}, step ${d}, number ${i}?`, options: [`Right ${d} ${i}`, 'Wrong one', 'Wrong two', 'Wrong three'], why: 'Because that is the answer a customer needs.' })));
+const firsts = (d, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${d}-q${i}`, 1]));
+
+test('Training: the shared bank keeps new questions coming, harder as the level rises, and a level is ten right first time', async ({ page }) => {
+  const had = firsts(1, 9);
+  const { errors, learned } = await open(page, { vp: { width: 1440, height: 900 }, bank: { red: BANK('red') }, learn: { 'course:red': { read: {}, right: { ...had }, first: { ...had }, miss: { '1-q9': 1 } } } });
+  await page.getByTestId('retail-tab-train').click(); await expect(page.getByTestId('retail-course-level-red')).toHaveText('Newcomer'); await page.getByTestId('retail-course-row-red').click();
+  await expect(page.getByTestId('retail-course-next')).toContainText('Learner: 10 right first time at The basics (9 so far)');
+  // The round: the one missed before among new ones at the step being worked on, none of them already right.
+  await page.getByTestId('retail-course-quiz').click(); const one = [];
+  for (let i = 0; i < 5; i++) { const id = await page.getByTestId('retail-quiz').getAttribute('data-qid'); one.push(id); expect(had[id]).toBeFalsy(); expect(id).not.toMatch(/^[2-5]-/); await answer(page); }
+  expect(one).toContain('1-q9'); expect(new Set(one).size).toBe(5);
+  await expect(page.getByTestId('retail-quiz-up')).toContainText("You've reached Learner"); await expect(page.getByTestId('retail-quiz-next-level')).toContainText('Confident: 10 right first time at Grapes and styles (0 so far)');
+  expect(Object.keys(learned['course:red'].first).length).toBe(13); expect(learned['course:red'].first['1-q9']).toBeFalsy(); // right, but not first time
+  await expect(page.getByTestId('retail-quiz-left')).toContainText('All new next round');
+  // Now a Learner, so the next round is from the second step.
+  await page.getByTestId('retail-quiz-again').click();
+  for (let i = 0; i < 5; i++) { const id = await page.getByTestId('retail-quiz').getAttribute('data-qid'); expect(id).toMatch(/^2-/); expect(one).not.toContain(id); await answer(page, i > 0); }
+  await expect(page.getByTestId('retail-quiz-end')).toContainText('4 of 5'); await expect(page.getByTestId('retail-quiz-up')).toHaveCount(0); await expect(page.getByTestId('retail-quiz-next-level')).toContainText('(4 so far)');
+  // Levels as figures: each step passed in turn, and overall the lowest of the four first courses.
+  const L = await page.evaluate(() => { const R = RetailLearn, f = (n) => { const o = {}; for (let d = 1; d <= n; d++) for (let i = 0; i < 10; i++) o[`${d}-q${i}`] = 1; return o; }, set = (id, n) => { R.state['course:' + id] = { read: Object.fromEntries(R.course(id).lessons.map((l) => [l.id, 1])), right: f(n), first: f(n), miss: {} }; };
+    R.counts = {}; ['red', 'white', 'sparkling', 'rose', 'counter'].forEach((c) => { R.counts[c] = { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20 }; }); R._bankAt = {};
+    set('red', 5); set('white', 5); set('sparkling', 5); set('rose', 3); const a = { red: R.level('red'), rose: R.level('rose'), overall: R.summary().name, next: R.summary().next.id };
+    set('rose', 5); const b = R.summary().name; R.state['course:white'].first = { ...f(1), ...Object.fromEntries(Object.keys(f(5)).filter((k) => /^[3-5]-/.test(k)).map((k) => [k, 1])) }; R.state['course:white'].right = R.state['course:white'].first;
+    return { a, b, gap: R.level('white'), steps: [R.stepName('red', 2), R.stepName('counter', 2)], miss: R.depthOf('steak') }; });
+  expect(L.a).toEqual({ red: 5, rose: 3, overall: 'Advisor', next: 'rose' }); expect(L.b).toBe('Wine Master'); expect(L.gap).toBe(1); // a step skipped holds the level where it is
+  expect(L.steps).toEqual(['Grapes and styles', 'Serving and keeping']); expect(L.miss).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('the question bank is written fairly: an id says its depth, and a question that gives itself away is left out', async () => {
+  const Q = await import('../scripts/retail-questions.mjs'), T = Q.training(), red = T.courses.find((c) => c.id === 'red');
+  expect(Q.ident(3, 'What goes with steak?')).toMatch(/^3-[a-z0-9]+$/); expect(Q.ident(3, 'What goes with STEAK')).toBe(Q.ident(3, 'what goes with steak?'));
+  expect(Q.seeds(red).every((q) => q.d === 1 && q.o.length === 4)).toBe(true); expect(Q.brief(red, 2)).toContain('grapes'); expect(Q.brief(T.courses.find((c) => c.id === 'counter'), 2)).toContain('Serving');
+  const ok = { q: "A customer says: 'I need a red for a barbecue.' What do you offer?", o: ['A fruity Zinfandel', 'A delicate Pinot Noir', 'A chilled Beaujolais', 'An aged Rioja Reserva'], w: 'Zinfandel has the ripe fruit to stand up to smoke and sauce.' };
+  expect(Q.fair(ok, 2, []).q).toMatchObject({ id: Q.ident(2, ok.q), d: 2 });
+  expect(Q.fair({ ...ok, o: ['A fruity Zinfandel with ripe jammy fruit that stands up to smoke', 'Pinot Noir', 'Beaujolais', 'Rioja'] }, 2, []).no).toBe('length');
+  expect(Q.fair({ ...ok, o: ['Zinfandel', 'Zinfandel', 'Beaujolais', 'Rioja'] }, 2, []).no).toBe('options'); expect(Q.fair({ ...ok, q: 'What red would you offer a customer for $20?' }, 2, []).no).toBe('market');
+  expect(Q.fair(ok, 2, [{ id: Q.ident(2, ok.q), q: ok.q }]).no).toBe('repeat');
+  // What has been written so far is in the same shape the loader sends, every id carrying its depth.
+  if (fs.existsSync(Q.FILE)) { const F = JSON.parse(fs.readFileSync(Q.FILE, 'utf8')); let n = 0, longest = 0;
+    for (const c of Object.keys(F)) { expect(T.courses.some((x) => x.id === c), c).toBe(true); const seen = new Set();
+      for (const q of F[c]) { n++; expect(q.id, c).toMatch(new RegExp(`^${q.d}-[a-z0-9]{1,20}$`)); expect(seen.has(q.id), c + ' ' + q.id).toBe(false); seen.add(q.id); expect(q.o.length).toBe(4); expect(new Set(q.o.map((o) => o.toLowerCase())).size).toBe(4); expect(q.w.length).toBeGreaterThan(10);
+        expect(q.q + q.o.join(' ') + q.w, c + ' ' + q.id).not.toMatch(/LCBO|Ontario|VQA|\$\d|dearest|dearer/); const len = q.o.map((o) => o.length); if (len[0] > Math.max(...len.slice(1))) longest++; } }
+    if (n) expect(longest / n, 'picking the longest answer must not pass').toBeLessThan(0.45); }
 });
 
 test('each wine carried has how to sell it, on its card and in Training, with its own questions', async ({ page }) => {
@@ -410,13 +464,14 @@ test('the catalogue script reads the spreadsheet itself: one product a SKU, with
 test('the Worker keeps a store behind the sign-in: a 404 until it is set up, then the range, a wine set and taken off', async () => {
   const copy = path.join(require('os').tmpdir(), `worker-store-${process.pid}.mjs`); fs.copyFileSync(path.join(ROOT, '_worker.js'), copy);
   const worker = (await import(require('url').pathToFileURL(copy).href + `?t=${Date.now()}`)).default;
-  const range = new Map(), shelf = new Map(), train = new Map(), trainQ = [], pages = [], asked = []; let extra = 0; const seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+  const range = new Map(), shelf = new Map(), train = new Map(), trainQ = [], bankQ = [], pages = [], asked = []; let extra = 0; const seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
   let store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1' };
   global.fetch = async (url, init = {}) => { const u = new URL(url), m = init.method || 'GET', sku = (/sku=eq\.([^&]+)/.exec(u.search) || [])[1]; seen.push(`${u.hostname} ${m} ${u.pathname} ${init.headers.apikey}`);
     if (u.hostname === 'nominatim.openstreetmap.org') { asked.push(u.search); return ok(u.searchParams.get('q') && !/nowhere/.test(u.search) ? [{ lat: '45.056', lon: '-77.853' }] : u.searchParams.get('postalcode') === 'K0L 1C0' ? [{ lat: '45.05', lon: '-77.86' }] : []); }
     if (/rpc\/retail_around/.test(u.pathname)) { return ok({ rings: [], got: JSON.parse(init.body) }); }
     if (u.hostname === 'www.lcbo.com') { pages.push(u.pathname); return /nopage/.test(u.pathname) ? new Response('gone', { status: 404 }) : new Response('<html><meta property="product:price:amount" content="12.5"/></html>', { status: 200 }); }
     if (/retail_shelf_prices/.test(u.pathname)) { if (m === 'POST') { const r = JSON.parse(init.body); shelf.set(r.sku, r); return ok([]); } const q = sku ? [...shelf.values()].filter((r) => r.sku === sku) : /store_id=eq/.test(u.search) ? [...shelf.values(), ...Array(extra).fill({ sku: 'x' })] : [...shelf.values()]; return ok(q); }
+    if (/retail_questions/.test(u.pathname)) { bankQ.push(u.search); return ok(/select=course,depth/.test(u.search) ? [{ course: 'red', depth: 1 }, { course: 'red', depth: 1 }, { course: 'red', depth: 2 }] : [{ id: '1-abc', depth: 1, q: 'Q?', options: ['a', 'b', 'c', 'd'], why: 'w' }]); }
     if (/retail_training/.test(u.pathname)) { trainQ.push(u.search); if (m === 'POST') { const r = JSON.parse(init.body); train.set(r.key, r); return ok([]); } return ok([...train.values()]); }
     if (/retail_stores/.test(u.pathname)) { if (m === 'PATCH') store = { ...store, ...JSON.parse(init.body) }; return ok([store]); }
     if (m === 'GET') return ok([...range.values()]);
@@ -451,10 +506,13 @@ test('the Worker keeps a store behind the sign-in: a 404 until it is set up, the
     expect((await call({ op: 'around' })).j).toMatchObject({ placed: true, around: { got: { p_lat: 45.05, p_lng: -77.86 } } });
     expect((await call({ op: 'store', name: 'Corner Market', address: 'nowhere road', city: '', postal: 'K0L 9Z9' })).j.store).toMatchObject({ lat: null, lng: null });
     // Training is one person's: a key a row under their username, only known ids kept.
-    const ls = await call({ op: 'learn_save', key: 'course:red', state: { read: { what: 1, 'BAD ID': 1 }, right: { steak: true, no: 0 }, extra: 'x' } }); expect(ls.j).toEqual({ ok: true });
-    expect(train.get('course:red')).toMatchObject({ store_id: 'demo', username: 'carey', key: 'course:red', state: { read: { what: 1 }, right: { steak: 1 } } });
+    const ls = await call({ op: 'learn_save', key: 'course:red', state: { read: { what: 1, 'BAD ID': 1 }, right: { steak: true, no: 0, '2-1x9k2f': 1 }, first: { steak: 1 }, miss: { '2-1x9k2f': 1, 'UP': 1 }, extra: 'x' } }); expect(ls.j).toEqual({ ok: true });
+    expect(train.get('course:red')).toMatchObject({ store_id: 'demo', username: 'carey', key: 'course:red', state: { read: { what: 1 }, right: { steak: 1, '2-1x9k2f': 1 }, first: { steak: 1 }, miss: { '2-1x9k2f': 1 } } });
     expect((await call({ op: 'learn_save', key: 'store:all', state: {} })).status).toBe(400); expect((await call({ op: 'learn_save', key: 'wine:166' })).status).toBe(400);
-    const lr = await call({ op: 'learn' }); expect(lr.j).toMatchObject({ user: 'carey', rows: [{ key: 'course:red' }] }); expect(trainQ.join(' ')).toContain('username=eq.carey');
+    const lr = await call({ op: 'learn' }); expect(lr.j).toMatchObject({ user: 'carey', rows: [{ key: 'course:red' }] }); expect(trainQ.join(' ')).toContain('username=eq.carey'); expect(lr.j.bank).toEqual({ red: { 1: 2, 2: 1 } });
+    // The bank is one for everyone: a course's questions by name, active ones only.
+    const qs = await call({ op: 'questions', course: 'red' }); expect(qs.j).toMatchObject({ course: 'red', questions: [{ id: '1-abc', depth: 1 }] }); expect(bankQ.join(' ')).toContain('course=eq.red'); expect(bankQ.join(' ')).toContain('active=is.true');
+    expect((await call({ op: 'questions', course: 'red;drop' })).status).toBe(400);
     expect((await call({ op: 'nope' })).status).toBe(400);
     expect(seen.every((s) => /^db\.example /.test(s) ? / server-key$/.test(s) : / undefined$/.test(s))).toBe(true); // the database only ever with the server's key, and the key never sent anywhere else
     // vinterest.store opens the app, and its page is never served from a cache.

@@ -60,7 +60,7 @@ export function fair(o, depth, have = []) {
   if (q.length < 15) return { no: 'question' };
   if (opts.length !== 4 || opts.some((x) => !x) || new Set(opts.map(fold)).size !== 4) return { no: 'options' };
   const len = opts.map((x) => x.length), wrong = Math.max(...len.slice(1));
-  if (len[0] > wrong * 1.25 && len[0] - wrong > 4) return { no: 'length' };
+  if (len[0] > wrong * 1.15 && len[0] - wrong > 4) return { no: 'length' };
   if (why.length < 20) return { no: 'why' };
   const all = [q, why, ...opts].join(' ');
   if (/[$£€]\s?\d|\b\d{2,3}\s?(points|pts)\b|\b(LCBO|Ontario|VQA|dearest|dearer)\b/i.test(all)) return { no: 'market' };

@@ -13,11 +13,21 @@
    which customers can this shelf answer?
 
    Progress (`state`) is per signed-in user, kept on the server (RetailCloud.learn / learnSave) a key at a time and in
-   memory for the visit, never on the device. A question counts once answered right; a course is done when its
-   lessons are read and every question has been right; a wine is learned when each of its questions has been. */
+   memory for the visit, never on the device. A wine is learned when each of its questions has been answered right.
+
+   A course never runs out (docs/store.md "Levels and the question bank"). Its questions come from one bank shared by
+   every store and person (`loadBank`, the Worker's `questions` op), at five depths, on top of the few written with the
+   course, which are depth 1 and what is asked when the bank can't be reached. A question's id starts with its depth
+   ("3-1x9k2f"); one written with the course has a plain id. A round is five: questions they missed, mixed with new
+   ones at the depth they are working on, never one already answered right, so a short round is only what is left.
+   A depth is passed with `PASS` questions there right first time, or every question there right. The depths passed
+   in a row are the person's level in that course (`LEVELS`), and their level overall is the lowest of the four
+   first courses, so a Wine Master is one in red, white, sparkling and rosé alike. */
 const RetailLearn = {
-  _d: null, state: {}, loaded: false, loading: false, error: null,
-  ROUND: 5,
+  _d: null, state: {}, loaded: false, loading: false, error: null, counts: {}, _bank: {}, _bankAt: {},
+  ROUND: 5, PASS: 10, MISSED: 2, DEPTHS: 5,
+  LEVELS: ['Newcomer', 'Learner', 'Confident', 'Advisor', 'Expert', 'Wine Master'],
+  STEPS: { wine: ['The basics', 'Grapes and styles', 'Places and labels', 'Food and occasions', 'Telling wines apart'], counter: ['Everyday questions', 'Serving and keeping', 'How much and what to bring', 'Harder requests', 'Unsure customers'] },
   data() { if (!this._d) this._d = _loadJSON('data/retail-training.json'); return this._d; },
   courses(tier) { return this.data().courses.filter((c) => !tier || c.tier === tier); },
   course(id) { return this.data().courses.find((c) => c.id === id) || null; },
@@ -25,25 +35,59 @@ const RetailLearn = {
 
   // ---- progress, per user ----
   async load() { if (this.loading) return; this.loading = true; this.error = null; this._tell();
-    try { const r = await RetailCloud.learn(); const s = {}; (r.rows || []).forEach((x) => { if (x && x.key && x.state && typeof x.state === 'object') s[x.key] = { read: x.state.read || {}, right: x.state.right || {} }; }); this.state = s; this.loaded = true; }
+    try { const r = await RetailCloud.learn(); const s = {}; (r.rows || []).forEach((x) => { if (x && x.key && x.state && typeof x.state === 'object') s[x.key] = { read: x.state.read || {}, right: x.state.right || {}, first: x.state.first || {}, miss: x.state.miss || {} }; }); this.state = s; this.counts = r.bank && typeof r.bank === 'object' ? r.bank : {}; this.loaded = true; }
     catch (e) { this.error = e.message || String(e); }
     this.loading = false; this._tell(); },
-  clear() { this.state = {}; this.loaded = false; this.error = null; this._tell(); },
-  _at(key) { return this.state[key] || (this.state[key] = { read: {}, right: {} }); },
+  clear() { this.state = {}; this.counts = {}; this._bank = {}; this._bankAt = {}; this.loaded = false; this.error = null; this._tell(); },
+  _blank() { return { read: {}, right: {}, first: {}, miss: {} }; },
+  _at(key) { const s = this.state[key] || (this.state[key] = this._blank()); s.first = s.first || {}; s.miss = s.miss || {}; return s; },
   async _save(key) { try { await RetailCloud.learnSave(key, this.state[key]); this.error = null; } catch (e) { this.error = `Your progress wasn't saved: ${e.message || e}`; } this._tell(); },
   read(courseId, lessonId) { const s = this._at('course:' + courseId); if (s.read[lessonId]) return; s.read[lessonId] = 1; this._tell(); this._save('course:' + courseId); },
-  /* An answer to a question of a course ('course:red') or a wine ('wine:<sku>'). Only a right one is kept. */
-  answer(key, qid, right) { if (!right) return; const s = this._at(key); if (s.right[qid]) return; s.right[qid] = 1; this._tell(); this._save(key); },
-  courseProgress(id) { const c = this.course(id), s = this.state['course:' + id] || { read: {}, right: {} }; if (!c) return null;
-    const read = c.lessons.filter((l) => s.read[l.id]).length, right = c.qs.filter((q) => s.right[q.id]).length, total = c.lessons.length + c.qs.length;
-    return { read, lessons: c.lessons.length, right, qs: c.qs.length, pct: Math.round((read + right) / total * 100), done: read === c.lessons.length && right === c.qs.length, started: read + right > 0 }; },
+  /* An answer to a question of a course ('course:red') or a wine ('wine:<sku>'). A miss is kept so the question
+     comes back; a right answer with no miss before it is right first time, which is what a level counts. */
+  answer(key, qid, right) { const s = this._at(key); if (s.right[qid]) return;
+    if (right) { s.right[qid] = 1; if (!s.miss[qid]) s.first[qid] = 1; } else { if (s.miss[qid]) return; s.miss[qid] = 1; }
+    this._tell(); this._save(key); },
+
+  // ---- the question bank and levels ----
+  depthOf(id) { const m = /^([1-5])-/.exec(String(id)); return m ? +m[1] : 1; },
+  /* A course's questions: those written with it, then the shared bank's once it has been fetched. */
+  qsOf(id) { const c = this.course(id); if (!c) return []; const seen = {}, out = [];
+    c.qs.forEach((q) => { seen[q.id] = 1; out.push({ ...q, depth: 1 }); });
+    (this._bank[id] || []).forEach((q) => { if (!seen[q.id]) { seen[q.id] = 1; out.push(q); } });
+    return out; },
+  banked(id) { return this._bankAt[id] === 'ok' || this._bankAt[id] === 'failed'; },
+  async loadBank(id) { if (this._bankAt[id] === 'ok' || this._bankAt[id] === 'loading') return; this._bankAt[id] = 'loading'; this._tell();
+    try { const r = await RetailCloud.questions(id);
+      this._bank[id] = (r.questions || []).filter((q) => q && q.id && q.q && Array.isArray(q.options) && q.options.length === 4).map((q) => ({ id: String(q.id), depth: Math.max(1, Math.min(5, +q.depth || this.depthOf(q.id))), q: q.q, options: q.options, why: q.why || '' }));
+      this._bankAt[id] = 'ok'; }
+    catch (e) { this._bankAt[id] = 'failed'; }
+    this._tell(); },
+  /* How many questions a course has at a depth: the fetched bank's, else the count that came with their progress. */
+  total(id, depth) { const c = this.course(id); if (!c) return 0;
+    if (this._bankAt[id] === 'ok') return this.qsOf(id).filter((q) => q.depth === depth).length;
+    const n = +((this.counts[id] || {})[depth]) || 0; return depth === 1 ? Math.max(n, c.qs.length) : n; },
+  /* One depth of a course for this person: right first time, right at all, and whether it is passed. */
+  step(id, depth) { const s = this.state['course:' + id] || this._blank(), at = (o) => Object.keys(o || {}).filter((k) => this.depthOf(k) === depth).length;
+    const total = this.total(id, depth), first = at(s.first), right = at(s.right), need = Math.min(this.PASS, total);
+    return { depth, total, first, right, need, passed: total > 0 && (first >= this.PASS || right >= total) }; },
+  level(id) { let n = 0; while (n < this.DEPTHS && this.step(id, n + 1).passed) n++; return n; },
+  stepName(id, depth) { const c = this.course(id); return (c && c.tier === 'counter' ? this.STEPS.counter : this.STEPS.wine)[depth - 1]; },
+  /* Their level overall: the lowest among red, white, sparkling and rosé. */
+  overall() { const first = this.courses('first'); return first.length ? Math.min(...first.map((c) => this.level(c.id))) : 0; },
+  courseProgress(id) { const c = this.course(id), s = this.state['course:' + id] || this._blank(); if (!c) return null;
+    const read = c.lessons.filter((l) => s.read[l.id]).length, right = Object.keys(s.right || {}).length, level = this.level(id), at = level < this.DEPTHS ? this.step(id, level + 1) : null;
+    const pct = at ? (at.need ? Math.min(100, Math.round(at.first / at.need * 100)) : 0) : 100;
+    return { read, lessons: c.lessons.length, right, level, name: this.LEVELS[level], next: at ? this.LEVELS[level + 1] : null, at, pct, done: level >= this.DEPTHS, started: read + right + Object.keys(s.miss || {}).length > 0 }; },
   wineProgress(w) { const qs = this.wineQs(w), s = this.state['wine:' + w.sku] || { right: {} }, right = qs.filter((q) => s.right[q.id]).length;
     return { right, qs: qs.length, done: qs.length > 0 && right === qs.length, started: right > 0 }; },
   /* Where one person stands: the basics finished, and the wines of the store's range they can sell. */
-  summary() { const all = this.courses(), done = all.filter((c) => this.courseProgress(c.id).done).length;
+  summary() { const all = this.courses(), done = all.filter((c) => this.courseProgress(c.id).done).length, level = this.overall(), by = (a, b) => this.level(a.id) - this.level(b.id);
     const wines = RetailRange.list().filter((x) => x.wine && this.bucket(x.wine)).map((x) => x.wine), learned = wines.filter((w) => this.wineProgress(w).done).length;
-    const next = all.find((c) => !this.courseProgress(c.id).done) || null;
-    return { courses: all.length, done, wines: wines.length, learned, next }; },
+    // What to do next, the four first courses before the rest: one whose lessons are unread, else the one holding their level back.
+    const unread = (c) => { const P = this.courseProgress(c.id); return P.read < P.lessons; }, low = (list) => list.slice().sort(by).find((c) => this.level(c.id) < this.DEPTHS), first = this.courses('first');
+    const next = first.find(unread) || low(first) || all.find(unread) || low(all) || null;
+    return { courses: all.length, done, wines: wines.length, learned, next, level, name: this.LEVELS[level], nextName: this.LEVELS[level + 1] || null }; },
 
   // ---- dealing questions ----
   _hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; },
@@ -52,9 +96,20 @@ const RetailLearn = {
   /* A question as it is put on screen: its options in a new order, with which one is right. The first option of a
      written question is the right one. */
   deal(q, seed) { const order = this._shuffle(q.options.map((_, i) => i), q.id + ':' + seed); return { id: q.id, q: q.q, options: order.map((i) => q.options[i]), a: order.indexOf(0), why: q.why || '', about: q.about || null }; },
-  /* A round of questions from a set: those not yet answered right first, then the rest, `n` at most. */
-  round(key, qs, n, seed) { const s = this.state[key] || { right: {} }, todo = qs.filter((q) => !s.right[q.id]), had = qs.filter((q) => s.right[q.id]);
-    return todo.concat(this._shuffle(had, key + seed)).slice(0, n || this.ROUND).map((q) => this.deal(q, seed)); },
+  /* What is left of a set for this person: not yet answered right. */
+  left(key, qs) { const s = this.state[key] || this._blank(); return qs.filter((q) => !s.right[q.id]).length; },
+  /* A round from a set, `n` at most and never padded with what they already know: up to `MISSED` questions they
+     missed before, then new ones at the depth they are working on, then deeper, then what is left behind them, then
+     more of the missed. A wine's few questions have no depth, so its round is whatever isn't right yet; with
+     `again`, a set with nothing left is dealt whole, for practice. */
+  round(key, qs, n, seed, again) { const s = this.state[key] || this._blank(), miss = s.miss || {}; n = n || this.ROUND;
+    const todo = qs.filter((q) => !s.right[q.id]); if (!todo.length) return again ? this._shuffle(qs, key + seed).slice(0, n).map((q) => this.deal(q, seed)) : [];
+    const missed = this._shuffle(todo.filter((q) => miss[q.id]), key + seed), fresh = todo.filter((q) => !miss[q.id]);
+    const m = /^course:(.+)$/.exec(key), at = m ? Math.min(this.DEPTHS, this.level(m[1]) + 1) : 1, d = (q) => q.depth || 1;
+    const rank = (q) => d(q) === at ? 0 : d(q) > at ? d(q) - at : this.DEPTHS + at - d(q);
+    const order = this._shuffle(fresh, key + seed).sort((a, b) => rank(a) - rank(b));
+    const pick = missed.slice(0, this.MISSED).concat(order).concat(missed.slice(this.MISSED)).slice(0, n);
+    return this._shuffle(pick, 'r' + key + seed).map((q) => this.deal(q, seed)); },
 
   // ---- a wine's style, as a customer would ask for it ----
   /* For each style: how it is said (`label`), the customer it answers (`ask`, `who`), what to eat with it, when to

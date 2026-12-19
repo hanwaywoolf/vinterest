@@ -1,22 +1,40 @@
 /* Vinterest Store: the Training tab (docs/store.md "Training"). It only draws RetailLearn: the basics as short courses
    (red, white, sparkling and rosé first, then fortified, dessert and orange, and one on the counter itself), and a
-   selling card with questions for each wine the store carries. Progress is the signed-in person's own. */
+   selling card with questions for each wine the store carries. Progress is the signed-in person's own, and a course's
+   questions never run out: its level (Newcomer to Wine Master) is shown as six steps wherever the course is. */
 const _R_OK='#4CC38A', _R_NO='#F2777A';
 function useRetailLearn(){ const [,set]=React.useState(0); React.useEffect(()=>{ const h=()=>set(n=>n+1); window.addEventListener('vinterest:retail-learn',h); return ()=>window.removeEventListener('vinterest:retail-learn',h); },[]); return RetailLearn; }
 function _RBar({pct,col}){ return <div aria-hidden="true" style={{height:3,background:'rgba(255,255,255,0.12)',marginTop:8}}><div style={{height:3,width:Math.max(0,Math.min(100,pct))+'%',background:col||_rAcc(),transition:'width .3s'}}/></div>; }
 function _RDone(){ const T=useTheme(); return <span data-pill data-testid="retail-done" style={{display:'inline-flex',alignItems:'center',gap:6,padding:'7px 11px',border:`1px solid ${_R_OK}`,color:T.ink,..._rCaps,whiteSpace:'nowrap'}}><span aria-hidden="true" style={{color:_R_OK}}>✓</span>Done</span>; }
+/* Six steps, Newcomer to Wine Master, lit up to where the person stands. */
+function _RLevels({level,col,testid,small}){ const T=useTheme(), c=col||_rAcc(), L=RetailLearn;
+  return <div data-testid={testid} data-level={level} role="img" aria-label={`Level ${level+1} of ${L.LEVELS.length}: ${L.LEVELS[level]}`} style={{display:'grid',gridTemplateColumns:`repeat(${L.LEVELS.length},1fr)`,gap:4,maxWidth:small?260:560}}>{L.LEVELS.map((n,i)=><div key={n}>
+    <div style={{height:small?3:4,background:i<=level?c:'rgba(255,255,255,0.14)'}}/>
+    {!small&&<div data-cap style={{..._rCaps,fontSize:'10px',letterSpacing:'0.06em',marginTop:6,color:i===level?T.ink:T.mid,fontWeight:i===level?600:400,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{n}</div>}</div>)}</div>; }
+/* What the next level takes, in one line. */
+function _rNextLine(id){ const L=RetailLearn, P=L.courseProgress(id); if(!P||!P.at) return 'Wine Master: every step passed.';
+  if(!P.at.total) return `${P.next} opens when more questions are added.`;
+  return `${P.next}: ${P.at.need} right first time at ${L.stepName(id,P.at.depth)} (${Math.min(P.at.first,P.at.need)} so far).`; }
 function _RBack({onClick,children}){ const T=useTheme(); return <div role="button" tabIndex={0} data-testid="retail-train-back" onClick={onClick} onKeyDown={e=>{ if(e.key==='Enter') onClick(); }} style={{..._rCaps,color:T.mid,cursor:'pointer',display:'inline-block',padding:'4px 0 14px'}}>← {children}</div>; }
 
 /* A round of questions, one at a time: four answers, the right one shown with why once they pick, then the next. */
-function _RQuiz({keyId,qs,done}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [tally,setTally]=React.useState(0), top=React.useRef(null);
+function _RQuiz({keyId,qs,done,course}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), was=React.useMemo(()=>course?L.level(course):0,[keyId,seed]), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed,!course),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [tally,setTally]=React.useState(0), top=React.useRef(null);
   React.useEffect(()=>{ if(top.current&&top.current.scrollIntoView) top.current.scrollIntoView({block:'nearest'}); },[i]);
   const q=round[i];
   const choose=n=>{ if(pick!=null) return; setPick(n); const right=n===q.a; if(right) setTally(t=>t+1); L.answer(keyId,q.id,right); };
   const next=()=>{ setPick(null); setI(i+1); };
-  if(!q){ const s=L.state[keyId]||{right:{}}, left=qs.filter(x=>!s.right[x.id]).length;
+  if(!q){ const left=L.left(keyId,qs), now=course?L.level(course):0, up=course&&now>was;
+    if(!round.length) return <div data-testid="retail-quiz-end" style={{border:`1px solid ${_rLine}`,padding:'22px 22px',fontFamily:C.P}}>
+      <div data-card-big style={{fontSize:26,fontWeight:300,color:T.ink,lineHeight:1.25}}>You've answered every question here.</div>
+      <div data-testid="retail-quiz-left" style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:8}}>New ones are added as people reach the end, so look in again.</div>
+      <div style={{marginTop:18}}><_RBtn testid="retail-quiz-done" onClick={done}>Done</_RBtn></div></div>;
     return <div data-testid="retail-quiz-end" style={{border:`1px solid ${_rLine}`,padding:'22px 22px',fontFamily:C.P}}>
       <div data-card-big style={{fontSize:26,fontWeight:300,color:T.ink,lineHeight:1.25}}><span style={{fontWeight:500}}>{tally} of {round.length}</span> right.</div>
-      <div data-testid="retail-quiz-left" style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:8}}>{left?`${_rPlural(left,'question')} still to get right. A question counts once you've answered it right.`:'Every question here answered right.'}</div>
+      {course&&<div style={{marginTop:14}}>
+        {up&&<div data-testid="retail-quiz-up" style={{fontSize:17,fontWeight:500,color:_R_OK,marginBottom:10}}>You've reached {L.LEVELS[now]}.</div>}
+        <_RLevels level={now} testid="retail-quiz-levels"/>
+        <div data-testid="retail-quiz-next-level" style={{fontSize:15,color:T.ink,lineHeight:1.5,marginTop:12}}>{_rNextLine(course)}</div></div>}
+      <div data-testid="retail-quiz-left" style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:8}}>{course?(tally<round.length?`The ${round.length-tally===1?'one you missed comes':round.length-tally+' you missed come'} back in a later round.`:left?'All new next round.':'You have answered every question here. New ones are added as people reach the end.'):left?`${_rPlural(left,'question')} still to get right. A question counts once you've answered it right.`:'Every question here answered right.'}</div>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:18}}>{left>0&&<_RBtn primary testid="retail-quiz-again" onClick={()=>{ setI(0); setPick(null); setTally(0); setSeed(Date.now()); }}>Another round</_RBtn>}<_RBtn testid="retail-quiz-done" onClick={done}>Done</_RBtn></div></div>; }
   return <div ref={top} data-testid="retail-quiz" data-answer={q.a} data-qid={q.id} style={{border:`1px solid ${_rLine}`,padding:'20px 22px',fontFamily:C.P}}>
     <div data-cap style={{..._rCaps,color:T.mid}}>Question {i+1} of {round.length}</div>
@@ -32,14 +50,17 @@ function _RQuiz({keyId,qs,done}){ const T=useTheme(), acc=_rAcc(), L=useRetailLe
   </div>; }
 
 /* One basics course: its lessons to read, then its questions. */
-function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course(id), [quiz,setQuiz]=React.useState(false); if(!c) return null;
-  const P=L.courseProgress(id), s=L.state['course:'+id]||{read:{}}, col=c.kind?_rKindCol(T,c.kind):_rAcc();
+function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course(id), [quiz,setQuiz]=React.useState(false);
+  React.useEffect(()=>{ L.loadBank(id); },[id]);
+  if(!c) return null;
+  const P=L.courseProgress(id), s=L.state['course:'+id]||{read:{}}, col=c.kind?_rKindCol(T,c.kind):_rAcc(), qs=L.qsOf(id), ready=L.banked(id), left=L.left('course:'+id,qs);
   return <div data-testid={'retail-course-'+id}>
     <_RBack onClick={back}>Training</_RBack>
     <div data-cap style={{..._rCaps,color:col}}>{c.tier==='counter'?'For every wine':'The basics'}</div>
     <div style={{fontSize:26,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:4}}>{c.title}. <span style={{color:T.ink2}}>{c.line}</span></div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8}} data-testid="retail-course-progress">{P.done?'Finished.':`${P.read} of ${P.lessons} lessons read · ${P.right} of ${P.qs} questions right`}</div>
-    {quiz?<div style={{marginTop:20,maxWidth:760}}><_RQuiz keyId={'course:'+id} qs={c.qs} done={()=>setQuiz(false)}/></div>:<>
+    <div style={{marginTop:16}}><_RLevels level={P.level} col={col} testid="retail-course-levels"/></div>
+    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:10}} data-testid="retail-course-progress">{P.read} of {P.lessons} lessons read · {_rPlural(P.right,'question')} right</div>
+    {quiz?<div style={{marginTop:20,maxWidth:760}}><_RQuiz keyId={'course:'+id} qs={qs} course={id} done={()=>setQuiz(false)}/></div>:<>
       <div style={{display:'grid',gap:12,marginTop:20,maxWidth:760}}>{c.lessons.map((l,n)=>{ const read=!!s.read[l.id];
         return <div key={l.id} data-testid={'retail-lesson-'+l.id} style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',padding:'18px 20px',fontFamily:C.P,boxShadow:`inset 3px 0 0 ${read?_R_OK:col}`}}>
           <div data-cap style={{..._rCaps,color:T.mid}}>Lesson {n+1}</div>
@@ -48,8 +69,9 @@ function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course
           <div style={{marginTop:14}}>{read?<span data-testid="retail-lesson-read" style={{fontSize:14,color:_R_OK}}>✓ Read</span>:<_RBtn small testid={'retail-lesson-got-'+l.id} onClick={()=>L.read(id,l.id)}>Got it</_RBtn>}</div></div>; })}</div>
       <div style={{marginTop:22,maxWidth:760,border:`1px solid ${_rLine}`,padding:'18px 20px',fontFamily:C.P}}>
         <div style={{fontSize:19,fontWeight:400,color:T.ink}}>What a customer would ask</div>
-        <div style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:6}}>{_rPlural(c.qs.length,'question')}, five at a time. Each one is something a customer says at the counter.</div>
-        <div style={{marginTop:14}}><_RBtn primary testid="retail-course-quiz" onClick={()=>setQuiz(true)}>{P.right===P.qs?'Practise again':P.right?'Carry on with the questions':'Start the questions'}</_RBtn></div></div></>}
+        <div style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:6}}>Five at a time: any you missed, mixed with new ones. They get harder as your level rises.</div>
+        <div data-testid="retail-course-next" style={{fontSize:15,color:T.ink,lineHeight:1.5,marginTop:8}}>{_rNextLine(id)}</div>
+        <div style={{marginTop:14}}>{ready&&!left?<div data-testid="retail-course-all" style={{fontSize:15,color:T.ink2,lineHeight:1.5}}>You've answered every question here. New ones are added as people reach the end.</div>:<_RBtn primary disabled={!ready} testid="retail-course-quiz" onClick={()=>setQuiz(true)}>{!ready?'Getting the questions…':P.started&&P.right+Object.keys(s.miss||{}).length>0?'Carry on with the questions':'Start the questions'}</_RBtn>}</div></div></>}
   </div>; }
 
 /* How to sell one wine, on its own card and in the wine's drawer. */
@@ -87,12 +109,13 @@ function RetailTrainTab({at,setAt,open,go}){ const T=useTheme(), acc=_rAcc(), L=
       <div style={{flex:1,minWidth:0}}>
         <div style={{fontSize:17,fontWeight:500,color:T.ink}}>{c.title}</div>
         <div style={{fontSize:14,color:T.ink2,lineHeight:1.4,marginTop:2}}>{c.line}</div>
-        <div style={{fontSize:13,color:T.mid,marginTop:6}}>{P.read} of {P.lessons} lessons · {P.right} of {P.qs} questions right</div>
-        <_RBar pct={P.pct} col={P.done?_R_OK:col}/></div>
+        <div style={{fontSize:13,color:T.mid,marginTop:6}}><span data-testid={'retail-course-level-'+c.id} style={{color:T.ink,fontWeight:500}}>{P.name}</span> · {P.read} of {P.lessons} lessons · {_rPlural(P.right,'question')} right</div>
+        <div style={{marginTop:8}}><_RLevels small level={P.level} col={col}/></div></div>
       {P.done?<_RDone/>:<_RBtn small primary={S.next&&S.next.id===c.id}>{P.started?'Continue':'Start'}</_RBtn>}</div>; };
   return <div data-testid="retail-train">
-    <div data-testid="retail-train-head" style={{fontSize:26,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Training. <span style={{fontWeight:500}}>{S.done} of {S.courses}</span> basics finished{S.wines>0&&<span style={{color:T.ink2}}>, and you can sell <span style={{color:T.ink,fontWeight:500}}>{S.learned} of {S.wines}</span> of the wines you carry.</span>}{!S.wines&&'.'}</div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:8,maxWidth:640}}>This is your own progress, {RetailCloud.user()}, not the store's. Each lesson takes a couple of minutes, and every question is something a customer might say.</div>
+    <div data-testid="retail-train-head" style={{fontSize:26,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Training. Your level: <span data-testid="retail-train-level" style={{fontWeight:500}}>{S.name}</span>{S.wines>0&&<span style={{color:T.ink2}}>, and you can sell <span style={{color:T.ink,fontWeight:500}}>{S.learned} of {S.wines}</span> of the wines you carry.</span>}{!S.wines&&'.'}</div>
+    <div style={{marginTop:16}}><_RLevels level={S.level} testid="retail-train-levels"/></div>
+    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:12,maxWidth:640}}>This is your own progress, {RetailCloud.user()}, not the store's. Your level is the lowest of red, white, sparkling and rosé{S.nextName?`, so ${S.nextName} takes all four`:''}. Every question is something a customer might say.</div>
     {L.error&&<div role="alert" data-testid="retail-train-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',marginTop:10}}>{L.error}</div>}
     {S.next&&<div style={{marginTop:16}}><_RBtn primary testid="retail-train-next" onClick={()=>setAt({course:S.next.id})}>{L.courseProgress(S.next.id).started?'Carry on with':'Start with'} {S.next.title}</_RBtn></div>}
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,440px),1fr))',gap:16,marginTop:22,alignItems:'start'}}>
