@@ -100,6 +100,8 @@ const CLAUDE_PURPOSE_LIMITS = {
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)
   // Vinterest Store (retail-*.js, docs/store.md), open while it's a prototype like the team purposes:
   retail_read: 8192,       // scripts/retail-read.mjs — Vinny's reading of a wholesale catalogue's wines from their names: colour, grapes, region, style, flavours and what sells it (prompts/retail-read.txt)
+  retail_questions: 8192,  // scripts/retail-questions.mjs — training questions for a kind of wine at one depth, for the shared bank (prompts/retail-questions.txt)
+  retail_qcheck: 4096,     // scripts/retail-questions.mjs — those questions answered blind by a second reader, so one with a second right answer or a wrong fact is left out (prompts/retail-qcheck.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
 
@@ -110,7 +112,7 @@ const CLAUDE_PURPOSE_LIMITS = {
    make the quiz banks' wrong answers any less obvious; the quiz prompts' own rule about them does. Refusal
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
-const PURPOSE_EFFORT = { seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
+const PURPOSE_EFFORT = { retail_questions: "medium", retail_qcheck: "medium", seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
 // `lean` (a seller call marked so: npm run seller:brief -- --lean) asks for low effort, to measure what a brief costs
 // and reads like without the thinking. A request can only ever lower the effort, never raise it.
 function modelOptions(model, purpose, env, lean) {
@@ -165,6 +167,8 @@ function modelFor(purpose, env, draft) {
   if (purpose === "seller_read") return env.SELLER_READ_MODEL || TEAM_DRAFT_DEFAULT;
   // Vinterest Store reads a catalogue on the quick model unless RETAIL_READ_MODEL says otherwise.
   if (purpose === "retail_read") return env.RETAIL_READ_MODEL || TEAM_DRAFT_DEFAULT;
+  // The training bank's questions are written and checked on the quick model unless RETAIL_QUESTIONS_MODEL says otherwise.
+  if (purpose === "retail_questions" || purpose === "retail_qcheck") return env.RETAIL_QUESTIONS_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
@@ -734,6 +738,7 @@ const STORE_MAP_KM = 60; // how far out the map on Your area shows the wholesale
 const STORE_SHELF_KEEP_MS = 7 * 24 * 3600 * 1000;
 const STORE_SHELF_TIMEOUT_MS = 12000;
 // A training key: a basics course, or one wine by its SKU.
+const STORE_LEARN_IDS = 600; // the most lesson or question ids kept in one part of a person's progress on one course
 const STORE_LEARN_KEY_RE = /^(course:[a-z]{1,20}|wine:[0-9A-Za-z-]{1,20})$/;
 function shelfPriceIn(html) {
   const m = /<meta[^>]+property="product:price:amount"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /itemprop="price"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /data-price-amount="([0-9]+(?:\.[0-9]+)?)"[^>]*data-price-type="finalPrice"/i.exec(html);
@@ -763,7 +768,7 @@ async function handleStore(request, env) {
   const who = agencyUser(request, users);
   if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
   const raw = await request.text();
-  if (raw.length > 20000) return json(413, { error: "That is too large to save.", code: "body_too_large" });
+  if (raw.length > 60000) return json(413, { error: "That is too large to save.", code: "body_too_large" });
   let b = null; try { b = JSON.parse(raw); } catch (e) {}
   if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
   const fail = async (r) => json(502, { error: "The store couldn't be reached just now.", code: "db", detail: (await r.text().catch(() => "")).slice(0, 200) });
@@ -785,13 +790,23 @@ async function handleStore(request, env) {
     // One person's training (docs/store.md "Training"): progress is theirs, never the store's, a key a row.
     if (b.op === "learn") {
       const r = await db(env, `retail_training?store_id=eq.${STORE_ID}&username=eq.${encodeURIComponent(who)}&select=key,state,updated_at&limit=5000`);
-      return r.ok ? json(200, { user: who, rows: await r.json() }) : fail(r);
+      if (!r.ok) return fail(r);
+      // How many questions the shared bank holds for each course at each depth, which is what a level is read against.
+      const q = await db(env, "retail_questions?active=is.true&select=course,depth&limit=20000"), bank = {};
+      if (q.ok) for (const x of await q.json()) { const c = bank[x.course] = bank[x.course] || {}; c[x.depth] = (c[x.depth] || 0) + 1; }
+      return json(200, { user: who, rows: await r.json(), bank });
+    }
+    // One course's questions from the shared bank (migration 0030): the same for every store and every person.
+    if (b.op === "questions") {
+      const course = String(b.course || ""); if (!/^[a-z]{1,20}$/.test(course)) return json(400, { error: "Bad request." });
+      const r = await db(env, `retail_questions?course=eq.${course}&active=is.true&select=id,depth,q,options,why&order=depth.asc,id.asc&limit=2000`);
+      return r.ok ? json(200, { course, questions: await r.json() }) : fail(r);
     }
     if (b.op === "learn_save") {
       const key = String(b.key || ""), st = b.state;
       if (!STORE_LEARN_KEY_RE.test(key) || !st || typeof st !== "object") return json(400, { error: "Bad request." });
-      const ids = (o) => { const out = {}; if (o && typeof o === "object") Object.keys(o).slice(0, 60).forEach((k) => { if (/^[a-z0-9-]{1,24}$/.test(k) && o[k]) out[k] = 1; }); return out; };
-      const row = { store_id: STORE_ID, username: who, key, state: { read: ids(st.read), right: ids(st.right) }, updated_at: new Date().toISOString() };
+      const ids = (o) => { const out = {}; if (o && typeof o === "object") Object.keys(o).slice(0, STORE_LEARN_IDS).forEach((k) => { if (/^[a-z0-9-]{1,24}$/.test(k) && o[k]) out[k] = 1; }); return out; };
+      const row = { store_id: STORE_ID, username: who, key, state: { read: ids(st.read), right: ids(st.right), first: ids(st.first), miss: ids(st.miss) }, updated_at: new Date().toISOString() };
       const r = await db(env, "retail_training?on_conflict=store_id,username,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) });
       return r.ok ? json(200, { ok: true }) : fail(r);
     }
