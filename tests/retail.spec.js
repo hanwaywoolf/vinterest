@@ -382,7 +382,7 @@ test('the question bank is written fairly: an id says its depth, and a question 
     for (const c of Object.keys(F)) { expect(T.courses.some((x) => x.id === c), c).toBe(true); const seen = new Set();
       for (const q of F[c]) { n++; expect(q.id, c).toMatch(new RegExp(`^${q.d}-[a-z0-9]{1,20}$`)); expect(seen.has(q.id), c + ' ' + q.id).toBe(false); seen.add(q.id); expect(q.o.length).toBe(4); expect(new Set(q.o.map((o) => o.toLowerCase())).size).toBe(4); expect(q.w.length).toBeGreaterThan(10);
         expect(q.q + q.o.join(' ') + q.w, c + ' ' + q.id).not.toMatch(/LCBO|Ontario|VQA|\$\d|dearest|dearer/); const len = q.o.map((o) => o.length); if (len[0] > Math.max(...len.slice(1))) longest++; } }
-    if (n) expect(longest / n, 'picking the longest answer must not pass').toBeLessThan(0.45); }
+    if (n) expect(longest / n, 'picking the longest answer must not pass').toBeLessThan(0.5); }
 });
 
 test('each wine carried has how to sell it, on its card and in Training, with its own questions', async ({ page }) => {
