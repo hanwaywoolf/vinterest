@@ -2,69 +2,87 @@
    a canvas at a Story's size (1080×1920, everything that matters inside the part Instagram and
    TikTok leave clear), shown here, and handed to the share sheet as a PNG. No Claude call, nothing
    fetched; the card carries no name, place or price of theirs. */
-const _WR_W=1080, _WR_H=1920, _WR_PINK='#ff8fa3';
+const _WR_W=1080, _WR_H=1920;
+/* The card's colours, by the wine their top grape makes (Wrapped.facts().theme): the app's own wine
+   colours as the glow, and a lifted tone of each for the type that isn't white. */
+const _WR_THEMES={
+  red:      {deep:'#8B1A2F', glow:'#c22a49', accent:'#ff8fa3'},
+  white:    {deep:'#8a6c1f', glow:'#c9a23e', accent:'#f5d67b'},
+  rose:     {deep:'#a8556a', glow:'#d98a9c', accent:'#ffc4d0'},
+  sparkling:{deep:'#2f6682', glow:'#5E8FA8', accent:'#a5dcf7'},
+  orange:   {deep:'#9a4a1c', glow:'#d9762f', accent:'#ffb787'},
+  dessert:  {deep:'#7a4d20', glow:'#b8823f', accent:'#f0c58a'},
+  fortified:{deep:'#5C2A1E', glow:'#a04a34', accent:'#f0a890'},
+};
 
 /* The logo in white: its own pixels as a mask, so it reads on the dark card. */
 function _wrLogo(img){ const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
   const x=c.getContext('2d'); x.drawImage(img,0,0); x.globalCompositeOperation='source-in'; x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); return c; }
 
+/* An editorial page, set from the left: the figure large, their taste as three stacked words, then
+   the facts. Everything sits between y 250 and 1640, clear of a Story's top bar and reply box. */
 function _wrDraw(canvas,f,logo){
-  const W=_WR_W, H=_WR_H, x=canvas.getContext('2d'), P='Poppins, system-ui, sans-serif', M=90, IN=W-M*2;
+  const W=_WR_W, H=_WR_H, x=canvas.getContext('2d'), P='Poppins, system-ui, sans-serif', M=96, R=W-M, IN=W-M*2;
+  const th=_WR_THEMES[f.theme]||_WR_THEMES.red, A=th.accent, rgb=h=>{ const n=parseInt(h.slice(1),16); return `${n>>16},${(n>>8)&255},${n&255}`; };
   canvas.width=W; canvas.height=H;
   const font=(sz,wt=800)=>{ x.font=`${wt} ${sz}px ${P}`; };
   // Text that never runs wider than its space: the size steps down until it fits.
-  const fit=(t,sz,max,wt=800,min=28)=>{ font(sz,wt); while(x.measureText(t).width>max&&sz>min){ sz-=2; font(sz,wt); } return sz; };
-  // Spaced capitals, centred on cx (canvas letter-spacing isn't on every phone).
-  const caps=(t,cx,y,sz,col,gap=0.2)=>{ t=t.toUpperCase(); font(sz,700); const g=sz*gap, ws=[...t].map(ch=>x.measureText(ch).width), tot=ws.reduce((a,b)=>a+b,0)+g*(t.length-1);
-    let px=cx-tot/2; x.fillStyle=col; x.textAlign='left'; [...t].forEach((ch,i)=>{ x.fillText(ch,px,y); px+=ws[i]+g; }); x.textAlign='center'; };
-  const wrap=(t,max)=>{ const out=[]; let line=''; String(t).split(/\s+/).forEach(w=>{ const n=line?line+' '+w:w; if(x.measureText(n).width>max&&line){ out.push(line); line=w; } else line=n; }); if(line) out.push(line); return out; };
-  const box=(bx,by,bw,bh,r=36)=>{ x.beginPath(); x.moveTo(bx+r,by); x.arcTo(bx+bw,by,bx+bw,by+bh,r); x.arcTo(bx+bw,by+bh,bx,by+bh,r); x.arcTo(bx,by+bh,bx,by,r); x.arcTo(bx,by,bx+bw,by,r); x.closePath();
-    x.fillStyle='rgba(255,255,255,0.06)'; x.fill(); x.lineWidth=2; x.strokeStyle='rgba(255,255,255,0.14)'; x.stroke(); };
+  const fit=(t,sz,max,wt=800,min=26)=>{ font(sz,wt); while(x.measureText(t).width>max&&sz>min){ sz-=2; font(sz,wt); } return sz; };
+  // Spaced capitals from px (canvas letter-spacing isn't on every phone); right: px is the right edge.
+  const caps=(t,px,y,sz,col,{gap=0.24,right=false,wt=600}={})=>{ t=String(t).toUpperCase(); font(sz,wt); const g=sz*gap, ws=[...t].map(ch=>x.measureText(ch).width), tot=ws.reduce((a,b)=>a+b,0)+g*(t.length-1);
+    let at=right?px-tot:px; x.fillStyle=col; x.textAlign='left'; [...t].forEach((ch,i)=>{ x.fillText(ch,at,y); at+=ws[i]+g; }); return tot; };
+  const rule=y=>{ const g=x.createLinearGradient(M,0,R,0); g.addColorStop(0,`rgba(${rgb(A)},0.75)`); g.addColorStop(0.5,'rgba(255,255,255,0.2)'); g.addColorStop(1,'rgba(255,255,255,0.04)'); x.fillStyle=g; x.fillRect(M,y,IN,2); };
 
-  // The stage: near-black with the app's crimson glow at the top and a fainter one at the foot.
-  x.fillStyle='#0b0708'; x.fillRect(0,0,W,H);
-  let g=x.createRadialGradient(W/2,420,0,W/2,420,1050); g.addColorStop(0,'rgba(179,36,63,0.95)'); g.addColorStop(0.5,'rgba(122,23,48,0.5)'); g.addColorStop(1,'rgba(11,7,8,0)'); x.fillStyle=g; x.fillRect(0,0,W,H);
-  g=x.createRadialGradient(W/2,H,0,W/2,H,900); g.addColorStop(0,'rgba(122,23,48,0.55)'); g.addColorStop(1,'rgba(11,7,8,0)'); x.fillStyle=g; x.fillRect(0,0,W,H);
-  x.textAlign='center'; x.textBaseline='alphabetic';
+  // The stage: near-black, the wine's colour glowing from the top right and faintly from the foot.
+  x.fillStyle='#08060a'; x.fillRect(0,0,W,H);
+  let g=x.createRadialGradient(W*0.86,330,0,W*0.86,330,1150); g.addColorStop(0,`rgba(${rgb(th.glow)},0.9)`); g.addColorStop(0.42,`rgba(${rgb(th.deep)},0.5)`); g.addColorStop(1,'rgba(8,6,10,0)'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*0.1,H*0.98,0,W*0.1,H*0.98,820); g.addColorStop(0,`rgba(${rgb(th.deep)},0.6)`); g.addColorStop(1,'rgba(8,6,10,0)'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  // A glass seen from above: fine rings round the glow, one arc drawn bright, clear of the words.
+  const cx=W*0.99, cy=470; x.lineWidth=2;
+  for(let i=0;i<9;i++){ x.strokeStyle=`rgba(255,255,255,${(0.12-i*0.011).toFixed(3)})`; x.beginPath(); x.arc(cx,cy,190+i*62,0,Math.PI*2); x.stroke(); }
+  g=x.createLinearGradient(cx-440,cy-300,cx,cy+440); g.addColorStop(0,A); g.addColorStop(1,`rgba(${rgb(A)},0)`);
+  x.strokeStyle=g; x.lineWidth=10; x.lineCap='round'; x.beginPath(); x.arc(cx,cy,438,Math.PI*0.6,Math.PI*1.3); x.stroke();
+  x.textBaseline='alphabetic'; x.textAlign='left';
 
-  // The name, then what this is.
-  if(logo){ const lh=64, lw=lh*logo.width/logo.height; x.drawImage(logo,(W-lw)/2,262,lw,lh); }
-  caps(`My ${f.year} in wine`,W/2,420,40,_WR_PINK);
+  // The name, and what this is.
+  if(logo){ const lh=60, lw=lh*logo.width/logo.height; x.drawImage(logo,M,262,lw,lh); }
+  caps(`My ${f.year} in wine`,M,404,34,A);
 
-  // The headline figure.
-  font(300); x.fillStyle='#fff'; x.fillText(String(f.bottles),W/2,690);
-  font(46,600); x.fillStyle='rgba(255,255,255,0.92)'; x.fillText(`${f.bottles===1?'bottle':'bottles'} scanned · ${f.rated} rated`,W/2,770);
+  // The figure, with what it counts beside it.
+  const num=String(f.bottles); font(300); const nw=x.measureText(num).width;
+  g=x.createLinearGradient(0,450,0,672); g.addColorStop(0.15,'#fff'); g.addColorStop(1,A); x.fillStyle=g; x.fillText(num,M-10,668);
+  const sx=M+nw+26;
+  caps(f.bottles===1?'bottle':'bottles',sx,552,40,'#fff',{wt:800,gap:0.18});
+  caps(`${f.rated} rated`,sx,606,30,'rgba(255,255,255,0.74)');
+  caps(`average ${f.avg}`,sx,654,30,A);
+  let y=716; rule(y);
 
-  // Their taste in a few words.
-  let y=880;
-  if(f.words.length){
-    caps(f.words.length===3?'My taste in three words':'My taste',W/2,y,30,'rgba(255,255,255,0.7)');
-    const line=f.words.map(w=>w+'.').join(' '); fit(line,84,IN); x.fillStyle=_WR_PINK; x.fillText(line,W/2,y+104); y+=190;
+  // What's left of the page is shared out, so a card with fewer words or facts isn't bunched at the top.
+  const n=f.words.length, FOOT=1548;
+  const need=(n?230+104*(n-1):0)+(f.grape?80:0)+(f.region?76:0)+(f.best?184:0)+54;
+  const air=Math.max(0,(FOOT-y-need)/(n?2:1));
+
+  // Their taste, a word a line.
+  if(n){
+    y+=air/2; caps(n===3?'My taste in three words':'My taste',M,y+70,28,'rgba(255,255,255,0.66)'); y+=70;
+    f.words.forEach((w,i)=>{ const t=w+'.'; fit(t,100,IN); y+=i?104:110; x.fillStyle=i%2?A:'#fff'; x.fillText(t,M-4,y); });
+    y+=50+air/2; rule(y);
   }
 
-  // Four facts, two by two.
-  const tiles=[
-    ['Top grape',f.grape?f.grape.name:'—',f.grape?`${f.grape.count} ${f.grape.count===1?'bottle':'bottles'}`:''],
-    ['Top region',f.region?f.region.name:'—',f.countries>1?`${f.countries} countries in all`:f.region?`${f.region.count} ${f.region.count===1?'bottle':'bottles'}`:''],
-    ['Average rating',String(f.avg),f.band||''],
-    ['Bottle of the year',f.best?f.best.name:'—',f.best?`${f.best.vintage?f.best.vintage+' · ':''}Rated ${f.best.rating}`:''],
-  ];
-  const gap=24, tw=(IN-gap)/2, th=250;
-  tiles.forEach(([label,val,sub],i)=>{ const bx=M+(i%2)*(tw+gap), by=y+Math.floor(i/2)*(th+gap), cx=bx+tw/2;
-    box(bx,by,tw,th); caps(label,cx,by+58,24,'rgba(255,255,255,0.66)',0.16);
-    // A value that doesn't fit on one line (a bottle's name) takes two smaller ones.
-    font(58); x.fillStyle='#fff';
-    if(x.measureText(val).width<=tw-48){ x.fillText(val,cx,by+142); }
-    else{ font(40); let ls=wrap(val,tw-48); if(ls.length>2){ ls=[ls[0],ls.slice(1).join(' ')]; }
-      if(ls.length===1){ fit(val,58,tw-48); x.fillText(val,cx,by+142); }
-      else{ const sz=Math.min(fit(ls[0],40,tw-48,800,26),fit(ls[1],40,tw-48,800,26)); font(sz); x.fillText(ls[0],cx,by+118); x.fillText(ls[1],cx,by+118+sz*1.18); } }
-    if(sub){ fit(sub,30,tw-48,600,22); x.fillStyle=_WR_PINK; x.fillText(sub,cx,by+212); }
-  });
-  y+=th*2+gap+92;
+  // The facts: what it is on the left, the answer on the right; the bottle of the year has the width to itself.
+  y+=air/2;
+  const row=(label,val,step)=>{ y+=step; const lw=caps(label,M,y,26,'rgba(255,255,255,0.66)');
+    fit(val,48,IN-lw-44,800,30); x.textAlign='right'; x.fillStyle='#fff'; x.fillText(val,R,y); x.textAlign='left'; };
+  if(f.grape) row('Top grape',f.grape.name,80);
+  if(f.region) row('Top region',f.region.name,76);
+  if(f.best){ y+=82; caps('Bottle of the year',M,y,26,'rgba(255,255,255,0.66)');
+    y+=58; fit(f.best.name,46,IN,800,28); x.fillStyle='#fff'; x.fillText(f.best.name,M,y);
+    y+=44; font(28,600); x.fillStyle=A; x.fillText(`${f.best.vintage?f.best.vintage+' · ':''}Rated ${f.best.rating}`,M,y); }
 
-  // The question that makes someone else want theirs.
-  font(50); x.fillStyle='#fff'; x.fillText("What's your WineDNA?",W/2,y);
-  font(34,600); x.fillStyle='rgba(255,255,255,0.8)'; x.fillText('vinterest.app',W/2,y+58);
+  // The question that makes someone else want theirs, at the foot of the clear area.
+  rule(FOOT);
+  font(44); x.fillStyle='#fff'; x.fillText("What's your WineDNA?",M,FOOT+72);
+  font(32,600); x.textAlign='right'; x.fillStyle=A; x.fillText('vinterest.app',R,FOOT+72); x.textAlign='left';
 }
 
 function WrappedScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);

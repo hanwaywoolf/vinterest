@@ -27,6 +27,10 @@ const Wrapped = {
     const type = this._top(all.map(w => WineDNA._t(w.type)));
     const grape = this._top(all.map(w => (w.grapes || [])[0]).filter(Boolean).map(g => WineDNA.grape(g)));
     const region = this._top(all.map(w => WineDNA.region(w)));
+    // The card's colours follow the wine their top grape makes (a white grape's card is gold, a red's crimson,
+    // sparkling blue), by the type most of those bottles are; with no grape, the type they have most of.
+    const ofGrape = grape ? this._top(all.filter(w => (w.grapes || [])[0] && WineDNA.grape(w.grapes[0]) === grape.name).map(w => WineDNA._t(w.type))) : null;
+    const theme = (ofGrape && ofGrape.name) || (type && type.name) || 'red';
     const countries = new Set(all.map(w => String(w.country || '').trim()).filter(Boolean)).size;
     const best = [...rated].sort((a, b) => b.rating - a.rating || this._when(b) - this._when(a))[0];
     const avg = Math.round(rated.reduce((s, w) => s + w.rating, 0) / rated.length);
@@ -34,7 +38,7 @@ const Wrapped = {
     const top = [...rated].sort((a, b) => b.rating - a.rating).slice(0, Math.max(3, Math.ceil(rated.length / 3)));
     const words = [...WineDNA.styleWords(top), ...WineDNA.flavourWords(top, this.WORDS)].slice(0, this.WORDS).map(x => this._cap(x));
     return { year, bottles: all.length, rated: rated.length, avg, band: ParkerScale.label(avg),
-      type: type ? type.name : null, grape, region, countries,
+      type: type ? type.name : null, theme, grape, region, countries,
       best: best ? { name: WineDNA.shownName(best), vintage: best.vintage || null, rating: best.rating } : null, words };
   },
   ready(wines, now){ return !!this.facts(wines, now); },

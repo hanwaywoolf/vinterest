@@ -40,6 +40,9 @@ test('the facts come from this year\'s bottles, one name per grape and region', 
   // Tinta del Pais is Tempranillo and Rioja Alta is Rioja: one row each, never two.
   expect(f.grape).toMatchObject({ name: 'Tempranillo', count: 5 });
   expect(f.region).toMatchObject({ name: 'Rioja', count: 4 });
+  // The card takes the colours of the wine its top grape makes: crimson here, gold for a white grape.
+  expect(f.theme).toBe('red');
+  expect(await page.evaluate(() => Wrapped.facts(WineHistory.getAll().map((w) => ({ ...w, type: 'white', grapes: ['Chardonnay'] }))).theme)).toBe('white');
   expect(f.best).toEqual({ name: 'Viña Ardanza Reserva', vintage: 2016, rating: 96 });
   expect(f.words.length).toBeGreaterThan(0);
   expect(f.words.length).toBeLessThanOrEqual(3);
