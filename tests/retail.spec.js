@@ -11,7 +11,7 @@ const AROUND = { rings: [RING(0.5, 0, 0, 0, null, [0, 0, 0, 0, 0, 0], [0, 0, 0, 
   outlets: [{ id: 'n1', name: 'LCBO', kind: 'store', city: 'Bancroft', address: '315 Hastings St N', lat: 45.07, lng: -77.855, km: 1.6 }, { id: 'n2', name: 'LCBO', city: 'Maynooth', address: '', lat: 45.23, lng: -77.94, km: 20.4 }],
   outlet_counts: [{ r: 0.5, n: 0 }, { r: 2, n: 1 }, { r: 5, n: 1 }, { r: 15, n: 1 }], outlets_known: 680 };
 async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND } = {}) {
-  const errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], look = { used, cap: 10 };
+  const errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], tiles = [], look = { used, cap: 10 };
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1', ...(placed ? { address: '1 Hastings St N', city: 'Bancroft', postal: 'K0L 1C0', lat: 45.056, lng: -77.853 } : {}) };
@@ -24,11 +24,13 @@ async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 
     if (b.op === 'around') return route.fulfill({ json: store.lat == null ? { placed: false, store } : { placed: true, store, around } });
     if (b.op === 'store') { Object.assign(store, { name: b.name, address: b.address, city: b.city, postal: b.postal, zone: b.zone, updated_at: 't' + calls.length }); if (b.postal) Object.assign(store, { lat: 45.056, lng: -77.853 }); return route.fulfill({ json: { ok: true, store: { ...store } } }); }
     return route.fulfill({ status: 400, json: { error: 'Bad request.' } }); });
+  // The map's tiles are OpenStreetMap's: a blank one here, so no test reaches the network.
+  await page.route('**/tile.openstreetmap.org/**', (route) => { tiles.push(route.request().url()); return route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }); });
   if (vp) await page.setViewportSize(vp);
   if (signedIn) await page.addInitScript(() => { try { localStorage.setItem('vstore_login_v1', JSON.stringify({ user: 'carey', pass: 'grape-press-1' })); } catch (e) {} });
   await page.goto('http://localhost:4173/store/');
   await page.waitForSelector(signedIn ? '[data-testid=retail-catalogue]' : '[data-testid=retail-signin]');
-  return { errors, kept, calls };
+  return { errors, kept, calls, tiles };
 }
 const MATEUS = '166'; // Sogrape Mateus Rosé, 750 mL, 11%
 
@@ -95,6 +97,10 @@ test('a wine card shows the reading as ours, the sheet\'s facts and the two lega
   await expect(page.getByTestId('retail-floor-buy')).toContainText('$9.55'); await expect(page.getByTestId('retail-floor-sell')).toContainText('$10.95');
   await expect(card).toContainText('not what it costs'); await expect(card).toContainText('LCBO SKU'); await expect(card).toContainText('166'); await expect(card).toContainText('Charton Hobbs');
   await expect(card).toContainText('All 5'); await expect(card).toContainText('June 1, 1962');
+  // A style word explains itself from a blue ? on white, set clear of the word.
+  const why = card.getByTestId('retail-style-why').first(); expect(await why.evaluate((el) => { const q = el.querySelector('span'), c = getComputedStyle(q), r = document.createRange(); r.selectNodeContents(el.firstChild); return { bg: c.backgroundColor, gap: q.getBoundingClientRect().left - r.getBoundingClientRect().right, blue: (() => { const [a, b, d] = c.color.match(/\d+/g).map(Number); return d > a + 80 && d > b; })() }; })).toMatchObject({ bg: 'rgb(255, 255, 255)', blue: true });
+  expect(await why.evaluate((el) => { const q = el.querySelector('span'), r = document.createRange(); r.selectNodeContents(el.firstChild); return q.getBoundingClientRect().left - r.getBoundingClientRect().right; })).toBeGreaterThanOrEqual(8);
+  await why.click(); await expect(card).toContainText('How heavy it feels');
   // Nothing on the card says what the wine costs.
   expect((await card.textContent()).match(/\$\d/g).length).toBe(3); // the two floors and the deposit
   await page.keyboard.press('Escape'); await expect(card).toHaveCount(0);
@@ -212,6 +218,11 @@ test("the LCBO's shelf price is looked up one wine at a time, against a daily ca
   await shop.getByTestId('retail-shop-look').click();
   await expect(shop.getByTestId('retail-shop-price')).toContainText('$12.00'); await expect(shop.getByTestId('retail-shop-gap')).toContainText('$0.95'); await expect(shop.getByTestId('retail-shop-gap')).toContainText('You charge more');
   expect(calls.filter((c) => c.op === 'shelf')).toEqual([{ op: 'shelf', sku: MATEUS, page: 'sogrape-mateus-ros-c-166' }]);
+  // Once read, the price shows wherever the wine is listed: its catalogue row and its row in My range, beside the store's own.
+  await page.getByTestId('retail-card-close').click(); await expect(page.locator(`[data-sku="${MATEUS}"]`).getByTestId('retail-row-shop')).toContainText('$12.00');
+  await page.getByTestId('retail-tab-range').click(); const cell = page.getByTestId('retail-range-shop');
+  await expect(cell.getByTestId('retail-range-shop-price')).toHaveText('$12.00'); await expect(cell.getByTestId('retail-range-shop-gap')).toHaveText('You: +$0.95');
+  await page.getByTestId('retail-tab-catalogue').click(); await page.getByTestId('retail-search').fill('mateus rose'); await page.locator(`[data-sku="${MATEUS}"]`).click();
   // At the cap the button is off and the server's own words show if it is asked anyway.
   await page.getByTestId('retail-card-close').click(); await page.getByTestId('retail-search').fill('yellow tail shiraz'); await page.locator('[data-testid=retail-wine]').first().click();
   await page.getByTestId('retail-shop-look').click(); await expect(page.getByTestId('retail-shop-price')).toBeVisible();
@@ -239,6 +250,27 @@ test('Your area: with no address it asks for one; with one it shows who lives in
   expect(await page.evaluate(() => { const o = RetailAround.ring(0.5), n = RetailAround.data.nearest; return o.est && o.pop === Math.round(n.pop * Math.PI * 0.25 / n.land_km2) && o.income === n.income; })).toBe(true);
   await page.getByTestId('retail-ring-15').click(); await expect(page.getByTestId('retail-area-pop')).toContainText('9,800'); await expect(page.getByTestId('retail-area-est')).toHaveCount(0);
   await expect(page.getByTestId('retail-area-prices')).toContainText('Type a shelf price');
+  expect(errors).toEqual([]);
+});
+
+test('Your area has a real map: the store pinned at its centre, the ring to scale, a pin on each LCBO in view, zooming with the ring', async ({ page }) => {
+  const shops = [{ id: 'a', name: 'LCBO', city: 'Bancroft', address: '315 Hastings St N', lat: 45.0655, lng: -77.8611, km: 1.24 }, { id: 'b', name: 'LCBO', city: 'Bird\'s Creek', address: '', lat: 45.056, lng: -77.70, km: 12 }];
+  const { errors, tiles } = await open(page, { vp: { width: 1280, height: 900 }, placed: true, around: { ...AROUND, outlets_map: shops } });
+  await page.getByTestId('retail-tab-area').click(); const map = page.getByTestId('retail-map'); await expect(map).toBeVisible();
+  await expect(map.getByTestId('retail-map-store')).toHaveCount(1); await expect(map.getByTestId('retail-map-credit')).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+  // At 2 km only the shop 1.2 km away is in view, inside the ring; the ring's label says who lives in it.
+  await expect(map.getByTestId('retail-map-shop')).toHaveCount(1); await expect(map.getByTestId('retail-map-ring-2')).toContainText('2 km · 3,100 people');
+  const geo = await page.evaluate((sh) => { const el = document.querySelector('[data-testid=retail-map]'), W = el.clientWidth, H = el.clientHeight, st = RetailRange.store, V = RetailAround.view(st, 2, W, H), c = V.at(st.lat, st.lng), p = V.at(sh.lat, sh.lng);
+    const box = (q) => q.getBoundingClientRect(), m = box(el), pin = box(el.querySelector('[data-testid=retail-map-store]')), imgs = [...el.querySelectorAll('img')].map(box);
+    return { centre: Math.abs(c.x - W / 2) < 0.01 && Math.abs(c.y - H / 2) < 0.01, ring: V.px(2) / (Math.min(W, H) / 2), d: Math.hypot(p.x - c.x, p.y - c.y) / V.px(sh.km), north: p.y < c.y, pinAt: Math.abs((pin.left + pin.right) / 2 - (m.left + m.right) / 2) < 1.5 && Math.abs(pin.bottom - (m.top + m.bottom) / 2) < 2.5,
+      covered: imgs.length > 0 && Math.min(...imgs.map((b) => b.left)) <= m.left + 1 && Math.max(...imgs.map((b) => b.right)) >= m.right - 1 && Math.min(...imgs.map((b) => b.top)) <= m.top + 1 && Math.max(...imgs.map((b) => b.bottom)) >= m.bottom - 1, z: V.z }; }, shops[0]);
+  expect(geo.centre).toBe(true); expect(geo.pinAt).toBe(true); expect(geo.covered).toBe(true); expect(geo.north).toBe(true);
+  expect(geo.ring).toBeCloseTo(0.8, 2); expect(geo.d).toBeGreaterThan(0.97); expect(geo.d).toBeLessThan(1.03);
+  expect(tiles.length).toBeGreaterThan(0); expect(tiles.every((u) => new RegExp(`/${geo.z}/\\d+/\\d+\\.png$`).test(u))).toBe(true);
+  // A wider ring zooms out and brings the far shop in; a closer one zooms in.
+  const z2 = Number(await map.getAttribute('data-zoom')); await page.getByTestId('retail-ring-15').click(); await expect(map.getByTestId('retail-map-shop')).toHaveCount(2);
+  expect(Number(await map.getAttribute('data-zoom'))).toBeLessThan(z2); await expect(map.getByTestId('retail-map-ring-2')).toHaveCount(1);
+  await page.getByTestId('retail-ring-0_5').click(); expect(Number(await map.getAttribute('data-zoom'))).toBeGreaterThan(z2);
   expect(errors).toEqual([]);
 });
 

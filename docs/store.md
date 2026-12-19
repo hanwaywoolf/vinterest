@@ -197,6 +197,11 @@ terms forbid collecting its data for commercial use; this is Carey's call, kept 
 
 The wording and addresses are the market's (`RetailMarket.get().shop`, `shopUrl`).
 
+
+Once a price has been read it shows wherever the wine is listed (Carey, 19 Dec 2026): on its catalogue row, and on its
+row in My range under "LCBO price" with how far the store's own shelf price sits from it. A wine in the range that
+hasn't been looked up has the lookup in its row, against the same daily allowance.
+
 ## Your area
 
 The Your area tab (`RetailAreaTab` over `RetailAround`, `retail-around.js`) shows who lives round the store and how far
@@ -231,6 +236,22 @@ downloaded by a person and attached to a GitHub release tagged `store`, which th
 2. The 2021 Geographic Attribute File (catalogue 92-151-X, `2021_92-151_X.zip`).
 
 Until they are in, the tab shows the nearest LCBO stores alone.
+
+
+### The map
+
+The picture on Your area is a real map, not a diagram (Carey, 19 Dec 2026). `RetailAround.view(store, km, W, H)`
+works out the zoom at which the picked ring fills most of the box, the tiles that cover it and where each sits, and
+gives the screen `at(lat, lng)` and `px(km)` so pins and rings land on the same map. `_RMap` draws it: the store's pin
+at the centre, the picked ring to scale with the smaller rings inside it, and a pin on each of the wholesaler's shops
+in view. Picking a distance is what zooms; the map does not pan.
+
+The shops come from `retail_outlets_near` (migration `0028`): every one within 60 km, nearest first, which the Worker
+adds to the `around` answer as `outlets_map`. The nearest three in `outlets` still feed the list beside the map.
+
+The tiles are OpenStreetMap's own (`tile.openstreetmap.org`), drawn dark and grey by a CSS filter so streets, district
+names and landmarks read quietly behind the pins. Its tile server is run by volunteers for light use and asks for the
+credit the map carries. Before real stores use Store, move to a paid tile host; `RetailAround.TILES` is the one line.
 
 ## Not built yet
 
