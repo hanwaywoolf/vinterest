@@ -59,17 +59,20 @@ const BEATS = [
   { t0: 0, t1: 2.6, segs: [['vsscript', 0.3, 6.2, 2.27]], cams: [C(0, 1.36, 0.5, A(0.3), 820, 6), C(2.6, 1.55, 0.5, A(0.34), 830, -5)] },
   { t0: 0, t1: 1.1, card: 'Learn <b>why</b> | you like | what you | like.' },
   { t0: 0, t1: 0.8, card: 'Through | <b>quizzes</b> | on your grapes | and regions.', tint: true },
-  { t0: 0, t1: 1.9, segs: [['vsquiz', 1.6, 5.4, 2]], cams: [C(0, 1.44, 0.5, A(0.36), 830, 5), C(1.9, 1.52, 0.5, A(0.37), 830, 8)] },
+  { t0: 0, t1: 2.7, segs: [['vsquiz', 1.6, 5.4, 1.41]], cams: [C(0, 1.44, 0.5, A(0.36), 830, 5), C(2.7, 1.52, 0.5, A(0.37), 830, 8)] },
   { t0: 0, t1: 0.9, card: '…and <b>articles</b> | written | just for you | from your | WineDNA.', tint: true },
-  { t0: 0, t1: 1.5, segs: [['vsarticle', 0, 4, 2.65]], cams: [C(0, 1.3, 0.5, A(0.22), 820, -7), C(1.5, 1.36, 0.5, A(0.24), 820, -3)] },
+  { t0: 0, t1: 2.3, segs: [['vsarticle', 0, 4, 1.74]], cams: [C(0, 1.3, 0.5, A(0.22), 820, -7), C(2.3, 1.36, 0.5, A(0.24), 820, -3)] },
   { t0: 0, t1: 4.6, end: true, solid: 0,
     segs: [['story', 10.6, 10.7, 0.02]],
     cams: [C(0, 1.2, 0.5, A(0.44), 1380, 8), C(0.9, 0.95, 0.5, A(0.3), 1225, -10), C(4.6, 0.98, 0.5, A(0.3), 1225, -6)] },
 ];
-// The pace: every scene is held longer than it was first cut (the opening a third, a card about half as long again,
-// a short card twice, a screen two thirds), with what plays in the phone slowed to match.
-const PACE = (s) => (s.cam ? 1.35 : s.card ? (s.tint ? 2 : 1.6) : s.end ? 1.2 : 1.7);
-{ let at = 0; BEATS.forEach((s) => { const f = PACE(s), d = (s.t1 - s.t0) * f; s.f = f; s.t0 = +at.toFixed(3); s.t1 = +(at + d).toFixed(3); at += d;
+// The pace: every screen is held longer than it was first cut (the opening a third, a screen two thirds), with what plays in the phone slowed to match.
+const PACE = (s) => (s.cam ? 1.35 : s.end ? 1.2 : 1.7);
+// A card is held for as long as its words take to read: a moment to land on it, then a set time a character, so a
+// long card stays up long enough and a short one doesn't linger. Its t1 above is no longer used.
+const READ_BASE = 0.75, READ_PER_CHAR = 0.05;
+const readTime = (card) => READ_BASE + READ_PER_CHAR * card.replace(/<[^>]+>/g, '').replace(/ \| /g, ' ').length;
+{ let at = 0; BEATS.forEach((s) => { const f = s.card ? 1 : PACE(s), d = s.card ? readTime(s.card) : (s.t1 - s.t0) * f; s.f = f; s.t0 = +at.toFixed(3); s.t1 = +(at + d).toFixed(3); at += d;
   (s.cams || []).forEach((k) => { k[0] *= f; }); (s.segs || []).forEach((g) => { g[3] /= f; }); if (s.green) s.green = s.green.map((x) => x * f); if (s.burst) s.burst *= f; }); }
 const TOTAL = BEATS[BEATS.length - 1].t1, FLIP = 0.2;
 const MASK = process.env.MASK ? process.env.MASK.split(',').map(Number) : [0.2, 0.82, 0.6, 0.052];
@@ -131,7 +134,7 @@ body{font-family:Poppins,sans-serif;color:#fff}
 .card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:${SAFE.top + 60}px ${SAFE.left}px ${SAFE.bottom}px}
 .card.dk{background:radial-gradient(ellipse 80% 45% at 50% 42%,#7a1730,#12080b 70%,#060506)}
 .card.ti{background:radial-gradient(ellipse 90% 60% at 50% 42%,#b3243f,#7a1730 60%,#3d0b17)}
-.ln{display:block;white-space:nowrap}.card div{font-size:150px;line-height:1.12;font-weight:800;letter-spacing:-6px}.card.ti div{font-size:176px}.card.ti b{color:#fff;text-decoration:underline;text-decoration-color:#ffb3c1;text-decoration-thickness:10px;text-underline-offset:14px}
+.ln{display:block;white-space:nowrap}.card div{font-size:150px;line-height:1.12;font-weight:800;letter-spacing:-6px}.card.ti div{font-size:176px}.card.ti b{color:#ffa3b5}
 .card b{color:#ff8fa3;font-weight:800}
 .w{display:inline-block}h2 b,h1 b{color:#ff8fa3;font-weight:800}
 .end{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 14}px;text-align:center}
