@@ -43,7 +43,10 @@ const SellerFit = {
   /* Their own pours set where a glass of ours can land (Martin, 8 Dec 2026): the volume is at the low end, so a glass
      scores best there and less the higher it sits; it may push a little past their most expensive pour (GLASS_STRETCH) and
      no further, and one in the top of their range (GLASS_TOP) or the stretch is never the pour to lead with. */
-  GLASS_STRETCH:1.15, GLASS_TOP:0.75,
+  GLASS_STRETCH:1, GLASS_TOP:0.75,
+  /* Martin, 18 Dec 2026: a glass never goes past their most expensive glass on the list, so the stretch is gone (it was
+     1.15) and a bottle that would pour higher is offered by the bottle only. */
+  REGION_FULL:4, REGION_CORE:0.34, REGION_PTS:8,
   /* A pour runs every night, so a wine is a glass pour only with POUR_MIN cases behind it, in the warehouse and on the
      way together (Martin, 10 Dec 2026: "a minimum availability of 30 cases should be set to start"). A price list
      with no stock figures (`unknown`) is neither held back nor counted for. */
@@ -65,6 +68,10 @@ const SellerFit = {
     return {bottle,glass,ranges:C,bottleTone:tone(bottle,C.bottle),glassTone:tone(glass,C.glass),vs,vsWord:vs==null?null:vs<0.85?'a bottle well under the glasses it pours: more than a slim margin':vs<0.98?'a bottle a little under the glasses it pours, as it should be':vs<=1.02?'a bottle the same as the glasses it pours, so a guest gains nothing by ordering the bottle':'priced as they price the rest, a bottle comes to more than the glasses it pours; a bottle a little under them gives a guest a reason to order it'}; },
   rebuild(){ return typeof SellerAim!=='undefined'&&SellerAim.get().id==='rebuild'; },
   alike(sh){ const me=this.styleOf(sh); if(!me) return []; return SellerDNA.pours().list.filter(x=>x.sh.kind===sh.kind&&(this.styleOf(x.sh)||{}).key===me.key); },
+  /* How near two wines' places are, for a swap: 1 the same region, 0.7 the same country, 0.4 the same side of the Old
+     and New World, null too far to keep the list as it was built (Martin, 18 Dec 2026). */
+  placeNear(a,b){ if(a.region&&b.region&&a.region===b.region) return 1; if(a.country&&b.country&&a.country===b.country) return 0.7;
+    const old=c=>SellerMatch.OLD.includes(c); return a.country&&b.country&&old(a.country)===old(b.country)?0.4:null; },
   available(i){ const sup=SellerCatalogue.supply(i), s=i.stock||{}, way=(s.transit||[]).reduce((a,x)=>a+x.qty,0); return sup.k==='unknown'?null:(s.warehouse>0?s.warehouse:0)+way; },
   kind(){ return SellerDNA.kind(); },
   /* The bottle list's weights: the profile's own row, or two rows blended where the list sits between two profiles. */
@@ -122,13 +129,16 @@ const SellerFit = {
       if(o.kind==='format'&&i.ml>=1500) cand(full,o.title,'sheet',o); });
     const glassy=()=>gcands.some(c=>c.o&&c.o.kind==='glass'); let near=null;
     const twins=pours&&!this.rebuild()?this.alike(sh):[], tw=twins.length?new Set(twins.map(x=>x.w.id)):null, me=twins.length?this.styleOf(sh):null; let twinLine=null;
-    if(pours&&!glassy()){ // a glass substitution: one of their pours of the same kind and about the same style, at their price or under
-      // Where they pour this style already, that pour is the only one it can replace (never a second Cava beside theirs).
-      const st=sh.style; near=M.list().filter(TeamData.byGlass).filter(w=>!tw||tw.has(w.id)).map(w=>{ const s=M.shape(w), g=M._m(w.glass); if(s.kind!==sh.kind||!g||L.glass>g*1.05||L.glass<gmin*0.9) return null;
-        const gap=st&&s.style?Math.abs(st.body-s.style.body)+Math.abs((st.tannin||0)-(s.style.tannin||0))+Math.abs((st.sweet||0)-(s.style.sweet||0)):(sh.lead&&s.lead===sh.lead?0:9); return gap<=(tw?2:1)?{w,g,gap:tw?0:gap}:null; }).filter(Boolean).sort((a,b)=>a.gap-b.gap||b.g-a.g)[0];
-      if(near&&tw) twinLine=`They already pour ${nick(near.w)}, the same style (${me.word}): ours goes in its place, never beside it`;
-      else if(tw){ const t=[...twins].sort((a,b)=>a.g-b.g)[0], dear=L.glass>t.g*1.05; twinLine=`They already pour ${nick(t.w)} (${$(t.g)} a glass), the same style (${me.word}): ours could only take its place, ${dear?`and at about ${$(L.glass)} a glass it costs more`:'and the two are too far apart in style'}`; }
-      if(near) gcand(this.REPLACE+(L.glass<near.g?this.REPLACE_LESS:0)+(near.gap===0?this.REPLACE_ALIKE:0),`A replacement for ${nick(near.w)} (${$(near.g)} a glass)${SellerDNA.purposeOf(near.w)?', their '+SellerDNA.PURPOSES[SellerDNA.purposeOf(near.w)]:''}`,'estimate',{k:'swap:glass:'+near.w.id,kind:'glass',swap:true,pour:true,pts:16,tag:'Glass swap',wine:near.w,title:`A glass swap for ${nick(near.w)}`});
+    if(pours&&!glassy()){ // a glass substitution: one of their pours of the same grape (or named sparkling) from a place like it
+      // A swap keeps the list as whoever built it meant it (Martin, 18 Dec 2026): the same varietal, ideally from the same
+      // place, perhaps better known and of higher quality, never a Pinot Grigio for their Chardonnay. Where they pour
+      // nothing of this grape it is an addition, never a swap. Closest place first, then the better-placed producer.
+      const like=this.rebuild()?this.alike(sh):twins;
+      near=like.map(x=>{ const s=x.sh, g=x.g, pl=this.placeNear(sh,s); if(!g||pl==null||L.glass>g*1.05||L.glass<gmin*0.9) return null; return {w:x.w,g,gap:0,place:pl}; }).filter(Boolean)
+        .sort((a,b)=>b.place-a.place||b.g-a.g)[0]||null;
+      if(near&&tw) twinLine=`They already pour ${nick(near.w)}, the same style (${me.word})${near.place<1?` from ${near.place>=0.7?'elsewhere in '+(M.shape(near.w).country||'the same country'):'another country'}`:''}: ours goes in its place, never beside it`;
+      else if(tw){ const t=[...twins].sort((a,b)=>a.g-b.g)[0], dear=L.glass>t.g*1.05, far=this.placeNear(sh,t.sh)==null; twinLine=`They already pour ${nick(t.w)} (${$(t.g)} a glass), the same style (${me.word}): ours could only take its place, ${dear?`and at about ${$(L.glass)} a glass it costs more`:far?'and it comes from too far from theirs to keep the list as it is':'and the two are too far apart'}`; }
+      if(near) gcand(this.REPLACE+(L.glass<near.g?this.REPLACE_LESS:0)+this.REPLACE_ALIKE*near.place,`A replacement for ${nick(near.w)} (${$(near.g)} a glass)${SellerDNA.purposeOf(near.w)?', their '+SellerDNA.PURPOSES[SellerDNA.purposeOf(near.w)]:''}`,'estimate',{k:'swap:glass:'+near.w.id,kind:'glass',swap:true,pour:true,pts:16,tag:'Glass swap',wine:near.w,title:`A glass swap for ${nick(near.w)}`});
       else if(!tw&&L.glass>=gmin*0.9&&L.glass<=gmax) gcand(this.POUR_NEW,`Could pour by the glass at about ${$(L.glass)}`,'estimate',{k:'pour:'+sh.kind+':'+sh.colour,kind:'glass',pour:true,pts:M.POUR_PTS,tag:'By the glass',title:`${sh.colour||'A wine'} by the glass at about ${$(L.glass)}`}); }
     const same=M.list().filter(w=>{ const s=M.shape(w); return s.kind===sh.kind&&sh.lead&&s.lead===sh.lead&&(s.region&&sh.region?s.region===sh.region:s.country===sh.country); }).map(w=>({w,p:M._m(w.bottle)})).filter(x=>x.p&&(!house||x.w.id!==house.id));
     const swap=std?same.filter(x=>Math.abs(x.p-L.bottle)/L.bottle<=M.DUP_NEAR).sort((a,b)=>Math.abs(a.p-L.bottle)-Math.abs(b.p-L.bottle))[0]:null;
@@ -172,9 +182,14 @@ const SellerFit = {
     // Supply stays outside the six until Agency Priority takes it: it only ever counts against.
     const sup=SellerCatalogue.supply(i), minus=[], way=((i.stock||{}).transit||[]).reduce((a,x)=>a+x.qty,0), more=way>0?`, ${way} more on the way`:'';
     // A listing needs cases behind it (Martin): a last case can't carry a placement.
-    if(sup.k==='now'&&sup.n<=this.LAST) minus.push({pts:way>0?-this.THIN_PTS:-this.LAST_PTS,text:`Only ${sup.n} case${sup.n===1?'':'s'} in the warehouse${more}: not enough to list on`,basis:'sheet',part:'Supply'});
-    else if(sup.k==='now'&&sup.n<this.THIN) minus.push({pts:-this.THIN_PTS,text:`Only ${sup.n} cases in the warehouse${more}`,basis:'sheet',part:'Supply'});
+    if(sup.k==='now'&&sup.n<=this.LAST) minus.push({pts:way>0?-this.THIN_PTS:-this.LAST_PTS,text:`Only ${sup.n} case${sup.n===1?'':'s'} ${sup.where}${more}: not enough to list on`,basis:'sheet',part:'Supply'});
+    else if(sup.k==='now'&&sup.n<this.THIN) minus.push({pts:-this.THIN_PTS,text:`Only ${sup.n} cases ${sup.where}${more}`,basis:'sheet',part:'Supply'});
     else if(sup.k==='store') minus.push({pts:-2,text:'In the shops only: nothing in the warehouse',basis:'sheet',part:'Supply'}); else if(sup.k!=='now'&&sup.k!=='transit'&&sup.k!=='unknown') minus.push({pts:-8,text:sup.line,basis:'sheet',part:'Supply'});
+    // A region they already carry several of, at the side of their list, likely has all it needs (Martin, 18 Dec 2026: "if a
+    // list has 4 wines from Niagara, it is likely that they will not want any more"). A swap within it is still welcome,
+    // and a region that is the heart of the list (REGION_CORE of its wines or more) is depth they buy for, not a limit.
+    const full=sh.region&&nr>=this.REGION_FULL&&nr/Math.max(1,M.list().length)<this.REGION_CORE?`Their list already has ${nr} wines from ${sh.region}: they may want no more from there`:null;
+    if(full&&!fills.some(o=>o.swap)) minus.push({pts:-this.REGION_PTS,text:full,basis:'list',part:'Placement'});
     const clamp=x=>Math.max(0,Math.min(99,x)), last=sup.k==='now'&&sup.n<=this.LAST&&!way;
     let list=clamp(parts.reduce((a,p)=>a+p.pts,0)+minus.reduce((a,l)=>a+l.pts,0));
     if(last&&list>=M.LEAD){ minus.push({pts:M.LEAD-1-list,text:'Too little stock to lead with',basis:'sheet',part:'Supply'}); list=M.LEAD-1; }
@@ -217,7 +232,7 @@ const SellerFit = {
       gadd('access',1,fam?1:0.2,fam?`${sh.said||i.name}: a name guests order without help`:`${sh.said||'This wine'} needs a hand-sell`,'estimate');
       shared.forEach(x=>{ gadd(x.part,x.share,x.v,x.text,x.basis); if(x.more){ const L=G[x.part].lines; L[L.length-1].more=x.more; } });
       gp.forEach(p=>{ p.pts=Math.min(p.max,p.lines.reduce((a,l)=>a+l.pts,0)); p.lines.sort((a,b)=>b.pts-a.pts); });
-      const gminus=[]; let gs=clamp(gp.reduce((a,p)=>a+p.pts,0));
+      const gminus=[]; if(full&&!near) gminus.push({pts:-this.REGION_PTS,text:full,basis:'list',part:'Placement'}); let gs=clamp(gp.reduce((a,p)=>a+p.pts,0)+gminus.reduce((a,l)=>a+l.pts,0));
       if(last&&gs>=M.LEAD){ gminus.push({pts:M.LEAD-1-gs,text:'Too little stock to lead with',basis:'sheet',part:'Supply'}); gs=M.LEAD-1; }
       if(!sweet&&gt>this.GLASS_TOP&&gs>=M.LEAD){ gminus.push({pts:M.LEAD-1-gs,text:`Not the pour to lead with: at ${$(g)} it sits at the top of what they pour, and the volume is lower down`,basis:'estimate',part:'Price and profit'}); gs=M.LEAD-1; }
       btg={score:gs,word:M.word(gs),parts:gp,minus:gminus,strategy:B,thin,replaces:near?near.w:null,sums:{cost:i.price,glass:g,glasses:n,size:SellerMarket.glass().label,per,profit:gpg,bottle:gpg*n,margin,first:i.price?g/i.price:0,theirs:near?near.g:null}};
