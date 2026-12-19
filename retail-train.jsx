@@ -97,7 +97,137 @@ function _RWineLearn({sku,back,open}){ const T=useTheme(), L=useRetailLearn(), w
       <div style={{marginTop:16,display:'flex',gap:10,flexWrap:'wrap'}}><_RBtn primary testid="retail-wine-quiz" onClick={()=>setQuiz(true)}>{P.done?'Practise again':P.started?'Carry on':'Practise this wine'}</_RBtn><_RBtn onClick={()=>open(sku)} testid="retail-wine-card">Open its card</_RBtn></div></>}</div>
   </div>; }
 
-function RetailTrainTab({at,setAt,open,go}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), R=useRetailRange(), [all,setAll]=React.useState(false);
+/* ---- The Training dashboard, three mockups on trial (Carey, 19 Dec 2026: more visuals of progress, slick and easy to
+   read). `?look=a|b|c|current` or the switcher at the top picks one; each draws only RetailLearn.board(). ---- */
+const _rShort=c=>c.title.replace(/ wine$/,'');
+const _rStepPct=s=>s.passed?1:s.need?Math.min(1,s.first/s.need):0;
+/* A ring: whole, or in segments, each filled to its own share. */
+function _RRing({pct=0,segs,col,size=120,w=10,children,testid}){ const r=(size-w)/2, c=2*Math.PI*r, mid=size/2, gap=segs?Math.min(6,c/segs.length*0.12):0;
+  return <div data-testid={testid} style={{position:'relative',width:size,height:size,flexShrink:0}}>
+    <svg width={size} height={size} style={{transform:'rotate(-90deg)',display:'block'}} aria-hidden="true">
+      {segs?segs.map((f,i)=>{ const len=c/segs.length-gap, off=-(i*c/segs.length); return <g key={i}>
+        <circle cx={mid} cy={mid} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={w} strokeDasharray={`${len} ${c-len}`} strokeDashoffset={off}/>
+        {f>0&&<circle cx={mid} cy={mid} r={r} fill="none" stroke={col} strokeWidth={w} strokeDasharray={`${len*f} ${c-len*f}`} strokeDashoffset={off} style={{filter:`drop-shadow(0 0 6px ${_alpha(col,0.45)})`}}/>}</g>; })
+      :<><circle cx={mid} cy={mid} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={w}/>
+        {pct>0&&<circle cx={mid} cy={mid} r={r} fill="none" stroke={col} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${c*Math.min(1,pct)} ${c}`} style={{filter:`drop-shadow(0 0 6px ${_alpha(col,0.45)})`}}/>}</>}
+    </svg>
+    <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',padding:w+4}}>{children}</div></div>; }
+/* A figure with its caption. */
+function _RTile({n,label,sub,col,testid}){ const T=useTheme();
+  return <div data-testid={testid} style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 16px',fontFamily:C.P,minWidth:0}}>
+    <div style={{fontSize:28,fontWeight:300,color:col||T.ink,lineHeight:1.1}}>{n}</div>
+    <div data-cap style={{..._rCaps,fontSize:'11px',color:T.mid,marginTop:6}}>{label}</div>
+    {sub&&<div style={{fontSize:13,color:T.ink2,marginTop:4,lineHeight:1.35}}>{sub}</div>}</div>; }
+function _RTiles({B}){ return <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:10}}>
+  <_RTile testid="retail-stat-right" n={B.right.toLocaleString('en')} label="Questions right"/>
+  <_RTile testid="retail-stat-first" n={B.accuracy==null?'–':B.accuracy+'%'} label="Right first time" col={B.accuracy>=80?_R_OK:undefined}/>
+  <_RTile testid="retail-stat-fix" n={B.toFix} label="To get right" sub={B.toFix?'They come back first in your next round.':'Nothing missed and waiting.'}/>
+  <_RTile testid="retail-stat-wines" n={B.wines?`${B.learned}/${B.wines}`:'–'} label="Wines you can sell" sub={B.wines?null:'Tick wines in the catalogue to learn them.'}/></div>; }
+/* The one thing to do next, and why. */
+function _RNextCard({B,setAt}){ const T=useTheme(), acc=_rAcc(), g=B.gate, tgt=g?g.c:B.next, unread=tgt&&B.rows.find(r=>r.c.id===tgt.id&&r.P.read<r.P.lessons);
+  const why=unread?`Start with its ${_rPlural(unread.P.lessons,'short lesson')}, then the questions.`:g&&g.P.at?`${_rShort(g.c)} is holding your level: ${Math.min(g.P.at.first,g.P.at.need)} of ${g.P.at.need} right first time at ${RetailLearn.stepName(g.c.id,g.P.at.depth)}.`:'Every course is at Wine Master.';
+  const col=tgt&&tgt.kind?_rKindCol(T,tgt.kind):acc, gp=g&&g.P.at&&g.P.at.need?Math.min(1,g.P.at.first/g.P.at.need):0;
+  return <div data-testid="retail-next-card" style={{border:`1px solid ${_alpha(col,0.5)}`,background:`linear-gradient(120deg,${_alpha(col,0.16)},rgba(255,255,255,0.02) 70%)`,padding:'18px 20px',fontFamily:C.P,display:'flex',gap:18,alignItems:'center',flexWrap:'wrap'}}>
+    <div style={{flex:'1 1 260px',minWidth:0}}>
+      <div data-cap style={{..._rCaps,color:col}}>{B.nextName?`Next: ${B.nextName}`:'Up next'}</div>
+      <div style={{fontSize:20,fontWeight:400,color:T.ink,marginTop:6,lineHeight:1.3}}>{tgt?tgt.title:'All done'}</div>
+      <div style={{fontSize:14,color:T.ink2,marginTop:6,lineHeight:1.45}}>{why}</div>
+      {!unread&&g&&g.P.at&&<div aria-hidden="true" style={{height:4,background:'rgba(255,255,255,0.12)',marginTop:12,maxWidth:360}}><div style={{height:4,width:gp*100+'%',background:col,transition:'width .4s'}}/></div>}
+      {B.behind.length>1&&<div style={{fontSize:13,color:T.mid,marginTop:10}}>Also at {B.name}: {B.behind.slice(1).map(r=>_rShort(r.c)).join(', ')}</div>}</div>
+    {tgt&&<_RBtn primary testid="retail-train-next" onClick={()=>setAt({course:tgt.id})}>{unread?'Start':'Practise'} {_rShort(tgt)}</_RBtn>}</div>; }
+
+/* A: Steps. The level as six steps, then every course as a row of its five steps, each filled to how far it's got. */
+function _RMockSteps({B,setAt}){ const T=useTheme(), acc=_rAcc(), names=RetailLearn.STEPS.wine;
+  const row=r=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc;
+    return <div key={r.c.id} data-testid={'retail-course-row-'+r.c.id} role="button" tabIndex={0} onClick={()=>setAt({course:r.c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:r.c.id}); }} style={{padding:'12px 16px',borderTop:`1px solid ${_rLine}`,cursor:'pointer',fontFamily:C.P}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}>
+        <div style={{fontSize:16,fontWeight:500,color:T.ink}}><span aria-hidden="true" style={{display:'inline-block',width:8,height:8,borderRadius:4,background:col,marginRight:8,verticalAlign:'middle'}}/>{r.c.title}</div>
+        <div data-testid={'retail-course-level-'+r.c.id} style={{fontSize:13,color:r.P.level?T.ink:T.mid,fontWeight:500}}>{r.P.name}</div></div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:4,marginTop:8}}>{r.steps.map((s,i)=>{ const f=_rStepPct(s), here=!r.P.done&&i===r.P.level;
+        return <div key={i} title={`${names[i]}: ${s.first} of ${s.need||'–'} right first time`} style={{position:'relative',height:26,background:'rgba(255,255,255,0.05)',border:`1px solid ${here?col:'transparent'}`,overflow:'hidden'}}>
+          <div style={{position:'absolute',inset:0,width:f*100+'%',background:s.passed?col:_alpha(col,0.45)}}/>
+          <div style={{position:'relative',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'11px',fontWeight:600,color:s.passed?inkOn(col):f>0.5?T.ink:T.mid}}>{s.passed?'✓':s.total?`${Math.min(s.first,s.need)}/${s.need}`:''}</div></div>; })}</div></div>; };
+  return <div data-testid="retail-mock-a">
+    <div style={{display:'flex',flexWrap:'wrap',gap:'18px 40px',alignItems:'flex-end'}}>
+      <div><div data-cap style={{..._rCaps,color:T.mid}}>Your level</div>
+        <div data-testid="retail-train-level" style={{fontSize:44,fontWeight:300,color:T.ink,lineHeight:1.1,marginTop:4}}>{B.name}</div>
+        <div style={{fontSize:14,color:T.mid,marginTop:4}}>Level {B.level+1} of 6</div></div>
+      <div style={{flex:'1 1 320px'}}><_RLevels level={B.level} testid="retail-train-levels"/></div></div>
+    <div style={{marginTop:22}}><_RNextCard B={B} setAt={setAt}/></div>
+    <div style={{marginTop:16}}><_RTiles B={B}/></div>
+    <div data-testid="retail-train-basics" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',marginTop:16}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:4,padding:'14px 16px 10px'}}>{names.map(n=><div key={n} data-cap style={{..._rCaps,fontSize:'10px',letterSpacing:'0.06em',color:T.mid,lineHeight:1.3}}>{n}</div>)}</div>
+      {B.first.map(row)}
+      <div data-cap style={{..._rCaps,color:T.mid,padding:'18px 16px 6px',borderTop:`1px solid ${_rLine}`}}>Then these</div>
+      {B.rows.filter(r=>r.c.tier!=='first').map(row)}</div></div>; }
+
+/* B: Rings. A ring for each of the four first courses, a segment a step, filled as they go. */
+function _RMockRings({B,setAt}){ const T=useTheme(), acc=_rAcc();
+  const ring=(r,big)=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc, at=r.P.at;
+    return <div key={r.c.id} data-testid={'retail-course-row-'+r.c.id} role="button" tabIndex={0} onClick={()=>setAt({course:r.c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:r.c.id}); }} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,cursor:'pointer',fontFamily:C.P,padding:big?'18px 10px':'10px 6px',border:big?`1px solid ${_rLine}`:'none',background:big?'rgba(255,255,255,0.025)':'transparent',minWidth:0}}>
+      <_RRing segs={r.steps.map(_rStepPct)} col={col} size={big?150:84} w={big?12:7}>
+        {big?<><div data-testid={'retail-course-level-'+r.c.id} style={{fontSize:17,fontWeight:500,color:T.ink,lineHeight:1.15}}>{r.P.name}</div><div style={{fontSize:'11px',color:T.mid,marginTop:4}}>{r.P.level} of 5 steps</div></>
+          :<div data-testid={'retail-course-level-'+r.c.id} style={{fontSize:'11px',fontWeight:600,color:T.ink,lineHeight:1.15}}>{r.P.name}</div>}</_RRing>
+      <div style={{textAlign:'center'}}><div data-cap style={{..._rCaps,fontSize:big?'12px':'11px',color:col}}>{_rShort(r.c)}</div>
+        {big&&<div style={{fontSize:13,color:T.ink2,marginTop:6,lineHeight:1.4,maxWidth:190}}>{r.P.done?'Every step passed.':at&&at.total?`${Math.min(at.first,at.need)} of ${at.need} at ${RetailLearn.stepName(r.c.id,at.depth)}`:'More questions on the way.'}</div>}</div></div>; };
+  return <div data-testid="retail-mock-b">
+    <div style={{fontSize:30,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>You're <span data-testid="retail-train-level" style={{fontWeight:500}}>{B.name}</span>.{B.nextName&&<span style={{color:T.ink2}}> {B.nextName} is next.</span>}</div>
+    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:6,maxWidth:640,lineHeight:1.5}}>Each ring is a course in five steps. Your level is the lowest of the four, so lift the emptiest ring first.</div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,180px),1fr))',gap:12,marginTop:20}}>{B.first.map(r=>ring(r,true))}</div>
+    <div style={{marginTop:16}}><_RNextCard B={B} setAt={setAt}/></div>
+    <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr)',gap:16,marginTop:16}}>
+      <div style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 12px'}}>
+        <div data-cap style={{..._rCaps,color:T.mid,padding:'0 6px 6px'}}>Then these</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(96px,1fr))',gap:4}}>{B.rows.filter(r=>r.c.tier!=='first').map(r=>ring(r,false))}</div></div>
+      <_RTiles B={B}/></div></div>; }
+
+/* C: Journey. One road from Newcomer to Wine Master with each course standing where it has got to. */
+function _RMockJourney({B,setAt}){ const T=useTheme(), acc=_rAcc(), L=RetailLearn, N=L.LEVELS.length-1, x=f=>`${9+f*82}%`;
+  // Markers sit above the road; one too close to the last on its line goes up a line.
+  const lines=[]; const marks=B.first.slice().sort((a,b)=>a.frac-b.frac).map(r=>{ let k=0; while(lines[k]!=null&&r.frac-lines[k]<0.17) k++; lines[k]=r.frac; return {r,k}; });
+  const up=Math.max(1,lines.length);
+  return <div data-testid="retail-mock-c">
+    <div style={{fontSize:30,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Your level: <span data-testid="retail-train-level" style={{fontWeight:500}}>{B.name}</span></div>
+    <div data-testid="retail-journey" style={{position:'relative',height:56+up*34,marginTop:26,fontFamily:C.P}}>
+      <div style={{position:'absolute',left:'9%',right:'9%',bottom:38,height:4,background:'rgba(255,255,255,0.1)'}}/>
+      <div style={{position:'absolute',left:'9%',width:`${B.level/N*82}%`,bottom:38,height:4,background:acc,boxShadow:`0 0 12px ${_alpha(acc,0.6)}`}}/>
+      {L.LEVELS.map((n,i)=>{ const d=i===B.level?18:12; return <React.Fragment key={n}>
+        <div style={{position:'absolute',left:x(i/N),bottom:40-d/2,transform:'translateX(-50%)',width:d,height:d,borderRadius:'50%',background:i<=B.level?acc:'#1b1b1f',border:`2px solid ${i<=B.level?acc:'rgba(255,255,255,0.25)'}`,boxSizing:'border-box',boxShadow:i===B.level?`0 0 0 5px ${_alpha(acc,0.25)}`:'none'}}/>
+        <div data-cap style={{position:'absolute',left:x(i/N),top:'calc(100% - 22px)',transform:'translateX(-50%)',width:'18%',..._rCaps,fontSize:'10px',letterSpacing:'0.05em',color:i===B.level?T.ink:T.mid,fontWeight:i===B.level?600:500,textAlign:'center',lineHeight:1.2}}>{n}</div></React.Fragment>; })}
+      {marks.map(({r,k})=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc;
+        return <div key={r.c.id} role="button" tabIndex={0} onClick={()=>setAt({course:r.c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:r.c.id}); }} style={{position:'absolute',left:x(r.frac*5/N),bottom:42,transform:'translateX(-50%)',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center'}}>
+          <div data-pill style={{fontSize:'11px',fontWeight:600,color:inkOn(col),background:col,padding:'3px 8px',whiteSpace:'nowrap',letterSpacing:'0.04em'}}>{_rShort(r.c)}</div>
+          <div style={{width:2,height:k*34+6,background:_alpha(col,0.7)}}/></div>; })}</div>
+    <div style={{marginTop:40}}><_RNextCard B={B} setAt={setAt}/></div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,380px),1fr))',gap:16,marginTop:16,alignItems:'start'}}>
+      <div data-testid="retail-train-basics" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)'}}>
+        <div data-cap style={{..._rCaps,color:T.mid,padding:'16px 16px 10px'}}>{B.nextName?`To reach ${B.nextName}`:'Every course'}</div>
+        {B.rows.map(r=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc, there=r.c.tier==='first'&&r.P.level>B.level, at=r.P.at;
+          return <div key={r.c.id} data-testid={'retail-course-row-'+r.c.id} role="button" tabIndex={0} onClick={()=>setAt({course:r.c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:r.c.id}); }} style={{display:'flex',gap:12,alignItems:'center',padding:'11px 16px',borderTop:`1px solid ${_rLine}`,cursor:'pointer',fontFamily:C.P,opacity:r.c.tier==='first'?1:0.8}}>
+            <div style={{width:24,flexShrink:0,textAlign:'center',color:there?_R_OK:col,fontSize:16}}>{there||r.P.done?'✓':'●'}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:'flex',justifyContent:'space-between',gap:8,fontSize:15,color:T.ink}}><span style={{fontWeight:500}}>{r.c.title}</span><span data-testid={'retail-course-level-'+r.c.id} style={{fontSize:13,color:T.mid}}>{r.P.name}</span></div>
+              <div style={{display:'flex',gap:3,marginTop:7}}>{r.steps.map((s,i)=><div key={i} style={{flex:1,height:5,background:'rgba(255,255,255,0.1)'}}><div style={{height:5,width:_rStepPct(s)*100+'%',background:col}}/></div>)}</div>
+              <div style={{fontSize:12,color:T.mid,marginTop:5}}>{r.P.done?'Every step passed':there?`At ${r.P.name}: ahead of your level`:at&&at.total?`${Math.min(at.first,at.need)} of ${at.need} at ${L.stepName(r.c.id,at.depth)}`:'More questions on the way'}</div></div></div>; })}</div>
+      <_RTiles B={B}/></div></div>; }
+
+/* The wines the store carries, with how far this person can sell each. */
+function _RWinesCard({wines,setAt,go}){ const T=useTheme(), L=useRetailLearn(), [all,setAll]=React.useState(false), S=L.summary(), vis=all?wines:wines.slice(0,8);
+  return <div data-testid="retail-train-wines" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)'}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,padding:'16px 16px 12px'}}><div style={{..._rCaps,color:T.mid}}>The wines you carry</div>{wines.length>0&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{S.learned} of {wines.length} learned</div>}</div>
+    {!wines.length&&<div data-testid="retail-train-nowines" style={{padding:'0 16px 18px',fontFamily:C.P}}>
+      <div style={{fontSize:15,color:T.ink2,lineHeight:1.5}}>Each wine you tick in the catalogue gets a card here: what it is, who it is for, what to eat with it, and a few questions to practise.</div>
+      <div style={{marginTop:14}}><_RBtn small onClick={()=>go('catalogue',{})}>Open the catalogue</_RBtn></div></div>}
+    {vis.map(w=>{ const P=L.wineProgress(w), k=RetailCatalogue.kind(w);
+      return <div key={w.sku} data-testid="retail-train-wine" role="button" tabIndex={0} onClick={()=>setAt({wine:w.sku})} onKeyDown={e=>{ if(e.key==='Enter') setAt({wine:w.sku}); }} style={{display:'flex',alignItems:'center',gap:14,padding:'12px 16px',borderTop:`1px solid ${_rLine}`,cursor:'pointer',fontFamily:C.P,..._rRule(T,k)}}>
+        <div style={{flex:1,minWidth:0}}><div style={{fontSize:15,fontWeight:500,color:T.ink,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{w.name}</div><div style={{fontSize:13,color:T.mid,marginTop:2}}>{L.BUCKETS[L.bucket(w)].label} · {P.right} of {P.qs} right</div></div>
+        {P.done?<_RDone/>:<_RBtn small>{P.started?'Continue':'Learn it'}</_RBtn>}</div>; })}
+    {wines.length>8&&<div style={{padding:'12px 16px',borderTop:`1px solid ${_rLine}`}}><_RBtn small testid="retail-train-allwines" onClick={()=>setAll(!all)}>{all?'Show fewer':`Show all ${wines.length}`}</_RBtn></div>}</div>; }
+
+const _R_LOOKS=[['a','A · Steps'],['b','B · Rings'],['c','C · Journey'],['current','Current']];
+function _rLook(){ try { const v=new URLSearchParams(location.search).get('look'); return _R_LOOKS.some(l=>l[0]===v)?v:'a'; } catch(e){ return 'a'; } }
+
+function RetailTrainTab({at,setAt,open,go}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), R=useRetailRange(), [all,setAll]=React.useState(false), [look,setLook]=React.useState(_rLook);
   React.useEffect(()=>{ if(!L.loaded&&!L.loading) L.load(); },[]);
   if(!L.loaded) return <div data-testid="retail-train" style={{padding:'60px 0',textAlign:'center',fontFamily:C.P,fontSize:18,fontWeight:300,color:T.ink2}}>{L.error||'Opening your training…'}{L.error&&<div style={{marginTop:14}}><_RBtn onClick={()=>L.load()}>Try again</_RBtn></div>}</div>;
   const back=()=>setAt(null);
@@ -112,7 +242,15 @@ function RetailTrainTab({at,setAt,open,go}){ const T=useTheme(), acc=_rAcc(), L=
         <div style={{fontSize:13,color:T.mid,marginTop:6}}><span data-testid={'retail-course-level-'+c.id} style={{color:T.ink,fontWeight:500}}>{P.name}</span> · {P.read} of {P.lessons} lessons · {_rPlural(P.right,'question')} right</div>
         <div style={{marginTop:8}}><_RLevels small level={P.level} col={col}/></div></div>
       {P.done?<_RDone/>:<_RBtn small primary={S.next&&S.next.id===c.id}>{P.started?'Continue':'Start'}</_RBtn>}</div>; };
-  return <div data-testid="retail-train">
+  const pick=<div data-testid="retail-mock-pick" style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:22}}><span data-cap style={{..._rCaps,color:T.mid,marginRight:4}}>Mockup</span>{_R_LOOKS.map(([k,n])=><_RPill key={k} on={look===k} testid={'retail-look-'+k} onClick={()=>setLook(k)}>{n}</_RPill>)}</div>;
+  if(look!=='current'){ const B=L.board(), Mock=look==='b'?_RMockRings:look==='c'?_RMockJourney:_RMockSteps;
+    return <div data-testid="retail-train">{pick}
+      {L.error&&<div role="alert" data-testid="retail-train-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',marginBottom:12}}>{L.error}</div>}
+      <Mock B={B} setAt={setAt}/>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,440px),1fr))',gap:16,marginTop:16,alignItems:'start'}}>
+        <_RWinesCard wines={wines} setAt={setAt} go={go}/>
+        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5,padding:'4px 2px'}}>This is your own progress, {RetailCloud.user()}, not the store's. Every question is something a customer might say.</div></div></div>; }
+  return <div data-testid="retail-train">{pick}
     <div data-testid="retail-train-head" style={{fontSize:26,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Training. Your level: <span data-testid="retail-train-level" style={{fontWeight:500}}>{S.name}</span>{S.wines>0&&<span style={{color:T.ink2}}>, and you can sell <span style={{color:T.ink,fontWeight:500}}>{S.learned} of {S.wines}</span> of the wines you carry.</span>}{!S.wines&&'.'}</div>
     <div style={{marginTop:16}}><_RLevels level={S.level} testid="retail-train-levels"/></div>
     <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:12,maxWidth:640}}>This is your own progress, {RetailCloud.user()}, not the store's. Your level is the lowest of red, white, sparkling and rosé{S.nextName?`, so ${S.nextName} takes all four`:''}. Every question is something a customer might say.</div>

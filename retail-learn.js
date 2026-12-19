@@ -96,6 +96,17 @@ const RetailLearn = {
   /* A question as it is put on screen: its options in a new order, with which one is right. The first option of a
      written question is the right one. */
   deal(q, seed) { const order = this._shuffle(q.options.map((_, i) => i), q.id + ':' + seed); return { id: q.id, q: q.q, options: order.map((i) => q.options[i]), a: order.indexOf(0), why: q.why || '', about: q.about || null }; },
+  /* The Training dashboard's figures: each course with its level, how far it is towards Wine Master (`frac`, the steps
+     passed and the share of the next one) and every step's standing; the first course holding their level back (`gate`)
+     and all those at it (`behind`); and their answers across the basics. */
+  board() { const S = this.summary();
+    const rows = this.courses().map((c) => { const P = this.courseProgress(c.id), steps = [1, 2, 3, 4, 5].map((d) => this.step(c.id, d)), part = P.at && P.at.need ? Math.min(1, P.at.first / P.at.need) : 0;
+      return { c, P, steps, frac: Math.min(1, (P.level + (P.done ? 0 : part)) / this.DEPTHS) }; });
+    const first = rows.filter((r) => r.c.tier === 'first'), behind = first.filter((r) => r.P.level === S.level).sort((a, b) => a.frac - b.frac);
+    let right = 0, firstTime = 0, toFix = 0;
+    Object.keys(this.state).filter((k) => /^course:/.test(k)).forEach((k) => { const s = this.state[k] || {};
+      right += Object.keys(s.right || {}).length; firstTime += Object.keys(s.first || {}).length; toFix += Object.keys(s.miss || {}).filter((q) => !(s.right || {})[q]).length; });
+    return { ...S, rows, first, gate: behind[0] || null, behind, right, firstTime, toFix, accuracy: right ? Math.round(firstTime / right * 100) : null }; },
   /* What is left of a set for this person: not yet answered right. */
   left(key, qs) { const s = this.state[key] || this._blank(); return qs.filter((q) => !s.right[q.id]).length; },
   /* A round from a set, `n` at most and never padded with what they already know: up to `MISSED` questions they

@@ -10,7 +10,7 @@ const AROUND = { rings: [RING(0.5, 0, 0, 0, null, [0, 0, 0, 0, 0, 0], [0, 0, 0, 
   province: { pop: 14200000, households: 5490000, income: 91000, h_u40: 1000000, h_40: 1100000, h_70: 950000, h_100: 1200000, h_150: 650000, h_200: 590000, a_u20: 3100000, a_20: 2900000, a_35: 2800000, a_50: 2900000, a_65: 2600000 },
   outlets: [{ id: 'n1', name: 'LCBO', kind: 'store', city: 'Bancroft', address: '315 Hastings St N', lat: 45.07, lng: -77.855, km: 1.6 }, { id: 'n2', name: 'LCBO', city: 'Maynooth', address: '', lat: 45.23, lng: -77.94, km: 20.4 }],
   outlet_counts: [{ r: 0.5, n: 0 }, { r: 2, n: 1 }, { r: 5, n: 1 }, { r: 15, n: 1 }], outlets_known: 680 };
-async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND, learn = {}, bank = {} } = {}) {
+async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND, learn = {}, bank = {}, view = 'current' } = {}) {
   const learned = { ...learn }, errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], tiles = [], look = { used, cap: 10 };
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -31,7 +31,7 @@ async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 
   await page.route('**/tile.openstreetmap.org/**', (route) => { tiles.push(route.request().url()); return route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }); });
   if (vp) await page.setViewportSize(vp);
   if (signedIn) await page.addInitScript(() => { try { localStorage.setItem('vstore_login_v1', JSON.stringify({ user: 'carey', pass: 'grape-press-1' })); } catch (e) {} });
-  await page.goto('http://localhost:4173/store/');
+  await page.goto('http://localhost:4173/store/' + (view ? '?look=' + view : ''));
   await page.waitForSelector(signedIn ? '[data-testid=retail-catalogue]' : '[data-testid=retail-signin]');
   return { errors, kept, calls, tiles, learned };
 }
@@ -383,6 +383,25 @@ test('the question bank is written fairly: an id says its depth, and a question 
       for (const q of F[c]) { n++; expect(q.id, c).toMatch(new RegExp(`^${q.d}-[a-z0-9]{1,20}$`)); expect(seen.has(q.id), c + ' ' + q.id).toBe(false); seen.add(q.id); expect(q.o.length).toBe(4); expect(new Set(q.o.map((o) => o.toLowerCase())).size).toBe(4); expect(q.w.length).toBeGreaterThan(10);
         expect(q.q + q.o.join(' ') + q.w, c + ' ' + q.id).not.toMatch(/LCBO|Ontario|VQA|\$\d|dearest|dearer/); const len = q.o.map((o) => o.length); if (len[0] > Math.max(...len.slice(1))) longest++; } }
     if (n) expect(longest / n, 'picking the longest answer must not pass').toBeLessThan(0.5); }
+});
+
+test('the Training dashboard mockups: each draws every course and the person\'s level, opens a course, and fits a phone', async ({ page }) => {
+  const f = (d, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${d}-q${i}`, 1]));
+  const bank = Object.fromEntries(['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter'].map((c) => [c, BANK(c)]));
+  const red = { ...f(1, 10), ...f(2, 10), ...f(3, 4) }, white = { ...f(1, 10), ...f(2, 3) };
+  const learn = { 'course:red': { read: {}, right: red, first: red, miss: { '3-q9': 1 } }, 'course:white': { read: {}, right: white, first: white, miss: {} }, 'course:sparkling': { read: {}, right: f(1, 6), first: f(1, 6), miss: {} } };
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) for (const look of ['a', 'b', 'c']) {
+    const { errors } = await open(page, { vp, bank, learn, view: look });
+    await page.getByTestId('retail-tab-train').click(); await expect(page.getByTestId('retail-mock-' + look)).toBeVisible();
+    await expect(page.getByTestId('retail-mock-' + look).getByTestId('retail-train-level')).toContainText('Newcomer'); // rosé hasn't started, so the person is still a Newcomer
+    await expect(page.getByTestId('retail-course-level-red')).toContainText('Confident'); await expect(page.getByTestId('retail-course-level-white')).toContainText('Learner');
+    await expect(page.getByTestId('retail-next-card')).toContainText('Rosé'); // the course holding the level back
+    await expect(page.getByTestId('retail-stat-right')).toContainText('43'); await expect(page.getByTestId('retail-stat-fix')).toContainText('1');
+    for (const id of ['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter']) await expect(page.getByTestId('retail-course-row-' + id)).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `look ${look} fits ${vp.width}`).toBe(true);
+    await page.getByTestId('retail-course-row-red').click(); await expect(page.getByTestId('retail-course-red')).toBeVisible();
+    expect(errors).toEqual([]);
+  }
 });
 
 test('each wine carried has how to sell it, on its card and in Training, with its own questions', async ({ page }) => {
