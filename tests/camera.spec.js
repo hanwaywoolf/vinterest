@@ -19,12 +19,12 @@ test('the camera shows a gallery icon, and a fading "pick a photo" tip on the fi
   };
   expect([await visit(), await visit(), await visit(), await visit()]).toEqual([1, 1, 1, 0]);
 });
-test('the tip fades back to "Frame the wine label"', async ({ context, page }) => {
+test('the tip fades back to "frame its label"', async ({ context, page }) => {
   await stubNetwork(context);
   await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'uk' });
   await page.goto(`${BASE}/#camera`);
   await expect(page.locator('#root').getByText('Or pick a photo from your gallery')).toBeVisible();
-  await expect(page.locator('#root').getByText('Frame the wine label')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('#root').getByText('One bottle · frame its label')).toBeVisible({ timeout: 8000 });
 });
 
 test('the camera preview has a blank poster and appears once the picture arrives (no Android play button)', async ({ context, page }) => {
@@ -45,7 +45,7 @@ test('while the camera is asking for permission there is no video element at all
     navigator.mediaDevices.getUserMedia = (c) => new Promise((res, rej) => { window.__allowCamera = () => real(c).then(res, rej); });
   });
   await page.goto(`${BASE}/#camera`);
-  await expect(page.locator('#root')).toContainText('Frame the wine label');
+  await expect(page.locator('#root')).toContainText('frame its label');
   await expect(page.locator('#root video')).toHaveCount(0);
   await page.waitForFunction(() => typeof window.__allowCamera === 'function');
   await page.evaluate(() => window.__allowCamera());
@@ -64,7 +64,7 @@ test.describe('on a tall phone', () => {
     const shutter = page.getByLabel('Take photo');
     const gallery = page.getByRole('button', { name: 'Choose a photo from your gallery' });
     expect(await onScreen(shutter)).toBe(true);
-    await page.getByText('Wine List', { exact: true }).click();
+    await page.getByTestId('scan-mode-list').click();
     await expect(page.getByText('List prices in GBP')).toBeVisible();
     expect(await onScreen(shutter)).toBe(true);
     expect(await onScreen(gallery)).toBe(true);
@@ -92,7 +92,7 @@ test('a camera with a torch gets a toggle that switches it on and off, in Bottle
   await on.click();
   const off = page.getByRole('button', { name: 'Turn the torch off' });
   await expect(off).toHaveAttribute('aria-pressed', 'true');
-  await page.getByText('Wine List', { exact: true }).click();
+  await page.getByTestId('scan-mode-list').click();
   await off.click();
   await expect(on).toBeVisible();
   expect(await page.evaluate(() => window.__torch)).toEqual([true, false]);

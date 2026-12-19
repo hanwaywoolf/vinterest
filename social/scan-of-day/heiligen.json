@@ -1,0 +1,60 @@
+{
+  "slug": "heiligen",
+  "rating": 92,
+  "intro": [
+    {
+      "html": "A red with a splash of <b>white.</b>",
+      "sub": "Shiraz Viognier is an old Rhône trick: a little white Viognier fermented with the Shiraz lifts the perfume and softens the edges.",
+      "hold": 5.5
+    },
+    {
+      "html": "Grown on <b>500-million-year-old</b> soil.",
+      "sub": "Heathcote, in central Victoria, sits on deep red Cambrian earth. It's why its Shiraz comes out so dark and rich.",
+      "hold": 5.5
+    }
+  ],
+  "wine": {
+    "name": "Single Vineyard Shiraz Viognier",
+    "confidence": "high",
+    "alternative": "",
+    "producer": "Heiligen Ridge",
+    "vintage": 2025,
+    "region": "Heathcote",
+    "sub_region": null,
+    "country": "Australia",
+    "type": "red",
+    "grapes": [
+      "Shiraz",
+      "Viognier"
+    ],
+    "blend": true,
+    "grapes_basis": "label",
+    "body": 0.78,
+    "tannins": 0.55,
+    "acidity": 0.5,
+    "sweetness": 0.04,
+    "texture": null,
+    "effervescence": null,
+    "abv": null,
+    "tasting_notes": [
+      "Dark plum",
+      "Spice",
+      "Apricot blossom",
+      "Blackberry",
+      "Black pepper"
+    ],
+    "food_pairings": [
+      "Chargrilled steak",
+      "Roast lamb",
+      "Hard cheese"
+    ],
+    "price_usd": 20,
+    "description": "A single-vineyard Shiraz from Heathcote in central Victoria, fermented with a little Viognier: dark plum and spice, with apricot blossom on the nose."
+  },
+  "gen": {
+    "fact": "Fermenting Shiraz with a little white Viognier fixes its colour, so the wine ends up darker, not paler.",
+    "talk": [
+      "The apricot note is the Viognier: a white grape fermented in with the Shiraz, the way they do in Côte-Rôtie."
+    ]
+  }
+}

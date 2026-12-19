@@ -1039,6 +1039,9 @@ function WineDNAScreen({nav,back,showPro}){
                 <DnaTitle t={t} basisLine={basisLine}/>
                 <div data-testid="dna-intro" style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:-4}}>Your taste, worked out from the {WineDNA.noun(t.key,t.wines.length)} you've scanned and rated. The more you rate, the sharper it gets.</div>
                 {/* Your rules, then the portrait (DetailLevel): the decision first, the pictures, the written summary one tap away. */}
+                {/* Their year in wine as a picture to share (Wrapped): here all year once there's a card. */}
+                {Wrapped.ready()&&<div role="button" tabIndex={0} data-testid="dna-wrapped-link" onClick={()=>nav('wrapped')} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); nav('wrapped'); } }}
+                  style={{fontSize:14,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:-4}}>Share your {Wrapped.year()} in wine →</div>}
                 {(thin=>thin&&<div data-testid="dna-thin" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:-6}}>{thin}</div>)(WineDNA.thin(t))}
                 {/* Every section folds to one line under its header (CSH), remembered on the phone (Device.dnaCollapsed). */}
                 {(()=>{ const rules=WineDNA.rules(t,t.explore); return rules.length>0&&<>

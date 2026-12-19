@@ -2,13 +2,51 @@
   "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new.",
   "versions": [
     {
+      "v": "1.11.8",
+      "items": [
+        {
+          "icon": "star",
+          "title": "Your year in wine",
+          "text": "Your top grape, your bottle of the year and your taste in three words, as a picture to share. Ready once you've rated five wines this year.",
+          "open": {
+            "screen": "wrapped",
+            "label": "See my year"
+          }
+        },
+        {
+          "icon": "camera",
+          "title": "A clearer camera",
+          "text": "Label, Shelf, List and Search now sit in one row under the frame, so it's plain what the camera can read.",
+          "open": {
+            "camera": "bottle",
+            "label": "Open the camera"
+          }
+        },
+        {
+          "icon": "wine",
+          "title": "Buying is simpler",
+          "text": "When a partner shop has your bottle, the Shop tab shows that bottle and its price first.",
+          "open": null
+        },
+        {
+          "icon": "globe",
+          "title": "More places in the guide",
+          "text": "Heathcote and the Peloponnese join the region guide, so a Patras or Nemea now counts under its region.",
+          "open": null
+        }
+      ]
+    },
+    {
       "v": "1.11.7",
       "items": [
         {
           "icon": "search",
           "title": "Search a wine by name",
           "text": "No label to hand? Tap Search by name on the camera, pick the wine and its year, and see your match before you buy.",
-          "open": { "screen": "search", "label": "Search a wine" }
+          "open": {
+            "screen": "search",
+            "label": "Search a wine"
+          }
         },
         {
           "icon": "wine",
@@ -37,7 +75,10 @@
           "icon": "wine",
           "title": "A budget for the wine list",
           "text": "Your sommelier script now gives a restaurant price, worked out from what you spend in shops, with a tap to switch to the shop price.",
-          "open": { "screen": "profile", "label": "See my script" }
+          "open": {
+            "screen": "profile",
+            "label": "See my script"
+          }
         },
         {
           "icon": "star",
@@ -60,13 +101,19 @@
           "icon": "wine",
           "title": "Scan a whole shelf",
           "text": "Point the camera at a shop shelf and every bottle it can read comes back matched to your taste, best first. Two free shelf scans a month.",
-          "open": { "camera": "shelf", "label": "Try a shelf" }
+          "open": {
+            "camera": "shelf",
+            "label": "Try a shelf"
+          }
         },
         {
           "icon": "star",
           "title": "Your rating comes first",
           "text": "A bottle you've already rated now shows your rating, on a wine list, a shelf or its own page, with what we'd have predicted beside it.",
-          "open": { "screen": "mywines", "label": "See My Wines" }
+          "open": {
+            "screen": "mywines",
+            "label": "See My Wines"
+          }
         },
         {
           "icon": "bell",

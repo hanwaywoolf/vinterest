@@ -27,6 +27,8 @@ function useGalleryHint(live){
 /* A 1×1 transparent image: the camera preview's poster, so Android shows no play button. */
 const _BLANK_POSTER='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
+/* The scan screen's accent: brand crimson lifted for the dark camera view (the chosen mode, the frame's corners). */
+const _SCAN_PINK='#ff8fa3';
 function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   const [camLive,setCamLive]=React.useState(false);
   const galleryHint=useGalleryHint(camLive);
@@ -39,6 +41,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   const [mode,setMode]=React.useState(()=>{ if(onComplete) return 'bottle'; const m=Handoff.cameraMode.take();
     return m==='list'&&!Entitlement.listScanNeeds()?'list':m==='shelf'&&Entitlement.shelfLeft()>0?'shelf':'bottle'; }); // bottle | shelf | list
   const [camErr,setCamErr]=React.useState(false);
+  const [listAsk,setListAsk]=React.useState(false); // the sign-in sheet for List, signed out
   // The phone's torch, for dark restaurants: only offered when the camera says it has one (Android
   // Chrome does; iPhone Safari doesn't let a web page use it, so the button stays hidden there).
   const [torchOk,setTorchOk]=React.useState(false);
@@ -231,7 +234,9 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   function pickList(){
     const needs=Entitlement.listScanNeeds();
     if(!needs){ setMode('list'); return; }
-    if(needs==='signin'){ Handoff.accountIntent.set('listscan'); nav('account'); return; }
+    // Signed out: ask here, over the camera, and leave only when they choose to sign in. Tapping List
+    // used to jump straight to Profile, which read as the camera crashing.
+    if(needs==='signin'){ setListAsk(true); return; }
     if(showPro) showPro('wine-list');
   }
 
@@ -293,7 +298,11 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
           a list frame sized from the width (2:3) was taller than that space on tall phones and pushed
           the shutter off the bottom of the screen. */}
       <div style={{flex:1,minHeight:0,position:'relative',zIndex:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
-        <div ref={frameRef} data-testid="scan-frame" onPointerUp={tapFocus} style={{width:mode==='list'?'95%':'94%',height:'100%',position:'relative',cursor:'crosshair'}}>
+        {/* The frame takes the shape of what's being scanned (squarer for a label, wide for a shelf,
+            tall for a page), smaller than the space so the four modes under it are read at a glance. Plain
+            width and height, changed at once: animating the frame's size (it carries the 2000px dim
+            around it, over live video) crashed the page on a phone when List was tapped. */}
+        <div ref={frameRef} data-testid="scan-frame" onPointerUp={tapFocus} style={{...(mode==='list'?{width:'84%',height:'100%'}:mode==='shelf'?{width:'94%',height:'60%'}:{width:'70%',height:'80%'}),position:'relative',cursor:'crosshair'}}>
           {focusAt&&<div key={focusAt.k} data-testid="focus-ring" aria-hidden="true" style={{position:'absolute',zIndex:3,left:focusAt.x-34,top:focusAt.y-34,width:68,height:68,borderRadius:34,border:'2px solid #fff',boxShadow:'0 0 12px rgba(0,0,0,0.5)',pointerEvents:'none',animation:'vinFocus .9s ease-out forwards'}}><style>{'@keyframes vinFocus{0%{transform:scale(1.4);opacity:0}20%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}'}</style></div>}
           {/* Dim overlay outside frame */}
           <div style={{position:'absolute',top:0,left:0,right:0,bottom:0,boxShadow:'0 0 0 2000px rgba(0,0,0,0.52)',pointerEvents:'none',zIndex:1}}/>
@@ -303,24 +312,18 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
               position:'absolute',zIndex:2,
               [y?'bottom':'top']:-2,[x?'right':'left']:-2,
               width:48,height:48,
-              borderTop:y?'none':`3px solid ${C.cr}`,
-              borderBottom:y?`3px solid ${C.cr}`:'none',
-              borderLeft:x?'none':`3px solid ${C.cr}`,
-              borderRight:x?`3px solid ${C.cr}`:'none',
-              borderRadius:y?(x?'0 0 10px 0':'0 0 0 10px'):(x?'0 10px 0 0':'10px 0 0 0')
+              borderTop:y?'none':`3px solid ${_SCAN_PINK}`,
+              borderBottom:y?`3px solid ${_SCAN_PINK}`:'none',
+              borderLeft:x?'none':`3px solid ${_SCAN_PINK}`,
+              borderRight:x?`3px solid ${_SCAN_PINK}`:'none',
+              borderRadius:y?(x?'0 0 3px 0':'0 0 0 3px'):(x?'0 3px 0 0':'3px 0 0 0')
             }}/>
           ))}
-          {/* Instruction inside frame */}
-          <div style={{position:'absolute',bottom:16,left:0,right:0,textAlign:'center',zIndex:2}}>
-            <span role="status" style={{fontSize:16,color:galleryHint?'#fff':'rgba(255,255,255,0.7)',fontWeight:galleryHint?600:400,fontFamily:C.P,background:galleryHint?'rgba(139,26,47,0.85)':'rgba(0,0,0,0.48)',padding:'5px 14px',borderRadius:18,display:'inline-block',maxWidth:'calc(100% - 32px)',lineHeight:1.35,backdropFilter:'blur(4px)',transition:'background .4s, color .4s'}}>
-              {galleryHint?'Or pick a photo from your gallery ↓':mode==='list'?'Frame the wine list':mode==='shelf'?'Frame the bottles, close enough to read':'Frame the wine label'}
-            </span>
-          </div>
         </div>
       </div>
 
       {/* Bottom controls */}
-      <div style={{position:'relative',zIndex:3,padding:'0 20px 44px',display:'flex',flexDirection:'column',alignItems:'center',gap:20,flexShrink:0}}>
+      <div style={{position:'relative',zIndex:3,padding:'14px 16px 40px',display:'flex',flexDirection:'column',alignItems:'center',gap:14,flexShrink:0}}>
         {/* List currency picker — only relevant when scanning a wine list, e.g. while travelling */}
         {!onboarding&&mode==='list'&&(
           <div style={{position:'relative'}}>
@@ -340,17 +343,20 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
             )}
           </div>
         )}
-        {/* A bottle known by name, with no label to hand: WineSearchScreen (pwa-screens-search.jsx). */}
-        {!onboarding&&<div role="button" data-testid="search-by-name" onClick={()=>nav('search')} style={{display:'inline-flex',alignItems:'center',gap:8,padding:'8px 14px',borderRadius:20,background:'rgba(0,0,0,0.55)',backdropFilter:'blur(12px)',border:'1px solid rgba(255,255,255,0.25)',cursor:'pointer'}}>
-          <Icon n="search" sz={16} col="#fff"/>
-          <span style={{fontSize:15,fontWeight:600,color:'#fff',fontFamily:C.P}}>Search by name</span>
+        {/* The four ways in, as equal squared buttons: Label, Shelf and List set what the camera
+            reads; Search is for a bottle known by name with no label to hand (WineSearchScreen,
+            pwa-screens-search.jsx). Hidden during onboarding (one bottle only). Their text is in px:
+            four must fit across a 375px phone at any text size. */}
+        {!onboarding&&<div data-testid="scan-modes" style={{display:'flex',gap:8,width:'100%',maxWidth:460}}>
+          {[['bottle','Label',()=>setMode('bottle')],['shelf','Shelf',pickShelf],['list','List',pickList],['search','Search',()=>nav('search')]].map(([k,l,pick])=>{
+            const on=mode===k;
+            return <div key={k} role="button" data-testid={k==='search'?'search-by-name':'scan-mode-'+k} aria-pressed={k==='search'?undefined:on} aria-label={k==='search'?'Search by name':k==='list'?'Wine list':l} onClick={pick} style={{flex:1,padding:'15px 0 14px',borderRadius:2,textAlign:'center',background:on?_SCAN_PINK:'rgba(0,0,0,0.35)',border:`1px solid ${on?_SCAN_PINK:'rgba(255,255,255,0.32)'}`,fontSize:'12px',fontWeight:600,letterSpacing:'.18em',textTransform:'uppercase',color:on?'#2a0710':'#fff',fontFamily:C.P,cursor:'pointer',transition:'background .15s, color .15s',whiteSpace:'nowrap',backdropFilter:'blur(8px)'}}>{l}</div>;
+          })}
         </div>}
-        {/* Mode toggle — hidden during onboarding (bottle only) */}
-        {!onboarding&&<div style={{display:'inline-flex',background:'rgba(0,0,0,0.55)',borderRadius:10,overflow:'hidden',backdropFilter:'blur(12px)'}}>
-          {[['bottle','Bottle',()=>setMode('bottle')],['shelf','Shelf',pickShelf],['list','Wine List',pickList]].map(([k,l,pick])=>(
-            <div key={k} role="button" aria-pressed={mode===k} onClick={pick} style={{padding:'10px 17px',background:mode===k?C.cr:'transparent',fontSize:17,fontWeight:600,color:mode===k?'#fff':'rgba(255,255,255,0.45)',fontFamily:C.P,cursor:'pointer',transition:'background .15s',whiteSpace:'nowrap'}}>{l}</div>
-          ))}
-        </div>}
+        {/* One line saying what the chosen mode reads; the gallery tip takes its place on first visits. */}
+        <span role="status" data-testid="scan-caption" style={{fontSize:14,color:galleryHint?'#fff':'rgba(255,255,255,0.78)',fontWeight:galleryHint?600:400,fontFamily:C.P,textAlign:'center',lineHeight:1.35,textShadow:'0 1px 6px rgba(0,0,0,0.7)',transition:'color .4s'}}>
+          {galleryHint?'Or pick a photo from your gallery ↓':mode==='list'?'A wine list · frame the page':mode==='shelf'?'A shop shelf · frame the bottles up close':'One bottle · frame its label'}
+        </span>
         {/* Capture button, with a photo-library picker beside it */}
         <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:28,width:'100%'}}>
           {torchOk&&camLive
@@ -370,6 +376,14 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
         </div>
         <input ref={fileRef} type="file" accept="image/*" onChange={onPickFile} data-testid="scan-file" style={{display:'none'}}/>
       </div>
+      {listAsk&&<div data-testid="list-signin" onClick={()=>setListAsk(false)} style={{position:'absolute',inset:0,zIndex:20,background:'rgba(0,0,0,0.62)',display:'flex',alignItems:'flex-end'}}>
+        <div role="dialog" aria-label="Sign in to scan wine lists" onClick={e=>e.stopPropagation()} style={{width:'calc(100% - 20px)',margin:'0 10px calc(14px + env(safe-area-inset-bottom,0px))',boxSizing:'border-box',background:'#141414',border:'1px solid rgba(255,255,255,0.16)',borderRadius:4,padding:'22px 20px 18px',display:'flex',flexDirection:'column',gap:10}}>
+          <span style={{fontSize:19,fontWeight:600,color:'#fff',fontFamily:C.P}}>Sign in to scan wine lists</span>
+          <span style={{fontSize:15,color:'rgba(255,255,255,0.75)',fontFamily:C.P,lineHeight:1.45}}>Wine list scanning is part of Pro, which belongs to your account. Sign in first, then come back to the camera.</span>
+          <div role="button" data-testid="list-signin-go" onClick={()=>{ Handoff.accountIntent.set('listscan'); nav('account'); }} style={{marginTop:8,padding:'14px 0',borderRadius:2,textAlign:'center',background:_SCAN_PINK,color:'#2a0710',fontSize:15,fontWeight:600,fontFamily:C.P,cursor:'pointer'}}>Sign in</div>
+          <div role="button" onClick={()=>setListAsk(false)} style={{padding:'12px 0',textAlign:'center',color:'rgba(255,255,255,0.75)',fontSize:15,fontFamily:C.P,cursor:'pointer'}}>Not now</div>
+        </div>
+      </div>}
     </div>
   );
 }
