@@ -100,7 +100,7 @@ export const SELLER_ALL = [...TEAM_ALL.filter((f) => f !== 'team-app.jsx').flatM
 // file, so the bundle carries no restaurant's or agency's data), then Store's own modules and screens (retail-* in code, since Store and Shops are already modules). retail-store.js goes straight after
 // pwa-store.js: it keeps the shared Store in memory, so Vinterest Store never touches what /team/ or the consumer
 // app keep in this browser.
-export const RETAIL_SOURCES = ['retail-market.js', 'retail-catalogue.js', 'retail-cloud.js', 'retail-range.js', 'retail-around.js', 'retail-screens.jsx', 'retail-app.jsx'];
+export const RETAIL_SOURCES = ['retail-market.js', 'retail-catalogue.js', 'retail-cloud.js', 'retail-range.js', 'retail-around.js', 'retail-learn.js', 'retail-screens.jsx', 'retail-train.jsx', 'retail-app.jsx'];
 export const RETAIL_ALL = [...APP_SOURCES.filter((f) => f !== 'pwa-app.jsx').flatMap((f) => (f === 'pwa-store.js' ? [f, 'retail-store.js'] : [f])), ...RETAIL_SOURCES];
 
 // Copied into dist/ unchanged. Directories are copied recursively.

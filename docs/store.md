@@ -253,6 +253,33 @@ The tiles are OpenStreetMap's own (`tile.openstreetmap.org`), drawn dark and gre
 names and landmarks read quietly behind the pins. Its tile server is run by volunteers for light use and asks for the
 credit the map carries. Before real stores use Store, move to a paid tile host; `RetailAround.TILES` is the one line.
 
+## Training
+
+Carey, 19 Dec 2026: the people buying and selling wine in these stores are new to it, and it isn't their main job. Training is how to answer the customer in front of them: a wine for an occasion, a wine for a meal. It belongs to the person signed in, never to the store.
+
+Two layers, both on the Training tab (`RetailTrainTab` in `retail-train.jsx`, over `RetailLearn` in `retail-learn.js`):
+
+**The basics** (`data/retail-training.json`) are fixed, checked text with no call: red, white, sparkling and rosé first (`tier: first`), then fortified, dessert and orange (`second`), and At the counter (`counter`: how many bottles for a dinner, screw caps, a gift, the year on the label, how long an open bottle keeps). A course is two or three short lessons and four to seven questions, each written as something a customer says. The first option in the file is the right one and the app shuffles them (`deal`). They are not about the wines a store carries and name no market, wholesaler or price. The right answer is never much longer than the wrong ones, and is the longest about as often as chance (a test holds both: the first draft could be passed by picking the longest answer).
+
+**How to sell each wine** is built with no call from Vinny's reading of the catalogue. `RetailLearn.bucket(w)` puts a wine in one of 16 styles (`BUCKETS`: light, medium, full and sweet reds and whites, dry and sweet rosé and sparkling, dessert, sweet and dry fortified, orange) from its kind, body and sweetness. Each style carries what a customer asking for it says (`ask`), who it suits, what to eat with it and three occasions. `card(w)` is the selling card: Vinny's line to say, what it is in one sentence (`describe`), who it is for, what they might say, food, occasions, and the other wines of that style on the store's own shelf. `wineQs(w)` is up to four questions: which description is this wine, which wine answers a customer asking for its style (against wines of other styles, the store's own first), what to eat with it, and where it is from (left out when the name says it). The card is on every wine's card in the catalogue, so it helps with a wine they are only considering; practice opens once a wine is carried. Both say the reading is our estimate.
+
+A question counts once answered right; a miss costs nothing and the next round of five asks what is left first. A course is finished with every lesson read and every question right; a wine is learned with every question right.
+
+Progress is `retail_training` (migration `0029`: store, username, key, state; row-level security on with no policy), a row per `course:<id>` or `wine:<sku>` holding the lesson and question ids done. The Worker's `/store-api` ops are `learn` (the signed-in person's rows) and `learn_save` (one key; only known-shaped ids are kept). Nothing is kept on the device.
+
+The buying tools to come read the same table of styles: `RetailLearn.cover()` is which customers the range can answer today, so a gap in the range is a customer the store can't serve, and the training for a style and the reason to stock it are one thing.
+
+### Levels and the question bank
+
+Carey, 19 Dec 2026: a course had six questions asked five at a time, so a second round was one new question and four repeats. A course now never runs out, and what a person knows is a level.
+
+- **One bank for everyone.** `retail_questions` (migration `0030`, row-level security on with no policy) holds every question of every course, the same for all stores and people, so a question is written and paid for once. The Worker's `questions` op hands a course's questions to the app; `learn` also returns how many each course has at each depth. The few questions written by hand in `data/retail-training.json` are depth 1 and are what a course asks if the bank can't be reached.
+- **Five depths a course.** For a kind of wine: the basics, grapes and styles, places and labels, food and occasions, telling wines apart. At the counter has its own five. A banked question's id starts with its depth (`3-1x9k2f`), so a level can be read from progress alone.
+- **Six levels**: Newcomer, Learner, Confident, Advisor, Expert, Wine Master (`RetailLearn.LEVELS`). A depth is passed with `PASS` (10) questions there right first time, or every question there right. A course's level is the depths passed in a row. A person's level overall is the lowest of red, white, sparkling and rosé, so a Wine Master is one in all four.
+- **Rounds of five, never padded** (`RetailLearn.round`): up to `MISSED` (2) questions they missed before, then new ones at the depth they are working on, then deeper. A question already right is never asked again, so a short round is only what is left, and with nothing left the course says new ones are being added. A miss is saved (`miss`) so it comes back; right with no miss before it is `first`, which is what a level counts.
+- **Writing the bank** (`npm run store:questions`, `scripts/retail-questions.mjs`, billed): for each course and depth it asks for a batch (`prompts/retail-questions.txt`), drops any that repeat one already held, give the answer away by length, name a market or a price (`fair`), then has a second reader answer each blind with the options reordered (`prompts/retail-qcheck.txt`) and keeps only those it gets right and calls sound. Kept in `intake/store-training/questions.json`, saved after every batch. `--top-up` adds 20 wherever someone is within 10 of the end of a depth. `npm run store:questions:load` puts the file and the hand-written questions in the database; the Store questions workflow does the same from a `claude/` commit with `[store-questions]`, and tops up when run by hand with `top_up`. Both purposes run on the quick model unless `RETAIL_QUESTIONS_MODEL` is set. Measured: about half a cent a question with its check.
+- Not yet read by a person: Martin should read a sample of each course before a store relies on it. A question found wrong is switched off with `active = false`, never deleted, since progress points at its id.
+
 ## Not built yet
 
 - Buying suggestions and a fit score. With no sales, the likely first drivers are the range's gaps against the
