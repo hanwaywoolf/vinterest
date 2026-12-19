@@ -98,6 +98,8 @@ const CLAUDE_PURPOSE_LIMITS = {
   seller_prospect: 8192,   // seller-prospect.js SellerProspect.analyse — Seller's own reading of a prospect's printed list and menu: a style and shop price per wine, the list's pours for each dish (prompts/seller-prospect-*.txt)
   seller_wine: 8192,       // seller-vinny.js SellerVinny.write — the brief's pieces about the wine and the food (the wine, at the table, dish lines), on the quick model (prompts/seller-brief.txt)
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)
+  // Vinterest Store (retail-*.js, docs/store.md), open while it's a prototype like the team purposes:
+  retail_read: 8192,       // scripts/retail-read.mjs — Vinny's reading of a wholesale catalogue's wines from their names: colour, grapes, region, style, flavours and what sells it (prompts/retail-read.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
 
@@ -164,6 +166,8 @@ function modelFor(purpose, env, draft) {
   // The brief's pieces about the wine and the food were preferred from the quick model (Carey's ballot, 28 Nov 2026).
   if (purpose === "seller_wine") return env.SELLER_WINE_MODEL || TEAM_DRAFT_DEFAULT;
   if (purpose === "seller_read") return env.SELLER_READ_MODEL || TEAM_DRAFT_DEFAULT;
+  // Vinterest Store reads a catalogue on the quick model unless RETAIL_READ_MODEL says otherwise.
+  if (purpose === "retail_read") return env.RETAIL_READ_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
@@ -187,6 +191,8 @@ const ALLOWED_ORIGINS = [
   "https://test.vinterest.app", // the web app's test address (a custom domain on the vinterest Pages project)
   "https://vinterest.pages.dev",
   "https://demo.vinterest.team", // the teams demo (serveTeamDemo), a custom domain on this project
+  "https://vinterest.store", // Vinterest Store (docs/store.md), a custom domain on this project whose root opens /store/
+  "https://www.vinterest.store",
   "capacitor://localhost",
   "https://localhost"
 ];
@@ -265,6 +271,9 @@ export default {
       return Response.redirect(new URL("/team/" + url.search, url).toString(), 302);
     }
     // Vinterest Agency was Vinterest Seller, at /seller/, until 28 Nov 2026: an old link is sent on.
+    // vinterest.store is Vinterest Store: its root opens the app, and www goes to the bare domain.
+    if (url.hostname === "www.vinterest.store") return Response.redirect(`https://vinterest.store${url.pathname}${url.search}`, 301);
+    if (url.hostname === "vinterest.store" && (url.pathname === "/" || url.pathname === "/index.html")) return Response.redirect(`${url.origin}/store/${url.search}`, 302);
     if (url.pathname === "/seller" || url.pathname.startsWith("/seller/")) return Response.redirect(`${url.origin}/agency/${url.pathname.slice(8)}${url.search}`, 302);
     if (url.pathname === "/me") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -349,6 +358,11 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleAgencyFetch(request, env);
     }
+    if (url.pathname === "/store-api") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleStore(request, env);
+    }
     if (url.pathname === "/agency-api") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -392,6 +406,13 @@ export default {
 
     // Vinterest Agency added to a phone's home screen must open on the latest deploy: the page, its bundle, manifest and
     // version are never served from a cache (seller/index.html checks version.json when the app comes back on screen).
+    // Vinterest Store (docs/store.md) is served the same way: the page never from a cache, its hashed bundle kept.
+    if (url.pathname === "/store" || url.pathname.startsWith("/store/")) {
+      if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
+      const headers = new Headers(res.headers);
+      headers.set("Cache-Control", url.pathname.endsWith("/retail.js") && url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-store, must-revalidate");
+      return new Response(res.body, { status: res.status, headers });
+    }
     if (url.pathname === "/agency" || url.pathname.startsWith("/agency/")) {
       if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
       const headers = new Headers(res.headers);
@@ -607,14 +628,27 @@ async function fetchPublic(u, accept) {
    Rendering - Edit), such a page is opened in Cloudflare's headless browser and read as it was drawn. Only ever a
    fallback for a page that came back with nothing, after robots.txt has said yes; without the pair nothing changes. */
 const RENDER_UNDER = 200, RENDER_MS = 28000;
+/* Cloudflare's browser opens only so many pages a minute, and the site reader asks for several in a row (BlueBlood's
+   menu, wine list and sitemap pages, 14 Dec 2026, failed as often as they opened). A busy answer (429, or a 5xx) is
+   waited out once, for its Retry-After up to RENDER_WAIT_MS, and tried again. */
+const RENDER_TRIES = 2, RENDER_WAIT_MS = 8000;
 async function renderPage(env, u) {
+  let d = null;
+  for (let n = 0; n < RENDER_TRIES; n++) {
+    d = await renderOnce(env, u);
+    if (!d.busy || n === RENDER_TRIES - 1) break;
+    await new Promise(ok => setTimeout(ok, Math.min(RENDER_WAIT_MS, d.wait || RENDER_WAIT_MS)));
+  }
+  const { busy, wait, ...out } = d; return out;
+}
+async function renderOnce(env, u) {
   if (!env || !env.CF_ACCOUNT_ID || !env.CF_BROWSER_TOKEN) return { why: "unset" };
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), RENDER_MS);
   try {
     const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(String(env.CF_ACCOUNT_ID).trim())}/browser-rendering/content`, { method: "POST", signal: ctl.signal,
       headers: { authorization: "Bearer " + String(env.CF_BROWSER_TOKEN).trim(), "content-type": "application/json" },
       body: JSON.stringify({ url: u.href, rejectResourceTypes: ["image", "media", "font"], gotoOptions: { waitUntil: "networkidle2", timeout: 20000 } }) });
-    if (!r.ok) return { why: "status_" + r.status };
+    if (!r.ok) return { why: "status_" + r.status, busy: r.status === 429 || r.status >= 500, wait: (Number(r.headers.get("retry-after")) || 0) * 1000 };
     const j = await r.json(), res = j && j.result, html = typeof res === "string" ? res : res && (res.html || res.content);
     if (!j || j.success === false || typeof html !== "string") return { why: "answer" };
     const fin = publicUrl((j.meta && j.meta.finalUrl) || (res && res.meta && res.meta.finalUrl) || "", u.href);
@@ -666,6 +700,141 @@ function agencyBriefKeys(brief) {
   return [...(brief.venue ? [""] : []), ...others];
 }
 
+/* A note left in feedback is emailed to whoever reads it (Carey, 15 Dec 2026: an email to me when Martin leaves
+   feedback): the note, who left it and where, and a link. To FEEDBACK_TO (default carey@vinterest.app), never for a
+   note that person left themselves, and only where RESEND_API_KEY is set; a failure never fails the save. */
+export function feedbackEmail(env, n) {
+  const to = String(env.FEEDBACK_TO || "carey@vinterest.app").split(",").map((x) => x.trim()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x) && x.split("@")[0].toLowerCase() !== String(n.who || "").toLowerCase());
+  if (!to.length) return null;
+  const e = (x) => String(x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const name = String(n.who || "Someone").replace(/^./, (c) => c.toUpperCase()), where = (n.where || []).filter(([, v]) => v);
+  const place = (where.find(([k]) => k === "Tab") || where[0] || [])[1], link = /^https:\/\//.test(n.link || "") ? n.link : "https://vinterest.pages.dev/agency/";
+  const subject = `${name} left a note${place ? ` on ${place}` : ""}`.slice(0, 160);
+  const text = `${name} left a note${n.product ? ` in ${n.product}` : ""}:\n\n${n.note}\n\n${where.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nSee it here: ${link}`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#15110A;max-width:620px"><p style="margin:0 0 12px">${e(name)} left a note${n.product ? ` in ${e(n.product)}` : ""}:</p><blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #8B1A2F;background:#f6f2ee;white-space:pre-wrap">${e(n.note)}</blockquote>${where.length ? `<table style="font-size:14px;margin:0 0 16px;border-collapse:collapse">${where.map(([k, v]) => `<tr><td style="padding:2px 14px 2px 0;color:#6b6b72;vertical-align:top">${e(k)}</td><td style="padding:2px 0">${e(v)}</td></tr>`).join("")}</table>` : ""}<p style="margin:0"><a href="${e(link)}" style="display:inline-block;padding:11px 18px;background:#8B1A2F;color:#fff;text-decoration:none;font-weight:bold">See it</a></p></div>`;
+  return { to, subject, text, html };
+}
+async function sendFeedbackEmail(env, n) {
+  const msg = env.RESEND_API_KEY ? feedbackEmail(env, n) : null; if (!msg) return;
+  try { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ from: env.RESEND_FROM || "Vinterest <hello@vinterest.app>", ...msg }) });
+    if (!r.ok) console.warn("Resend refused a feedback email:", r.status); } catch (err) { console.warn("Resend couldn't be reached:", err && err.message); }
+}
+/* Vinterest Store's own space (docs/store.md "The store on the server"): POST /store-api keeps a store and the wines
+   it carries in Supabase (retail_stores, retail_range; migration 0024, row-level security on with no policy, so only
+   this Worker's server key reaches them). Behind the same sign-ins as Agency's shared space (AGENCY_USERS) while
+   there is one demo store: everyone who can sign in sees and edits it. A retailer's own account, seeing only its own
+   store, comes before a second store uses it. Ops: login (who, and the store), range (every wine the store carries),
+   set (one wine: carried or not, with its count, what the store pays and what it charges) and store (its name, city
+   and delivery region). Money is whatever the buyer typed, never a price of ours. */
+const STORE_SKU_RE = /^[A-Za-z0-9-]{1,24}$/, STORE_ID = "demo";
+// The wholesaler's own shop price for one wine (docs/store.md "The LCBO's shelf price"): its public product page, one
+// wine a tap, never in bulk. A reading is kept a week for everyone, and a store may ask for STORE_SHELF_DAILY new
+// ones in any 24 hours. The page's name comes from the site's own sitemap (scripts/retail-pages.mjs) and must end in
+// the SKU, so nothing else on the site can be asked for.
+const STORE_SHELF_BASE = "https://www.lcbo.com/en/";
+const STORE_SHELF_DAILY = 10;
+const STORE_MAP_KM = 60; // how far out the map on Your area shows the wholesaler's shops
+const STORE_SHELF_KEEP_MS = 7 * 24 * 3600 * 1000;
+const STORE_SHELF_TIMEOUT_MS = 12000;
+function shelfPriceIn(html) {
+  const m = /<meta[^>]+property="product:price:amount"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /itemprop="price"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /data-price-amount="([0-9]+(?:\.[0-9]+)?)"[^>]*data-price-type="finalPrice"/i.exec(html);
+  const n = m ? Math.round(Number(m[1]) * 100) / 100 : NaN; return Number.isFinite(n) && n > 0 && n < 100000 ? n : null;
+}
+async function shelfPriceFetch(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), STORE_SHELF_TIMEOUT_MS);
+  try { const r = await fetch(url, { headers: { accept: "text/html", "accept-language": "en-CA,en;q=0.8", "user-agent": "Mozilla/5.0 (compatible; VinterestStore/1.0; +https://vinterest.store)" }, redirect: "follow", signal: ctl.signal });
+    if (!r.ok) return { status: r.status }; return { status: 200, price: shelfPriceIn((await r.text()).slice(0, 1500000)) }; }
+  catch (e) { return { status: 0 }; } finally { clearTimeout(t); }
+}
+// Where a store is (docs/store.md "Your area"): its address placed on the map by OpenStreetMap's geocoder, the whole
+// address first and the postal code alone if that finds nothing. One request when an address is saved, never in bulk.
+const STORE_GEOCODER = "https://nominatim.openstreetmap.org/search";
+async function storePlace(q, postal, country) {
+  const ask = async (params) => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try { const r = await fetch(`${STORE_GEOCODER}?format=jsonv2&limit=1&countrycodes=${country}&${params}`, { headers: { accept: "application/json", "user-agent": "VinterestStore/1.0 (+https://vinterest.store)" }, signal: ctl.signal });
+      if (!r.ok) return null; const j = await r.json(), lat = Number(j && j[0] && j[0].lat), lng = Number(j && j[0] && j[0].lon); return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null; }
+    catch (e) { return null; } finally { clearTimeout(t); } };
+  return (q && await ask("q=" + encodeURIComponent(q))) || (postal && await ask("postalcode=" + encodeURIComponent(postal))) || null;
+}
+async function handleStore(request, env) {
+  const users = agencyUsers(env);
+  if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  const who = agencyUser(request, users);
+  if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
+  const raw = await request.text();
+  if (raw.length > 20000) return json(413, { error: "That is too large to save.", code: "body_too_large" });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
+  const fail = async (r) => json(502, { error: "The store couldn't be reached just now.", code: "db", detail: (await r.text().catch(() => "")).slice(0, 200) });
+  const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
+  // A typed amount: a number from 0 to 99,999.99, or nothing.
+  const money = (x) => { if (x === null || x === undefined || x === "") return null; const n = Math.round(Number(x) * 100) / 100; return Number.isFinite(n) && n >= 0 && n < 100000 ? n : undefined; };
+  const store = async () => { const r = await db(env, `retail_stores?id=eq.${STORE_ID}&select=id,name,address,city,postal,zone,lat,lng,updated_at`); if (!r.ok) return { fail: r }; return { row: (await r.json())[0] || null }; };
+  try {
+    if (b.op === "login") { const st = await store(); if (st.fail) return fail(st.fail); return json(200, { user: who, store: st.row }); }
+    if (b.op === "range") {
+      const st = await store(); if (st.fail) return fail(st.fail);
+      const r = await db(env, `retail_range?store_id=eq.${STORE_ID}&select=sku,count,cost,shelf,updated_by,updated_at&order=updated_at.desc&limit=5000`);
+      if (!r.ok) return fail(r);
+      // The shop prices already read, and how many new readings this store has asked for in the last day.
+      const sp = await db(env, "retail_shelf_prices?select=sku,price,url,fetched_at&order=fetched_at.desc&limit=5000"), shelf = sp.ok ? await sp.json() : [];
+      const u = await db(env, `retail_shelf_prices?store_id=eq.${STORE_ID}&fetched_at=gte.${encodeURIComponent(new Date(Date.now() - 24 * 3600 * 1000).toISOString())}&select=sku`), used = u.ok ? (await u.json()).length : 0;
+      return json(200, { user: who, store: st.row, range: await r.json(), shelf, lookups: { used, cap: STORE_SHELF_DAILY } });
+    }
+    if (b.op === "shelf") {
+      const sku = String(b.sku || ""), page = String(b.page || "");
+      if (!STORE_SKU_RE.test(sku) || !/^[a-z0-9-]{1,160}$/.test(page) || !page.endsWith("-" + sku)) return json(400, { error: "Bad request." });
+      const dayAgo = encodeURIComponent(new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+      const count = async () => { const u = await db(env, `retail_shelf_prices?store_id=eq.${STORE_ID}&fetched_at=gte.${dayAgo}&select=sku`); return u.ok ? (await u.json()).length : 0; };
+      const had = await db(env, `retail_shelf_prices?sku=eq.${encodeURIComponent(sku)}&select=sku,price,url,fetched_at`); if (!had.ok) return fail(had);
+      const row0 = (await had.json())[0];
+      if (row0 && Date.now() - Date.parse(row0.fetched_at) < STORE_SHELF_KEEP_MS) return json(200, { ok: true, row: row0, kept: true, lookups: { used: await count(), cap: STORE_SHELF_DAILY } });
+      const used = await count();
+      if (used >= STORE_SHELF_DAILY) return json(429, { error: `That's today's ${STORE_SHELF_DAILY} price lookups used. More open up tomorrow.`, code: "lookup_limit", lookups: { used, cap: STORE_SHELF_DAILY } });
+      const url = STORE_SHELF_BASE + page, got = await shelfPriceFetch(url);
+      if (got.status === 404) return json(404, { error: "That wine's page wasn't found.", code: "no_page" });
+      if (got.status !== 200) return json(502, { error: "The price couldn't be read just now.", code: "shelf_unreachable" });
+      if (got.price === null) return json(404, { error: "That wine's page shows no price.", code: "no_price" });
+      const row = { sku, price: got.price, url, store_id: STORE_ID, fetched_by: who, fetched_at: new Date().toISOString() };
+      const r = await db(env, "retail_shelf_prices?on_conflict=sku", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) });
+      return r.ok ? json(200, { ok: true, row: { sku, price: row.price, url, fetched_at: row.fetched_at }, lookups: { used: used + 1, cap: STORE_SHELF_DAILY } }) : fail(r);
+    }
+    if (b.op === "set") {
+      const sku = String(b.sku || ""); if (!STORE_SKU_RE.test(sku)) return json(400, { error: "Bad request." });
+      if (b.carried === false) { const r = await db(env, `retail_range?store_id=eq.${STORE_ID}&sku=eq.${encodeURIComponent(sku)}`, { method: "DELETE" }); return r.ok ? json(200, { ok: true, sku, carried: false }) : fail(r); }
+      const cost = money(b.cost), shelf = money(b.shelf), count = b.count === null || b.count === undefined || b.count === "" ? null : Math.round(Number(b.count));
+      if (cost === undefined || shelf === undefined || (count !== null && !(Number.isFinite(count) && count >= 0 && count < 100000))) return json(400, { error: "That count or price can't be saved." });
+      const row = { store_id: STORE_ID, sku, count, cost, shelf, updated_by: who, updated_at: new Date().toISOString() };
+      const r = await db(env, "retail_range?on_conflict=store_id,sku", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(row) });
+      return r.ok ? json(200, { ok: true, row: (await r.json())[0] || row }) : fail(r);
+    }
+    if (b.op === "store") {
+      const name = s(b.name, 120); if (!name) return json(400, { error: "A store needs a name." });
+      const zone = /^Z[0-9]$/.test(String(b.zone || "")) ? b.zone : null;
+      // A postal or zip code as typed, spaces and case tidied; which codes a market takes is the app's to say.
+      const postal = b.postal === undefined ? undefined : s(b.postal, 12).toUpperCase(); if (postal && !/^[A-Z0-9][A-Z0-9 -]{2,10}$/.test(postal)) return json(400, { error: "That postal code can't be saved." });
+      // An address or postal code is placed on the map as it is saved; one that can't be found leaves the store unplaced.
+      let at = {};
+      if (b.address !== undefined || postal !== undefined) { const country = /^[a-z]{2}$/.test(String(b.country || "")) ? b.country : "ca", addr = s(b.address, 200), city = s(b.city, 120), region = s(b.region, 40);
+        const q = addr || city ? [addr, city, region, postal].filter(Boolean).join(", ") : "", spot = addr || postal ? await storePlace(addr ? q : "", postal || "", country) : null; at = { lat: spot ? spot.lat : null, lng: spot ? spot.lng : null }; }
+      const r = await db(env, `retail_stores?id=eq.${STORE_ID}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ name, city: s(b.city, 120), ...(zone ? { zone } : {}), ...(b.address !== undefined ? { address: s(b.address, 200) } : {}), ...(postal !== undefined ? { postal } : {}), ...at, updated_at: new Date().toISOString() }) });
+      return r.ok ? json(200, { ok: true, store: (await r.json())[0] || null }) : fail(r);
+    }
+    if (b.op === "around") {
+      const st = await store(); if (st.fail) return fail(st.fail);
+      if (!st.row || st.row.lat == null || st.row.lng == null) return json(200, { placed: false, store: st.row });
+      const r = await db(env, "rpc/retail_around", { method: "POST", body: JSON.stringify({ p_lat: st.row.lat, p_lng: st.row.lng }) });
+      if (!r.ok) return fail(r);
+      const around = await r.json();
+      // Every shop near enough to be on the map, not only the nearest three; the page still works without them.
+      try { const m = await db(env, "rpc/retail_outlets_near", { method: "POST", body: JSON.stringify({ p_lat: st.row.lat, p_lng: st.row.lng, p_km: STORE_MAP_KM }) }); if (m.ok && around && typeof around === "object") around.outlets_map = await m.json(); } catch (e) {}
+      return json(200, { placed: true, store: st.row, around });
+    }
+    return json(400, { error: "Bad request." });
+  } catch (err) { return json(502, { error: "The store couldn't be reached just now.", code: "db" }); }
+}
 async function handleAgency(request, env) {
   const users = agencyUsers(env);
   // Set but unreadable is said plainly (smart quotes or a missing brace are easy to paste in): it would otherwise look switched off.
@@ -744,6 +913,8 @@ async function handleAgency(request, env) {
       const r = await db(env, "agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: s(b.tab, 40), target: s(b.target, 400), snippet: s(b.snippet, 400), context: ctx, added_by: who }) });
       if (!r.ok) return fail(r);
       const out = (await r.json())[0] || {};
+      await sendFeedbackEmail(env, { who, note, product: "Vinterest Agency", link: new URL("/agency/", request.url).href,
+        where: [["Tab", ctx.tabName || s(b.tab, 40)], ["Prospect", ctx.prospect], ["Agency", ctx.agency], ["Market", ctx.market], ["Bottle", ctx.bottle || ctx.wine], ["The words there", s(b.snippet, 400)]] });
       return json(200, { ok: true, id: out.id, created_at: out.created_at });
     }
     if (b.op === "feedback_list") {
@@ -785,6 +956,19 @@ async function handleAgency(request, env) {
         body: JSON.stringify({ agency, kind: "acclaim", key, value, updated_by: who, updated_at: new Date().toISOString() }) });
       if (!r.ok) return fail(r);
       return json(200, { value: pub(value), cached: false, ...(env.AGENCY_COSTS !== "0" ? { usage: found.usage } : {}) });
+    }
+    // What each person has seen of Vinny's walkthroughs (seller-tour.js): one row per username, theirs alone.
+    if (b.op === "seen_get") {
+      const r = await db(env, `agency_notes?agency=eq.all&kind=eq.seen&key=eq.${encodeURIComponent(who)}&select=value`);
+      if (!r.ok) return fail(r);
+      return json(200, { seen: ((await r.json())[0] || {}).value || null });
+    }
+    if (b.op === "seen_set") {
+      const v = b.value && typeof b.value === "object" && !Array.isArray(b.value) ? b.value : null, ok = (x) => x === undefined || (typeof x === "string" && x.length <= 40);
+      if (!v || !ok(v.updates) || !ok(v.feedback) || Object.keys(v).some((k) => !["updates", "feedback"].includes(k))) return json(400, { error: "Bad request." });
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ agency: "all", kind: "seen", key: who, value: v, updated_by: who, updated_at: new Date().toISOString() }) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
     }
     if (b.op === "notes_save") {
       const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;

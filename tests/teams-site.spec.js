@@ -341,7 +341,7 @@ for (const [slug, total, only] of [['eloise', 76, 64], ['princess-royal', 132, 9
     await expect(em).toHaveCSS('opacity', '1');
     await expect(page.locator('.cellar')).toHaveAttribute('data-mode', 'bottle', { timeout: 8000 });
     await expect(page.locator('.cellar-cap')).toContainText(`${only} are bottle only`);
-    await expect(page.locator('.cellar-grid i.pick')).toHaveCount(1, { timeout: 8000 });   // the dearest bottle-only wine names itself
+    await expect(page.locator('.cellar-grid i.pick')).toHaveCount(1, { timeout: 8000 });   // the most expensive bottle-only wine names itself
     await expect(page.locator('.cellar-pick')).toContainText('bottle only');
     const fact = page.locator('.pr-fact b').first(), want = await page.evaluate(() => document.querySelector('.pr-fact b').textContent);
     await page.locator('.pr-facts').scrollIntoViewIfNeeded();
@@ -520,7 +520,7 @@ test('the page generator reads a seed and drafts a page the build accepts', asyn
   // A list of non-alcoholic bottles and magnums doesn't bend the figures (The Princess Royal's has both).
   const b = analyse(read('data/team-princess-royal-list.json'), read('data/team-princess-royal.json'));
   expect(b.moves.find((m) => m.k === 'fizz').why).not.toMatch(/non-alc/i);
-  // The stories are chosen per restaurant. The Barbary's glass list is already dear bottles, so trading up tells nothing;
+  // The stories are chosen per restaurant. The Barbary's glass list is already expensive bottles, so trading up tells nothing;
   // its own stories are its mains cut for the table, a bottle priced at 5.4 glasses, and its bottles with age (by the week).
   const c = analyse(read('data/team-barbary-list.json'), read('data/team-barbary.json'));
   expect(c.moves.map((m) => [m.k, m.price, m.per || 'day'])).toEqual([['share', 65, 'day'], ['size', 20, 'day'], ['aged', 200, 'week'], ['fizz', 17, 'day']]);
@@ -628,17 +628,28 @@ test('the internal page lists every restaurant with its links and counts, and st
   const notes = page.locator('[data-notes="agency"]');
   await expect(notes).toContainText("What's new in Vinterest Agency"); await expect(notes.locator('#n-martin ol li')).toHaveCount(19);
   const shots = await notes.locator('img').evaluateAll((is) => is.map((i) => [i.getAttribute('src').slice(0, 23), i.alt.length > 20]));
-  expect(shots.length).toBe(10); for (const [src, alt] of shots) { expect(src).toBe('data:image/jpeg;base64,'); expect(alt).toBe(true); }
+  expect(shots.length).toBe(12); for (const [src, alt] of shots) { expect(src).toBe('data:image/jpeg;base64,'); expect(alt).toBe(true); }
   expect(await notes.evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);   // never a running cost or a model
   { const fs = require('node:fs'), path = require('node:path'), dist = path.join(__dirname, '..', 'site-teams-dist');
     expect(fs.existsSync(path.join(dist, 'internal'))).toBe(false); expect(fs.existsSync(path.join(dist, '_internal-notes.html'))).toBe(false); }
-  // Agency opens on Martin's list, then the agencies and prospects, the buying proposal and the release notes.
+  // Agency opens on the latest release notes (earlier posts folded under them), then Martin's list, the agencies and prospects and the buying proposal.
   await expect(page.locator('[data-view="agency"] > section')).toHaveCount(4);
-  expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['martin', 'agency-book', 'buying', 'agency-notes']);
+  expect(await page.locator('[data-view="agency"] > section').evaluateAll((ss) => ss.map((x) => x.id))).toEqual(['agency-notes', 'martin', 'agency-book', 'buying']);
   await expect(page.locator('#m-tasks ol > li')).toHaveCount(5); await expect(page.locator('#b-ask ol > li')).toHaveCount(6);
-  await expect(page.locator('[data-backlog] a')).toHaveCount(30); await expect(page.locator('[data-waiting]')).toHaveText('30');   // nothing answered where the notes can't be reached
+  await expect(page.locator('[data-backlog] a')).toHaveCount(23); await expect(page.locator('[data-waiting]')).toHaveText('23');   // 61 less the 38 the page itself says are settled; nothing answered where the notes can't be reached
+  await expect(page.locator('#agency-notes > .in-date')).toHaveCount(1); await expect(page.locator('#rn-older')).not.toHaveAttribute('open', ''); await expect(page.locator('#rn-older .in-date').first()).toBeHidden();
+  await page.locator('[data-filter] [data-f="closed"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(38); await expect(page.locator('[data-backlog] a').first()).toContainText('Read and answered, 11 December');
+  // The list is three kinds of group, tasks first; a row opens in place on the whole item, and from there shows where it is in the notes.
+  expect(await page.locator('[data-backlog] [data-group]').evaluateAll((gs) => gs.map((g) => g.getAttribute('data-group')))).toEqual(['do', 'test-2026-12-14', 'test-2026-12-11', 'decide']);
+  await page.locator('[data-group="decide"] > summary').click(); await page.locator('[data-backlog] a', { hasText: 'Thin stock' }).click();
+  const det = page.locator('[data-detail="n-martin li 6"]'); await expect(det).toContainText('One case left loses 12 points'); await expect(det).toContainText('From For Martin to check or decide');
+  await det.locator('.acts a').click(); await expect(page.locator('#rn-older')).toHaveAttribute('open', ''); await page.locator('[data-filter] [data-f="open"]').click();
+  expect(await page.locator('[data-backlog] [data-group]').evaluateAll((gs) => gs.map((g) => g.getAttribute('data-group') + (g.open ? ' open' : '')))).toEqual(['do open', 'test-2026-12-15 open', 'decide']);
+  await expect(page.locator('#m-tasks')).toBeHidden(); await expect(page.locator('#b-ask ol')).toBeHidden(); await page.locator('#b-ask .in-showall').click(); await expect(page.locator('#b-ask ol')).toBeVisible();
+  await expect(page.locator('#agency-notes > nav.in-jump a')).toHaveCount(2);   // the latest post and its list for Martin
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-view="agency"] *')].filter((e) => { const c = getComputedStyle(e); return [c.color, c.borderTopColor, c.backgroundColor].some((v) => /rgb\((232, 83, 107|139, 26, 47|176, 36, 64)\)/.test(v)); }).length)).toBe(0);   // gold, never crimson
   await expect(seller.locator('[data-agency]')).toHaveCount(2); await expect(seller).toContainText('Charton Hobbs'); await expect(seller.locator('tr[data-sample]')).toContainText('Eloise');
-  await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Driven', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
+  await expect(page.locator('#buying .in-bar .stops span')).toHaveText(['Value & Volume Driven', 'Consumer Led', 'Balanced & Curated', 'Quality & Discovery Driven', 'Prestige & Exclusivity Driven']);
   expect(await page.locator('[data-view="agency"]').evaluate((el) => /\$0\.\d|tokens?\b|Opus|Sonnet/i.test(el.textContent))).toBe(false);
   // A greeting by where the visitor is: Martin from Canada by Toronto's clock, Carey from the UK by London's, else none.
   const hi = async (country, at) => { const p = await page.context().newPage(); await p.clock.install({ time: new Date(at) });
@@ -668,19 +679,21 @@ test('a right click on the release notes leaves a note where it was made', async
     return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
   await page.goto(`${BASE}/internal`);
   const notes = page.locator('[data-notes="agency"]');
+  await page.locator('#rn-older > summary').click();   // the earlier posts, where these questions are
   // A note already left shows on its question, with who wrote it, and the bar counts it.
   const q1 = notes.locator('#n-martin ol > li').first();
   await expect(q1.locator('.in-said')).toContainText('Fine dining should weigh exclusivity at 20.'); await expect(q1.locator('.in-said')).toContainText('martin');
   await expect(page.locator('#in-notebar')).toContainText('1 open note'); await expect(page.locator('#in-notebar')).toContainText('Right-click');
   // Martin's list counts what is waiting, and the backlog shows each item with where it stands and the latest answer.
-  await expect(page.locator('[data-waiting]')).toHaveText('29'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
-  await expect(page.locator('[data-backlog] a')).toHaveCount(29);
+  await expect(page.locator('[data-waiting]')).toHaveText('22'); await expect(q1).toHaveAttribute('data-state', 'answered'); await expect(q1.locator('.in-reply')).toHaveText('Add to it');
+  await expect(page.locator('[data-backlog] a')).toHaveCount(22);
   await page.locator('[data-filter] [data-f="answered"]').click(); await expect(page.locator('[data-backlog] a')).toHaveCount(1);
   await expect(page.locator('[data-backlog] a')).toContainText('The weights by kind of restaurant'); await expect(page.locator('[data-backlog] a')).toContainText('Fine dining should weigh exclusivity at 20.');
   // The prospects in the shared space, a row each under the sample.
   await expect(page.locator('tr[data-prospect]')).toContainText('Fat Rabbit'); await expect(page.locator('tr[data-prospect]')).toContainText('92 wines');
   // A task takes an answer from its button, filed as a task.
-  const t2 = page.locator('#m-tasks ol > li').nth(1); await t2.locator('.in-reply').click();
+  const t2 = page.locator('#m-tasks ol > li').nth(1); await page.locator('[data-filter] [data-f="open"]').click(); await page.locator('[data-backlog] a', { hasText: 'Check Fat Rabbit' }).click();
+  const d2 = page.locator('[data-detail="m-tasks li 2"]'); await expect(d2).toContainText('Is the shortlist what you'); await d2.locator('[data-answer]').click();
   await expect(page.locator('[data-notebox]')).toContainText('Task 2: Check Fat Rabbit.'); await page.locator('[data-notebox] [data-cancel]').click();
   // A right click on the seventh question opens the box, naming it; an empty note isn't sent.
   const q7 = notes.locator('#n-martin ol > li').nth(6);
@@ -701,6 +714,10 @@ test('a right click on the release notes leaves a note where it was made', async
   await q1.locator('[data-done]').click(); await expect(q1).toHaveAttribute('data-state', 'closed'); await expect(q1.locator('.in-said .was')).toContainText('Fine dining should weigh'); await expect(q1.locator('[data-done]')).toHaveCount(0);
   expect(sent.find((b) => b.op === 'set')).toEqual({ op: 'set', id: kept[0].id, status: 'done' });
   await expect(notes.locator('#n-martin ol > li')).toHaveCount(19);   // the notes are never counted as questions
+  // A task with nothing more to say is closed with a reason, kept under it; one the page itself says is settled has no buttons.
+  await d2.locator('[data-shut]').click(); await expect(box).toContainText('Closing: Task 2'); await box.locator('textarea').fill('Checked on a call.'); await box.locator('button[type=submit]').click();
+  await expect(t2).toHaveAttribute('data-state', 'closed'); await expect(t2.locator('.in-said .was')).toContainText('Checked on a call.'); await expect(page.locator('[data-backlog] a', { hasText: 'Check Fat Rabbit' })).toHaveCount(0);
+  const t1 = page.locator('#m-tasks ol > li').first(); await expect(t1).toHaveAttribute('data-state', 'closed'); await expect(t1.locator('.in-st')).toContainText('Read and answered'); await expect(t1.locator('.in-reply')).toHaveCount(0);
 });
 
 // The internal page sits behind a username and password (the INTERNAL_USERS secret), at internal.vinterest.team.

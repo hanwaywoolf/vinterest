@@ -43,14 +43,18 @@ const SellerAim = {
     ['glass','A glass pour','Bottles that could go on by the glass come first.'],
     ['grow','Grow what they buy','More from the houses already on their list comes first.'],
     ['push','Our priorities','Your brand priorities, incentives and picks count for more.'],
-    ['one','One wine','One bottle to place, with two in reserve.']],
-  GLASS_SWAP:15, POUR:10, GROW_OURS:15, GROW:10, ONE:3,
+    ['one','One wine','One bottle to place, with two in reserve.'],
+    ['rebuild','Rebuilding the list','They are rewriting the list, for a new season or menu: swaps come first, and a pour of the same style can go beside theirs.']],
+  GLASS_SWAP:15, POUR:10, GROW_OURS:15, GROW:10, ONE:3, SWAP:12,
+  /* By the glass is where an agency makes its money (Martin, 11 Dec 2026), so on every aim but One wine a bottle that
+     can be poured by the glass counts for more in the order, up to GLASS_LEAN at a glass fit of 100. */
+  GLASS_LEAN:8,
   on(){ return SellerMatch.v2(); },
   get(){ let a=null; try{ a=SellerProspect.noted('aim'); }catch(e){} const id=this.on()&&a&&this.AIMS.some(x=>x[0]===a.id)?a.id:'fit'; return {id,wine:id==='one'&&a.wine||null}; },
   info(id=this.get().id){ const x=this.AIMS.find(a=>a[0]===id)||this.AIMS[0]; return {id:x[0],label:x[1],line:x[2]}; },
   set(id,wine){ if(!this.AIMS.some(x=>x[0]===id)) return; SellerProspect.note('aim',id==='fit'?null:{id,...(id==='one'&&wine?{wine}:{})}); SellerMatch._tell(); },
   /* How the shortlist's order is said, in a few words. */
-  order(){ const a=this.get(); return a.id==='fit'?'Best fit first.':a.id==='one'?'The one to place first, then two in reserve.':`In order for this visit: ${this.info().label.toLowerCase()}.`; },
+  order(){ const a=this.get(); return a.id==='fit'?'Best fit first, glass pours a little ahead.':a.id==='one'?'The one to place first, then two in reserve.':`In order for this visit: ${this.info().label.toLowerCase()}.`; },
   /* The one wine: the rep's choice, else whatever ranks first. */
   theOne(){ const a=this.get(); if(a.id!=='one') return null; if(a.wine&&SellerMatch.canShort(a.wine)) return a.wine; const f=SellerMatch._ranked({id:'fit'})[0]; return f?f.item.id:null; },
   /* What a bottle earns towards the order: fit and Agency Priority in their shares, then what the aim adds. */
@@ -58,5 +62,7 @@ const SellerAim = {
     if(aim.id==='glass'){ const g=f.fills.find(o=>o.kind==='glass'); if(g){ plus=g.swap?this.GLASS_SWAP:this.POUR; why=g.swap?'A glass swap':'Could pour by the glass'; } }
     if(aim.id==='grow'&&f.house){ const ours=SellerMatch.ours().some(o=>o.wine.id===f.house.id); plus=ours?this.GROW_OURS:this.GROW; why=ours?'A house they buy from us':'A house already on their list'; }
     if(aim.id==='one'&&aim.wine&&f.item.id===aim.wine){ plus=1000; why='The one to place'; }
+    if(aim.id==='rebuild'){ const sw=f.fills.find(o=>o.swap||o.kind==='swap'); if(sw){ plus=this.SWAP; why=sw.kind==='glass'?'A glass swap':'A swap on their list'; } }
+    if(aim.id!=='one'&&aim.id!=='glass'&&f.btg&&f.btg.score){ plus+=this.GLASS_LEAN*f.btg.score/100; if(!why&&f.btg.score>=SellerMatch.SHOW) why='Could pour by the glass'; }
     return {rank:base+plus,base:Math.round(base),share,priority:pri,plus,why}; },
 };

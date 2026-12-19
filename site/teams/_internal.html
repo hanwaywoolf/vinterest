@@ -30,6 +30,7 @@ body.in { background: var(--dark); color: #fff; }
 .in-foot { color: var(--dim); font-weight: 300; font-size: 14px; padding: 18px 0 70px; line-height: 1.6; } .in-foot code { color: #fff; }
 .in-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .in-pad { padding: 18px 24px 4px; margin: 0; }
 .in-n { padding: 26px 24px 8px; border-top: 1px solid var(--dline); scroll-margin-top: 20px; } .in-n:first-of-type { border-top: 0; }
+.in-date { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 30px 24px 4px; border-top: 2px solid var(--neon); scroll-margin-top: 20px; } .in-date h3 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--neon); margin: 0; font-weight: 600; } .in-date a { font-size: 12px; color: var(--dim); }
 .in-n h3 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 6px; } .in-lead { color: var(--dim); font-weight: 300; font-size: 15px; margin: 0 0 18px; max-width: 60em; line-height: 1.55; }
 .in-two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 28px; align-items: start; margin: 0 0 26px; }
 .in-n figure { margin: 0; } .in-n figure img { display: block; width: 100%; height: auto; border: 1px solid var(--dline); background: #000; } .in-n figcaption { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-top: 8px; }
@@ -44,6 +45,8 @@ body.in { background: var(--dark); color: #fff; }
 .in-nav { display: flex; gap: 0; border: 1px solid var(--dline); } .in-nav a { color: var(--dim); font: 500 12px/1 Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 12px 20px; text-decoration: none; } .in-nav a:hover { color: #fff; } .in-nav a[aria-current=page] { background: #e0b64a; color: #111; }
 .in-top .wrap > .in-tag { margin-left: auto; } @media (max-width: 700px) { .in-top .in-tag { display: none; } .in-nav a { padding: 12px 14px; } }
 .in-hero.slim { padding: 40px 0 0; } .in-view-h { padding: 30px 0 8px; } .in-view-h h1 { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 0 0 12px; } .in-view-h h1 em { font-style: normal; color: var(--neon); } .in-view-h p { color: var(--dim); font-weight: 300; font-size: 17px; max-width: 46em; margin: 0; }
+/* The internal pages wear the console's gold, never Vinterest's crimson (Carey, 15 Dec 2026). */
+body.in { --neon: #e0b64a; --cr: #e0b64a; --cr-l: #e0b64a; --cr-soft: rgba(224, 182, 74, .1); }
 /* Martin's list: what is waiting on him, what to read, and every item asked of him with what he said. */
 .in-desk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--dline); border-top: 1px solid var(--dline); border-bottom: 1px solid var(--dline); } .in-desk3 > div { background: var(--dark); padding: 18px 24px 20px; min-width: 0; }
 .in-desk3 h3 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e0b64a; font-weight: 500; margin: 0 0 10px; } .in-desk3 b.big { display: block; font-size: 34px; font-weight: 600; line-height: 1; margin: 0 0 6px; } .in-desk3 p { margin: 0 0 8px; color: var(--dim); font-weight: 300; font-size: 14px; line-height: 1.5; }
@@ -52,8 +55,18 @@ body.in { background: var(--dark); color: #fff; }
 .in-back { margin: 12px 24px 24px; border: 1px solid var(--dline); } .in-back a { display: grid; grid-template-columns: 84px minmax(0, 5fr) minmax(0, 6fr) 160px; gap: 14px; align-items: baseline; padding: 12px 14px; border-top: 1px solid var(--dline); color: #fff; text-decoration: none; font-size: 15px; font-weight: 300; line-height: 1.45; } .in-back a:first-child { border-top: 0; } .in-back a:hover { background: rgba(255,255,255,.04); }
 .in-back .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); } .in-back .r { color: var(--dim); overflow-wrap: anywhere; } .in-back .r b { color: #fff; font-weight: 400; } .in-back .none { padding: 14px; color: var(--dim); font-weight: 300; font-size: 14px; }
 .in-st { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; white-space: nowrap; } .in-st.open { color: #e0b64a; } .in-st.answered { color: #7fd69a; } .in-st.closed { color: var(--dim); }
-.in-ask ol li .in-st { display: block; margin-top: 10px; } .in-reply { display: inline-block; margin-top: 10px; background: none; border: 1px solid #e0b64a; color: #e0b64a; font: 500 11px/1 Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 9px 12px; cursor: pointer; } .in-reply:hover { background: #e0b64a; color: #111; }
-.in-said div.was { opacity: .6; } .in-ask.one ol { grid-template-columns: 1fr; } .in-ask.one ol li:first-child { grid-column: auto; }
+.in-ask ol li .in-st { display: block; margin-top: 10px; white-space: normal; } .in-ask ol li[data-state=closed] { opacity: .55; } .in-reply.shut { margin-left: 8px; border-color: var(--dline); color: var(--dim); }
+.in-older > summary { cursor: pointer; list-style: none; margin: 8px 24px 24px; padding: 14px 16px; border: 1px solid var(--dline); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #e0b64a; } .in-older > summary::-webkit-details-marker { display: none; } .in-older[open] > summary { color: var(--dim); } .in-reply { display: inline-block; margin-top: 10px; background: none; border: 1px solid #e0b64a; color: #e0b64a; font: 500 11px/1 Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 9px 12px; cursor: pointer; } .in-reply:hover { background: #e0b64a; color: #111; }
+.in-said div.was { opacity: .6; }
+/* Your list: three groups, each folding; a row opens in place on everything about it. */
+.in-grp { border: 1px solid var(--dline); margin: 0 0 12px; } .in-grp > summary { cursor: pointer; list-style: none; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; padding: 14px 16px; } .in-grp > summary::-webkit-details-marker { display: none; }
+.in-grp > summary b { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e0b64a; font-weight: 500; } .in-grp > summary span { color: var(--dim); font-size: 14px; font-weight: 300; flex: 1; min-width: 12em; } .in-grp > summary i { font-style: normal; color: #fff; font-size: 14px; font-weight: 500; } .in-grp > summary::after { content: "+"; color: #e0b64a; font-size: 18px; line-height: 1; } .in-grp[open] > summary::after { content: "\2212"; }
+.in-back { border: 0; } .in-back .in-grp a { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 150px 14px; border-top: 1px solid var(--dline); } .in-back .in-grp a:first-child { border-top: 1px solid var(--dline); } .in-back a .k { display: none; } .in-back a::after { content: "\203A"; color: #e0b64a; font-size: 18px; line-height: 1; } .in-back a[aria-expanded=true]::after { transform: rotate(90deg); } .in-back a[aria-expanded=true] { background: rgba(224,182,74,.06); } .in-back a[aria-expanded=true] .t { font-weight: 500; }
+.in-det { padding: 4px 16px 18px; background: rgba(224,182,74,.06); border-left: 2px solid #e0b64a; } .in-det .what { font-size: 16px; font-weight: 300; line-height: 1.55; color: #fff; max-width: 60em; } .in-det .what b { font-weight: 500; } .in-det table { margin: 10px 0; font-size: 13px; border-collapse: collapse; } .in-det td, .in-det th { padding: 4px 10px 4px 0; text-align: left; font-weight: 300; } .in-det th { color: var(--dim); }
+.in-det .from { display: block; margin: 8px 0 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); } .in-det .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .in-det .acts .in-reply.go { background: #e0b64a; color: #111; } .in-det .acts a { all: unset; cursor: pointer; margin-left: 6px; color: var(--dim); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; } .in-det .acts a::after { content: none; }
+.in-steps { margin: 0; padding: 0; list-style: none; counter-reset: st; } .in-desk3 .in-steps li { counter-increment: st; padding: 0 0 8px 26px; position: relative; color: #fff; } .in-steps li::before { content: counter(st); position: absolute; left: 0; color: #e0b64a; font-weight: 600; }
+#m-tasks { display: none; } .in-ask.settled ol { display: none; } .in-ask.settled.shown ol { display: grid; } .in-showall { background: none; border: 0; padding: 0; margin: 0 24px 20px; color: #e0b64a; font: 500 11px/1 Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+@media (max-width: 900px) { .in-back .in-grp a { grid-template-columns: 1fr 14px; } .in-back .in-grp a .r, .in-back .in-grp a .in-st { grid-column: 1; } } .in-ask.one ol { grid-template-columns: 1fr; } .in-ask.one ol li:first-child { grid-column: auto; }
 /* Agencies and prospects. */
 .in-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--dline); border-top: 1px solid var(--dline); } .in-book > div { background: var(--dark); padding: 18px 24px 20px; } .in-book h3 { font-size: 20px; font-weight: 700; margin: 0 0 2px; } .in-book p { margin: 0 0 12px; color: var(--dim); font-weight: 300; font-size: 14px; }
 .in-book dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; } .in-book dt { font-size: 24px; font-weight: 600; line-height: 1.1; } .in-book dd { margin: 4px 0 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
@@ -92,11 +105,11 @@ body.in { background: var(--dark); color: #fff; }
     <div class="eyebrow" id="in-hi" data-default="Restaurants and demos">Restaurants and demos</div>
   </section>
   <!--view:agency--><div data-view="agency">
-    <div class="in-view-h"><h1>Agency, <em>in one place.</em></h1><p>What's waiting on Martin, the agencies and the prospects loaded so far, what we're proposing next and what has shipped. Restaurants and their Teams demos are on the Teams page.</p></div>
+    <div class="in-view-h"><h1>Agency, <em>in one place.</em></h1><p>What changed most recently, what's waiting on Martin, the agencies and the prospects loaded so far, and what we're proposing next. Restaurants and their Teams demos are on the Teams page.</p></div>
+    %%NOTES%%
     %%DESK%%
     %%BOOK%%
     %%BUYING%%
-    %%NOTES%%
   </div><!--/view:agency-->
   <!--view:teams--><div data-view="teams">
     <div class="in-view-h"><h1>Every restaurant, <em>in one place.</em></h1>
@@ -131,7 +144,7 @@ body.in { background: var(--dark); color: #fff; }
 // Martin's list at the top counts them and lists them. Where the route isn't there, the items show as waiting.
 (function () {
   var root = document.querySelector('[data-view="agency"]'); if (!root || !root.querySelector('[data-notes]')) return;
-  var UNITS = 'li, figure, h3, h2, .in-lead, .in-stats > div', HOLD_MS = 650, MOVE = 10, notes = [], me = '', box = null, live = false, filter = 'open';
+  var UNITS = 'li, figure, h3, h2, .in-lead, .in-stats > div', HOLD_MS = 650, MOVE = 10, notes = [], me = '', box = null, live = false, filter = 'open', openItem = '', openGrp = {};
   var say = function (el) { return String((el && el.textContent) || '').replace(/\s+/g, ' ').trim(); };
   var api = function (body) { return fetch('/api/internal-notes', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "That didn't work just now."); return j; }); }); };
@@ -167,36 +180,63 @@ body.in { background: var(--dark); color: #fff; }
       var inside = kind(u) === 'figure' || kind(u) === 'li' || kind(u) === 'stat'; (inside ? u : u.parentNode).insertBefore(said, inside ? null : u.nextSibling); });
     // The backlog: every task and question, where it stands and the latest answer.
     var tally = { open: 0, answered: 0, closed: 0 }, rows = [];
-    asks.forEach(function (u) { var mine = by[keyOf(u)] || [], state = !mine.length ? 'open' : mine.some(function (n) { return n.status === 'open'; }) ? 'answered' : 'closed', last = mine[mine.length - 1];
+    asks.forEach(function (u) { var mine = by[keyOf(u)] || [], fixed = u.getAttribute('data-closed'), state = fixed != null ? 'closed' : !mine.length ? 'open' : mine.some(function (n) { return n.status === 'open'; }) ? 'answered' : 'closed', last = mine[mine.length - 1];
       tally[state]++; u.setAttribute('data-state', state);
-      var st = document.createElement('span'); st.className = 'in-st ' + state; st.textContent = LABEL[state]; u.appendChild(st);
-      if (live) { var go = document.createElement('button'); go.type = 'button'; go.className = 'in-reply'; go.textContent = mine.length ? 'Add to it' : 'Answer'; go.onclick = function () { ask(u); }; u.appendChild(go); }
-      rows.push({ u: u, state: state, last: last }); });
-    if (back) { back.textContent = ''; var show = rows.filter(function (r) { return filter === 'all' || r.state === filter; });
-      show.forEach(function (r) { var a = document.createElement('a'), task = group(r.u) === 'm-tasks'; a.href = '#'; a.setAttribute('data-item', keyOf(r.u)); a.setAttribute('data-state', r.state);
-        a.innerHTML = '<span class="k"></span><span class="t"></span><span class="r"></span><span class="in-st ' + r.state + '"></span>';
-        a.children[0].textContent = task ? 'Task' : section(r.u) === 'Questions for Martin' ? 'Buying' : 'Scoring'; a.children[1].textContent = say(r.u.querySelector('b')).replace(/\.$/, '');
-        if (r.last) { var w = document.createElement('b'); w.textContent = (r.last.added_by || 'Someone') + ', ' + when(r.last.created_at) + ': '; a.children[2].appendChild(w); a.children[2].appendChild(document.createTextNode(r.last.note.length > 150 ? r.last.note.slice(0, 147) + '…' : r.last.note)); }
-        a.children[3].textContent = LABEL[r.state];
-        a.onclick = function (e) { e.preventDefault(); r.u.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
-        back.appendChild(a); });
+      var st = document.createElement('span'); st.className = 'in-st ' + state; st.textContent = LABEL[state] + (fixed ? ' · ' + fixed : ''); u.appendChild(st);
+      if (live && fixed == null) { var go = document.createElement('button'); go.type = 'button'; go.className = 'in-reply'; go.textContent = mine.length ? 'Add to it' : 'Answer'; go.onclick = function () { ask(u); }; u.appendChild(go); }
+      rows.push({ u: u, state: state, last: last, fixed: fixed }); });
+    // Your list: what to do, what to test (a group per release, the latest open) and what to decide. A row opens in place.
+    if (back) { back.textContent = ''; var show = rows.filter(function (r) { return filter === 'all' || r.state === filter; }), groups = [], at = {};
+      show.forEach(function (r) { var g = group(r.u), m = /^rn-(\d{4}-\d\d-\d\d)-martin$/.exec(g), id = g === 'm-tasks' ? 'do' : m ? 'test-' + m[1] : 'decide';
+        if (!at[id]) { at[id] = { id: id, rows: [], day: m && new Date(m[1] + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) }; groups.push(at[id]); } at[id].rows.push(r); });
+      var rank = function (g) { return g.id === 'do' ? 0 : g.id === 'decide' ? 2 : 1; }; groups = groups.map(function (g, i) { return [g, i]; }).sort(function (x, y) { return rank(x[0]) - rank(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
+      var firstTest = (groups.filter(function (g) { return rank(g) === 1; })[0] || {}).id;
+      groups.forEach(function (g) { var d = document.createElement('details'), sm = document.createElement('summary'); d.className = 'in-grp'; d.setAttribute('data-group', g.id);
+        var isOpen = g.id in openGrp ? openGrp[g.id] : (g.id === 'do' || g.id === firstTest || groups.length === 1); if (g.rows.some(function (r) { return keyOf(r.u) === openItem; })) isOpen = true; d.open = isOpen;
+        d.addEventListener('toggle', function () { openGrp[g.id] = d.open; });
+        sm.innerHTML = '<b></b><span></span><i></i>'; sm.children[0].textContent = g.id === 'do' ? 'To do' : g.id === 'decide' ? 'To decide' : 'To test · ' + g.day;
+        sm.children[1].textContent = g.id === 'do' ? 'Things to do in Agency itself. Open one, do it, and say what you found.' : g.id === 'decide' ? 'A figure or a rule we set by hand. Say yes, or what it should be.' : (g.id === firstTest ? 'The latest changes. ' : '') + 'Try each one in Agency and say whether it is right.';
+        sm.children[2].textContent = g.rows.length; d.appendChild(sm);
+        g.rows.forEach(function (r) { var a = document.createElement('a'), key = keyOf(r.u), on = key === openItem; a.href = '#'; a.setAttribute('data-item', key); a.setAttribute('data-state', r.state); a.setAttribute('aria-expanded', String(on));
+          a.innerHTML = '<span class="t"></span><span class="r"></span><span class="in-st ' + r.state + '"></span>';
+          a.children[0].textContent = (say(r.u.querySelector('b')) || say(r.u).slice(0, 60)).replace(/\.$/, '');
+          if (r.last) { var w = document.createElement('b'); w.textContent = (r.last.added_by || 'Someone') + ', ' + when(r.last.created_at) + ': '; a.children[1].appendChild(w); a.children[1].appendChild(document.createTextNode(r.last.note.length > 150 ? r.last.note.slice(0, 147) + '…' : r.last.note)); }
+          else if (r.fixed) a.children[1].textContent = r.fixed;
+          a.children[2].textContent = LABEL[r.state];
+          a.onclick = function (e) { e.preventDefault(); openItem = on ? '' : key; draw(); };
+          d.appendChild(a); if (on) d.appendChild(detail(r, by[key] || [])); });
+        back.appendChild(d); });
       if (!show.length) { var none = document.createElement('div'); none.className = 'none'; none.textContent = filter === 'open' ? 'Nothing is waiting on you.' : 'Nothing here yet.'; back.appendChild(none); }
       [].forEach.call(root.querySelectorAll('[data-filter] button'), function (b) { var f = b.getAttribute('data-f'); b.setAttribute('aria-pressed', String(f === filter)); b.textContent = (f === 'all' ? 'All' : f === 'open' ? 'Waiting' : LABEL[f]) + ' · ' + (f === 'all' ? rows.length : tally[f]); }); }
+    // A list of questions that is all settled folds to its heading.
+    [].forEach.call(root.querySelectorAll('.in-ask'), function (g) { var lis = g.querySelectorAll('ol > li'), done = lis.length && [].every.call(lis, function (l) { return l.getAttribute('data-state') === 'closed'; });
+      g.classList.toggle('settled', !!done); var btn = g.querySelector('.in-showall'); if (done && !btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'in-showall';
+        btn.onclick = function () { btn.textContent = g.classList.toggle('shown') ? 'Hide them' : 'Show all ' + g.querySelectorAll('ol > li').length + ' with their answers'; }; g.appendChild(btn); btn.textContent = 'Show all ' + lis.length + ' with their answers'; } else if (!done && btn) btn.remove(); });
     var w = root.querySelector('[data-waiting]'), t = root.querySelector('[data-tally]');
     if (w) w.textContent = tally.open; if (t) t.textContent = 'waiting on you · ' + tally.answered + ' answered · ' + tally.closed + ' closed';
     if (bar) { bar.querySelector('[data-count]').textContent = open.length ? open.length + ' open note' + (open.length > 1 ? 's' : '') : 'No notes yet'; bar.querySelector('[data-toggle]').hidden = !open.length; }
   }
-  function ask(u) { if (box) return; var key = keyOf(u);
+  // Everything about one item, opened under its row: the whole task or question, what has been said, and what to press.
+  function detail(r, mine) { var d = document.createElement('div'), what = r.u.cloneNode(true), acts = document.createElement('div'); d.className = 'in-det'; d.setAttribute('data-detail', keyOf(r.u));
+    [].forEach.call(what.querySelectorAll('.in-st, .in-reply, .in-mark, .in-said'), function (x) { x.remove(); }); var w = document.createElement('div'); w.className = 'what'; w.innerHTML = what.innerHTML; d.appendChild(w);
+    if (mine.length) { var said = document.createElement('div'); said.className = 'in-said'; mine.forEach(function (n) { var x = document.createElement('div'), h = document.createElement('small'), was = n.status !== 'open'; if (was) x.className = 'was';
+      h.textContent = (n.added_by || 'Someone') + ' · ' + when(n.created_at) + (was ? ' · closed' : ''); x.appendChild(h); x.appendChild(document.createTextNode(n.note)); said.appendChild(x); }); d.appendChild(said); }
+    acts.className = 'acts'; var btn = function (label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'in-reply ' + cls; b.textContent = label; b.onclick = fn; acts.appendChild(b); return b; };
+    if (live && r.fixed == null) { btn(mine.length ? 'Add to it' : 'Answer', 'go', function () { ask(r.u); }).setAttribute('data-answer', ''); if (r.state === 'open') btn('Close it', 'shut', function () { ask(r.u, true); }).setAttribute('data-shut', ''); }
+    if (group(r.u) !== 'm-tasks') { var see = document.createElement('a'); see.href = '#'; see.textContent = 'Show it in the release notes'; see.onclick = function (e) { e.preventDefault(); reveal(r.u); r.u.scrollIntoView({ block: 'center', behavior: 'smooth' }); }; acts.appendChild(see); }
+    d.appendChild(acts); var from = document.createElement('span'); from.className = 'from'; from.textContent = group(r.u) === 'm-tasks' ? 'Task' : 'From ' + section(r.u) + (r.u.closest('#buying') ? ', How restaurants buy' : ''); d.insertBefore(from, acts); return d; }
+  function ask(u, shut) { if (box) return; var key = keyOf(u);
     box = document.createElement('div'); box.className = 'in-box'; box.setAttribute('data-notebox', '');
     box.innerHTML = '<form><h4>Your note</h4><p></p><textarea maxlength="40000" placeholder="What do you think? A figure to change, a yes or no, anything."></textarea><div class="row"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" data-cancel>Cancel</button><span class="err" role="alert"></span></div></form>';
-    box.querySelector('p').textContent = 'On: ' + words(u);
+    box.querySelector('p').textContent = (shut ? 'Closing: ' : 'On: ') + words(u);
+    if (shut) { box.querySelector('h4').textContent = 'Close it'; box.querySelector('textarea').placeholder = 'Why it is closed: done, no longer needed, covered somewhere else.'; box.querySelector('[type=submit]').textContent = 'Close it'; }
     var ta = box.querySelector('textarea'), err = box.querySelector('.err'), close = function () { if (box) { box.remove(); box = null; } };
     box.querySelector('[data-cancel]').onclick = close; box.onmousedown = function (e) { if (e.target === box) close(); };
     box.onkeydown = function (e) { if (e.key === 'Escape') close(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) box.querySelector('form').requestSubmit(); };
     box.querySelector('form').onsubmit = function (e) { e.preventDefault(); var text = ta.value.trim(); if (!text) { err.textContent = 'Write a note first.'; return; }
       var go = box.querySelector('[type=submit]'); go.disabled = true; err.textContent = '';
       api({ op: 'add', note: text, target: key, snippet: words(u), section: section(u), screen: innerWidth + '×' + innerHeight })
-        .then(function (r) { notes.push({ id: r.id, note: text, status: 'open', target: key, added_by: r.added_by || me, created_at: r.created_at || new Date().toISOString() }); close(); draw(); })
+        .then(function (r) { var n = { id: r.id, note: text, status: 'open', target: key, added_by: r.added_by || me, created_at: r.created_at || new Date().toISOString() }; notes.push(n); close(); if (shut) setDone(n, true); else draw(); })
         .catch(function (x) { go.disabled = false; err.textContent = x.message; }); };
     document.body.appendChild(box); ta.focus(); }
   var unitAt = function (el) { if (!el || !el.closest || el.closest('.in-mark, .in-said, .in-box, a, button')) return null; var u = el.closest('[data-unit]'); return u && root.contains(u) ? u : null; };
@@ -207,7 +247,13 @@ body.in { background: var(--dark); color: #fff; }
     root.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (timer && at && (Math.abs(t.clientX - at.clientX) > MOVE || Math.abs(t.clientY - at.clientY) > MOVE)) stop(); }, { passive: true });
     root.addEventListener('touchend', stop); root.addEventListener('touchcancel', stop);
     if (bar) bar.querySelector('[data-toggle]').onclick = function () { var off = root.classList.toggle('nomarks'); this.textContent = off ? 'Show them' : 'Hide them'; }; }
-  [].forEach.call(root.querySelectorAll('[data-filter] button'), function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); draw(); }; });
+  [].forEach.call(root.querySelectorAll('[data-filter] button'), function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); openItem = ''; openGrp = {}; draw(); }; });
+  // Earlier release notes are folded under the latest post: a link or a backlog row that lands inside opens them.
+  function reveal(el) { var d = el && el.closest && el.closest('details'); if (d) d.open = true; }
+  var landed = function () { var el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (el && root.contains(el)) { reveal(el); el.scrollIntoView({ block: 'start' }); } };
+  addEventListener('hashchange', landed); landed();
+  // The buttons at the head of the notes name only what is open on the page; the earlier posts are one fold below.
+  [].forEach.call(root.querySelectorAll('#agency-notes > nav.in-jump a'), function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t && t.closest('#rn-older')) a.remove(); });
   draw();
   api({ op: 'list' }).then(function (r) { notes = r.notes || []; me = r.user || ''; arm(); draw(); }).catch(function () {});
   // The prospects in Agency's shared space, a row each under the built-in sample.

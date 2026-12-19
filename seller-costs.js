@@ -43,7 +43,7 @@ const SellerCosts={
   _up(id){ clearTimeout(this._t[id]); this._t[id]=setTimeout(()=>{ try{ const r=this.row(id); if(r) SellerShared.changed(r.agency,r.kind,r.key,r.value); }catch(e){} },this.UP_MS); },
   /* Another device's row, from the shared space. */
   take(r){ if(!r||!r.key||!r.value||typeof r.value!=='object') return; const at=r.key.lastIndexOf('@'); if(at<1||r.key.slice(at+1)===this.device()) return; this.remote[r.key]={id:r.key.slice(0,at),...r.value,user:r.value.user||r.updated_by||''}; },
-  /* Every prospect with what it cost, this device's ledger and the others' together, dearest first. */
+  /* Every prospect with what it cost, this device's ledger and the others' together, most expensive first. */
   rows(){ const out={}, put=(id,e,user)=>{ const o=out[id]=out[id]||{id,name:'',by:{},people:[],first:e.first||0,last:0}; o.name=o.name||e.name||''; o.first=Math.min(o.first||e.first||0,e.first||o.first||0); o.last=Math.max(o.last,e.last||0); if(user&&!o.people.includes(user)) o.people.push(user);
       Object.entries(e.by||{}).forEach(([k,b])=>{ const t=o.by[k]=o.by[k]||{n:0}; Object.keys(b||{}).forEach(f=>{ if(typeof b[f]==='number') t[f]=(t[f]||0)+b[f]; }); }); };
     const me=(typeof SellerCloud!=='undefined'&&SellerCloud.user())||'';

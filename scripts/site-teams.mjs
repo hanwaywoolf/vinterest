@@ -248,7 +248,12 @@ export async function build() {
     if (fs.existsSync(notesFile)) {
       notes = fs.readFileSync(notesFile, 'utf8').replace(/src="shot:([a-z-]+)"/g, (m, name) => { const f = path.join(SRC, 'internal', name + '.jpg');
         if (!fs.existsSync(f)) throw new Error(`site-teams: the release notes show ${name}.jpg, which scripts/internal-notes-shots.mjs has not taken`);
-        return `src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}" decoding="async"`; }); }
+        return `src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}" decoding="async"`; });
+      // The latest post leads the page; every earlier one folds under it, opened by a link or a backlog row that lands inside.
+      const dates = [...notes.matchAll(/<div class="in-date" id="rn-(\d{4}-\d\d-\d\d)"/g)], end = notes.lastIndexOf('</section>');
+      if (dates.length > 1 && end > dates[1].index) { const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+        notes = notes.slice(0, dates[1].index) + `<details class="in-older" id="rn-older"><summary>Earlier release notes · ${dates.slice(1).map((m) => day(m[1])).join(', ')}</summary>\n    `
+          + notes.slice(dates[1].index, end) + '</details>\n  ' + notes.slice(end); } }
     const part = (f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '';
     const sum = (k) => rows.reduce((a, v) => a + (v.s[k] || 0), 0), tot = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;
     const html = fill(fs.readFileSync(inFile, 'utf8'), { ...vars, PREVIEW_BRANCH, STATS_AT: new Date(stats.at + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),

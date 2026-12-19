@@ -37,7 +37,7 @@ function SellerFeedbackLayer({tab,tabName,card}){ const T=useTheme(), acc=_sAcc(
     </div></div>; }
 
 /* Everything that's been left, open first: who, when and where, the note, and Done once it's dealt with. */
-function SellerFeedbackList({close}){ const T=useTheme(), acc=_sAcc(), [rows,setRows]=React.useState(null), [err,setErr]=React.useState(''), [show,setShow]=React.useState('open'), [copied,setCopied]=React.useState(false);
+function SellerFeedbackList({close,tour}){ const T=useTheme(), acc=_sAcc(), [rows,setRows]=React.useState(null), [err,setErr]=React.useState(''), [show,setShow]=React.useState('open'), [copied,setCopied]=React.useState(false);
   const [marks,setMarks]=React.useState(SellerFeedback.marks());
   const load=()=>SellerFeedback.list().then(r=>{ setRows(r); setErr(''); }).catch(e=>setErr((e&&e.message)||'The feedback could not be loaded.'));
   React.useEffect(()=>{ const f=()=>{ if(SellerFeedback.rows) setRows(SellerFeedback.rows); setMarks(SellerFeedback.marks()); }; window.addEventListener('vinterest:seller-feedback',f); return ()=>window.removeEventListener('vinterest:seller-feedback',f); },[]);
@@ -55,7 +55,7 @@ function SellerFeedbackList({close}){ const T=useTheme(), acc=_sAcc(), [rows,set
       <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',margin:'18px 0 14px'}}>
         <_SPill on={show==='open'} onClick={()=>setShow('open')} testid="seller-feedback-open">Open {n.open}</_SPill><_SPill on={show==='done'} onClick={()=>setShow('done')} testid="seller-feedback-done">Done {n.done}</_SPill>
         <span style={{marginLeft:'auto',display:'flex',gap:8,flexWrap:'wrap'}}><TeamBtn small onClick={()=>SellerFeedback.setMarks(!marks)} testid="seller-feedback-marks">{marks?'Hide the marks on the page':'Show the marks on the page'}</TeamBtn>
-          {n.open>0&&<TeamBtn small onClick={copy} testid="seller-feedback-copy">{copied?'Copied':'Copy the open ones'}</TeamBtn>}</span></div>
+          {tour&&SellerTour.notes().length>0&&<TeamBtn small primary onClick={tour} testid="seller-feedback-tour">Walk me through others’ notes</TeamBtn>}{n.open>0&&<TeamBtn small onClick={copy} testid="seller-feedback-copy">{copied?'Copied':'Copy the open ones'}</TeamBtn>}</span></div>
       {err&&<div style={{fontSize:14,color:'#F2B84B',marginBottom:12}}>{err}</div>}
       {rows===null&&!err&&<div style={{fontSize:14,color:T.mid}}>Loading…</div>}
       {rows!==null&&!list.length&&<div style={{fontSize:14,color:T.mid}}>{show==='open'?'Nothing open.':'Nothing marked done yet.'}</div>}

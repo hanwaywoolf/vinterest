@@ -79,6 +79,57 @@ The retail general list can be left out for a prospect. Higher-end restaurants l
 
 What they already carry of ours is its own section (`SellerCarry`, `seller-ours`), straight under the Brief's headline and on the phone's Meeting screen, shown only when there is something in it. A card each: a wine with their price, ours and the multiple that isn't an estimate, and what else that house makes; a spirit (`SellerBar.carried`) with where it is on their bar or in which cocktail, its price from us and what a pour costs them. It loads no bottle pictures, so the Brief asks nothing of another host.
 
+## Martin's answers of 11 December
+
+Martin answered the questions in the 11 December release notes. Each was acted on, built 14 December 2026.
+
+- **A primary and a secondary profile** (Q1). One line isn't enough: a steakhouse is Prestige and still needs names
+  guests know. `SellerDNA.profile()` carries a `second`: the rep's pick (or None), Vinny's read, the figures' own
+  blend between two stops, or what the list's make-up clearly shows (two thirds names guests know is Consumer Led; a
+  majority of finds, emerging countries or alternative styles is Quality & Discovery; age or a long top end is
+  Prestige; plenty by the glass at an easy price is Value & Volume). It is weighed 30% (`SECOND_W`).
+- **Consumer Led** (Q2) replaces Consumer Driven. The five stay; their meanings are in What these mean.
+- **How they buy** (Q4): his three groups, on the DNA card's full read. Price structure (entry bottle and glass, where
+  most sit, entry to top, a bottle against its glasses), producers and provenance (who they buy from and whether a
+  guest could find the wines in a shop are Vinny's judgement; grape or appellation, established or emerging are
+  counted), and the list's make-up (Old and New World, local wine, depth by region, alternative styles, the glass
+  list against the bottle list).
+- **By the glass first** (Q3): a glass-capable bottle moves up the order by up to `GLASS_LEAN` points on every aim but
+  One wine. **A reserve list** only for Prestige, or where the rep switches it on, starting where the rep says, or at
+  their most expensive tenth until they do.
+- **Rebuilding the list** (Q16): a visit aim where swaps come first and a same-style glass can go beside theirs.
+- **The numbers** (Q5, Q17): the rep sets the glass (4 to 9oz). Pour cost and bottle cost are worked out apart, wine
+  only, against usual ranges by profile that are our estimates until Martin's figures from the trade replace them.
+- **After the visit** (Q6): the rep's own notes (up to 20,000 characters), what to send as a list of items the rep adds one at a time and can edit, and a follow-up email put together from what was
+  recorded. The buyer types stay as they are.
+
+## Vinny's walkthroughs
+
+Carey, 14 Dec 2026: when Martin signs in, Vinny should say what has changed and offer to walk him through it, drawing
+his attention to what to review; when Carey signs in, Vinny should show where Martin left feedback and what it said.
+
+`SellerTour` (`seller-tour.js`) runs both for anyone signed in to the shared space. What's new is offered when
+`UPDATES` holds a release (`rel`) newer than the person last saw: each step names a tab and a test id to light up, what
+changed and what to look at. Notes left is offered when someone else's open feedback is newer than the newest the
+person has looked at: each note is opened where it was left (its agency, which reloads the page, its prospect and
+tab), its part lit up by `SellerFeedback.find`, with the note, who wrote it and Done. Notes on the internal page are
+shown with where on that page they were left. Finishing or closing a walkthrough marks it seen, on the device and on the
+server (`seen_get`, `seen_set`; agency_notes kind `seen`, key the username). Every release adds its steps to `UPDATES`.
+
+## Martin's notes of 10 December
+
+Five notes from Martin's testing on Fat Rabbit and Canoe, all acted on.
+
+A bottle we can't deliver is never presented. With nothing in our warehouse and nothing on the way (nothing at all, or only on the LCBO's store shelves), `SellerMatch.ruledOut` rules it out with the reason said, so it reaches no opening, shortlist or brief. It was a Batasiolo Barolo Riserva with no stock, sitting in an opening. This holds for every scoring, the sample's included, where it took the Domaines Ott rosé off Eloise's shortlist.
+
+A glass pour needs 30 cases behind it. `SellerFit.POUR_MIN` (30) cases in the warehouse and on the way together (`SellerFit.available`), or the wine has no glass fit at all and How it scores says why (`noGlass.stock`). A price list with no stock figures is neither held back nor counted for.
+
+Leave out means everything on the LCBO's shelves. The switch once took only the General List and Vintages Essentials, so Vintages, seasonal and specialty releases still showed. `SellerMatch.retail().shelf` is now all six listing codes; consignment, private orders and spirits stay. The exclusivity line in the fit still tells the General List from a limited release.
+
+Never a second pour of one style. Where they already pour a wine of the same style by the glass (`SellerFit.alike`, by `styleOf`: the grape for a still wine; for a sparkling wine its named kind, Cava, Prosecco, Champagne, Crémant, pét-nat and so on, or else its region), ours can only go in that pour's place: it's the only pour it can replace, no glass opening or new pour is offered beside it, and when it can't replace it (more expensive, or too far off in style) the placement line says so. At Fat Rabbit the Poema Cava was set against the Mason pét-nat and now replaces the Pares Balta Cava. Vinny's brief prompt says the same.
+
+One file can be every list. On New prospect, "One file holds everything" takes one PDF and reads it for the wines, the dishes, the cocktails and the spirits and beer. A file read for more than one list (that, or the same file put in two boxes, `SellerIntake.shared`) isn't called empty page by page on the check screen, since a page of wines has no cocktails on it as a matter of course; only a kind that found nothing in the whole file is said (`review().none`).
+
 ## By the glass first (4 Dec 2026, ahead of fit 2.0)
 
 Martin's note on Canoe, where a Dom Pérignon P2 led the shortlist for filling a price gap: a list might sell one such bottle a year, the money is by the glass, and that is where a visit should lead. He is writing criteria for the next fit; until then three rules, in `SellerMatch.fit`:
@@ -190,7 +241,7 @@ hand and judged by reading the brief. An agency's sales history is what would le
 - The prospect lives in memory (`seller-store.js`). `/agency/` shares an origin with `/team/`, and an agency's
   prices, stock and customers belong on a server behind a sign-in, never on a device.
 - A bottle is priced onto their list at their own multiple for a bottle of that cost, since lists mark up
-  cheap bottles more than dear ones. One wine of AWSM's is already on Eloise's list, which gives one exact
+  cheap bottles more than expensive ones. One wine of AWSM's is already on Eloise's list, which gives one exact
   multiple; the rest come from the buyer review's shop-price estimates.
 - A wine that would need more than the most they put on any bottle to reach their cheapest bottle is ruled
   out as too cheap, and the Catalogue tab says so. Ruling out is as useful to a rep as recommending.
@@ -406,6 +457,9 @@ A restaurant's menu page often holds several menus and its drinks. The menu read
 which menu each dish sits under (`menu` on a dish). The check screen then lists the menus (`SellerIntake.menus`) with
 how many dishes each has, and the rep keeps or leaves out each one; a holiday or group menu starts left out
 (`SEASONAL`). The brief is built from the dishes kept (`without`). A file with one menu shows no choice.
+
+
+BlueBlood (14 Dec 2026): its home page, drawn in the browser, carries no links, so the reader also reads the site's sitemap; "à la carte" no longer matches the skip list's "cart"; a slideshow's numbered dots no longer count as prices; and a drawn page that comes back empty is tried again, by the Worker when Cloudflare's browser is busy and by the app after a pause.
 
 ## Spirits and beer
 
@@ -698,7 +752,7 @@ Carey, 5 Dec 2026, on the table above: "build all of them."
 ## Beverage Program Profile (proposed, 8 Dec 2026)
 
 Martin's note of 8 December: classify how a restaurant's beverage program buys, not what kind of restaurant it is. Five
-profiles replace the five kinds: Value & Volume Driven, Consumer Driven, Balanced & Curated, Quality & Discovery Driven,
+profiles replace the five kinds: Value & Volume Driven, Consumer Driven (Consumer Led from 14 Dec 2026), Balanced & Curated, Quality & Discovery Driven,
 Prestige & Exclusivity Driven. A restaurant can sit between two, and by the glass, the list and a reserve list can each
 sit somewhere different with their own weights. Carey's design: one horizontal bar, copper to gold, the five named from
 left to right and a marker where the restaurant sits, never red to green, since no profile is worse than another.
@@ -712,7 +766,7 @@ under tab `release-notes` with targets `b-ask li 1` to `b-ask li 6`.
 From Martin's "BTG – Buying Strategy, Profiles & Fit Scoring". Carey: the glass program doesn't sit on the bottle
 list's bar, so the two are scored and drawn apart. Fit 2.0 prospects only (`SellerMatch.v2()`).
 
-- **Profiles.** `SellerDNA.KINDS` keeps its ids and takes Martin's names (Value & Volume Driven, Consumer Driven,
+- **Profiles.** `SellerDNA.KINDS` keeps its ids and takes Martin's names (Value & Volume Driven, Consumer Driven (Consumer Led from 14 Dec 2026),
   Balanced & Curated, Quality & Discovery Driven, Prestige & Exclusivity Driven). `SellerDNA.profile()` places the
   bottle list between two (`at`, `mix`) and `SellerFit.weights()` blends the two weight rows by that mix.
 - **Glass strategies.** `SellerDNA.BTG`: value, familiar, balanced, discovery, premium. `SellerDNA.btg()` reads shares
@@ -731,6 +785,15 @@ list's bar, so the two are scored and drawn apart. Fit 2.0 prospects only (`Sell
 
 Not built: data confidence as a fourth measurement, Vinny's DNA read choosing the glass strategy, pitches written
 from the glass fit, seasonal, tasting-menu and preservation purposes, and the website's pictures (still the old labels).
+
+
+**What the categories mean.** Under the two profiles, "What these mean" (closed until tapped) gives every bottle list
+profile, glass strategy and pour purpose a sentence a rep can say, marks the one this restaurant has, and says how each
+is worked out: the bottle list from a 0 to 100 figure over the middle bottle against the middle main, list length, aged
+wines, glass share and how far the top runs (cuts at 15, 30, 50 and 70), the glass program as shares from its pours.
+The text is fixed in `SellerDNA` (`MEANS`, `BTG_MEANS`, `PURPOSE_MEANS`, `HOW_LIST`, `HOW_GLASS`), and Ask Vinny is
+given it as Agency terms with this restaurant's own reading and figures (`SellerDNA.explain()`), so "what does Balanced
+& Curated mean?" and "why is this list that?" get the same answer the screen gives.
 
 ## A reading that stopped short
 
@@ -790,9 +853,9 @@ is added before the prospect is built (`seller-intake-more`) and read alone; the
 Martin, 8 Dec 2026: by the glass leads with the lower-priced wines, because that is where the volume is, and their
 current pours are the guide to where a glass of ours can land. So the glass fit's price line is scored on where our
 glass sits in their own range for that kind of wine (their pours of any kind where they pour fewer than two of it):
-best at the low end, less the higher it sits. A glass may push a little past their dearest pour (`GLASS_STRETCH`, 15%)
+best at the low end, less the higher it sits. A glass may push a little past their most expensive pour (`GLASS_STRETCH`, 15%)
 and no further: above that the bottle has no glass fit at all, How it scores says why ("it would be about $100 a glass,
-and their dearest pour is $30"), and it stands on its list fit. A glass in the top quarter of their range, or in the
+and their most expensive pour is $30"), and it stands on its list fit. A glass in the top quarter of their range, or in the
 stretch, is never the pour to lead with. Sweet and fortified pours, sold by the small glass, are left out of this.
 
 ## A long list
@@ -850,6 +913,23 @@ Carey caught The Barbary told it had no Chablis while it listed four, printed un
 - **Sparkling rosé is sparkling.** Pinot Grigio is the Italian style (an Alsace Pinot Gris doesn't fill that gap). Port is never Sherry, Madeira, Moscatel or vermouth; a Fino or vermouth is never a dessert pour.
 - **White Burgundy is not Chablis**, and a generic white Burgundy whose grape was only guessed has none (it may be Pinot Blanc). A list with three or more white Burgundies and no Chablis is a stronger Chablis opening (`CHABLIS_DEEP`).
 - **Spellings:** St. and Ste. are Saint and Sainte (`Regions._norm`, shared with the consumer app); local grape names group with their variety (`WineDNA.GRAPE_SYNONYMS`: Viura is Macabeo, Rolle is Vermentino, Kékfrankos is Blaufränkisch and so on).
+
+### One grape, two wines
+
+Grouping keeps one name per grape (`WineDNA.grape`), but what a rep reads names a bottle as it is sold
+(`SellerMatch.said`, a shape's `said`): an Alsace, Loire, Oregon or German bottle is Pinot Gris, an Italian one or one
+labelled Grigio is Pinot Grigio, the label's own word first. The fit's list alignment counts by that name and the
+bottle's colour (`SellerFit.stats().gs`), so The Barbary's three white Pinot Gris and one orange Friulian Grigio read as
+"3 Pinot Gris on their list: the same grape in a richer style" beside "No Pinot Grigio on the list", never "5 wines
+led by Pinot Grigio" (Carey, 10 Dec 2026). A wine guests ask for by name whose list has it only in another colour says
+the colour in its title: "No red Rioja on the list" for a list with only a white one.
+
+Where a finding has a catch a buyer would raise, it carries a note (Carey, 10 Dec 2026: "include them as a note around
+any recommendations or findings"): an opening's `note` (`SellerMatch._callNote`: the same grape in another style, the
+name in another colour, white Burgundies that aren't Chablis) and a fit line's `note` (the alignment line when their
+bottles are the grape in another style), drawn as "Note" under it on the Brief, the phone's Meeting and How it scores
+(`_SNote`). A new opening or check asks what the buyer might say back and writes that as its note. Notes are for the
+rep: never on the leave-behind.
 
 ### The place table
 

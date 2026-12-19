@@ -93,8 +93,15 @@ export const TEAM_ALL = [...APP_SOURCES.filter((f) => f !== 'pwa-app.jsx'), ...T
 // Vinterest Agency (dist/agency/, docs/seller.md): the Teams code without its shell, reading a prospect restaurant,
 // plus the agency's catalogue, the matching and Seller's own screens. seller-store.js goes straight after
 // pwa-store.js: it keeps everything in memory, so Seller never touches the restaurant a browser trains on at /team/.
-export const SELLER_SOURCES = ['seller-notice.js', 'seller-cloud.js', 'seller-prospect.js', 'seller-intake.js', 'seller-costs.js', 'seller-market.js', 'seller-outcome.js', 'seller-match.js', 'seller-pair.js', 'seller-acclaim.js', 'seller-vinny.js', 'seller-bar.js', 'seller-ask.js', 'seller-practice.js', 'seller-dna.js', 'seller-fit.js', 'seller-priority.js', 'seller-podglass.js', 'seller-leave.js', 'seller-admin.js', 'seller-feedback.js', 'seller-screens.jsx', 'seller-extra.jsx', 'seller-feedback.jsx', 'seller-app.jsx'];
+export const SELLER_SOURCES = ['seller-notice.js', 'seller-cloud.js', 'seller-prospect.js', 'seller-intake.js', 'seller-costs.js', 'seller-market.js', 'seller-outcome.js', 'seller-match.js', 'seller-pair.js', 'seller-acclaim.js', 'seller-vinny.js', 'seller-bar.js', 'seller-ask.js', 'seller-practice.js', 'seller-dna.js', 'seller-fit.js', 'seller-priority.js', 'seller-podglass.js', 'seller-leave.js', 'seller-admin.js', 'seller-feedback.js', 'seller-tour.js', 'seller-screens.jsx', 'seller-extra.jsx', 'seller-feedback.jsx', 'seller-tour.jsx', 'seller-app.jsx'];
 export const SELLER_ALL = [...TEAM_ALL.filter((f) => f !== 'team-app.jsx').flatMap((f) => (f === 'pwa-store.js' ? [f, 'seller-store.js'] : [f])), ...SELLER_SOURCES];
+
+// Vinterest Store (dist/store/, docs/store.md): the consumer app's shared code without its shell (no Teams or Agency
+// file, so the bundle carries no restaurant's or agency's data), then Store's own modules and screens (retail-* in code, since Store and Shops are already modules). retail-store.js goes straight after
+// pwa-store.js: it keeps the shared Store in memory, so Vinterest Store never touches what /team/ or the consumer
+// app keep in this browser.
+export const RETAIL_SOURCES = ['retail-market.js', 'retail-catalogue.js', 'retail-cloud.js', 'retail-range.js', 'retail-around.js', 'retail-screens.jsx', 'retail-app.jsx'];
+export const RETAIL_ALL = [...APP_SOURCES.filter((f) => f !== 'pwa-app.jsx').flatMap((f) => (f === 'pwa-store.js' ? [f, 'retail-store.js'] : [f])), ...RETAIL_SOURCES];
 
 // Copied into dist/ unchanged. Directories are copied recursively.
 export const STATIC_FILES = [

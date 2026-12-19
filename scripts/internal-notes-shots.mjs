@@ -27,7 +27,7 @@ const t = (id) => `[data-testid="${id}"]`, want = (n) => !only.length || only.in
 const save = async (name, target, opt = {}) => { if (!want(name)) return; const file = path.join(OUT, name + '.jpg');
   await target.screenshot({ path: file, type: 'jpeg', quality: 70, ...opt }); console.log(name, Math.round(fs.statSync(file).size / 1024) + 'KB'); };
 // Everything between two elements, as one picture.
-const span = async (page, a, b, pad = 12) => { await page.setViewportSize({ width: page.viewportSize().width, height: 6000 }); await page.waitForTimeout(300);
+const span = async (page, a, b, pad = 12) => { await page.setViewportSize({ width: page.viewportSize().width, height: 6000 }); await a.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
   const A = await a.boundingBox(), B = await b.boundingBox();
   const x = Math.min(A.x, B.x) - pad, y = A.y - pad, w = Math.max(A.x + A.width, B.x + B.width) - x + pad, h = B.y + B.height - y + pad; return { x, y, width: w, height: h }; };
 const open = async (size, v2 = true) => { const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: size.width < 600 ? 2 : 1.5 }); const page = await ctx.newPage();
@@ -40,6 +40,13 @@ const open = async (size, v2 = true) => { const ctx = await browser.newContext({
   const page = await open({ width: 1280, height: 900 });
   await save('carry', page.locator(t('seller-ours')));
   await save('dna', page.locator(t('seller-dna')));
+  // What the profiles mean: the key under the two profiles, opened.
+  if (want('key')) { await page.locator(t('seller-dna')).locator(t('seller-key-toggle')).click(); await page.waitForSelector(t('seller-key'));
+    const a = page.locator(t('seller-profiles')), b = page.locator(t('seller-key')); await save('key', page, { clip: await span(page, a, b) }); await page.setViewportSize({ width: 1280, height: 900 });
+    await page.locator(t('seller-dna')).locator(t('seller-key-toggle')).click(); }
+  // Their lists: everything read from the prospect, as read.
+  if (want('lists')) { await page.click(t('seller-tab-lists')); await page.waitForSelector(t('seller-lists')); await page.waitForTimeout(300);
+    await save('lists', page, { clip: { x: 0, y: 0, width: 1280, height: 900 } }); await page.click(t('seller-tab-brief')); }
   // Vinny's notice, as it pops up when something the rep waited for is done.
   if (want('notice')) { await page.evaluate(() => SellerNotice.dna()); await page.waitForSelector(t('seller-notice')); await page.waitForTimeout(600); await save('notice', page.locator(t('seller-notices'))); }
   await page.context().close(); }
@@ -48,10 +55,14 @@ const open = async (size, v2 = true) => { const ctx = await browser.newContext({
   const page = await open({ width: 1280, height: 900 });
   await page.click(t('seller-aim-glass')); await page.click(t('seller-tab-shortlist')); await page.waitForSelector(t('seller-bottle'));
   const first = page.locator(t('seller-bottle')).first();
-  if (want('aim')) { const top = await page.locator(t('seller-shortlist')).boundingBox(), pr = await first.locator(t('seller-prices')).boundingBox();
-    await save('aim', page, { clip: { x: top.x - 12, y: top.y, width: top.width + 24, height: pr.y + pr.height + 16 - top.y } }); }
+  if (want('aim')) { await page.setViewportSize({ width: 1280, height: 2400 }); await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('*').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; }); }); await page.waitForTimeout(300); const top = await page.locator(t('seller-shortlist')).boundingBox(), pr = await first.locator(t('seller-prices')).boundingBox();
+    await save('aim', page, { clip: { x: top.x - 12, y: top.y, width: top.width + 24, height: pr.y + pr.height + 16 - top.y } }); await page.setViewportSize({ width: 1280, height: 900 }); }
   if (want('fit')) { await first.locator(t('seller-part')).first().click(); await page.waitForTimeout(300); const el = first.locator(t('seller-parts')); await el.scrollIntoViewIfNeeded(); await save('fit', el); }
-  if (want('pitch')) { const a = first.locator(t('seller-sheet-story')), b = first.locator(t('seller-producer-food')); await save('pitch', page, { clip: await span(page, a, b) }); await page.setViewportSize({ width: 1280, height: 900 }); }
+  // The first bottle on the shortlist whose pitch has both the sheet's story and the producer's own pairings.
+  if (want('pitch')) { const all = page.locator(t('seller-bottle')), n = await all.count(); let done = false;
+    for (let k = 0; k < n && !done; k++) { const bt = all.nth(k), a = bt.locator(t('seller-sheet-story')), b = bt.locator(t('seller-producer-food'));
+      if (!(await a.count()) || !(await b.count())) continue; const box = await span(page, a.first(), b.first()); if (box.height > 40) { await save('pitch', page, { clip: box }); done = true; } }
+    if (!done) console.log('pitch: no bottle with both a story and the producer\'s pairings'); await page.setViewportSize({ width: 1280, height: 900 }); }
   // A wine card: Agency Priority's switches and the producer's positioning.
   if (want('priority')) { await first.locator(t('seller-bottle-name')).click(); await page.waitForSelector(t('seller-priority'));
     await page.click(t('seller-priority-brand')); await page.click(t('seller-priority-incentive')); await page.waitForTimeout(300);

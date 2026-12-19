@@ -1,6 +1,6 @@
 {
   "name": "vinterest",
-  "version": "1.11.7",
+  "version": "1.11.8",
   "description": "Scan wine labels, build your taste profile, and order with confidence.",
   "scripts": {
     "dev": "open index.html",
@@ -44,6 +44,9 @@
     "seller:brief": "node scripts/seller-brief.mjs",
     "seller:prospect": "node scripts/seller-prospect.mjs",
     "seller:catalogue": "node scripts/seller-catalogue.mjs",
+    "store:catalogue": "node scripts/retail-catalogue.mjs",
+    "store:pages": "node scripts/retail-pages.mjs",
+    "store:read": "node scripts/retail-read.mjs",
     "seller:places": "node scripts/seller-places.mjs",
     "agency:logo": "node scripts/agency-logo.mjs",
     "agency:icons": "node scripts/agency-icons.mjs"

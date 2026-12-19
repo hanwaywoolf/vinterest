@@ -230,16 +230,53 @@ function SellerVisit({B,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayout
       </div>)}
       {!rows.length&&<div style={{fontSize:14,fontFamily:C.P,color:T.mid}}>Nothing on the shortlist for this prospect yet.</div>}
     </_SCard>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:18}}>
+    {/* Next is narrow and the notes take the rest of the row: on an iPad the notes sat in a third of the width
+        beside an empty column (Carey, 15 Dec 2026). The email and the account lines run the full width under them. */}
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'minmax(300px,1fr) minmax(0,2fr)',gap:18,alignItems:'stretch'}}>
       <_SCard title="Next">
         <div style={lab}>Follow up on</div><input type="date" data-testid="seller-visit-next" defaultValue={v.next||''} onChange={e=>O.next(e.target.value)} style={{..._sField,width:200}}/>
-        <div style={{...lab,marginTop:14}}>Anything else worth keeping</div><textarea data-testid="seller-visit-note" defaultValue={v.note||''} onBlur={e=>O.note(e.target.value)} rows={3} placeholder="Who was in the meeting, what they asked for, what to bring next time." style={{..._sField,resize:'vertical',lineHeight:1.5}}/>
+        <div style={{...lab,marginTop:14}}>What to send in the follow-up</div><SellerSendList/>
       </_SCard>
-      <_SCard title="What goes on the account" right="To your CRM, once one is connected" testid="seller-visit-out">
+      <_SCard title="Your notes" right={`Up to ${O.NOTE_MAX.toLocaleString()} characters`} testid="seller-visit-notes">
+        <textarea data-testid="seller-visit-note" defaultValue={v.note||''} onBlur={e=>O.note(e.target.value)} rows={8} maxLength={O.NOTE_MAX} placeholder="Who was in the meeting and who decides, what they asked for, what they said about each wine, what to bring next time." style={{..._sField,resize:'vertical',lineHeight:1.5}}/>
+        <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:8,lineHeight:1.5}}>Kept with the prospect, so anyone signed in sees them. Saved when you click away.</div>
+      </_SCard>
+      <div style={{gridColumn:'1 / -1'}}><SellerFollowUp B={B}/></div>
+      <_SCard style={{gridColumn:'1 / -1'}} title="What goes on the account" right="To your CRM, once one is connected" testid="seller-visit-out">
         {s.lines.length?s.lines.map((l,k)=><div key={k} data-testid="seller-visit-line" style={{fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.55}}>{l}</div>):<div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5}}>Say what happened to a bottle and it is written here as it will go on the account.</div>}
         <div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:12,lineHeight:1.5}}>Agency keeps the result of a visit, not a pipeline. The fit stays the reasons added up until there are enough results to check it against.</div>
       </_SCard></div>
   </div>; }
+
+/* What to send in the follow-up, as a list: type an item and add it, and the box is ready for the next; an item is
+   edited by a tap on it or its Edit, and one edited to nothing comes off the list (Carey, 15 Dec 2026). */
+function SellerSendList(){ const T=useTheme(), O=SellerOutcome, xs=O.items(), [text,setText]=React.useState(''), [at,setAt]=React.useState(-1), [draft,setDraft]=React.useState(''), box=React.useRef(null), full=xs.length>=O.ITEMS_MAX;
+  const add=()=>{ if(O.addItem(text)){ setText(''); } try{ box.current&&box.current.focus(); }catch(e){} };
+  const edit=k=>{ setAt(k); setDraft(xs[k]); }, done=()=>{ if(at>=0){ O.editItem(at,draft); setAt(-1); } }, link={..._sCaps,fontSize:'11px',color:_sAcc(),cursor:'pointer',whiteSpace:'nowrap',padding:'4px 0'};
+  return <div data-testid="seller-visit-send">
+    {!!xs.length&&<ul data-testid="seller-visit-items" style={{margin:'0 0 10px',padding:0,listStyle:'none'}}>{xs.map((x,k)=><li key={k+':'+x} data-testid="seller-visit-item" style={{display:'flex',gap:10,alignItems:'baseline',padding:'7px 0',borderTop:k?`1px solid ${_sLine}`:'none'}}>
+      <span aria-hidden="true" style={{color:_sAcc(),fontSize:14,fontFamily:C.P}}>•</span>
+      {at===k?<input autoFocus data-testid="seller-visit-item-box" value={draft} maxLength={O.ITEM_MAX} onChange={e=>setDraft(e.target.value)} onBlur={done} onKeyDown={e=>{ if(e.key==='Enter') done(); if(e.key==='Escape') setAt(-1); }} style={{..._sField,flex:1,minWidth:0}}/>
+        :<span role="button" tabIndex={0} data-testid="seller-visit-item-text" onClick={()=>edit(k)} onKeyDown={e=>{ if(e.key==='Enter') edit(k); }} style={{flex:1,minWidth:0,fontSize:14,fontFamily:C.P,color:T.ink,lineHeight:1.5,cursor:'text',overflowWrap:'anywhere'}}>{x}</span>}
+      {at===k?<span role="button" data-cap data-testid="seller-visit-item-done" onMouseDown={e=>e.preventDefault()} onClick={done} style={link}>Done</span>
+        :<><span role="button" tabIndex={0} data-cap data-testid="seller-visit-item-edit" onClick={()=>edit(k)} onKeyDown={e=>{ if(e.key==='Enter') edit(k); }} style={link}>Edit</span><span role="button" tabIndex={0} data-cap aria-label={'Remove '+x} data-testid="seller-visit-item-remove" onClick={()=>O.removeItem(k)} onKeyDown={e=>{ if(e.key==='Enter') O.removeItem(k); }} style={{...link,color:T.mid}}>Remove</span></>}</li>)}</ul>}
+    {full?<div style={{fontSize:13,fontFamily:C.P,color:T.mid}}>That's {O.ITEMS_MAX} items, the most the list holds.</div>
+      :<div style={{display:'flex',gap:8,alignItems:'center'}}><input ref={box} data-testid="seller-visit-item-new" value={text} maxLength={O.ITEM_MAX} onChange={e=>setText(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') add(); }} placeholder={xs.length?'Add another':'Prices for the magnums'} style={{..._sField,flex:1,minWidth:0}}/><TeamBtn small primary={!!text.trim()} onClick={add} testid="seller-visit-item-add">Add</TeamBtn></div>}
+  </div>; }
+
+/* The follow-up email (Martin, 11 Dec 2026), written from the results, who they met and what was promised. */
+function SellerFollowUp({B}){ const T=useTheme(), O=SellerOutcome, v=O.get(), e=O.email(B), [copied,setCopied]=React.useState(false), lab={..._sCaps,color:T.mid,marginBottom:6};
+  const copy=()=>{ const t=`Subject: ${e.subject}\n\n${e.body}`; try{ navigator.clipboard.writeText(t).then(()=>setCopied(true),()=>setCopied(false)); }catch(x){} };
+  return <_SCard title="The follow-up email" right="Check it, then send it from your own email" testid="seller-followup" style={{gridColumn:'1 / -1'}}>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
+      <div><div style={lab}>Who you met</div><input data-testid="seller-followup-buyer" defaultValue={v.buyer||''} onBlur={x=>O.set2('buyer',x.target.value)} placeholder="Their name" style={_sField}/></div>
+      <div><div style={lab}>Their email</div><input data-testid="seller-followup-email" type="email" defaultValue={v.email||''} onBlur={x=>O.set2('email',x.target.value)} placeholder="name@restaurant.com" style={_sField}/></div></div>
+    <label style={{display:'flex',gap:8,alignItems:'center',fontSize:14,fontFamily:C.P,color:T.ink2,marginTop:12,cursor:'pointer'}}><input type="checkbox" data-testid="seller-followup-include" checked={!!v.include} onChange={x=>O.setInclude(x.target.checked)}/>Put my notes in the email</label>
+    <div data-testid="seller-followup-subject" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:14}}><span style={{color:T.mid}}>Subject: </span>{e.subject}</div>
+    <pre data-testid="seller-followup-body" style={{whiteSpace:'pre-wrap',fontFamily:C.P,fontSize:14,lineHeight:1.55,color:T.ink,border:`1px solid ${_sLine}`,padding:'12px 14px',marginTop:8,background:'rgba(255,255,255,0.02)'}}>{e.body}</pre>
+    <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'center',marginTop:12}}>
+      <TeamBtn onClick={copy} testid="seller-followup-copy">{copied?'Copied':'Copy the email'}</TeamBtn>
+      <a data-testid="seller-followup-open" href={e.mailto} style={{..._sCaps,fontSize:'12px',color:_sAcc(),textDecoration:'none'}}>Open in my email →</a></div></_SCard>; }
 
 /* ---- practise: play the buyer, and know the wines ---- */
 function SellerPractise({B,open,go}){ const [mode,setMode]=React.useState(null);
@@ -368,7 +405,7 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
           <span style={{...line,color:T.ink,flex:1,minWidth:0}}>{o.title}</span>
           <span style={{display:'inline-flex',transform:on?'rotate(180deg)':'none'}}>{_sChev(false,acc)}</span></div>
         {on&&<div data-testid="seller-meeting-opening-brief" style={{padding:'0 0 14px'}}>
-          <div style={{padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{o.fact}</div>
+          <div style={{padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:15,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{o.fact}</div><_SNote text={o.note}/>
           {o.facts.filter(x=>x.label!=='We have').map((x,j)=><div key={j} style={{fontSize:14,fontFamily:C.P,color:T.ink2,lineHeight:1.5,marginTop:8}}><span style={{color:T.mid}}>{x.label}: </span>{x.text}</div>)}
           <div data-cap style={{...cap,margin:'12px 0 2px'}}>What we'd bring · {o.wines.length}</div>
           {o.wines.slice(0,3).map(f=><div key={f.item.id} role="button" tabIndex={0} data-testid="seller-meeting-answer" data-id={f.item.id} onClick={()=>short.has(f.item.id)?go('shortlist',f.item.id):open(f.item.id)} onKeyDown={e=>{ if(e.key==='Enter') short.has(f.item.id)?go('shortlist',f.item.id):open(f.item.id); }} style={{display:'flex',gap:10,alignItems:'center',padding:'9px 0',minHeight:38,cursor:'pointer'}}>
@@ -386,8 +423,8 @@ function SellerMeeting({B,open,go}){ const T=useTheme(), acc=_sAcc(), M=n=>TeamD
     <div data-cap style={{...cap,margin:'22px 0 10px'}}>The bottles · {B.shortlist.length}</div>
     <div style={{display:'flex',flexDirection:'column',gap:12}}>{B.shortlist.map(f=>{ const i=f.item, sweet=['sweet','fortified'].includes(f.shape.kind), ds=f.pitch.pairings.slice(0,3).map(x=>x.dish.name);
       return <div key={i.id} data-testid="seller-meeting-bottle" data-id={i.id} style={{border:`1px solid ${_sLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 14px 6px',..._sRule(T,i.type)}}>
-        <div style={{display:'flex',gap:12,alignItems:'center'}}><_SScore f={f} small onTap={()=>setWhy(why===i.id?null:i.id)} on={why===i.id}/>
-          <div role="button" onClick={()=>open(i.id)} style={{flex:1,minWidth:0,cursor:'pointer'}}><div style={{fontSize:17,fontFamily:C.P,color:T.ink,lineHeight:1.25}}>{_sName(i)}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{SellerMatch.placeLine(i)}</div></div></div>
+        <div style={{display:'flex',gap:12,alignItems:'flex-start'}}><_SScore f={f} small onTap={()=>setWhy(why===i.id?null:i.id)} on={why===i.id}/>
+          <div role="button" onClick={()=>open(i.id)} style={{flex:1,minWidth:0,cursor:'pointer',paddingTop:4}}><div style={{fontSize:17,fontFamily:C.P,color:T.ink,lineHeight:1.25}}>{_sName(i)}</div><div style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:2}}>{SellerMatch.placeLine(i)}</div></div></div>
         {why===i.id&&<_SWhy f={f}/>}
         <div data-testid="seller-meeting-price" style={{fontSize:14,fontFamily:C.P,color:T.ink,marginTop:10,lineHeight:1.5}}>{SellerCatalogue.money(i.price,2)} to them · {sweet?`${SellerCatalogue.money(f.pitch.maths.pourCost,2)} a ${SellerMarket.get().pour.label} pour`:`about ${M(f.landing.bottle)} on their list${f.landing.glass?`, ${M(f.landing.glass)} a glass`:''}`}</div>
         {f.pitch.say&&<div data-testid="seller-meeting-say" style={{margin:'10px 0 0',padding:'10px 12px',borderLeft:`3px solid ${acc}`,background:_alpha(acc,0.07),fontSize:16,fontFamily:C.P,color:T.ink,lineHeight:1.5}}>{f.pitch.say}</div>}
@@ -567,7 +604,7 @@ function SellerRetail({slim}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutS
   return <div data-testid="seller-retail" style={{display:'flex',gap:'8px 14px',alignItems:'center',flexWrap:'wrap',margin:slim?'12px 0 0':'0 0 16px'}}>
     <span style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{R.short} wines <span style={{color:T.mid}}>({R.n} of ours)</span></span>
     <span style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(!R.out,'Include','seller-retail-in',true)}{seg(R.out,'Leave out','seller-retail-out',false)}</span>
-    {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Spirits stay.':R.note+'.'}</span>}</div>; }
+    {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Consignment, private orders and spirits stay.':R.note+'.'}</span>}</div>; }
 /* Vinny's background on a wine, on its lesson (seller-practice.js SellerStory): asked for once, then kept and shared.
    On screen it is never "the story": that word is the product sheet's own text in a pitch (Carey, 6 Dec 2026). */
 function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,setV]=React.useState(()=>SellerStory.get(i)), [busy,setBusy]=React.useState(SellerStory.writing(i)), [err,setErr]=React.useState('');
@@ -655,11 +692,18 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
       {SellerDNA.KINDS.map(([id,label])=><span key={id} role="button" tabIndex={0} data-pill data-testid="seller-dna-pick" data-kind={id} aria-pressed={k.id===id} onClick={()=>SellerDNA.setKind(id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setKind(id); }}
         style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${k.id===id?acc:_sLine}`,background:k.id===id?acc:'transparent',color:k.id===id?inkOn(acc):T.ink}}>{SellerDNA.short(label)}</span>)}
       <span data-testid="seller-dna-by" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{by}{k.by==='rep'&&<> · <span role="button" data-testid="seller-dna-clear" onClick={()=>SellerDNA.clearKind()} style={{textDecoration:'underline',cursor:'pointer'}}>Undo</span></>}</span></div>
+    {(()=>{ const P=SellerDNA.profile(), S=P.second, rep=SellerProspect.noted('kind2'); return <div data-testid="seller-dna-second-row" style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:8}}>
+      <span style={{...cap,flex:'0 0 100%',marginTop:6}}>Secondary profile · a second way the list leans</span>
+      {SellerDNA.KINDS.filter(x=>x[0]!==P.id).map(([id,label])=>{ const on=S&&S.id===id; return <span key={id} role="button" tabIndex={0} data-pill data-testid="seller-dna-second" data-kind={id} aria-pressed={!!on} onClick={()=>SellerDNA.setSecond(rep===id?null:id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setSecond(rep===id?null:id); }}
+        style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${on?acc:_sLine}`,background:on&&rep===id?acc:on?_alpha(acc,0.18):'transparent',color:on&&rep===id?inkOn(acc):T.ink}}>{SellerDNA.short(label)}</span>; })}
+      <span role="button" tabIndex={0} data-pill data-testid="seller-dna-second" data-kind="none" aria-pressed={rep==='none'} onClick={()=>SellerDNA.setSecond(rep==='none'?null:'none')} style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${rep==='none'?acc:_sLine}`,background:rep==='none'?acc:'transparent',color:rep==='none'?inkOn(acc):T.ink}}>None</span>
+      <span data-testid="seller-dna-second-by" style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{rep==='none'?'Your pick: one profile only':S?{rep:'Your pick · press it again to undo',vinny:'Vinny’s read',blend:'Where the list’s figures fall, between two',figures:'From the list’s make-up, an estimate'}[S.by]:'None shows clearly'}{S&&S.by!=='blend'?` · weighed ${Math.round(SellerDNA.SECOND_W*100)}%`:''}</span></div>; })()}
     {(()=>{ const G=SellerDNA.btg(); if(!G) return null; return <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:8}}>
       <span style={{...cap,flex:'0 0 100%',marginTop:6}}>The glass program · set it if you know how they buy their pours</span>
       {SellerDNA.BTG.map(([id,label])=>{ const on=G.by==='rep'&&G.id===id; return <span key={id} role="button" tabIndex={0} data-pill data-testid="seller-btg-pick" data-btg={id} aria-pressed={on} onClick={()=>SellerDNA.setBtg(on?null:id)} onKeyDown={e=>{ if(e.key==='Enter') SellerDNA.setBtg(on?null:id); }}
         style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${on?acc:_sLine}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink}}>{SellerDNA.short(label)}</span>; })}
       <span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{G.by==='rep'?'Your pick · press it again to undo':'A blend, from the pours themselves'}</span></div>; })()}
+    <_SDNASettings phone={phone}/>
     <div style={{display:'grid',gridTemplateColumns:phone?'1fr 1fr':'repeat(auto-fit,minmax(170px,1fr))',gap:10,marginTop:16}}>
       <_STile testid="seller-dna-size" label="The list" value={`${r.n} wines`} note={`${r.houses} producers · ${r.countries} ${r.countries===1?'country':'countries'}`}/>
       {r.price&&<_STile testid="seller-dna-price" label="Bottles" value={`${M(r.price.q1)} to ${M(r.price.q3)}`} note={`Half the list sits here · from ${M(r.price.entry)} to ${M(r.price.top)}`}/>}
@@ -672,8 +716,10 @@ function SellerDNACard({B,phone,style}){ const [open,setOpen]=React.useState(fal
     {(r.deep.length>0||r.old!=null)&&<div style={{display:'flex',gap:'8px 10px',flexWrap:'wrap',alignItems:'center',marginTop:18}}>
       {r.old!=null&&<_STag text={`${pc(r.old)} Old World`}/>}{r.ours>0&&<_STag text={`${r.ours} of ours on it`} tone={acc}/>}
       {r.deep.length>0&&<><span style={{...cap,marginLeft:4}}>Goes deep with</span>{r.deep.slice(0,8).map(d=><span key={d.name} data-pill data-testid="seller-dna-house" style={{fontSize:13,fontFamily:C.P,color:T.ink,padding:'4px 9px',border:`1px solid ${_sLine}`}}>{d.name} · {d.n}</span>)}</>}</div>}
+    <_SDNAHow r={r} v={v} phone={phone}/>
     <div style={{borderTop:`1px solid ${_sLine}`,marginTop:18,paddingTop:16}}>
-      {v?<div data-testid="seller-dna-vinny"><div style={cap}>How this buyer buys · Vinny’s read of the list</div>
+      {v?<div data-testid="seller-dna-vinny"><div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'baseline',flexWrap:'wrap'}}><div style={cap}>How this buyer buys · Vinny’s read of the list</div>
+          <span role="button" tabIndex={0} data-testid="seller-dna-reread" onClick={busy?undefined:read} onKeyDown={e=>{ if(e.key==='Enter'&&!busy) read(); }} style={{fontSize:13,fontFamily:C.P,color:acc,cursor:busy?'default':'pointer'}}>{busy?'Reading it again…':(v.makers||v.shelf)?'Read it again':'Read it again, with who they buy from'}</span></div>
           {/* At a glance first: one sentence, then what they say yes and no to as a label and a few words. The paragraphs are the longer read, one tap away. */}
           {one&&<div data-testid="seller-dna-full-line" style={{fontSize:phone?15:16,fontFamily:C.P,color:T.ink,lineHeight:1.5,marginTop:8,maxWidth:860}}>{one}</div>}
           {(yes.length>0||no.length>0)&&<div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?'14px':'10px 32px',marginTop:14}}>{says('Says yes to',yes,'seller-dna-full-yes','#3DDC84')}{says('Unlikely to list',no,'seller-dna-full-no','#F2B84B')}</div>}
@@ -712,6 +758,49 @@ function SellerPriorityCard({item}){ const T=useTheme(), acc=_sAcc(); if(!Seller
 /* `shown` is a tag already beside these (what the bottle answers): the aim's reason isn't said twice, as "Glass swap" and "A glass swap" once were. */
 function SellerPriorityTags({f,shown}){ if(!SellerAim.on()) return null; const r=SellerAim.rank(f,{...SellerAim.get(),wine:SellerAim.theOne()}), norm=t=>String(t||'').toLowerCase().replace(/^an? /,'').trim(), tags=[r.why,...r.priority.tags].filter(t=>t&&norm(t)!==norm(shown)); if(!tags.length) return null;
   return <span data-testid="seller-priority-tags" style={{display:'inline-flex',gap:6,flexWrap:'wrap'}}>{tags.map(t=><_STag key={t} text={t} tone={_sAcc()}/>)}</span>; }
+/* Two things the rep knows that the list may not show (Martin, 11 Dec 2026): the glass they pour, which every glass
+   sum follows, and whether there is a reserve list and where it starts. */
+function _SDNASettings({phone}){ const T=useTheme(), acc=_sAcc(), G=SellerMarket.glass(), R=SellerDNA.reserve(), [from,setFrom]=React.useState(R.set?String(R.from):''), cap={..._sCaps,fontSize:'10px',color:T.mid};
+  const pill=(on,label,click,testid,extra)=><span role="button" tabIndex={0} data-pill data-testid={testid} {...(extra||{})} aria-pressed={on} onClick={click} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); click(); } }}
+    style={{..._sCaps,fontSize:'11px',padding:phone?'12px 12px':'6px 10px',cursor:'pointer',border:`1px solid ${on?acc:_sLine}`,background:on?acc:'transparent',color:on?inkOn(acc):T.ink}}>{label}</span>;
+  const put=()=>{ const n=Number(String(from).replace(/[^\d.]/g,'')); SellerDNA.setReserve({from:n>0?n:null}); };
+  return <div data-testid="seller-dna-settings" style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(2,minmax(0,1fr))',gap:phone?14:'10px 32px',marginTop:14}}>
+    <div data-testid="seller-pour" style={{minWidth:0}}><div style={cap}>Their glass</div>
+      <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:6}}>{(G.steps||[G.size]).map(z=>pill(G.size===z,`${z}${G.unit}`,()=>SellerMarket.setPour(z),'seller-pour-pick',{'data-size':z}))}</div>
+      <div data-testid="seller-pour-line" style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:6,lineHeight:1.4}}>{G.set?`${G.label} pours, about ${G.n} glasses a bottle: every glass sum follows.`:`The standard ${G.label}, ${G.n} glasses a bottle. Set it if they pour more or less.`}</div></div>
+    <div data-testid="seller-reserve" style={{minWidth:0}}><div style={cap}>Reserve list</div>
+      <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:6}}>{pill(R.on,'On',()=>SellerDNA.setReserve({on:true}),'seller-reserve-on')}{pill(!R.on,'Off',()=>SellerDNA.setReserve({on:false}),'seller-reserve-off')}
+        {R.on&&<label style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:13,fontFamily:C.P,color:T.ink2}}>starts at
+          <input data-testid="seller-reserve-from" inputMode="decimal" value={from} placeholder={String(Math.round(R.from))} onChange={e=>setFrom(e.target.value)} onBlur={put} onKeyDown={e=>{ if(e.key==='Enter') put(); }}
+            style={{width:72,background:'transparent',border:`1px solid ${_sLine}`,color:T.ink,fontFamily:C.P,fontSize:14,padding:'5px 7px'}}/></label>}</div>
+      <div data-testid="seller-reserve-line" style={{fontSize:13,fontFamily:C.P,color:T.mid,marginTop:6,lineHeight:1.4}}>{R.on?`Bottles from ${TeamData.money(Math.round(R.from))} are weighed against the reserve${R.set?'':', where their most expensive tenth starts: set it if theirs starts elsewhere'}.`:R.auto?'Off by your pick.':'Off: on by itself only for a Prestige list. Switch it on if you know they keep one.'}</div></div></div>; }
+/* How they buy, in three groups (Martin, 11 Dec 2026, what he reads first on a list): the price structure, who they buy
+   from and where, and how the list is made up. Counted from the list as printed; who the producers are and whether a
+   guest could find the wines in a shop take judgement, so those lines are Vinny's once he has read the list. */
+function _SDNAHow({r,v,phone}){ const T=useTheme(), h=r.how; if(!h) return null; const M=x=>TeamData.money(Math.round(x)), pc=x=>Math.round(x*100)+'%', cap={..._sCaps,fontSize:'10px',color:T.mid}, G=SellerMarket.glass();
+  const line=(label,value,testid)=>value?<div data-testid={testid} style={{padding:'6px 0',borderTop:`1px solid ${_sLine}`,fontFamily:C.P,lineHeight:1.4}}><div style={cap}>{label}</div><div style={{fontSize:14,color:T.ink,marginTop:2}}>{value}</div></div>:null;
+  const bv=h.bottleVsGlass, bvWord=bv?(bv.x<0.97?`A bottle costs ${pc(1-bv.x)} less than ${G.n} glasses`:bv.x>1.03?`A bottle costs ${pc(bv.x-1)} more than ${G.n} glasses`:`A bottle costs about what ${G.n} glasses do`):null;
+  const group=(title,kids,testid)=><div data-testid={testid} style={{minWidth:0}}><div data-cap style={{..._sCaps,color:_sAcc(),marginBottom:4}}>{title}</div>{kids}</div>;
+  const vv=k=>v&&v[k]?v[k][0].toUpperCase()+v[k].slice(1):null;
+  return <div data-testid="seller-dna-how" style={{borderTop:`1px solid ${_sLine}`,marginTop:18,paddingTop:14}}>
+    <div style={{fontSize:phone?16:18,fontWeight:300,fontFamily:C.P,color:T.ink,marginBottom:10}}>How they buy</div>
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'repeat(3,minmax(0,1fr))',gap:phone?16:'10px 28px'}}>
+      {group('Price structure',<>
+        {r.price&&line('Entry prices',`Bottle ${M(r.price.entry)}${h.glassLo?` · glass ${M(h.glassLo)}`:''}`,'seller-how-entry')}
+        {r.price&&line('Where most bottles sit',`${M(r.price.q1)} to ${M(r.price.q3)}, middle ${M(r.price.mid)}`,'seller-how-mid')}
+        {h.spread&&line('Entry to top',`The most expensive bottle is ${h.spread>=10?Math.round(h.spread):h.spread.toFixed(1)}× the cheapest (${M(r.price.top)})`,'seller-how-spread')}
+        {bvWord&&line('Bottle against the glass',`${bvWord} (${G.label} pours), across ${bv.n} wines poured both ways`,'seller-how-bvg')}</>,'seller-how-price')}
+      {group('Producers and provenance',<>
+        {line('Who they buy from',vv('makers')||(r.deep.length?`Goes deep with ${r.deep.slice(0,3).map(d=>d.name).join(', ')}`:`${r.houses} producers for ${r.n} wines`),'seller-how-makers')}
+        {vv('shelf')&&line('In shops or through an agency',vv('shelf'),'seller-how-shelf')}
+        {line('Grape or appellation',vv('labels')||(h.byGrape>=0.55?`Mostly named by grape (${pc(h.byGrape)})`:h.byPlace>=0.55?`Mostly named by place (${pc(h.byPlace)})`:`Grape names and places about evenly (${pc(h.byGrape)} by grape)`),'seller-how-labels')}
+        {line('Established or emerging',vv('regions')||(h.emerging>0?`${pc(h.emerging)} from emerging countries`:'Established regions only'),'seller-how-regions')}</>,'seller-how-producers')}
+      {group('The list’s make-up',<>
+        {r.old!=null&&line('Old World and New',`${pc(r.old)} Old World · ${pc(1-r.old)} New World`,'seller-how-world')}
+        {h.localName&&line(`${h.localName} wine`,h.local?`${pc(h.local)} of the list`:'None on the list','seller-how-local')}
+        {h.deepRegions.length>0&&line('Depth',h.deepRegions.map(d=>`${d.name} (${d.n} producers)`).join(' · '),'seller-how-depth')}
+        {line('Traditional or alternative',h.alt?`${pc(h.alt)} orange, natural or other alternative styles`:'Traditional styles only','seller-how-alt')}
+        {h.famGlass!=null&&line('By the glass against the list',`${pc(h.famGlass)} of pours are names guests know, against ${pc(h.famList)} of the list`,'seller-how-btg')}</>,'seller-how-makeup')}</div></div>; }
 Object.assign(window,{SellerCarry,SellerRetail,SellerStoryCard,SellerDNACard,SellerAimCard,SellerPriorityCard,SellerPriorityTags});
 
 /* What each prospect has cost to run (SellerCosts): Vinterest's own team only, never a customer. */
@@ -726,7 +815,7 @@ function SellerCostsTab(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useSta
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10,marginBottom:14}}>
       <_STile testid="seller-costs-this" label="This prospect" value={mine?M(mine.usd):'$0'} note={mine?`${N(mine.calls)} calls`:'Nothing counted yet'}/>
       <_STile testid="seller-costs-all" label="Every prospect" value={M(all)} note={`${rows.length} with a cost`}/>
-      <_STile label="Dearest" value={rows[0]?M(rows[0].usd):'$0'} note={rows[0]?name(rows[0]):''}/></div>
+      <_STile label="Most expensive" value={rows[0]?M(rows[0].usd):'$0'} note={rows[0]?name(rows[0]):''}/></div>
     <_SCard title="This prospect, by what it was for" testid="seller-costs-lines" right={mine?name(mine):null}>
       {!mine?<div style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>Nothing has been counted for this prospect yet. Costs are counted from the first call made after this tab shipped.</div>:
       <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>For</th><th style={th}>Model</th><th style={{...th,...num}}>Calls</th><th style={{...th,...num}}>Tokens in</th><th style={{...th,...num}}>From cache</th><th style={{...th,...num}}>Tokens out</th><th style={{...th,...num}}>Cost</th></tr></thead>
@@ -736,7 +825,7 @@ function SellerCostsTab(){ const T=useTheme(), acc=_sAcc(), [,tick]=React.useSta
     <div style={{height:14}}/>
     <_SCard title="Every prospect" testid="seller-costs-prospects" right={M(all)}>
       {!rows.length?<div style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>Nothing counted yet.</div>:
-      <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>Prospect</th><th style={th}>Dearest part</th><th style={th}>By</th><th style={th}>Last</th><th style={{...th,...num}}>Calls</th><th style={{...th,...num}}>Cost</th></tr></thead>
+      <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th style={th}>Prospect</th><th style={th}>Most expensive part</th><th style={th}>By</th><th style={th}>Last</th><th style={{...th,...num}}>Calls</th><th style={{...th,...num}}>Cost</th></tr></thead>
         <tbody>{rows.map(r=><tr key={r.id} data-testid="seller-costs-prospect"><td style={{...td,fontWeight:r.id===open?500:400}}>{name(r)}</td><td style={{...td,color:T.ink2}}>{r.lines[0]?`${r.lines[0].label} ${M(r.lines[0].usd)}`:''}</td><td style={{...td,color:T.ink2}}>{r.people.join(', ')}</td><td style={{...td,color:T.ink2}}>{day(r.last)}</td><td style={{...td,...num}}>{N(r.calls)}</td><td style={{...td,...num,color:acc}}>{M(r.usd)}</td></tr>)}</tbody></table></div>}
     </_SCard>
     <div style={{fontSize:14,fontFamily:C.P,color:T.mid,lineHeight:1.5,marginTop:12}}>Claude calls are priced from their own token counts at each model's list price. The voice is ${SellerCosts.TTS_PER_1K.toFixed(2)} per 1,000 characters and counts a line the server already had as if it were new; a web search adds ${SellerCosts.SEARCH_EACH.toFixed(2)}. Work done signed out stays on that device until it signs in.</div>

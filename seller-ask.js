@@ -44,6 +44,12 @@ const SellerAsk={
       add(this._unit('Your list',TeamData.label(w),`${TeamData.label(w)}: ${[w.type,(w.grapes||[]).join(', '),[w.region,w.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}. ${[w.glass&&'Glass '+w.glass,w.bottle&&'bottle '+w.bottle].filter(Boolean).join(', ')||'No price printed'}.${st?` ${SellerMatch.styleWords({style:st,type:sh.kind==='fortified'?'fortified':w.type})}.`:''}`,[w.producer,(w.grapes||[]).join(' '),w.region].join(' '))); });
     TeamData.dishes().forEach(d=>{ const p=TeamData.pairing(d.id); if(!p||!(p.best||[]).length) return; const nm=id=>{ const w=TeamData.wine(id); return w?TeamData.short(w):''; };
       add(this._unit('Your menu',d.name,`${d.name}${d.desc?` (${d.desc})`:''}. On your list we would pour: ${p.best.map(b=>`${nm(b.id)}${b.why?' because '+String(b.why).replace(/\.$/,''):''}`).filter(Boolean).join('; ')}.${p.avoid&&nm(p.avoid.id)?` Steer away from ${nm(p.avoid.id)}.`:''}`,d.desc||'')); });
+    // Agency's own categories: what each bottle-list profile, glass strategy and pour purpose means and how it is worked
+    // out, then this restaurant's reading of them, so Vinny can answer "what does Balanced & Curated mean?".
+    const D=SellerDNA, kw='profile category bottle list glass pour program strategy buyer buys driven means meaning calculated worked out';
+    D.KINDS.forEach(([id,l])=>add(this._unit('Agency terms',`Bottle list profile: ${l}`,`${l}: ${D.MEANS[id]} ${D.HOW_LIST}`,kw)));
+    D.BTG.forEach(([id,l])=>add(this._unit('Agency terms',`By the glass strategy: ${l}`,`${l}: ${D.BTG_MEANS[id]} ${D.HOW_GLASS}`,kw)));
+    add(this._unit('Agency terms','Pour purposes',Object.entries(D.PURPOSE_MEANS).map(([k,t])=>`${D.PURPOSES[k]}: ${t}`).join('; ')+'.',kw+' house core discovery premium sparkling'));
     // Seller: the agency's catalogue.
     SellerCatalogue.items().forEach(i=>{ let talk=[]; try{ talk=SellerMatch.talk(i)||[]; }catch(e){} let about=''; try{ about=i.type==='spirit'?'':SellerMatch.about(i); }catch(e){}
       add(this._unit('Our catalogue',SellerCatalogue.label(i),`${SellerCatalogue.label(i)}${SellerCatalogue.format(i)?', '+SellerCatalogue.format(i):''}. ${about} Costs ${SellerCatalogue.money(i.price,2)} a bottle, case of ${i.ucs}. Supply: ${SellerCatalogue.supply(i).line}. ${talk.slice(0,5).map(t=>`${t.label}: ${t.text}`).join(' ')}`.trim(),[i.producer,(i.grapes||[]).join(' '),i.region,i.sub,i.appellation,i.country,i.family].filter(Boolean).join(' '))); });
@@ -58,7 +64,8 @@ const SellerAsk={
   /* ---- the prompt ---- */
   _catalogue(){ return SellerCatalogue.items().map(i=>`${i.id} | ${SellerCatalogue.label(i)} | ${i.type} | ${(i.grapes||[]).join(', ')||'?'} | ${[i.appellation||i.sub||i.region,i.country].filter(Boolean).join(', ')} | ${SellerCatalogue.money(i.price,2)} | ${SellerCatalogue.format(i)||'750ml'} | ${SellerCatalogue.supply(i).line}`).join('\n'); },
   _visit(){ const M=n=>TeamData.money(Math.round(n)), opens=SellerMatch.answered({plain:true}).filter(o=>o.wines.length), short=SellerMatch.shortlist();
-    return `Openings: ${opens.map(o=>o.title).join('; ')}.\n`+short.map(f=>`${SellerCatalogue.label(f.item)} | fit ${f.score} | ${SellerCatalogue.money(f.item.price,2)} | ${M(f.landing.bottle)} a bottle${f.landing.glass?', '+M(f.landing.glass)+' a glass':''}, ${f.landing.x.toFixed(1)} times cost | ${f.fills.filter(o=>o.kind!=='house').map(o=>o.title).join('; ')} | ${f.suits.map(s=>s.dish.name).join(', ')||'none'}`).join('\n'); },
+    let prof=''; try{ prof=SellerDNA.explain()+'\n'; }catch(e){}
+    return prof+`Openings: ${opens.map(o=>o.title).join('; ')}.\n`+short.map(f=>`${SellerCatalogue.label(f.item)} | fit ${f.score} | ${SellerCatalogue.money(f.item.price,2)} | ${M(f.landing.bottle)} a bottle${f.landing.glass?', '+M(f.landing.glass)+' a glass':''}, ${f.landing.x.toFixed(1)} times cost | ${f.fills.filter(o=>o.kind!=='house').map(o=>o.title).join('; ')} | ${f.suits.map(s=>s.dish.name).join(', ')||'none'}`).join('\n'); },
   prompt(q,focusId){ const v=SellerMatch.venue(), a=SellerCatalogue.agency()||{}, got=this.retrieve(q,focusId), focus=focusId?SellerCatalogue.item(focusId):null;
     const hist=this.history.slice(-this.TURNS).map(h=>`Earlier the rep asked: ${h.q}\nYou answered: ${h.a}`).join('\n');
     const text=_loadTextSync('prompts/seller-ask.txt').replace(/\{\{venue\}\}/g,v.name||'the restaurant').replace('{{agency}}',a.name||'the agency').replace('{{market}}',SellerVinny.market()).replace('{{about}}',TeamData.about())

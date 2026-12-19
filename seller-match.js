@@ -211,13 +211,22 @@ const SellerMatch = {
     // A rosé Champagne, Prosecco Rosé or rosé Cava is a sparkling wine first: the reader may file it under rosé.
     const fizz=!ours&&kind==='rosé'&&(region==='Champagne'||/\b(champagne|prosecco|cava|cremant|franciacorta|spumante|sekt|brut|extra dry|pet nat|petillant|methode|traditional method|sparkling)\b/.test(this._norm([x.name,x.region,x.section].join(' '))));
     if(fizz) kind='sparkling';
-    return {ours,kind:kind==='dessert'?'sweet':kind,colour:this.colour(kind),grapes,lead:grapes[0]||null,country:x.country||'',region:region||(ours?x.region:x.region)||'',style,text:this._norm([x.producer,x.name,x.region,x.appellation,x.sub].join(' ')),raw:this._norm((x.grapes||[]).join(' ')),label:this._norm([x.name,x.region,x.appellation,x.sub,x.sub_region].join(' '))}; },
+    const lead=grapes[0]||null, said=this.said(lead,x);
+    return {ours,kind:kind==='dessert'?'sweet':kind,colour:this.colour(kind),grapes,lead,said,country:x.country||'',region:region||(ours?x.region:x.region)||'',style,text:this._norm([x.producer,x.name,x.region,x.appellation,x.sub].join(' ')),raw:this._norm((x.grapes||[]).join(' ')),label:this._norm([x.name,x.region,x.appellation,x.sub,x.sub_region].join(' '))}; },
+  /* The lead grape as this bottle is sold. One grape, two wines: Pinot Grigio is the light Italian style a guest asks for
+     by name, Pinot Gris the richer Alsace, Oregon or German one. Grouping keeps the one name (WineDNA.grape), but a line
+     the rep reads never calls an Alsace bottle a Pinot Grigio, or "5 wines led by Pinot Grigio" sits beside "No Pinot
+     Grigio on the list" (Carey, 10 Dec 2026). */
+  said(lead,x){ if(lead!=='Pinot Grigio') return lead; const label=this._norm([x.name,x.appellation].join(' ')), grapes=this._norm((x.grapes||[]).join(' '));
+    // The label's own word first, then the grape as printed, then the country's way of making it.
+    for(const t of [label,grapes]){ if(/\bgrigio\b/.test(t)) return 'Pinot Grigio'; if(/\bgris\b|grauburgunder|rulander|szurkebarat/.test(t)) return 'Pinot Gris'; }
+    return x.country==='Italy'?'Pinot Grigio':'Pinot Gris'; },
   colour(kind){ return {sparkling:'Sparkling',white:'White','rosé':'Rosé',rose:'Rosé',orange:'Orange',red:'Red',sweet:'Sweet',dessert:'Sweet',fortified:'Fortified'}[kind]||'Other'; },
 
   /* ---- what they charge ---- */
   /* The restaurant's multiple on a bottle that costs about this much, from its own list: the K_NEAR wines nearest in
      shop price whose shop price we know (Vinny's estimate from the buyer review, or exactly, where the bottle is one
-     of ours). Lists mark up cheap bottles more than dear ones, so one multiple for the whole list would put a $20
+     of ours). Lists mark up cheap bottles more than expensive ones, so one multiple for the whole list would put a $20
      wine too low and a $100 wine too high. */
   K_NEAR:7, X_DEFAULT:3, COLOUR_FAR:0.35,
   /* What a kept result was worked out from: the prospect's document and the catalogue open. Either changing (a new
@@ -225,12 +234,14 @@ const SellerMatch = {
   _stamp(){ return [TeamData.get(),SellerCatalogue.data(),this._retailKey(),this._fitKey()]; },
   /* What the next fit also turns on: the kind of restaurant (the rep's word or Vinny's; the figures' own follows the
      list) and the producers' positions as corrected. */
-  _fitKey(){ if(!this.v2()) return ''; try{ const d=SellerProspect.noted('dna'); return [SellerProspect.noted('kind')||'',SellerProspect.noted('btg')||'',(d&&d.v&&d.v.kind)||'',typeof SellerPosition!=='undefined'?SellerPosition.rev:0,typeof SellerAcclaim!=='undefined'?SellerAcclaim.rev:0].join('|'); }catch(e){ return ''; } },
+  _fitKey(){ if(!this.v2()) return ''; try{ const d=SellerProspect.noted('dna'); const rs=SellerProspect.noted('reserve'), am=SellerProspect.noted('aim'); return [am&&am.id==='rebuild'?'rebuild':'',SellerProspect.noted('kind')||'',SellerProspect.noted('kind2')||'',(d&&d.v&&d.v.second)||'',SellerProspect.noted('pour')||'',rs?JSON.stringify(rs):'',SellerProspect.noted('btg')||'',(d&&d.v&&d.v.kind)||'',typeof SellerPosition!=='undefined'?SellerPosition.rev:0,typeof SellerAcclaim!=='undefined'?SellerAcclaim.rev:0].join('|'); }catch(e){ return ''; } },
   /* Wines the market's retail shops carry on their general list (SellerMarket.retail: its codes and its name). A
      restaurant that wants what the shops don't have rules them out, so the rep can leave them out for a prospect:
      kept with the prospect, wines only (a spirit on the shelf at every shop still belongs on a back bar). */
   _retailKey(){ try{ return String(SellerProspect.noted('retail')||''); }catch(e){ return ''; } },
-  retail(){ const R=SellerMarket.retail(); if(!R) return null; const n=SellerCatalogue.wines().filter(i=>R.codes.includes(i.listing)).length; return n?{...R,n,out:this._retailKey()==='out'}:null; },
+  /* Leave out takes every wine on the shops' shelves, the general list and its limited releases alike (`shelf`). */
+  retail(){ const R=SellerMarket.retail(); if(!R) return null; const shelf=[...R.codes,...(R.limited||[])], n=SellerCatalogue.wines().filter(i=>shelf.includes(i.listing)).length;
+    return n?{...R,...(R.shelf||{}),general:R.label,shelf,n,out:this._retailKey()==='out'}:null; },
   setRetail(keep){ SellerProspect.note('retail',keep?null:'out'); this._tell(); },
   _same(s){ return !!s&&s[0]===TeamData.get()&&s[1]===SellerCatalogue.data()&&s[2]===this._retailKey()&&s[3]===this._fitKey(); },
   _points(){ if(this._pts&&this._same(this._ptsFor)) return this._pts; const own=Object.fromEntries(this.ours().map(o=>[o.wine.id,o.item.price]));
@@ -319,6 +330,14 @@ const SellerMatch = {
   _burgFact(burg){ const M=n=>TeamData.money(Math.round(n)), ps=burg.map(w=>this._m(w.bottle)).filter(Boolean), names=[...new Set(burg.map(w=>String(w.name||'').split(/[,"“]/)[0].trim()).filter(Boolean))];
     const say=names.slice(0,this.NAMES).join(', ')+(names.length>this.NAMES?` and ${names.length-this.NAMES} more`:''), span=ps.length?(Math.min(...ps)===Math.max(...ps)?` at ${M(ps[0])}`:`, ${M(Math.min(...ps))} to ${M(Math.max(...ps))}`):'';
     return `You list ${burg.length} white Burgundies (${say})${span}, and no Chablis, the white Burgundy guests ask for by name.`; },
+  /* What a buyer might say back to "No X on the list", said before they do (Carey, 10 Dec 2026: considerations go in as a
+     note beside the finding): the same grape in another style, the same name in another colour, a near miss. */
+  _callNote(c,ws,S,colour){ const nick=w=>[w.producer,String(w.name||'').replace(/["“”]/g,'')].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(), few=xs=>xs.slice(0,this.NAMES).map(nick).join(', ')+(xs.length>this.NAMES?` and ${xs.length-this.NAMES} more`:''), g=this.CALL_GRAPE[c.k], want=(this.CALL_HOME[c.k]||[])[0];
+    if(colour){ const xs=ws.filter(w=>{ const x=S(w); return x.kind!==want&&c.t({...x,kind:want}); }); return `They do list ${few(xs)}, a ${S(xs[0]).kind} ${c.label}: not what a guest asking for ${c.label} means.`; }
+    if(c.k==='pg'){ const xs=ws.filter(w=>S(w).lead==='Pinot Grigio'); if(xs.length) return `They list ${few(xs)}: the same grape, but ${xs.every(w=>S(w).said==='Pinot Gris')?'made as Pinot Gris, richer and rounder':'not as the light white a guest asking for Pinot Grigio expects'}.`; }
+    if(c.k==='chablis'){ const xs=ws.filter(w=>S(w).kind==='white'&&S(w).region==='Burgundy'); if(xs.length) return `A white Burgundy is a Chablis only when its label says so, and theirs don't: Chablis is its own appellation, unoaked and steely.`; }
+    if(g){ const xs=ws.filter(w=>S(w).lead===g&&S(w).kind===want); if(xs.length) return `They list ${xs.length} ${g}${xs.length===1?'':'s'} from ${[...new Set(xs.map(w=>w.country).filter(Boolean))].join(' and ')||'elsewhere'}: the same grape, not the ${c.label} a guest asks for by name.`; }
+    return undefined; },
   _callFact(c,ws,S){ const M=n=>TeamData.money(Math.round(n)), h=this.CALL_HOME[c.k]||[], g=this.CALL_GRAPE[c.k], price=w=>this._m(w.bottle), span=xs=>{ const ps=xs.map(price).filter(Boolean); return ps.length?(Math.min(...ps)===Math.max(...ps)?M(ps[0]):`${M(Math.min(...ps))} to ${M(Math.max(...ps))}`):''; };
     if(c.k==='pg'){ const gris=ws.filter(w=>S(w).lead===g&&S(w).kind==='white'); if(gris.length) return `Your ${gris.length===1?'Pinot Gris is':`${gris.length} Pinot Gris are`} from ${[...new Set(gris.map(w=>w.country))].join(' and ')}, at ${span(gris)}: the same grape made richer. A guest asking for a Pinot Grigio has nothing to order.`; }
     if(g){ const same=ws.filter(w=>S(w).lead===g&&S(w).kind===h[0]); if(same.length) return `Your ${same.length} ${g}${same.length===1?' is':'s are'} from ${[...new Set(same.map(w=>w.country))].join(' and ')}, at ${span(same)}. A guest asking for ${this._a(c.label).toLowerCase()} ${c.label} has nothing to order.`; return `There is no ${g} of any kind on the list, and it's one guests ask for by name.`; }
@@ -337,7 +356,10 @@ const SellerMatch = {
       const lane=col?med(bottles.filter(w=>S(w).colour===col).map(w=>this._m(w.bottle))):0;
       // A list deep in white Burgundy with no Chablis is a stronger opening: its buyer already sells the region.
       const burg=c.k==='chablis'?ws.filter(w=>S(w).kind==='white'&&S(w).region==='Burgundy'):[], deep=burg.length>=this.CHABLIS_DEEP;
-      if(!has.length) out.push({k:'call:'+c.k,kind:'call',pts:deep?22:18,tag:'Missing',call:c,title:`No ${c.label} on the list`,fact:deep?this._burgFact(burg):`${this._callFact(c,ws,S)}`,basis:'list'});
+      // A Rioja blanco or a red Sancerre on their list isn't the wine guests ask for, but "No Rioja on the list" beside
+      // "3 wines from Rioja" reads as a mistake: the title names the colour the call is about (Carey, 10 Dec 2026).
+      const want=(this.CALL_HOME[c.k]||[])[0], other=!has.length&&['red','white','rosé'].includes(want)&&!new RegExp(want,'i').test(c.label)&&ws.some(w=>{ const x=S(w); return x.kind!==want&&c.t({...x,kind:want}); });
+      if(!has.length) out.push({k:'call:'+c.k,kind:'call',pts:deep?22:18,tag:'Missing',call:c,title:`No ${other?want+' ':''}${c.label} on the list`,note:this._callNote(c,ws,S,other&&want),fact:deep?this._burgFact(burg):`${this._callFact(c,ws,S)}`,basis:'list'});
       else if(cheapest&&lane&&cheapest>=lane*this.FAR_X&&!has.some(TeamData.byGlass)) out.push({k:'call:'+c.k,kind:'call',pts:14,tag:'Out of reach',call:c,under:cheapest,title:`${c.label} starts at ${M(cheapest)}`,fact:`The only ${c.label} is ${nick(has[0])}${has.length>1?` and ${has.length-1} more`:''}, from ${M(cheapest)}; most of your ${col.toLowerCase()} bottles are around ${M(lane)}.`,basis:'list'}); });
     // 3. By the glass: local wine, a proper sparkling, something sweet for the desserts.
     const gmax=Math.max(0,...pours.map(w=>this._m(w.glass))), gmin=pours.length?Math.min(...pours.map(w=>this._m(w.glass))):0, room=Math.round(gmax*this.GLASS_ROOM);
@@ -428,7 +450,9 @@ const SellerMatch = {
   ruledOut(i){ const sh=this.shape(i), L=this.landing(i), opens=this.openings();
     if(i.kind!=='wine') return 'A spirit: see the back bar';
     if(this.ours().some(o=>o.item.id===i.id)) return 'Already on their list';
-    const R=this.retail(); if(R&&R.out&&R.codes.includes(i.listing)) return `On ${R.label}, left out for this visit`;
+    const R=this.retail(); if(R&&R.out&&R.shelf.includes(i.listing)) return `On ${R.label}, left out for this visit`;
+    // A bottle we can't deliver is never presented (Martin, 10 Dec 2026: a Barolo Riserva with nothing in stock was in an opening).
+    { const sup=SellerCatalogue.supply(i); if(sup.k==='none') return 'Nothing in stock or on the way'; if(sup.k==='store') return 'Nothing in our warehouse or on the way: in the shops only'; }
     if(i.ml>=3000) return 'Too large a format for this list';
     if(i.ml>=1500&&!opens.some(o=>o.kind==='format')) return 'They list no large formats';
     if(i.ml<750&&!['sweet','fortified'].includes(sh.kind)) return 'They list no half bottles';
@@ -444,7 +468,7 @@ const SellerMatch = {
   fit(i){ return this.v2()&&typeof SellerFit!=='undefined'?SellerFit.fit(i):this.fit1(i); },
   fit1(i){ const out=this.ruledOut(i), sh=this.shape(i), L=this.landing(i), M=n=>TeamData.money(Math.round(n)), nick=w=>TeamData.nick(w), reasons=[], fills=[];
     if(out) return {item:i,out,score:0,reasons:[],fills:[],landing:L,shape:sh,suits:[]};
-    const add=(pts,text,basis,o)=>{ reasons.push({pts,text,basis}); if(o) fills.push(o); }, sweet=['sweet','fortified'].includes(sh.kind), std=i.ml===750;
+    const add=(pts,text,basis,o)=>{ reasons.push({pts,text,basis,note:o&&o.note||undefined}); if(o&&o.kind) fills.push(o); }, sweet=['sweet','fortified'].includes(sh.kind), std=i.ml===750;
     const suits=this.suits(i), opens=this.openings(), G=this.glassFirst();
     opens.forEach(o=>{
       // A gap counts for what sells there: in full up to the middle of that colour's prices, less the further above it
@@ -471,12 +495,12 @@ const SellerMatch = {
     // What counts against it.
     const same=this.list().filter(w=>{ const s=this.shape(w); return s.kind===sh.kind&&sh.lead&&s.lead===sh.lead&&(s.region&&sh.region?s.region===sh.region:s.country===sh.country); }), near=same.filter(w=>{ const p=this._m(w.bottle); return p&&Math.abs(p-L.bottle)/L.bottle<=this.DUP_NEAR; });
     if(near.length) add(-18,`Doubles up on ${nick(near[0])} (${M(this._m(near[0].bottle))})`,'list');
-    else if(same.length&&!fills.some(o=>['ladder','glass','call','mix'].includes(o.kind))) add(-6,`${sh.lead} from ${sh.region||sh.country} is already listed`,'list');
+    else if(same.length&&!fills.some(o=>['ladder','glass','call','mix'].includes(o.kind))) add(-6,`${sh.said} from ${sh.region||sh.country} is already listed`,'list');
     if(std&&!sweet&&!fills.some(o=>['call','glass','dish'].includes(o.kind))){ const pile=L.lane.filter(y=>Math.abs(y.p-L.bottle)/L.bottle<=0.08); if(pile.length>=3) add(-6,`Crowded price: ${pile.length} bottles near ${M(L.bottle)}`,'estimate'); }
     const sup=SellerCatalogue.supply(i); if(sup.k==='now') add(sup.n>=5?6:3,sup.line,'sheet'); else if(sup.k==='transit') add(1,sup.line,'sheet'); else if(sup.k==='store') add(-2,'LCBO stores only: nothing in the agency warehouse','sheet'); else add(-8,sup.line,'sheet');
     if(i.basis.grapes!=='sheet'&&!sh.lead) add(-4,'The sheet gives no grapes, so less of this could be checked','sheet');
     // A price few guests reach: above nine in ten of their bottles.
-    if(G&&std&&!sweet&&p90&&L.bottle>p90) add(-this.TOP_PTS,`Lands above nine in ten of their bottles, a price few guests reach`,'list');
+    if(G&&std&&!sweet&&p90&&L.bottle>p90&&!(SellerDNA.reserve().on&&L.bottle>=SellerDNA.reserve().from)) add(-this.TOP_PTS,`Lands above nine in ten of their bottles, a price few guests reach`,'list');
     // Only a wine that can be poured by the glass is one to lead with, where they pour by the glass at all.
     const raw=30+reasons.reduce((a,r)=>a+r.pts,0); if(G&&fills.length&&gls.length&&!sweet&&!fills.some(o=>o.kind==='glass')&&raw>=this.LEAD) add(this.LEAD-1-Math.min(99,raw),'Not a by-the-glass wine here, so not one to lead with','list');
     const openPts=reasons.filter(r=>r.pts>0).reduce((a,r)=>a+r.pts,0), score=fills.length?Math.max(0,Math.min(99,30+reasons.reduce((a,r)=>a+r.pts,0))):Math.max(0,Math.min(45,20+reasons.reduce((a,r)=>a+r.pts,0)));
@@ -558,7 +582,7 @@ const SellerMatch = {
     if(named) return sh.kind==='white'&&['Côtes du Rhône','Rioja'].includes(named)?`white ${named}`:named;
     if(sh.kind==='rosé') return 'rosé';
     if(sh.grapes.length===1||(i.shares&&i.shares[i.grapes[0]]>=85)) { const own=i.grapes[0]||sh.lead; return sh.kind==='red'||sh.kind==='white'?own:`${own} ${sh.kind}`; }
-    return sh.lead?`${sh.lead}-led ${sh.kind} blend`:`${sh.kind} wine`; },
+    return sh.lead?`${sh.said}-led ${sh.kind} blend`:`${sh.kind} wine`; },
   about(i){ const sh=this.shape(i), st=i.style||{}, what=this.kindWord(i), red=['red','fortified'].includes(sh.kind);
     const adj=[st.sweet>=4?'sweet':st.sweet>=2&&sh.kind!=='sparkling'?'off-dry':null, st.body>=5?'rich':st.body===4?'full-bodied':st.body<=2?(sh.kind==='sparkling'?'crisp':'light'):null, red&&sh.kind==='red'?(st.tannin>=4?'firm':st.tannin<=2?'soft':null):(!red&&st.acid>=4&&st.body>2?'fresh':!red&&st.acid>=4&&st.body<=2&&sh.kind!=='sparkling'?'crisp':null)].filter(Boolean).slice(0,2);
     const lead=(adj.length?adj.join(', ')+' ':'')+what;
@@ -632,7 +656,7 @@ const SellerMatch = {
     if(i.kind==='wine') add('In a sentence',this.about(i),'estimate');
     add('How it tastes',this.sentences(i.notes.taste,3),'sheet');
     if(i.kind==='wine'&&i.grapes.length>1) add('The blend',this.grapeLine(i)+'.',i.basis.grapes==='sheet'?'sheet':'estimate');
-    const G=sh.lead&&K.grapes[sh.lead]; if(G) add(`The grape: ${sh.lead}`,`${G.profile}.${G.climate?' '+G.climate+'.':''}`,'guide');
+    const G=sh.lead&&K.grapes[sh.lead]; if(G) add(`The grape: ${sh.said}`,`${G.profile}.${G.climate?' '+G.climate+'.':''}`,'guide');
     const R=sh.region&&K.regions[sh.region]; if(R) add(`The place: ${sh.region}`,[R.climate&&R.climate+'.',R.classification&&`Classification: ${R.classification}.`,R.agingRules&&/reserva|riserva|crianza|barolo|amarone/i.test(i.name+' '+i.appellation)?R.agingRules:null].filter(Boolean).join(' '),'guide');
     add('How it is made',this.sentences(i.notes.made,2),'sheet');
     add('In the vineyard',this.sentences(i.notes.vines,2),'sheet');
@@ -675,7 +699,7 @@ const SellerMatch = {
 
   /* ---- the back bar ---- */
   /* Ours that one of their cocktails could be made with: the same base spirit (never a flavoured one for a plain one,
-     never a bottle too dear to mix), or for a liqueur the same kind of liqueur as the menu's ingredient names. */
+     never a bottle too expensive to mix), or for a liqueur the same kind of liqueur as the menu's ingredient names. */
   backBar(){ const cs=TeamData.cocktails?TeamData.cocktails():[]; return SellerBar.products().map(({main:i})=>{ const text=(i.family+' '+i.name).toLowerCase(), cat=SellerBar.CATS.find(([,re])=>re.test(text)), kind=SellerBar.kind(text); if(!cat&&!kind) return null;
       const loose=!kind&&cat&&/liqueur|amaro|vermouth|ouzo/.test(cat[0]), dear=i.price*750/i.ml>SellerBar.MIX_MAX, flavoured=/flavou?red|cream|cocktail/.test(text);
       const uses=loose||dear||(flavoured&&!kind)?[]:cs.map(c=>{ const ing=(c.ingredients||[]).find(x=>{ const t=String(x).toLowerCase(); return kind?SellerBar.kind(t)===kind:cat[1].test(t)&&!/non-?alcoholic|0%|zero/.test(t); }); return ing?{cocktail:c,ingredient:ing}:null; }).filter(Boolean);

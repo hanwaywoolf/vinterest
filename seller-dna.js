@@ -6,7 +6,7 @@ const SellerDNA = {
   PURPOSE:'seller_dna', AGED:8, DEEP:3, TOP:5,
   /* The bottle list's buying profile (Martin, 8 Dec 2026: how the program buys, not what kind of restaurant it is; a
      casual place can run an exceptional list). The ids are the earlier kinds', so a kept pick or read still stands. */
-  KINDS:[['volume','Value & Volume Driven'],['casual','Consumer Driven'],['modern','Balanced & Curated'],['premium','Quality & Discovery Driven'],['fine','Prestige & Exclusivity Driven']],
+  KINDS:[['volume','Value & Volume Driven'],['casual','Consumer Led'],['modern','Balanced & Curated'],['premium','Quality & Discovery Driven'],['fine','Prestige & Exclusivity Driven']],
   CUTS:[15,30,50,70], CENTRES:[7.5,22.5,40,60,85],
   /* The by-the-glass program has its own five strategies, read from the pours alone, and a program can sit across several. */
   BTG:[['value','Value & Volume Driven'],['familiar','Familiarity & Accessibility Driven'],['balanced','Balanced & Versatility Driven'],['discovery','Discovery & Differentiation Driven'],['premium','Premium & Experience Driven']],
@@ -35,18 +35,101 @@ const SellerDNA = {
     const sig=[]; if(price&&main) sig.push([0.35,this._c((price.mid/main-1.5)/4.5)]); if(n) sig.push([0.2,this._c(Math.log(n/25)/Math.log(16))]);
     if(dated.length>=5) sig.push([0.2,this._c(aged/dated.length/0.35)]); if(n) sig.push([0.1,1-this._c(gl.length/n/0.4)]); if(price&&price.mid) sig.push([0.15,this._c((price.p90/price.mid-1.5)/2.5)]);
     const wt=sig.reduce((a,s)=>a+s[0],0), index=wt?Math.round(100*sig.reduce((a,s)=>a+s[0]*s[1],0)/wt):null, at=index==null?2:this.CUTS.filter(c=>index>=c).length;
-    this._r={n,price,glass:{n:gl.length,share:n?gl.length/n:0,lo:gls[0]||0,hi:gls[gls.length-1]||0},colour:this._top(colour,n,6),country:this._top(country,placed),countries:Object.keys(country).length,region:this._top(region,n),grape:this._top(grape,n),
+    // How they buy, beyond the profile (Martin, 11 Dec 2026): price structure, who they buy from, how the list is made up.
+    const how=this._how(ws,price,gl);
+    this._r={n,price,how,glass:{n:gl.length,share:n?gl.length/n:0,lo:gls[0]||0,hi:gls[gls.length-1]||0},colour:this._top(colour,n,6),country:this._top(country,placed),countries:Object.keys(country).length,region:this._top(region,n),grape:this._top(grape,n),
       old:placed?old/placed:null,vintage:{dated:dated.length,aged,share:dated.length?aged/dated.length:0,mid:this._q(ages,0.5),oldest:dated.length?Math.min(...dated):null},houses:Object.keys(house).length,deep,
       menu:{n:ds.length,main,mains:mains.length},multiple:xs.length>=3?{x:this._q(xs,0.5),n:xs.length}:null,ours:M.ours().length,index,figured:this.KINDS[at][0]};
     this._for=M._stamp(); return this._r; },
+  /* Hand-set word lists for the reading below. Names a label is known by as a grape; countries still finding their
+     place on a North American or British list; styles a traditional list rarely carries. */
+  GRAPE_WORD:/\b(chardonnay|sauvignon|pinot|cabernet|merlot|malbec|shiraz|syrah|riesling|zinfandel|tempranillo|sangiovese|grenache|garnacha|gamay|chenin|viognier|gew[uü]rztraminer|gr[uü]ner|albari[nñ]o|verdejo|carmen[eè]re|nebbiolo|barbera|primitivo|montepulciano|vermentino|torront[eé]s|tannat|mourv[eè]dre|cinsault|carignan|pinotage|muscat|moscato|semillon|s[eé]millon|marsanne|roussanne|godello|mencia|touriga|aglianico|nero d'avola|fiano|falanghina|assyrtiko|xinomavro|blaufr[aä]nkisch|zweigelt|furmint|petit verdot|cabernet franc)\b/i,
+  EMERGING:['Greece','Georgia','Slovenia','Croatia','Hungary','Uruguay','Lebanon','England','United Kingdom','Israel','Turkey','Armenia','Moldova','Romania','Bulgaria','Brazil','Mexico','China','Japan','Czech Republic','Slovakia','Serbia','North Macedonia','Cyprus','Switzerland'],
+  ALT:/\b(orange|skin[- ]contact|natural|p[eé]t[- ]nat|p[eé]tillant naturel|amphora|qvevri|unfiltered|low[- ]intervention|zero[- ]sulph?ur|sans soufre|ancestral|piquette|biodynamic)\b/i,
+  _how(ws,price,gl){ const M=SellerMatch, m=x=>M._m(x), n=ws.length; if(!n) return null;
+    const pairs=ws.map(w=>({b:m(w.bottle),g:m(w.glass)})).filter(x=>x.b&&x.g).map(x=>x.b/(x.g*SellerMarket.glasses())).sort((a,b)=>a-b);
+    const shapes=ws.map(w=>({w,sh:M.shape(w)})), text=x=>[x.w.name,x.w.section,x.w.region,x.sh.region].filter(Boolean).join(' ');
+    const byGrape=shapes.filter(x=>this.GRAPE_WORD.test(x.w.name||'')).length, alt=shapes.filter(x=>this.ALT.test(text(x))||x.sh.kind==='orange').length;
+    const placed=ws.filter(w=>w.country), emerging=placed.filter(w=>this.EMERGING.includes(w.country)).length, L=SellerMarket.local(SellerMatch.venue()), here=L.word||L.adj||null, local=placed.filter(w=>{ try{ return L.test({...w,...M.shape(w),country:w.country}); }catch(e){ return false; } }).length;
+    const reg={}; shapes.forEach(x=>{ const r=x.sh.region; if(!r) return; const h=M._norm(x.w.producer)||x.w.name; (reg[r]=reg[r]||new Set()).add(h); });
+    const deepRegions=Object.entries(reg).map(([name,h])=>({name,n:h.size})).filter(x=>x.n>=this.DEEP).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).slice(0,4);
+    const famList=n?shapes.filter(x=>this.familiar(x.w)).length/n:0, gs=gl.map(w=>w), famGlass=gs.length?gs.filter(w=>this.familiar(w)).length/gs.length:null;
+    return {glassLo:gl.length?Math.min(...gl.map(w=>m(w.glass)).filter(Boolean)):null, spread:price&&price.entry?price.top/price.entry:null,
+      bottleVsGlass:pairs.length>=2?{x:this._q(pairs,0.5),n:pairs.length}:null, byGrape:byGrape/n, byPlace:1-byGrape/n, emerging:placed.length?emerging/placed.length:0, local:placed.length?local/placed.length:0, localName:here,
+      deepRegions, alt:alt/n, famList, famGlass}; },
+  /* What each category means and how it is worked out, in words a rep can say (Carey, 11 Dec 2026: a seller should
+     understand every category, and Vinny should know the answer if asked). Fixed text, shown by the profiles' key
+     (_SProfileKey) and handed to Ask Vinny as units (SellerAsk.units) with this restaurant's own reading (explain). */
+  MEANS:{
+    volume:'Built to sell a lot of wine at an easy price: a shorter list, most bottles near the entry price, few with age and plenty by the glass. The buyer wants dependable wines, a strong margin and steady supply.',
+    casual:'Built around what guests already know: familiar grapes and regions at a comfortable price. The buyer adds a bottle a guest will order without help.',
+    modern:'A considered list across prices and styles, known names beside a few finds. The buyer wants each wine to earn its place and fill a clear role.',
+    premium:'A longer list that rewards a curious guest: smaller producers, less-known places, more bottles with age, prices running well above the food. The buyer wants a wine with a story.',
+    fine:'A deep list priced far above the food, with older vintages, top houses in depth and large formats. The buyer wants reputation, allocation and rarity.'},
+  BTG_MEANS:{
+    value:'Glasses priced low beside the mains, in a narrow range: house pours that move quickly and keep the margin.',
+    familiar:'Mostly names guests order without help, such as Pinot Grigio, Malbec and Prosecco: easy to sell with no explaining.',
+    balanced:'Known names beside a few finds, across colours and grapes, so there is a glass for every part of the menu.',
+    discovery:'Mostly wines that need a word from the server: lesser-known grapes and places, poured to set the place apart.',
+    premium:'Glasses priced high beside the mains and premium pours well above the rest: wine by the glass as an occasion.'},
+  PURPOSE_MEANS:{
+    house:'the cheapest still pour of its colour',
+    core:'a grape or name guests order without help',
+    discovery:'a wine that needs a word from the server',
+    premium:'a pour at 1.4 times their middle glass price or more',
+    sparkling:'any sparkling wine by the glass'},
+  HOW_LIST:'Worked out from the list and menu as printed, with no call: a figure from 0 to 100 that weighs the middle bottle price against the middle main course (35%), how long the list is (20%), the share of dated wines 8 or more years old (20%), how few wines are by the glass (10%) and how far the top of the list runs above its middle (15%). Under 15 is Value & Volume, 15 to 30 Consumer, 30 to 50 Balanced, 50 to 70 Quality & Discovery, 70 and over Prestige; a figure between two stops shows as both. Vinny’s read replaces the figure, and the rep’s own pick replaces both. It sets how the bottle list fit is weighed, nothing else.',
+  HOW_GLASS:'Worked out from the pours alone (sweet and fortified wines left out). Each pour is given a purpose: sparkling; premium, at 1.4 times their middle glass or more; house, the cheapest of its colour; core, a name guests know; else discovery. Then each of the five strategies gets a share from what a glass costs beside a main, how many pours are familiar names and how many need a hand-sell, how many are premium, how wide the glass prices run and how many colours and grapes are poured. A program usually sits across two or three, so it shows as percentages. The rep’s own pick replaces it. It sets how the by-the-glass fit is weighed.',
+  /* This restaurant's reading, in sentences, for Vinny. */
+  explain(){ const r=this.read(), P=this.profile(), B=this.btg(), by={rep:'the rep’s own pick',vinny:'Vinny’s read',figures:'worked out from the list'}, M=n=>this._money(n), out=[];
+    out.push(`Bottle list profile: ${P.words} (${by[P.by]}). ${this.MEANS[P.id]||''}${r.index!=null?` On the figures it scores ${r.index} of 100: ${r.n} wines${r.price&&r.menu.main?`, a middle bottle of ${M(r.price.mid)} against a middle main of ${M(r.menu.main)}`:''}, ${Math.round(r.vintage.share*100)}% of dated wines 8 or more years old, ${Math.round(r.glass.share*100)}% by the glass.`:''}`);
+    if(B) out.push(`By the glass: ${B.words} (${by[B.by]}), from ${B.n} pours: ${this.BTG.map((x,j)=>`${this.short(x[1])} ${Math.round(B.mix[j]*100)}%`).join(', ')}. Their pours are ${B.purposes.map(p=>`${p.n} ${p.label}${p.n>1?'s':''}`).join(', ')}; middle glass ${M(B.mid)}.`);
+    else out.push('By the glass: they print nothing by the glass.');
+    return out.join('\n'); },
   label(id){ const k=this.KINDS.find(x=>x[0]===id); return k?k[1]:''; },
   short(label){ return String(label||'').replace(/ Driven$/,''); },
   /* Where the bottle list sits along the five profiles, 0 to 4: the rep's or Vinny's pick lands on its stop, the
      figures land wherever the list's own index puts it, between two where that's the truth. */
   profile(){ const k=this.kind(), i=this.KINDS.findIndex(x=>x[0]===k.id), r=this.read(); let at=i;
     if(k.by==='figures'&&r.index!=null){ const C=this.CENTRES, x=r.index; at=x<=C[0]?0:x>=C[4]?4:(()=>{ const j=C.findIndex(c=>x<c)-1; return j+(x-C[j])/(C[j+1]-C[j]); })(); }
-    const lo=Math.floor(at), t=at-lo, hi=Math.min(4,lo+1), mix=this.KINDS.map((_,j)=>j===lo?1-t:j===hi&&t>0?t:0);
-    return {at,mix,id:k.id,label:k.label,by:k.by,words:this._between(this.KINDS,mix)}; },
+    const lo=Math.floor(at), t=at-lo, hi=Math.min(4,lo+1); let mix=this.KINDS.map((_,j)=>j===lo?1-t:j===hi&&t>0?t:0);
+    // A primary and a secondary profile (Martin, 11 Dec 2026: a steakhouse is prestige and still needs names guests
+    // know; a wine bar leans to discovery and falls back on balance). The figures' own blend between two stops is a
+    // secondary already; otherwise the rep's pick, Vinny's, or what the list shows of itself, weighed SECOND_W.
+    let primary=k.id; const blendPair=mix.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
+    if(k.by==='figures'&&blendPair.length) primary=this.KINDS[blendPair[0][1]][0];
+    const sec=this.second(primary, k.by==='figures'&&blendPair[1]&&blendPair[1][0]>=0.2?this.KINDS[blendPair[1][1]][0]:null);
+    if(sec&&sec.by!=='blend'){ const a=this.KINDS.findIndex(x=>x[0]===primary), b=this.KINDS.findIndex(x=>x[0]===sec.id); mix=this.KINDS.map((_,j)=>j===a?1-this.SECOND_W:j===b?this.SECOND_W:0); at=a*(1-this.SECOND_W)+b*this.SECOND_W; }
+    const words=sec?`${this.short(this.label(primary))}, with ${this.short(this.label(sec.id))}`:this.short(this.label(primary));
+    return {at,mix,id:primary,label:this.label(primary),by:k.by,words,second:sec}; },
+  SECOND_W:0.3,
+  /* The secondary profile: the rep's pick first, then Vinny's read, then the figures' blend, then what the list's
+     make-up says (names guests know, finds from places still making their name, age and a long top end, plenty by the
+     glass at an easy price). A secondary is never the primary, and the figures name one only when it clearly shows. */
+  second(primary,blend){ const ok=id=>id&&id!==primary&&this.label(id), rep=SellerProspect.noted('kind2');
+    if(rep==='none') return null; if(ok(rep)) return {id:rep,by:'rep'};
+    const v=this.vinny(); if(v&&ok(v.second)) return {id:v.second,by:'vinny'};
+    if(ok(blend)) return {id:blend,by:'blend'};
+    const r=this.read(), h=r.how; if(!h) return null; const mid=r.price&&r.price.mid, main=r.menu.main, ratio=mid&&main?mid/main:null;
+    const lean={casual:h.famList>=0.65?h.famList:0, premium:(1-h.famList>=0.6||h.emerging>=0.15||h.alt>=0.12)?Math.max(1-h.famList,h.emerging*4,h.alt*5):0,
+      fine:(r.vintage.share>=0.25||(r.price&&r.price.p90/r.price.mid>=3))?Math.max(r.vintage.share*2.5,r.price?r.price.p90/r.price.mid/4:0):0,
+      volume:(r.glass.share>=0.25&&ratio!=null&&ratio<2)?r.glass.share*2:0, modern:0};
+    const best=Object.entries(lean).filter(([id,v])=>ok(id)&&v>0).sort((a,b)=>b[1]-a[1])[0]; return best?{id:best[0],by:'figures'}:null; },
+  /* A reserve list (Martin, 11 Dec 2026): only where the list reads as Prestige, or where the rep switches it on from
+     what they know of the place. Reserve means different things on different lists, so no fixed price starts it: the
+     rep sets where it starts, and until they do it starts where the most expensive tenth of their bottles does. A bottle that
+     lands on the reserve is weighed against the reserve, not called a price few guests reach. */
+  reserve(){ const x=SellerProspect.noted('reserve')||{}, P=this.profile(), auto=P.id==='fine', on=x.on!=null?!!x.on:auto, r=this.read();
+    const p90=r.price?r.price.p90:0, from=x.from>0?x.from:p90; return {on:!!(on&&from),from,set:x.from>0,by:x.on!=null?'rep':'profile',auto}; },
+  setReserve(o){ const x={...(SellerProspect.noted('reserve')||{}),...o}; if(x.on===(this.profile().id==='fine')) delete x.on; if(!(x.from>0)) delete x.from; SellerProspect.note('reserve',Object.keys(x).length?x:null); SellerMatch._tell(); },
+  /* Cost % a buyer runs, wine only (Martin, 11 Dec 2026: wine, beer and spirits cost very differently, and a glass and
+     a bottle are costed apart; the target is never shared, so a rep works from what is usual for the concept). By
+     profile, a glass then a bottle, [low, high] as cost over the menu price before tax. Hand-set starting figures,
+     said to be estimates, until Martin's figures from the trade replace them. A top-selling glass runs a higher cost
+     and thinner margin; more expensive bottles carry a lower cost and a higher margin. */
+  COST:{volume:{glass:[26,32],bottle:[28,34]},casual:{glass:[25,31],bottle:[27,33]},modern:{glass:[24,30],bottle:[25,31]},premium:{glass:[23,29],bottle:[24,30]},fine:{glass:[22,28],bottle:[22,28]}},
+  cost(){ const P=this.profile(); return {...this.COST[P.id],id:P.id,label:this.short(P.label)}; },
+  setSecond(id){ SellerProspect.note('kind2',id==='none'||this.label(id)?id:null); SellerMatch._tell(); },
   _between(set,mix){ const o=mix.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]), a=this.short(set[o[0][1]][1]); return o[1][0]>=o[0][0]*this.SECOND&&o[1][0]>0.2?`${a}, with ${this.short(set[o[1][1]][1])}`:a; },
   /* A set of weight rows blended by a mix, whole numbers that still add to 100. */
   blend(rows,ids,mix){ const n=rows[ids[0]].length, raw=Array.from({length:n},(_,c)=>ids.reduce((a,id,j)=>a+rows[id][c]*mix[j],0)), fl=raw.map(Math.floor); let left=100-fl.reduce((a,b)=>a+b,0);
@@ -97,7 +180,8 @@ const SellerDNA = {
     // Each tag is a label and, where Vinny gave one that passes, a few words of why ({t, why}; a bare string from an earlier read is a label alone).
     ['yes','no'].forEach(k=>{ const xs=(Array.isArray(j[k])?j[k]:[]).map(x=>{ const o=x&&typeof x==='object'?x:{label:x}, t=s(o.label||o.t).replace(/[.!?]+$/,''), w=s(o.why).replace(/[.!?]+$/,'');
       return this._tag(t)?{t,why:w&&this._tag(w,90,16)?w:''}:null; }).filter(Boolean).slice(0,3); if(xs.length) out[k]=xs; });
-    if(!out.philosophy&&!out.buys) return null; if(this.label(j.kind)) out.kind=j.kind; return out; },
+    if(!out.philosophy&&!out.buys) return null; if(this.label(j.kind)) out.kind=j.kind; if(this.label(j.second)&&j.second!==out.kind) out.second=j.second;
+    ['makers','shelf','labels','regions'].forEach(k=>{ const t=s(j[k]).replace(/[.!?]+$/,''); if(t&&this._tag(t,60,8)) out[k]=t; }); return out; },
   // A read written before the short labels has only sentences: its lead clause stands as the label and its "because" as the why.
   tags(v,k){ const xs=((v&&v[k])||[]).map(x=>typeof x==='string'?{t:x,why:''}:x).filter(x=>x&&x.t); return xs.length?xs:((v&&v[k==='yes'?'buys':'avoids'])||[]).map(t=>this.brief(t)).filter(x=>x.t); },
   brief(t){ t=String(t||'').trim(); const m=/^(.*?)(?:,\s*|\s+)(?:because|since)\s+(.*)$/i.exec(t); let head=(m?m[1]:t).replace(/\s+(?:are|is)\s+an?\s+\w+\s+yes$/i,'').replace(/\s+(?:are|is)\s+unlikely$/i,'').replace(/\s+(?:suits?|fits?)\s+(?:them|well|the list)(?:\s+well)?$/i,'').replace(/[.]$/,''), why=m?m[2].replace(/[.]$/,''):''; return {t:head,why:why?why[0].toUpperCase()+why.slice(1):''}; },

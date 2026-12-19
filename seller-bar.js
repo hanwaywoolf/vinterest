@@ -16,7 +16,7 @@ const SellerBar={
      when the menu's ingredient names the same kind; a liqueur of no kind we know goes in none. */
   KINDS:[['orange liqueur',/triple sec|cura[cç]ao|cointreau|grand marnier|orange liqueur|liqueur d'orange/],['amaretto',/amaretto|almond liqueur|d'amande/],['maraschino',/maraschino/],['limoncello',/limoncello/],['coffee liqueur',/coffee liqueur|kahl[uú]a|espresso liqueur|caff[eè]/],['elderflower liqueur',/elderflower|st[. -]germain/],['cherry liqueur',/cherry (liqueur|brandy)|sangue morlacco|kirsch/],['cream liqueur',/cream/],['sambuca',/sambuca/],['bitter aperitif',/\bbitter\b|campari|aperol|aperitivo/],['herbal liqueur',/chartreuse|b[eé]n[eé]dictine|herbal liqueur/]],
   kind(text){ const t=String(text||'').toLowerCase(), hit=this.KINDS.find(([,re])=>re.test(t)); return hit?hit[0]:null; },
-  /* A base spirit as a cocktail takes it: never a flavoured one for a plain one, and never a bottle too dear to mix. */
+  /* A base spirit as a cocktail takes it: never a flavoured one for a plain one, and never a bottle too expensive to mix. */
   MIX_MAX:80,
   /* One row per spirit, not per size: the bottle nearest 750ml stands for it and the others are named beside it. */
   products(){ const by=new Map(); SellerCatalogue.spirits().forEach(i=>{ const k=(i.producer+'|'+i.name).toLowerCase(); (by.get(k)||by.set(k,[]).get(k)).push(i); });
