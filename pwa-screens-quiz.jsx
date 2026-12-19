@@ -121,7 +121,8 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   const topicProgress=id=>QuizMastery.progress('topic:'+id,QuizMastery.topicPool(id));
   const {topicsToShow,doneTopics}=React.useMemo(()=>{
     const todo=[],done=[];
-    QUIZ_TOPICS.forEach(t=>{ (QuizMastery.isComplete('topic:'+t.id,QuizMastery.topicPool(t.id))?done:todo).push(t); });
+    // With a deeper bank (BasicsBank) a topic stays in the list until nothing in it is left to answer.
+    QUIZ_TOPICS.forEach(t=>{ const core=QuizMastery.isComplete('topic:'+t.id,QuizMastery.topicPool(t.id)); ((BasicsBank.has(t.id)?BasicsBank.finished(t.id):core)?done:todo).push(t); });
     return {topicsToShow:todo,doneTopics:done};
   },[progressTick]);
   const [grapeUnlocks,setGrapeUnlocks]=React.useState(()=>GrapeUnlocks.all());
@@ -378,7 +379,13 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
               <div style={{flex:1}}>
                 <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{topic.label}</div>
                 <div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>{topic.desc}</div>
-                {p.correct>0&&<QuizRowBar correct={p.correct} total={p.total} col={T.lift(topic.color)}/>}
+                {/* Past the core, the row says the level and what's waiting (BasicsBank): its bar is the depth being worked on. */}
+                {(()=>{ const b=BasicsBank.summary(topic.id);
+                  if(!b.has||!b.coreDone) return p.correct>0&&<QuizRowBar correct={p.correct} total={p.total} col={T.lift(topic.color)}/>;
+                  return <>
+                    <div data-testid={'basics-level-'+topic.id} style={{fontSize:13,fontWeight:700,color:T.lift(topic.color),fontFamily:C.P,marginTop:4}}>Level {b.level} of {b.top} · {b.left} more {b.left===1?'question':'questions'}</div>
+                    {b.working&&<QuizRowBar correct={b.first} total={b.need} col={T.lift(topic.color)}/>}
+                  </>; })()}
               </div>
               {(()=>{ const f=refreshers.find(r=>r.learn&&r.learn.next&&r.learn.next.quiz&&r.learn.next.quiz.topicId===topic.id); return f
                 ?<span style={{fontSize:13,fontWeight:700,color:T.amber,fontFamily:C.P,whiteSpace:'nowrap'}}>{f.fading} fading</span>
@@ -1395,9 +1402,22 @@ function quizSetFor(mode,config){
   if(mode==='guide') return {id:Guides.setId(config.guideId),pool:()=>Guides.pool(config.guideId)};
   return null;
 }
+/* A Wine Basics round (BasicsBank in pwa-basics.js): the core's waiting questions first (never
+   answered right, or fading), the rest from the deeper bank, so a round is never padded with
+   answers they already hold. With nothing waiting and nothing deeper left, it's a review round. */
+function _drawBasics(topicId){
+  const id='topic:'+topicId, pool=QuizMastery.topicPool(topicId);
+  if(!BasicsBank.has(topicId)) return _drawQuiz(id,pool);
+  const waiting=Math.min(QUIZ_SIZE,QuizMastery.pending(id,pool));
+  const core=waiting?QuizMastery.draw(id,pool,waiting):[];
+  const deep=BasicsBank.draw(topicId,QUIZ_SIZE-core.length);
+  if(!core.length&&!deep.length) return _drawQuiz(id,pool);
+  return [...core,...deep].map(q=>_shuffleOpts({...q,fact:q.fact||null,conceptId:null,vocabTerm:null}));
+}
 function buildQuizQuestions(config){
   const mode=config?.mode||'concept';
   const set=quizSetFor(mode,config);
+  if(mode==='practice'&&set) return _drawBasics(config.topicId);
   if(set) return _drawQuiz(set.id,set.pool());
   if(mode==='words') return assembleWordsQuiz();
   return assembleConceptQuiz(MasterySystem.selectConcepts(6));
@@ -1453,6 +1473,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
   const [xpGained,setXpGained]=React.useState(0);
   const [milestones,setMilestones]=React.useState([]);
   const [refreshed,setRefreshed]=React.useState(0); // fading answers brought back this round
+  const passedRef=React.useRef([]); // Wine Basics depths passed this round (BasicsBank), marked on the result
   const startLevel=React.useRef(XPSystem.getLevel(XPSystem.get().total).name);
   const [results,setResults]=React.useState([]);
   const [, setResetTick]=React.useState(0);
@@ -1498,7 +1519,17 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
     }
     if(q.vocabTerm) VocabLedger.recordTest(q.vocabTerm,correct);
     // A variant wording records against the original question's text (q.base).
-    const rec=quizSet?QuizMastery.recordAnswer(quizSet.id,q.base||q.q,correct):false;
+    // A deeper Wine Basics question (BasicsBank) keeps its own progress by id: a little XP the
+    // first time it's right, and a depth's bonus the answer that passes it. It never touches the
+    // core set, so Mastery and fading are as they were.
+    if(q.deep){
+      const dr=BasicsBank.record(config.topicId,q.id,correct), evs=[];
+      if(dr.learned) evs.push({type:'deep_correct'});
+      if(dr.passed) evs.push({type:'depth_passed',topic:config.topicId,depth:dr.passed});
+      if(evs.length){ const a=XPSystem.award(evs); gained+=a.filter(x=>!x.levelUp).reduce((s,x)=>s+x.amount,0); XPSystem.toast(a,{quiet:true}); }
+      if(dr.passed) passedRef.current.push(dr.passed);
+    }
+    const rec=quizSet&&!q.deep?QuizMastery.recordAnswer(quizSet.id,q.base||q.q,correct):false;
     if(rec){
       const a=XPSystem.award([{type:rec==='refreshed'?'question_refreshed':'question_learned'}]);
       if(rec==='refreshed') setRefreshed(n=>n+1);
@@ -1528,6 +1559,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
       // question set) any milestone (Confident in Red, a region mastered). Nothing floats over it.
       const lvl=XPSystem.getLevel(XPSystem.get().total).name, marks=[];
       if(lvl!==startLevel.current) marks.push({id:'level:'+lvl,title:`${lvl} level reached`,sub:`${XPSystem.get().total} XP · next, ${XPSystem.nextLevel(XPSystem.get().total).name}`,icon:'trophy'});
+      passedRef.current.forEach(dp=>marks.push({id:'depth:'+config.topicId+':'+dp,title:`${title}: ${BasicsBank.NAMES[dp]} passed`,sub:`Level ${dp} of ${BasicsBank.TOP}`,icon:'trophy'}));
       if(quizSet){ try{ marks.push(...Milestones.check(KnowledgeMap.compute(),Palate.compute())); }catch(e){} }
       setMilestones(marks);
       setPhase('results');
@@ -1541,7 +1573,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
     const set=quizSetFor(cfg?.mode||'concept',cfg);
     Handoff.quiz.set(cfg);
     setConfig(cfg); setAllQs(qs); setStartedComplete(!!set&&QuizMastery.isComplete(set.id,set.pool()));
-    setQIdx(0); setSelected(null); setPhase(qs.length?'question':'empty'); setStreak(0); setBestStreak(0); setXpGained(0); setResults([]); setMilestones([]); setRefreshed(0); startLevel.current=XPSystem.getLevel(XPSystem.get().total).name;
+    setQIdx(0); setSelected(null); setPhase(qs.length?'question':'empty'); setStreak(0); setBestStreak(0); setXpGained(0); setResults([]); setMilestones([]); setRefreshed(0); passedRef.current=[]; startLevel.current=XPSystem.getLevel(XPSystem.get().total).name;
     if(scrollRef.current) scrollRef.current.scrollTop=0;
   }
   // Region and grape banks may still need generating before the next set can start.
@@ -1569,6 +1601,8 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
     // Fading answers (past their review date) left in a complete set: the next round brings them back.
     const fadingLeft=setDone?QuizMastery.freshness(quizSet.id,pool).fading:0;
     const justCompleted=setDone&&!startedComplete;
+    // Wine Basics with a deeper bank: what level the topic is at and how much is still waiting.
+    const deep=mode==='practice'&&BasicsBank.has(config.topicId)?BasicsBank.summary(config.topicId):null;
     const setName=mode==='practice'?title:mode==='region'?config.region:mode==='grape'?config.grape:title;
     const concepts=mode==='concept'&&MasterySystem.summary();
     const msg=justCompleted?`${setName} complete!`:pct===100?'Perfect!':pct>=80?'Excellent!':pct>=60?'Good work!':'Keep practising';
@@ -1580,6 +1614,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
     let primary=null;
     if(quizSet&&!setDone) primary={label:`Keep going · ${setProgress.total-setProgress.correct} to go`,go:()=>startQuiz(config)};
     else if(quizSet&&setDone&&fadingLeft) primary={label:`Refresh · ${fadingLeft} fading`,go:()=>startQuiz(config)};
+    else if(deep&&deep.left) primary={label:`Keep going · ${deep.left} more ${deep.left===1?'question':'questions'}`,go:()=>startQuiz(config)};
     else if(quizSet&&setDone){ const next=nextQuizSuggestion(config); if(next) primary={label:`Next: ${next.label}`,go:()=>startSuggested(next.config)}; }
     else if(mode==='concept'){ if(MasterySystem.selectConcepts(6).length) primary={label:'Keep going',go:()=>startQuiz(config)}; }
     else primary={label:'Keep going',go:()=>startQuiz(config)};
@@ -1587,6 +1622,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
     function resetSet(){
       if(!window.confirm(`Reset your progress on ${setName}? Its questions start from scratch.`)) return;
       if(mode==='region') RegionQuizBank.reset(config.region); else QuizMastery.reset(quizSet.id);
+      if(mode==='practice') BasicsBank.reset(config.topicId);
       startQuiz(config);
     }
     const card=(done,headline,sub)=>(
@@ -1620,10 +1656,15 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
         <div key="results" ref={scrollRef} style={{flex:1,overflowY:'auto'}}>
           <div style={{padding:`16px ${side}`,display:'flex',flexDirection:'column',gap:10}}>
             <MilestoneMoment items={milestones}/>
-            {setProgress&&(setDone
+            {deep&&setDone&&<div data-testid="basics-deep">{card(!deep.left,
+              deep.left?`Level ${deep.level} of ${deep.top} · ${deep.name}`:`Level ${deep.level} of ${deep.top} · every question answered`,
+              deep.left?(justCompleted?`The basics are done, and they're what your Mastery counts. ${deep.left} deeper questions are waiting, in four levels. `:'')
+                  +(deep.working?`${deep.first} of ${deep.need} right first time to pass ${deep.workingName}. A round never repeats an answer you already have; one you miss comes back.`:`${deep.left} more to answer.`)
+                :'Nothing left to answer in this topic. Practise again to keep it fresh.')}</div>}
+            {setProgress&&!(deep&&setDone&&!justCompleted&&!refreshed&&!fadingLeft)&&(setDone
               ?card(true,justCompleted?`All ${setProgress.total} questions answered correctly`
                   :refreshed?`${refreshed} fading answer${refreshed===1?'':'s'} refreshed`:'Complete — every question answered correctly',
-                justCompleted?'This one moves to your completed list on the Learn tab.'
+                justCompleted?(deep&&deep.left?'Your Mastery counts these. The deeper questions below are for the love of it.':'This one moves to your completed list on the Learn tab.')
                   :fadingLeft?`${fadingLeft} more ${fadingLeft===1?'answer is':'answers are'} fading. Answers fade a few weeks after you last got them right; each refresh keeps them twice as long.`
                   :refreshed?'Each refresh keeps an answer twice as long before it fades again.':null)
               :card(false,`${setProgress.correct} of ${setProgress.total} questions answered correctly`,`Questions you haven't got right yet come first in your next quiz. You earn XP for each one the first time you get it right, and ${XPSystem.QUIZ_SET_BONUS()} XP for finishing the set.`))}

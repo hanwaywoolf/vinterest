@@ -21,13 +21,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'data/quiz-deep.json');
 const API = process.env.VINTEREST_API_ORIGIN || 'https://vinterest.pages.dev';
-const BATCH = 14, TRIES = 3, ROUNDS_MAX = 5;
+const BATCH = 14, TRIES = 3, ROUNDS_MAX = 9;
 const arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] || true; };
 const PRICES = { sonnet: [3, 15], opus: [5, 25], haiku: [1, 5], fable: [10, 50] }; // $ per million tokens in, out
 
 export const DEPTHS = {
-  2: 'Beyond the basics. What a curious drinker learns next: the best-known regions and styles, common label words, how the wine tastes and why. No trade jargon.',
-  3: 'Confident. How and why: what climate, grape and winemaking choices do to the wine, classic food matches and the reason they work, telling similar wines apart.',
+  2: 'Beyond the basics. What a curious drinker learns next: the most famous regions, grapes and styles (ones a casual wine drinker has heard of), common label words, how the wine tastes and why. Nothing obscure, no local or rare names, no trade jargon.',
+  3: 'Confident. Still about well-known wines, but now how and why: what climate, grape and winemaking choices do to the wine, classic food matches and the reason they work, telling similar wines apart.',
   4: 'Advanced. What a keen student knows: specific appellations and what their rules require, grape synonyms, classifications, how ageing and production methods differ.',
   5: 'Expert. What a working sommelier knows: precise but well-established detail on sub-regions, production rules, soils, historic styles and less common grapes. Still facts a textbook confirms, never trivia about one producer.',
 };
@@ -89,7 +89,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const topics = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/quiz-bank.json'), 'utf8'));
   const bank = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
-  const save = () => { const out = {}; topics.forEach((t) => { out[t.id] = (bank[t.id] || []).slice().sort((x, y) => x.id.localeCompare(y.id)).map(({ _w, ...q }) => q); });
+  // Only this run's topics are written, over the file as it now stands, so several runs (a topic each) can share it.
+  const mine = (t) => !arg('--topic') || arg('--topic') === true || t.id === arg('--topic');
+  const save = () => { const now = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {}; topics.forEach((t) => { if (!mine(t)) bank[t.id] = now[t.id] || bank[t.id] || []; });
+    const out = {}; topics.forEach((t) => { out[t.id] = (bank[t.id] || []).slice().sort((x, y) => x.id.localeCompare(y.id)).map(({ _w, ...q }) => q); });
     fs.writeFileSync(FILE, '{\n' + Object.entries(out).map(([k, qs]) => `${JSON.stringify(k)}:[\n${qs.map((q) => JSON.stringify(q)).join(',\n')}\n]`).join(',\n') + '\n}\n'); };
   const stats = () => { let n = 0; topics.forEach((t) => { const qs = bank[t.id] || []; n += qs.length;
     console.log(`${t.id.padEnd(16)} ${[2, 3, 4, 5].map((d) => `d${d}:${String(qs.filter((q) => q.id[0] === String(d)).length).padStart(3)}`).join('  ')}  right answer longest ${Math.round(longest(qs) * 100)}%`); });
@@ -103,7 +106,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const r = await post({ purpose, max_tokens: purpose === 'basics_check' ? 4096 : 8192, messages: [{ role: 'user', content: prompt }] });
       if (r.status === 429) { console.log('   (the limit on calls: waiting a minute)'); await sleep(65000); t--; continue; }
       if (r.status !== 200) throw new Error(`${r.status}: ${r.body.slice(0, 160)}`);
-      const j = JSON.parse(r.body); note(j); const m = /\[[\s\S]*\]/.exec(j.text || ''); return JSON.parse(m ? m[0] : '[]');
+      const j = JSON.parse(r.body); note(j); if (process.env.BASICS_RAW) fs.appendFileSync(process.env.BASICS_RAW, `\n--- ${purpose} (${j.stop_reason || ''})\n${j.text}\n`); const m = /\[[\s\S]*\]/.exec(j.text || ''); return JSON.parse(m ? m[0] : '[]');
     } catch (e) { if (t === TRIES) { console.log('   failed: ' + e.message); return []; } await sleep(3000 * t); } } return []; };
 
   for (const t of topics) { if (only && only !== true && t.id !== only) continue;
@@ -111,7 +114,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const d of [2, 3, 4, 5]) { if (onlyDepth && d !== onlyDepth) continue;
       const at = () => bank[t.id].filter((q) => q.id[0] === String(d)).length;
       for (let round = 0; at() < PER && round < ROUNDS_MAX; round++) {
-        const held = [...core, ...bank[t.id]], want = Math.min(BATCH, PER - at() + 4);
+        const held = [...core, ...bank[t.id]], want = BATCH;
         const have = held.map((q) => `- ${q.q} (${q.opts[q.a]})`).join('\n');
         const raw = await call('basics_questions', writeTpl.replace(/\{\{topic\}\}/g, t.label).replace('{{about}}', t.desc || '').replace(/\{\{n\}\}/g, String(want)).replace('{{depth}}', DEPTHS[d]).replace('{{angles}}', ANGLES[t.id] || t.desc || '').replace('{{have}}', have));
         const why = {}, ok = [];

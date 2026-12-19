@@ -133,6 +133,9 @@ const QuizMastery = Object.assign(_accountStore('vinterest_quiz_mastery_v1'), {
     set.recall[qText]={at:now,n:due?(r.n||1)+1:(r.n||1)}; this.save(d);
     return due?'refreshed':false;
   },
+  /* How many of a set are waiting: never answered right, or fading. A Wine Basics round takes
+     these first and fills the rest from the deeper bank (BasicsBank), never with answers they hold. */
+  pending(setId,pool,now=Date.now()){ const s=this._peek().sets[setId]; if(!s) return pool.length; return pool.filter(q=>!s.correct[q.q]||this.isDue(s,q.q,now)).length; },
   // {correct, total} against the current pool of question texts.
   progress(setId,pool){
     const s=this._peek().sets[setId];

@@ -13,7 +13,13 @@ const LearnNext = {
     const topic=id&&QUIZ_TOPICS.find(x=>x.id===id);
     if(!topic) return null;
     const pool=QuizMastery.topicPool(id), p=QuizMastery.progress('topic:'+id,pool);
-    if(p.total&&p.correct===p.total) return null;
+    // Core done: the deeper bank (BasicsBank) is what's next for the type, while any of it is left.
+    if(p.total&&p.correct===p.total){
+      const b=typeof BasicsBank!=='undefined'?BasicsBank.summary(id):null; if(!b||!b.has||!b.left) return null;
+      return {kind:'topic',key:'topic:'+id,icon:topic.iconName||'wine',col:topic.color,title:`${topic.label}: go deeper`,
+        why:`You've finished the basics. ${b.left} more questions are waiting${b.workingName?`, next at ${b.workingName}`:''}.`,
+        progress:`Level ${b.level} of ${b.top}`,config:{mode:'practice',topicId:id}};
+    }
     return {kind:'topic',key:'topic:'+id,icon:topic.iconName||'wine',col:topic.color,title:`${topic.label}: the basics`,
       why:`You're drinking ${t==='rose'?'a rosé':t==='sparkling'?'a sparkling wine':`a ${t==='dessert'||t==='fortified'?t+' wine':t}`}. ${topic.desc}.`,
       progress:p.correct?`${p.correct}/${p.total} answered`:`${p.total} questions`,config:{mode:'practice',topicId:id}};

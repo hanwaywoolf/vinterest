@@ -4,6 +4,7 @@ Rules for every question:
 - It tests one well-established fact about wine that any standard reference (a WSET or Court of Master Sommeliers textbook, the Oxford Companion to Wine) would confirm. Nothing disputed, nothing that changes from year to year, no vintage reports, no prices, no sales figures, no shop or country-specific buying advice, no critic scores.
 - Exactly 4 options and exactly one right answer. A second option that an expert could defend makes the question unusable.
 - The three wrong options are real things of the same kind as the answer (grapes against grapes, regions against regions, a technique against techniques) that a learner could believe. Never absurd, never a joke.
+- Wrong options fit the question as well as the right one does on its face: a question about a red grape offers four red grapes, a question about a French region offers four French regions. A learner who knows nothing of the fact should not be able to rule any option out.
 - All four options are about the same length and equally specific. The right answer must NOT be the longest option: if it would be, lengthen a wrong option or shorten the right one. Vary where the right answer sits.
 - The question's wording never contains a word that only the right option has, and never names its own answer.
 - Phrase it positively: never "least", "NOT", "except" or "which of these is false". No option says "always", "never", "only", "all of the above" or "none of the above".
