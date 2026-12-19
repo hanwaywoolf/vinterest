@@ -126,13 +126,13 @@ function _SNote({text,indent}){ const T=useTheme(); if(!text) return null;
 const _sSweet=f=>['sweet','fortified'].includes(f.shape.kind);
 
 /* What it costs them and what it sells for: the bottle and the glass on their list, each with the multiple. */
-function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f), sup=SellerCatalogue.supply(i), A=(n)=>SellerCatalogue.money(n,2), M=n=>TeamData.money(Math.round(n)), sweet=_sSweet(f), glassy=f.fills.some(o=>o.kind==='glass');
+function _SPrices({f,cols}){ const i=f.item, L=f.landing, m=SellerMatch.maths(f), sup=SellerCatalogue.supply(i), A=(n)=>SellerCatalogue.money(n,2), M=n=>TeamData.money(Math.round(n)), sweet=_sSweet(f), glassy=f.fills.some(o=>o.kind==='glass'), shelf=SellerCatalogue.onShelf(i), noPour=f.v2&&(!f.btg||f.noGlass);
   return <div data-testid="seller-prices" style={{display:'grid',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`,gap:0}}>
-    <_STile testid="seller-price-cost" label="Costs them" value={A(i.price)} note={`Case of ${i.ucs}: ${A(m.cost)}${i.list?`. ${SellerPrices.tier().name} price; list is ${A(i.list)}`:''}`}/>
+    <_STile testid="seller-price-cost" label="Costs them" value={A(i.price)} note={`Case of ${i.ucs}: ${A(m.cost)}${i.list?`. ${SellerPrices.tier().name} price; list is ${A(i.list)}`:''}${shelf?`. ${shelf.replace(/^the /,'The ')}'s shelf price: check what a licensee pays`:''}`}/>
     {sweet?<_STile testid="seller-price-pour" label={`By the ${SellerMarket.get().pour.label} glass`} value={`${A(m.pourCost)} a pour`} note={`${m.pours} pours to a ${i.ml}ml bottle`}/>
       :<_STile testid="seller-price-bottle" label="Bottle on their list" value={`About ${M(L.bottle)}`} note={`${L.x.toFixed(1)}× cost${L.lifted?`, their entry price (they usually take ${L.usualX.toFixed(1)}×)`:', their usual at this price'} · ${M(m.perBottle)} a bottle to them`}/>}
-    {!sweet&&(L.glass?<_STile testid="seller-price-glass" label={glassy?'By the glass':'If poured by the glass'} value={`About ${M(L.glass)}`} note={`${(L.glass/m.pourCost).toFixed(1)}× cost · a pour costs them ${A(m.pourCost)}; ${m.pours} glasses to a case`}/>:<_STile label="Format" value={SellerCatalogue.format(i)} note="sold by the bottle only"/>)}
-    <_STile label="Supply" value={sup.k==='now'?`${sup.n} cases`:sup.k==='store'?'LCBO only':sup.k==='transit'?`${sup.n} on the way`:sup.line} note={sup.k==='now'?'in our warehouse':sup.k==='store'?'nothing in our warehouse':'check before the meeting'}/>
+    {!sweet&&(noPour?<_STile testid="seller-price-noglass" label="By the glass" value="Not offered" note={f.noGlass&&f.noGlass.glass?`it would pour at about ${M(f.noGlass.glass)}, above their most expensive glass (${M(f.noGlass.top)})`:f.noGlass&&f.noGlass.stock!=null?`under ${f.noGlass.min} cases behind it`:'by the bottle only on this list'}/>:L.glass?<_STile testid="seller-price-glass" label={glassy?'By the glass':'If poured by the glass'} value={`About ${M(L.glass)}`} note={`${(L.glass/m.pourCost).toFixed(1)}× cost · a pour costs them ${A(m.pourCost)}; ${m.pours} glasses to a case`}/>:<_STile label="Format" value={SellerCatalogue.format(i)} note="sold by the bottle only"/>)}
+    <_STile label="Supply" value={sup.k==='now'?`${sup.n} cases`:sup.k==='store'?'LCBO only':sup.k==='transit'?`${sup.n} on the way`:sup.line} note={sup.k==='now'?(sup.board?sup.where:'in our warehouse'):sup.k==='store'?'nothing in our warehouse':'check before the meeting'}/>
   </div>; }
 /* The pitch for one bottle at this restaurant: the one thing to say, the story, every dish with why, the counted
    reasons, and what they'll say back. Shared by the shortlist and the wine card. */
@@ -384,7 +384,7 @@ function SellerBottle({f,focus,shut,toggle,open}){ const T=useTheme(), acc=_sAcc
     </div>
   </div></div>; }
 const _sFieldS={width:'100%',boxSizing:'border-box',background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.22)',color:'#fff',padding:'10px 12px',fontSize:15,fontFamily:C.P,outline:'none'};
-function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [shut,setShut]=React.useState(()=>Object.fromEntries(B.shortlist.map((f,k)=>[f.item.id,(phone||k>=1)&&f.item.id!==focus]))), isShut=id=>shut[id]!==false, all=B.shortlist.every(f=>isShut(f.item.id)), none=B.shortlist.every(f=>!isShut(f.item.id)), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false);
+function SellerShortlist({B,focus,open}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', [shut,setShut0]=React.useState(()=>Object.fromEntries(B.shortlist.map((f,k)=>[f.item.id,f.item.id!==focus&&SellerFold.shut('bottle-'+f.item.id,phone||k>=1)]))), setShut=u=>setShut0(s=>{ const n=typeof u==='function'?u(s):u; Object.keys(n).forEach(id=>{ if(n[id]!==s[id]) SellerFold.set('bottle-'+id,n[id]!==false); }); return n; }), isShut=id=>shut[id]!==false, all=B.shortlist.every(f=>isShut(f.item.id)), none=B.shortlist.every(f=>!isShut(f.item.id)), [q,setQ]=React.useState(''), [busy,setBusy]=React.useState(false);
   const has=new Set(B.shortlist.map(f=>f.item.id)), more=SellerMatch.pool(has,q), back=SellerMatch.dropped(), full=SellerMatch.shortFull(), unwritten=B.shortlist.filter(f=>!f.pitch.written).length, writing=busy||SellerVinny.writing();
   const write=()=>{ setBusy(true); SellerVinny.write({rest:true}).then(()=>SellerMatch.pick('vinny')).catch(()=>{}).then(()=>setBusy(false)); };
   const row=(f,act)=><div key={f.item.id} data-testid="seller-short-row" data-id={f.item.id} style={{display:'flex',gap:14,alignItems:'center',padding:'11px 0',borderTop:`1px solid ${_sLine}`}}>
@@ -465,7 +465,7 @@ function SellerWineCard({id,close,open}){ const T=useTheme(), acc=_sAcc(), f=Sel
       <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:0,marginTop:20}}>
         <_STile label="Price" value={A(i.price)} note={i.reduced?`reduced from ${A(i.reduced)}`:'a bottle'}/>
         <_STile label="Case" value={A(SellerCatalogue.caseCost(i))} note={`${i.ucs} × ${i.ml}ml`}/>
-        <_STile label="Supply" value={sup.k==='now'?`${sup.n} cases`:sup.k==='store'?'LCBO only':sup.k==='transit'?`${sup.n} coming`:sup.line} note={[i.stock.warehouse?`${i.stock.warehouse} in the warehouse`:null,i.stock.store?`${i.stock.store} in LCBO stores`:null,...(i.stock.transit||[]).map(t=>`${t.qty} in transit${t.eta?`, ETA ${t.eta}`:''}`)].filter(Boolean).join(' · ')||'nothing in stock'}/>
+        <_STile label="Supply" value={sup.k==='now'?`${sup.n} cases`:sup.k==='store'?'LCBO only':sup.k==='transit'?`${sup.n} coming`:sup.line} note={[i.stock.warehouse?`${i.stock.warehouse} ${sup.where||'in the warehouse'}`:null,i.stock.store?`${i.stock.store} in LCBO stores`:null,...(i.stock.transit||[]).map(t=>`${t.qty} in transit${t.eta?`, ETA ${t.eta}`:''}`)].filter(Boolean).join(' · ')||'nothing in stock'}/>
       </div>
 
       {/* At this restaurant */}
@@ -556,7 +556,7 @@ function SellerBring({B,open}){ const T=useTheme(), acc=_sAcc(), [min,setMin]=Re
         </div>
         <div style={{textAlign:'right',flexShrink:0}}>
           <div style={{fontSize:14,fontFamily:C.P,color:r.cold?'#9CC9F5':T.ink2}}>{r.chill}{r.temp?` · ${r.temp}°C`:''}</div>
-          <div style={{fontSize:13,fontFamily:C.P,color:r.toHand?T.mid:'#F2B84B',marginTop:2}}>{r.toHand?`${r.supply.n} cs in the warehouse`:r.supply.line}</div>
+          <div style={{fontSize:13,fontFamily:C.P,color:r.toHand?T.mid:'#F2B84B',marginTop:2}}>{r.toHand?`${r.supply.n} cs ${r.supply.where}`:r.supply.line}</div>
         </div>
       </div>; })}
       {!K.rows.length&&<div style={{padding:'18px 16px',fontSize:14,fontFamily:C.P,color:T.mid}}>No bottle fits that well. Lower the fit.</div>}

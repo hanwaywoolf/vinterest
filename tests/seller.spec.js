@@ -334,17 +334,21 @@ test('the shortlist says one thing per bottle, prices the bottle and the glass, 
   await first.getByTestId('seller-bottle-name').click(); await expect(page.getByTestId('seller-card')).toBeVisible();
 });
 
-test('What to bring lists the bottles to taste, marked by fit, and the fit filter shrinks or grows it', async ({ page }) => {
+test('What to bring is the shortlist, marked by fit, and the fit filter shrinks it', async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
   await page.getByTestId('seller-tab-bring').click();
   const rows = page.getByTestId('seller-bring-row'), scores = () => rows.evaluateAll((els) => els.map((e) => +e.dataset.score));
   const base = await scores();
-  expect(base.length).toBeGreaterThan(3); expect(base.every((s) => s >= 55)).toBe(true);
-  expect(base.every((s, i) => !i || base[i - 1] >= s)).toBe(true); // best fit first
+  expect(base.length).toBeGreaterThan(3); expect(base.every((s, i) => !i || base[i - 1] >= s)).toBe(true); // best fit first
+  // Every bottle on the shortlist and nothing else (Martin, 18 Dec 2026: bottles taken off still showed here).
+  const ids = await page.evaluate(() => [SellerMatch.bring().rows.map((r) => r.f.item.id).sort().join(), SellerMatch.shortlist().map((f) => f.item.id).sort().join()]);
+  expect(ids[0]).toBe(ids[1]);
+  const off = await page.evaluate(() => { const id = SellerMatch.shortlist()[0].item.id; SellerMatch.setShort(id, false); const gone = !SellerMatch.bring().rows.some((r) => r.f.item.id === id); SellerMatch.setShort(id, true); return gone; });
+  expect(off).toBe(true);
   await page.getByTestId('seller-bring-70').click();
   const fewer = await scores(); expect(fewer.length).toBeLessThan(base.length); expect(fewer.every((s) => s >= 70)).toBe(true);
   await page.getByTestId('seller-bring-0').click();
-  const more = await scores(); expect(more.length).toBeGreaterThan(base.length);
+  const more = await scores(); expect(more.length).toBe(base.length);
   await expect(page.getByTestId('seller-bring-count')).toContainText(String(more.length));
   // One bottle of each wine: no wine is carried twice in two sizes.
   const names = await page.evaluate(() => SellerMatch.bring(0).rows.map((r) => r.item.producer + '|' + r.item.name));
@@ -2317,7 +2321,7 @@ test("on the check screen, a menu that didn't come in is added from the address 
 });
 
 // ---- by the glass follows their own pours (Martin, 8 Dec 2026) ----
-test("a glass of ours lands inside what they pour: best at the low end, a little over their most expensive at most, never far above", async ({ page }) => {
+test("a glass of ours lands inside what they pour: best at the low end, and never over their most expensive glass", async ({ page }) => {
   await open(page, { width: 1440, height: 900 });
   const p = PROSPECT(); p.id = 'p-glass-1';
   // Their pours run $12 to $30: three reds and two whites by the glass.
@@ -2330,10 +2334,10 @@ test("a glass of ours lands inside what they pour: best at the low end, a little
     return { n: fits.length, glass: fits.filter((f) => f.btg).map((f) => ({ kind: f.shape.kind, colour: String(f.shape.colour || '').toLowerCase(), g: f.landing.glass, score: f.btg.score, pts: line(f) ? line(f).pts : null, max: f.btg.parts.find((x) => x.id === 'price').max, text: line(f) ? line(f).text : '', lead: f.btg.score >= SellerMatch.LEAD })),
       no: fits.filter((f) => f.noGlass).map((f) => ({ g: f.noGlass.glass, top: f.noGlass.top, btg: !!f.btg, score: f.score, list: f.list })) }; }, p);
   expect(r.glass.length).toBeGreaterThan(5); expect(r.no.length).toBeGreaterThan(0);
-  // Nothing is scored as a pour above a little over their most expensive pour of its kind, and those bottles stand on their list fit alone.
+  // Nothing is scored as a pour above their most expensive pour of its kind (Martin, 18 Dec 2026: no stretch past it), and those bottles stand on their list fit alone.
   const still = r.glass.filter((x) => ['red', 'white'].includes(x.colour) && x.kind !== 'sparkling' && !['sweet', 'fortified'].includes(x.kind));
-  for (const x of still) expect(x.g).toBeLessThanOrEqual((x.colour === 'red' ? 30 : 24) * 1.15 + 0.01);
-  for (const x of r.no.filter((x) => x.g != null)) { expect(x.g).toBeGreaterThan(x.top * 1.15); expect(x.btg).toBe(false); expect(x.score).toBe(x.list); }
+  for (const x of still) expect(x.g).toBeLessThanOrEqual((x.colour === 'red' ? 30 : 24) + 0.01);
+  for (const x of r.no.filter((x) => x.g != null)) { expect(x.g).toBeGreaterThan(x.top); expect(x.btg).toBe(false); expect(x.score).toBe(x.list); }
   // The lower the glass, the more the price line earns (as a share of what it can), and the top of their range never leads.
   const reds = still.filter((x) => x.colour === 'red' && x.pts != null).sort((a, b) => a.g - b.g);
   expect(reds.length).toBeGreaterThan(3);
@@ -2643,7 +2647,7 @@ test("Vinny's walkthroughs: a signed-in person is offered what's new and the not
   // What's new: a step a tab at a time, each with what to look at, and the last one ends it.
   await page.locator('[data-testid=seller-notice-go]').first().click();
   const n = await page.evaluate(() => SellerTour.fresh().length); expect(n).toBeGreaterThan(3);
-  await expect(page.getByTestId('seller-tour-title')).toHaveText('A primary and a secondary profile'); await expect(page.getByTestId('seller-tour-review')).not.toBeEmpty();
+  await expect(page.getByTestId('seller-tour-title')).toHaveText('Swaps keep the list as it was built'); await expect(page.getByTestId('seller-tour-review')).not.toBeEmpty();
   for (let k = 1; k < n; k++) await page.getByTestId('seller-tour-next').click();
   await expect(page.getByTestId('seller-tab-visit')).toHaveAttribute('aria-selected', 'true'); await page.getByTestId('seller-tour-next').click(); await expect(page.getByTestId('seller-tour')).toHaveCount(0);
   expect(seen).toMatchObject({ updates: await page.evaluate(() => SellerTour.latest()), feedback: '2026-12-11T11:00:00Z' });
@@ -2676,4 +2680,49 @@ test("what to send in the follow-up is a list: an item is added and the box is r
   expect(r.old).toEqual(['the old single line']); expect(r.kept.length).toBe(2); expect(r.kept[1].length).toBe(240); expect(r.gone).toBe(true); expect(r.max).toBe(20000);
   const w = await page.evaluate(() => { const n = document.querySelector('[data-testid=seller-visit-notes]').getBoundingClientRect(), s = document.querySelector('[data-testid=seller-visit-send]').getBoundingClientRect(); return { notes: n.width, send: s.width, page: innerWidth }; });
   expect(w.notes).toBeGreaterThan(w.page * 0.5); expect(w.notes).toBeGreaterThan(w.send * 1.5);        // the notes take the width on an iPad
+});
+
+test("Martin's notes of 18 December: a swap is the same grape from a place like it, a crowded region takes no more, no glass over their most expensive, American wines can be left out, and the board's warehouse is called the board's", async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**chgwebmedia**', (r) => r.abort());
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('http://localhost:4173/agency/?agency=awsm'); await page.waitForSelector('[data-testid=seller-root]');
+  const p = PROSPECT(); p.id = 'p-martin-18';
+  p.venue = { ...p.venue, name: 'Ki Test', city: 'Toronto', region: 'Ontario' };
+  p.wines = [['Sparkling', 'Serenissima', 'Prosecco', 'sparkling', 'Veneto', 'Italy', 'Glera', '19', '60'], ['White', 'Merlin', 'La Roche Vineuse Chardonnay', 'white', 'Burgundy', 'France', 'Chardonnay', '25', '110'],
+    ['White', 'Domaine Servin', 'Les Pargues Chablis', 'white', 'Chablis', 'France', 'Chardonnay', '', '56'], ['White', 'Cave Spring', 'Riesling', 'white', 'Niagara', 'Canada', 'Riesling', '16', '70'],
+    ['White', 'Malivoire', 'Chardonnay', 'white', 'Niagara', 'Canada', 'Chardonnay', '', '75'],
+    ['Red', 'Château de Chamirey', 'Mercurey', 'red', 'Burgundy', 'France', 'Pinot Noir', '36', '140'], ['Red', 'Hidden Bench', 'Pinot Noir', 'red', 'Niagara', 'Canada', 'Pinot Noir', '17', '80'],
+    ['Red', 'Domaine', 'Juliénas', 'red', 'Beaujolais', 'France', 'Gamay', '20', '85'], ['Red', 'Canale', 'Malbec', 'red', 'Patagonia', 'Argentina', 'Malbec', '16', '70'],
+    ['Red', 'Produttori', 'Barbaresco', 'red', 'Piedmont', 'Italy', 'Nebbiolo', '', '160'], ['Red', 'Ridge', 'Zinfandel', 'red', 'California', 'USA', 'Zinfandel', '', '120'],
+    ['Red', 'Ravine', 'Cabernet Franc', 'red', 'Niagara', 'Canada', 'Cabernet Franc', '', '90'], ['Red', 'Felsina', 'Chianti Classico', 'red', 'Tuscany', 'Italy', 'Sangiovese', '', '75'], ['Red', 'Rioja Alta', 'Viña Ardanza', 'red', 'Rioja', 'Spain', 'Tempranillo', '', '120'], ['White', 'Trimbach', 'Riesling', 'white', 'Alsace', 'France', 'Riesling', '', '90']]
+    .map(([section, producer, name, type, region, country, g, glass, bottle], k) => ({ id: 'w-k' + k, section, producer, name, vintage: type === 'sparkling' ? null : '2021', type, region, country, grapes: [g], grapes_basis: 'label', glass: glass ? '$' + glass : '', bottle: '$' + bottle }));
+  p.analysis = { at: 1, styles: Object.fromEntries(p.wines.map((w) => [w.id, { body: w.type === 'red' ? 3 : 2, acid: 3, tannin: w.type === 'red' ? 3 : 0, sweet: 1 }])), retail: {}, pairings: {}, unread: { wines: [], dishes: [] } };
+  const r = await page.evaluate((p) => { SellerProspect.put(p); SellerMatch.setRetail(true);
+    const M = SellerMatch, all = M.all().filter((f) => !f.out), sh = (w) => M.shape(w);
+    // Every glass swap replaces a pour of the same grape (or the same named sparkling) from the same side of the world.
+    const swaps = all.filter((f) => f.btg && f.btg.replaces).map((f) => ({ a: SellerFit.styleOf(f.shape).key, b: SellerFit.styleOf(sh(f.btg.replaces)).key, near: SellerFit.placeNear(f.shape, sh(f.btg.replaces)) }));
+    // A region they carry four of, at the side of the list, counts against an addition and never against a swap.
+    const niagara = all.filter((f) => f.shape.region === M.shape(p.wines[3]).region);
+    const crowd = niagara.filter((f) => f.minus.some((m) => /may want no more/.test(m.text)));
+    const glassOver = all.filter((f) => f.btg && !['sweet', 'fortified'].includes(f.shape.kind) && f.landing.glass > 36 + 0.01).length;
+    const us = M.usa(); M.setUsa(false); const usOut = M.all().filter((f) => M.US.includes(f.item.country)).every((f) => !!f.out) && M.all().some((f) => /American wine/.test(f.out || '')), usShown = M.shortlist().filter((f) => M.US.includes(f.item.country)).length; M.setUsa(true);
+    const lcbo = SellerCatalogue.wines().find((i) => i.listing === 'SPCHS' && (i.stock || {}).warehouse > 0), cons = SellerCatalogue.wines().find((i) => i.listing === 'CONS' && (i.stock || {}).warehouse > 0);
+    return { swaps, niagara: niagara.length, crowd: crowd.length, crowdSwap: crowd.filter((f) => f.fills.some((o) => o.swap)).length, glassOver, us, usOut, usShown,
+      board: SellerCatalogue.supply(lcbo).line, ours: SellerCatalogue.supply(cons).line, short: M.shortlist().length, max: M.SHORT_MAX }; }, p);
+  expect(r.swaps.length).toBeGreaterThan(0);
+  for (const s of r.swaps) { expect(s.a).toBe(s.b); expect(s.near).not.toBeNull(); }
+  expect(r.niagara).toBeGreaterThan(0); expect(r.crowd).toBeGreaterThan(0); expect(r.crowdSwap).toBe(0);
+  expect(r.glassOver).toBe(0);
+  expect(r.us.n).toBeGreaterThan(0); expect(r.usOut).toBe(true); expect(r.usShown).toBe(0);
+  expect(r.board).toMatch(/in the LCBO's warehouse/); expect(r.ours).toMatch(/cases? in the warehouse$/);
+  expect(r.max).toBe(7); expect(r.short).toBeLessThanOrEqual(7);
+  // Summary or Full pitch stays as the rep left it when they come back to the tab.
+  await page.getByTestId('seller-tab-shortlist').click();
+  const first = page.getByTestId('seller-bottle').first(); await first.getByTestId('seller-view-summary').click();
+  await expect(first).toHaveAttribute('data-view', 'summary');
+  await page.getByTestId('seller-tab-brief').click(); await page.getByTestId('seller-tab-shortlist').click();
+  await expect(page.getByTestId('seller-bottle').first()).toHaveAttribute('data-view', 'summary');
+  // The switch for American wines sits beside the LCBO's.
+  await expect(page.getByTestId('seller-usa-out')).toBeVisible();
+  expect(errors).toEqual([]);
 });

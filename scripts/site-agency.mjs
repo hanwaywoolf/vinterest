@@ -73,9 +73,9 @@ export async function buildApp() {
   // keys and the code that reads them alike, so nothing real is in what the site serves.
   js = js.replace(/eloise/g, 'thistle').replace(/Eloise/g, 'Thistle').replace(/seller-awsm/g, 'seller-portfolio').replace(/seller-charton/g, 'seller-portfolio-b').replace(/(['"])awsm\1/g, '$1portfolio$1').replace(/(['"])charton\1/g, '$1portfolio-b$1').replace(/seller-alliance/g, 'seller-portfolio-c').replace(/(['"])alliance\1/g, '$1portfolio-c$1').replace(/alliance\.svg/g, 'copperline.svg').replace(/charton-hobbs\.svg/g, 'copperline.svg');
   // The site's pictures and its written brief (demo/brief.json) are of eight bottles. The app's own shortlist takes
-  // whatever fits, up to twelve, so here it stops at the eight the brief was written for.
-  if (!/SHORT_MAX:\s*12,/.test(js)) throw new Error('site-agency: the app no longer sets SHORT_MAX to 12; update scripts/site-agency.mjs');
-  js = js.replace(/SHORT_MAX:\s*12,/, 'SHORT_MAX: 8,');
+  // whatever fits, up to seven, so here it is set to the eight the brief was written for.
+  if (!/SHORT_MAX:\s*7,/.test(js)) throw new Error('site-agency: the app no longer sets SHORT_MAX to 7; update scripts/site-agency.mjs');
+  js = js.replace(/SHORT_MAX:\s*7,/, 'SHORT_MAX: 8,');
   const min = await esbuild.transform(js, { minify: true, legalComments: 'none', charset: 'utf8' });
   const hit = REAL.exec(min.code);
   if (hit) throw new Error(`site-agency: "${hit[0]}" is in the site's bundle of the app (…${min.code.slice(Math.max(0, hit.index - 60), hit.index + 60)}…)`);

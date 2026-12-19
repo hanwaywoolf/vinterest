@@ -103,6 +103,32 @@ Martin answered the questions in the 11 December release notes. Each was acted o
 - **After the visit** (Q6): the rep's own notes (up to 20,000 characters), what to send as a list of items the rep adds one at a time and can edit, and a follow-up email put together from what was
   recorded. The buyer types stay as they are.
 
+## Martin's notes of 18 December
+
+Martin read Ki's shortlist and left eighteen notes. What changed:
+
+- A glass swap keeps the list as whoever built it meant it. It replaces only a pour of the same style (`SellerFit.styleOf`:
+  the grape for a still wine, the named kind or region for a sparkling one) from a place like it (`SellerFit.placeNear`:
+  1 the same region, 0.7 the same country, 0.4 the same side of the Old and New World, else never), closest place first.
+  Where they pour nothing of the grape, the bottle is an addition (`POUR_NEW`), never a swap. The bottle swap already
+  needed the same grape and place.
+- A region they already have `REGION_FULL` (4) or more wines from, while it is under `REGION_CORE` (a third) of the list,
+  costs an addition `REGION_PTS` (8), on the list fit and the glass fit alike; a swap within it costs nothing. Both
+  figures are ours until Martin answers.
+- No glass over their most expensive glass of that kind (`GLASS_STRETCH` 1). The prices say "By the glass: Not offered"
+  with why, in place of a glass price, for a fit 2.0 bottle with no glass fit (`seller-price-noglass`).
+- The suggested shortlist stops at `SHORT_MAX` (7; it was 12), and What to bring is the shortlist itself.
+- Summary or Full pitch on a shortlist bottle is kept on the device (`SellerFold`, `bottle-<id>`).
+- A wine on the liquor board's shelves (`SellerCatalogue.onShelf`: the market's retail codes and releases) has its cases
+  said to be in the board's warehouse (`supply().where`), and its price is said to be the board's shelf price, with the
+  licensee price to confirm. What a licensee pays for those wines is a question for Martin.
+- American wines can be left out for a prospect (`SellerMatch.usa()`, `setUsa`, `note('nous')`, part of `_retailKey`),
+  beside the board's switch, in any market but the US.
+- Vinny's brief never argues against a wine for being local, and the buyer in Practise says plainly what is missing
+  rather than "that's general".
+- Leave out on the board's shelves was checked on a list like Ki's and leaves the specialty wines out everywhere; we
+  could not reproduce Masianco showing with it on.
+
 ## Vinny's walkthroughs
 
 Carey, 14 Dec 2026: when Martin signs in, Vinny should say what has changed and offer to walk him through it, drawing
@@ -255,7 +281,7 @@ new prospect from its PDFs (Teams' `npm run team:intake` already does the readin
 
 ## What to bring
 
-What to bring (`SellerMatch.bring(min)`, `SellerBring`) is the bottles to carry in for tasting: every wine with a place on their list at or above a fit (`BRING_DEFAULT` 55, pills over `BRING_STEPS`), best first, one bottle per wine (a magnum or half is tasted from its 750ml), each with its fit score, what it answers, whether to chill it (`CHILL`), whether the warehouse has it, and a tick for packed (kept for the visit only), over tiles for how many to carry and chill, the samples' list cost and what isn't to hand.
+What to bring (`SellerMatch.bring(min)`, `SellerBring`) is the bottles to carry in for tasting: the shortlist as the rep left it (Martin, 18 Dec 2026), filtered by fit only when a pill asks (`BRING_DEFAULT` 0, pills over `BRING_STEPS`), best first, one bottle per wine (a magnum or half is tasted from its 750ml), each with its fit score, what it answers, whether to chill it (`CHILL`), whether the warehouse has it, and a tick for packed (kept for the visit only), over tiles for how many to carry and chill, the samples' list cost and what isn't to hand.
 
 ## Vinny writes the brief
 
@@ -853,8 +879,7 @@ is added before the prospect is built (`seller-intake-more`) and read alone; the
 Martin, 8 Dec 2026: by the glass leads with the lower-priced wines, because that is where the volume is, and their
 current pours are the guide to where a glass of ours can land. So the glass fit's price line is scored on where our
 glass sits in their own range for that kind of wine (their pours of any kind where they pour fewer than two of it):
-best at the low end, less the higher it sits. A glass may push a little past their most expensive pour (`GLASS_STRETCH`, 15%)
-and no further: above that the bottle has no glass fit at all, How it scores says why ("it would be about $100 a glass,
+best at the low end, less the higher it sits. A glass may not go past their most expensive pour (`GLASS_STRETCH` is 1 since Martin's note of 18 Dec 2026; it was 15%): above that the bottle has no glass fit at all, How it scores says why ("it would be about $100 a glass,
 and their most expensive pour is $30"), and it stands on its list fit. A glass in the top quarter of their range, or in the
 stretch, is never the pour to lead with. Sweet and fortified pours, sold by the small glass, are left out of this.
 

@@ -114,9 +114,15 @@ const SellerCatalogue = {
   /* What can be delivered: cases in the agency's warehouse, else what's on the way, else the LCBO's shelves. */
   /* A catalogue read from a price list (Alliance Wine's) has no stock figures: `unknown`, which counts for nothing
      either way, never as nothing in stock. */
+  /* The liquor board whose shelves a wine is on (its general list or its releases), else null. Its price is then the
+     board's shelf price and its warehouse the board's (Martin, 18 Dec 2026). */
+  onShelf(i){ const R=typeof SellerMarket!=='undefined'?SellerMarket.retail():null; return R&&[...R.codes,...(R.limited||[])].includes(i.listing)?SellerMarket.get().board.name:null; },
   supply(i){ const s=i.stock||{}, t=(s.transit||[]).reduce((a,x)=>a+x.qty,0);
     if(s.unknown) return {k:'unknown',n:0,line:'Stock to confirm'};
-    if(s.warehouse>0) return {k:'now',n:s.warehouse,line:`${s.warehouse} case${s.warehouse===1?'':'s'} in the warehouse`};
+    // A wine on the liquor board's shelves sits in the board's warehouse, not ours (Martin, 18 Dec 2026: "the warehouse
+    // mentioned is the LCBO warehouse"). It can still be ordered, so it still counts as to hand; only the words change.
+    const bd=this.onShelf(i), where=bd?`in ${bd}'s warehouse`:'in the warehouse';
+    if(s.warehouse>0) return {k:'now',n:s.warehouse,board:bd,where,line:`${s.warehouse} case${s.warehouse===1?'':'s'} ${where}`};
     if(t>0) return {k:'transit',n:t,line:`${t} cases on the way`};
     if(i.status==='on-order') return {k:'order',n:0,line:'On order'};
     if(s.store>0) return {k:'store',n:s.store,line:'LCBO stores only'};
@@ -238,10 +244,16 @@ const SellerMatch = {
   /* Wines the market's retail shops carry on their general list (SellerMarket.retail: its codes and its name). A
      restaurant that wants what the shops don't have rules them out, so the rep can leave them out for a prospect:
      kept with the prospect, wines only (a spirit on the shelf at every shop still belongs on a back bar). */
-  _retailKey(){ try{ return String(SellerProspect.noted('retail')||''); }catch(e){ return ''; } },
+  _retailKey(){ try{ return String(SellerProspect.noted('retail')||'')+'|'+String(SellerProspect.noted('nous')||''); }catch(e){ return ''; } },
+  /* American wines left out for a prospect (Martin, 18 Dec 2026: many restaurants have stopped buying them). Offered
+     wherever the market isn't the US, and only when the catalogue holds some. */
+  US:['United States','USA','US'],
+  usa(){ if(SellerMarket.key()==='us') return null; const n=SellerCatalogue.wines().filter(i=>this.US.includes(i.country)).length; if(!n) return null; let out=false; try{ out=SellerProspect.noted('nous')==='out'; }catch(e){} return {n,out}; },
+  setUsa(keep){ SellerProspect.note('nous',keep?null:'out'); this._tell(); },
   /* Leave out takes every wine on the shops' shelves, the general list and its limited releases alike (`shelf`). */
   retail(){ const R=SellerMarket.retail(); if(!R) return null; const shelf=[...R.codes,...(R.limited||[])], n=SellerCatalogue.wines().filter(i=>shelf.includes(i.listing)).length;
-    return n?{...R,...(R.shelf||{}),general:R.label,shelf,n,out:this._retailKey()==='out'}:null; },
+    let out=false; try{ out=SellerProspect.noted('retail')==='out'; }catch(e){}
+    return n?{...R,...(R.shelf||{}),general:R.label,shelf,n,out}:null; },
   setRetail(keep){ SellerProspect.note('retail',keep?null:'out'); this._tell(); },
   _same(s){ return !!s&&s[0]===TeamData.get()&&s[1]===SellerCatalogue.data()&&s[2]===this._retailKey()&&s[3]===this._fitKey(); },
   _points(){ if(this._pts&&this._same(this._ptsFor)) return this._pts; const own=Object.fromEntries(this.ours().map(o=>[o.wine.id,o.item.price]));
@@ -451,6 +463,7 @@ const SellerMatch = {
     if(i.kind!=='wine') return 'A spirit: see the back bar';
     if(this.ours().some(o=>o.item.id===i.id)) return 'Already on their list';
     const R=this.retail(); if(R&&R.out&&R.shelf.includes(i.listing)) return `On ${R.label}, left out for this visit`;
+    { const U=this.usa(); if(U&&U.out&&this.US.includes(i.country)) return 'An American wine, left out for this visit'; }
     // A bottle we can't deliver is never presented (Martin, 10 Dec 2026: a Barolo Riserva with nothing in stock was in an opening).
     { const sup=SellerCatalogue.supply(i); if(sup.k==='none') return 'Nothing in stock or on the way'; if(sup.k==='store') return 'Nothing in our warehouse or on the way: in the shops only'; }
     if(i.ml>=3000) return 'Too large a format for this list';
@@ -520,7 +533,7 @@ const SellerMatch = {
   all(){ if(this._all&&this._same(this._allFor)) return this._all; this._all=SellerCatalogue.items().map(i=>this.fit(i)).sort((a,b)=>b.score-a.score||a.item.price-b.item.price); this._allFor=this._stamp(); return this._all; },
   /* The bottles to take to the meeting: best fit first, but no more than PER_HOUSE from one house or PER_OPEN for one
      opening, so the visit covers the list rather than making one point six times. */
-  SHORT_MAX:12, SHORT_MIN:3, SHORT_CAP:20, MORE:8, NAMES:3, PER_HOUSE:2, PER_OPEN:1,
+  SHORT_MAX:7, SHORT_MIN:3, SHORT_CAP:20, MORE:8, NAMES:3, PER_HOUSE:2, PER_OPEN:1,
   /* The bottles that could be suggested, in the order they are offered: by fit alone for the earlier scoring, and for
      a prospect a rep loaded by fit and Agency Priority in their shares, then what the visit's aim adds (seller-priority.js). */
   _ranked(aim){ const xs=this.all().filter(f=>!f.out&&f.fills.length&&f.score>=this.SHOW-10); if(!this.v2()||typeof SellerAim==='undefined') return xs;
@@ -721,10 +734,11 @@ const SellerMatch = {
   /* The bottles to carry into the meeting for tasting: every wine with a place on their list whose fit is at least
      `min`, best first, one bottle per wine (a magnum or half is tasted from its 750ml where the catalogue has one).
      Each says what it is there to answer, whether it needs chilling, and whether the agency has it to hand. */
-  BRING_STEPS:[70,60,50,40,0], BRING_DEFAULT:55,
+  BRING_STEPS:[70,60,50,40,0], BRING_DEFAULT:0,
   CHILL:{sparkling:'Chill well',white:'Chill',rosé:'Chill',sweet:'Chill',fortified:'Cool',red:'No chilling'},
-  bring(min=this.BRING_DEFAULT){ const short=new Set(this.shortlist().map(f=>f.item.id)), seen=new Set(), rows=[];
-    this.all().filter(f=>!f.out&&f.fills.some(o=>o.kind!=='house')).forEach(f=>{ const i=f.item, key=this._norm(i.producer+' '+i.name); if(seen.has(key)) return; seen.add(key);
+  bring(min=this.BRING_DEFAULT){ const sl=this.shortlist(), short=new Set(sl.map(f=>f.item.id)), seen=new Set(), rows=[];
+    // What to bring is the shortlist, as the rep left it (Martin, 18 Dec 2026: bottles he took off still showed here).
+    sl.filter(f=>!f.out).forEach(f=>{ const i=f.item, key=this._norm(i.producer+' '+i.name); if(seen.has(key)) return; seen.add(key);
       const sample=i.ml===750?i:(this.siblings(i).find(x=>x.ml===750)||i), sup=SellerCatalogue.supply(sample);
       rows.push({f,item:i,sample,score:f.score,word:f.word,shortlisted:short.has(i.id),answers:f.fills.filter(o=>o.kind!=='house').map(o=>o.title),chill:this.CHILL[f.shape.kind]||'No chilling',cold:!['red'].includes(f.shape.kind),temp:sample.temp||null,supply:sup,toHand:sup.k==='now'}); });
     const list=rows.filter(r=>r.score>=min);

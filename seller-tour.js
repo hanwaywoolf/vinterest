@@ -16,6 +16,12 @@ const SellerTour = {
   KEY:'vagency_seen_v1', AT:'vagency_tour_v1', INTERNAL:'https://internal.vinterest.team/',
   /* Each step: the release it belongs to, the tab, the part to light up (a test id), what to do first, the words. */
   UPDATES:[
+    {rel:'2026-12-19',tab:'shortlist',at:'seller-bottle',title:'Swaps keep the list as it was built',
+      what:'A glass swap now only replaces a pour of the same grape, or the same named sparkling, from the same region or country first. Where they pour nothing of that grape, the bottle is a new pour, never a swap. A region they already have four or more wines from, at the side of the list, counts against another from there.',
+      review:'Open Ki. Is every glass swap one you would put to the buyer?'},
+    {rel:'2026-12-19',tab:'shortlist',at:'seller-retail',title:'Seven bottles, the LCBO and American wines',
+      what:'The suggested shortlist stops at seven, and What to bring is the shortlist. Summary or Full pitch stays as you left it. A wine on the LCBO shelves now says its cases are in the LCBO’s warehouse and its price is the shelf price. There is a switch for American wines beside the LCBO’s.',
+      review:'Try Leave out for American wines on a prospect, and take a bottle off the shortlist to see it leave What to bring.'},
     {rel:'2026-12-14',tab:'brief',at:'seller-dna-second-row',prep:'dna',title:'A primary and a secondary profile',
       what:'A list can lean two ways now, a steakhouse that is Prestige and still built on names guests know. The bottle list shows a primary and a secondary profile, weighed 70 and 30, and you can set the secondary yourself. Consumer is now called Consumer Led.',
       review:'Open a few prospects you know. Is the secondary the one you would pick? Set it where it isn’t.'},
