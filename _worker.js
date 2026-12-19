@@ -733,6 +733,8 @@ const STORE_SHELF_DAILY = 10;
 const STORE_MAP_KM = 60; // how far out the map on Your area shows the wholesaler's shops
 const STORE_SHELF_KEEP_MS = 7 * 24 * 3600 * 1000;
 const STORE_SHELF_TIMEOUT_MS = 12000;
+// A training key: a basics course, or one wine by its SKU.
+const STORE_LEARN_KEY_RE = /^(course:[a-z]{1,20}|wine:[0-9A-Za-z-]{1,20})$/;
 function shelfPriceIn(html) {
   const m = /<meta[^>]+property="product:price:amount"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /itemprop="price"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /data-price-amount="([0-9]+(?:\.[0-9]+)?)"[^>]*data-price-type="finalPrice"/i.exec(html);
   const n = m ? Math.round(Number(m[1]) * 100) / 100 : NaN; return Number.isFinite(n) && n > 0 && n < 100000 ? n : null;
@@ -779,6 +781,19 @@ async function handleStore(request, env) {
       const sp = await db(env, "retail_shelf_prices?select=sku,price,url,fetched_at&order=fetched_at.desc&limit=5000"), shelf = sp.ok ? await sp.json() : [];
       const u = await db(env, `retail_shelf_prices?store_id=eq.${STORE_ID}&fetched_at=gte.${encodeURIComponent(new Date(Date.now() - 24 * 3600 * 1000).toISOString())}&select=sku`), used = u.ok ? (await u.json()).length : 0;
       return json(200, { user: who, store: st.row, range: await r.json(), shelf, lookups: { used, cap: STORE_SHELF_DAILY } });
+    }
+    // One person's training (docs/store.md "Training"): progress is theirs, never the store's, a key a row.
+    if (b.op === "learn") {
+      const r = await db(env, `retail_training?store_id=eq.${STORE_ID}&username=eq.${encodeURIComponent(who)}&select=key,state,updated_at&limit=5000`);
+      return r.ok ? json(200, { user: who, rows: await r.json() }) : fail(r);
+    }
+    if (b.op === "learn_save") {
+      const key = String(b.key || ""), st = b.state;
+      if (!STORE_LEARN_KEY_RE.test(key) || !st || typeof st !== "object") return json(400, { error: "Bad request." });
+      const ids = (o) => { const out = {}; if (o && typeof o === "object") Object.keys(o).slice(0, 60).forEach((k) => { if (/^[a-z0-9-]{1,24}$/.test(k) && o[k]) out[k] = 1; }); return out; };
+      const row = { store_id: STORE_ID, username: who, key, state: { read: ids(st.read), right: ids(st.right) }, updated_at: new Date().toISOString() };
+      const r = await db(env, "retail_training?on_conflict=store_id,username,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
     }
     if (b.op === "shelf") {
       const sku = String(b.sku || ""), page = String(b.page || "");

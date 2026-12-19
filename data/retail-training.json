@@ -1,0 +1,231 @@
+{
+  "note": "Vinterest Store's wine basics (docs/store.md \"Training\"). Fixed, checked text: no call writes it. In every question the first option is the right one; the app shuffles them when it deals.",
+  "courses": [
+    {
+      "id": "red", "kind": "red", "tier": "first", "title": "Red wine", "line": "Light to bold, and how to pick one for the meal.",
+      "lessons": [
+        { "id": "what", "title": "What makes a wine red", "points": [
+          "Red wine gets its colour from the grape skins, which stay in the juice while it ferments.",
+          "The skins also give tannin: the drying, grippy feeling on your gums, like strong black tea.",
+          "Body is how heavy a wine feels: light like skim milk, full like cream. The alcohol on the label is a clue. Around 12.5% tends to be lighter, 14.5% fuller.",
+          "Almost all red wine is dry, which means not sweet, even when it tastes of ripe fruit."
+        ] },
+        { "id": "ask", "title": "The reds customers ask for", "points": [
+          "Light and smooth: Pinot Noir and Gamay. Red berries, very little tannin, easy to like.",
+          "Medium: Merlot, Sangiovese (the grape of Chianti) and Tempranillo (the grape of Rioja). Plum and cherry, with a little grip.",
+          "Full and bold: Cabernet Sauvignon, Shiraz and Malbec. Dark fruit, more tannin, more weight.",
+          "Shiraz and Syrah are the same grape. Australia says Shiraz; France says Syrah."
+        ] },
+        { "id": "sell", "title": "Selling a red", "points": [
+          "Ask two things: what is it for, and do they like reds light and smooth or big and bold?",
+          "Match the wine's weight to the food. Light reds with chicken, salmon and pizza; bold reds with steak, burgers and barbecue.",
+          "Tannin loves fat and protein. A grippy Cabernet softens next to a steak.",
+          "Reds taste best a little cooler than a warm room. Twenty minutes in the fridge helps most of them."
+        ] }
+      ],
+      "qs": [
+        { "id": "steak", "q": "\"We're grilling steaks tonight. What red should I grab?\"", "options": ["A bold red such as Cabernet Sauvignon or Malbec", "A light red such as Gamay or Pinot Noir, served cold", "A soft red with as little tannin as you can find", "Whichever red on the shelf has the lowest alcohol"], "why": "A bold red's tannin and weight stand up to the fat and char of a steak, and the steak softens the tannin." },
+        { "id": "heavy", "q": "\"I find most reds too heavy and drying. Is there one I'd like?\"", "options": ["A light, low-tannin red such as Pinot Noir or Gamay", "A Cabernet Sauvignon, since it is the most popular", "A Malbec, the bolder the better", "Any red over 14.5% alcohol"], "why": "The drying feeling is tannin. Pinot Noir and Gamay have very little of it and feel light." },
+        { "id": "shiraz", "q": "\"What's the difference between Shiraz and Syrah?\"", "options": ["One grape: Shiraz is Australia's name for it", "Shiraz is the sweet one and Syrah is the dry one", "Shiraz is a red grape and Syrah is a white one", "Syrah is a cheaper grape grown to copy Shiraz"], "why": "One grape, two names. Bottles labelled Shiraz are often riper and bolder; Syrah often a little more peppery." },
+        { "id": "tomato", "q": "\"It's pizza and pasta with tomato sauce. Which red?\"", "options": ["A medium red with good acidity, such as Chianti", "The boldest, most tannic red you have on the shelf", "A sweet red, so the sugar balances the tomato", "Whichever red spent the longest time in oak"], "why": "Tomato is acidic, so the wine needs acidity of its own. Italian reds such as Chianti are made for it." },
+        { "id": "sweet", "q": "A customer holds up a Cabernet Sauvignon and asks: \"Is this sweet?\"", "options": ["No. Like almost all reds it is dry, if fruity", "Yes. Dark reds are sweet, and the darker the sweeter", "Yes. It is high in alcohol, and alcohol means sugar", "It depends. Red wine turns sweet when it is chilled"], "why": "Dry means not sweet. Ripe fruit flavour is not sugar; nearly all red wine is dry." },
+        { "id": "chill", "q": "\"Should red wine go in the fridge?\"", "options": ["A short chill helps: twenty minutes for most reds", "Never. A red that has been cold is ruined for good", "Yes. Every red should be served as cold as white wine", "Only once it is open, and then for at least a day"], "why": "A warm red tastes flat and boozy. Slightly cool, it tastes fresher; light reds can take a proper chill." }
+      ]
+    },
+    {
+      "id": "white", "kind": "white", "tier": "first", "title": "White wine", "line": "Crisp, rich or a little sweet: finding the one they mean.",
+      "lessons": [
+        { "id": "what", "title": "What makes a wine white", "points": [
+          "White wine is fermented without the grape skins, so it has no tannin.",
+          "What you feel instead is acidity: the mouth-watering freshness you get from a squeeze of lemon.",
+          "Most whites are dry. Some, such as Riesling and Moscato, are often made with a little sweetness or a lot.",
+          "Oak changes a white. Aged in barrels, a Chardonnay picks up vanilla, toast and a creamy feel. Unoaked means crisp and clean."
+        ] },
+        { "id": "ask", "title": "The whites customers ask for", "points": [
+          "Crisp and light: Pinot Grigio (mild, pear and lemon) and Sauvignon Blanc (zesty, grapefruit and fresh-cut grass).",
+          "Fuller and rounder: Chardonnay, which runs from crisp and unoaked to rich and buttery.",
+          "Aromatic, often with some sweetness: Riesling, Moscato and Gewürztraminer.",
+          "Pinot Grigio and Pinot Gris are the same grape. Grigio is usually the lighter, crisper style."
+        ] },
+        { "id": "sell", "title": "Selling a white", "points": [
+          "Ask which they want: crisp and dry, rich and round, or a little sweet.",
+          "Light whites go with salads, shellfish and light fish. Richer whites go with roast chicken, creamy pasta and salmon.",
+          "A little sweetness cools spicy food, which is why off-dry Riesling works with Thai or Indian takeout.",
+          "Serve whites cold: a couple of hours in the fridge."
+        ] }
+      ],
+      "qs": [
+        { "id": "patio", "q": "\"I want something crisp and refreshing for the patio, not sweet.\"", "options": ["Pinot Grigio or Sauvignon Blanc", "A rich Chardonnay aged in oak", "A sweet, lightly fizzy Moscato", "A late harvest Riesling"], "why": "Both are light, dry and high in refreshing acidity. Moscato and late harvest wines are sweet." },
+        { "id": "butter", "q": "\"I like a rich, buttery white.\"", "options": ["An oaked Chardonnay", "A Pinot Grigio", "A Sauvignon Blanc", "A dry Riesling"], "why": "The buttery, vanilla richness comes from Chardonnay aged in oak." },
+        { "id": "spicy", "q": "\"We're having spicy Thai takeout.\"", "options": ["An off-dry Riesling: its sweetness cools the heat", "An oaky Chardonnay: the vanilla matches the spice", "The driest white with the most alcohol you have", "A bold, tannic red: big food needs a big wine"], "why": "Sweetness calms chili heat, while high alcohol and tannin make it burn more." },
+        { "id": "unoaked", "q": "\"What does unoaked mean on this Chardonnay?\"", "options": ["It never saw an oak barrel, so it tastes crisp and fresh, not of vanilla", "It has had the alcohol taken out, so it is lighter than other Chardonnay", "It is a sweeter style, made for people who find Chardonnay too dry", "It is meant to be served at room temperature rather than chilled"], "why": "Oak adds vanilla, toast and creaminess. Without it, Chardonnay is clean and apple-fresh." },
+        { "id": "riesling", "q": "\"Is Riesling always sweet?\"", "options": ["No. It runs from bone dry to very sweet, so check the label", "Yes. Riesling is a sweet grape, so the wine is always sweet", "No. Real Riesling is always dry; the sweet ones are blends", "Only the German ones. Riesling from anywhere else is dry"], "why": "Riesling is made at every sweetness. Words like dry, off-dry and late harvest on the label say which." },
+        { "id": "chicken", "q": "\"Roast chicken and a creamy pasta tonight. Which white?\"", "options": ["A fuller white such as Chardonnay", "A sweet Moscato", "An icewine", "A very sweet late harvest wine"], "why": "A richer dish wants a rounder white. Sweet wines would fight a savoury, creamy plate." }
+      ]
+    },
+    {
+      "id": "sparkling", "kind": "sparkling", "tier": "first", "title": "Sparkling wine", "line": "Champagne, Prosecco, Cava and what Brut really means.",
+      "lessons": [
+        { "id": "what", "title": "What makes it sparkle", "points": [
+          "The bubbles are gas trapped in the wine from a second fermentation.",
+          "Champagne is sparkling wine from the Champagne region of France, and only from there. Other places use their own names.",
+          "The sweetness words are confusing. Brut means dry. Extra Dry is actually a touch sweeter than Brut. Demi-Sec and Asti are sweet.",
+          "Traditional method on a label means the bubbles were made in the bottle, the way Champagne is. It usually means finer bubbles and a toasty taste."
+        ] },
+        { "id": "ask", "title": "The bubbles customers ask for", "points": [
+          "Prosecco, from Italy: light and fruity, pear and apple, soft bubbles, good value.",
+          "Cava, from Spain: made the same way as Champagne, drier and a little toasty, also good value.",
+          "Champagne: fine bubbles and a taste of toast and brioche from long ageing. The most expensive of the three.",
+          "Moscato d'Asti and Asti: sweet, peachy and low in alcohol."
+        ] },
+        { "id": "sell", "title": "Selling sparkling", "points": [
+          "It is not only for toasts. Bubbles and acidity cut through salty and fried food: chips, popcorn, fried chicken.",
+          "For mimosas, an inexpensive dry Prosecco or Cava is right. The juice hides anything finer.",
+          "For a gift or a big occasion, Champagne or another traditional-method bottle.",
+          "Serve very cold. A standard bottle pours five to six flutes."
+        ] }
+      ],
+      "qs": [
+        { "id": "champagne", "q": "\"What's the difference between Champagne and Prosecco?\"", "options": ["Champagne is only from Champagne in France, and toasty; Prosecco is Italian, lighter and fruitier", "They are the same wine; Champagne is simply the French word for it and Prosecco the Italian one", "Prosecco is Champagne made in a cheaper part of France, so it sells for less", "Champagne is the sweet one and Prosecco the dry one, which is why Prosecco goes in cocktails"], "why": "Different places, grapes and methods. Champagne's long ageing in the bottle gives the toasty taste and the price." },
+        { "id": "brut", "q": "\"I want a dry one. Brut or Extra Dry?\"", "options": ["Brut. Extra Dry is actually a little sweeter", "Extra Dry. It is the driest style there is", "Either one. The two words mean the same thing", "Neither. Only Demi-Sec is truly dry"], "why": "From driest to sweetest: Brut, then Extra Dry, then Demi-Sec." },
+        { "id": "mimosa", "q": "\"We're making mimosas for brunch.\"", "options": ["An inexpensive dry Prosecco or Cava", "The most expensive Champagne in the shop", "A sweet dessert wine such as icewine", "A still Chardonnay"], "why": "Orange juice covers a fine wine's detail, so a simple dry sparkling wine does the job." },
+        { "id": "special", "q": "\"It's a big anniversary and I want something special.\"", "options": ["Champagne, or a sparkling made the same way", "A sweet, low-alcohol Moscato, since everyone likes it", "Whichever bottle says Extra Dry in the largest letters", "Sparkling wine in cans, so nobody needs a glass"], "why": "Traditional-method wines have the finest bubbles and the most depth, and the name carries the occasion." },
+        { "id": "food", "q": "\"Does sparkling wine go with food, or is it just for toasts?\"", "options": ["It goes with food, most of all salty, fried things like chips", "Only with dessert: sparkling wine is sweet, so it belongs at the end", "Only for toasts: eating while you drink it flattens the bubbles", "Only with red meat: the bubbles need something heavy to work on"], "why": "Acidity and bubbles refresh the mouth after salt and fat, which is why bubbles and fried chicken is a classic." },
+        { "id": "glasses", "q": "\"How many glasses will I get from a bottle?\"", "options": ["Five to six flutes", "Two large glasses", "Ten to twelve flutes", "About fifteen flutes"], "why": "A standard 750 mL bottle pours five to six flutes, so plan on a bottle for every five or six guests at a toast." },
+        { "id": "sweetbub", "q": "\"I'd like something sweet and bubbly that isn't strong.\"", "options": ["A Moscato d'Asti: sweet, peachy and low in alcohol", "A Brut Champagne: the bubbles make it taste sweet", "A Cava labelled Brut Nature: nature means fruity", "Anything labelled Extra Brut: extra means extra sweet"], "why": "Asti wines are sweet and often only 5 to 7% alcohol. Brut, Extra Brut and Brut Nature are all dry." }
+      ]
+    },
+    {
+      "id": "rose", "kind": "rosé", "tier": "first", "title": "Rosé", "line": "How it gets pink, dry against sweet, and when to pour it.",
+      "lessons": [
+        { "id": "what", "title": "What makes a wine pink", "points": [
+          "Rosé is made from red grapes. The skins stay in the juice for only a few hours, which gives the pink colour and almost no tannin.",
+          "It is not red and white wine mixed together.",
+          "Colour does not tell you sweetness. A pale rosé is not always dry and a dark one is not always sweet.",
+          "It tastes of red berries, melon and citrus, with the freshness of a white."
+        ] },
+        { "id": "ask", "title": "The styles customers ask for", "points": [
+          "Dry and pale, the Provence style from the south of France: strawberry, citrus, crisp.",
+          "Fruitier and deeper in colour, often from Spain, Italy or warmer countries: more berry, sometimes a touch of sweetness.",
+          "Sweet pink wine, often called blush: White Zinfandel and pink Moscato. Soft and sweet."
+        ] },
+        { "id": "sell", "title": "Selling rosé", "points": [
+          "Ask whether they want it dry or a bit sweet. It is the question that matters most.",
+          "A dry rosé goes with nearly everything light: salads, grilled chicken, salmon, charcuterie, a picnic.",
+          "Rosé is best young, within a year or two of the year on the label. Sell the older bottles first.",
+          "Serve cold. It sells all year, not only in summer, and it works well with turkey."
+        ] }
+      ],
+      "qs": [
+        { "id": "made", "q": "\"How is rosé made? Is it red and white mixed?\"", "options": ["No. Red grapes, with the skins in the juice for a few hours", "Yes. It is red and white wine blended half and half at the winery", "No. It is white wine with a little colour added before bottling", "No. It comes from a rare kind of grape that is pink on the inside"], "why": "A few hours on the red skins is enough for the pink colour, and too short for much tannin." },
+        { "id": "dry", "q": "\"I want a dry rosé.\"", "options": ["A pale Provence-style rosé", "A White Zinfandel", "A pink Moscato", "A blush wine labelled sweet"], "why": "Provence-style rosé is reliably dry and crisp. White Zinfandel, pink Moscato and blush are sweet." },
+        { "id": "dark", "q": "\"Is a darker rosé sweeter?\"", "options": ["No. Colour comes from time on the skins, not sugar", "Yes. The darker the pink, the more sugar is in the bottle", "No. It is the reverse: darker rosé is always the drier one", "Only for sparkling rosé; in still rosé colour means nothing"], "why": "Colour shows how long the skins were in the juice. Sweetness is a separate choice the winemaker makes." },
+        { "id": "old", "q": "\"This rosé is from four years ago. Is it better with age?\"", "options": ["No. Rosé is best young, within a year or two", "Yes. Rosé improves for ten years or more", "Yes. Age makes it sweeter", "Age makes no difference to any wine"], "why": "Rosé is made for freshness, which fades. An older bottle tastes dull, not richer." },
+        { "id": "picnic", "q": "\"We're having a picnic: salads, cold chicken and charcuterie.\"", "options": ["A dry rosé, served cold", "A full, tannic Cabernet Sauvignon", "An icewine", "A tawny port"], "why": "Dry rosé has the freshness of a white with a little more flavour, which suits a mixed, light spread." },
+        { "id": "sweetpink", "q": "\"I like sweet, easy pink wine.\"", "options": ["A White Zinfandel or a pink Moscato", "A Provence rosé", "A sparkling rosé labelled Brut", "A rosé labelled bone dry"], "why": "White Zinfandel and pink Moscato are made sweet. Provence rosé and anything labelled Brut are dry." }
+      ]
+    },
+    {
+      "id": "fortified", "kind": "fortified", "tier": "second", "title": "Fortified wine", "line": "Port, sherry and why they last once opened.",
+      "lessons": [
+        { "id": "what", "title": "What fortified means", "points": [
+          "Fortified wine has grape spirit added, which lifts the alcohol to between 15 and 20%.",
+          "Port, from Portugal, has the spirit added while it is still fermenting. That stops the fermentation and leaves sugar behind, so port is sweet.",
+          "Sherry, from Spain, runs from bone dry (Fino) to very sweet (Cream).",
+          "Vermouth is fortified wine flavoured with herbs, mostly used in cocktails."
+        ] },
+        { "id": "sell", "title": "Selling port and sherry", "points": [
+          "Ruby port is young and fruity: dark berries. Tawny port is aged in wood and tastes nutty, like caramel.",
+          "Port is for after dinner. Ruby with chocolate, tawny with nuts and caramel desserts, either with blue cheese.",
+          "Pours are small, about half a normal glass.",
+          "The extra alcohol keeps it. An opened bottle lasts weeks, not days."
+        ] }
+      ],
+      "qs": [
+        { "id": "port", "q": "\"What makes port different from a regular red wine?\"", "options": ["Grape spirit is added, so it is stronger and sweet", "It is aged longer but is otherwise the same", "It has bubbles", "It has had its alcohol taken out"], "why": "The added spirit stops fermentation early, which leaves the grapes' sugar in the wine and lifts the alcohol." },
+        { "id": "ruby", "q": "\"Ruby or tawny port. What's the difference?\"", "options": ["Ruby is young and fruity; tawny is aged in wood and tastes nutty", "Tawny is young and fruity; ruby is aged in wood and tastes nutty", "Ruby is the dry style of port and tawny is the sweet one", "Nothing but the colour of the label and the size of the bottle"], "why": "Years in wood turn a port from ruby red to tawny brown and from berry fruit to nuts and caramel." },
+        { "id": "choc", "q": "\"I need something to go with a chocolate dessert and blue cheese.\"", "options": ["A port", "A bone-dry Fino sherry", "A Brut sparkling wine", "A light Pinot Grigio"], "why": "Port is sweet and rich enough for chocolate, and port with blue cheese is a classic." },
+        { "id": "sherry", "q": "\"Is all sherry sweet?\"", "options": ["No. Fino is bone dry; Cream sherry is sweet", "Yes. Sherry is a dessert wine, always sweet", "No. All real sherry is dry; sweet ones are fakes", "Only when it has been warmed before serving"], "why": "Sherry is made in every style. Fino and Manzanilla are dry; Cream and Pedro Ximénez are sweet." },
+        { "id": "keep", "q": "\"How long will port keep once it's opened?\"", "options": ["Weeks: the extra alcohol keeps it far longer than wine", "The same day: once the air is in, port spoils faster than wine", "Two days at most, and only if it is kept in the fridge", "Forever. The alcohol means an open bottle never changes"], "why": "The higher alcohol protects it. Closed and kept cool, an opened port is good for several weeks." }
+      ]
+    },
+    {
+      "id": "dessert", "kind": "dessert", "tier": "second", "title": "Dessert wine", "line": "Late harvest, icewine and how much to pour.",
+      "lessons": [
+        { "id": "what", "title": "What makes a wine sweet", "points": [
+          "Dessert wine is sweet because the grapes' own sugar is concentrated before the wine is made.",
+          "Late harvest: the grapes are left on the vine longer, so they are riper and sweeter.",
+          "Icewine: the grapes are picked frozen in deep winter. Each gives a drop of very sweet juice, which is why the bottles are small and the price is high.",
+          "A good dessert wine has plenty of acidity, so it tastes fresh, not syrupy."
+        ] },
+        { "id": "sell", "title": "Selling dessert wine", "points": [
+          "One rule: the wine should be at least as sweet as the dessert.",
+          "Pour it with fruit desserts, cheesecake or blue cheese, or serve it as the dessert.",
+          "Pours are small, about 60 mL (2 oz). A half bottle (375 mL) pours six.",
+          "Serve well chilled. It is a popular gift."
+        ] }
+      ],
+      "qs": [
+        { "id": "icewine", "q": "\"Why is icewine so expensive, and in such a small bottle?\"", "options": ["The grapes are picked frozen, so each gives a drop of juice", "The wine is aged for twenty years in the cellar before it is sold", "The bottles are shipped frozen, which costs a great deal", "The small bottle is costly to make, and the wine inside is ordinary"], "why": "Most of the water stays behind as ice, so it takes many more grapes to fill a bottle." },
+        { "id": "tart", "q": "\"What should I serve with a fruit tart?\"", "options": ["A dessert wine at least as sweet as the tart itself", "A dry Cabernet Sauvignon, so the tannin cuts through the sugar", "A dry Sauvignon Blanc, so the wine doesn't add more sweetness", "The driest sparkling wine in the shop, to clean the palate"], "why": "A dry wine tastes thin and sour beside something sweet. The wine has to match the dessert's sweetness." },
+        { "id": "pour", "q": "\"How much do I pour?\"", "options": ["A small pour, about 60 mL (2 oz): it is rich", "A full glass, about 150 mL (5 oz), like any wine", "A shot, about 30 mL (1 oz), drunk in one go", "Half the bottle each: they are small bottles"], "why": "Dessert wine is sweet and concentrated, so a little goes a long way. That also makes a small bottle fair value." },
+        { "id": "late", "q": "\"What's the difference between late harvest and icewine?\"", "options": ["Both are sweet. Late harvest grapes are picked late; icewine grapes are picked frozen, so it is richer", "Late harvest is a dry wine from grapes left to ripen longer; icewine is the only one of the two that is sweet", "They are two names for one wine; which goes on the label depends on the country it is sold in", "Icewine is a late harvest wine that is frozen after bottling, which is why it has to be served so cold"], "why": "Freezing concentrates the juice far more than extra ripening, so icewine is the sweeter and the more expensive." }
+      ]
+    },
+    {
+      "id": "orange", "kind": "orange", "tier": "second", "title": "Orange wine", "line": "What it is, what it tastes like and who it is for.",
+      "lessons": [
+        { "id": "what", "title": "What orange wine is", "points": [
+          "Orange wine is made from white grapes, treated like a red: the skins stay in the juice for days or weeks.",
+          "The skins turn it amber and give it a little tannin. No oranges are involved.",
+          "It tastes dry and savoury: tea, dried apricot, nuts.",
+          "Labels often say skin-contact or amber in place of orange."
+        ] },
+        { "id": "sell", "title": "Selling orange wine", "points": [
+          "It is for the curious. Customers who like dry cider, sour beer or strong tea often enjoy it.",
+          "Say what to expect: dry, savoury and a little grippy. It is not like a regular white.",
+          "It stands up to strong flavours: spiced dishes, roasted vegetables, hard cheeses.",
+          "Serve lightly chilled, not ice cold."
+        ] }
+      ],
+      "qs": [
+        { "id": "oranges", "q": "\"Is orange wine made from oranges?\"", "options": ["No. It is white grapes fermented with their skins", "Yes. A little orange juice or peel is added before it is bottled", "No. It is a rosé that has been aged until the pink turns to amber", "No. It is white wine aged in barrels made of orange wood"], "why": "The colour comes from white grape skins left in the juice, the way red wine is made." },
+        { "id": "taste", "q": "\"What does orange wine taste like?\"", "options": ["Dry and savoury, with a little grip: tea, dried apricot and nuts", "Sweet and fizzy, with a taste close to orange soda", "Light and crisp, just like a Pinot Grigio or a Sauvignon Blanc", "Rich, sweet and strong, much like a port or a sherry"], "why": "The skins add tannin and savoury flavours that a regular white does not have." },
+        { "id": "curious", "q": "\"I like dry cider and sour beer, and I want to try something different.\"", "options": ["An orange wine", "A sweet Moscato", "A White Zinfandel", "A Cream sherry"], "why": "Orange wine shares the dry, tangy, savoury side of cider and sour beer. The others are all sweet." },
+        { "id": "label", "q": "\"I can't see the word orange on any label. What should I look for?\"", "options": ["Skin-contact or amber", "Blush or off-dry", "Brut or Extra Dry", "Late harvest"], "why": "Skin-contact and amber are the other names for it. Blush is sweet pink wine, Brut is dry sparkling, late harvest is sweet." }
+      ]
+    },
+    {
+      "id": "counter", "kind": null, "tier": "counter", "title": "At the counter", "line": "The questions every customer asks, whatever the wine.",
+      "lessons": [
+        { "id": "three", "title": "Three questions to ask", "points": [
+          "What is it for? A meal, an occasion or a gift.",
+          "What do they usually like? Even \"red, not too heavy\" is enough to go on.",
+          "About how much do they want to spend? Ask, and never guess upward.",
+          "Then offer two bottles: one at their price, and one a small step up with a reason."
+        ] },
+        { "id": "rules", "title": "Rules that always work", "points": [
+          "Match weight to weight: light food with light wine, rich food with fuller wine.",
+          "Sweet cools heat. Acidity cuts fat and suits tomato. Tannin wants meat.",
+          "Dry means not sweet. It does not mean the wine dries your mouth.",
+          "For a dinner, plan half a bottle a guest. A bottle pours five glasses."
+        ] },
+        { "id": "care", "title": "Looking after the bottles", "points": [
+          "Heat and sunlight spoil wine. Keep it out of the window and away from heaters.",
+          "A screw cap is not a sign of cheap wine. It keeps wine fresh and it can't be corked.",
+          "The year on the label is the harvest year. For everyday wines, sell the older years first: fresher is better.",
+          "Once opened, most still wine keeps three to five days, closed and in the fridge."
+        ] }
+      ],
+      "qs": [
+        { "id": "party", "q": "\"I'm having eight people for dinner. How many bottles do I need?\"", "options": ["About four bottles", "One bottle", "Two bottles", "Sixteen bottles"], "why": "Half a bottle each is the usual plan for a dinner, a little more if it is a long evening." },
+        { "id": "cap", "q": "\"Is a screw cap a sign of cheap wine?\"", "options": ["No. Plenty of very good wine uses one, and it can't be corked", "Yes. A winery that cares about its wine always uses a cork", "Yes, and a screw cap wine has to be finished the day it's opened", "Only on a red. On a white wine a screw cap is a good sign"], "why": "Many excellent wines are sealed with a screw cap, and it avoids the musty fault a bad cork can cause." },
+        { "id": "dry", "q": "\"What does dry mean?\"", "options": ["Not sweet", "It dries your mouth out", "It is high in alcohol", "It is an old wine"], "why": "Dry is the opposite of sweet. The drying feeling in some reds is tannin, which is a different thing." },
+        { "id": "gift", "q": "A customer asks for \"a nice bottle for a host gift\" and says nothing else. What do you do first?", "options": ["Ask their budget, and if the host likes red, white or bubbles", "Hand them the most expensive bottle: nobody is let down by that", "Hand them the cheapest bottle: the host won't know the difference", "Tell them wine is a risky gift and point them to the chocolate"], "why": "Two quick questions turn a guess into a recommendation, and asking about price keeps their trust." },
+        { "id": "year", "q": "\"Does the year on the bottle matter?\"", "options": ["It is the harvest year. For everyday wines, recent means fresher", "It is the bottling date. Older is always better, so look for old years", "It is the best-before date. Don't sell anything past it", "It is the year the winery opened. It says nothing about the wine"], "why": "Only a small share of wines improve with age. Most are made to be enjoyed within a few years." },
+        { "id": "open", "q": "\"How long does wine keep once it's opened?\"", "options": ["Most still wine keeps three to five days, closed and in the fridge", "A few hours. Once it has been opened it should be finished that night", "About two months, as long as the cap or cork goes back on", "A year or more, since the alcohol keeps it from spoiling"], "why": "Air slowly dulls an open wine. Cold slows that down, which is why the fridge helps reds too." },
+        { "id": "window", "q": "Which spot in the shop will spoil wine?", "options": ["A sunny window, or beside a heater", "A shelf well away from the door", "Inside a cooler with the door shut", "A low shelf at the back of the store"], "why": "Heat and light age wine quickly and flatten its flavour. Display empties or signs in the window, not stock." }
+      ]
+    }
+  ]
+}

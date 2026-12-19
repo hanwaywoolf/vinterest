@@ -10,8 +10,8 @@ const AROUND = { rings: [RING(0.5, 0, 0, 0, null, [0, 0, 0, 0, 0, 0], [0, 0, 0, 
   province: { pop: 14200000, households: 5490000, income: 91000, h_u40: 1000000, h_40: 1100000, h_70: 950000, h_100: 1200000, h_150: 650000, h_200: 590000, a_u20: 3100000, a_20: 2900000, a_35: 2800000, a_50: 2900000, a_65: 2600000 },
   outlets: [{ id: 'n1', name: 'LCBO', kind: 'store', city: 'Bancroft', address: '315 Hastings St N', lat: 45.07, lng: -77.855, km: 1.6 }, { id: 'n2', name: 'LCBO', city: 'Maynooth', address: '', lat: 45.23, lng: -77.94, km: 20.4 }],
   outlet_counts: [{ r: 0.5, n: 0 }, { r: 2, n: 1 }, { r: 5, n: 1 }, { r: 15, n: 1 }], outlets_known: 680 };
-async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND } = {}) {
-  const errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], tiles = [], look = { used, cap: 10 };
+async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND, learn = {} } = {}) {
+  const learned = { ...learn }, errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], tiles = [], look = { used, cap: 10 };
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1', ...(placed ? { address: '1 Hastings St N', city: 'Bancroft', postal: 'K0L 1C0', lat: 45.056, lng: -77.853 } : {}) };
@@ -21,6 +21,8 @@ async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 
     if (b.op === 'range') return route.fulfill({ json: { user: 'carey', store, range: [...kept.values()], shelf, lookups: { ...look } } });
     if (b.op === 'shelf') { if (look.used >= look.cap) return route.fulfill({ status: 429, json: { error: "That's today's 10 price lookups used. More open up tomorrow.", code: 'lookup_limit', lookups: { ...look } } }); look.used++; return route.fulfill({ json: { ok: true, row: { sku: b.sku, price: 12, url: 'https://www.lcbo.com/en/' + b.page, fetched_at: '2026-12-18T15:00:00Z' }, lookups: { ...look } } }); }
     if (b.op === 'set') { if (b.carried === false) kept.delete(b.sku); else kept.set(b.sku, { sku: b.sku, count: b.count, cost: b.cost, shelf: b.shelf, updated_by: 'carey', updated_at: '2026-12-18T12:00:00Z' }); return route.fulfill({ json: { ok: true, row: kept.get(b.sku) } }); }
+    if (b.op === 'learn') return route.fulfill({ json: { user: 'carey', rows: Object.keys(learned).map((key) => ({ key, state: learned[key] })) } });
+    if (b.op === 'learn_save') { learned[b.key] = b.state; return route.fulfill({ json: { ok: true } }); }
     if (b.op === 'around') return route.fulfill({ json: store.lat == null ? { placed: false, store } : { placed: true, store, around } });
     if (b.op === 'store') { Object.assign(store, { name: b.name, address: b.address, city: b.city, postal: b.postal, zone: b.zone, updated_at: 't' + calls.length }); if (b.postal) Object.assign(store, { lat: 45.056, lng: -77.853 }); return route.fulfill({ json: { ok: true, store: { ...store } } }); }
     return route.fulfill({ status: 400, json: { error: 'Bad request.' } }); });
@@ -30,7 +32,7 @@ async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 
   if (signedIn) await page.addInitScript(() => { try { localStorage.setItem('vstore_login_v1', JSON.stringify({ user: 'carey', pass: 'grape-press-1' })); } catch (e) {} });
   await page.goto('http://localhost:4173/store/');
   await page.waitForSelector(signedIn ? '[data-testid=retail-catalogue]' : '[data-testid=retail-signin]');
-  return { errors, kept, calls, tiles };
+  return { errors, kept, calls, tiles, learned };
 }
 const MATEUS = '166'; // Sogrape Mateus Rosé, 750 mL, 11%
 
@@ -284,6 +286,82 @@ test('Your area: with no LCBO within 5 km it says so and how many people that le
   expect(errors).toEqual([]);
 });
 
+// ── Training (docs/store.md "Training"): the basics by kind of wine, then how to sell each wine carried; one person's own progress.
+const answer = async (page, right = true) => { const q = page.getByTestId('retail-quiz'), a = Number(await q.getAttribute('data-answer')); await page.getByTestId('retail-quiz-opt').nth(right ? a : (a + 1) % 4).click(); await expect(page.getByTestId('retail-quiz-why')).toBeVisible(); await page.getByTestId('retail-quiz-next').click(); };
+
+test('the basics are checked text: eight courses, every question a fair choice of four with its reason', async () => {
+  const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/retail-training.json'), 'utf8')), ids = T.courses.map((c) => c.id);
+  expect(ids).toEqual(['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter']);
+  expect(T.courses.filter((c) => c.tier === 'first').map((c) => c.id)).toEqual(['red', 'white', 'sparkling', 'rose']); expect(T.courses.filter((c) => c.tier === 'second').map((c) => c.id)).toEqual(['fortified', 'dessert', 'orange']);
+  const seen = new Set(); let longest = 0, all = 0;
+  for (const c of T.courses) { expect(c.lessons.length, c.id).toBeGreaterThanOrEqual(2); expect(c.qs.length, c.id).toBeGreaterThanOrEqual(4);
+    for (const l of c.lessons) { expect(l.id).toMatch(/^[a-z0-9-]{1,24}$/); expect(l.points.length, c.id + ' ' + l.id).toBeGreaterThanOrEqual(3); }
+    for (const q of c.qs) { expect(q.id, c.id).toMatch(/^[a-z0-9-]{1,24}$/); expect(seen.has(c.id + q.id)).toBe(false); seen.add(c.id + q.id);
+      expect(q.options.length, c.id + ' ' + q.id).toBe(4); expect(new Set(q.options.map((o) => o.toLowerCase())).size, c.id + ' ' + q.id).toBe(4); expect(q.why.length, c.id + ' ' + q.id).toBeGreaterThan(20);
+      // The right answer is never the only long one, and nothing here is a market's own word or a price.
+      const len = q.options.map((o) => o.length); expect(len[0], c.id + ' ' + q.id + ' gives itself away by length').toBeLessThanOrEqual(Math.max(...len.slice(1)) * 1.3); all++; if (len[0] > Math.max(...len.slice(1))) longest++; } }
+  expect(longest / all, 'picking the longest answer must not pass the course').toBeLessThan(0.4);
+  expect(JSON.stringify(T)).not.toMatch(/LCBO|Ontario|VQA|\$\d|dearest|dearer/);
+});
+
+test('Training: a course is lessons then customer questions, a question counts once right, and progress is saved for the person', async ({ page }) => {
+  const { errors, calls, learned } = await open(page, { vp: { width: 1440, height: 900 } });
+  await page.getByTestId('retail-tab-train').click();
+  await expect(page.getByTestId('retail-train-head')).toContainText('0 of 8 basics finished'); await expect(page.getByTestId('retail-train')).toContainText('your own progress, carey');
+  await expect(page.getByTestId('retail-train-nowines')).toBeVisible();
+  for (const id of ['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter']) await expect(page.getByTestId('retail-course-row-' + id)).toBeVisible();
+  await expect(page.getByTestId('retail-train-next')).toContainText('Start with Red wine'); await page.getByTestId('retail-train-next').click();
+  await expect(page.getByTestId('retail-course-red')).toBeVisible(); await expect(page.getByTestId('retail-course-progress')).toContainText('0 of 3 lessons');
+  for (let i = 0; i < 3; i++) await page.locator('[data-testid^=retail-lesson-got-]').first().click();
+  await expect(page.getByTestId('retail-lesson-read')).toHaveCount(3); await expect(page.getByTestId('retail-course-progress')).toContainText('3 of 3 lessons');
+  expect(Object.keys(learned['course:red'].read).length).toBe(3);
+  // A round of five: one missed, so it isn't finished; the next round asks what is left first.
+  await page.getByTestId('retail-course-quiz').click(); await answer(page, false); for (let i = 0; i < 4; i++) await answer(page);
+  await expect(page.getByTestId('retail-quiz-end')).toBeVisible(); await expect(page.getByTestId('retail-quiz-left')).toContainText('2 questions still to get right');
+  expect(Object.keys(learned['course:red'].right).length).toBe(4);
+  await page.getByTestId('retail-quiz-again').click(); const first = await page.getByTestId('retail-quiz').getAttribute('data-qid'); expect(learned['course:red'].right[first]).toBeFalsy();
+  await answer(page); await answer(page); for (let i = 0; i < 3 && await page.getByTestId('retail-quiz').count(); i++) await answer(page);
+  await expect(page.getByTestId('retail-quiz-left')).toContainText('Every question here answered right'); await page.getByTestId('retail-quiz-done').click();
+  expect(Object.keys(learned['course:red'].right).length).toBe(6);
+  expect(calls.filter((c) => c.op === 'learn_save').every((c) => c.key === 'course:red')).toBe(true);
+  // It is the server's copy: a fresh page shows the course done and moves on to the next.
+  await page.reload(); await page.waitForSelector('[data-testid=retail-catalogue]'); await page.getByTestId('retail-tab-train').click();
+  await expect(page.getByTestId('retail-train-head')).toContainText('1 of 8 basics finished'); await expect(page.getByTestId('retail-course-row-red').getByTestId('retail-done')).toBeVisible();
+  await expect(page.getByTestId('retail-train-next')).toContainText('White wine');
+  expect(errors).toEqual([]);
+});
+
+test('each wine carried has how to sell it, on its card and in Training, with its own questions', async ({ page }) => {
+  const { errors, learned } = await open(page, { vp: { width: 1440, height: 900 }, range: [{ sku: '461525' }, { sku: '369777' }, { sku: MATEUS }] });
+  await page.getByTestId('retail-tab-train').click(); await expect(page.getByTestId('retail-train-head')).toContainText('0 of 3 of the wines you carry');
+  await expect(page.getByTestId('retail-train-wine')).toHaveCount(3);
+  await page.getByTestId('retail-train-wine').filter({ hasText: '19 Crimes Cabernet Sauvignon' }).click();
+  const sell = page.getByTestId('retail-sell'); await expect(sell).toContainText('full-bodied'); await expect(sell).toContainText('They might say'); await expect(sell).toContainText('big, bold red for steak'); await expect(sell).toContainText('Steak, ribs or aged cheddar');
+  await expect(page.getByTestId('retail-sell-also')).toContainText('19 Crimes Shiraz Durif'); // the same style on their own shelf, to offer beside it
+  await expect(page.getByTestId('retail-wine-learn')).toContainText('our estimate');
+  await page.getByTestId('retail-wine-quiz').click(); for (let i = 0; i < 4; i++) await answer(page);
+  await expect(page.getByTestId('retail-quiz-left')).toContainText('Every question here answered right'); await page.getByTestId('retail-quiz-done').click();
+  expect(Object.keys(learned['wine:461525'].right).sort()).toEqual(['ask', 'food', 'from', 'is']);
+  await page.getByTestId('retail-train-back').first().click(); await expect(page.getByTestId('retail-train-head')).toContainText('1 of 3 of the wines you carry');
+  // The wine card carries the same card, for a wine they're only considering too; Practise shows once it is carried.
+  await page.getByTestId('retail-tab-catalogue').click(); await page.getByTestId('retail-search').fill('mateus rose'); await page.locator(`[data-sku="${MATEUS}"]`).click();
+  await expect(page.getByTestId('retail-card-sell')).toContainText('Who it is for'); await page.getByTestId('retail-card-learn').click();
+  await expect(page.getByTestId('retail-wine-learn')).toContainText('Mateus');
+  expect(errors).toEqual([]);
+});
+
+test('every wine in the catalogue can be asked about fairly: four different answers, and never one its own name gives away', async ({ page }) => {
+  await open(page, { vp: { width: 1440, height: 900 } });
+  const r = await page.evaluate(() => { const bad = [], n = {}; let none = 0; const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    RetailCatalogue.wines().forEach((w) => { const qs = RetailLearn.wineQs(w), c = RetailLearn.card(w); if (!qs.length) { none++; if (c) bad.push([w.sku, 'card with no questions']); return; }
+      if (!c || !c.say || !c.food || !c.ask || c.when.length !== 3) bad.push([w.sku, 'card']); n[qs.length] = (n[qs.length] || 0) + 1;
+      qs.forEach((q) => { if (q.options.length !== 4 || new Set(q.options.map(fold)).size !== 4) bad.push([w.sku, q.id, 'options']); if (!q.why) bad.push([w.sku, q.id, 'why']);
+        if (q.id === 'from' && fold(w.name).split(/[^a-z]+/).some((x) => fold(q.options[0]).split(/\s+/).includes(x))) bad.push([w.sku, 'from', 'name says it']);
+        const d = RetailLearn.deal(q, 7); if (d.options[d.a] !== q.options[0]) bad.push([w.sku, q.id, 'deal']); }); });
+    return { bad: bad.slice(0, 10), badN: bad.length, n, none, buckets: Object.keys(RetailLearn.BUCKETS).length }; });
+  expect(r.bad).toEqual([]); expect(r.buckets).toBe(16); expect(r.none).toBeLessThan(80); expect(r.n[4]).toBeGreaterThan(1300);
+});
+
 test('on a phone the catalogue, a card and the range fit the screen', async ({ page }) => {
   const { errors } = await open(page, { vp: { width: 375, height: 667 }, range: [{ sku: MATEUS, count: 3, cost: 10, shelf: 12, updated_by: 'carey', updated_at: 't' }] });
   const wide = () => page.evaluate(() => document.querySelector('[data-scroll]').scrollWidth - document.querySelector('[data-scroll]').clientWidth);
@@ -306,7 +384,7 @@ test('Store is compartmentalised: no Teams or Agency file in its bundle, and onl
     if (f !== 'retail-market.js') expect(c.match(/Ontario|LCBO|VQA|HST|en-CA|Toronto/g) || [], f).toEqual([]);
   }
   // The only data files Store's own code reads are its own.
-  expect([...new Set(RETAIL_SOURCES.flatMap((f) => [...code(f).matchAll(/_loadJSON\('([^']+)'\)/g)].map((m) => m[1])))]).toEqual(['data/retail-lcbo.json']);
+  expect([...new Set(RETAIL_SOURCES.flatMap((f) => [...code(f).matchAll(/_loadJSON\('([^']+)'\)/g)].map((m) => m[1])))]).toEqual(['data/retail-lcbo.json', 'data/retail-training.json']);
   // Nothing a customer can open says what a call costs or which model wrote it.
   for (const f of RETAIL_SOURCES.filter((x) => /\.jsx$/.test(x))) expect(code(f).match(/token|claude|sonnet|opus|\bmodel\b/gi) || [], f).toEqual([]);
 });
@@ -332,13 +410,14 @@ test('the catalogue script reads the spreadsheet itself: one product a SKU, with
 test('the Worker keeps a store behind the sign-in: a 404 until it is set up, then the range, a wine set and taken off', async () => {
   const copy = path.join(require('os').tmpdir(), `worker-store-${process.pid}.mjs`); fs.copyFileSync(path.join(ROOT, '_worker.js'), copy);
   const worker = (await import(require('url').pathToFileURL(copy).href + `?t=${Date.now()}`)).default;
-  const range = new Map(), shelf = new Map(), pages = [], asked = []; let extra = 0; const seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+  const range = new Map(), shelf = new Map(), train = new Map(), trainQ = [], pages = [], asked = []; let extra = 0; const seen = [], realFetch = global.fetch, ok = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
   let store = { id: 'demo', name: 'Demo Store', city: 'Toronto', zone: 'Z1' };
   global.fetch = async (url, init = {}) => { const u = new URL(url), m = init.method || 'GET', sku = (/sku=eq\.([^&]+)/.exec(u.search) || [])[1]; seen.push(`${u.hostname} ${m} ${u.pathname} ${init.headers.apikey}`);
     if (u.hostname === 'nominatim.openstreetmap.org') { asked.push(u.search); return ok(u.searchParams.get('q') && !/nowhere/.test(u.search) ? [{ lat: '45.056', lon: '-77.853' }] : u.searchParams.get('postalcode') === 'K0L 1C0' ? [{ lat: '45.05', lon: '-77.86' }] : []); }
     if (/rpc\/retail_around/.test(u.pathname)) { return ok({ rings: [], got: JSON.parse(init.body) }); }
     if (u.hostname === 'www.lcbo.com') { pages.push(u.pathname); return /nopage/.test(u.pathname) ? new Response('gone', { status: 404 }) : new Response('<html><meta property="product:price:amount" content="12.5"/></html>', { status: 200 }); }
     if (/retail_shelf_prices/.test(u.pathname)) { if (m === 'POST') { const r = JSON.parse(init.body); shelf.set(r.sku, r); return ok([]); } const q = sku ? [...shelf.values()].filter((r) => r.sku === sku) : /store_id=eq/.test(u.search) ? [...shelf.values(), ...Array(extra).fill({ sku: 'x' })] : [...shelf.values()]; return ok(q); }
+    if (/retail_training/.test(u.pathname)) { trainQ.push(u.search); if (m === 'POST') { const r = JSON.parse(init.body); train.set(r.key, r); return ok([]); } return ok([...train.values()]); }
     if (/retail_stores/.test(u.pathname)) { if (m === 'PATCH') store = { ...store, ...JSON.parse(init.body) }; return ok([store]); }
     if (m === 'GET') return ok([...range.values()]);
     if (m === 'POST') { const r = JSON.parse(init.body); range.set(r.sku, r); return ok([r]); }
@@ -371,6 +450,11 @@ test('the Worker keeps a store behind the sign-in: a 404 until it is set up, the
     expect((await call({ op: 'store', name: 'Corner Market', address: 'nowhere road', city: 'Bancroft', postal: 'K0L 1C0' })).j.store).toMatchObject({ lat: 45.05, lng: -77.86 });
     expect((await call({ op: 'around' })).j).toMatchObject({ placed: true, around: { got: { p_lat: 45.05, p_lng: -77.86 } } });
     expect((await call({ op: 'store', name: 'Corner Market', address: 'nowhere road', city: '', postal: 'K0L 9Z9' })).j.store).toMatchObject({ lat: null, lng: null });
+    // Training is one person's: a key a row under their username, only known ids kept.
+    const ls = await call({ op: 'learn_save', key: 'course:red', state: { read: { what: 1, 'BAD ID': 1 }, right: { steak: true, no: 0 }, extra: 'x' } }); expect(ls.j).toEqual({ ok: true });
+    expect(train.get('course:red')).toMatchObject({ store_id: 'demo', username: 'carey', key: 'course:red', state: { read: { what: 1 }, right: { steak: 1 } } });
+    expect((await call({ op: 'learn_save', key: 'store:all', state: {} })).status).toBe(400); expect((await call({ op: 'learn_save', key: 'wine:166' })).status).toBe(400);
+    const lr = await call({ op: 'learn' }); expect(lr.j).toMatchObject({ user: 'carey', rows: [{ key: 'course:red' }] }); expect(trainQ.join(' ')).toContain('username=eq.carey');
     expect((await call({ op: 'nope' })).status).toBe(400);
     expect(seen.every((s) => /^db\.example /.test(s) ? / server-key$/.test(s) : / undefined$/.test(s))).toBe(true); // the database only ever with the server's key, and the key never sent anywhere else
     // vinterest.store opens the app, and its page is never served from a cache.

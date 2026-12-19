@@ -253,6 +253,22 @@ The tiles are OpenStreetMap's own (`tile.openstreetmap.org`), drawn dark and gre
 names and landmarks read quietly behind the pins. Its tile server is run by volunteers for light use and asks for the
 credit the map carries. Before real stores use Store, move to a paid tile host; `RetailAround.TILES` is the one line.
 
+## Training
+
+Carey, 19 Dec 2026: the people buying and selling wine in these stores are new to it, and it isn't their main job. Training is how to answer the customer in front of them: a wine for an occasion, a wine for a meal. It belongs to the person signed in, never to the store.
+
+Two layers, both on the Training tab (`RetailTrainTab` in `retail-train.jsx`, over `RetailLearn` in `retail-learn.js`):
+
+**The basics** (`data/retail-training.json`) are fixed, checked text with no call: red, white, sparkling and rosé first (`tier: first`), then fortified, dessert and orange (`second`), and At the counter (`counter`: how many bottles for a dinner, screw caps, a gift, the year on the label, how long an open bottle keeps). A course is two or three short lessons and four to seven questions, each written as something a customer says. The first option in the file is the right one and the app shuffles them (`deal`). They are not about the wines a store carries and name no market, wholesaler or price. The right answer is never much longer than the wrong ones, and is the longest about as often as chance (a test holds both: the first draft could be passed by picking the longest answer).
+
+**How to sell each wine** is built with no call from Vinny's reading of the catalogue. `RetailLearn.bucket(w)` puts a wine in one of 16 styles (`BUCKETS`: light, medium, full and sweet reds and whites, dry and sweet rosé and sparkling, dessert, sweet and dry fortified, orange) from its kind, body and sweetness. Each style carries what a customer asking for it says (`ask`), who it suits, what to eat with it and three occasions. `card(w)` is the selling card: Vinny's line to say, what it is in one sentence (`describe`), who it is for, what they might say, food, occasions, and the other wines of that style on the store's own shelf. `wineQs(w)` is up to four questions: which description is this wine, which wine answers a customer asking for its style (against wines of other styles, the store's own first), what to eat with it, and where it is from (left out when the name says it). The card is on every wine's card in the catalogue, so it helps with a wine they are only considering; practice opens once a wine is carried. Both say the reading is our estimate.
+
+A question counts once answered right; a miss costs nothing and the next round of five asks what is left first. A course is finished with every lesson read and every question right; a wine is learned with every question right.
+
+Progress is `retail_training` (migration `0029`: store, username, key, state; row-level security on with no policy), a row per `course:<id>` or `wine:<sku>` holding the lesson and question ids done. The Worker's `/store-api` ops are `learn` (the signed-in person's rows) and `learn_save` (one key; only known-shaped ids are kept). Nothing is kept on the device.
+
+The buying tools to come read the same table of styles: `RetailLearn.cover()` is which customers the range can answer today, so a gap in the range is a customer the store can't serve, and the training for a style and the reason to stock it are one thing.
+
 ## Not built yet
 
 - Buying suggestions and a fit score. With no sales, the likely first drivers are the range's gaps against the

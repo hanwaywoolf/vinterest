@@ -1,17 +1,20 @@
 /* Vinterest Store's shell (docs/store.md): one store against the wholesale catalogue it buys from. Signed out it is the
-   sign-in screen; signed in, two tabs: the Catalogue and My range, with a wine's card opening over either. Booted
+   sign-in screen; signed in, its tabs: the Catalogue, My range, Training and Your area, with a wine's card opening over either. Booted
    instead of the consumer app's shell (RETAIL_ALL in scripts/app-sources.mjs); retail-store.js keeps the shared code's storage
    in memory, and the store's range comes from the server (RetailRange). The accent is blue (RetailBrand.BLUE). */
-const RETAIL_TABS=[{k:'catalogue',label:'Catalogue'},{k:'range',label:'My range'},{k:'area',label:'Your area'}];
-function RetailApp(){ const T=_R_FLAT, acc=RetailBrand.BLUE, R=useRetailRange(), [signed,setSigned]=React.useState(()=>RetailCloud.signedIn()), [tab,setTab]=React.useState('catalogue'), [filter,setFilter]=React.useState({}), [card,setCard]=React.useState(null), scrollRef=React.useRef(null);
+const RETAIL_TABS=[{k:'catalogue',label:'Catalogue'},{k:'range',label:'My range'},{k:'train',label:'Training'},{k:'area',label:'Your area'}];
+function RetailApp(){ const T=_R_FLAT, acc=RetailBrand.BLUE, R=useRetailRange(), [signed,setSigned]=React.useState(()=>RetailCloud.signedIn()), [tab,setTab]=React.useState('catalogue'), [filter,setFilter]=React.useState({}), [card,setCard]=React.useState(null), [trainAt,setTrainAtRaw]=React.useState(null), scrollRef=React.useRef(null);
   const phone=useLayoutSize()==='phone';
   React.useEffect(()=>{ if(signed) R.load(); },[signed]);
   // A sign-in the server no longer takes (a changed password) drops back to the sign-in screen.
   React.useEffect(()=>{ if(signed&&!RetailCloud.signedIn()) setSigned(false); });
   // A tab opens at its top.
   React.useLayoutEffect(()=>{ if(scrollRef.current) scrollRef.current.scrollTop=0; },[tab]);
-  const go=(k,f)=>{ setCard(null); if(f) setFilter(f); setTab(k); if(scrollRef.current) scrollRef.current.scrollTop=0; };
-  const out=()=>{ RetailCloud.signOut(); R.clear(); RetailAround.clear(); setSigned(false); };
+  const setTrainAt=v=>{ setTrainAtRaw(v); if(scrollRef.current) scrollRef.current.scrollTop=0; };
+  // From a wine's card to its practice on the Training tab.
+  const learn=sku=>{ setCard(null); setTrainAtRaw({wine:sku}); setTab('train'); if(scrollRef.current) scrollRef.current.scrollTop=0; };
+  const go=(k,f)=>{ setCard(null); if(k==='train') setTrainAtRaw(null); if(f) setFilter(f); setTab(k); if(scrollRef.current) scrollRef.current.scrollTop=0; };
+  const out=()=>{ RetailCloud.signOut(); R.clear(); RetailAround.clear(); RetailLearn.clear(); setSigned(false); };
   if(!signed) return <DeckTheme.Provider value={T}><div data-testid="retail-root" style={{position:'absolute',inset:0,background:'#000',color:T.ink}}><ScreenErrorBoundary><RetailSignIn done={()=>setSigned(true)}/></ScreenErrorBoundary></div></DeckTheme.Provider>;
   const store=R.store, M=RetailMarket.get();
   return <DeckTheme.Provider value={T}>
@@ -35,9 +38,9 @@ function RetailApp(){ const T=_R_FLAT, acc=RetailBrand.BLUE, R=useRetailRange(),
       </div>
       <div ref={scrollRef} data-scroll style={{flex:1,minHeight:0,overflowY:'auto',padding:phone?'18px 14px calc(env(safe-area-inset-bottom) + 28px)':'26px 24px calc(env(safe-area-inset-bottom) + 40px)'}}><div style={{maxWidth:1180,margin:'0 auto'}}><ScreenErrorBoundary>
         {R.error&&R.loaded&&<div data-testid="retail-error" role="alert" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',lineHeight:1.5,marginBottom:16}}>{R.error}</div>}
-        {tab==='profile'?<RetailProfileTab signOut={out}/>:tab==='area'?<RetailAreaTab go={go}/>:tab==='range'?<RetailRangeTab open={setCard} go={go}/>:<RetailCatalogueTab open={setCard} filter={filter} setFilter={setFilter}/>}
+        {tab==='profile'?<RetailProfileTab signOut={out}/>:tab==='area'?<RetailAreaTab go={go}/>:tab==='train'?<RetailTrainTab at={trainAt} setAt={setTrainAt} open={setCard} go={go}/>:tab==='range'?<RetailRangeTab open={setCard} go={go}/>:<RetailCatalogueTab open={setCard} filter={filter} setFilter={setFilter}/>}
       </ScreenErrorBoundary></div></div>
-      {card&&<ScreenErrorBoundary><RetailWineCard sku={card} close={()=>setCard(null)}/></ScreenErrorBoundary>}
+      {card&&<ScreenErrorBoundary><RetailWineCard sku={card} close={()=>setCard(null)} open={setCard} learn={learn}/></ScreenErrorBoundary>}
     </div>
   </DeckTheme.Provider>; }
 // Anything shared that draws in the brand colour is blue here, never Vinterest's crimson or Agency's gold.
