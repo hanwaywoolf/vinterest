@@ -10,7 +10,7 @@ const AROUND = { rings: [RING(0.5, 0, 0, 0, null, [0, 0, 0, 0, 0, 0], [0, 0, 0, 
   province: { pop: 14200000, households: 5490000, income: 91000, h_u40: 1000000, h_40: 1100000, h_70: 950000, h_100: 1200000, h_150: 650000, h_200: 590000, a_u20: 3100000, a_20: 2900000, a_35: 2800000, a_50: 2900000, a_65: 2600000 },
   outlets: [{ id: 'n1', name: 'LCBO', kind: 'store', city: 'Bancroft', address: '315 Hastings St N', lat: 45.07, lng: -77.855, km: 1.6 }, { id: 'n2', name: 'LCBO', city: 'Maynooth', address: '', lat: 45.23, lng: -77.94, km: 20.4 }],
   outlet_counts: [{ r: 0.5, n: 0 }, { r: 2, n: 1 }, { r: 5, n: 1 }, { r: 15, n: 1 }], outlets_known: 680 };
-async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND, learn = {}, bank = {}, view = 'current' } = {}) {
+async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 0, placed = false, around = AROUND, learn = {}, bank = {} } = {}) {
   const learned = { ...learn }, errors = [], kept = new Map(range.map((r) => [r.sku, r])), calls = [], tiles = [], look = { used, cap: 10 };
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -31,7 +31,7 @@ async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 
   await page.route('**/tile.openstreetmap.org/**', (route) => { tiles.push(route.request().url()); return route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }); });
   if (vp) await page.setViewportSize(vp);
   if (signedIn) await page.addInitScript(() => { try { localStorage.setItem('vstore_login_v1', JSON.stringify({ user: 'carey', pass: 'grape-press-1' })); } catch (e) {} });
-  await page.goto('http://localhost:4173/store/' + (view ? '?look=' + view : ''));
+  await page.goto('http://localhost:4173/store/');
   await page.waitForSelector(signedIn ? '[data-testid=retail-catalogue]' : '[data-testid=retail-signin]');
   return { errors, kept, calls, tiles, learned };
 }
@@ -308,11 +308,11 @@ test('the basics are checked text: eight courses, every question a fair choice o
 test('Training: lessons, then rounds of what was missed and what is new, never a repeat, and progress is saved for the person', async ({ page }) => {
   const { errors, calls, learned } = await open(page, { vp: { width: 1440, height: 900 } });
   await page.getByTestId('retail-tab-train').click();
-  await expect(page.getByTestId('retail-train-head')).toContainText('Your level: Newcomer'); await expect(page.getByTestId('retail-train')).toContainText('your own progress, carey');
-  await expect(page.getByTestId('retail-train-levels')).toHaveAttribute('data-level', '0'); await expect(page.getByTestId('retail-train-levels')).toContainText('Wine Master');
+  await expect(page.getByTestId('retail-train-head')).toContainText("You're a Newcomer. Learner is next."); await expect(page.getByTestId('retail-train')).toContainText('your own progress, carey');
+  await expect(page.getByTestId('retail-train-meter')).toContainText('0 of 4 courses at Learner'); await expect(page.getByTestId('retail-hold')).toHaveCount(1);
   await expect(page.getByTestId('retail-train-nowines')).toBeVisible();
   for (const id of ['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter']) await expect(page.getByTestId('retail-course-row-' + id)).toBeVisible();
-  await expect(page.getByTestId('retail-train-next')).toContainText('Start with Red wine'); await page.getByTestId('retail-train-next').click();
+  await expect(page.getByTestId('retail-train-next')).toContainText('Start Red'); await page.getByTestId('retail-train-next').click();
   await expect(page.getByTestId('retail-course-red')).toBeVisible(); await expect(page.getByTestId('retail-course-progress')).toContainText('0 of 3 lessons');
   for (let i = 0; i < 3; i++) await page.locator('[data-testid^=retail-lesson-got-]').first().click();
   await expect(page.getByTestId('retail-lesson-read')).toHaveCount(3); await expect(page.getByTestId('retail-course-progress')).toContainText('3 of 3 lessons');
@@ -334,7 +334,7 @@ test('Training: lessons, then rounds of what was missed and what is new, never a
   // It is the server's copy: a fresh page shows red a step up, the person still a Newcomer overall, and what's next.
   await page.reload(); await page.waitForSelector('[data-testid=retail-catalogue]'); await page.getByTestId('retail-tab-train').click();
   await expect(page.getByTestId('retail-course-level-red')).toHaveText('Learner'); await expect(page.getByTestId('retail-course-level-white')).toHaveText('Newcomer');
-  await expect(page.getByTestId('retail-train-level')).toHaveText('Newcomer'); await expect(page.getByTestId('retail-train-next')).toContainText('White wine');
+  await expect(page.getByTestId('retail-train-level')).toHaveText('Newcomer'); await expect(page.getByTestId('retail-next-card')).toContainText('White wine'); await expect(page.getByTestId('retail-train-meter')).toContainText('1 of 4 courses at Learner');
   expect(errors).toEqual([]);
 });
 
@@ -385,20 +385,31 @@ test('the question bank is written fairly: an id says its depth, and a question 
     if (n) expect(longest / n, 'picking the longest answer must not pass').toBeLessThan(0.5); }
 });
 
-test('the Training dashboard mockups: each draws every course and the person\'s level, opens a course, and fits a phone', async ({ page }) => {
+test('the Training dashboard: a ring per course, the one holding the level marked, a tap on a step says where it stands, and it fits a phone', async ({ page }) => {
   const f = (d, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${d}-q${i}`, 1]));
   const bank = Object.fromEntries(['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter'].map((c) => [c, BANK(c)]));
-  const red = { ...f(1, 10), ...f(2, 10), ...f(3, 4) }, white = { ...f(1, 10), ...f(2, 3) };
-  const learn = { 'course:red': { read: {}, right: red, first: red, miss: { '3-q9': 1 } }, 'course:white': { read: {}, right: white, first: white, miss: {} }, 'course:sparkling': { read: {}, right: f(1, 6), first: f(1, 6), miss: {} } };
-  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) for (const look of ['a', 'b', 'c']) {
-    const { errors } = await open(page, { vp, bank, learn, view: look });
-    await page.getByTestId('retail-tab-train').click(); await expect(page.getByTestId('retail-mock-' + look)).toBeVisible();
-    await expect(page.getByTestId('retail-mock-' + look).getByTestId('retail-train-level')).toContainText('Newcomer'); // rosé hasn't started, so the person is still a Newcomer
-    await expect(page.getByTestId('retail-course-level-red')).toContainText('Confident'); await expect(page.getByTestId('retail-course-level-white')).toContainText('Learner');
-    await expect(page.getByTestId('retail-next-card')).toContainText('Rosé'); // the course holding the level back
-    await expect(page.getByTestId('retail-stat-right')).toContainText('43'); await expect(page.getByTestId('retail-stat-fix')).toContainText('1');
+  const read = { what: 1, ask: 1, sell: 1 }, st = (r) => ({ read, right: r, first: r, miss: {} });
+  const red = { ...f(1, 10), ...f(2, 10), ...f(3, 4) };
+  const learn = { 'course:red': { read, right: red, first: red, miss: { '3-q9': 1 } }, 'course:white': st({ ...f(1, 10), ...f(2, 3) }), 'course:sparkling': st({ ...f(1, 10), ...f(2, 8) }), 'course:rose': st({ ...f(1, 10), ...f(2, 6) }) };
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { errors } = await open(page, { vp, bank, learn });
+    await page.getByTestId('retail-tab-train').click();
+    await expect(page.getByTestId('retail-train-head')).toContainText("You're a Learner. Confident is next.");
+    await expect(page.getByTestId('retail-train-meter')).toHaveAttribute('data-count', '1'); await expect(page.getByTestId('retail-train-meter')).toContainText('1 of 4 courses at Confident');
+    await expect(page.getByTestId('retail-course-level-red')).toHaveText('Confident'); await expect(page.getByTestId('retail-course-level-white')).toHaveText('Learner');
+    // White is the furthest from Confident among the four at Learner, so it is marked and it is what's next.
+    await expect(page.getByTestId('retail-hold')).toHaveCount(1); await expect(page.getByTestId('retail-course-row-white')).toHaveAttribute('data-hold', '1');
+    await expect(page.getByTestId('retail-next-card')).toContainText('White wine'); await expect(page.getByTestId('retail-train-next')).toContainText('Practise White');
+    await expect(page.getByTestId('retail-step-line-red')).toHaveText('Places and labels4 of 10');
+    await page.getByTestId('retail-ring-red-seg').first().dispatchEvent('click'); await expect(page.getByTestId('retail-step-line-red')).toHaveText('The basicspassed');
+    await expect(page.getByTestId('retail-course-red')).toHaveCount(0); // a tap on a step doesn't open the course
+    await expect(page.getByTestId('retail-stat-right')).toContainText('71'); await expect(page.getByTestId('retail-stat-fix')).toContainText('1');
     for (const id of ['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter']) await expect(page.getByTestId('retail-course-row-' + id)).toHaveCount(1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `look ${look} fits ${vp.width}`).toBe(true);
+    if (vp.width < 500) { // two by two, with the next step on the first screen
+      const [a, b] = await Promise.all(['red', 'white'].map((id) => page.getByTestId('retail-course-row-' + id).boundingBox())); expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+      const n = await page.getByTestId('retail-next-card').boundingBox(); expect(n.y).toBeLessThan(844);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `fits ${vp.width}`).toBe(true);
     await page.getByTestId('retail-course-row-red').click(); await expect(page.getByTestId('retail-course-red')).toBeVisible();
     expect(errors).toEqual([]);
   }
@@ -406,7 +417,7 @@ test('the Training dashboard mockups: each draws every course and the person\'s 
 
 test('each wine carried has how to sell it, on its card and in Training, with its own questions', async ({ page }) => {
   const { errors, learned } = await open(page, { vp: { width: 1440, height: 900 }, range: [{ sku: '461525' }, { sku: '369777' }, { sku: MATEUS }] });
-  await page.getByTestId('retail-tab-train').click(); await expect(page.getByTestId('retail-train-head')).toContainText('0 of 3 of the wines you carry');
+  await page.getByTestId('retail-tab-train').click(); await expect(page.getByTestId('retail-stat-wines')).toContainText('0/3');
   await expect(page.getByTestId('retail-train-wine')).toHaveCount(3);
   await page.getByTestId('retail-train-wine').filter({ hasText: '19 Crimes Cabernet Sauvignon' }).click();
   const sell = page.getByTestId('retail-sell'); await expect(sell).toContainText('full-bodied'); await expect(sell).toContainText('They might say'); await expect(sell).toContainText('big, bold red for steak'); await expect(sell).toContainText('Steak, ribs or aged cheddar');
@@ -415,7 +426,7 @@ test('each wine carried has how to sell it, on its card and in Training, with it
   await page.getByTestId('retail-wine-quiz').click(); for (let i = 0; i < 4; i++) await answer(page);
   await expect(page.getByTestId('retail-quiz-left')).toContainText('Every question here answered right'); await page.getByTestId('retail-quiz-done').click();
   expect(Object.keys(learned['wine:461525'].right).sort()).toEqual(['ask', 'food', 'from', 'is']);
-  await page.getByTestId('retail-train-back').first().click(); await expect(page.getByTestId('retail-train-head')).toContainText('1 of 3 of the wines you carry');
+  await page.getByTestId('retail-train-back').first().click(); await expect(page.getByTestId('retail-stat-wines')).toContainText('1/3');
   // The wine card carries the same card, for a wine they're only considering too; Practise shows once it is carried.
   await page.getByTestId('retail-tab-catalogue').click(); await page.getByTestId('retail-search').fill('mateus rose'); await page.locator(`[data-sku="${MATEUS}"]`).click();
   await expect(page.getByTestId('retail-card-sell')).toContainText('Who it is for'); await page.getByTestId('retail-card-learn').click();

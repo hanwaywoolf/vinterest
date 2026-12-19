@@ -97,21 +97,35 @@ function _RWineLearn({sku,back,open}){ const T=useTheme(), L=useRetailLearn(), w
       <div style={{marginTop:16,display:'flex',gap:10,flexWrap:'wrap'}}><_RBtn primary testid="retail-wine-quiz" onClick={()=>setQuiz(true)}>{P.done?'Practise again':P.started?'Carry on':'Practise this wine'}</_RBtn><_RBtn onClick={()=>open(sku)} testid="retail-wine-card">Open its card</_RBtn></div></>}</div>
   </div>; }
 
-/* ---- The Training dashboard, three mockups on trial (Carey, 19 Dec 2026: more visuals of progress, slick and easy to
-   read). `?look=a|b|c|current` or the switcher at the top picks one; each draws only RetailLearn.board(). ---- */
+/* ---- The Training dashboard (Carey, 19 Dec 2026: the rings, picked from three mockups). A ring per course, a segment
+   a step, each filled to its share; the ring holding the level back is marked; rings sweep in from what this visit last
+   showed, so the step a round earned fills while they watch. It only draws RetailLearn.board(). ---- */
 const _rShort=c=>c.title.replace(/ wine$/,'');
 const _rStepPct=s=>s.passed?1:s.need?Math.min(1,s.first/s.need):0;
-/* A ring: whole, or in segments, each filled to its own share. */
-function _RRing({pct=0,segs,col,size=120,w=10,children,testid}){ const r=(size-w)/2, c=2*Math.PI*r, mid=size/2, gap=segs?Math.min(6,c/segs.length*0.12):0;
+const _rA=n=>/^[AEIOU]/i.test(n)?'an':'a';
+const _rShown={}; // what each ring last showed this visit, never kept on the device
+const _rCalm=()=>{ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
+/* A ring in segments, a step each, filled to its own share, with a dot where they are. */
+function _RRing({id,segs,col,size=120,w=10,mark,tips,onSeg,children,testid}){ const r=(size-w)/2, c=2*Math.PI*r, mid=size/2, n=segs.length, gap=Math.min(6,c/n*0.12), len=c/n-gap, key=segs.join(','), calm=_rCalm();
+  const [cur,setCur]=React.useState(()=>calm?segs:(_rShown[id]||segs.map(()=>0)));
+  React.useEffect(()=>{ _rShown[id]=segs; if(calm){ setCur(segs); return; } let b; const a=requestAnimationFrame(()=>{ b=requestAnimationFrame(()=>setCur(segs)); }); return ()=>{ cancelAnimationFrame(a); cancelAnimationFrame(b); }; },[key]);
+  const ease=i=>calm?'none':`stroke-dasharray .9s cubic-bezier(.2,.8,.2,1) ${0.15+i*0.12}s`, deg=mark!=null?((mark*c/n)+len*(cur[mark]||0))/c*360:0;
   return <div data-testid={testid} style={{position:'relative',width:size,height:size,flexShrink:0}}>
-    <svg width={size} height={size} style={{transform:'rotate(-90deg)',display:'block'}} aria-hidden="true">
-      {segs?segs.map((f,i)=>{ const len=c/segs.length-gap, off=-(i*c/segs.length); return <g key={i}>
+    <svg width={size} height={size} style={{transform:'rotate(-90deg)',display:'block',overflow:'visible'}} aria-hidden={onSeg?undefined:'true'}>
+      {segs.map((_,i)=>{ const off=-(i*c/n); return <g key={i}>
         <circle cx={mid} cy={mid} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={w} strokeDasharray={`${len} ${c-len}`} strokeDashoffset={off}/>
-        {f>0&&<circle cx={mid} cy={mid} r={r} fill="none" stroke={col} strokeWidth={w} strokeDasharray={`${len*f} ${c-len*f}`} strokeDashoffset={off} style={{filter:`drop-shadow(0 0 6px ${_alpha(col,0.45)})`}}/>}</g>; })
-      :<><circle cx={mid} cy={mid} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={w}/>
-        {pct>0&&<circle cx={mid} cy={mid} r={r} fill="none" stroke={col} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${c*Math.min(1,pct)} ${c}`} style={{filter:`drop-shadow(0 0 6px ${_alpha(col,0.45)})`}}/>}</>}
+        <circle cx={mid} cy={mid} r={r} fill="none" stroke={col} strokeWidth={w} strokeDasharray={`${len*(cur[i]||0)} ${c}`} strokeDashoffset={off} style={{transition:ease(i),filter:`drop-shadow(0 0 6px ${_alpha(col,0.45)})`}}/>
+        {onSeg&&<circle data-testid={testid?testid+'-seg':undefined} cx={mid} cy={mid} r={r} fill="none" stroke="transparent" strokeWidth={w+14} strokeDasharray={`${len} ${c-len}`} strokeDashoffset={off} style={{pointerEvents:'stroke',cursor:'pointer'}} onClick={e=>{ e.stopPropagation(); onSeg(i); }}>{tips&&<title>{tips[i]}</title>}</circle>}</g>; })}
+      {mark!=null&&<g style={{transformOrigin:`${mid}px ${mid}px`,transformBox:'view-box',transform:`rotate(${deg}deg)`,transition:calm?'none':`transform .9s cubic-bezier(.2,.8,.2,1) ${0.15+mark*0.12}s`,pointerEvents:'none'}}>
+        <circle cx={mid+r} cy={mid} r={w/2+2.5} fill="#fff" style={{filter:`drop-shadow(0 0 5px ${col})`}}/></g>}
     </svg>
-    <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',padding:w+4}}>{children}</div></div>; }
+    <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',padding:w+4,pointerEvents:'none'}}>{children}</div></div>; }
+/* What a ring says under it: the step they're on, or the one tapped. */
+function _rStepLine(r,i){ const L=RetailLearn, s=i==null?(r.P.at?r.steps[r.P.at.depth-1]:null):r.steps[i];
+  if(i==null&&r.P.done) return 'Every step passed';
+  if(!s) return 'More questions on the way';
+  const name=L.stepName(r.c.id,s.depth);
+  return s.passed?`${name} · passed`:!s.total?`${name} · questions on the way`:`${name} · ${Math.min(s.first,s.need)} of ${s.need}`; }
 /* A figure with its caption. */
 function _RTile({n,label,sub,col,testid}){ const T=useTheme();
   return <div data-testid={testid} style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 16px',fontFamily:C.P,minWidth:0}}>
@@ -136,80 +150,24 @@ function _RNextCard({B,setAt}){ const T=useTheme(), acc=_rAcc(), g=B.gate, tgt=g
       {B.behind.length>1&&<div style={{fontSize:13,color:T.mid,marginTop:10}}>Also at {B.name}: {B.behind.slice(1).map(r=>_rShort(r.c)).join(', ')}</div>}</div>
     {tgt&&<_RBtn primary testid="retail-train-next" onClick={()=>setAt({course:tgt.id})}>{unread?'Start':'Practise'} {_rShort(tgt)}</_RBtn>}</div>; }
 
-/* A: Steps. The level as six steps, then every course as a row of its five steps, each filled to how far it's got. */
-function _RMockSteps({B,setAt}){ const T=useTheme(), acc=_rAcc(), names=RetailLearn.STEPS.wine;
-  const row=r=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc;
-    return <div key={r.c.id} data-testid={'retail-course-row-'+r.c.id} role="button" tabIndex={0} onClick={()=>setAt({course:r.c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:r.c.id}); }} style={{padding:'12px 16px',borderTop:`1px solid ${_rLine}`,cursor:'pointer',fontFamily:C.P}}>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}>
-        <div style={{fontSize:16,fontWeight:500,color:T.ink}}><span aria-hidden="true" style={{display:'inline-block',width:8,height:8,borderRadius:4,background:col,marginRight:8,verticalAlign:'middle'}}/>{r.c.title}</div>
-        <div data-testid={'retail-course-level-'+r.c.id} style={{fontSize:13,color:r.P.level?T.ink:T.mid,fontWeight:500}}>{r.P.name}</div></div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:4,marginTop:8}}>{r.steps.map((s,i)=>{ const f=_rStepPct(s), here=!r.P.done&&i===r.P.level;
-        return <div key={i} title={`${names[i]}: ${s.first} of ${s.need||'–'} right first time`} style={{position:'relative',height:26,background:'rgba(255,255,255,0.05)',border:`1px solid ${here?col:'transparent'}`,overflow:'hidden'}}>
-          <div style={{position:'absolute',inset:0,width:f*100+'%',background:s.passed?col:_alpha(col,0.45)}}/>
-          <div style={{position:'relative',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'11px',fontWeight:600,color:s.passed?inkOn(col):f>0.5?T.ink:T.mid}}>{s.passed?'✓':s.total?`${Math.min(s.first,s.need)}/${s.need}`:''}</div></div>; })}</div></div>; };
-  return <div data-testid="retail-mock-a">
-    <div style={{display:'flex',flexWrap:'wrap',gap:'18px 40px',alignItems:'flex-end'}}>
-      <div><div data-cap style={{..._rCaps,color:T.mid}}>Your level</div>
-        <div data-testid="retail-train-level" style={{fontSize:44,fontWeight:300,color:T.ink,lineHeight:1.1,marginTop:4}}>{B.name}</div>
-        <div style={{fontSize:14,color:T.mid,marginTop:4}}>Level {B.level+1} of 6</div></div>
-      <div style={{flex:'1 1 320px'}}><_RLevels level={B.level} testid="retail-train-levels"/></div></div>
-    <div style={{marginTop:22}}><_RNextCard B={B} setAt={setAt}/></div>
-    <div style={{marginTop:16}}><_RTiles B={B}/></div>
-    <div data-testid="retail-train-basics" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',marginTop:16}}>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:4,padding:'14px 16px 10px'}}>{names.map(n=><div key={n} data-cap style={{..._rCaps,fontSize:'10px',letterSpacing:'0.06em',color:T.mid,lineHeight:1.3}}>{n}</div>)}</div>
-      {B.first.map(row)}
-      <div data-cap style={{..._rCaps,color:T.mid,padding:'18px 16px 6px',borderTop:`1px solid ${_rLine}`}}>Then these</div>
-      {B.rows.filter(r=>r.c.tier!=='first').map(row)}</div></div>; }
-
-/* B: Rings. A ring for each of the four first courses, a segment a step, filled as they go. */
-function _RMockRings({B,setAt}){ const T=useTheme(), acc=_rAcc();
-  const ring=(r,big)=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc, at=r.P.at;
-    return <div key={r.c.id} data-testid={'retail-course-row-'+r.c.id} role="button" tabIndex={0} onClick={()=>setAt({course:r.c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:r.c.id}); }} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,cursor:'pointer',fontFamily:C.P,padding:big?'18px 10px':'10px 6px',border:big?`1px solid ${_rLine}`:'none',background:big?'rgba(255,255,255,0.025)':'transparent',minWidth:0}}>
-      <_RRing segs={r.steps.map(_rStepPct)} col={col} size={big?150:84} w={big?12:7}>
-        {big?<><div data-testid={'retail-course-level-'+r.c.id} style={{fontSize:17,fontWeight:500,color:T.ink,lineHeight:1.15}}>{r.P.name}</div><div style={{fontSize:'11px',color:T.mid,marginTop:4}}>{r.P.level} of 5 steps</div></>
-          :<div data-testid={'retail-course-level-'+r.c.id} style={{fontSize:'11px',fontWeight:600,color:T.ink,lineHeight:1.15}}>{r.P.name}</div>}</_RRing>
-      <div style={{textAlign:'center'}}><div data-cap style={{..._rCaps,fontSize:big?'12px':'11px',color:col}}>{_rShort(r.c)}</div>
-        {big&&<div style={{fontSize:13,color:T.ink2,marginTop:6,lineHeight:1.4,maxWidth:190}}>{r.P.done?'Every step passed.':at&&at.total?`${Math.min(at.first,at.need)} of ${at.need} at ${RetailLearn.stepName(r.c.id,at.depth)}`:'More questions on the way.'}</div>}</div></div>; };
-  return <div data-testid="retail-mock-b">
-    <div style={{fontSize:30,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>You're <span data-testid="retail-train-level" style={{fontWeight:500}}>{B.name}</span>.{B.nextName&&<span style={{color:T.ink2}}> {B.nextName} is next.</span>}</div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:6,maxWidth:640,lineHeight:1.5}}>Each ring is a course in five steps. Your level is the lowest of the four, so lift the emptiest ring first.</div>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,180px),1fr))',gap:12,marginTop:20}}>{B.first.map(r=>ring(r,true))}</div>
-    <div style={{marginTop:16}}><_RNextCard B={B} setAt={setAt}/></div>
-    <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr)',gap:16,marginTop:16}}>
-      <div style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',padding:'14px 12px'}}>
-        <div data-cap style={{..._rCaps,color:T.mid,padding:'0 6px 6px'}}>Then these</div>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(96px,1fr))',gap:4}}>{B.rows.filter(r=>r.c.tier!=='first').map(r=>ring(r,false))}</div></div>
-      <_RTiles B={B}/></div></div>; }
-
-/* C: Journey. One road from Newcomer to Wine Master with each course standing where it has got to. */
-function _RMockJourney({B,setAt}){ const T=useTheme(), acc=_rAcc(), L=RetailLearn, N=L.LEVELS.length-1, x=f=>`${9+f*82}%`;
-  // Markers sit above the road; one too close to the last on its line goes up a line.
-  const lines=[]; const marks=B.first.slice().sort((a,b)=>a.frac-b.frac).map(r=>{ let k=0; while(lines[k]!=null&&r.frac-lines[k]<0.17) k++; lines[k]=r.frac; return {r,k}; });
-  const up=Math.max(1,lines.length);
-  return <div data-testid="retail-mock-c">
-    <div style={{fontSize:30,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Your level: <span data-testid="retail-train-level" style={{fontWeight:500}}>{B.name}</span></div>
-    <div data-testid="retail-journey" style={{position:'relative',height:56+up*34,marginTop:26,fontFamily:C.P}}>
-      <div style={{position:'absolute',left:'9%',right:'9%',bottom:38,height:4,background:'rgba(255,255,255,0.1)'}}/>
-      <div style={{position:'absolute',left:'9%',width:`${B.level/N*82}%`,bottom:38,height:4,background:acc,boxShadow:`0 0 12px ${_alpha(acc,0.6)}`}}/>
-      {L.LEVELS.map((n,i)=>{ const d=i===B.level?18:12; return <React.Fragment key={n}>
-        <div style={{position:'absolute',left:x(i/N),bottom:40-d/2,transform:'translateX(-50%)',width:d,height:d,borderRadius:'50%',background:i<=B.level?acc:'#1b1b1f',border:`2px solid ${i<=B.level?acc:'rgba(255,255,255,0.25)'}`,boxSizing:'border-box',boxShadow:i===B.level?`0 0 0 5px ${_alpha(acc,0.25)}`:'none'}}/>
-        <div data-cap style={{position:'absolute',left:x(i/N),top:'calc(100% - 22px)',transform:'translateX(-50%)',width:'18%',..._rCaps,fontSize:'10px',letterSpacing:'0.05em',color:i===B.level?T.ink:T.mid,fontWeight:i===B.level?600:500,textAlign:'center',lineHeight:1.2}}>{n}</div></React.Fragment>; })}
-      {marks.map(({r,k})=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc;
-        return <div key={r.c.id} role="button" tabIndex={0} onClick={()=>setAt({course:r.c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:r.c.id}); }} style={{position:'absolute',left:x(r.frac*5/N),bottom:42,transform:'translateX(-50%)',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center'}}>
-          <div data-pill style={{fontSize:'11px',fontWeight:600,color:inkOn(col),background:col,padding:'3px 8px',whiteSpace:'nowrap',letterSpacing:'0.04em'}}>{_rShort(r.c)}</div>
-          <div style={{width:2,height:k*34+6,background:_alpha(col,0.7)}}/></div>; })}</div>
-    <div style={{marginTop:40}}><_RNextCard B={B} setAt={setAt}/></div>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,380px),1fr))',gap:16,marginTop:16,alignItems:'start'}}>
-      <div data-testid="retail-train-basics" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)'}}>
-        <div data-cap style={{..._rCaps,color:T.mid,padding:'16px 16px 10px'}}>{B.nextName?`To reach ${B.nextName}`:'Every course'}</div>
-        {B.rows.map(r=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc, there=r.c.tier==='first'&&r.P.level>B.level, at=r.P.at;
-          return <div key={r.c.id} data-testid={'retail-course-row-'+r.c.id} role="button" tabIndex={0} onClick={()=>setAt({course:r.c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:r.c.id}); }} style={{display:'flex',gap:12,alignItems:'center',padding:'11px 16px',borderTop:`1px solid ${_rLine}`,cursor:'pointer',fontFamily:C.P,opacity:r.c.tier==='first'?1:0.8}}>
-            <div style={{width:24,flexShrink:0,textAlign:'center',color:there?_R_OK:col,fontSize:16}}>{there||r.P.done?'✓':'●'}</div>
-            <div style={{flex:1,minWidth:0}}>
-              <div style={{display:'flex',justifyContent:'space-between',gap:8,fontSize:15,color:T.ink}}><span style={{fontWeight:500}}>{r.c.title}</span><span data-testid={'retail-course-level-'+r.c.id} style={{fontSize:13,color:T.mid}}>{r.P.name}</span></div>
-              <div style={{display:'flex',gap:3,marginTop:7}}>{r.steps.map((s,i)=><div key={i} style={{flex:1,height:5,background:'rgba(255,255,255,0.1)'}}><div style={{height:5,width:_rStepPct(s)*100+'%',background:col}}/></div>)}</div>
-              <div style={{fontSize:12,color:T.mid,marginTop:5}}>{r.P.done?'Every step passed':there?`At ${r.P.name}: ahead of your level`:at&&at.total?`${Math.min(at.first,at.need)} of ${at.need} at ${L.stepName(r.c.id,at.depth)}`:'More questions on the way'}</div></div></div>; })}</div>
-      <_RTiles B={B}/></div></div>; }
+/* One of the four first courses as a big ring; the one holding the level back is marked. */
+function _RCourseRing({r,hold,size,setAt}){ const T=useTheme(), L=RetailLearn, col=r.c.kind?_rKindCol(T,r.c.kind):_rAcc(), [tip,setTip]=React.useState(null), phone=size<130;
+  const go=()=>setAt({course:r.c.id}), mark=r.P.done?null:r.P.level;
+  return <div data-testid={'retail-course-row-'+r.c.id} data-hold={hold?'1':undefined} role="button" tabIndex={0} aria-label={`${r.c.title}: ${r.P.name}, ${r.P.level} of 5 steps`} onClick={go} onKeyDown={e=>{ if(e.key==='Enter') go(); }}
+    style={{position:'relative',display:'flex',flexDirection:'column',alignItems:'center',gap:phone?8:10,cursor:'pointer',fontFamily:C.P,padding:phone?'26px 6px 14px':'30px 10px 18px',border:`1px solid ${hold?col:_rLine}`,background:hold?`linear-gradient(180deg,${_alpha(col,0.14)},rgba(255,255,255,0.02))`:'rgba(255,255,255,0.025)',boxShadow:hold?`0 0 24px ${_alpha(col,0.18)}`:'none',minWidth:0}}>
+    {hold&&<div data-pill data-testid="retail-hold" style={{position:'absolute',top:0,left:'50%',transform:'translate(-50%,-50%)',background:col,color:inkOn(col),..._rCaps,fontSize:'10px',letterSpacing:'0.08em',padding:'4px 9px',whiteSpace:'nowrap'}}>Holding your level</div>}
+    <_RRing id={r.c.id} segs={r.steps.map(_rStepPct)} col={col} size={size} w={phone?10:12} mark={mark} testid={'retail-ring-'+r.c.id}
+      tips={r.steps.map((_,i)=>_rStepLine(r,i))} onSeg={i=>setTip(t=>t===i?null:i)}>
+      <div data-testid={'retail-course-level-'+r.c.id} style={{fontSize:phone?15:17,fontWeight:500,color:T.ink,lineHeight:1.15}}>{r.P.name}</div>
+      <div style={{fontSize:'11px',color:T.mid,marginTop:4}}>{r.P.level} of 5 steps</div></_RRing>
+    <div style={{textAlign:'center',minWidth:0}}><div data-cap style={{..._rCaps,color:col}}>{_rShort(r.c)}</div>
+      {(()=>{ const [a,b]=_rStepLine(r,tip).split(' · '); return <div data-testid={'retail-step-line-'+r.c.id} style={{fontSize:phone?12:13,color:tip!=null?T.ink:T.ink2,marginTop:5,lineHeight:1.35}}><div>{a}</div>{b&&<div style={{color:tip!=null?T.ink:T.mid,marginTop:1}}>{b}</div>}</div>; })()}</div></div>; }
+/* The courses that don't count towards the level yet, one line each. */
+function _RCourseLine({r,setAt}){ const T=useTheme(), col=r.c.kind?_rKindCol(T,r.c.kind):_rAcc(), go=()=>setAt({course:r.c.id});
+  return <div data-testid={'retail-course-row-'+r.c.id} role="button" tabIndex={0} onClick={go} onKeyDown={e=>{ if(e.key==='Enter') go(); }} style={{display:'flex',alignItems:'center',gap:12,padding:'8px 10px',cursor:'pointer',fontFamily:C.P,minWidth:0}}>
+    <_RRing id={r.c.id} segs={r.steps.map(_rStepPct)} col={col} size={42} w={5}/>
+    <div style={{minWidth:0}}><div style={{fontSize:15,fontWeight:500,color:T.ink,lineHeight:1.2}}>{_rShort(r.c)}</div>
+      <div style={{fontSize:13,color:T.mid,marginTop:2}}><span data-testid={'retail-course-level-'+r.c.id} style={{color:T.ink2}}>{r.P.name}</span> · {r.P.level} of 5</div></div></div>; }
 
 /* The wines the store carries, with how far this person can sell each. */
 function _RWinesCard({wines,setAt,go}){ const T=useTheme(), L=useRetailLearn(), [all,setAll]=React.useState(false), S=L.summary(), vis=all?wines:wines.slice(0,8);
@@ -224,55 +182,29 @@ function _RWinesCard({wines,setAt,go}){ const T=useTheme(), L=useRetailLearn(), 
         {P.done?<_RDone/>:<_RBtn small>{P.started?'Continue':'Learn it'}</_RBtn>}</div>; })}
     {wines.length>8&&<div style={{padding:'12px 16px',borderTop:`1px solid ${_rLine}`}}><_RBtn small testid="retail-train-allwines" onClick={()=>setAll(!all)}>{all?'Show fewer':`Show all ${wines.length}`}</_RBtn></div>}</div>; }
 
-const _R_LOOKS=[['a','A · Steps'],['b','B · Rings'],['c','C · Journey'],['current','Current']];
-function _rLook(){ try { const v=new URLSearchParams(location.search).get('look'); return _R_LOOKS.some(l=>l[0]===v)?v:'a'; } catch(e){ return 'a'; } }
-
-function RetailTrainTab({at,setAt,open,go}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), R=useRetailRange(), [all,setAll]=React.useState(false), [look,setLook]=React.useState(_rLook);
+function RetailTrainTab({at,setAt,open,go}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), R=useRetailRange(), phone=useLayoutSize()==='phone';
   React.useEffect(()=>{ if(!L.loaded&&!L.loading) L.load(); },[]);
   if(!L.loaded) return <div data-testid="retail-train" style={{padding:'60px 0',textAlign:'center',fontFamily:C.P,fontSize:18,fontWeight:300,color:T.ink2}}>{L.error||'Opening your training…'}{L.error&&<div style={{marginTop:14}}><_RBtn onClick={()=>L.load()}>Try again</_RBtn></div>}</div>;
   const back=()=>setAt(null);
   if(at&&at.course) return <div data-testid="retail-train"><_RCourse id={at.course} back={back}/></div>;
   if(at&&at.wine) return <div data-testid="retail-train"><_RWineLearn sku={at.wine} back={back} open={open}/></div>;
-  const S=L.summary(), wines=R.list().filter(x=>x.wine&&L.bucket(x.wine)).map(x=>x.wine).sort((a,b)=>L.wineProgress(a).done-L.wineProgress(b).done||a.name.localeCompare(b.name)), vis=all?wines:wines.slice(0,8);
-  const course=c=>{ const P=L.courseProgress(c.id), col=c.kind?_rKindCol(T,c.kind):acc;
-    return <div key={c.id} data-testid={'retail-course-row-'+c.id} role="button" tabIndex={0} onClick={()=>setAt({course:c.id})} onKeyDown={e=>{ if(e.key==='Enter') setAt({course:c.id}); }} style={{display:'flex',alignItems:'center',gap:16,padding:'14px 16px',borderTop:`1px solid ${_rLine}`,cursor:'pointer',fontFamily:C.P,boxShadow:`inset 3px 0 0 ${col}`}}>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:17,fontWeight:500,color:T.ink}}>{c.title}</div>
-        <div style={{fontSize:14,color:T.ink2,lineHeight:1.4,marginTop:2}}>{c.line}</div>
-        <div style={{fontSize:13,color:T.mid,marginTop:6}}><span data-testid={'retail-course-level-'+c.id} style={{color:T.ink,fontWeight:500}}>{P.name}</span> · {P.read} of {P.lessons} lessons · {_rPlural(P.right,'question')} right</div>
-        <div style={{marginTop:8}}><_RLevels small level={P.level} col={col}/></div></div>
-      {P.done?<_RDone/>:<_RBtn small primary={S.next&&S.next.id===c.id}>{P.started?'Continue':'Start'}</_RBtn>}</div>; };
-  const pick=<div data-testid="retail-mock-pick" style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:22}}><span data-cap style={{..._rCaps,color:T.mid,marginRight:4}}>Mockup</span>{_R_LOOKS.map(([k,n])=><_RPill key={k} on={look===k} testid={'retail-look-'+k} onClick={()=>setLook(k)}>{n}</_RPill>)}</div>;
-  if(look!=='current'){ const B=L.board(), Mock=look==='b'?_RMockRings:look==='c'?_RMockJourney:_RMockSteps;
-    return <div data-testid="retail-train">{pick}
-      {L.error&&<div role="alert" data-testid="retail-train-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',marginBottom:12}}>{L.error}</div>}
-      <Mock B={B} setAt={setAt}/>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,440px),1fr))',gap:16,marginTop:16,alignItems:'start'}}>
-        <_RWinesCard wines={wines} setAt={setAt} go={go}/>
-        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5,padding:'4px 2px'}}>This is your own progress, {RetailCloud.user()}, not the store's. Every question is something a customer might say.</div></div></div>; }
-  return <div data-testid="retail-train">{pick}
-    <div data-testid="retail-train-head" style={{fontSize:26,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Training. Your level: <span data-testid="retail-train-level" style={{fontWeight:500}}>{S.name}</span>{S.wines>0&&<span style={{color:T.ink2}}>, and you can sell <span style={{color:T.ink,fontWeight:500}}>{S.learned} of {S.wines}</span> of the wines you carry.</span>}{!S.wines&&'.'}</div>
-    <div style={{marginTop:16}}><_RLevels level={S.level} testid="retail-train-levels"/></div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:12,maxWidth:640}}>This is your own progress, {RetailCloud.user()}, not the store's. Your level is the lowest of red, white, sparkling and rosé{S.nextName?`, so ${S.nextName} takes all four`:''}. Every question is something a customer might say.</div>
+  const B=L.board(), wines=R.list().filter(x=>x.wine&&L.bucket(x.wine)).map(x=>x.wine).sort((a,b)=>L.wineProgress(a).done-L.wineProgress(b).done||a.name.localeCompare(b.name));
+  const up=B.first.filter(r=>r.P.level>B.level);
+  return <div data-testid="retail-train">
+    <div data-testid="retail-train-head" style={{fontSize:phone?26:30,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>You're {_rA(B.name)} <span data-testid="retail-train-level" style={{fontWeight:500}}>{B.name}</span>.{B.nextName&&<span style={{color:T.ink2}}> {B.nextName} is next.</span>}</div>
+    {B.nextName&&<div data-testid="retail-train-meter" data-count={up.length} style={{display:'flex',alignItems:'center',gap:12,marginTop:10,fontFamily:C.P,flexWrap:'wrap'}}>
+      <div aria-hidden="true" style={{display:'flex',gap:4}}>{B.first.map(r=>{ const col=r.c.kind?_rKindCol(T,r.c.kind):acc, on=r.P.level>B.level; return <div key={r.c.id} style={{width:28,height:6,background:on?col:'rgba(255,255,255,0.12)',boxShadow:on?`0 0 8px ${_alpha(col,0.5)}`:'none'}}/>; })}</div>
+      <div style={{fontSize:14,color:T.ink2}}><span style={{color:T.ink,fontWeight:500}}>{up.length} of {B.first.length}</span> courses at {B.nextName}</div></div>}
     {L.error&&<div role="alert" data-testid="retail-train-error" style={{fontSize:14,fontFamily:C.P,color:'#F2B84B',marginTop:10}}>{L.error}</div>}
-    {S.next&&<div style={{marginTop:16}}><_RBtn primary testid="retail-train-next" onClick={()=>setAt({course:S.next.id})}>{L.courseProgress(S.next.id).started?'Carry on with':'Start with'} {S.next.title}</_RBtn></div>}
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,440px),1fr))',gap:16,marginTop:22,alignItems:'start'}}>
-      <div data-testid="retail-train-basics" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)'}}>
-        <div style={{..._rCaps,color:T.mid,padding:'16px 16px 12px'}}>Start here</div>{L.courses('first').map(course)}
-        <div style={{..._rCaps,color:T.mid,padding:'20px 16px 12px',borderTop:`1px solid ${_rLine}`}}>Then these</div>{L.courses('second').map(course)}</div>
-      <div style={{display:'grid',gap:16}}>
-        <div data-testid="retail-train-counter" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)'}}><div style={{..._rCaps,color:T.mid,padding:'16px 16px 12px'}}>For every wine</div>{L.courses('counter').map(course)}</div>
-        <div data-testid="retail-train-wines" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)'}}>
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,padding:'16px 16px 12px'}}><div style={{..._rCaps,color:T.mid}}>The wines you carry</div>{wines.length>0&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{S.learned} of {wines.length} learned</div>}</div>
-          {!wines.length&&<div data-testid="retail-train-nowines" style={{padding:'0 16px 18px',fontFamily:C.P}}>
-            <div style={{fontSize:15,color:T.ink2,lineHeight:1.5}}>Each wine you tick in the catalogue gets a card here: what it is, who it is for, what to eat with it, and a few questions to practise.</div>
-            <div style={{marginTop:14}}><_RBtn small onClick={()=>go('catalogue',{})}>Open the catalogue</_RBtn></div></div>}
-          {vis.map(w=>{ const P=L.wineProgress(w), k=RetailCatalogue.kind(w);
-            return <div key={w.sku} data-testid="retail-train-wine" role="button" tabIndex={0} onClick={()=>setAt({wine:w.sku})} onKeyDown={e=>{ if(e.key==='Enter') setAt({wine:w.sku}); }} style={{display:'flex',alignItems:'center',gap:14,padding:'12px 16px',borderTop:`1px solid ${_rLine}`,cursor:'pointer',fontFamily:C.P,..._rRule(T,k)}}>
-              <div style={{flex:1,minWidth:0}}><div style={{fontSize:15,fontWeight:500,color:T.ink,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{w.name}</div><div style={{fontSize:13,color:T.mid,marginTop:2}}>{L.BUCKETS[L.bucket(w)].label} · {P.right} of {P.qs} right</div></div>
-              {P.done?<_RDone/>:<_RBtn small>{P.started?'Continue':'Learn it'}</_RBtn>}</div>; })}
-          {wines.length>8&&<div style={{padding:'12px 16px',borderTop:`1px solid ${_rLine}`}}><_RBtn small testid="retail-train-allwines" onClick={()=>setAll(!all)}>{all?'Show fewer':`Show all ${wines.length}`}</_RBtn></div>}
-        </div></div>
-    </div>
+    <div data-testid="retail-rings" style={{display:'grid',gridTemplateColumns:phone?'repeat(2,minmax(0,1fr))':'repeat(auto-fit,minmax(200px,1fr))',gap:phone?10:12,marginTop:phone?20:24}}>
+      {B.first.map(r=><_RCourseRing key={r.c.id} r={r} hold={B.gate&&B.gate.c.id===r.c.id} size={phone?112:150} setAt={setAt}/>)}</div>
+    <div style={{marginTop:14}}><_RNextCard B={B} setAt={setAt}/></div>
+    <div data-testid="retail-train-more" style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',padding:'12px 8px 8px',marginTop:14}}>
+      <div data-cap style={{..._rCaps,color:T.mid,padding:'0 10px 4px'}}>Then these</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,190px),1fr))',gap:2}}>{B.rows.filter(r=>r.c.tier!=='first').map(r=><_RCourseLine key={r.c.id} r={r} setAt={setAt}/>)}</div></div>
+    <div style={{marginTop:14}}><_RTiles B={B}/></div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,440px),1fr))',gap:16,marginTop:16,alignItems:'start'}}>
+      <_RWinesCard wines={wines} setAt={setAt} go={go}/>
+      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5,padding:'4px 2px'}}>This is your own progress, {RetailCloud.user()}, not the store's. Every question is something a customer might say.</div></div>
   </div>; }
 Object.assign(window,{RetailTrainTab,RetailSellCard,useRetailLearn});
