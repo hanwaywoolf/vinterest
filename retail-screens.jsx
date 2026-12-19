@@ -59,7 +59,7 @@ function _RTick({sku,name,big}){ const R=useRetailRange(), on=R.has(sku), acc=_r
     {on&&<svg width={s-8} height={s-8} viewBox="0 0 14 14"><path d="M2.5 7.4 5.6 10.5 11.5 3.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>}</div>; }
 
 /* One wine as a row: its colour down the left edge, the tick, its name, then what it is in a line. */
-function _RWineRow({w,open,right}){ const T=useTheme(), M=RetailMarket.get(), k=RetailCatalogue.kind(w);
+function _RWineRow({w,open,right}){ const T=useTheme(), M=RetailMarket.get(), k=RetailCatalogue.kind(w), R=useRetailRange(), sp=R.shopPrice(w.sku);
   const sub=[w.producer,[w.region,w.country].filter(Boolean).join(', '),(w.grapes||[]).slice(0,2).join(', ')].filter(Boolean).join(' · ');
   return <div data-testid="retail-wine" data-sku={w.sku} role="button" tabIndex={0} onClick={()=>open(w.sku)} onKeyDown={e=>{ if(e.key==='Enter') open(w.sku); }}
     style={{display:'flex',alignItems:'center',gap:14,padding:'12px 14px 12px 16px',borderBottom:`1px solid ${_rLine}`,cursor:'pointer',minWidth:0,..._rRule(T,k)}}>
@@ -70,7 +70,8 @@ function _RWineRow({w,open,right}){ const T=useTheme(), M=RetailMarket.get(), k=
     </div>
     {right||<div style={{textAlign:'right',flexShrink:0,fontFamily:C.P}}>
       <div style={{fontSize:14,color:T.ink2}}>{RetailCatalogue.size(w)}</div>
-      <div style={{..._rCaps,fontSize:'10px',color:k?_rKindCol(T,k):T.mid,marginTop:3}}>{RetailCatalogue.kindLabel(k)}</div></div>}
+      <div style={{..._rCaps,fontSize:'10px',color:k?_rKindCol(T,k):T.mid,marginTop:3}}>{RetailCatalogue.kindLabel(k)}</div>
+      {sp&&<div data-testid="retail-row-shop" title={`${M.shop.price}, read ${RetailMarket.date(sp.at)}`} style={{fontSize:13,color:T.ink,marginTop:4,whiteSpace:'nowrap'}}><span style={{color:T.mid}}>{M.shop.price}</span> {RetailMarket.money(sp.price)}</div>}</div>}
   </div>; }
 
 /* Sign in: the app's first screen, since a store's range is on the server. */
@@ -155,6 +156,18 @@ function _RShopPrice({wine,label,tile}){ const T=useTheme(), R=useRetailRange(),
     <div style={{fontSize:12,color:T.mid,lineHeight:1.45,marginTop:8}}>{S.note}{row&&row.shelf==null&&sp?' Type your shelf price above to see it beside this.':''} <a data-testid="retail-shop-link" href={RetailMarket.shopUrl(wine)} target="_blank" rel="noopener noreferrer" style={{color:_rAcc()}}>See it on {S.site}</a></div>
   </div>; }
 /* What a carried wine makes, or that its shelf price is under the legal minimum. */
+/* The same price in a list's row: shown once it has been looked up, with where the store's own price sits; a wine
+   not yet looked up offers the lookup there. */
+function _RShopCell({wine}){ const T=useTheme(), R=useRetailRange(), M=RetailMarket.get(), S=M.shop, sp=R.shopPrice(wine.sku), gap=R.vsShop(wine.sku), left=R.lookupsLeft(), busy=R.looking===String(wine.sku), [err,setErr]=React.useState(null);
+  const go=async e=>{ e.stopPropagation(); setErr(null); const r=await R.lookup(wine); if(!r.ok&&r.error) setErr(r.error); };
+  return <div data-testid="retail-range-shop" onClick={e=>e.stopPropagation()} style={{width:112,flexShrink:0,fontFamily:C.P,display:'flex',flexDirection:'column',gap:5}}>
+    <span data-cap style={{..._rCaps,fontSize:'10px',color:T.mid}}>{S.price}</span>
+    <div style={{minHeight:35,display:'flex',flexDirection:'column',justifyContent:'center'}}>
+      {sp?<><div data-testid="retail-range-shop-price" title={`Read ${RetailMarket.date(sp.at)}`} style={{fontSize:14,color:T.ink,whiteSpace:'nowrap'}}>{RetailMarket.money(sp.price)}</div>
+          {gap!=null&&<div data-testid="retail-range-shop-gap" style={{fontSize:'12px',color:T.mid,whiteSpace:'nowrap'}}>{gap===0?'Same as yours':`You: ${gap>0?'+':'−'}${RetailMarket.money(Math.abs(gap))}`}</div>}</>
+        :wine.page?<_RBtn small onClick={go} disabled={busy||left===0} testid="retail-range-shop-look">{busy?'…':'Look up'}</_RBtn>
+        :<span title={`No page on ${S.site}`} style={{fontSize:13,color:T.mid}}>–</span>}
+      {err&&<div role="alert" title={err} style={{fontSize:'12px',color:'#F2B84B',marginTop:3}}>Not read</div>}</div></div>; }
 function _RMargin({wine,row}){ const T=useTheme(), m=RetailRange.margin(row), under=RetailRange.under(wine,row);
   if(under!=null) return <span data-testid="retail-under" style={{fontSize:13,fontFamily:C.P,color:'#F28B7D',lineHeight:1.4}}>Under the minimum of {RetailMarket.money(under)}</span>;
   if(!m) return <span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>–</span>;
@@ -181,12 +194,13 @@ function RetailRangeTab({open,go}){ const T=useTheme(), R=useRetailRange(), acc=
       {tile(S.under.toLocaleString('en'),'Priced under the minimum',S.under?'#F28B7D':null,'retail-tile-under')}
     </div>}
     {S.wines>0&&<_RCard title="What you carry" testid="retail-carried" fold summary={`${_rPlural(S.wines,'wine')} · ${S.priced} with a shelf price · ${S.counted} counted`} right="Type a count and your prices; each saves as you leave the box" style={{marginTop:18}}>
-      <div style={{overflowX:'auto',border:`1px solid ${_rLine}`,borderBottom:'none'}}><div style={{minWidth:760}}>
+      <div style={{overflowX:'auto',border:`1px solid ${_rLine}`,borderBottom:'none'}}><div style={{minWidth:860}}>
       {list.map(x=>x.wine?<_RWineRow key={x.sku} w={x.wine} open={open} right={<div style={{display:'flex',alignItems:'flex-end',gap:10,flexShrink:0}}>
           <_RField label="In stock" value={x.row.count} onSave={v=>R.set(x.sku,{count:v})} testid="retail-count-in" width={74}/>
           <_RField label="You pay" money value={x.row.cost} onSave={v=>R.set(x.sku,{cost:v})} testid="retail-cost-in"/>
           <_RField label="Shelf price" money value={x.row.shelf} onSave={v=>R.set(x.sku,{shelf:v})} testid="retail-shelf-in"/>
-          <div style={{width:190,paddingBottom:8,textAlign:'right'}}><_RMargin wine={x.wine} row={x.row}/></div></div>}/>
+          <_RShopCell wine={x.wine}/>
+          <div style={{width:150,paddingBottom:8,textAlign:'right'}}><_RMargin wine={x.wine} row={x.row}/></div></div>}/>
         :<div key={x.sku} data-testid="retail-gone" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:14,padding:'12px 16px',borderBottom:`1px solid ${_rLine}`,fontFamily:C.P}}>
           <div style={{fontSize:14,color:T.ink2}}>{RetailMarket.get().sku} {x.sku} <span style={{color:T.amber}}>· no longer in the catalogue</span></div><_RBtn small onClick={()=>R.drop(x.sku)}>Take off</_RBtn></div>)}
       </div></div>
@@ -204,6 +218,7 @@ function RetailRangeTab({open,go}){ const T=useTheme(), R=useRetailRange(), acc=
 
 /* A wine's card, over the page: what it is in Vinny's reading, what the catalogue says, its two price floors, and the
    store's own count and prices once it is carried. */
+const _R_DEEP='#1262B3'; // the accent, deep enough to read on white
 const _R_STYLE=[['body','Body','How heavy it feels in the mouth: light like skim milk, full like cream.'],['acidity','Acidity','How mouth-watering it is: the freshness that makes you want another sip.'],['tannin','Tannin','The drying grip on the gums, from grape skins. Whites and rosés have almost none.'],['sweetness','Sweetness','1 is dry, with no sugar you can taste; 5 is sweet.']];
 function RetailWineCard({sku,close}){ const T=useTheme(), R=useRetailRange(), M=RetailMarket.get(), acc=_rAcc(), w=RetailCatalogue.get(sku), phone=useLayoutSize()==='phone', [why,setWhy]=React.useState(null);
   React.useEffect(()=>{ const h=e=>{ if(e.key==='Escape') close(); }; window.addEventListener('keydown',h); return ()=>window.removeEventListener('keydown',h); },[]);
@@ -240,7 +255,7 @@ function RetailWineCard({sku,close}){ const T=useTheme(), R=useRetailRange(), M=
         <div>{label('Style')}</div>
         {_R_STYLE.filter(([key])=>w.style&&w.style[key]!=null&&!(key==='tannin'&&w.style[key]===0)).map(([key,name,means])=><div key={key} style={{padding:'6px 0'}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
-            <div role="button" tabIndex={0} aria-expanded={why===key} onClick={()=>setWhy(why===key?null:key)} onKeyDown={e=>{ if(e.key==='Enter') setWhy(why===key?null:key); }} style={{fontSize:14,color:T.ink,cursor:'pointer'}}>{name} <span style={{color:T.mid,fontSize:13}}>?</span></div>
+            <div role="button" tabIndex={0} aria-expanded={why===key} onClick={()=>setWhy(why===key?null:key)} onKeyDown={e=>{ if(e.key==='Enter') setWhy(why===key?null:key); }} aria-label={`${name}: what it means`} data-testid="retail-style-why" style={{display:'inline-flex',alignItems:'center',gap:9,fontSize:14,color:T.ink,cursor:'pointer'}}>{name}<span aria-hidden="true" data-pill style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:18,height:18,borderRadius:9,background:'#fff',color:_R_DEEP,fontSize:'12px',fontWeight:700,lineHeight:1,flexShrink:0}}>?</span></div>
             <span aria-label={`${w.style[key]} out of 5`} style={{display:'inline-flex',gap:4}}>{[1,2,3,4,5].map(i=><span key={i} style={{width:9,height:9,borderRadius:5,background:i<=w.style[key]?col:'rgba(255,255,255,0.14)'}}/>)}</span></div>
           {why===key&&<div style={{fontSize:13,color:T.mid,lineHeight:1.45,marginTop:4}}>{means}</div>}</div>)}
         <div data-testid="retail-card-basis" style={{fontSize:12,color:T.mid,lineHeight:1.45,marginTop:10}}>Vinny's reading from the wine's name{w.sure===0?', which says little: treat it as a guess at wines of its kind':w.sure===2?'':' and kind'}. Our estimate, not the {M.wholesaler}'s or the producer's.</div>
@@ -313,19 +328,30 @@ function _RBars({rows,testid,allLabel}){ const T=useTheme(), acc=_rAcc(), max=Ma
         <div style={{fontSize:'13px',color:T.ink,textAlign:'right',fontVariantNumeric:'tabular-nums'}}>{pct}%</div></div>; })}
     {rows.some(r=>r.all!=null)&&<div style={{display:'flex',alignItems:'center',gap:8,fontSize:'12px',color:T.mid,marginTop:2}}><span aria-hidden="true" style={{width:2,height:12,background:T.ink,display:'inline-block'}}/>{allLabel}</div>}
   </div>; }
-/* The rings as a picture: the store at the centre, each ring with the people inside it, the wholesaler's shops where
-   they are. Rings are evenly spaced (a step a ring), so a shop is drawn in the right ring and direction, not to scale. */
-function _RRings({rings,pick,setPick,store}){ const T=useTheme(), acc=_rAcc(), M=RetailMarket.get(), S=340, c=S/2, step=(c-22)/rings.length;
-  const px=km=>{ let prev=0; for(let i=0;i<rings.length;i++){ const r=rings[i].r; if(km<=r) return (i+(km-prev)/(r-prev))*step; prev=r; } return null; };
-  const shops=RetailAround.outlets().map(o=>({...o,d:px(o.km),b:RetailAround.bearing(store,o)})).filter(o=>o.d!=null);
-  return <svg data-testid="retail-rings" viewBox={`0 0 ${S} ${S}`} role="img" aria-label={`Rings round the store: ${rings.map(g=>{ const o=RetailAround.ring(g.r); return `${g.label}, ${o?o.pop.toLocaleString('en'):0} people`; }).join('; ')}`} style={{width:'100%',maxWidth:S,height:'auto',display:'block',margin:'0 auto'}}>
-    {rings.slice().reverse().map((g,ri)=>{ const i=rings.length-1-ri, on=g.r===pick, o=RetailAround.ring(g.r);
-      return <g key={g.r} onClick={()=>setPick(g.r)} style={{cursor:'pointer'}}>
-        <circle cx={c} cy={c} r={(i+1)*step} fill={on?_alpha(acc,0.16):'rgba(255,255,255,0.025)'} stroke={on?acc:'rgba(255,255,255,0.22)'} strokeWidth={on?2:1}/>
-        <text x={c} y={c+(i+1)*step-7} textAnchor="middle" style={{fontFamily:C.P,fontSize:'10px',letterSpacing:'0.1em',fill:on?T.ink:T.mid,textTransform:'uppercase',paintOrder:'stroke',stroke:'#000',strokeWidth:3}}>{g.label}{o?` · ${o.pop>=10000?Math.round(o.pop/1000)+'k':o.pop.toLocaleString('en')}`:''}</text></g>; })}
-    {shops.map(o=>{ const a=(o.b-90)*Math.PI/180, x=c+Math.cos(a)*o.d, y=c+Math.sin(a)*o.d; return <g key={o.id}><title>{`${o.name}${o.city?', '+o.city:''}: ${RetailAround.km(o.km)}`}</title><rect x={x-5} y={y-5} width="10" height="10" fill="#000" stroke={T.ink} strokeWidth="2" transform={`rotate(45 ${x} ${y})`}/></g>; })}
-    <circle cx={c} cy={c} r="6" fill={acc} stroke="#000" strokeWidth="2"/>
-  </svg>; }
+/* The map (docs/store.md "Your area"): the real streets round the store, drawn dark and quiet, the store pinned at
+   its centre, the ring picked drawn to scale with the smaller ones inside it, and a pin on each of the wholesaler's
+   shops in view. RetailAround.view does the geometry; picking a ring is what zooms. */
+const _R_PIN='M0 0C-3.5-7-7-9.6-7-14A7 7 0 1 1 7-14C7-9.6 3.5-7 0 0Z';
+function _RMap({rings,pick,setPick,store,H}){ const T=useTheme(), acc=_rAcc(), M=RetailMarket.get(), ref=React.useRef(null), [W,setW]=React.useState(0);
+  React.useLayoutEffect(()=>{ const el=ref.current; if(!el) return; const m=()=>setW(el.clientWidth); m(); if(typeof ResizeObserver==='undefined') return; const ro=new ResizeObserver(m); ro.observe(el); return ()=>ro.disconnect(); },[]);
+  const V=RetailAround.view(store,pick,W,H), ready=RetailAround.ready();
+  const shops=V?RetailAround.outletsMap().map(o=>({...o,...V.at(o.lat,o.lng)})).filter(o=>o.x>-8&&o.x<W+8&&o.y>0&&o.y<H+22):[];
+  const drawn=V?rings.map(g=>({...g,px:V.px(g.r),o:ready?RetailAround.ring(g.r):null})).filter(g=>g.px>=14&&g.px<Math.max(W,H)).sort((x,y)=>y.r-x.r):[];
+  const said=`Map round ${store.name||'your store'}: ${shops.length} ${M.wholesaler} ${shops.length===1?'store':'stores'} in view${drawn.length?`, rings at ${drawn.map(g=>g.label).reverse().join(', ')}`:''}.`;
+  const halo={paintOrder:'stroke',stroke:'#000',strokeWidth:4,strokeLinejoin:'round'}, small=pick>=15?0.8:1;
+  return <div ref={ref} data-testid="retail-map" data-zoom={V?V.z:''} role="img" aria-label={said} style={{position:'relative',width:'100%',height:H,overflow:'hidden',background:'#0C0F13',border:`1px solid ${_rLine}`}}>
+    {V&&<div aria-hidden="true" data-testid="retail-map-tiles" style={{position:'absolute',inset:0,filter:'grayscale(1) invert(0.93) contrast(0.92) brightness(1.05)'}}>
+      {V.tiles.map(t=><img key={t.k} src={t.url} alt="" draggable={false} decoding="async" onError={e=>{ e.currentTarget.style.visibility='hidden'; }} style={{position:'absolute',left:t.left,top:t.top,width:t.size,height:t.size,maxWidth:'none',userSelect:'none',pointerEvents:'none'}}/>)}</div>}
+    {V&&<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position:'absolute',inset:0,display:'block'}}>
+      {drawn.map(g=>{ const on=g.r===pick; return <g key={g.r} data-testid={'retail-map-ring-'+String(g.r).replace('.','_')} onClick={()=>setPick(g.r)} style={{cursor:on?'default':'pointer'}}>
+        <circle cx={V.cx} cy={V.cy} r={g.px} fill={on?_alpha(acc,0.1):'transparent'} stroke={on?acc:'rgba(255,255,255,0.55)'} strokeWidth={on?2:1} strokeDasharray={on?null:'4 4'}/>
+        {V.cy-g.px>16&&(on||g.px>=70)&&<text x={V.cx} y={V.cy-g.px-7} textAnchor="middle" style={{fontFamily:C.P,fontSize:'11px',letterSpacing:'0.08em',fontWeight:on?600:400,fill:T.ink,textTransform:'uppercase',...halo}}>{g.label}{on&&g.o?` · ${g.o.pop.toLocaleString('en')} people`:''}</text>}</g>; })}
+      {shops.slice().sort((x,y)=>x.y-y.y).map(o=><g key={o.id} data-testid="retail-map-shop" transform={`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${small})`}><title>{`${o.name}${o.address?', '+o.address:''}${o.city?', '+o.city:''}: ${RetailAround.km(o.km)}`}</title>
+        <path d={_R_PIN} fill="#fff" stroke="#000" strokeWidth="1.5"/><circle cx="0" cy="-14" r="2.6" fill="#000"/></g>)}
+      <g data-testid="retail-map-store" transform={`translate(${V.cx} ${V.cy}) scale(1.5)`}><title>{store.name||'Your store'}</title><path d={_R_PIN} fill={acc} stroke="#000" strokeWidth="1.3"/><circle cx="0" cy="-14" r="2.8" fill="#fff"/></g>
+    </svg>}
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-testid="retail-map-credit" style={{position:'absolute',right:0,bottom:0,padding:'3px 7px',background:'rgba(0,0,0,0.7)',color:T.ink,fontFamily:C.P,fontSize:'11px',textDecoration:'none'}}>© OpenStreetMap</a>
+  </div>; }
 function RetailAreaTab({go}){ const T=useTheme(), acc=_rAcc(), R=useRetailRange(), M=RetailMarket.get(), A=RetailAround, rings=M.rings, [pick,setPick]=React.useState(rings[1].r), phone=useLayoutSize()==='phone';
   React.useEffect(()=>{ A.load(); },[]);
   const st=R.store||{};
@@ -342,6 +368,8 @@ function RetailAreaTab({go}){ const T=useTheme(), acc=_rAcc(), R=useRetailRange(
   // Before the census figures are in, the page still says how far the wholesaler's shops are.
   if(!A.ready()){ const shops=A.outlets(), near=shops[0]; return <div data-testid="retail-area-nodata" style={{display:'flex',flexDirection:'column',gap:18,maxWidth:760}}>
       {near&&<div data-testid="retail-area-head" style={{fontSize:phone?22:30,fontWeight:300,color:T.ink,lineHeight:1.25,fontFamily:C.P}}>The nearest {M.wholesaler} is <span style={{fontWeight:500,color:acc}}>{A.km(near.km)}</span> away.</div>}
+      <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{rings.map(x=><_RPill key={x.r} on={x.r===pick} onClick={()=>setPick(x.r)}>{x.label}</_RPill>)}</div>
+      <_RMap rings={rings} pick={pick} setPick={setPick} store={st} H={phone?320:420}/>
       {outletCard(shops,near)}
       <div style={{fontSize:14,color:T.mid,lineHeight:1.5,fontFamily:C.P}}>Who lives around you (people, households, income and age) isn't loaded yet.</div></div>; }
   const o=A.ring(pick), g=rings.find(x=>x.r===pick), vs=A.incomeVs(o), P=A.province(), shops=A.outlets(), near=shops[0], empty=A.outletsKnown()?A.emptyRing(rings):null, eo=empty?A.ring(empty.r):null, priced=A.priced();
@@ -354,31 +382,29 @@ function RetailAreaTab({go}){ const T=useTheme(), acc=_rAcc(), R=useRetailRange(
         :<><span style={{fontWeight:500}}>{o.pop.toLocaleString('en')}</span> people live within {g.label} of you.</>}</div>
       <div style={{fontSize:13,color:T.mid,marginTop:8}}>{[st.address,st.city,st.postal].filter(Boolean).join(', ')}</div></div>
     <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}} data-testid="retail-area-rings">{rings.map(x=><_RPill key={x.r} testid={'retail-ring-'+String(x.r).replace('.','_')} on={x.r===pick} onClick={()=>setPick(x.r)}>{x.label}</_RPill>)}<span style={{fontSize:13,color:T.mid,fontFamily:C.P,marginLeft:6}}>{g.means}</span></div>
-    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'minmax(280px,360px) 1fr',gap:18,alignItems:'start'}}>
+    <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'minmax(0,2.2fr) minmax(260px,1fr)',gap:18,alignItems:'start'}}>
       <_RCard title="Around you" testid="retail-area-map" fold summary={rings.map(x=>{ const q=A.ring(x.r); return `${x.label} ${q.pop.toLocaleString('en')}`; }).join(' · ')}>
-        <_RRings rings={rings} pick={pick} setPick={setPick} store={st}/>
-        <div style={{display:'flex',gap:16,flexWrap:'wrap',justifyContent:'center',fontSize:'12px',color:T.mid,fontFamily:C.P,marginTop:10}}><span><span aria-hidden="true" style={{display:'inline-block',width:9,height:9,borderRadius:5,background:acc,marginRight:6}}/>Your store</span><span><span aria-hidden="true" style={{display:'inline-block',width:8,height:8,border:`2px solid ${T.ink}`,transform:'rotate(45deg)',marginRight:8}}/>{M.wholesaler}</span><span>People in each ring</span></div>
+        <_RMap rings={rings} pick={pick} setPick={setPick} store={st} H={phone?320:460}/>
+        <div style={{display:'flex',gap:18,flexWrap:'wrap',fontSize:'12px',color:T.mid,fontFamily:C.P,marginTop:10,alignItems:'center'}}><span style={{display:'inline-flex',alignItems:'center',gap:6}}><svg aria-hidden="true" width="12" height="16" viewBox="-8 -22 16 23"><path d={_R_PIN} fill={acc}/></svg>Your store</span><span style={{display:'inline-flex',alignItems:'center',gap:6}}><svg aria-hidden="true" width="12" height="16" viewBox="-8 -22 16 23"><path d={_R_PIN} fill="#fff"/></svg>{M.wholesaler}</span><span>Pick a distance above to move the ring; distances are in a straight line.</span></div>
       </_RCard>
-      <div style={{display:'flex',flexDirection:'column',gap:18,minWidth:0}}>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          {tile(o.pop.toLocaleString('en'),`People within ${g.label}`,'retail-area-pop')}
-          {tile(o.households.toLocaleString('en'),'Households','retail-area-hh')}
-          {tile(money(o.income),'Typical household income','retail-area-income',vs==null?null:vs===0?`The same as ${M.census.all}`:`${Math.abs(vs)}% ${vs>0?'above':'below'} ${M.census.all}'s ${money(P.income)}`)}
-          {tile(o.adults.toLocaleString('en'),'Adults 20 and over','retail-area-adults')}</div>
-        {o.est&&<div data-testid="retail-area-est" style={{fontSize:13,color:'#F2B84B',fontFamily:C.P,lineHeight:1.45}}>Homes are spread out here, so {g.label} is an estimate from the census area your store is in.</div>}
-        <_RCard title="Household income" testid="retail-area-incomes" fold summary={`${Math.round(top*100)}% of households at $100k or more · ${M.census.all} ${Math.round(topAll*100)}%`}>
-          <_RBars rows={inc} testid="retail-income-bars" allLabel={`${M.census.all} overall`}/></_RCard>
-      </div>
+      {outletCard(shops,near)}
     </div>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+      {tile(o.pop.toLocaleString('en'),`People within ${g.label}`,'retail-area-pop')}
+      {tile(o.households.toLocaleString('en'),'Households','retail-area-hh')}
+      {tile(money(o.income),'Typical household income','retail-area-income',vs==null?null:vs===0?`The same as ${M.census.all}`:`${Math.abs(vs)}% ${vs>0?'above':'below'} ${M.census.all}'s ${money(P.income)}`)}
+      {tile(o.adults.toLocaleString('en'),'Adults 20 and over','retail-area-adults')}</div>
+    {o.est&&<div data-testid="retail-area-est" style={{fontSize:13,color:'#F2B84B',fontFamily:C.P,lineHeight:1.45}}>Homes are spread out here, so {g.label} is an estimate from the census area your store is in.</div>}
     <div style={{display:'grid',gridTemplateColumns:phone?'1fr':'1fr 1fr',gap:18,alignItems:'start'}}>
+      <_RCard title="Household income" testid="retail-area-incomes" fold summary={`${Math.round(top*100)}% of households at $100k or more · ${M.census.all} ${Math.round(topAll*100)}%`}>
+        <_RBars rows={inc} testid="retail-income-bars" allLabel={`${M.census.all} overall`}/></_RCard>
       <_RCard title="Adults by age" testid="retail-area-ages" fold summary={ages.slice().sort((a,b)=>b.share-a.share).slice(0,1).map(x=>`Most are ${x.label}: ${Math.round(x.share*100)}%`).join('')}>
         <_RBars rows={ages} testid="retail-age-bars" allLabel={`${M.census.all} overall`}/></_RCard>
-      {outletCard(shops,near)}
     </div>
     <_RCard title="Your prices beside your area" testid="retail-area-prices" fold summary={priced.total?`${priced.total} priced ${priced.total===1?'wine':'wines'} · ${Math.round(priced.bands[3].share*100)}% at $20 and over`:'No shelf prices yet'}>
       {priced.total?<div style={{display:'grid',gridTemplateColumns:phone?'1fr':'1fr 1fr',gap:22,alignItems:'start'}}>
           <_RBars rows={priced.bands} testid="retail-price-bars"/>
           <div data-testid="retail-area-read" style={{fontSize:15,color:T.ink,lineHeight:1.55,fontFamily:C.P}}>{vs==null?`Households within ${g.label} have no published income.`:`Households within ${g.label} earn ${vs===0?'the same as':Math.abs(vs)+'% '+(vs>0?'more than':'less than')} ${M.census.all}'s typical household, and ${Math.round(top*100)}% of them bring in $100k or more.`} {priced.bands[3].n} of your {priced.total} priced {priced.total===1?'wine':'wines'} {priced.bands[3].n===1?'is':'are'} $20 or more, and {priced.bands[0].n} {priced.bands[0].n===1?'is':'are'} under $12.</div></div>
         :<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>Type a shelf price on the wines in your range and they show here in price bands, beside what households around you earn.</div>}</_RCard>
-    <div data-testid="retail-area-source" style={{fontSize:12,color:T.mid,lineHeight:1.5,fontFamily:C.P,maxWidth:760}}>People, households, income and age are from {M.census.by}'s {M.census.name}, added up from the census areas whose centre falls inside each ring; incomes are for {M.census.incomeYear}, before tax, and the typical income is the areas' medians weighted by their households. {M.wholesaler} locations and the store's place on the map are © OpenStreetMap contributors.</div>
+    <div data-testid="retail-area-source" style={{fontSize:12,color:T.mid,lineHeight:1.5,fontFamily:C.P,maxWidth:760}}>People, households, income and age are from {M.census.by}'s {M.census.name}, added up from the census areas whose centre falls inside each ring; incomes are for {M.census.incomeYear}, before tax, and the typical income is the areas' medians weighted by their households. The map, the {M.wholesaler} locations and the store's place on it are © OpenStreetMap contributors.</div>
   </div>; }

@@ -32,6 +32,25 @@ const RetailAround = {
   /* The wholesaler's own shops: the nearest few with their distance, how many sit inside each ring, and the widest
      ring that holds none. */
   outlets() { const d = this.data || {}; return (d.outlets || []).map((o) => ({ ...o, km: Number(o.km) })); },
+  /* Every shop near enough to be drawn on the map (the nearest three when the server sent no more). */
+  outletsMap() { const d = this.data || {}; return (d.outlets_map && d.outlets_map.length ? d.outlets_map : d.outlets || []).map((o) => ({ ...o, lat: Number(o.lat), lng: Number(o.lng), km: Number(o.km) })); },
+  /* The map (docs/store.md "Your area"): OpenStreetMap's own tiles, drawn dark by the screen. `view` works out, for a
+     store, a ring and a box of W by H pixels, the zoom at which the ring fills most of the box, the tiles that cover
+     the box and where each sits, and gives back `at(lat, lng)` and `px(km)` so pins and rings land on the same map.
+     Web Mercator, the store at the centre. window.VINTEREST_TILES swaps the tile address (tests). */
+  TILES: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', TILE: 256, FILL: 0.8, Z_MIN: 4, Z_MAX: 17,
+  _world(lat, lng, z) { const n = this.TILE * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180); return { x: (lng + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }; },
+  view(store, km, W, H) { if (!store || store.lat == null || !W || !H) return null;
+    const lat = Number(store.lat), lng = Number(store.lng), mpp0 = 156543.03392 * Math.cos(lat * Math.PI / 180);
+    const want = (2 * km * 1000) / (this.FILL * Math.min(W, H)), zf = Math.max(this.Z_MIN, Math.min(this.Z_MAX, Math.log2(mpp0 / want)));
+    const z = Math.round(zf), s = Math.pow(2, zf - z), t = this.TILE * s, c = this._world(lat, lng, z), n = Math.pow(2, z), mpp = mpp0 / Math.pow(2, zf);
+    const url = (typeof window !== 'undefined' && window.VINTEREST_TILES) || this.TILES, tiles = [];
+    for (let ty = Math.floor((c.y - H / 2 / s) / this.TILE); ty <= Math.floor((c.y + H / 2 / s) / this.TILE); ty++) { if (ty < 0 || ty >= n) continue;
+      for (let tx = Math.floor((c.x - W / 2 / s) / this.TILE); tx <= Math.floor((c.x + W / 2 / s) / this.TILE); tx++) {
+        const x = ((tx % n) + n) % n; tiles.push({ k: z + '/' + x + '/' + ty, url: url.replace('{z}', z).replace('{x}', x).replace('{y}', ty), left: Math.round((tx * this.TILE - c.x) * s + W / 2), top: Math.round((ty * this.TILE - c.y) * s + H / 2), size: Math.ceil(t) + 1 }); } }
+    const self = this;
+    return { z, tiles, W, H, cx: W / 2, cy: H / 2, px: (k) => k * 1000 / mpp,
+      at(la, ln) { const p = self._world(Number(la), Number(ln), z); return { x: (p.x - c.x) * s + W / 2, y: (p.y - c.y) * s + H / 2 }; } }; },
   outletsIn(r) { const c = ((this.data || {}).outlet_counts || []).find((x) => Number(x.r) === Number(r)); return c ? Number(c.n) : 0; },
   outletsKnown() { return Number((this.data || {}).outlets_known || 0) > 0; },
   emptyRing(rings) { let best = null; for (const g of rings) { if (this.outletsIn(g.r) === 0) best = g; else break; } return best; },

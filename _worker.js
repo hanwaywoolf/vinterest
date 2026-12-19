@@ -730,6 +730,7 @@ const STORE_SKU_RE = /^[A-Za-z0-9-]{1,24}$/, STORE_ID = "demo";
 // the SKU, so nothing else on the site can be asked for.
 const STORE_SHELF_BASE = "https://www.lcbo.com/en/";
 const STORE_SHELF_DAILY = 10;
+const STORE_MAP_KM = 60; // how far out the map on Your area shows the wholesaler's shops
 const STORE_SHELF_KEEP_MS = 7 * 24 * 3600 * 1000;
 const STORE_SHELF_TIMEOUT_MS = 12000;
 function shelfPriceIn(html) {
@@ -822,7 +823,11 @@ async function handleStore(request, env) {
       const st = await store(); if (st.fail) return fail(st.fail);
       if (!st.row || st.row.lat == null || st.row.lng == null) return json(200, { placed: false, store: st.row });
       const r = await db(env, "rpc/retail_around", { method: "POST", body: JSON.stringify({ p_lat: st.row.lat, p_lng: st.row.lng }) });
-      return r.ok ? json(200, { placed: true, store: st.row, around: await r.json() }) : fail(r);
+      if (!r.ok) return fail(r);
+      const around = await r.json();
+      // Every shop near enough to be on the map, not only the nearest three; the page still works without them.
+      try { const m = await db(env, "rpc/retail_outlets_near", { method: "POST", body: JSON.stringify({ p_lat: st.row.lat, p_lng: st.row.lng, p_km: STORE_MAP_KM }) }); if (m.ok && around && typeof around === "object") around.outlets_map = await m.json(); } catch (e) {}
+      return json(200, { placed: true, store: st.row, around });
     }
     return json(400, { error: "Bad request." });
   } catch (err) { return json(502, { error: "The store couldn't be reached just now.", code: "db" }); }
