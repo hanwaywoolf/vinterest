@@ -191,7 +191,7 @@ function BackupOffer({nav,count}){ const T=useTheme();
     <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>They're only on this phone right now. Sign in with your email and they're backed up, with your WineDNA and progress, ready on any phone.</div>
     <div style={{display:'flex',gap:14,alignItems:'center',marginTop:2}}>
       <div onClick={()=>{ Handoff.accountIntent.set('backup'); nav('account'); }} style={{padding:'10px 16px',borderRadius:12,background:C.cr,color:'#fff',fontSize:15,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>Sign in to back up</div>
-      <span onClick={()=>{ Flags.dismissBackupOffer(); setGone(true); }} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>Not now</span>
+      <span role="button" data-testid="backup-dismiss" onClick={()=>{ Flags.dismissBackupOffer(); setGone(true); }} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>Not now</span>
     </div>
   </Card>;
 }
