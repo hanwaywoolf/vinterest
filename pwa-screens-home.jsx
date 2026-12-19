@@ -287,6 +287,7 @@ function HomeScreen({nav, showPro, isTablet}){
   /* Home in two halves: what to do next, and what they've done. Side by side on an iPad. */
   const doNext=<>
         <UpdateOffer/>
+        <WrappedOffer nav={nav} wines={allWines}/>
         <WaitingOnYou nav={nav}/>
         {Sync.offerBackup(allWines)&&<BackupOffer nav={nav} count={allWines.length}/>}
 

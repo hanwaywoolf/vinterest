@@ -83,4 +83,32 @@ const Platform = {
     }catch(e){ if(cancelled(e)) return 'cancelled'; }
     try{ await navigator.clipboard.writeText(text+' '+url); return 'copied'; }catch(e){ return 'failed'; }
   },
+
+  /* Shares a picture (a PNG data URL) with a line of text: in the app it's written to the cache and
+     handed to the share sheet (Instagram, Messages, Save Image…); on a phone's browser the share
+     sheet takes the file where it can; anywhere else it downloads. Resolves 'shared', 'saved',
+     'cancelled' or 'failed'. */
+  async shareImage(name,dataUrl,text=''){
+    const cancelled=e=>/cancel|abort/i.test(String(e&&(e.name||'')+(e.message||'')||e));
+    const N=window.VinterestNative||{}, b64=String(dataUrl||'').split(',')[1]||'';
+    if(!b64) return 'failed';
+    if(this.native()){
+      if(!N.Filesystem||!N.Share) return 'failed';
+      try{
+        const r=await N.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});
+        await N.Share.share({title:'Vinterest',text,files:[r.uri]});
+        return 'shared';
+      }catch(e){ return cancelled(e)?'cancelled':'failed'; }
+    }
+    try{
+      const bin=atob(b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+      const file=new File([u8],name,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file],text}); return 'shared'; }catch(e){ if(cancelled(e)) return 'cancelled'; }
+      }
+      const url=URL.createObjectURL(file), a=document.createElement('a');
+      a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+      return 'saved';
+    }catch(e){ return 'failed'; }
+  },
 };
