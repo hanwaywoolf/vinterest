@@ -102,6 +102,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   retail_read: 8192,       // scripts/retail-read.mjs — Vinny's reading of a wholesale catalogue's wines from their names: colour, grapes, region, style, flavours and what sells it (prompts/retail-read.txt)
   retail_questions: 8192,  // scripts/retail-questions.mjs — training questions for a kind of wine at one depth, for the shared bank (prompts/retail-questions.txt)
   retail_qcheck: 4096,     // scripts/retail-questions.mjs — those questions answered blind by a second reader, so one with a second right answer or a wrong fact is left out (prompts/retail-qcheck.txt)
+  retail_lessons: 4096,    // scripts/retail-lessons.mjs — the lessons for steps 2 to 5 of a training course, written from that step's questions (prompts/retail-lessons.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
 
@@ -112,7 +113,7 @@ const CLAUDE_PURPOSE_LIMITS = {
    make the quiz banks' wrong answers any less obvious; the quiz prompts' own rule about them does. Refusal
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
-const PURPOSE_EFFORT = { retail_questions: "medium", retail_qcheck: "medium", seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
+const PURPOSE_EFFORT = { retail_questions: "medium", retail_qcheck: "medium", retail_lessons: "medium", seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
 // `lean` (a seller call marked so: npm run seller:brief -- --lean) asks for low effort, to measure what a brief costs
 // and reads like without the thinking. A request can only ever lower the effort, never raise it.
 function modelOptions(model, purpose, env, lean) {
@@ -171,7 +172,7 @@ function modelFor(purpose, env, draft) {
   // Vinterest Store reads a catalogue on the quick model unless RETAIL_READ_MODEL says otherwise.
   if (purpose === "retail_read") return env.RETAIL_READ_MODEL || TEAM_DRAFT_DEFAULT;
   // The training bank's questions are written and checked on the quick model unless RETAIL_QUESTIONS_MODEL says otherwise.
-  if (purpose === "retail_questions" || purpose === "retail_qcheck") return env.RETAIL_QUESTIONS_MODEL || TEAM_DRAFT_DEFAULT;
+  if (purpose === "retail_questions" || purpose === "retail_qcheck" || purpose === "retail_lessons") return env.RETAIL_QUESTIONS_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";

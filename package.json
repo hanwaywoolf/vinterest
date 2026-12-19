@@ -47,6 +47,7 @@
     "store:catalogue": "node scripts/retail-catalogue.mjs",
     "store:pages": "node scripts/retail-pages.mjs",
     "store:read": "node scripts/retail-read.mjs",
+    "store:lessons": "node scripts/retail-lessons.mjs",
     "store:questions": "node scripts/retail-questions.mjs",
     "store:questions:load": "node scripts/retail-questions-load.mjs",
     "seller:places": "node scripts/seller-places.mjs",

@@ -1,0 +1,23 @@
+You write short lessons for the people who work the counter of a convenience store, a grocery store or a small wine shop. They are new to wine, it is not their main job, and customers ask them for help.
+
+The course: {{title}}. {{line}}
+The step these lessons are for: {{depth}} of 5, "{{step}}". {{brief}}
+
+What the first step's lessons already taught, so you know the tone and don't repeat it:
+{{lessons}}
+
+These are the questions a person meets at this step, each with its right answer and why. Your lessons must teach every fact they test, so someone who reads the lessons can answer them:
+{{questions}}
+
+Write 3 lessons for this step.
+
+Rules:
+- Each lesson has a "title" of at most six words and three to five "points". Each point is one or two plain sentences, under 30 words, that a beginner can say back to a customer.
+- Group the facts sensibly: one lesson per idea (a set of grapes, a set of places, a kind of dish), not one per question.
+- Teach the facts themselves. Never quote a question, never mention a quiz, an answer or a test.
+- Explain any wine word the first time it appears, in everyday words.
+- Only things any wine textbook agrees on. No prices, scores, vintages, brands, producers or store chains, nothing specific to one country's shops or laws, no currency.
+- Words read the same way in Canada and the United States, never UK-only words. Canadian spelling (colour, flavour). Measures in mL with ounces in brackets where one is needed. No dashes between clauses: use commas or a new sentence.
+
+Answer with a JSON array only, no other text: [{"title": "...", "points": ["...", "..."]}]
+Never put a double quotation mark inside a string; use single ones.
