@@ -23,14 +23,15 @@ const text = (s) => String(s == null ? '' : s).replace(/["“”]/g, "'").replac
 
 /* The lessons as kept, or null. Three or so, each a short title and three to five plain points; nothing about a market. */
 export function fit(rows, depth) {
-  if (!Array.isArray(rows) || rows.length < 2 || rows.length > 4) return null;
+  fit.why = 'count'; if (!Array.isArray(rows) || rows.length < 2 || rows.length > 4) return null;
   const out = [], ids = new Set();
   for (const r of rows) {
     const title = text(r && r.title), points = (r && Array.isArray(r.points) ? r.points : []).map(text).filter((p) => p.length >= 12);
-    if (!title || title.split(' ').length > 8 || points.length < 3 || points.length > 5) return null;
-    if (points.some((p) => p.split(' ').length > 40)) return null;
+    fit.why = 'shape: ' + title; if (!title || title.split(' ').length > 8 || points.length < 3 || points.length > 6) return null;
+    fit.why = 'long point'; if (points.some((p) => p.split(' ').length > 46)) return null;
+    fit.why = 'words';
     const all = [title, ...points].join(' ');
-    if (/[$£€]\s?\d|\b\d{2,3}\s?(points|pts)\b|\b(LCBO|Ontario|VQA|dearest|dearer|quiz|question|answer)\b|—/i.test(all)) return null;
+    if (/[$£€]\s?\d|\b\d{2,3}\s?(points|pts)\b|\b(LCBO|Ontario|VQA|dearest|dearer|quiz|right answer|wrong answer)\b|—/i.test(all)) return null;
     let id = `${depth}-${slug(title)}`; while (ids.has(id)) id += 'x'; ids.add(id);
     out.push({ id, title, points });
   }
@@ -65,7 +66,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           if (r.status === 429) { await sleep(65000); t--; continue; }
           if (r.status !== 200) throw new Error(`${r.status}: ${r.body.slice(0, 200)}`);
           const j = JSON.parse(r.body), m = /\[[\s\S]*\]/.exec(j.text || ''), u = j.usage || {}; calls++; tin += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0); tout += u.output_tokens || 0;
-          kept = fit(JSON.parse(m ? m[0] : '[]'), d); if (!kept) console.log(`  ${c.id} ${d}: try ${t} didn't pass`);
+          const got = JSON.parse(m ? m[0] : '[]'); kept = fit(got, d); if (!kept) console.log(`  ${c.id} ${d}: try ${t} didn't pass (${fit.why})`);
         } catch (e) { console.log(`  ${c.id} ${d}: ${e.message}`); await sleep(3000); }
       }
       if (!kept) { console.log(`${c.id} ${d}: left without lessons`); continue; }

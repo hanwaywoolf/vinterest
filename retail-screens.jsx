@@ -259,7 +259,7 @@ function RetailWineCard({sku,close,open,learn}){ const T=useTheme(), R=useRetail
             <span aria-label={`${w.style[key]} out of 5`} style={{display:'inline-flex',gap:4}}>{[1,2,3,4,5].map(i=><span key={i} style={{width:9,height:9,borderRadius:5,background:i<=w.style[key]?col:'rgba(255,255,255,0.14)'}}/>)}</span></div>
           {why===key&&<div style={{fontSize:13,color:T.mid,lineHeight:1.45,marginTop:4}}>{means}</div>}</div>)}
         {RetailLearn.card(w)&&<div data-testid="retail-card-sell"><div>{label('How to sell it')}</div><RetailSellCard w={w} open={open} flat/>
-          {row&&learn&&<div style={{marginTop:12}}><_RBtn small primary testid="retail-card-learn" onClick={()=>learn(sku)}>Practise this wine</_RBtn></div>}</div>}
+          {row&&learn&&<RetailCardLearn w={w} learn={()=>learn(sku)}/>}</div>}
         <div data-testid="retail-card-basis" style={{fontSize:12,color:T.mid,lineHeight:1.45,marginTop:10}}>Vinny's reading from the wine's name{w.sure===0?', which says little: treat it as a guess at wines of its kind':w.sure===2?'':' and kind'}. Our estimate, not the {M.wholesaler}'s or the producer's.</div>
       </>:<div data-testid="retail-card-unread" style={{marginTop:20,fontSize:14,color:T.mid,lineHeight:1.5}}>Vinny hasn't read this wine yet, so its kind, grapes and style aren't shown.</div>}
 

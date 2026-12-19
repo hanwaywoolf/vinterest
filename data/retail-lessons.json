@@ -1,0 +1,1134 @@
+{
+ "red": {
+  "2": [
+   {
+    "id": "2-light-and-medium",
+    "title": "Light and medium red grapes",
+    "points": [
+     "Pinot Noir is a red wine, even though it is light in body. Colour comes from the grape skins, not from how heavy the wine feels.",
+     "Pinot Noir tastes of red berries like cherry and raspberry, with very little grip. Gamay is light too, with very little tannin, the drying, grippy feel on your gums.",
+     "Merlot sits in the middle: plum and cherry flavours with a little grip. People call it soft, which means gentle tannin, so it feels smooth and rounded. It is still dry, not sweet.",
+     "Sangiovese, the grape of Chianti, tastes of sour cherry with a bit of tang and some grip. Tempranillo, the grape of Rioja, tastes of plum and cherry with a little grip. Both are medium reds."
+    ]
+   },
+   {
+    "id": "2-bold-red-grapes",
+    "title": "Bold red grapes",
+    "points": [
+     "Cabernet Sauvignon is a full, bold red. Expect dark fruit like blackcurrant, plenty of grip and a heavy feel in the mouth.",
+     "Shiraz is bold too, with dark fruit and more weight than Merlot. Shiraz and Syrah are the same grape, so if a customer wants Syrah, a Shiraz should taste similar in style.",
+     "Malbec is full-bodied with dark plum and blackberry flavours. It has good weight and some grip.",
+     "Ripe fruit flavour does not mean sugar. Malbec and Shiraz taste fruity, but almost all red wine is dry, which means not sweet."
+    ]
+   },
+   {
+    "id": "2-matching-grapes-to",
+    "title": "Matching grapes to the customer",
+    "points": [
+     "For someone who dislikes grippy wines or is new to red, suggest Gamay. It has very little tannin, so it feels smooth. Cabernet Sauvignon has plenty, so it feels firmer.",
+     "For someone who loves strong black tea and a grippy feel, suggest Cabernet Sauvignon. Its tannin gives that same drying grip.",
+     "When a customer wants something in the middle, suggest Merlot. Gamay is lighter, and Malbec and Shiraz are fuller. Alcohol is a clue too: a 14.5% bottle is usually bolder than a 12.5% one.",
+     "Match the wine's weight to the food. Pinot Noir suits roast chicken and grilled salmon, and Merlot suits a hearty family meal like meatloaf. If a customer asks which grape makes Rioja or Chianti, say Tempranillo and Sangiovese."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-french-and-italian",
+    "title": "French and Italian Place Names",
+    "points": [
+     "Many European labels name the place, not the grape. You have to know which grape goes with the place. Red Burgundy, from eastern France, is made from Pinot Noir.",
+     "Beaujolais is a French region. Its red wine is made from Gamay, so expect something light and fruity, with red berries and very little tannin (the grippy, drying feel).",
+     "Bordeaux, in France, is a blend led by Cabernet Sauvignon and Merlot. A blend is one wine made from more than one grape, mixed for balance of flavour, tannin and weight.",
+     "Chianti is a place in Tuscany, Italy, not a grape. Its reds are mainly Sangiovese. Barolo is a place in northern Italy, making bold, grippy reds from Nebbiolo.",
+     "Rioja is a famous region in northern Spain. Its reds are mostly Tempranillo, with medium weight and a little grip."
+    ]
+   },
+   {
+    "id": "3-new-world-reds",
+    "title": "New World Reds and Their Homes",
+    "points": [
+     "Old World means traditional European wine countries like France, Italy and Spain. New World means places like Australia, Argentina, Chile and the United States.",
+     "Australia is best known for Shiraz, a full, dark and bold red. France calls the same grape Syrah, so a French bottle will say Syrah.",
+     "Barossa Valley in Australia is famous for Shiraz. Expect dark fruit and plenty of weight, good with steak and barbecue.",
+     "Oregon, in the United States, is well known for Pinot Noir. Expect a light red with red berry flavours and very little tannin.",
+     "Chile is a major wine country in South America. It is known for Cabernet Sauvignon and Merlot, plus a few other reds."
+    ]
+   },
+   {
+    "id": "3-reading-the-words",
+    "title": "Reading the Words on the Label",
+    "points": [
+     "Riserva (Italian) and Reserva (Spanish) both mean the wine was aged longer before it was sold. They say nothing about the grape, and they do not mean sweet.",
+     "Vintage is the year the grapes were harvested. It is usually printed large on the label, so you can read it straight off the bottle.",
+     "Product of Chile, or any country, only says where the wine was made. It tells you nothing about quality or how the wine was made.",
+     "Red Blend means several red grapes were mixed into one wine. The front does not say which ones, so check the back label.",
+     "Dry means not sweet, which is true of nearly all reds. The drying, grippy feel in your mouth is tannin, which is a separate thing."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "4-matching-reds-to",
+    "title": "Matching reds to dishes",
+    "points": [
+     "Match the weight of the wine to the weight of the dish. Light food suits a light red, hearty food suits a medium or bold one.",
+     "Turkey, mushroom risotto and other gentle, earthy dishes suit a light red like Pinot Noir. A bold red would overpower them.",
+     "Pizza, vegetarian lasagna with cheese, grilled sausages and peppers, and spaghetti with rich meat sauce all suit a medium red. Sangiovese, the grape of Chianti, is the classic choice.",
+     "Beef chili and spicy ribs suit a bold, fruity red like Shiraz. Spicy food makes tannin taste bitter and sharp, so choose juicy fruit over very grippy wines.",
+     "Popcorn or a light snack with no real meal suits a smooth, fruity red like Merlot or Gamay. Strong tannin tastes harsh without rich food to soften it."
+    ]
+   },
+   {
+    "id": "4-gifts-crowds-and",
+    "title": "Gifts, crowds and compromises",
+    "points": [
+     "For someone who likes easy, fruity reds, give a Pinot Noir or a Gamay. They have red berry flavour and very little tannin.",
+     "For a crowd, pick a soft, fruity light or medium red like Merlot or Pinot Noir. Very grippy, heavy reds can put off guests who rarely drink red.",
+     "If one person eats steak and another eats chicken, suggest a medium red like Merlot or Tempranillo. It has enough weight for steak and is gentle enough for chicken.",
+     "For a casual picnic, suggest a light, fruity red like Gamay, served a bit cool. It needs no fuss, while heavy reds are less pleasant when hot."
+    ]
+   },
+   {
+    "id": "4-serving-buying-and",
+    "title": "Serving, buying and keeping",
+    "points": [
+     "Chill light reds like Gamay and Pinot Noir for about 20 minutes in the fridge, since they show fresh fruit best a little cooler. Bold reds like Cabernet need less chilling, because cold makes tannin taste harsher.",
+     "A fruity red like Shiraz served a little cool is more comfortable with spicy food, which makes alcohol taste hotter.",
+     "A standard bottle is 750 mL (25 oz), about five glasses. Plan on roughly half a bottle per person: three bottles for six guests.",
+     "For twelve guests having two glasses each, you need about 24 glasses, so five to six bottles.",
+     "To keep leftover red, put the cork or cap back in and store it in the fridge. Air and warmth dull the wine, so drink it within a day or two."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "5-reading-grapes-place",
+    "title": "Reading grapes, places and labels",
+    "points": [
+     "Gamay is a grape. Beaujolais is the French region where it grows, so a Beaujolais red is a light wine with red berry flavour.",
+     "Rioja is a Spanish region. Its red is built mainly on Tempranillo, a medium red, though some Rioja blends in other grapes.",
+     "Gamay and Pinot Noir are different grapes. They are alike because both are light and smooth, with red berry flavour and little tannin.",
+     "Alcohol on the label is a clue to weight. Around 12.5% points to a lighter red, so a Gamay at that level sends one clear message.",
+     "Around 14.5% or higher usually means a fuller, bolder red, because alcohol adds weight. A 15% bottle will taste heavy, not light."
+    ]
+   },
+   {
+    "id": "5-light-medium-or",
+    "title": "Light, medium or bold: what to say",
+    "points": [
+     "Pinot Noir is light in body and soft, with little tannin. It can taste thin beside a Cabernet, but that is its normal style, not a fault.",
+     "For a newcomer, Merlot is gentler than Cabernet. It is a medium red with less tannin, the drying grip you feel on your gums.",
+     "For something between Pinot Noir and big Cabernet, offer Merlot, Sangiovese or Tempranillo. They are the medium reds, with plum, cherry and a little grip.",
+     "Dry means not sweet. Shiraz tastes jammy because the fruit is ripe, but it is dry. The grip in a Cabernet is tannin, not sweetness.",
+     "To go lighter than Malbec, Shiraz or Cabernet, suggest Pinot Noir or Gamay. Syrah is just Shiraz under its French name, so it will not be lighter."
+    ]
+   },
+   {
+    "id": "5-matching-reds-to",
+    "title": "Matching reds to the dish",
+    "points": [
+     "Match the wine's weight to the food. Creamy chicken or creamy mushroom pasta is not a heavy dish, so a light red like Pinot Noir suits it better than a bold one.",
+     "Rich, hearty dishes like lamb stew call for a fuller red such as Shiraz or Malbec. A light wine would taste thin beside them.",
+     "Tannin softens next to fat and protein. A Cabernet feels gentler with a fatty steak and harsher with a plain salad, which gives it nothing to relax against.",
+     "A very lean steak has little fat, so a big tannic red may still feel grippy. A medium red could be a kinder match.",
+     "For a crowd with mixed tastes, ask each person what they will eat and whether they like reds light and smooth or big and bold."
+    ]
+   }
+  ]
+ },
+ "white": {
+  "2": [
+   {
+    "id": "2-crisp-whites-pinot",
+    "title": "Crisp whites: Pinot Grigio, Sauvignon Blanc",
+    "points": [
+     "Pinot Grigio is among the lightest, crispest whites. It is mild and easy, with pear and lemon flavours, so few people dislike it. It is a safe pick for a big party.",
+     "Sauvignon Blanc is zesty, with grapefruit and fresh-cut grass flavours. It has high acidity, the mouth-watering freshness of lemon juice, so it tastes more tart and fresh than Moscato.",
+     "Sauvignon Blanc from France's Loire Valley is known for lemon-and-lime sharpness with a smoky, flinty edge, a mineral note a bit like struck stone.",
+     "Light, crisp whites suit light food. Pinot Grigio is a good match for a summer salad. Sauvignon Blanc goes well with oysters and shrimp, as its acidity works like a squeeze of lemon."
+    ]
+   },
+   {
+    "id": "2-richer-and-sweeter",
+    "title": "Richer and sweeter: Chardonnay, Moscato",
+    "points": [
+     "Chardonnay is a white grape. Merlot is a red grape, so only Chardonnay is used for white wine. Chardonnay can be fuller and rounder than Pinot Grigio.",
+     "Oaked Chardonnay, aged in barrels, tastes of vanilla and toast, and feels rich and creamy. Pinot Grigio, Sauvignon Blanc and Moscato are not usually made that way.",
+     "Oaked Chardonnay is made dry, meaning not sweet. It suits a customer who wants a rich, round wine but dislikes sugary ones.",
+     "Moscato is a light, sweet, fruity white that is easy to sip on its own. It is not oaked and not a heavy wine. Its sweetness makes it a good match for dessert like fruit tart."
+    ]
+   },
+   {
+    "id": "2-riesling-gewurztrami",
+    "title": "Riesling, Gewürztraminer, and serving",
+    "points": [
+     "Dry just means not sweet. Most whites are dry, and they can still taste fruity and fresh.",
+     "Riesling is made in styles from bone dry to quite sweet. If a customer finds one bottle sweeter than another, check the label or ask a coworker to find the style they prefer.",
+     "Gewürztraminer is a very aromatic white, known for rose petal, lychee and spice. It is perfumed rather than crisp and lean.",
+     "White wine has little or no tannin, the drying feel in your mouth, because tannin comes mostly from grape skins and whites are made without them.",
+     "Serve whites cold, after a couple of hours in the fridge. If guests are coming soon, a bucket of ice and water chills a bottle much faster than the fridge."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-sparkling-wine-label",
+    "title": "Sparkling Wine Label Words",
+    "points": [
+     "Brut is a dry style of sparkling wine. It is not sweet. Extra Brut has even less sugar, so it is the driest of the common labels.",
+     "Demi-Sec means medium sweet, even though sec means dry in French. For a customer who wants a bit of sweetness, point to Demi-Sec.",
+     "Put the labels in order from driest to sweetest: Extra Brut, then Brut, then Demi-Sec. If two bottles say Brut and Demi-Sec, the Demi-Sec is sweeter.",
+     "Blanc de Blancs is French for white of whites. It means a sparkling wine made only from white grapes, and in Champagne that is usually Chardonnay.",
+     "Prosecco is a sparkling white from Italy. It is light and fruity, with apple and pear flavours, and it suits casual toasts."
+    ]
+   },
+   {
+    "id": "3-french-and-italian",
+    "title": "French and Italian White Places",
+    "points": [
+     "White Burgundy comes from the Burgundy region of France and is made from Chardonnay. The bottle often shows only the place name, not the grape.",
+     "Chablis is a northern part of Burgundy. Its white wine is Chardonnay, known for a crisp, clean style that is usually not oaky.",
+     "Sancerre is a region in France's Loire Valley. Its white wine is made from Sauvignon Blanc, so expect it zesty, dry and fresh.",
+     "White Bordeaux is mostly Sauvignon Blanc, often blended with Sémillon (a softer white grape). It is usually dry and fresh.",
+     "Northern Italy is the best-known home of Pinot Grigio, usually light and crisp. Versions from other places can be fuller and fruitier. Pinot Gris, the same grape, is often seen in Alsace, France."
+    ]
+   },
+   {
+    "id": "3-germany-portugal-spa",
+    "title": "Germany, Portugal, Spain, and Sweet Terms",
+    "points": [
+     "Trocken is German for dry. Look for it on a Riesling label when a customer wants a Riesling that is not sweet.",
+     "Kabinett is a German ripeness level for light Rieslings, often slightly sweet. Spätlese means late-picked, riper grapes, giving a fuller wine that can be off-dry (a little sweet) or dry. Auslese is riper still and usually sweeter.",
+     "Late harvest means the grapes hung on the vine longer, so they hold more sugar. The wine is sweeter and good with desserts or cheese.",
+     "Sur lie means the wine rested on the dead yeast left after fermentation. This gives a creamy, fuller feel and a bready note.",
+     "Vinho Verde is a light, zesty Portuguese white, low in alcohol and sometimes slightly fizzy. Albariño is a fresh, citrusy Spanish white from the coast of Galicia, and it suits shellfish and fish."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "4-matching-white-wine",
+    "title": "Matching white wine to dishes",
+    "points": [
+     "Acidity is the mouth-watering freshness you get from a squeeze of lemon. Zesty Sauvignon Blanc has lots of it, so it suits goat cheese, brie and fresh salty cheese platters.",
+     "Fried food and lemony dishes need a wine with matching acidity. Zesty Sauvignon Blanc cuts through fish and chips like a squeeze of lemon and keeps up with lemon chicken.",
+     "Sushi is delicate, so pick a crisp, light, dry white like Pinot Grigio. A rich, oaky wine would swamp the fish.",
+     "Fuller whites have enough weight for heartier food. Chardonnay stands up to burgers and sausages from the grill, and a rich, round Chardonnay suits a turkey dinner and its creamy sides."
+    ]
+   },
+   {
+    "id": "4-sweet-spicy-and",
+    "title": "Sweet, spicy and dessert pairings",
+    "points": [
+     "A little sweetness cools chili heat. Off-dry Riesling, meaning slightly sweet, calms a hot curry or spicy wings, while very dry whites can make the heat feel stronger.",
+     "A wine should be at least as sweet as the dessert. A sweet Moscato goes with fruit tart, and dry whites taste sour next to sugar.",
+     "Before dinner, offer a crisp, light, dry white as an aperitif, a drink to sip before eating. It wakes up the appetite, while rich or sweet wines are filling.",
+     "Sweet and aromatic wines can be a hit with the right food, but they suit fewer people than dry ones, so use them only when the dish calls for them."
+    ]
+   },
+   {
+    "id": "4-crowds-gifts-and",
+    "title": "Crowds, gifts and serving whites",
+    "points": [
+     "For a big party or a gift, choose a crisp, dry, crowd-friendly white, or a Chardonnay or Sauvignon Blanc. Very sweet or very oaky wines divide a crowd.",
+     "Crisp, light whites taste best well chilled, after a couple of hours in the fridge. Rich whites like buttery Chardonnay show more flavour lightly chilled, so take them out a few minutes early.",
+     "In a hurry, put the bottle in a bucket of ice and cold water for 20 to 30 minutes. For a picnic, pack it in a cooler with ice. A towel or open window barely cools it.",
+     "An ice cube in a glass on a hot day is fine for a casual drink. It keeps the wine cold, with only a little watering down.",
+     "Everyday whites do not need to breathe or be decanted, which means poured into another container. Just chill and pour."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "5-matching-grapes-to",
+    "title": "Matching grapes to taste",
+    "points": [
+     "Sauvignon Blanc is crisp: fresh, zesty and high in acidity, the mouth-watering lift you get from lemon. It is dry like Pinot Grigio but louder, with grapefruit and fresh-cut grass.",
+     "Pinot Grigio is mild, light and dry, so it suits most tastes. It is a safe party bottle, especially when some guests dislike sweet wine.",
+     "Body is how heavy or full a wine feels in the mouth. Oaked Chardonnay has more body than Pinot Grigio, and is creamier and rounder.",
+     "Moscato, Gewürztraminer and late-harvest wines (made from grapes picked extra ripe) lean sweet. Gewürztraminer is perfumed, so it is not a close match for Grigio. Pinot Gris is the grape that matches Grigio.",
+     "Moscato is often made light in alcohol, a little sweet and fruity. That is why it is easy to sip and does not feel strong."
+    ]
+   },
+   {
+    "id": "5-chardonnay-oak-and",
+    "title": "Chardonnay, oak and dryness",
+    "points": [
+     "Chardonnay runs from crisp and unoaked to rich and buttery. The butter, vanilla and toast come from ageing in oak barrels, not from the grape itself.",
+     "If a customer says Chardonnay is always heavy and buttery, offer an unoaked bottle. It is crisp and clean, and a good next step for a Grigio drinker.",
+     "For a white that is dry but soft and full, not sharp, suggest an oaked Chardonnay. Oak gives a creamy, round feel, and most Chardonnay is dry.",
+     "Fruity does not mean sweet. Fruit flavours and smells are separate from sugar, and a dry Sauvignon Blanc can smell of grapefruit with no sugar at all.",
+     "Off-dry on a label means a touch of sweetness remains. It softens the wine without making it a dessert wine."
+    ]
+   },
+   {
+    "id": "5-answering-worries-an",
+    "title": "Answering worries and pushback",
+    "points": [
+     "Unsure what to suggest? Ask first whether they like it crisp, rich or a little sweet. Taste style points to the right bottle.",
+     "If white wine tastes too sour, that is acidity. Suggest a mild Pinot Grigio or a lightly sweet Riesling, which feel softer than zesty, sharp wines.",
+     "Pairing: a little sweetness goes nicely with salty ham. Rich, creamy chowder wants a fuller Chardonnay. Fish and chips wants a zesty Sauvignon Blanc, since acidity cuts fried richness like lemon.",
+     "Cold dulls the sense of sweetness and keeps a wine fresh. An ice cube chills fast but waters the wine down a little, so a couple of hours in the fridge is better.",
+     "An open white fades over days as air dulls its fruit and freshness. Keep it cold with the stopper in, and finish it within a few days."
+    ]
+   }
+  ]
+ },
+ "sparkling": {
+  "2": [
+   {
+    "id": "2-grapes-behind-champa",
+    "title": "Grapes behind Champagne and Cava",
+    "points": [
+     "Champagne is made mainly from Chardonnay, Pinot Noir and often Pinot Meunier. Chardonnay is lighter and more citrusy. Pinot Noir adds fuller body and a red-berry taste.",
+     "Pinot Noir and Pinot Meunier are dark-skinned, red grapes. The juice is pressed off the skins quickly, so it stays clear and the wine comes out white or pale.",
+     "Pinot Meunier adds fruitiness to Champagne blends. So yes, a customer who drinks only red wine can try Champagne, because red grapes are in it.",
+     "Cava is traditionally made from three Spanish white grapes: Macabeo, Parellada and Xarel-lo. Together they give a crisp, dry, lightly earthy wine.",
+     "For a lemony, fresh, light Cava, point to Macabeo, the main grape. Xarel-lo adds body and an earthy, savoury edge."
+    ]
+   },
+   {
+    "id": "2-prosecco-muscat-and",
+    "title": "Prosecco, Muscat and other places",
+    "points": [
+     "Prosecco is made mainly from Glera, a white grape grown in northeast Italy. It gives the light, fresh pear and apple taste customers like.",
+     "Muscat is the grape for a customer who wants peaches and flowers. It is the grape behind Moscato d'Asti, and other sparkling grapes taste crisper and drier.",
+     "Franciacorta is a sparkling wine from northern Italy made by the traditional method, with the bubbles formed in the bottle. It tastes fine and toasty, not light like Prosecco.",
+     "Sekt is sparkling wine from Germany or Austria. Like Champagne and Cava, the name tells you where the bottle comes from.",
+     "Spumante is Italian for fully sparkling. Frizzante means lightly sparkling, a softer prickle than a full sparkler. The word tells you how bubbly the bottle is."
+    ]
+   },
+   {
+    "id": "2-reading-style-words",
+    "title": "Reading style words on labels",
+    "points": [
+     "Blanc de Blancs means white from whites: only white grapes, which in Champagne is Chardonnay. It usually tastes light, citrusy and elegant, like a young Prosecco.",
+     "Blanc de Noirs means white from blacks: a white sparkling wine made from dark-skinned grapes like Pinot Noir. It tastes fuller and fruitier.",
+     "Rosé is the word for pink sparkling wine. It is made with red grapes and often tastes of strawberry and raspberry. Pink does not mean sweet, and many rosés are Brut, so check the sweetness word.",
+     "Extra Brut is even drier than Brut, with very little sugar. It suits customers who really dislike sweetness. Doux is the sweetest style, like a dessert wine.",
+     "For crisp and citrusy, not toasty, suggest a young Prosecco or a Blanc de Blancs. Toasty notes come from long ageing, so skip the aged styles."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-where-sparkling-wine",
+    "title": "Where sparkling wines come from",
+    "points": [
+     "Champagne is a region in northeast France, not a grape. Only sparkling wine from there can use the name. It is made from Chardonnay, Pinot Noir and Pinot Meunier grapes.",
+     "Prosecco, Asti and Lambrusco are all Italian. Cava is Spanish, Crémant is French and Sekt is German. Each is a local name for bubbly made outside Champagne.",
+     "Asti and Moscato d'Asti come from Piedmont, in northwest Italy. Asti is a town there. These wines are sweet and peachy.",
+     "Prosecco is made mostly from Glera, a white grape grown in northeast Italy. Glera gives Prosecco its light, fruity pear and apple taste."
+    ]
+   },
+   {
+    "id": "3-reading-italian-and",
+    "title": "Reading Italian and Spanish labels",
+    "points": [
+     "Spumante is Italian for fully sparkling. Frizzante means lightly sparkling, with gentler fizz. Frizzante is a good pick for a customer who wants soft bubbles.",
+     "Prosecco Superiore comes from a smaller area of top-rated hillside zones in the Prosecco region. It usually costs a bit more than basic Prosecco.",
+     "Charmat, or tank method, means the second fermentation (the step that makes the bubbles) happens in a big sealed tank, not in each bottle. It keeps fresh, fruity flavours and is common for Prosecco.",
+     "On Cava, Reserva and Gran Reserva mean longer ageing on the lees, the leftover yeast cells, in the bottle. Gran Reserva is longer still. This adds toasty, richer flavours.",
+     "Lambrusco is a lightly sparkling red wine from Emilia-Romagna in Italy. It comes in dry and sweet styles, so check the sweetness word on the label."
+    ]
+   },
+   {
+    "id": "3-champagne-words-and",
+    "title": "Champagne words and sweetness levels",
+    "points": [
+     "Vintage means all the grapes came from one year's harvest, and the year is shown on the label. Non-vintage bottles blend wines from different years.",
+     "Blanc de Blancs means white of whites: white wine made only from white grapes, usually light and crisp. Blanc de Noirs means white from blacks: dark-skinned grapes pressed quickly so little colour gets in.",
+     "Rosé means pink. Sparkling rosé gets its colour from a little red wine blended in, or from brief contact with dark grape skins. It can be dry or sweet.",
+     "From driest to sweetest: Brut Nature (also called Zero Dosage, almost no added sugar), Extra Brut, Brut, Extra Dry, Demi-Sec, then Doux.",
+     "Doux is French for sweet and is the sweetest level. It is rarely seen. Demi-Sec is also on the sweet side."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "4-matching-bubbly-to",
+    "title": "Matching bubbly to food",
+    "points": [
+     "Salty and fried food loves dry bubbly. Crisp acidity (the mouth-watering freshness) and fizz cut through oil and grease, so chips, calamari, nuts and cured meats taste fresh with every bite.",
+     "For fried calamari, fries, fish and chips, or salty nuts and cured meats, suggest a dry Brut. A dry Prosecco or Cava is a good, affordable pick for casual takeout.",
+     "Oysters are salty and delicate. The classic match is a very dry Brut, because its crisp acidity tastes clean with the briny flavour. Sweet wines overwhelm them.",
+     "Rich, creamy food like brie feels heavy in the mouth. Bubbles and acidity refresh it, so suggest a dry Brut, a Brut Cava or a Champagne for a cheese board.",
+     "Spicy takeout like Thai or Indian works with bubbly. Choose a lightly sweet style such as Extra Dry or Demi-Sec, because a little sugar cools the heat. Very dry wine makes spice feel hotter."
+    ]
+   },
+   {
+    "id": "4-dessert-and-sweet",
+    "title": "Dessert and sweet-tooth choices",
+    "points": [
+     "With dessert, the wine should be at least as sweet as the food. A dry Brut tastes sharp, thin and sour next to sugar.",
+     "For a fruit tart or a lemon tart, suggest Demi-Sec, a sweet style that is a touch sweeter than the dessert. Asti is another sweet choice that works.",
+     "Some customers say they hate dry wine. Point them to Demi-Sec or Asti, which are sweet and soft. Brut and Cava are dry and would taste sharp to them.",
+     "If a customer is buying for a host and doesn't know their taste, Brut is the safe pick. It is the most common style, and most people like dry sparkling."
+    ]
+   },
+   {
+    "id": "4-crowds-cost-carrying",
+    "title": "Crowds, cost, carrying and keeping",
+    "points": [
+     "A standard 750 mL (25 oz) bottle pours five to six flutes. For 20 guests with one glass each, that means about four bottles.",
+     "For a casual barbecue or a big crowd, suggest Prosecco or Cava. They give real bubbles at a friendly cost, while Champagne is the most expensive and wasted on a casual party.",
+     "For sparkling punch or mimosas, use an inexpensive dry Prosecco or Cava. Juice and fruit hide delicate flavours, so a fine bottle would be wasted.",
+     "Sparkling wine is best very cold. For a picnic, pack it in a cooler with ice, because a warm bottle foams over when opened.",
+     "To save leftover bubbly, seal it with a sparkling wine stopper, which clamps tight to hold the gas in, and refrigerate it. The cold keeps the gas dissolved, so it stays lively for a day or two."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "5-reading-the-sweetnes",
+    "title": "Reading the sweetness words",
+    "points": [
+     "Sparkling wine is not always sweeter than regular white wine. Many bottles are dry, and the sweetness word on the label tells you which kind you have.",
+     "The dry family is Brut. Brut allows only a small amount of sugar added at the end, so it tastes dry.",
+     "Extra Brut is very dry. Brut Nature, sometimes called Brut Zero, has little or no added sugar, so it is the driest of all, even drier than Brut.",
+     "Demi-Sec sounds like half-dry, but it is noticeably sweet and still bubbly. Offer it to a customer who dislikes dry wine, and steer a customer who dislikes sweetness toward Brut."
+    ]
+   },
+   {
+    "id": "5-fizzy-levels-and",
+    "title": "Fizzy levels and Champagne labels",
+    "points": [
+     "Frizzante is Italian for lightly fizzy. A Prosecco marked Frizzante has fewer, softer bubbles than one marked Spumante, which is fully sparkling with more pressure and bigger foam.",
+     "Vintage on a Champagne label means all the grapes were harvested in one year, and that year is shown on the bottle.",
+     "Non-vintage Champagne blends grapes from several years. It is the usual style, and a vintage bottle is a step up for a special occasion.",
+     "Only sparkling wine from the Champagne region of France can be called Champagne. Other places use their own names for their bubbles."
+    ]
+   },
+   {
+    "id": "5-prosecco-cava-and",
+    "title": "Prosecco, Cava and Champagne compared",
+    "points": [
+     "Prosecco is not cheap Champagne. It is a different Italian wine with its own grape and method, and most of it gets its bubbles in a large tank.",
+     "The tank method keeps Prosecco light, fresh and fruity. That fresh fruit fades with time, so it is best drunk within a year or two of buying, not cellared.",
+     "Cava from Spain is closer to Champagne in how it is made. It gets its bubbles from the same second fermentation inside the bottle, called the traditional method.",
+     "That is why Cava tastes drier and a little toasty, while Prosecco tastes of pear and apple. If a customer wants something Champagne-like on a budget, point to Cava."
+    ]
+   }
+  ]
+ },
+ "rose": {
+  "2": [
+   {
+    "id": "2-red-grapes-behind",
+    "title": "Red grapes behind rosé",
+    "points": [
+     "Every rosé comes from red grapes. Grapes that are white, like Chardonnay, Sauvignon Blanc and Riesling, cannot make rosé. Pinot Noir is the red grape for light cherry and raspberry flavours.",
+     "Cinsault is a red grape often blended into dry rosé. It adds light body, fresh fruit and a floral note, so it is a good thing to see on a back label.",
+     "Merlot rosé is soft and smooth, with plum and red cherry. Pinot Noir rosé is lighter and tastes of cherry and raspberry.",
+     "Syrah is known for a peppery note. In rosé it gives red berry fruit, a little spice and slightly more weight, so it suits a customer who wants more body.",
+     "Mourvèdre rosé is still dry but fuller, with a savoury, spicy edge and red berry and herb notes. It is richer than the lightest styles."
+    ]
+   },
+   {
+    "id": "2-rose-by-country",
+    "title": "Rosé by country and label word",
+    "points": [
+     "Provence is a place, not a grape. It is a region in the south of France famous for pale, dry, crisp rosé.",
+     "Provence rosé is usually a blend of Grenache, Cinsault and Syrah. These grapes give the light colour, red fruit and crisp feel.",
+     "Rosato is the Italian word for rosé and rosado is the Spanish word. Both are the same pink wine made from red grapes, just labelled in another language.",
+     "Sangiovese is Italy's best-known red grape. Its rosé is dry and fresh, with cherry and strawberry flavours.",
+     "Tempranillo is Spain's main red grape. Its rosé is usually dry and fruity, with strawberry and a touch of spice, often deeper in colour. Grenache rosé is fruity too, with ripe red berries."
+    ]
+   },
+   {
+    "id": "2-matching-rose-to",
+    "title": "Matching rosé to what they like",
+    "points": [
+     "For a customer who likes Pinot Grigio or Sauvignon Blanc, suggest a pale, dry, crisp rosé in the Provence style. It has the same light, citrusy freshness, with a touch of red berry.",
+     "Sweet blush styles taste much softer and sweeter than Pinot Grigio, so they are not a close match for that customer.",
+     "For someone who likes round, rich Chardonnay, suggest a fruitier, deeper-coloured rosé from a warmer place. It has more body and ripe fruit, closer to a fuller white than a tart pale one.",
+     "A customer who likes fruity reds like Grenache will enjoy a deeper pink rosé with ripe berry flavours. Syrah is another good pick for more weight and spice.",
+     "Rosé also comes with bubbles. Sparkling rosé is made in many places, including rosé Champagne, Prosecco style and Spanish Cava, and it is usually dry or off-dry (just slightly sweet)."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-rose-places-on",
+    "title": "Rosé places on the map",
+    "points": [
+     "A place name on a label tells you where the grapes were grown. Côtes de Provence and rosé de Provence both mean the wine comes from Provence, in southern France, known for pale, dry rosé.",
+     "Tavel is a well-known area in southern France that makes only rosé. It is dry and often deeper in colour than Provence rosé.",
+     "The Loire Valley in France makes many rosés. Rosé d'Anjou comes from there and is usually lightly sweet. Sancerre, a village there, is best known for white wine but also makes a dry rosé.",
+     "Cerasuolo d'Abruzzo is a deep pink Italian rosé from Abruzzo. Its name comes from the Italian word for cherry, for its cherry-pink colour.",
+     "Garnacha is a red grape widely grown in Spain, called Grenache in France. It often makes fruity rosé tasting of strawberry and raspberry."
+    ]
+   },
+   {
+    "id": "3-one-pink-wine",
+    "title": "One pink wine, many languages",
+    "points": [
+     "Rosé, rosado and rosato all mean the same thing: a pink wine made from red grapes. Rosado is Spanish and rosato is Italian, so they are not different kinds of wine.",
+     "If a customer wants Spanish rosé, tell them to look for rosado. Tinto means red wine and blanco means white, so those are not pink.",
+     "Saignée means bled in French. Rosé de Saignée is made by drawing off some pink juice early from a tank of red wine and making it into rosé.",
+     "Spumante is the Italian word for sparkling. A rosé spumante has bubbles, so it is not the same as a regular still rosé.",
+     "The year on the label is the vintage, the year the grapes were harvested. For rosé, a recent year usually means a fresher wine."
+    ]
+   },
+   {
+    "id": "3-sweet-dry-and",
+    "title": "Sweet, dry and the numbers",
+    "points": [
+     "Dry means not sweet. A dry rosé can still taste fruity, but there is little or no sugar you can taste. A bottle marked dry will not taste sweet.",
+     "Sec is French for dry, so a still wine marked sec is not sweet. Careful: on sparkling wine, sec actually means medium-sweet.",
+     "Brut on a sparkling wine means dry, so a brut rosé tastes crisp, not sugary. Brut Nature has no sugar added at all, the driest style, perfect for someone wanting bone-dry fizz.",
+     "Pink Moscato is a sweet, soft pink wine. Provence rosé, Tavel and most dry rosado styles are not sweet.",
+     "The number with a percent sign is the alcohol by volume, or ABV, which shows how much alcohol is in the wine. Most rosé sits in a similar range to other table wines."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "4-chilling-and-keeping",
+    "title": "Chilling and keeping rosé cold",
+    "points": [
+     "Serve rosé cold, about the same as white wine, straight from the fridge. Cold keeps it crisp and fresh, and a warm rosé tastes flat and dull.",
+     "A bottle needs about two or three hours in the fridge to get properly cold, so tell customers to chill it before dinner.",
+     "In a hurry, put the bottle in a bucket of ice and cold water. The water touches the whole bottle, so it chills in about 20 to 30 minutes, faster than ice alone.",
+     "Avoid the freezer. A forgotten bottle can freeze and push out the cork. For a party, a tub of ice and water also keeps bottles cold all day, even on a hot day.",
+     "If a rosé tastes flat and dull, it is probably too warm, not spoiled. Chill it well and try again, since the crisp fruit often comes back."
+    ]
+   },
+   {
+    "id": "4-serving-glasses-and",
+    "title": "Serving, glasses and how much",
+    "points": [
+     "No special glass is needed. A regular wine glass or a white wine glass works well, and it lets the fruity smells reach your nose.",
+     "Fill the glass only about a third. Pouring small amounts keeps the wine cold in the glass instead of warming while it sits.",
+     "A standard bottle is 750 mL (25 oz) and pours about five glasses. Plan roughly half a bottle per guest, so 12 people need about 5 to 6 bottles.",
+     "Leftover rosé is fine. Recork it, put it back in the fridge, and drink it within a day or two, since cold slows the loss of fresh fruit flavour.",
+     "Screw cap or cork, either is fine for a rosé you will drink this week. Both keep a young rosé fresh, and a screw cap is easy to open at a picnic."
+    ]
+   },
+   {
+    "id": "4-matching-rose-with",
+    "title": "Matching rosé with food and gifts",
+    "points": [
+     "Dry rosé is light and fresh with a little red berry fruit. It suits pizza, grilled shrimp and other seafood, and sushi, where a crisp wine will not overpower delicate fish.",
+     "With a green salad and lemon dressing, choose a dry, crisp rosé with citrus notes. Acidic dressing needs a wine with matching freshness, and a sweet wine would taste flat.",
+     "On a cheese plate, pair dry rosé with fresh, soft cheeses like goat cheese or mozzarella. Very strong cheeses would overpower its delicate fruit.",
+     "With sweet dishes like fruit salad, the wine should be as sweet or sweeter, or it tastes sour. Suggest a sparkling rosé or a lightly sweet one.",
+     "For a hostess gift, a dry rosé from this year is a safe, crowd-pleasing choice. Rosé does not improve with age, so the most recent year is best."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "5-colour-sugar-and",
+    "title": "Colour, Sugar and Alcohol Percentage",
+    "points": [
+     "Colour does not tell you sweetness. Sweetness depends on how much sugar is left in the wine, so a pale rosé can be sweet and a deep pink one can be dry.",
+     "If a customer asks which of two bottles is drier, say you cannot tell by looking. Read the label or ask which style it is.",
+     "The percentage on the label is alcohol, not sweetness. A 13% bottle is not sweeter than an 11% one, so just ask whether they want dry or sweet.",
+     "Colour comes from the red grape variety and how long the skins soaked in the juice. A longer soak gives a deeper shade, and neither one shows quality or sweetness.",
+     "If someone got a sweet pale rosé last time, tell them pale does not mean sweet. Asking staff or checking for a dry label is the only reliable way."
+    ]
+   },
+   {
+    "id": "5-dry-sweet-and",
+    "title": "Dry, Sweet and Who Drinks It",
+    "points": [
+     "Most rosé is dry. A syrupy pink wine was probably a sweet blush, such as White Zinfandel or pink Moscato, which are soft and sweet.",
+     "For a customer who hates sweet wine, or a friend who only drinks dry, suggest a pale, crisp Provence-style rosé. It is dry, with strawberry and citrus flavours.",
+     "Rosé tastes of red berries and melon, with the crisp freshness of a white. It has little grip because the skins touch the juice only briefly.",
+     "Pink does not mean girly. Dry rosé is a serious, crisp wine, and wine lovers of all kinds choose it, men included.",
+     "Rosé is made to be drunk young, within a year or two of the year on the label. A bottle that is a few months old is not too young, it is at its best."
+    ]
+   },
+   {
+    "id": "5-serving-storing-and",
+    "title": "Serving, Storing and Pairing Rosé",
+    "points": [
+     "Serve rosé cold, like a white. Warm rosé tastes flat, so a bottle from the cupboard should be chilled first. For tomorrow's lunch, put it in the fridge today.",
+     "Decanting means pouring wine into another container to let it air. It helps some reds, but rosé has little tannin, so just chill it and pour.",
+     "Heat and light dull rosé's fresh fruit flavours. Pick a bottle from a cooler spot, not one that has sat in the sun.",
+     "Dry rosé suits grilled chicken and vegetables, charcuterie (cured meats), cheese, and green salad with goat cheese. Very sweet wines clash with salty meat and salad.",
+     "Rosé is not only for summer. Its freshness and berry fruit work well with turkey, stuffing and cranberry, so it suits a cold January evening or a holiday dinner."
+    ]
+   }
+  ]
+ },
+ "fortified": {
+  "2": [
+   {
+    "id": "2-port-places-grapes",
+    "title": "Port: places, grapes and reds",
+    "points": [
+     "Port comes from the north of Portugal. Sherry comes from the south of Spain. The two countries are neighbours, which is why people mix them up.",
+     "Port is made from Portuguese grapes such as Touriga Nacional, not Cabernet or Merlot. Those grapes give port its own deep, dark-fruit flavour.",
+     "Ruby port is aged briefly, so it stays deep red-purple and tastes of fresh blackberries and dark berries. It is the young, fruity style.",
+     "Vintage port comes from the grapes of one outstanding year and is bottled young. It stays dark and rich with black fruit, so it suits a guest wanting something special."
+    ]
+   },
+   {
+    "id": "2-port-tawny-and",
+    "title": "Port: tawny and white styles",
+    "points": [
+     "Tawny port is aged in wood, so it turns brownish and tastes nutty and caramel-like. Longer ageing makes it smoother and nuttier.",
+     "A tawny labelled 10 Year Old is a blend that tastes like an average of about ten years in wood. It is a taste guide, not the exact age of every drop.",
+     "Colheita (say col-YAY-ta) is a tawny port made from the grapes of a single year and aged in wood for at least seven years. It tastes nutty and caramel-like.",
+     "White port is made from white grapes, not from ruby port with the colour removed. Colour comes from grape skins. It can be dry or sweet, so check the label.",
+     "Dry white port is often served chilled."
+    ]
+   },
+   {
+    "id": "2-sherry-dry-styles",
+    "title": "Sherry: dry styles and grapes",
+    "points": [
+     "Palomino is the white grape behind nearly all dry sherry. Pedro Ximenez is the other main grape, used for the very sweet styles.",
+     "Fino is made from Palomino and aged under a protective layer of yeast. It is pale, bone-dry and tangy, with almond and lemon flavours and a salty edge.",
+     "Serve Fino well chilled, like a crisp dry white. It is a classic before a meal and matches salted almonds and olives. Manzanilla (man-za-NEE-ya) is a pale, very dry, fresh sherry with a salty tang, close to Fino.",
+     "Amontillado starts like Fino, then ages longer. It turns amber and nutty, and is richer but still mostly dry. It suits soup, mushrooms and savoury food, not most desserts.",
+     "Palo Cortado is a rarer sherry, amber and nutty, between Amontillado and Oloroso in style. It is darker and richer than Fino, not like it."
+    ]
+   },
+   {
+    "id": "2-sherry-the-sweet",
+    "title": "Sherry: the sweet and the rich",
+    "points": [
+     "Pedro Ximenez, often written PX, is a white grape dried in the sun until raisin-like. The drying concentrates the sugar.",
+     "PX sherry is very sweet, thick and almost black, with raisin, toffee and syrup flavours. It is a sherry, made from the grape of the same name.",
+     "Serve PX in a small pour, because it is so rich. It is also lovely poured over vanilla ice cream, where it tastes of raisins and caramel.",
+     "Darker sherries are richer and sweeter than the pale ones. If a customer wants light, crisp and salty, point them to Fino or Manzanilla instead."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-where-each-fortified",
+    "title": "Where each fortified wine comes from",
+    "points": [
+     "Sherry is the Spanish fortified wine. It is made around the town of Jerez in Andalusia, in southern Spain, and the word sherry is an English version of Jerez.",
+     "Port and Madeira are both Portuguese, but they are different wines. Port comes from the Douro Valley on the mainland. Madeira is made on the island of Madeira, out in the Atlantic.",
+     "Marsala is a fortified wine from Sicily in Italy. It is not sherry, though it is made in a similar way.",
+     "Fino is not Portuguese. It is a style of sherry made in Spain, the driest and palest kind.",
+     "Vermouth is wine flavoured with herbs. For a classic Martini, suggest dry vermouth, which is pale and not sweet. Sweet vermouth, often red, goes in drinks like the Manhattan."
+    ]
+   },
+   {
+    "id": "3-reading-a-sherry",
+    "title": "Reading a sherry label",
+    "points": [
+     "Palomino is the white grape behind most sherry, including Fino and Manzanilla. Pedro Ximénez, often shortened to PX, is dried in the sun to concentrate its sugar and makes very sweet, dark, syrupy sherry.",
+     "Dry on a label means little or no sugar is left, so the wine does not taste sweet. Fino, Manzanilla and Amontillado are typical dry sherries.",
+     "Manzanilla is a pale, bone dry sherry, much like Fino, from the seaside town of Sanlúcar de Barrameda. Many people notice a slightly salty tang.",
+     "Oloroso is aged with air contact, so it is dark with walnut flavours and a fuller body than Fino. Fino is protected from air, so it stays pale and sharp.",
+     "Oloroso is naturally dry unless the label says sweet. Cream sherry is a separate, sweetened style, often made by blending in sweet wine, so do not treat the two as the same."
+    ]
+   },
+   {
+    "id": "3-reading-port-and",
+    "title": "Reading port and Madeira labels",
+    "points": [
+     "Ruby port is young and keeps a deep, bright red colour. Tawny port turns brownish and orange as it ages in wooden barrels. Reserve Ruby is a selected, better quality ruby, not an older one.",
+     "An age on a tawny, such as 10, 20, 30 or 40 years, is the average age of the wines blended together. Some are younger and some older, so not every drop is that old.",
+     "Vintage port is made from the grapes of one single year that was declared excellent. It is bottled young and matures in the bottle.",
+     "Quinta is the Portuguese word for a wine estate or farm. Single Quinta on a port label means the grapes came from that one property only.",
+     "Rainwater on a Madeira label is a style name for a pale, medium dry Madeira. No water is added, and it is a style, not a recipe."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "4-pairing-sherry-and",
+    "title": "Pairing sherry and port with food",
+    "points": [
+     "Fino is the driest, lightest sherry. It is crisp and a little salty, so it suits fish and seafood, like roast salmon. Sweet Cream sherry would clash with fish.",
+     "Tawny port tastes nutty, like caramel, because it is aged in wood. Those flavours echo a nut tart with caramel or a pecan pie.",
+     "Ruby port tastes of dark berries, which go well with chocolate cake. Fino is too dry and light to stand up to rich cake.",
+     "Sweet desserts need sweet drinks. Pour a splash of rich Cream sherry over bread pudding. Dry sherry would taste sharp against all that sugar."
+    ]
+   },
+   {
+    "id": "4-planning-the-evening",
+    "title": "Planning the evening: before and after",
+    "points": [
+     "Start a dinner with a chilled Fino sherry. A drink before the meal is called an aperitif. Fino is dry, light and a little salty, so it wakes up the appetite.",
+     "Tawny, Cream and Pedro Ximenez (PX) sherry are sweet. Save them for the end of the meal. PX is very dark and tastes of raisins.",
+     "For a big party, do not pour port all night. It is rich, sweet and strong, 15 to 20% alcohol. Offer a dry white or Fino early, and small port pours after dinner.",
+     "Bringing something to a friend's house after dinner? Port suits slow sipping with dessert, nuts or cheese. It also keeps for weeks once opened, so the host feels no pressure."
+    ]
+   },
+   {
+    "id": "4-gifts-serving-and",
+    "title": "Gifts, serving and cooking with sherry",
+    "points": [
+     "For a port lover or a 70th birthday, suggest an aged tawny port, ideally in a gift box. It is smooth and nutty, feels special, and keeps well once opened.",
+     "For a friend just starting with port, suggest a ruby. It is young, fruity and easy to like. Older tawny styles are more complex and suit people who know port.",
+     "Serve Fino well chilled, like a crisp white, in a small glass. Tawny is nicest slightly cool, not ice cold, because ice cold numbs its nutty flavours. A small wine or sherry glass works for sipping.",
+     "Store an open bottle of port re-corked, upright and in a cool spot. Less wine touches the air, so it stays pleasant for weeks.",
+     "Cook savoury sauces, like pork pan sauce, with a dry sherry such as Amontillado. Sweet fortified wines would make the sauce syrupy."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "5-port-and-sherry",
+    "title": "Port and sherry: clearing up mix-ups",
+    "points": [
+     "Port and sherry are separate wines. Port comes from Portugal and sherry from Spain, made differently from different grapes. Neither is an older or changed version of the other.",
+     "Port and sherry are not the only fortified wines. Fortified just means grape spirit was added, so Madeira and vermouth count too.",
+     "Cream sherry has no dairy in it. Cream is only the name of a very sweet, smooth, rich style, so it suits people who avoid milk.",
+     "Port is made by adding strong spirit mid-fermentation. The yeast, the tiny living thing that turns sugar into alcohol, stops working, so leftover grape sugar stays and port is sweet."
+    ]
+   },
+   {
+    "id": "5-matching-the-style",
+    "title": "Matching the style to the customer",
+    "points": [
+     "For a lighter, less syrupy port, suggest a tawny. Ageing in wood fades it to amber and softens it into a smooth, nutty drink. Ruby stays darker, fruitier and heavier.",
+     "Ruby port is bottled young to keep its fresh dark-berry flavour. It is made to be enjoyed soon, not kept for twenty years.",
+     "For someone who likes dry wine, Cream sherry is a poor pick because it is sweet on purpose. Fino or Manzanilla, both bone dry, will suit them better.",
+     "Pedro Ximenez is the sweetest sherry. Its grapes are dried until very sugary, giving a thick drink tasting of raisins. Cream is sweet but lighter.",
+     "Before a meal, offer a chilled, dry Fino, which wakes up the appetite. Cream is rich and heavy, so keep it for dessert."
+    ]
+   },
+   {
+    "id": "5-serving-strength-and",
+    "title": "Serving, strength and keeping",
+    "points": [
+     "Port has around 20% alcohol, while regular red wine is usually 12 to 14%. A small pour, about half a regular glass, is normal, and a small glass suits it well.",
+     "Opened port keeps for weeks in a cool, dark cupboard. A month on the shelf is safe, though flavours slowly fade, so it may taste a little tired.",
+     "A tawny can be lightly chilled if the customer likes it, but that is taste, not a need. Port does not have to go in the fridge.",
+     "A plain stopper cork can be pushed back in to reseal the bottle. It keeps port well for weeks.",
+     "Fino is pale and delicate, so it fades within days of opening. Keep it in the fridge and finish it quickly. Dark, sweet sherries last far longer."
+    ]
+   }
+  ]
+ },
+ "dessert": {
+  "2": [
+   {
+    "id": "2-fortified-wines-port",
+    "title": "Fortified wines: Port, Madeira, Sherry",
+    "points": [
+     "Port is a sweet, strong red wine from Portugal. Grape spirit is added while it is made, which keeps natural sugar in and lifts the alcohol to about 20 percent, versus 12 to 14 for most wines.",
+     "Because Port is so strong, pours stay small. Ruby Port is sweet with dark berry flavour, so it suits dark chocolate. Dry wine would taste sour next to it.",
+     "Tawny Port is aged in barrels, which gives nutty, caramel and dried fruit flavours. It is a favourite with nuts and caramel desserts.",
+     "Madeira is a fortified wine from an island. It tastes of roasted nuts and caramel, with sharp acidity, and the sweet styles are served after dinner.",
+     "Sherry can be dry, but Pedro Ximénez Sherry is thick and very sweet, like raisin syrup, with raisin and fig flavours. Banyuls, a sweet red from southern France made from Grenache, has dark fruit and cocoa notes for chocolate."
+    ]
+   },
+   {
+    "id": "2-sweet-whites-and",
+    "title": "Sweet whites and their grapes",
+    "points": [
+     "Sauternes is a sweet white from Bordeaux, France. A special mold concentrates the grapes. It is made mostly from Sémillon with some Sauvignon Blanc, and tastes of honey, apricot and orange peel.",
+     "Sauternes has sweetness and acidity, so it is a classic match for salty blue cheese. Point honey and apricot lovers to it.",
+     "Tokaji, the Hungarian sweet wine, is made mostly from Furmint, a white grape with high acidity. That freshness lifts its apricot and honey flavours.",
+     "Vidal icewine tastes of peach, apricot, pineapple and honey. Late harvest Gewürztraminer, a very aromatic grape, tastes of lychee, rose petal and ginger, with honey sweetness.",
+     "Riesling Spätlese from Germany is a late harvest style. Spätlese means late harvest, so the grapes are picked riper and the wine is fruity and often off-dry (lightly sweet) to sweet."
+    ]
+   },
+   {
+    "id": "2-italian-sweet-wines",
+    "title": "Italian sweet wines",
+    "points": [
+     "Moscato d'Asti is made from Muscat, since Moscato is the Italian name for that grape. It smells strongly of flowers, peach and grape.",
+     "Asti Spumante is a sweet sparkling wine made from Muscat. It is light and fruity, and often served with fruit desserts.",
+     "Brachetto d'Acqui is a light, slightly fizzy sweet red, low in alcohol. It tastes of strawberry and rose, and suits fruit and chocolate.",
+     "Recioto della Valpolicella is a sweet red made from grapes dried to concentrate their sugar. It tastes of cherry and chocolate.",
+     "Vin Santo is an amber sweet wine made from grapes dried on racks or hung up. It is nutty, and traditionally served with almond biscotti, which people dip in it."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-german-and-french",
+    "title": "German and French late harvest words",
+    "points": [
+     "Spätlese is German for late picking. The grapes hang longer and come in riper than normal, so a Spätlese Riesling can taste slightly sweet to quite sweet.",
+     "Vendange Tardive is French for late harvest. Tardive means late, so the grapes were picked late and extra ripe. It is most often seen on sweeter Alsace wines.",
+     "Eiswein is the German word for icewine. Eis means ice and Wein means wine. The grapes freeze on the vine and are picked frozen.",
+     "Riesling Eiswein is very sweet but bright, with peach, apricot and honey flavours, because Riesling has high acidity.",
+     "Beerenauslese is made from very ripe berries picked one by one. Trockenbeerenauslese uses grapes shrivelled almost like raisins on the vine, so their sugar is very concentrated."
+    ]
+   },
+   {
+    "id": "3-dried-grapes-and",
+    "title": "Dried grapes and sparkling labels",
+    "points": [
+     "Passito is an Italian word for wine made from grapes dried before pressing, often on mats or racks. Drying removes water and concentrates the sugar.",
+     "Vin Santo is a sweet Italian wine made from dried grapes. It is often served with biscotti, the hard Italian cookies.",
+     "Vin de Paille means straw wine in French. The grapes are dried on straw mats before pressing to concentrate their sugar.",
+     "On French sparkling wine, Doux means sweet and is the sweetest level, so it suits dessert. Demi-Sec means half dry but really tastes noticeably sweet, and works with lighter desserts.",
+     "Brut means dry on a sparkling label, so it is not sweet enough for cake. Sec also sounds dry but only means medium sweet."
+    ]
+   },
+   {
+    "id": "3-famous-sweet-wines",
+    "title": "Famous sweet wines and grapes",
+    "points": [
+     "Tokaji comes from the Tokaj region of Hungary and is one of the best-known sweet wines in the world. Sauternes is a sweet white from south of Bordeaux, France.",
+     "Port is a sweet wine from Portugal. Ruby Port is young, bright red and fruity with fresh berry flavours. Tawny Port is the one aged longer in barrels.",
+     "Muscat is a grape, not a place. It is grown in many countries, and its sweet wines smell floral and grapey, like orange blossom and ripe peach.",
+     "Moscato d'Asti is an Italian wine made from the Muscat grape. It is lightly fizzy, clearly sweet and low in alcohol, around 5 percent.",
+     "Moscato d'Asti is light and easy, so it is a friendly pick for beginners and for guests who like fizzy and sweet."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "4-matching-wine-to",
+    "title": "Matching wine to the dessert",
+    "points": [
+     "The wine should be at least as sweet as the dessert. Beside a sweet dish, a dry wine tastes thin and sour.",
+     "For very sweet desserts like pecan pie or chocolate lava cake, suggest a rich, very sweet wine such as icewine (made from grapes picked frozen).",
+     "Fresh strawberries and cream go well with a fruity, lightly sweet dessert wine, served well chilled. The wine still needs to be as sweet as the fruit and cream.",
+     "A sharp lemon tart is still a sweet dessert. Suggest a very sweet wine with good acidity, the fresh, mouth-watering quality that keeps it lively beside the tang.",
+     "For one wine to cover dessert and cheese, a sweet white like a late harvest works. Salty blue cheese is a classic partner, because the sweetness softens its sharpness."
+    ]
+   },
+   {
+    "id": "4-pours-crowds-and",
+    "title": "Pours, crowds and special guests",
+    "points": [
+     "Pour about 60 mL (2 oz) per person, a small glass. The wine is so rich and sweet that a little satisfies, especially after a big meal.",
+     "A half bottle is 375 mL, so it pours about six small glasses. Icewine often comes in bottles this size or smaller.",
+     "For a crowd, one small bottle is not enough. It covers six people at most, so a big party needs several bottles.",
+     "For a guest who wants little alcohol, suggest a half bottle with a very small pour in each glass. The rich taste still comes through.",
+     "For a diabetic guest, offer a small pour and let them decide. The wine is very concentrated in sugar, so they may decline or choose another drink."
+    ]
+   },
+   {
+    "id": "4-serving-keeping-and",
+    "title": "Serving, keeping and gifting",
+    "points": [
+     "Serve dessert wine well chilled, about as cold as a white wine. Cold keeps it fresh and lively. At room temperature it tastes heavy and sticky.",
+     "A small wine glass suits a small pour and keeps the aromas gathered where you can smell them.",
+     "To keep leftovers, put the cork or stopper back and store the bottle in the fridge. Cold slows the changes that make opened wine taste flat.",
+     "Sugar and acidity help dessert wine last in the fridge for days or even weeks, longer than most dry wines.",
+     "Icewine is a good gift for a dessert lover who rarely drinks wine. It is a rare, rich treat in a small bottle, so it feels special without any wine knowledge."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "5-late-harvest-versus",
+    "title": "Late harvest versus icewine",
+    "points": [
+     "Late harvest means the grapes hung on the vine longer to get riper and sweeter. They are not frozen, so late harvest is not the same as icewine.",
+     "Only icewine is made from grapes that freeze naturally on the vine in deep winter. If a customer wants a frozen-grape wine, point to icewine.",
+     "Icewine is not regular wine put in a freezer. The grapes freeze on the vine first, then are pressed frozen, so the ice stays behind and only a few drops of very sweet juice come out.",
+     "Late harvest wines range from lightly sweet to very sweet. A late harvest bottle that tastes only a little sweet is not a mistake, it is just that style.",
+     "For peach and honey flavours that are sweet but light and fresh, suggest a late harvest Riesling. Riesling is a white grape with high acidity."
+    ]
+   },
+   {
+    "id": "5-correcting-common-my",
+    "title": "Correcting common myths",
+    "points": [
+     "Nothing is added to make real icewine, Tokaji or other fine dessert wines sweet. The sweetness is the grapes' own sugar, concentrated by freezing, drying or noble rot, a fungus that shrivels grapes.",
+     "Sweet does not mean cheap. Fine dessert wines come from tiny, hard-won harvests, so sweetness is a style and not a sign of poor quality.",
+     "A half bottle can cost nearly as much as a full bottle of regular wine. Concentrated grapes give very little juice, so a lot of fruit goes into each bottle.",
+     "Bottle colour is the producer's choice and says nothing reliable about sweetness. Check the label wording instead.",
+     "Acidity is the tang that makes your mouth water. A wine that tastes honeyed but not sticky, and leaves the mouth feeling fresh, is well balanced, not a mistake."
+    ]
+   },
+   {
+    "id": "5-matching-serving-and",
+    "title": "Matching, serving and keeping",
+    "points": [
+     "Ask what the dessert is, then pick a wine at least as sweet. A dessert wine goes at the end of the meal, not in place of a dry white at dinner.",
+     "For a very sweet pecan pie, suggest a rich, sweet wine like a tawny Port. A dry wine would taste thin and sour next to it.",
+     "A sweet wine with good acidity keeps up with tiramisu. Its freshness cuts through the creamy richness and the coffee flavour.",
+     "Port is fortified, meaning spirit is added, so it is stronger than most wines. For a guest who wants something lighter, suggest Moscato d'Asti or a similar light sweet wine.",
+     "No decanter needed. Chill the bottle and pour. Once opened, cork it and keep it in the fridge, where it lasts a few weeks. Unopened bottles, stored cool and away from light, often keep for years."
+    ]
+   }
+  ]
+ },
+ "orange": {
+  "2": [
+   {
+    "id": "2-which-grapes-make",
+    "title": "Which grapes make orange wine",
+    "points": [
+     "Orange wine always starts with white grapes. Merlot, Cabernet Sauvignon and Syrah are red grapes, so they make red wine, not orange.",
+     "Any white grape can be left on its skins. Chardonnay, Chenin Blanc, Sauvignon Blanc and Pinot Grigio all work, and each turns deeper in colour and a little grippy.",
+     "Tannin is the dry, grippy feel in the mouth, like strong tea. It comes from grape skins, so a skin-contact white has more of it than a regular white.",
+     "A regular white is pressed off its skins right away, so it has very little tannin. Skin contact is the only real difference.",
+     "A longer time on the skins means a darker wine with more grip, because the juice takes up more colour, tannin and flavour."
+    ]
+   },
+   {
+    "id": "2-grapes-with-a",
+    "title": "Grapes with a name to know",
+    "points": [
+     "Ribolla Gialla is a white grape from northeast Italy. As an orange wine it is medium-bodied, dry and savoury, with a gentle grip.",
+     "Pinot Gris and Pinot Grigio are the same grape, named in French and Italian. Either name can appear on a skin-contact bottle.",
+     "Pinot Grigio ramato is not a regular white. Its greyish-pink skins stay on the juice briefly, giving a copper colour and more flavour.",
+     "Gewürztraminer is a white grape with a perfumed smell of lychee and rose. Made with skin contact, it gives a fragrant orange wine.",
+     "Vermentino is a white grape grown around the Mediterranean. With skin contact it becomes a dry, savoury, slightly salty amber wine."
+    ]
+   },
+   {
+    "id": "2-georgian-amber-and",
+    "title": "Georgian amber and matching tastes",
+    "points": [
+     "Georgia is home to one of the oldest ways of making orange wine. Rkatsiteli is a white grape grown across Georgia and is often made amber.",
+     "Qvevri (say kwev-ree) are large clay vessels, often buried in the ground. Georgians ferment white grapes with their skins in them.",
+     "Georgian amber wine is dry, not sweet. The colour and dried-fruit flavours can suggest sweetness, but it tastes savoury: dried apricot, tea and nuts, with some grip.",
+     "Orange wine is often unfiltered, so it can look cloudy or hazy. That is normal and not a fault.",
+     "For a Sauvignon Blanc fan, a skin-contact one is less zesty and more savoury, with herbal notes. If a customer found orange wine too grippy, suggest a skin-contact Pinot Grigio, which spends less time on the skins."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-label-words-that",
+    "title": "Label words that signal skin contact",
+    "points": [
+     "Skin contact means the grape skins stayed in the juice. That adds colour, a little tannin (the drying grip you feel on your gums) and more savoury flavour.",
+     "Macerated or macerato means soaked. On a white wine, it tells you the juice sat with the skins, as in orange wine. Vino bianco macerato means a white wine made with skin contact.",
+     "Ramato is Italian for copper-coloured. It describes a pinkish-orange tint that comes from time on the skins.",
+     "Skin-Contact Pinot Gris is the same grape as regular Pinot Gris, but the skins stayed in the juice. It comes out darker and grippier.",
+     "Natural describes a minimal-intervention way of making wine, not a colour. Many orange wines are natural, but so are many reds, whites and pinks."
+    ]
+   },
+   {
+    "id": "3-grape-names-that",
+    "title": "Grape names that can mislead",
+    "points": [
+     "Moscato, also called Muscat, is a grape name, not a style. It can be made in any style, so it never tells you a wine is orange.",
+     "A sweet-sounding grape name does not fix sweetness. Look for words like dry or secco (Italian for dry). Most orange wines are made dry.",
+     "Pinot Grigio is a white grape with greyish-pink skins. It counts as white, not red. Left on its skins, it gives a copper tint.",
+     "Rkatsiteli is a white grape widely grown in Georgia. It is one of the most common grapes for traditional amber wine.",
+     "Many orange wines are unfiltered, so they look cloudy or hazy. That is normal and safe unless the wine smells clearly off."
+    ]
+   },
+   {
+    "id": "3-georgia-and-friuli",
+    "title": "Georgia and Friuli: the home regions",
+    "points": [
+     "Georgia, the country, has the oldest orange wine tradition. Kakheti is its main wine region, and amber wines there are very common.",
+     "A qvevri is a large clay vessel buried in the ground. Georgian winemakers ferment and age wine in it, often with the skins.",
+     "If a customer sees qvevri on a label, tell them it is a buried clay pot used to make the wine.",
+     "Friuli is in Italy's far northeast, right beside Slovenia. It is one of the best-known homes of modern orange wine.",
+     "Growers on both sides of the Italy and Slovenia border helped revive skin-contact whites, so Friuli and Slovenian bottles often share a style."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "4-which-dishes-suit",
+    "title": "Which dishes suit orange wine",
+    "points": [
+     "Orange wine has tannin, a drying grip like strong tea, plus savoury depth. That lets it stand up to bold flavours instead of being flattened.",
+     "Spicy dishes like a lamb curry are a great match. The grip and savoury taste handle the spice well.",
+     "Roasts with herbs and garlic suit it too. Its savoury edge holds its own with roasted, herby food.",
+     "Delicate raw dishes like oysters or raw white fish are the risk. Orange wine can overpower them, so suggest a light, crisp regular white instead.",
+     "Skip sweet desserts like chocolate cake. A dry, savoury wine tastes thin and sharp next to sweet food, so keep orange wine for savoury courses."
+    ]
+   },
+   {
+    "id": "4-gifts-crowds-and",
+    "title": "Gifts, crowds and tastings",
+    "points": [
+     "Orange wine is a good gift for a friend or host who loves wine. It is unusual and gets people talking.",
+     "Never describe it as tasting like oranges. Say it is a dry, savoury wine made like a red, but from white grapes left on their skins.",
+     "For guests who are not wine people, offer it alongside an easy white or red. It tastes different from regular white, so a mixed crowd wants a familiar choice too.",
+     "For a small tasting at home, put out olives, nuts, hard cheese and cured meats. Salty, savoury snacks suit its grip and dryness.",
+     "Avoid sweet snacks at a tasting. Sweet food makes a dry wine taste sharp."
+    ]
+   },
+   {
+    "id": "4-how-much-to",
+    "title": "How much to buy and keep",
+    "points": [
+     "A standard bottle holds 750 mL (25 oz). A normal pour is about 150 mL (5 oz), so one bottle gives about five glasses.",
+     "For a long dinner, plan on about half a bottle per person. Eight adults need about four bottles.",
+     "An opened bottle is not ruined. Orange wine often holds up for a day or two, and sometimes a few days, because its skin tannin helps protect it.",
+     "To keep leftovers, push the cork back in and store the bottle in the fridge. Kept cool, it should still taste good the next day.",
+     "Serve it lightly chilled, not ice cold. Too much cold hides its savoury flavour."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "5-what-gives-orange",
+    "title": "What gives orange wine its look",
+    "points": [
+     "Orange wine gets its amber to copper colour from grape skins staying in the juice. Oak barrels are not what makes a wine orange, so it is not just an oaked white.",
+     "A deep colour is normal and does not mean the wine is old or spoiled. Tell nervous hosts the colour comes from the skins.",
+     "Many orange wines are bottled with little filtering, so a slight haze is common. It is not a fault, and the wine is not meant to be crystal clear.",
+     "No oranges or citrus are added. It is made only from grapes. For a serious allergy, still suggest checking with the producer.",
+     "Skin contact is one of the oldest ways of making wine, with roots in the country of Georgia. Only the popularity is new, so it is not a passing fad."
+    ]
+   },
+   {
+    "id": "5-taste-tannin-and",
+    "title": "Taste, tannin and strength",
+    "points": [
+     "Tannin is the drying, grippy feeling grape skins leave on your gums. Orange wine has more of it than regular white, which is pressed off its skins quickly.",
+     "A drying feeling or a nutty taste is normal in orange wine. Nutty, tea-like and dried-fruit notes come from the skins and do not mean the wine has gone off.",
+     "Dry means little or no sugar left, not sour. A dry wine can still taste fruity, like dried apricot, without tasting sweet.",
+     "Alcohol comes from yeast turning grape sugar into alcohol. Skins add colour, flavour and tannin, so skin contact does not make a wine stronger.",
+     "For a customer who wants sweet orange juice, be clear: orange wine is dry and savoury, not sweet or orangey."
+    ]
+   },
+   {
+    "id": "5-matching-customers-t",
+    "title": "Matching customers to the wine",
+    "points": [
+     "Red wine drinkers may like orange wine. It is made from white grapes treated like a red, so it has some grip and savoury notes.",
+     "If someone dislikes bitter coffee or grapefruit, suggest a small bottle and warn that it is dry and grippy. Honesty helps them decide.",
+     "If someone dislikes drying wines, offer a pale, short skin-contact one. Less time on the skins means less tannin, so it is the gentlest way in.",
+     "For light, crisp summer sipping, steer them to a regular white. Orange wine is more savoury and textured than zesty. It suits roast chicken and very spicy curry.",
+     "Serve it lightly chilled. If it sat out warm all day, give it a short time in the fridge. Once opened, recork and keep it cool for a few days."
+    ]
+   }
+  ]
+ },
+ "counter": {
+  "2": [
+   {
+    "id": "2-serving-temperature-",
+    "title": "Serving temperature, quick chilling",
+    "points": [
+     "Most white wine tastes best chilled, not ice cold. Around 7 to 10 degrees Celsius (45 to 50 F), about fridge cool, lets it taste of something. Ice cold hides flavour, and warm tastes flat and heavy.",
+     "Most reds taste best a little cooler than a warm room, about 15 to 18°C (59 to 65°F). A warm red helps from about twenty minutes in the fridge before serving.",
+     "Sparkling wine is best served well chilled. Cold keeps it calmer when opened, while a warm bottle foams over and loses its fizz faster.",
+     "For a forgotten white, put the bottle in ice water for about 15 minutes. Ice and water chill far faster than air does.",
+     "A freezer also works, for red or white, but only about 20 minutes. Wine left too long can freeze, expand, and push out the cork or crack the bottle. Set a timer.",
+     "A screw cap changes nothing about temperature. Serve by style, red or white or sparkling, not by how the bottle is sealed."
+    ]
+   },
+   {
+    "id": "2-glasses-pouring-and",
+    "title": "Glasses, pouring and opening",
+    "points": [
+     "You don't need special wine glasses. Any clean glass works, but a stem helps: your hand is warm, so holding the bowl heats a chilled wine. The stem also keeps the bowl free of smudges.",
+     "For red, choose a glass with a wide bowl and room to swirl. Swirling lets air in and opens the aromas. Narrow flutes are made for sparkling wine.",
+     "Red wine doesn't need chilled glasses. Clean glasses at room temperature are just right, and a frozen glass would chill the red too much.",
+     "Fill a glass only about one third full, leaving room to swirl and for the smell to collect above the wine. A standard pour is about 150 mL (5 oz).",
+     "To open a corked bottle, twist a corkscrew into the middle of the cork and pull straight up. Pulling sideways can break the cork.",
+     "To let wine breathe means to give it contact with air before drinking. This can soften and open up some young reds. Simply pouring it into a glass already does a bit of that."
+    ]
+   },
+   {
+    "id": "2-odd-bits-in",
+    "title": "Odd bits in the bottle, and storage",
+    "points": [
+     "A bit of cork in the glass is harmless and doesn't change the taste. It just means the cork broke on the way out. Fish it out or pour around it.",
+     "Small crystals on the cork or in the bottle are tartrate crystals. They form naturally from the wine's acids, often when chilled. They look like sugar or glass but are safe and tasteless.",
+     "Powder at the bottom of an old red is sediment, tiny solid bits that fall out of some wines as they age. It is harmless but gritty, so pour slowly and leave it in the bottle.",
+     "Put an opened bottle back in the fridge with the cork or a stopper in, for white and for red. Cold slows the changes that spoil open wine. Most last three to five days.",
+     "Let a red from the fridge warm up a little before pouring.",
+     "To store a corked bottle for a few months, lay it on its side in a cool, dark spot. Lying down keeps the cork damp and tight, and cool and dark protect it from heat and light."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-how-much-to",
+    "title": "How much to buy and keep",
+    "points": [
+     "Plan half a bottle for each guest, then split the total between red and white to suit the food and the guests' tastes. Three bottles feed six adults.",
+     "If guests are mixed or unknown, buy both red and white, with a bit more of the easy, light styles. Light wines please the widest range of people.",
+     "A wine and cheese evening for four needs two bottles. Pick two different styles, such as a white and a red, so guests can compare.",
+     "Extra bottles are fine. Unopened wine keeps well in a cool, dark place, so only opened bottles need finishing within a few days.",
+     "Store party wine away from heaters, ovens and the top of the fridge. Warm spots spoil it."
+    ]
+   },
+   {
+    "id": "3-matching-the-bottle",
+    "title": "Matching the bottle to the meal",
+    "points": [
+     "Pizza night calls for a juicy, not-too-heavy red. Tomato sauce suits a wine with fresh acidity, the mouth-watering sharpness that makes you want another sip.",
+     "Light food gets light wine. A summer salad with goat cheese suits a crisp, light white. Cheese and crackers suit a light, crisp white or a light red.",
+     "Roast chicken with a simple sauce is moderately light. A medium-weight white or a light red both fit.",
+     "Rich, hearty food such as beef stew wants a full-bodied red, a wine that feels big and heavy in the mouth. Its tannin, the grippy feel, suits meat.",
+     "A first dinner party does not need a new wine for every dish. One or two flexible bottles, such as a light red and a crisp white, serve most menus."
+    ]
+   },
+   {
+    "id": "3-gifts-parties-and",
+    "title": "Gifts, parties and serving",
+    "points": [
+     "A good gift is a wine the person will enjoy, so think of their taste. For a red lover, choose a red style you know they like.",
+     "For a celebration, such as a promotion, sparkling wine is the classic choice. Bubbles say celebration and suit a toast for nearly any good news.",
+     "A gift does not need to be fancy or a special category. Pick something thoughtful within your own budget. The host chooses when to open it, so red or white is fine.",
+     "For a mixed crowd at a work party, choose a smooth, easy wine that is not too heavy or too sweet. For a casual barbecue, choose something light and fresh.",
+     "Chill white wine in the fridge a few hours before serving. Do not freeze it, since the bottle can burst. At a long picnic, keep wine in a cooler, out of the sun."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "4-reading-the-label",
+    "title": "Reading the Label",
+    "points": [
+     "The percentage, often shown as 'alc./vol.', is the share of the liquid that is alcohol. A wine at 12% is 12 parts alcohol in 100.",
+     "Higher numbers, like 14.5%, usually feel fuller and warmer. Lower ones, like 11.5%, usually feel lighter. For someone wanting light and easy, point to around 11 or 12.",
+     "A lower number means less alcohol in a glass of the same size, but it is still alcohol. It is not alcohol free.",
+     "Some labels hint at sweetness with words like dry, off-dry or sweet, but many show nothing. If unsure, ask what the customer usually likes.",
+     "A heavy bottle or a tall shape is packaging. It says nothing about whether the wine is good."
+    ]
+   },
+   {
+    "id": "4-sulfites-organic-and",
+    "title": "Sulfites, Organic and Vegan",
+    "points": [
+     "Sulfites form naturally when wine ferments, and most makers add a little to keep it fresh. The label is a standard notice, not a warning that something nasty was added.",
+     "All wine has some sulfites, including organic wine. Organic rules limit how much may be added, but they do not remove sulfites completely.",
+     "Some makers clear tiny particles from wine using fining agents, which are clearing helpers such as egg white or fish protein. So not every wine suits a vegan.",
+     "A vegan label means no animal products were used to clear the wine. Not every wine carries the label, so check the bottle.",
+     "Vegan describes how the wine was cleared, not how it tastes. It tastes the same as it would if cleared another way."
+    ]
+   },
+   {
+    "id": "4-faults-harmless-oddi",
+    "title": "Faults, Harmless Oddities, Storage",
+    "points": [
+     "Corked means a chemical from natural cork spoiled the smell, like wet cardboard or a damp basement. It is not cork crumbs, which are harmless. A screw cap has no cork, so it cannot be corked.",
+     "If a customer returns a bottle that smells musty and flat, offer a replacement. Corked wine is a real fault, and the smell does not fade with air.",
+     "A sharp vinegar smell means too much air got in and bacteria turned the alcohol to vinegar. A still red that fizzes may have started fermenting again in the bottle, often after warm storage. Both are faults.",
+     "Tiny crystals at the bottom of a white are harmless tartrate crystals, a natural grape acid that forms when wine is chilled. Dark grit in an old red is harmless solids that settle as it ages.",
+     "Store bottles with a natural cork on their side, so the cork stays damp and does not shrink and let air in. A screw cap does not need this."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "5-drawing-out-what",
+    "title": "Drawing out what they like",
+    "points": [
+     "When a customer is vague, ask what it is for and what they usually like. Best depends on the meal and the person, so one or two questions beat a guess.",
+     "If they loved a wine at a friend's house, ask for the colour or the style. Even red or white, light or full, narrows the shelf without a label.",
+     "If they want something new, ask what they have enjoyed drinking lately. Start from that and take a small step, not a big leap.",
+     "If they say they do not know what they like, ask about everyday drinks. Sweet drinks suggest a softer wine, and strong black coffee suggests a bolder one.",
+     "Even when they say, 'Whatever you recommend,' still ask what it is for and what they like. Handing over the choice does not remove the need for information."
+    ]
+   },
+   {
+    "id": "5-decoding-what-custom",
+    "title": "Decoding what customers say",
+    "points": [
+     "'Nothing too strong' can mean lighter in body (a thinner, less heavy feel), less alcohol, or milder flavours. Ask which one, then pick the bottle.",
+     "If they say they only drink sweet wine, ask whether they want it sweet or just soft and fruity. Many mean soft and fruity, not sugary.",
+     "If the last wine was too sweet, ask what it was, then offer something drier. Dry means not sweet, so check that they like the new choice.",
+     "If a guest dislikes tannin, the grippy, drying feel in some reds, offer a lighter, softer red. Say why: these reds have less tannin.",
+     "If one person likes red and the other white, offer one of each, matched to the food each will eat. Do not force a compromise."
+    ]
+   },
+   {
+    "id": "5-offering-choices-and",
+    "title": "Offering choices and food matches",
+    "points": [
+     "Ask what they are eating when they cannot choose red or white. For a dinner party, ask what they are cooking. Light dishes want light wine, rich dishes want fuller wine.",
+     "If the menu is not set, ask about the crowd, the style of food and the budget. That is enough to suggest something sensible.",
+     "Ask what amount they are comfortable spending, and never guess upward. Then offer one bottle at that price and one a small step up. Good wines exist at every price.",
+     "Give one short, honest reason for the step-up, like smoother or a better match for dinner. If they choose the cheaper bottle, say it is a good choice and help with the meal.",
+     "When they hesitate or ask you to pick, say which dish or moment each bottle suits best. Give your pick in one sentence, tied to their meal."
+    ]
+   }
+  ]
+ }
+}

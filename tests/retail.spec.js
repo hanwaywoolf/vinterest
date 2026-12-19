@@ -140,7 +140,7 @@ test('ticking a wine carries it; its count and prices are kept on the server and
   await page.getByTestId('retail-card-close').click();
   // The range lives on the server and in memory, never on the device: only the sign-in and folded cards are there.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'vstore_login_v1' && k !== 'vstore_fold_v1'))).toEqual([]);
-  expect(calls.every((c) => ['login', 'range', 'set'].includes(c.op))).toBe(true); expect(errors).toEqual([]);
+  expect(calls.every((c) => ['login', 'range', 'set', 'learn'].includes(c.op))).toBe(true); expect(errors).toEqual([]);
 });
 
 test('a change the server refuses is put back and said', async ({ page }) => {
@@ -315,7 +315,11 @@ test('Training: lessons, then rounds of what was missed and what is new, never a
   await expect(page.getByTestId('retail-train-next')).toContainText('Start Red'); await page.getByTestId('retail-train-next').click();
   await expect(page.getByTestId('retail-course-red')).toBeVisible(); await expect(page.getByTestId('retail-course-progress')).toContainText('0 of 3 lessons');
   for (let i = 0; i < 3; i++) await page.locator('[data-testid^=retail-lesson-got-]').first().click();
-  await expect(page.getByTestId('retail-lesson-read')).toHaveCount(3); await expect(page.getByTestId('retail-course-progress')).toContainText('3 of 3 lessons');
+  // Read, they fold away under one line, and the next step's lessons take their place.
+  await expect(page.getByTestId('retail-lessons-done-toggle')).toContainText("Lessons you've read · 3"); await expect(page.getByTestId('retail-lesson-read')).toHaveCount(0);
+  await expect(page.getByTestId('retail-lessons-step')).toHaveAttribute('data-step', '2'); await expect(page.getByTestId('retail-lessons-step')).toContainText('Next step · Grapes and styles');
+  await expect(page.getByTestId('retail-course-progress')).toContainText('Grapes and styles: 0 of');
+  await page.getByTestId('retail-lessons-done-toggle').click(); await expect(page.getByTestId('retail-lesson-read')).toHaveCount(3);
   expect(Object.keys(learned['course:red'].read).length).toBe(3);
   // With no bank to hand the course asks the six written with it. A round of five, one missed: the miss is kept.
   await expect(page.getByTestId('retail-course-next')).toContainText('Learner: 6 right first time at The basics (0 so far)');
@@ -326,7 +330,7 @@ test('Training: lessons, then rounds of what was missed and what is new, never a
   await page.getByTestId('retail-quiz-again').click(); const ids = [];
   for (let i = 0; i < 2; i++) { ids.push(await page.getByTestId('retail-quiz').getAttribute('data-qid')); await expect(page.getByTestId('retail-quiz')).toContainText('of 2'); await answer(page); }
   expect(ids).toContain(missed); expect(ids.every((id) => id === missed || !learned['course:red'].first[id] || ids.includes(id))).toBe(true);
-  await expect(page.getByTestId('retail-quiz-end')).toContainText('2 of 2'); await expect(page.getByTestId('retail-quiz-up')).toContainText("You've reached Learner"); // every question at the step right
+  await expect(page.getByTestId('retail-quiz-end')).toContainText('2 for 2'); await expect(page.getByTestId('retail-quiz-up')).toContainText("You've reached Learner"); // every question at the step right
   await expect(page.getByTestId('retail-quiz-levels')).toHaveAttribute('data-level', '1'); await expect(page.getByTestId('retail-quiz-again')).toHaveCount(0); await page.getByTestId('retail-quiz-done').click();
   await expect(page.getByTestId('retail-course-all')).toContainText('answered every question here'); await expect(page.getByTestId('retail-course-quiz')).toHaveCount(0);
   expect(Object.keys(learned['course:red'].right).length).toBe(6); expect(learned['course:red'].first[missed]).toBeFalsy();
@@ -399,7 +403,7 @@ test('the Training dashboard: a ring per course, the one holding the level marke
     await expect(page.getByTestId('retail-course-level-red')).toHaveText('Confident'); await expect(page.getByTestId('retail-course-level-white')).toHaveText('Learner');
     // White is the furthest from Confident among the four at Learner, so it is marked and it is what's next.
     await expect(page.getByTestId('retail-hold')).toHaveCount(1); await expect(page.getByTestId('retail-course-row-white')).toHaveAttribute('data-hold', '1');
-    await expect(page.getByTestId('retail-next-card')).toContainText('White wine'); await expect(page.getByTestId('retail-train-next')).toContainText('Practise White');
+    await expect(page.getByTestId('retail-next-card')).toContainText('White wine'); await expect(page.getByTestId('retail-train-next')).toContainText('Practice White');
     await expect(page.getByTestId('retail-step-line-red')).toHaveText('Places and labels4 of 10');
     await page.getByTestId('retail-ring-red-seg').first().dispatchEvent('click'); await expect(page.getByTestId('retail-step-line-red')).toHaveText('The basicspassed');
     await expect(page.getByTestId('retail-course-red')).toHaveCount(0); // a tap on a step doesn't open the course
@@ -424,10 +428,15 @@ test('each wine carried has how to sell it, on its card and in Training, with it
   await expect(page.getByTestId('retail-sell-also')).toContainText('19 Crimes Shiraz Durif'); // the same style on their own shelf, to offer beside it
   await expect(page.getByTestId('retail-wine-learn')).toContainText('our estimate');
   await page.getByTestId('retail-wine-quiz').click(); for (let i = 0; i < 4; i++) await answer(page);
-  await expect(page.getByTestId('retail-quiz-left')).toContainText('Every question here answered right'); await page.getByTestId('retail-quiz-done').click();
+  await expect(page.getByTestId('retail-quiz-left')).toContainText('Every question here answered right');
+  await expect(page.getByTestId('retail-quiz-perfect')).toBeVisible(); await expect(page.getByTestId('retail-quiz-ring')).toHaveAttribute('data-perfect', '1'); await expect(page.getByTestId('retail-quiz-end')).toContainText('4 for 4. Every one right.'); await page.getByTestId('retail-quiz-done').click();
   expect(Object.keys(learned['wine:461525'].right).sort()).toEqual(['ask', 'food', 'from', 'is']);
   await page.getByTestId('retail-train-back').first().click(); await expect(page.getByTestId('retail-stat-wines')).toContainText('1/3');
-  // The wine card carries the same card, for a wine they're only considering too; Practise shows once it is carried.
+  // Its card in the catalogue says they know it now.
+  await page.getByTestId('retail-tab-catalogue').click(); await page.getByTestId('retail-search').fill('19 crimes cabernet'); await page.locator('[data-sku="461525"]').click();
+  await expect(page.getByTestId('retail-card-learned')).toHaveAttribute('data-done', '1'); await expect(page.getByTestId('retail-card-learned')).toContainText('You know this wine · 4 of 4 right');
+  await expect(page.getByTestId('retail-card-learn')).toHaveText('Practice again'); await page.keyboard.press('Escape');
+  // The wine card carries the same card, for a wine they're only considering too; Practice shows once it is carried.
   await page.getByTestId('retail-tab-catalogue').click(); await page.getByTestId('retail-search').fill('mateus rose'); await page.locator(`[data-sku="${MATEUS}"]`).click();
   await expect(page.getByTestId('retail-card-sell')).toContainText('Who it is for'); await page.getByTestId('retail-card-learn').click();
   await expect(page.getByTestId('retail-wine-learn')).toContainText('Mateus');
@@ -440,6 +449,7 @@ test('every wine in the catalogue can be asked about fairly: four different answ
     RetailCatalogue.wines().forEach((w) => { const qs = RetailLearn.wineQs(w), c = RetailLearn.card(w); if (!qs.length) { none++; if (c) bad.push([w.sku, 'card with no questions']); return; }
       if (!c || !c.say || !c.food || !c.ask || c.when.length !== 3) bad.push([w.sku, 'card']); n[qs.length] = (n[qs.length] || 0) + 1;
       qs.forEach((q) => { if (q.options.length !== 4 || new Set(q.options.map(fold)).size !== 4) bad.push([w.sku, q.id, 'options']); if (!q.why) bad.push([w.sku, q.id, 'why']);
+        if (q.options.some((o) => fold(o).includes(fold(w.name)))) bad.push([w.sku, q.id, 'its own name is an option']);
         if (q.id === 'from' && fold(w.name).split(/[^a-z]+/).some((x) => fold(q.options[0]).split(/\s+/).includes(x))) bad.push([w.sku, 'from', 'name says it']);
         const d = RetailLearn.deal(q, 7); if (d.options[d.a] !== q.options[0]) bad.push([w.sku, q.id, 'deal']); }); });
     return { bad: bad.slice(0, 10), badN: bad.length, n, none, buckets: Object.keys(RetailLearn.BUCKETS).length }; });
@@ -468,7 +478,7 @@ test('Store is compartmentalised: no Teams or Agency file in its bundle, and onl
     if (f !== 'retail-market.js') expect(c.match(/Ontario|LCBO|VQA|HST|en-CA|Toronto/g) || [], f).toEqual([]);
   }
   // The only data files Store's own code reads are its own.
-  expect([...new Set(RETAIL_SOURCES.flatMap((f) => [...code(f).matchAll(/_loadJSON\('([^']+)'\)/g)].map((m) => m[1])))]).toEqual(['data/retail-lcbo.json', 'data/retail-training.json']);
+  expect([...new Set(RETAIL_SOURCES.flatMap((f) => [...code(f).matchAll(/_loadJSON\('([^']+)'\)/g)].map((m) => m[1])))]).toEqual(['data/retail-lcbo.json', 'data/retail-training.json', 'data/retail-lessons.json']);
   // Nothing a customer can open says what a call costs or which model wrote it.
   for (const f of RETAIL_SOURCES.filter((x) => /\.jsx$/.test(x))) expect(code(f).match(/token|claude|sonnet|opus|\bmodel\b/gi) || [], f).toEqual([]);
 });

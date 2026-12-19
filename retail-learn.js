@@ -31,6 +31,19 @@ const RetailLearn = {
   data() { if (!this._d) this._d = _loadJSON('data/retail-training.json'); return this._d; },
   courses(tier) { return this.data().courses.filter((c) => !tier || c.tier === tier); },
   course(id) { return this.data().courses.find((c) => c.id === id) || null; },
+  /* The lessons for one step of a course: step 1's are written by hand with the course, steps 2 to 5 by Vinny from that
+     step's questions (`npm run store:lessons`, data/retail-lessons.json), fixed text with no call. */
+  lessonsAt(id, depth) { const c = this.course(id); if (!c) return []; if (depth === 1) return c.lessons;
+    if (!this._ls) this._ls = _loadJSON('data/retail-lessons.json'); return (this._ls[id] && this._ls[id][depth]) || []; },
+  /* The step whose lessons to show: the one they're working on, or the next with lessons still unread, so a person who
+     has read a step's lessons is met with the next step's (Carey, 19 Dec 2026). Null when every lesson is read. */
+  lessonStep(id) { const s = this.state['course:' + id] || { read: {} }, from = Math.min(this.DEPTHS, this.level(id) + 1);
+    for (let d = from; d <= this.DEPTHS; d++) { const ls = this.lessonsAt(id, d); if (ls.some((l) => !s.read[l.id])) return d; }
+    return null; },
+  /* Every lesson already read, step by step, for the folded list. */
+  lessonsRead(id) { const s = this.state['course:' + id] || { read: {} }, out = [];
+    for (let d = 1; d <= this.DEPTHS; d++) this.lessonsAt(id, d).forEach((l) => { if (s.read[l.id]) out.push({ ...l, depth: d }); });
+    return out; },
   _tell() { try { window.dispatchEvent(new CustomEvent('vinterest:retail-learn')); } catch (e) {} },
 
   // ---- progress, per user ----
@@ -175,12 +188,15 @@ const RetailLearn = {
     const also = RetailRange.list().filter((x) => x.wine && x.wine.sku !== w.sku && this.bucket(x.wine) === b).map((x) => x.wine).sort((x, y) => x.name.localeCompare(y.name)).slice(0, 3);
     return { bucket: b, style: B.label, say: w.best || this.describe(w) + '.', is: this.describe(w) + '.', who: B.who, ask: B.ask, food: B.food, when: B.when, also }; },
   /* The questions for one wine, built with no call: what it is, the customer it answers, what to eat with it and
-     where it is from. One is left out when it can't be asked fairly (too few wrong answers, or the name answers it). */
+     where it is from. One is left out when it can't be asked fairly (too few wrong answers, or the name answers it).
+     The wine's own name is never an option (Carey, 19 Dec 2026): the page is about it, so it would be the answer. */
   wineQs(w) { const b = this.bucket(w), B = this.BUCKETS[b]; if (!B) return []; const key = '_q' ; if (w[key] && w[key].mine === RetailRange.rows.size) return w[key].qs;
     const qs = [], rivals = this._rivals(w, 3);
     if (rivals.length === 3 && (w.flavours || []).length >= 2) {
       qs.push({ id: 'is', q: `Which of these describes ${w.name}?`, options: [this.describe(w), ...rivals.map((x) => this.describe(x))], why: w.best || '' });
-      qs.push({ id: 'ask', q: `A customer asks for ${B.ask}. Which do you reach for?`, options: [w.name, ...rivals.map((x) => x.name)], why: `${this.describe(w)}. ${B.who}.` }); }
+      // The customer it answers, never "which wine?" with this wine among the options: on its own page that gives the answer away.
+      const asks = [...new Set(B.rivals.map((k) => this.BUCKETS[k] && this.BUCKETS[k].ask).filter((a) => a && a !== B.ask))].slice(0, 3);
+      if (asks.length === 3) qs.push({ id: 'ask', q: `Which customer would you hand ${w.name} to?`, options: [B.ask, ...asks].map((a) => `"I'm after ${a}."`), why: `${this.describe(w)}. ${B.who}.` }); }
     qs.push({ id: 'food', q: `What would you suggest eating with ${w.name}?`, options: [B.food, ...B.far.map((k) => this.BUCKETS[k].food)], why: `It is a ${B.label.toLowerCase()}: ${B.food.toLowerCase()} suit its weight and style.` });
     const lands = RetailCatalogue.counts('country').map((x) => x.k).filter((c) => c !== w.country);
     if (w.country && lands.length >= 3 && !w.country.split(/\s+/).some((x) => this._in(w.name, x))) qs.push({ id: 'from', q: `Where is ${w.name} from?`, options: [w.country, ...this._shuffle(lands.slice(0, 7), w.sku).slice(0, 3)], why: [w.region, w.country].filter(Boolean).join(', ') + '.' });
