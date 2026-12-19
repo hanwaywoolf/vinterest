@@ -116,6 +116,9 @@ const PURPOSE_EFFORT = { retail_questions: "medium", retail_qcheck: "medium", se
 // `lean` (a seller call marked so: npm run seller:brief -- --lean) asks for low effort, to measure what a brief costs
 // and reads like without the thinking. A request can only ever lower the effort, never raise it.
 function modelOptions(model, purpose, env, lean) {
+  // Claude Haiku 5.5 thinks by default and the thinking is billed as output: a menu read used its whole 8,192-token
+  // cap for 700 tokens of answer. Copying wines out of text needs none, so it is off (accepted at effort high or below).
+  if (/^claude-haiku-5/.test(model)) return { body: { thinking: { type: "disabled" }, output_config: { effort: "low" } }, betas: [] };
   if (!/^claude-(sonnet|opus|fable)-5/.test(model)) return { body: {}, betas: [] };
   const effort = lean && /^seller_/.test(purpose) ? "low" : env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
   const body = { output_config: { effort } }, betas = [];

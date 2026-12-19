@@ -785,14 +785,15 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
     FindOnline.open(wine,restock?'restock':'price');
   }
   const listings=Shops.listings(priceData,'listing');
-  // When the card above found the bottle itself at the very shop "Find it for me" would search,
-  // its Buy button is the way there; a second button to the same shop's search only repeats it.
+  // When the card above found the bottle itself at a partner shop, its Buy button is the way to buy it:
+  // "Find it for me" isn't shown, whichever shop it would search (it once offered Winebuyers' search under
+  // the bottle at 8wines).
   // Which partner shop has the bottle itself (ShopBottle): 'pending' while it looks. While a partner
   // has it, its card leads the tab and the other shops the search found aren't listed: the sale
   // goes to the partner (the match, verdict and suggestions never change for it).
   const [bottleShop,setBottleShop]=React.useState('pending');
   const partnerHasIt=!!bottleShop;
-  const findShown=!(bottleShop&&bottleShop!=='pending'&&wine&&FindOnline.target(wine).name===bottleShop);
+  const findShown=!(bottleShop&&bottleShop!=='pending');
 
   const hasPrice = priceData && priceData.mid != null;
 

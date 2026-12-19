@@ -599,12 +599,18 @@ function SellerUnread({style}){ const T=useTheme(), G=SellerProspect.gaps(), bus
     </div>
     {!busy&&<TeamBtn testid="seller-unread-finish" onClick={()=>{ SellerProspect.finish().catch(()=>{}); }}>Finish the reading</TeamBtn>}
   </div>; }
-function SellerRetail({slim}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', R=SellerMatch.retail(); if(!R) return null;
+function SellerRetail({slim}){ const T=useTheme(), acc=_sAcc(), phone=useLayoutSize()==='phone', R=SellerMatch.retail(), U=SellerMatch.usa(); if(!R&&!U) return null;
+  const useg=(on,label,tid,keep)=><span role="button" tabIndex={0} data-pill data-testid={tid} aria-pressed={on} onClick={()=>SellerMatch.setUsa(keep)} onKeyDown={e=>{ if(e.key==='Enter') SellerMatch.setUsa(keep); }} style={{..._sCaps,lineHeight:1.35,padding:phone?'12px 14px':'7px 12px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>;
+  const usa=U&&<div data-testid="seller-usa" style={{display:'flex',gap:'8px 14px',alignItems:'center',flexWrap:'wrap',marginTop:R?10:0}}>
+    <span style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>American wines <span style={{color:T.mid}}>({U.n} of ours)</span></span>
+    <span style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{useg(!U.out,'Include','seller-usa-in',true)}{useg(U.out,'Leave out','seller-usa-out',false)}</span></div>;
+  if(!R) return <div style={{margin:slim?'12px 0 0':'0 0 16px'}}>{usa}</div>;
   const seg=(on,label,tid,keep)=><span role="button" tabIndex={0} data-pill data-testid={tid} aria-pressed={on} onClick={()=>SellerMatch.setRetail(keep)} onKeyDown={e=>{ if(e.key==='Enter') SellerMatch.setRetail(keep); }} style={{..._sCaps,lineHeight:1.35,padding:phone?'12px 14px':'7px 12px',background:on?acc:'transparent',color:on?inkOn(acc):T.ink,cursor:'pointer',whiteSpace:'nowrap'}}>{label}</span>;
   return <div data-testid="seller-retail" style={{display:'flex',gap:'8px 14px',alignItems:'center',flexWrap:'wrap',margin:slim?'12px 0 0':'0 0 16px'}}>
     <span style={{fontSize:14,fontFamily:C.P,color:T.ink2}}>{R.short} wines <span style={{color:T.mid}}>({R.n} of ours)</span></span>
     <span style={{display:'inline-flex',border:`1px solid ${_alpha(acc,0.6)}`}}>{seg(!R.out,'Include','seller-retail-in',true)}{seg(R.out,'Leave out','seller-retail-out',false)}</span>
-    {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Consignment, private orders and spirits stay.':R.note+'.'}</span>}</div>; }
+    {!slim&&<span style={{fontSize:13,fontFamily:C.P,color:T.mid}}>{R.out?'Left out of the shortlist and every opening for this prospect. Consignment, private orders and spirits stay.':R.note+'.'}</span>}
+    {usa&&<div style={{flexBasis:'100%'}}>{usa}</div>}</div>; }
 /* Vinny's background on a wine, on its lesson (seller-practice.js SellerStory): asked for once, then kept and shared.
    On screen it is never "the story": that word is the product sheet's own text in a pitch (Carey, 6 Dec 2026). */
 function SellerStoryCard({item}){ const T=useTheme(), acc=_sAcc(), i=item, [v,setV]=React.useState(()=>SellerStory.get(i)), [busy,setBusy]=React.useState(SellerStory.writing(i)), [err,setErr]=React.useState('');
