@@ -28,10 +28,13 @@ test('dist/app.js has no synchronous XHR and inlines every loader path', async (
   // Vinterest Agency (dist/agency/seller.js) carries the Teams files plus the agency's catalogue.
   const seller = fs.readFileSync(path.join(ROOT, 'dist/agency/seller.js'), 'utf8');
   expect(seller).not.toContain('XMLHttpRequest');
-  const inlined = assets(app), teamInlined = assets(team), sellerInlined = assets(seller);
+  // Vinterest Store (dist/store/retail.js) carries the consumer app's files plus its own catalogue.
+  const retail = fs.readFileSync(path.join(ROOT, 'dist/store/retail.js'), 'utf8');
+  expect(retail).not.toContain('XMLHttpRequest');
+  const inlined = assets(app), teamInlined = assets(team), sellerInlined = assets(seller), retailInlined = assets(retail);
   for (const file of fs.readdirSync(path.join(ROOT, 'data'))) {
     if (file === 'tts-say.json') continue; // read by the Worker as deployed (ttsApply), never by the app
-    const own = file.startsWith('seller-') || file === 'wine-places.json' ? sellerInlined : file.startsWith('team-') ? teamInlined : inlined;
+    const own = file.startsWith('seller-') || file === 'wine-places.json' ? sellerInlined : file.startsWith('team-') ? teamInlined : file.startsWith('retail-') ? retailInlined : inlined;
     expect(own[`data/${file}`], `data/${file}`).toBe(fs.readFileSync(path.join(ROOT, 'data', file), 'utf8'));
   }
 });
