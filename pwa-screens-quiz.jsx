@@ -1640,7 +1640,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
           {justCompleted&&<_QuizConfetti col={cr} T={T}/>}
           <_QuizRing results={results} n={allQs.length} T={T} cr={cr}/>
           <div className="qz-rise" style={{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P,textAlign:'center',animationDelay:_qzRingMs(allQs.length)}}>{msg}</div>
-          {!justCompleted&&<div className="qz-rise" style={{fontSize:15,color:T.mid,fontFamily:C.P,animationDelay:_qzRingMs(allQs.length)}}>{mode==='region'&&<Flag region={config.region} size={15} style={{marginRight:6}}/>}{title}{setProgress?` · ${setProgress.correct} of ${setProgress.total} answered`:''}</div>}
+          {!justCompleted&&<div className="qz-rise" style={{fontSize:15,color:T.mid,fontFamily:C.P,animationDelay:_qzRingMs(allQs.length)}}>{mode==='region'&&<Flag region={config.region} size={15} style={{marginRight:6}}/>}{title}{deep&&setDone?` · Level ${deep.level} of ${deep.top}`:setProgress?` · ${setProgress.correct} of ${setProgress.total} answered`:''}</div>}
           <div className="qz-rise" style={{display:'flex',gap:18,marginTop:8,alignItems:'center',animationDelay:_qzRingMs(allQs.length,120)}}>
             <div style={{textAlign:'center'}}>
               <div style={{fontSize:24,fontWeight:800,color:cr,fontFamily:C.P,lineHeight:1.1}}>+<_QuizCount to={xpGained} start={_qzRingMs(allQs.length,120)}/></div>
