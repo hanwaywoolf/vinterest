@@ -125,20 +125,20 @@ body{font-family:Poppins,sans-serif;color:#fff}
 .shut{position:absolute;left:50%;bottom:44px;width:96px;height:96px;margin-left:-48px;border-radius:50%;border:5px solid #fff}.shut i{position:absolute;inset:7px;border-radius:50%;background:#e0354f}
 #scrim{position:absolute;left:0;right:0;top:0}
 #scrimb{position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(transparent,rgba(6,5,6,.82) 60%,#060506);opacity:0}
-#brand{position:absolute;left:0;right:0;top:${SAFE.top + 18}px;text-align:center}#brand img{height:40px;filter:brightness(0) invert(1)}
+#brand{position:absolute;left:0;right:0;top:${SAFE.top + 18}px;text-align:center}#brand img{height:66px;filter:brightness(0) invert(1)}
 .cap{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 78}px;text-align:center}
 .pill{display:inline-block;font-size:24px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:7px 20px 7px 24px;border-radius:999px;background:#ff8fa3;color:#3a0a16;margin-bottom:10px}
 .cap h2{font-size:82px;line-height:1.12;font-weight:800;letter-spacing:-3px;margin:0}
 .cap .sub{font-size:37px;line-height:1.22;font-weight:600;color:rgba(255,255,255,.9);margin-top:16px}
 .line{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 74}px;text-align:center;font-size:42px;line-height:1.2;font-weight:700}
-.card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:${SAFE.top + 60}px ${SAFE.left}px ${SAFE.bottom}px}
+.card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:${SAFE.top + 110}px ${SAFE.left}px ${SAFE.bottom}px}
 .card.dk{background:radial-gradient(ellipse 80% 45% at 50% 42%,#7a1730,#12080b 70%,#060506)}
 .card.ti{background:radial-gradient(ellipse 90% 60% at 50% 42%,#b3243f,#7a1730 60%,#3d0b17)}
 .ln{display:block;white-space:nowrap}.card div{font-size:150px;line-height:1.12;font-weight:800;letter-spacing:-6px}.card.ti div{font-size:176px}.card.ti b{color:#ffa3b5}
 .card b{color:#ff8fa3;font-weight:800}
 .w{display:inline-block}h2 b,h1 b{color:#ff8fa3;font-weight:800}
 .end{position:absolute;left:${SAFE.left}px;width:${TW}px;top:${SAFE.top + 14}px;text-align:center}
-.end .lg{height:74px;filter:brightness(0) invert(1)}.end h1{font-size:104px;line-height:1.1;font-weight:800;letter-spacing:-4px;margin:26px 0 0}
+.end .lg{height:66px;filter:brightness(0) invert(1)}.end h1{font-size:104px;line-height:1.1;font-weight:800;letter-spacing:-4px;margin:26px 0 0}
 .cta{display:inline-block;margin-top:30px;font-size:42px;font-weight:800;padding:22px 52px;border-radius:999px;background:#fff;color:#7a1730;box-shadow:0 0 70px rgba(255,120,150,.5)}
 .free{font-size:31px;font-weight:600;color:rgba(255,255,255,.88);margin-top:18px}
 .bu{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:#6ff0b0;box-shadow:0 0 18px #6ff0b0;opacity:0}
@@ -173,7 +173,7 @@ const BK=[...document.querySelectorAll('.bk')], BU=[...document.querySelectorAll
 const rig=q('.rig'), tilt=q('.tilt'), ip=q('.ip'), im=q('.dv'), camv=q('.camv'), mk=q('.mk'), sb=q('.sb'), fb=q('.fb');
 let waits=[];
 // A card's words never run wider or taller than the clear area: its type steps down until it fits. Lines are set at 1.12, since at .95 descenders and the underline ran into the line below.
-window.fit=()=>document.querySelectorAll('.card div').forEach(c=>{ let fs=parseFloat(getComputedStyle(c).fontSize); while((c.offsetWidth>${Math.round(TW * 0.93)}||c.offsetHeight>${H - SAFE.top - 60 - SAFE.bottom - 20})&&fs>70){ fs-=4; c.style.fontSize=fs+'px'; } });
+window.fit=()=>document.querySelectorAll('.card div').forEach(c=>{ let fs=parseFloat(getComputedStyle(c).fontSize); while((c.offsetWidth>${Math.round(TW * 0.93)}||c.offsetHeight>${H - SAFE.top - 110 - SAFE.bottom - 20})&&fs>70){ fs-=4; c.style.fontSize=fs+'px'; } });
 // The status bar and the strip under the app take the colour of the app's own top and bottom rows.
 const edge=(cv,y)=>{ try{ cv.getContext('2d').drawImage(im,0,y,im.naturalWidth,2,0,0,64,1); }catch(e){} };
 const fill=(cv,c)=>{ const x=cv.getContext('2d'); x.fillStyle=c; x.fillRect(0,0,64,1); };
@@ -230,7 +230,7 @@ window.render=t=>{ waits=[];
     if(b.line){ const l=cp.querySelector('.line'), p=eo((lt-0.1)/0.3); l.style.opacity=p; l.style.transform='translateY('+((1-p)*16).toFixed(1)+'px)'; return; }
     const h=cp.querySelector('h2'); pop(h,9); h.style.transform='scale('+(1.04-0.04*eo(lt/0.8)).toFixed(4)+')';
     cp.querySelector('.pill').style.transform='scale('+(1+0.06*Math.sin(lt*5)).toFixed(4)+')'; cp.style.opacity=(1-cl((lt-(d-0.12))/0.1)).toFixed(3); });
-  $('brand').style.opacity=s.end?0:1; q('#brand img').style.height=(s.card?46:66)+'px'; // the name larger over a screen
+  $('brand').style.opacity=s.end?0:1; // the name is one size on every scene
   // The end card: the name, the line, what to do.
   { const el=$('end'), on=!!s.end; el.style.opacity=on?1:0;
     if(on){ const lg=el.querySelector('.lg'), li=back((lt-0.1)/0.45); lg.style.opacity=cl((lt-0.1)/0.2); lg.style.transform='scale('+(0.6+0.4*li).toFixed(4)+')';
