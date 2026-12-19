@@ -59,11 +59,11 @@ const zipList = (zip) => execFileSync('unzip', ['-Z1', zip]).toString().split('\
 const lines = (zip, member) => { const p = spawn('unzip', ['-p', zip, member], { stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.setEncoding('latin1'); return readline.createInterface({ input: p.stdout, crlfDelay: Infinity }); };
 
 /* Statistics Canada's site turns automated downloads away (a "Security Check" page, 403), from GitHub's runners too.
-   So the two zips can be handed in: downloaded by a person in a browser and attached to this repo's `store-data`
+   So the two zips can be handed in: downloaded by a person in a browser and attached to this repo's `store`
    release, which the workflow fetches into STORE_DATA_DIR. A zip is told by what is inside it, not by its name. */
 const HANDED = process.env.STORE_DATA_DIR && fs.existsSync(process.env.STORE_DATA_DIR) ? fs.readdirSync(process.env.STORE_DATA_DIR).filter((f) => /\.zip$/i.test(f)).map((f) => path.join(process.env.STORE_DATA_DIR, f)) : [];
 const handed = (re) => HANDED.find((z) => { try { return zipList(z).some((m) => re.test(m)); } catch (e) { return false; } });
-const fetchZip = (label, url, to, re) => { const h = handed(re); if (h) { say(`${label}: from the store-data release, ${(fs.statSync(h).size / 1e6).toFixed(0)} MB`); return h; } say(`${label}: ${(download(url, to) / 1e6).toFixed(0)} MB`); return to; };
+const fetchZip = (label, url, to, re) => { const h = handed(re); if (h) { say(`${label}: from the store release, ${(fs.statSync(h).size / 1e6).toFixed(0)} MB`); return h; } say(`${label}: ${(download(url, to) / 1e6).toFixed(0)} MB`); return to; };
 
 /* The representative point of every Ontario dissemination area, from the Geographic Attribute File. */
 async function points(tmp) { const zip = fetchZip('Geographic Attribute File', ATTRS, path.join(tmp, 'attrs.zip'), /92-151/);

@@ -225,7 +225,7 @@ the nearest LCBO is, from the address on the Profile tab.
 `scripts/retail-areas-load.mjs` loads both tables from the Store areas workflow (`.github/workflows/store-areas.yml`:
 Run workflow, or a `claude/` commit with `[store-areas]`, or `[store-areas-report]` to load nothing). Statistics Canada
 turns automated downloads away with a security check, from GitHub's runners as from here, so its two files are
-downloaded by a person and attached to a GitHub release tagged `store-data`, which the workflow reads:
+downloaded by a person and attached to a GitHub release tagged `store`, which the workflow reads:
 
 1. The Census Profile, dissemination areas, Ontario (catalogue 98-401-X2021006, the CSV download for Ontario).
 2. The 2021 Geographic Attribute File (catalogue 92-151-X, `2021_92-151_X.zip`).
