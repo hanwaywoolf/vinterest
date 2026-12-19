@@ -46,6 +46,7 @@
     "seller:catalogue": "node scripts/seller-catalogue.mjs",
     "store:catalogue": "node scripts/retail-catalogue.mjs",
     "store:pages": "node scripts/retail-pages.mjs",
+    "basics:questions": "node scripts/basics-questions.mjs",
     "store:read": "node scripts/retail-read.mjs",
     "seller:places": "node scripts/seller-places.mjs",
     "agency:logo": "node scripts/agency-logo.mjs",
