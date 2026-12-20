@@ -99,8 +99,12 @@ const Settings = {
   currency(){ return Store.get(this.CURRENCY_KEY); },
   /* Appearance: 'dark' (the story's stage, the default) or 'light'. Picked on Profile (ThemeControl);
      every screen that has moved onto the stage reads it through DeckTheme (pwa-app.jsx). */
-  theme(){ return Store.get(this.THEME_KEY)==='light'?'light':'dark'; },
-  setTheme(t){ Store.set(this.THEME_KEY,t==='light'?'light':'dark'); try{ window.dispatchEvent(new Event('vinterest:theme')); }catch(e){} },
+  theme(){ return this.look()==='light'?'light':'dark'; },
+  /* The look within that (Carey, 20 Dec 2026): 'signature' (the dark stage under their own taste's
+     colours, the default), 'dark' (Dark & neon: the same stage and type without those colours) or
+     'light' (Paper white). Every look takes the thin type and square edges (Signature.restyle). */
+  look(){ const v=Store.get(this.THEME_KEY); return v==='light'||v==='dark'?v:'signature'; },
+  setTheme(t){ Store.set(this.THEME_KEY,t==='light'||t==='dark'?t:'signature'); try{ window.dispatchEvent(new Event('vinterest:theme')); }catch(e){} },
   /* How long sommelier scripts run: 'short' | 'long'. */
   scriptLength(){ return Store.get(this.SCRIPT_LENGTH_KEY)||'long'; },
   setScriptLength(len){ Store.set(this.SCRIPT_LENGTH_KEY,len); },

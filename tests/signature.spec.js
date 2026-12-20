@@ -60,10 +60,17 @@ test('the look reaches every element: square corners, thin large type, hairline 
   const nav = await page.evaluate(() => [...document.querySelectorAll('#root *')].filter((e) => { const c = getComputedStyle(e); return c.backgroundColor === 'rgb(255, 255, 255)' && e.offsetWidth > 30 && e.offsetHeight > 30; }).length);
   expect(nav, s + ' has a white block').toBe(0);
   }
-  // Light: no stage, and the rules are off.
+  // Dark & neon: the same rules, no colours over the top.
+  await page.evaluate(() => Settings.setTheme('dark'));
+  await expect(page.getByTestId('signature-stage')).toHaveCount(0);
+  expect(await page.evaluate(() => Signature.active)).toBe(true);
+  // Paper white: no stage, thin type and square edges still, and a crimson fill is a crimson hairline.
   await page.evaluate(() => Settings.setTheme('light'));
   await expect(page.getByTestId('signature-stage')).toHaveCount(0);
-  expect(await page.evaluate(() => Signature.active)).toBe(false);
+  const light = await page.evaluate(() => ({ on: Signature.active && Signature.light, cta: Signature.restyle({ background: C.cr, color: '#fff', borderRadius: 12 }), white: Signature.restyle({ background: '#fff', color: C.ink }) }));
+  expect(light.on).toBe(true);
+  expect(light.cta).toMatchObject({ background: 'transparent', color: '#8B1A2F', borderRadius: 0 });
+  expect(light.white.background).toBe('#fff');
 });
 
 test('the hello plays on coming back after days away: their taste, a warm line, three figures, then Home', async ({ context, page }) => {

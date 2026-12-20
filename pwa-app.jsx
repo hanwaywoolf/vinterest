@@ -107,7 +107,7 @@ function App(){
     return()=>clearTimeout(t);
   },[screen]);
   // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
-  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Settings.theme()==='dark'&&Signature.helloDue()) f=Signature.hello(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
+  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.hello(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
   const closeHello=()=>setHello(null);
   const closeWhatsNew=()=>{ WhatsNew.markSeen(); setWhatsNew(null); };
   const openFromWhatsNew=o=>{ closeWhatsNew(); if(o.camera){ Handoff.cameraMode.set(o.camera); nav('camera'); } else if(o.screen) nav(o.screen); };
@@ -183,8 +183,9 @@ function App(){
   const theme=THEMED_SCREENS.includes(screen)&&Settings.theme()==='dark'?_DECK_DARK:_DECK_LIGHT, darkChrome=theme.dark;
   // Signature (pwa-signature.js): the dark stage's look, on for every element made from here (the
   // consumer app only), with their own colours over the top of each themed screen.
-  Signature.active=Settings.theme()==='dark';
-  const sigStage=theme.dark&&Signature.active&&!['identified','wrapped'].includes(screen);
+  // Every look takes the thin type and square edges; only Signature lays their colours over the top.
+  Signature.active=true; Signature.light=Settings.theme()==='light';
+  const sigStage=theme.dark&&Settings.look()==='signature'&&!['identified','wrapped'].includes(screen);
 
   return(
     <div style={{width:'100%',maxWidth:isTablet?'100%':430,height:'100%',margin:'0 auto',background:(screen==='camera')?'#0A0A0A':C.bg,display:'flex',flexDirection:'column',position:'relative',overflow:'hidden',boxSizing:'border-box',paddingTop:(screen==='onboarding'||screen==='camera')?0:'env(safe-area-inset-top)'}}>

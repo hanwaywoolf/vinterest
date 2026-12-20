@@ -285,21 +285,28 @@ function NotifyControl(){ const T=useTheme(), cr=T.lift(C.cr);
 function ThemeControl(){ const T=useTheme(), cr=T.lift(C.cr);
   const [,setTick]=React.useState(0);
   React.useEffect(()=>{ const h=()=>setTick(t=>t+1); window.addEventListener('vinterest:theme',h); window.addEventListener('vinterest:sync',h); return()=>{ window.removeEventListener('vinterest:theme',h); window.removeEventListener('vinterest:sync',h); }; },[]);
-  const cur=Settings.theme();
-  const opts=[{id:'dark',label:'Dark & neon'},{id:'light',label:'Paper white'}];
+  const cur=Settings.look();
+  // Signature's swatch is their own colours (Signature.mine), the ones it lays over every screen.
+  let sig=['#8B1A2F','#5B2A6E','#C46A2B']; try{ const m=Signature.mine(); if(m&&m.length) sig=m.slice(0,3); }catch(e){}
+  const opts=[
+    {id:'signature',label:'Signature',line:'Dark, in your taste\'s colours',bg:'#0B0708',sw:`linear-gradient(135deg,${sig.join(',')})`},
+    {id:'dark',label:'Dark & neon',line:'Dark, plain black',bg:'#161618',sw:'#2A2A2E'},
+    {id:'light',label:'Paper white',line:'Light, on paper',bg:'#FBF8F3',sw:'#fff'}];
   return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     <div>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Appearance</div>
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>How the app looks.</div>
     </div>
-    <div role="radiogroup" aria-label="Appearance" style={{display:'flex',gap:6}}>
-      {opts.map(o=>{ const on=cur===o.id, dark=o.id==='dark';
-        return <div key={o.id} role="radio" aria-checked={on} onClick={()=>Settings.setTheme(o.id)}
-          style={{flex:1,minWidth:0,padding:'10px 12px',borderRadius:10,cursor:'pointer',background:dark?'#161618':'#FBF8F3',border:`1.5px solid ${on?cr:T.line}`,display:'flex',alignItems:'center',gap:10}}>
-          <div style={{width:22,height:22,borderRadius:11,background:dark?'#2A2A2E':'#fff',border:`1px solid ${dark?'rgba(255,255,255,0.2)':C.line}`,flexShrink:0}}/>
-          <div style={{minWidth:0}}>
+    <div role="radiogroup" aria-label="Appearance" style={{display:'flex',flexDirection:'column',gap:6}}>
+      {opts.map(o=>{ const on=cur===o.id, dark=o.id!=='light';
+        return <div key={o.id} role="radio" aria-checked={on} data-testid={'look-'+o.id} onClick={()=>Settings.setTheme(o.id)}
+          style={{padding:'10px 12px',cursor:'pointer',background:o.bg,border:`1.5px solid ${on?cr:T.line}`,display:'flex',alignItems:'center',gap:12}}>
+          <div style={{width:22,height:22,borderRadius:11,background:o.sw,border:`1px solid ${dark?'rgba(255,255,255,0.2)':C.line}`,flexShrink:0}}/>
+          <div style={{minWidth:0,flex:1}}>
             <div style={{fontSize:14,fontWeight:700,color:dark?'#fff':C.ink,fontFamily:C.P}}>{o.label}</div>
+            <div style={{fontSize:13,color:dark?'rgba(255,255,255,0.62)':C.mid,fontFamily:C.P}}>{o.line}</div>
           </div>
+          {on&&<Icon n="check" sz={16} col={dark?'#fff':C.cr}/>}
         </div>; })}
     </div>
   </Card>;
