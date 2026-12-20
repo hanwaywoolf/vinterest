@@ -35,15 +35,10 @@ const RetailLearn = {
      step's questions (`npm run store:lessons`, data/retail-lessons.json), fixed text with no call. */
   lessonsAt(id, depth) { const c = this.course(id); if (!c) return []; if (depth === 1) return c.lessons;
     if (!this._ls) this._ls = _loadJSON('data/retail-lessons.json'); return (this._ls[id] && this._ls[id][depth]) || []; },
-  /* The step whose lessons to show: the one they're working on, or the next with lessons still unread, so a person who
-     has read a step's lessons is met with the next step's (Carey, 19 Dec 2026). Null when every lesson is read. */
-  lessonStep(id) { const s = this.state['course:' + id] || { read: {} }, from = Math.min(this.DEPTHS, this.level(id) + 1);
-    for (let d = from; d <= this.DEPTHS; d++) { const ls = this.lessonsAt(id, d); if (ls.some((l) => !s.read[l.id])) return d; }
-    return null; },
-  /* Every lesson already read, step by step, for the folded list. */
-  lessonsRead(id) { const s = this.state['course:' + id] || { read: {} }, out = [];
-    for (let d = 1; d <= this.DEPTHS; d++) this.lessonsAt(id, d).forEach((l) => { if (s.read[l.id]) out.push({ ...l, depth: d }); });
-    return out; },
+  /* The step whose lessons to show: only the one being worked on, and only while some of its lessons are unread
+     (Carey, 20 Dec 2026: once marked Got it, a course shows nothing but its questions). Null otherwise. */
+  lessonStep(id) { const s = this.state['course:' + id] || { read: {} }, d = Math.min(this.DEPTHS, this.level(id) + 1);
+    return this.lessonsAt(id, d).some((l) => !s.read[l.id]) ? d : null; },
   _tell() { try { window.dispatchEvent(new CustomEvent('vinterest:retail-learn')); } catch (e) {} },
 
   // ---- progress, per user ----

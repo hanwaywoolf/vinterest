@@ -313,13 +313,13 @@ test('Training: lessons, then rounds of what was missed and what is new, never a
   await expect(page.getByTestId('retail-train-nowines')).toBeVisible();
   for (const id of ['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter']) await expect(page.getByTestId('retail-course-row-' + id)).toBeVisible();
   await expect(page.getByTestId('retail-train-next')).toContainText('Start Red'); await page.getByTestId('retail-train-next').click();
-  await expect(page.getByTestId('retail-course-red')).toBeVisible(); await expect(page.getByTestId('retail-course-progress')).toContainText('0 of 3 lessons');
+  await expect(page.getByTestId('retail-course-red')).toBeVisible(); await expect(page.getByTestId('retail-course-progress')).toContainText('The basics: 0 of 3 lessons');
+  // The questions come first; the step's lessons sit under them.
+  const [ask, les] = await Promise.all([page.getByTestId('retail-course-ask').boundingBox(), page.getByTestId('retail-lessons-step').boundingBox()]); expect(ask.y).toBeLessThan(les.y);
   for (let i = 0; i < 3; i++) await page.locator('[data-testid^=retail-lesson-got-]').first().click();
-  // Read, they fold away under one line, and the next step's lessons take their place.
-  await expect(page.getByTestId('retail-lessons-done-toggle')).toContainText("Lessons you've read · 3"); await expect(page.getByTestId('retail-lesson-read')).toHaveCount(0);
-  await expect(page.getByTestId('retail-lessons-step')).toHaveAttribute('data-step', '2'); await expect(page.getByTestId('retail-lessons-step')).toContainText('Next step · Grapes and styles');
-  await expect(page.getByTestId('retail-course-progress')).toContainText('Grapes and styles: 0 of');
-  await page.getByTestId('retail-lessons-done-toggle').click(); await expect(page.getByTestId('retail-lesson-read')).toHaveCount(3);
+  // Once each is marked Got it, the course shows only its questions.
+  await expect(page.getByTestId('retail-lessons-step')).toHaveCount(0); await expect(page.locator('[data-testid^=retail-lesson-]')).toHaveCount(0);
+  await expect(page.getByTestId('retail-course-progress')).toHaveText('The basics · 0 questions right'); await expect(page.getByTestId('retail-course-quiz')).toBeVisible();
   expect(Object.keys(learned['course:red'].read).length).toBe(3);
   // With no bank to hand the course asks the six written with it. A round of five, one missed: the miss is kept.
   await expect(page.getByTestId('retail-course-next')).toContainText('Learner: 6 right first time at The basics (0 so far)');
@@ -333,6 +333,8 @@ test('Training: lessons, then rounds of what was missed and what is new, never a
   await expect(page.getByTestId('retail-quiz-end')).toContainText('2 for 2'); await expect(page.getByTestId('retail-quiz-up')).toContainText("You've reached Learner"); // every question at the step right
   await expect(page.getByTestId('retail-quiz-levels')).toHaveAttribute('data-level', '1'); await expect(page.getByTestId('retail-quiz-again')).toHaveCount(0); await page.getByTestId('retail-quiz-done').click();
   await expect(page.getByTestId('retail-course-all')).toContainText('answered every question here'); await expect(page.getByTestId('retail-course-quiz')).toHaveCount(0);
+  // At Learner the next step's lessons come up.
+  await expect(page.getByTestId('retail-lessons-step')).toHaveAttribute('data-step', '2'); await expect(page.getByTestId('retail-lessons-step')).toContainText('Lessons for Grapes and styles');
   expect(Object.keys(learned['course:red'].right).length).toBe(6); expect(learned['course:red'].first[missed]).toBeFalsy();
   expect(calls.filter((c) => c.op === 'learn_save').every((c) => c.key === 'course:red')).toBe(true); expect(calls.some((c) => c.op === 'questions' && c.course === 'red')).toBe(true);
   // It is the server's copy: a fresh page shows red a step up, the person still a Newcomer overall, and what's next.

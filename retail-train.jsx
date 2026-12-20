@@ -89,45 +89,35 @@ function _RQuiz({keyId,qs,done,course}){ const T=useTheme(), acc=_rAcc(), L=useR
       <div style={{marginTop:16}}><_RBtn primary testid="retail-quiz-next" onClick={next}>{i+1<round.length?'Next question':'See how you did'}</_RBtn></div></div>}
   </div>; }
 
-/* A lesson to read, with Got it; and one already read, as a line that opens. */
+/* A lesson to read, with Got it. */
 function _RLesson({l,n,col,onRead}){ const T=useTheme();
   return <div data-testid={'retail-lesson-'+l.id} style={{border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.025)',padding:'18px 20px',fontFamily:C.P,boxShadow:`inset 3px 0 0 ${col}`}}>
     <div data-cap style={{..._rCaps,color:T.mid}}>Lesson {n+1}</div>
     <div style={{fontSize:19,fontWeight:400,color:T.ink,marginTop:6}}>{l.title}</div>
     <ul style={{margin:'12px 0 0',padding:'0 0 0 18px',display:'grid',gap:8}}>{l.points.map((p,k)=><li key={k} style={{fontSize:15,color:T.ink,lineHeight:1.5}}>{p}</li>)}</ul>
     <div style={{marginTop:14}}><_RBtn small testid={'retail-lesson-got-'+l.id} onClick={onRead}>Got it</_RBtn></div></div>; }
-function _RLessonRow({l,step}){ const T=useTheme(), [open,setOpen]=React.useState(false);
-  return <div data-testid="retail-lesson-read" style={{borderTop:`1px solid ${_rLine}`,fontFamily:C.P}}>
-    <div role="button" tabIndex={0} aria-expanded={open} onClick={()=>setOpen(!open)} onKeyDown={e=>{ if(e.key==='Enter') setOpen(!open); }} style={{display:'flex',justifyContent:'space-between',gap:12,padding:'11px 18px',cursor:'pointer'}}>
-      <span style={{fontSize:15,color:T.ink}}>{l.title}</span><span style={{fontSize:13,color:T.mid,whiteSpace:'nowrap'}}>{step}</span></div>
-    {open&&<ul style={{margin:0,padding:'0 18px 14px 36px',display:'grid',gap:6}}>{l.points.map((p,k)=><li key={k} style={{fontSize:14,color:T.ink2,lineHeight:1.5}}>{p}</li>)}</ul>}</div>; }
-
 /* One basics course: its lessons to read, then its questions. */
-function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course(id), [quiz,setQuiz]=React.useState(false), [showRead,setShowRead]=React.useState(false);
+function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course(id), [quiz,setQuiz]=React.useState(false);
   React.useEffect(()=>{ L.loadBank(id); },[id]);
   if(!c) return null;
   const P=L.courseProgress(id), s=L.state['course:'+id]||{read:{}}, col=c.kind?_rKindCol(T,c.kind):_rAcc(), qs=L.qsOf(id), ready=L.banked(id), left=L.left('course:'+id,qs);
-  const work=P.done?5:P.level+1, step=L.lessonStep(id), done=L.lessonsRead(id), at=step||work, atLs=L.lessonsAt(id,at), atRead=atLs.filter(l=>s.read[l.id]).length;
+  // Only the step being worked on has lessons on show, and only until each is marked Got it (Carey, 20 Dec 2026).
+  const work=P.done?5:P.level+1, step=L.lessonStep(id), ls=step?L.lessonsAt(id,step):[], unread=ls.filter(l=>!s.read[l.id]);
   return <div data-testid={'retail-course-'+id}>
     <_RBack onClick={back}>Training</_RBack>
     <div data-cap style={{..._rCaps,color:col}}>{c.tier==='counter'?'For every wine':'The basics'}</div>
     <div style={{fontSize:26,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:4}}>{c.title}. <span style={{color:T.ink2}}>{c.line}</span></div>
     <div style={{marginTop:16}}><_RLevels level={P.level} col={col} testid="retail-course-levels"/></div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:10}} data-testid="retail-course-progress">{L.stepName(id,at)}: {atRead} of {atLs.length} lessons read · {_rPlural(P.right,'question')} right</div>
+    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:10}} data-testid="retail-course-progress">{L.stepName(id,work)}{step?`: ${ls.length-unread.length} of ${ls.length} lessons read`:''} · {_rPlural(P.right,'question')} right</div>
     {quiz?<div style={{marginTop:20,maxWidth:760}}><_RQuiz keyId={'course:'+id} qs={qs} course={id} done={()=>setQuiz(false)}/></div>:<>
-      {step&&<div data-testid="retail-lessons-step" data-step={step} style={{marginTop:22,maxWidth:760}}>
-        <div data-cap style={{..._rCaps,color:col}}>{step>work?'Next step':'Step '+step+' of 5'} · {L.stepName(id,step)}</div>
-        <div style={{display:'grid',gap:12,marginTop:10}}>{L.lessonsAt(id,step).filter(l=>!s.read[l.id]).map((l,n)=><_RLesson key={l.id} l={l} n={n} col={col} onRead={()=>L.read(id,l.id)}/>)}</div></div>}
-      {done.length>0&&<div data-testid="retail-lessons-done" style={{marginTop:step?16:22,maxWidth:760,border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.02)',fontFamily:C.P}}>
-        <div role="button" tabIndex={0} data-testid="retail-lessons-done-toggle" aria-expanded={showRead} onClick={()=>setShowRead(!showRead)} onKeyDown={e=>{ if(e.key==='Enter') setShowRead(!showRead); }} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'14px 18px',cursor:'pointer'}}>
-          <span style={{fontSize:15,color:T.ink2}}><span style={{color:_R_OK}}>✓</span> Lessons you've read <span style={{color:T.mid}}>· {done.length}</span></span>
-          <span aria-hidden="true" style={{color:T.mid,transform:showRead?'rotate(180deg)':'none',transition:'transform .2s'}}>▾</span></div>
-        {showRead&&done.map(l=><_RLessonRow key={l.id} l={l} step={L.stepName(id,l.depth)}/>)}</div>}
-      <div style={{marginTop:22,maxWidth:760,border:`1px solid ${_rLine}`,padding:'18px 20px',fontFamily:C.P}}>
+      <div data-testid="retail-course-ask" style={{marginTop:22,maxWidth:760,border:`1px solid ${_alpha(col,0.5)}`,background:`linear-gradient(120deg,${_alpha(col,0.12)},rgba(255,255,255,0.02) 70%)`,padding:'18px 20px',fontFamily:C.P}}>
         <div style={{fontSize:19,fontWeight:400,color:T.ink}}>What a customer would ask</div>
         <div style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:6}}>Five at a time: any you missed, mixed with new ones. They get harder as your level rises.</div>
         <div data-testid="retail-course-next" style={{fontSize:15,color:T.ink,lineHeight:1.5,marginTop:8}}>{_rNextLine(id)}</div>
-        <div style={{marginTop:14}}>{ready&&!left?<div data-testid="retail-course-all" style={{fontSize:15,color:T.ink2,lineHeight:1.5}}>You've answered every question here. New ones are added as people reach the end.</div>:<_RBtn primary disabled={!ready} testid="retail-course-quiz" onClick={()=>setQuiz(true)}>{!ready?'Getting the questions…':P.started&&P.right+Object.keys(s.miss||{}).length>0?'Carry on with the questions':'Start the questions'}</_RBtn>}</div></div></>}
+        <div style={{marginTop:14}}>{ready&&!left?<div data-testid="retail-course-all" style={{fontSize:15,color:T.ink2,lineHeight:1.5}}>You've answered every question here. New ones are added as people reach the end.</div>:<_RBtn primary disabled={!ready} testid="retail-course-quiz" onClick={()=>setQuiz(true)}>{!ready?'Getting the questions…':P.started&&P.right+Object.keys(s.miss||{}).length>0?'Carry on with the questions':'Start the questions'}</_RBtn>}</div></div>
+      {unread.length>0&&<div data-testid="retail-lessons-step" data-step={step} style={{marginTop:22,maxWidth:760}}>
+        <div data-cap style={{..._rCaps,color:col}}>Lessons for {L.stepName(id,step)}</div>
+        <div style={{display:'grid',gap:12,marginTop:10}}>{unread.map(l=><_RLesson key={l.id} l={l} n={ls.indexOf(l)} col={col} onRead={()=>L.read(id,l.id)}/>)}</div></div>}</>}
   </div>; }
 
 /* How to sell one wine, on its own card and in the wine's drawer. */
