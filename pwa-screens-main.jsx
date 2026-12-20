@@ -33,6 +33,9 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   const [camLive,setCamLive]=React.useState(false);
   const galleryHint=useGalleryHint(camLive);
   const onboarding=!!onComplete; // onboarding: save the scan & advance the flow instead of navigating
+  // "Retake the photo" (LabelShot): the camera takes a new picture of a saved bottle's label and
+  // goes back. No scan, no Claude call, nothing counted against free scans.
+  const [retake]=React.useState(()=>{ if(onComplete) return null; const r=Handoff.labelRetake.get(null); if(r) Handoff.labelRetake.set(null); return r&&r.wine?r:null; });
   const videoRef=React.useRef(null);
   const [videoLive,setVideoLive]=React.useState(false);
   const streamRef=React.useRef(null);
@@ -87,6 +90,14 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   // but a whole wine list in 1024px leaves its small print unreadable, so lists get 1600px.
   function processSource(src,w,h,crop){
     // The free plan's 10 scans a month (Entitlement.scansLeft): the Pro sheet, before anything is sent.
+    if(retake){
+      const c=document.createElement('canvas'), r0=crop||{sx:0,sy:0,sw:w,sh:h}, k=Math.min(1,1024/Math.max(r0.sw,r0.sh));
+      c.width=Math.round(r0.sw*k); c.height=Math.round(r0.sh*k); c.getContext('2d').drawImage(src,r0.sx,r0.sy,r0.sw,r0.sh,0,0,c.width,c.height);
+      if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop());
+      // The camera was already on the back stack (this scan came through it), so opening it rewound past
+      // the result: go to the result again, which leaves the stack as the scan left it.
+      LabelShot.retake(retake.wine,c); nav('identified'); return;
+    }
     if(mode==='bottle'&&!onboarding&&Entitlement.atScanLimit()){ if(showPro) showPro('scan-limit'); return; }
     // A shelf scan has its own small free allowance (Entitlement.shelfLeft).
     if(mode==='shelf'&&Entitlement.shelfLeft()<=0){ if(showPro) showPro('shelf-scan'); return; }
@@ -100,6 +111,8 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
     canvas.height=Math.round(r.sh*scale);
     canvas.getContext('2d').drawImage(src,r.sx,r.sy,r.sw,r.sh,0,0,canvas.width,canvas.height);
     const dataUrl=canvas.toDataURL('image/jpeg',0.82);
+    // The label's own photo becomes the bottle's picture once the scan is confirmed (LabelShot.keep).
+    if(mode==='bottle') LabelShot.take(canvas);
     if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop());
     setCapturedImg(dataUrl);
     setPhase('processing');
@@ -156,10 +169,11 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
       // The year has its own place: a name read as "Viña Ardanza Reserva 2016" is saved without it.
       if(wine.name&&wine.vintage) wine.name=WineDNA.shownName(wine);
       Handoff.openWine({demo:false,wine,confidence:0.95});
+      LabelShot.hold(wine);
       Entitlement.addScan();
       // Scan XP is awarded once the wine is confirmed and saved (ScanFlow.awardScanXP), so a
       // misread label never earns a "new grape" for the wrong grape.
-      if(onboarding){ try{ WineHistory.track(wine); ScanFlow.unlockLearning(wine); ScanFlow.awardScanXP(wine,{defer:true}); }catch(e){} onComplete(wine); return; }
+      if(onboarding){ try{ WineHistory.track(wine); ScanFlow.unlockLearning(wine); ScanFlow.awardScanXP(wine,{defer:true}); LabelShot.keep(wine,{defer:true}); }catch(e){} onComplete(wine); return; }
     }catch(e){
       if(onboarding){ onComplete(null); return; }
       // The server counted this month's scans as used (another phone, a reinstall): say so, not "try again".
@@ -284,8 +298,8 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
           <Icon n="back" sz={18} col="#fff"/>
         </div>
         <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
-          <span style={{fontSize:18,fontWeight:600,color:'#fff',fontFamily:C.P,whiteSpace:'nowrap'}}>{onboarding?'Scan your first bottle':'Scan Wine'}</span>
-          {!onboarding&&mode==='bottle'&&Entitlement.scansLeft()<=5&&<span data-testid="scans-left" style={{fontSize:13,color:'rgba(255,255,255,0.8)',fontFamily:C.P,marginTop:2}}>{Entitlement.scansLeft()===0?'No free scans left this month':`${Entitlement.scansLeft()} free scan${Entitlement.scansLeft()===1?'':'s'} left this month`}</span>}
+          <span style={{fontSize:18,fontWeight:600,color:'#fff',fontFamily:C.P,whiteSpace:'nowrap'}}>{onboarding?'Scan your first bottle':retake?'Retake the label':'Scan Wine'}</span>
+          {!onboarding&&!retake&&mode==='bottle'&&Entitlement.scansLeft()<=5&&<span data-testid="scans-left" style={{fontSize:13,color:'rgba(255,255,255,0.8)',fontFamily:C.P,marginTop:2}}>{Entitlement.scansLeft()===0?'No free scans left this month':`${Entitlement.scansLeft()} free scan${Entitlement.scansLeft()===1?'':'s'} left this month`}</span>}
           {!onboarding&&mode==='shelf'&&Entitlement.shelfLeft()!==Infinity&&<span data-testid="shelf-left" style={{fontSize:13,color:'rgba(255,255,255,0.8)',fontFamily:C.P,marginTop:2}}>{`${Entitlement.shelfLeft()} free shelf scan${Entitlement.shelfLeft()===1?'':'s'} left this month`}</span>}
         </div>
         {onSkip
@@ -347,7 +361,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
             reads; Search is for a bottle known by name with no label to hand (WineSearchScreen,
             pwa-screens-search.jsx). Hidden during onboarding (one bottle only). Their text is in px:
             four must fit across a 375px phone at any text size. */}
-        {!onboarding&&<div data-testid="scan-modes" style={{display:'flex',gap:8,width:'100%',maxWidth:460}}>
+        {!onboarding&&!retake&&<div data-testid="scan-modes" style={{display:'flex',gap:8,width:'100%',maxWidth:460}}>
           {[['bottle','Label',()=>setMode('bottle')],['shelf','Shelf',pickShelf],['list','List',pickList],['search','Search',()=>nav('search')]].map(([k,l,pick])=>{
             const on=mode===k;
             return <div key={k} role="button" data-testid={k==='search'?'search-by-name':'scan-mode-'+k} aria-pressed={k==='search'?undefined:on} aria-label={k==='search'?'Search by name':k==='list'?'Wine list':l} onClick={pick} style={{flex:1,padding:'15px 0 14px',borderRadius:2,textAlign:'center',background:on?_SCAN_PINK:'rgba(0,0,0,0.35)',border:`1px solid ${on?_SCAN_PINK:'rgba(255,255,255,0.32)'}`,fontSize:'12px',fontWeight:600,letterSpacing:'.18em',textTransform:'uppercase',color:on?'#2a0710':'#fff',fontFamily:C.P,cursor:'pointer',transition:'background .15s, color .15s',whiteSpace:'nowrap',backdropFilter:'blur(8px)'}}>{l}</div>;
@@ -355,7 +369,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
         </div>}
         {/* One line saying what the chosen mode reads; the gallery tip takes its place on first visits. */}
         <span role="status" data-testid="scan-caption" style={{fontSize:14,color:galleryHint?'#fff':'rgba(255,255,255,0.78)',fontWeight:galleryHint?600:400,fontFamily:C.P,textAlign:'center',lineHeight:1.35,textShadow:'0 1px 6px rgba(0,0,0,0.7)',transition:'color .4s'}}>
-          {galleryHint?'Or pick a photo from your gallery ↓':mode==='list'?'A wine list · frame the page':mode==='shelf'?'A shop shelf · frame the bottles up close':'One bottle · frame its label'}
+          {galleryHint?'Or pick a photo from your gallery ↓':mode==='list'?'A wine list · frame the page':mode==='shelf'?'A shop shelf · frame the bottles up close':retake?'Frame the label straight on, in good light':LabelShot.stats().count?'One bottle · frame its label':'One bottle · frame its label cleanly: this photo becomes your bottle\'s picture'}
         </span>
         {/* Capture button, with a photo-library picker beside it */}
         <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:28,width:'100%'}}>

@@ -231,6 +231,8 @@ const Handoff = {
   /* Change one part of the current scan result (tracked, the corrected wine…). */
   updateScanResult(patch){ this.scanResult.set({...this.scanResult.get({}),...patch}); },
   get wineList(){ return this._j('vinterest_winelist_result'); },
+  /* The wine whose label photo the camera retakes (LabelShot.retake): no scan, no call. */
+  get labelRetake(){ return this._j('vinterest_label_retake'); },
   get quiz(){ return this._j('vinterest_quiz_config2'); },
   get genArticle(){ return this._j('vinterest_gen_article'); },
   get guide(){ return this._s('vinterest_guide'); },

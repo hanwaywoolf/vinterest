@@ -78,7 +78,28 @@ function HelloScreen({ facts, onGo, onShare }){
    dark glass, a capsule in the wine type's colour and a plain paper label with a band of that colour.
    It carries no lettering (Carey, 20 Dec 2026: words drawn onto a label read as crayon); the wine's
    name is always beside it in the app's own type. `h` is its height; it keeps a bottle's shape. */
-function SigBottle({ wine, col, h=300 }){
+function SigBottle({ wine, col, h=300, web }){
+  // Their own label photo when they scanned it (LabelShot), else one found on the web for a bottle
+  // shown large (`web`, the heroes only, never every bottle on a shelf), else the drawn bottle.
+  const [src, setSrc] = React.useState(() => LabelShot.photoFor(wine));
+  const [bad, setBad] = React.useState(false);
+  const k = wine ? (wine.name || '') + '|' + (wine.vintage || '') : '';
+  React.useEffect(() => {
+    let live = true; const s = LabelShot.photoFor(wine); setSrc(s); setBad(false);
+    if (!s && web) LabelShot.web(wine).then(u => { if (live && u) setSrc(u); });
+    return () => { live = false; };
+  }, [k, web]);
+  if (src && !bad) return <SigPrint src={src} h={h} onError={() => setBad(true)}/>;
+  return <SigDrawnBottle col={col} h={h}/>;
+}
+/* A label (or a bottle's photograph) laid on the stage like a print: square-cornered, its own
+   shape kept, never wider than about half its height so the bottle's place on a screen holds. */
+function SigPrint({ src, h, onError }){
+  return <div aria-hidden="true" data-testid="sig-print" style={{width:Math.round(h*0.5),height:h,display:'flex',alignItems:'flex-end',justifyContent:'center',flexShrink:0}}>
+    <img src={src} alt="" referrerPolicy="no-referrer" onError={onError} style={{display:'block',maxWidth:'100%',maxHeight:'82%',objectFit:'contain',boxShadow:'0 24px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08)'}}/>
+  </div>;
+}
+function SigDrawnBottle({ col, h }){
   const w = Math.round(h*0.3);
   return <div aria-hidden="true" style={{position:'relative',width:w,height:h,flexShrink:0,filter:'drop-shadow(0 24px 30px rgba(0,0,0,0.55))'}}>
     <svg width={w} height={h} viewBox="0 0 120 400" style={{display:'block'}}>
@@ -90,7 +111,6 @@ function SigBottle({ wine, col, h=300 }){
       <path d="M53 10v44" stroke="rgba(255,255,255,0.28)" strokeWidth="3" strokeLinecap="round"/>
       <rect x="14" y="206" width="92" height="118" fill="#F3ECE2"/>
       <path d="M14 304h92" stroke={col} strokeWidth="8"/>
-      <path d="M36 240h48M44 254h32" stroke="rgba(42,20,24,0.28)" strokeWidth="2" strokeLinecap="round"/>
     </svg>
   </div>;
 }
@@ -100,10 +120,38 @@ function SigBottle({ wine, col, h=300 }){
    in for it. */
 function SigHero({ wine, n, rated, col }){
   const big = String(n).length>=3 ? '168px' : '236px';
+  const label = { fontSize:'13px', fontWeight:500, letterSpacing:'0.16em', textTransform:'uppercase', color:'#fff', fontFamily:C.P };
+  // With a picture of the bottle (their label, or one from the web), the number sits beside it.
+  const [pic, setPic] = React.useState(() => LabelShot.photoFor(wine));
+  React.useEffect(() => { let live = true; if (!pic) LabelShot.web(wine).then(u => { if (live && u) setPic(u); }); return () => { live = false; }; }, []);
+  if (pic) return <div data-testid={rated?'rated-ring':'match-hero'} role="img" aria-label={rated?`You rated it ${n}`:`${n} percent match for you`} style={{position:'relative',height:236,flexShrink:0,margin:'0 -16px',overflow:'hidden'}}>
+    <div style={{position:'absolute',left:14,top:36,fontSize:String(n).length>=3?'128px':'168px',lineHeight:1,fontWeight:200,letterSpacing:'-0.06em',color:'#fff',fontFamily:C.P}}>{n}</div>
+    <div style={{...label,position:'absolute',left:20,top:206}}>{rated?'Your rating':'% match for you'}</div>
+    <div style={{position:'absolute',right:18,top:-8,transform:'rotate(5deg)'}}><SigBottle wine={wine} col={col} h={236}/></div>
+  </div>;
   return <div data-testid={rated?'rated-ring':'match-hero'} role="img" aria-label={rated?`You rated it ${n}`:`${n} percent match for you`} style={{position:'relative',height:316,flexShrink:0,margin:'0 -16px',overflow:'hidden'}}>
     <div style={{position:'absolute',left:0,right:0,top:rated&&String(n).length>=3?52:10,textAlign:'center',fontSize:big,lineHeight:1,fontWeight:200,letterSpacing:'-0.06em',color:'#fff',fontFamily:C.P}}>{n}</div>
     <div style={{position:'absolute',left:0,right:0,top:8,display:'flex',justifyContent:'center'}}><SigBottle wine={wine} col={col} h={300}/></div>
-    <div style={{position:'absolute',right:14,top:96,fontSize:'13px',fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',writingMode:'vertical-rl',color:'#fff',fontFamily:C.P}}>{rated?'Your rating':'% match for you'}</div>
+    <div style={{...label,position:'absolute',right:14,top:96,writingMode:'vertical-rl'}}>{rated?'Your rating':'% match for you'}</div>
+  </div>;
+}
+
+/* The scan's label shot, as a side quest beside the result (LabelShot): its rating out of 100,
+   one tip, and "Retake the photo", which changes only the picture. */
+function LabelShotCard({ wine, nav }){
+  const r = LabelShot.ratingFor(wine);
+  if (!r) return null;
+  const cap = { fontSize:'13px', fontWeight:500, letterSpacing:'0.16em', textTransform:'uppercase', fontFamily:C.P };
+  const tone = r.score >= LabelShot.GOOD ? '#5FD48F' : r.score >= 55 ? '#F2B84B' : '#F28B7D';
+  const st = LabelShot.stats();
+  return <div data-testid="label-shot" style={{display:'flex',alignItems:'center',gap:16,padding:'14px 2px',borderTop:'1px solid rgba(255,255,255,0.16)',borderBottom:'1px solid rgba(255,255,255,0.16)'}}>
+    <div style={{fontSize:'48px',lineHeight:1,fontWeight:200,letterSpacing:'-0.04em',color:tone,fontFamily:C.P,minWidth:64}}>{r.score}</div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{...cap,color:'#fff'}}>Label shot{st.streak>=2?` · ${st.streak} clean in a row`:''}</div>
+      <div style={{fontSize:14,color:'rgba(255,255,255,0.82)',fontFamily:C.P,lineHeight:1.45,marginTop:4}}>{r.tip}</div>
+      {nav&&<div role="button" tabIndex={0} data-testid="label-retake" onClick={()=>{ Handoff.labelRetake.set({wine}); nav('camera'); }} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); Handoff.labelRetake.set({wine}); nav('camera'); } }}
+        style={{...cap,display:'inline-block',color:'#fff',marginTop:8,paddingBottom:2,borderBottom:'1px solid rgba(255,255,255,0.5)',cursor:'pointer'}}>Retake the photo</div>}
+    </div>
   </div>;
 }
 
@@ -178,8 +226,8 @@ function SigShelf({ groups, best, onOpen, onScore }){
       style={{position:'relative',height:236,margin:'8px 0 6px',cursor:'pointer',overflow:'hidden'}}>
       <div style={{...cap,color:'#fff'}}>Your best bottle</div>
       <div style={{fontSize:best.rating>=100?'118px':'148px',lineHeight:0.9,fontWeight:200,letterSpacing:'-0.06em',color:'#fff',fontFamily:C.P,marginTop:6,marginLeft:-6}}>{best.rating}</div>
-      <div style={{fontSize:19,fontWeight:300,color:'#fff',fontFamily:C.P,lineHeight:1.2,letterSpacing:'-0.01em',marginTop:10,maxWidth:'64%'}}>{WineDNA.shownName(best)}{best.vintage?<span style={{fontWeight:500}}> {best.vintage}</span>:null}</div>
-      <div style={{position:'absolute',right:18,top:-6,transform:'rotate(7deg)'}}><SigBottle wine={best} col={col(best)} h={236}/></div>
+      <div style={{fontSize:19,fontWeight:300,color:'#fff',fontFamily:C.P,lineHeight:1.2,letterSpacing:'-0.01em',marginTop:10,maxWidth:LabelShot.photoFor(best)?'56%':'64%'}}>{WineDNA.shownName(best)}{best.vintage?<span style={{fontWeight:500}}> {best.vintage}</span>:null}</div>
+      <div style={{position:'absolute',right:18,top:-6,transform:'rotate(7deg)'}}><SigBottle wine={best} col={col(best)} h={236} web/></div>
     </div>}
     {groups.map(gr=><div key={gr.label||'all'}>
       {gr.label&&<div style={{...cap,color:T.mid,padding:'22px 0 4px'}}>{gr.label}</div>}
@@ -233,10 +281,11 @@ function SigHomeHero({ wine, wines, onOpen, onRate }){
   const n = rated ? wine.rating : (m && m.pct != null ? m.pct : null);
   const cap = { fontSize:'13px', fontWeight:500, letterSpacing:'0.16em', textTransform:'uppercase', color:'#fff', fontFamily:C.P };
   const go = rated ? onOpen : onRate;
+  const pic = !!LabelShot.photoFor(wine);
   return <div data-testid="home-hero" role="button" tabIndex={0} onClick={go} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }}
     style={{position:'relative',minHeight:330,margin:'2px 0 10px',cursor:'pointer',overflow:'hidden'}}>
-    <div style={{position:'absolute',right:6,top:0,transform:'rotate(7deg)'}}><SigBottle wine={wine} col={T.lift(_typeCol(wine))} h={320}/></div>
-    <div style={{position:'relative',maxWidth:'62%'}}>
+    <div style={{position:'absolute',right:6,top:0,transform:'rotate(7deg)'}}><SigBottle wine={wine} col={T.lift(_typeCol(wine))} h={pic?280:320} web/></div>
+    <div style={{position:'relative',maxWidth:pic?'52%':'62%'}}>
       <div style={cap}>{rated?'Your latest bottle':'Waiting on you'}</div>
       {n!=null&&<div style={{fontSize:String(n).length>=3?'104px':'142px',lineHeight:0.88,fontWeight:200,letterSpacing:'-0.07em',color:'#fff',fontFamily:C.P,marginTop:8,marginLeft:-6}}>{n}{!rated&&<span style={{fontSize:'38px',fontWeight:300,letterSpacing:0,verticalAlign:'top',position:'relative',top:10}}>%</span>}</div>}
       <div style={{fontSize:21,fontWeight:300,color:'#fff',fontFamily:C.P,lineHeight:1.2,letterSpacing:'-0.015em',marginTop:n!=null?12:16}}>{WineDNA.shownName(wine)}{wine.vintage?<span style={{fontWeight:500}}> {wine.vintage}</span>:null}</div>

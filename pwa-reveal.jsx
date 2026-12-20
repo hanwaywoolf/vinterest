@@ -99,7 +99,7 @@ function _revealScenes(d,existingRating){
 
 /* startAt 'end': open straight on the end sheet (back from a deck opened there), with no tips. */
 function ScanReveal({wine,match,gen,existingRating,firstScan,nav,showPro,curr,onDone,onRated,onSaveForLater,onFinish,startAt,backRef}){
-  const d=React.useMemo(()=>ScanFlow.reveal(wine,match,gen),[wine,match,gen]);
+  const d=React.useMemo(()=>({...ScanFlow.reveal(wine,match,gen),shot:{p:LabelShot.photoFor(wine),r:LabelShot.ratingFor(wine)}}),[wine,match,gen]);
   const scenes=React.useMemo(()=>_revealScenes(d,existingRating),[d,existingRating]);
   const [key,setKey]=React.useState(startAt==='end'?'end':'label');
   const [paused,setPaused]=React.useState(false);
@@ -220,12 +220,19 @@ const _rvDelay=s=>({animationDelay:`${s}s`});
 /* 1. The label: what was read, and where the vintage is in its life: a line from young through
    its best years to old, the window lit in the type's colour and a marker sliding to today. */
 function _RvLabel({d,col}){
-  const i=d.identity, w=i.window;
+  const i=d.identity, w=i.window, shot=d.shot||{};
   return <div style={{display:'flex',flexDirection:'column',gap:10}}>
     {_rvEyebrow(<span>{i.flag&&<span className="vflag" aria-hidden="true" style={{marginRight:8}}>{i.flag}</span>}{[i.type,i.country].filter(Boolean).join(' · ')}</span>,'rgba(255,255,255,0.7)')}
-    <div className="rv-in" style={{...(_rvDelay(.15)),fontSize:34,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.5px'}}>{i.title}</div>
-    {i.producer&&<div className="rv-in" style={{..._rvDelay(.5),fontSize:18,color:'rgba(255,255,255,0.85)',fontFamily:C.P,lineHeight:1.4}}>{i.producer}</div>}
+    <div style={{display:'flex',gap:16,alignItems:'flex-start'}}>
+      <div style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:10}}>
+        <div className="rv-in" style={{...(_rvDelay(.15)),fontSize:34,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.5px'}}>{i.title}</div>
+        {i.producer&&<div className="rv-in" style={{..._rvDelay(.5),fontSize:18,color:'rgba(255,255,255,0.85)',fontFamily:C.P,lineHeight:1.4}}>{i.producer}</div>}
+      </div>
+      {/* Their own label, as the camera saw it: the bottle's picture from now on. */}
+      {shot.p&&<img data-testid="reveal-label-photo" className="rv-in" src={shot.p} alt="" style={{..._rvDelay(.35),width:104,height:'auto',maxHeight:150,objectFit:'contain',transform:'rotate(4deg)',boxShadow:'0 18px 34px rgba(0,0,0,0.55)',flexShrink:0}}/>}
+    </div>
     {(i.grapes||i.region)&&<div className="rv-in" style={{..._rvDelay(.75),fontSize:16,color:'rgba(255,255,255,0.6)',fontFamily:C.P,lineHeight:1.45}}>{[i.grapes,i.region].filter(Boolean).join(' · ')}</div>}
+    {shot.r&&<div data-testid="reveal-label-shot" className="rv-in" style={{..._rvDelay(.9),fontSize:15,color:'rgba(255,255,255,0.78)',fontFamily:C.P,lineHeight:1.45}}><span style={{fontWeight:700,color:'#fff'}}>Label shot {shot.r.score}</span> · {shot.r.tip}</div>}
     {w&&<_RvWindow w={w} col={col}/>}
   </div>;
 }
