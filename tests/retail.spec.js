@@ -334,7 +334,7 @@ test('Training: lessons, then rounds of what was missed and what is new, never a
   await page.getByTestId('retail-quiz-again').click(); const ids = [];
   for (let i = 0; i < 2; i++) { ids.push(await page.getByTestId('retail-quiz').getAttribute('data-qid')); await expect(page.getByTestId('retail-quiz')).toContainText('of 2'); await answer(page); }
   expect(ids).toContain(missed); expect(ids.every((id) => id === missed || !learned['course:red'].first[id] || ids.includes(id))).toBe(true);
-  await expect(page.getByTestId('retail-quiz-end')).toContainText('2 for 2'); await expect(page.getByTestId('retail-quiz-up')).toContainText("You've reached Learner"); // every question at the step right
+  await expect(page.getByTestId('retail-quiz-end')).toContainText('2 for 2'); await expect(page.getByTestId('retail-quiz-up')).toContainText('Red has reached Learner'); // every question at the step right
   await expect(page.getByTestId('retail-quiz-levels')).toHaveAttribute('data-level', '1'); await expect(page.getByTestId('retail-quiz-again')).toHaveCount(0); await page.getByTestId('retail-quiz-done').click();
   await expect(page.getByTestId('retail-course-all')).toContainText('answered every question here'); await expect(page.getByTestId('retail-course-quiz')).toHaveCount(0);
   // At Learner the next step's lessons come up.
@@ -360,13 +360,13 @@ test('Training: the shared bank keeps new questions coming, harder as the level 
   await page.getByTestId('retail-course-quiz').click(); const one = [];
   for (let i = 0; i < 5; i++) { const id = await page.getByTestId('retail-quiz').getAttribute('data-qid'); one.push(id); expect(had[id]).toBeFalsy(); expect(id).not.toMatch(/^[2-5]-/); await answer(page); }
   expect(one).toContain('1-q9'); expect(new Set(one).size).toBe(5);
-  await expect(page.getByTestId('retail-quiz-up')).toContainText("You've reached Learner"); await expect(page.getByTestId('retail-quiz-next-level')).toContainText('Confident: 10 right first time at Grapes and styles (0 so far)');
+  await expect(page.getByTestId('retail-quiz-up')).toContainText('Red has reached Learner'); await expect(page.getByTestId('retail-quiz-next-level')).toHaveText('10 more right first time at grapes and styles and Red reaches Confident.');
   expect(Object.keys(learned['course:red'].first).length).toBe(13); expect(learned['course:red'].first['1-q9']).toBeFalsy(); // right, but not first time
   await expect(page.getByTestId('retail-quiz-left')).toContainText('All new next round');
   // Now a Learner, so the next round is from the second step.
   await page.getByTestId('retail-quiz-again').click();
   for (let i = 0; i < 5; i++) { const id = await page.getByTestId('retail-quiz').getAttribute('data-qid'); expect(id).toMatch(/^2-/); expect(one).not.toContain(id); await answer(page, i > 0); }
-  await expect(page.getByTestId('retail-quiz-end')).toContainText('4 of 5'); await expect(page.getByTestId('retail-quiz-up')).toHaveCount(0); await expect(page.getByTestId('retail-quiz-next-level')).toContainText('(4 so far)');
+  await expect(page.getByTestId('retail-quiz-end')).toContainText('4 of 5'); await expect(page.getByTestId('retail-quiz-up')).toHaveCount(0); await expect(page.getByTestId('retail-quiz-next-level')).toContainText('6 more right first time');
   // Levels as figures: each step passed in turn, and overall the lowest of the four first courses.
   const L = await page.evaluate(() => { const R = RetailLearn, f = (n) => { const o = {}; for (let d = 1; d <= n; d++) for (let i = 0; i < 10; i++) o[`${d}-q${i}`] = 1; return o; }, set = (id, n) => { R.state['course:' + id] = { read: Object.fromEntries(R.course(id).lessons.map((l) => [l.id, 1])), right: f(n), first: f(n), miss: {} }; };
     R.counts = {}; ['red', 'white', 'sparkling', 'rose', 'counter'].forEach((c) => { R.counts[c] = { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20 }; }); R._bankAt = {};
@@ -406,6 +406,29 @@ test('an answer plays out in place: the options slide away and the verdict, what
   // The verdict and its Next fit on a phone without scrolling.
   const nb = await page.getByTestId('retail-quiz-next').boundingBox(); expect(nb.y + nb.height).toBeLessThan(844);
   await page.getByTestId('retail-quiz-next').click(); await expect(q).toHaveAttribute('data-phase', 'q'); await expect(page.getByTestId('retail-quiz-opt')).toHaveCount(4);
+  expect(errors).toEqual([]);
+});
+
+test('a perfect round ends on its step ring, all four courses and the course to practice next for the level', async ({ page }) => {
+  const f = (d, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${d}-q${i}`, 1]));
+  const bank = Object.fromEntries(['red', 'white', 'sparkling', 'rose'].map((c) => [c, BANK(c)]));
+  const read = { what: 1, ask: 1, sell: 1 }, st = (r) => ({ read, right: r, first: r, miss: {} });
+  const learn = { 'course:red': st(f(1, 5)), 'course:white': st(f(1, 5)), 'course:sparkling': st(f(1, 10)), 'course:rose': st(f(1, 2)) };
+  const { errors } = await open(page, { vp: { width: 390, height: 844 }, bank, learn });
+  await page.getByTestId('retail-tab-train').click(); await page.getByTestId('retail-course-row-rose').click(); await page.getByTestId('retail-course-quiz').click();
+  for (let i = 0; i < 5; i++) await answer(page);
+  await expect(page.getByTestId('retail-quiz-perfect')).toHaveText('Perfect round'); await expect(page.getByTestId('retail-quiz-end')).toContainText('5 for 5');
+  // The step's ring: the 2 held before and the 5 this round of the 10 needed.
+  const ring = page.getByTestId('retail-quiz-ring'); await expect(ring).toHaveAttribute('data-had', '2'); await expect(ring).toHaveAttribute('data-now', '7'); await expect(page.getByTestId('retail-quiz-gain')).toHaveText('+5');
+  await expect(page.getByTestId('retail-quiz-next-level')).toHaveText('3 more right first time at the basics and Rosé reaches Learner.');
+  await expect(page.getByTestId('retail-quiz-course-rose')).toContainText('7/10'); await expect(page.getByTestId('retail-quiz-course-red')).toContainText('5/10'); await expect(page.getByTestId('retail-quiz-course-sparkling')).toContainText('✓');
+  // Rosé is no longer furthest to go, so the next step is another course.
+  await expect(page.getByTestId('retail-quiz-plan')).toContainText('Next: Learner');
+  await expect(page.getByTestId('retail-quiz-plan')).toContainText('Rosé is 3 away. Red and White are now furthest to go (5 of 10), so Red next.');
+  await expect(page.getByTestId('retail-quiz-again')).toHaveText('Another Rosé round');
+  const go = await page.getByTestId('retail-quiz-go').boundingBox(); expect(go.y + go.height).toBeLessThan(844 + 200);
+  await page.getByTestId('retail-quiz-go').click();
+  await expect(page.getByTestId('retail-course-red')).toBeVisible(); await expect(page.getByTestId('retail-quiz')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

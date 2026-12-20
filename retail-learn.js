@@ -115,6 +115,17 @@ const RetailLearn = {
     Object.keys(this.state).filter((k) => /^course:/.test(k)).forEach((k) => { const s = this.state[k] || {};
       right += Object.keys(s.right || {}).length; firstTime += Object.keys(s.first || {}).length; toFix += Object.keys(s.miss || {}).filter((q) => !(s.right || {})[q]).length; });
     return { ...S, rows, first, gate: behind[0] || null, behind, right, firstTime, toFix, accuracy: right ? Math.round(firstTime / right * 100) : null }; },
+  /* After a round of one course: which course to practise next for the person's level, and why in one line. Their
+     level is the lowest of the four first courses, so a perfect round can move the work to another course (Carey,
+     20 Dec 2026). Null once there is no next level or the course is none of the four's business. */
+  afterRound(id) { const B = this.board(), g = B.gate; if (!g || B.level >= this.DEPTHS) return null;
+    const short = (c) => c.title.replace(/ wine$/, ''), of = (r) => r.P.at && r.P.at.need ? `${Math.min(r.P.at.first, r.P.at.need)} of ${r.P.at.need}` : null;
+    const me = B.rows.find((r) => r.c.id === id); if (!me) return null;
+    if (g.c.id === id) return { go: id, line: `${short(g.c)} is still furthest to go${of(g) ? ` (${of(g)} right first time)` : ''}, so another round.` };
+    const at = (r) => r.P.at ? r.P.at.first : 0, ties = B.behind.filter((r) => r.c.id !== id && at(r) === at(g)), names = ties.map((r) => short(r.c));
+    const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+    const lead = B.behind.includes(me) && me.P.at && me.P.at.need ? `${short(me.c)} is ${Math.max(0, me.P.at.need - me.P.at.first)} away.` : `${short(me.c)} is at ${this.LEVELS[me.P.level]}.`;
+    return { go: g.c.id, line: `${lead} ${list} ${names.length > 1 ? 'are' : 'is'} now furthest to go${of(g) ? ` (${of(g)})` : ''}, so ${short(g.c)} next.` }; },
   /* What is left of a set for this person: not yet answered right. */
   left(key, qs) { const s = this.state[key] || this._blank(); return qs.filter((q) => !s.right[q.id]).length; },
   /* A round from a set, `n` at most and never padded with what they already know: up to `MISSED` questions they

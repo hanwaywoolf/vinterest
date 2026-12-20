@@ -56,8 +56,58 @@ function _RStepGain({id,depth,before}){ const T=useTheme(), L=RetailLearn, s=L.s
     <div style={{display:'flex',justifyContent:'space-between',gap:12,fontSize:14,color:T.ink2}}><span>{L.stepName(id,depth)}</span><span style={{color:T.ink}}>{s.passed?'Passed':`${Math.min(s.first,s.need)} of ${s.need}`}{s.first>before&&!s.passed?<span style={{color:_R_OK}}> · +{s.first-before}</span>:null}</span></div>
     <div style={{height:6,background:'rgba(255,255,255,0.1)',marginTop:7}}><div className="rq-bar" style={{height:6,background:col,boxShadow:`0 0 10px ${_alpha(col,0.5)}`,'--from':from*100+'%','--to':to*100+'%',width:to*100+'%',animationDelay:(1.3/k)+'s',animationDuration:(1/k)+'s'}}/></div></div>; }
 
+/* The end of a course's round (Carey, 20 Dec 2026, mockup C with B's ring): the step's own ring, a segment for each of
+   the answers it needs right first time, the ones held before dim, this round's lighting up one after another. */
+function _RStepRing({id,depth,before,perfect,col,size=128}){ const T=useTheme(), L=RetailLearn, s=L.step(id,depth); if(!s||!s.need) return null;
+  const n=s.need, had=Math.min(before,n), now=s.passed?n:Math.min(s.first,n), w=size>110?11:9, r=(size-w)/2, c=2*Math.PI*r, gap=Math.min(5,c/n*0.16), len=c/n-gap, k=_rSpeed(), step=0.14/k, end=0.2+Math.max(0,now-had)*step+0.25;
+  const sparks=perfect?Array.from({length:14},(_,i)=>({a:i*25.7+(i%2?6:-4),d:size*0.62+(i%3)*12,col:[_R_OK,col,'#F2C14E','#fff'][i%4],sz:i%3?5:8})):[];
+  return <div data-testid="retail-quiz-ring" data-perfect={perfect?'1':'0'} data-had={had} data-now={now} style={{position:'relative',width:size,height:size,flexShrink:0,'--glow':_alpha(col,0.7)}}>
+    <svg width={size} height={size} className={perfect?'rq-glow':''} style={{transform:'rotate(-90deg)',display:'block',overflow:'visible',animationDelay:end+'s'}} aria-hidden="true">
+      {Array.from({length:n},(_,i)=>{ const off=-(i*c/n), lit=i<now, fresh=i>=had&&i<now; return <g key={i}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={w} strokeDasharray={`${len} ${c-len}`} strokeDashoffset={off}/>
+        {lit&&<circle className={fresh?'rq-seg':''} cx={size/2} cy={size/2} r={r} fill="none" stroke={col} strokeOpacity={fresh?1:0.45} strokeWidth={w} strokeDasharray={`${len} ${c}`} transform={`rotate(${i*360/n} ${size/2} ${size/2})`} style={{animationDelay:(0.2+(i-had)*step)+'s',animationDuration:(0.45/k)+'s',filter:fresh?`drop-shadow(0 0 5px ${_alpha(col,0.6)})`:'none'}}/>}</g>; })}</svg>
+    <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:C.P,textAlign:'center'}}>
+      {s.passed?<div className="rq-pop" style={{fontSize:size*0.3,color:_R_OK,lineHeight:1,animationDelay:end+'s'}}>✓</div>
+        :<div className="rq-in" style={{fontSize:`${Math.round(size*0.26)}px`,fontWeight:500,color:T.ink,lineHeight:1,animationDelay:end+'s'}}>{now}<span style={{fontSize:`${Math.round(size*0.13)}px`,color:T.mid,fontWeight:400}}>/{n}</span></div>}
+      {now>had&&<div data-testid="retail-quiz-gain" className="rq-in" style={{fontSize:'12px',color:_R_OK,marginTop:4,animationDelay:end+'s'}}>+{now-had}</div>}</div>
+    {sparks.map((p,i)=><span key={i} className="rq-spark" aria-hidden="true" style={{position:'absolute',left:'50%',top:'50%',width:p.sz,height:p.sz,borderRadius:i%4===3?1:'50%',background:p.col,'--a':p.a+'deg','--d':p.d+'px',animationDelay:(end+0.05+(i%4)*0.04)+'s',boxShadow:`0 0 8px ${p.col}`}}/>)}
+  </div>; }
+/* What the course still needs for its next level, in one line. */
+function _rStepLeft(id){ const L=RetailLearn, P=L.courseProgress(id), sh=_rShort(L.course(id)); if(!P||!P.at) return `${sh} is at Wine Master.`;
+  if(!P.at.total) return `${P.next} opens when more questions are added.`;
+  const left=Math.max(0,P.at.need-P.at.first); return `${left} more right first time at ${L.stepName(id,P.at.depth).replace(/^\w/,x=>x.toLowerCase())} and ${sh} reaches ${P.next}.`; }
+/* The end of a course's round: the round and the step ring, where it leaves the four courses, and what to practise next. */
+function _RCourseEnd({course,marks,start,was,wasAll,left,again,done,go}){ const T=useTheme(), L=RetailLearn, c=L.course(course), col=c&&c.kind?_rKindCol(T,c.kind):_rAcc(), n=marks.length, tally=marks.filter(Boolean).length, perfect=n>0&&tally===n;
+  const now=L.level(course), up=now>was, B=L.board(), allUp=B.level>wasAll, plan=c&&c.tier==='first'?L.afterRound(course):null, other=plan&&plan.go!==course?L.course(plan.go):null, phone=useLayoutSize()==='phone';
+  return <div data-testid="retail-quiz-end" style={{fontFamily:C.P}}>
+    <style>{_R_QUIZ_CSS}</style>
+    <div style={{display:'flex',alignItems:'center',gap:phone?16:22,padding:phone?'16px':'20px 22px',border:`1px solid ${perfect?_alpha(_R_OK,0.5):_rLine}`,background:perfect?`linear-gradient(120deg,${_alpha(_R_OK,0.16)},transparent 70%)`:'rgba(255,255,255,0.02)'}}>
+      {start&&<_RStepRing id={course} depth={start.d} before={start.first} perfect={perfect} col={col} size={phone?104:128}/>}
+      <div style={{minWidth:0,flex:1}}>
+        <div data-testid={perfect?'retail-quiz-perfect':'retail-quiz-done-cap'} data-cap className="rq-rise" style={{..._rCaps,color:perfect?_R_OK:T.mid,animationDelay:(0.5/_rSpeed())+'s'}}>{perfect?'Perfect round':'Round complete'}</div>
+        <div data-card-big style={{fontSize:phone?24:28,fontWeight:500,color:T.ink,lineHeight:1.2,marginTop:4}}>{perfect?`${tally} for ${n}`:`${tally} of ${n} right`}</div>
+        <div style={{fontSize:14,color:T.ink2,lineHeight:1.45,marginTop:4}}>{_rShort(c)} · {start?L.stepName(course,start.d):''}</div></div></div>
+    {up&&<div data-testid="retail-quiz-up" style={{fontSize:17,fontWeight:500,color:_R_OK,marginTop:14}}>{_rShort(c)} has reached {L.LEVELS[now]}.{allUp?` You're now a ${L.LEVELS[B.level]}.`:''}</div>}
+    <div data-testid="retail-quiz-next-level" style={{fontSize:15,color:T.ink,lineHeight:1.5,marginTop:up?6:14}}>{_rStepLeft(course)}</div>
+    <div data-testid="retail-quiz-left" style={{fontSize:14,color:T.mid,lineHeight:1.5,marginTop:4}}>{tally<n?`The ${n-tally===1?'one you missed comes':n-tally+' you missed come'} back in a later round.`:left?'All new next round.':'You have answered every question here. New ones are added as people reach the end.'}</div>
+    {c&&c.tier==='first'&&<div style={{marginTop:22}}>
+      <div data-cap style={{..._rCaps,color:T.mid}}>Your level · {L.LEVELS[B.level]}</div>
+      <div data-testid="retail-quiz-levels" data-level={now} style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:phone?6:10,marginTop:12,maxWidth:560}}>{B.first.map(r=>{ const me=r.c.id===course, rc=r.c.kind?_rKindCol(T,r.c.kind):_rAcc(), sz=phone?62:78, gain=me&&start?L.step(course,start.d):null, plus=gain?Math.min(gain.first,gain.need)-Math.min(start.first,gain.need):0;
+        return <div key={r.c.id} data-testid={'retail-quiz-course-'+r.c.id} style={{position:'relative',display:'flex',flexDirection:'column',alignItems:'center',gap:6,padding:phone?'12px 2px 10px':'14px 6px 12px',border:`1px solid ${me?rc:_rLine}`,background:me?_alpha(rc,0.1):'transparent'}}>
+          {me&&plus>0&&<div data-pill style={{position:'absolute',top:0,left:'50%',transform:'translate(-50%,-50%)',background:_R_OK,color:inkOn(_R_OK),fontSize:'10px',fontWeight:600,padding:'2px 6px'}}>+{plus}</div>}
+          <_RRing id={r.c.id} segs={r.steps.map(_rStepPct)} col={rc} size={sz} w={phone?6:7} mark={r.P.done?null:r.P.level}>
+            <div style={{fontSize:`${phone?12:14}px`,color:T.ink,fontWeight:500}}>{r.P.level>B.level?'✓':r.P.at&&r.P.at.need?`${Math.min(r.P.at.first,r.P.at.need)}/${r.P.at.need}`:'–'}</div></_RRing>
+          <div data-cap style={{..._rCaps,fontSize:'10px',color:rc}}>{_rShort(r.c)}</div></div>; })}</div></div>}
+    {plan&&<div data-testid="retail-quiz-plan" style={{marginTop:16,padding:'16px 18px',border:`1px solid ${_rLine}`,maxWidth:560}}>
+      <div data-cap style={{..._rCaps,color:_rAcc()}}>Next: {L.LEVELS[B.level+1]}</div>
+      <div style={{fontSize:15,color:T.ink,lineHeight:1.5,marginTop:6}}>{plan.line}</div></div>}
+    <div style={{display:'flex',flexDirection:phone?'column':'row',gap:10,flexWrap:'wrap',marginTop:20,alignItems:phone?'stretch':'center'}}>
+      {other&&<_RBtn primary testid="retail-quiz-go" onClick={()=>go(other.id)}>Practice {_rShort(other)}</_RBtn>}
+      {left>0&&<_RBtn primary={!other} testid="retail-quiz-again" onClick={again}>{other?`Another ${_rShort(c)} round`:'Another round'}</_RBtn>}
+      <_RBtn testid="retail-quiz-done" onClick={done}>Finish</_RBtn></div></div>; }
+
 /* A round of questions, one at a time: four answers, the right one shown with why once they pick, then the next. */
-function _RQuiz({keyId,qs,done,course}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), was=React.useMemo(()=>course?L.level(course):0,[keyId,seed]), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed,!course),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [phase,setPhase]=React.useState('q'), [marks,setMarks]=React.useState([]), tally=marks.filter(Boolean).length, top=React.useRef(null);
+function _RQuiz({keyId,qs,done,course,go}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), was=React.useMemo(()=>course?L.level(course):0,[keyId,seed]), wasAll=React.useMemo(()=>L.overall(),[keyId,seed]), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed,!course),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [phase,setPhase]=React.useState('q'), [marks,setMarks]=React.useState([]), tally=marks.filter(Boolean).length, top=React.useRef(null);
   const start=React.useMemo(()=>{ if(!course) return null; const d=Math.min(L.DEPTHS,L.level(course)+1), st=L.step(course,d); return {d,first:st?st.first:0}; },[keyId,seed]);
   React.useEffect(()=>{ if(top.current&&top.current.scrollIntoView) top.current.scrollIntoView({block:'start'}); },[i]);
   const q=round[i];
@@ -72,6 +122,8 @@ function _RQuiz({keyId,qs,done,course}){ const T=useTheme(), acc=_rAcc(), L=useR
       <div data-card-big style={{fontSize:26,fontWeight:300,color:T.ink,lineHeight:1.25}}>You've answered every question here.</div>
       <div data-testid="retail-quiz-left" style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:8}}>New ones are added as people reach the end, so look in again.</div>
       <div style={{marginTop:18}}><_RBtn testid="retail-quiz-done" onClick={done}>Finish</_RBtn></div></div>;
+    const again=()=>{ setI(0); setPick(null); setPhase('q'); setMarks([]); setSeed(Date.now()); };
+    if(course) return <_RCourseEnd course={course} marks={marks} start={start} was={was} wasAll={wasAll} left={left} again={again} done={done} go={go||(()=>{})}/>;
     const perfect=tally===round.length, ccol=course?(()=>{ const c=L.course(course); return c&&c.kind?_rKindCol(T,c.kind):acc; })():acc;
     return <div data-testid="retail-quiz-end" style={{border:`1px solid ${perfect?_alpha(_R_OK,0.55):_rLine}`,background:perfect?`radial-gradient(ellipse at 20% 0%,${_alpha(_R_OK,0.14)},transparent 65%)`:'transparent',padding:'22px 22px',fontFamily:C.P}}>
       <style>{_R_QUIZ_CSS}</style>
@@ -116,7 +168,7 @@ function _RLesson({l,n,col,onRead}){ const T=useTheme();
     <ul style={{margin:'12px 0 0',padding:'0 0 0 18px',display:'grid',gap:8}}>{l.points.map((p,k)=><li key={k} style={{fontSize:15,color:T.ink,lineHeight:1.5}}>{p}</li>)}</ul>
     <div style={{marginTop:14}}><_RBtn small testid={'retail-lesson-got-'+l.id} onClick={onRead}>Got it</_RBtn></div></div>; }
 /* One basics course: its lessons to read, then its questions. */
-function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course(id), [quiz,setQuiz]=React.useState(false);
+function _RCourse({id,back,start,open}){ const T=useTheme(), L=useRetailLearn(), c=L.course(id), [quiz,setQuiz]=React.useState(!!start);
   React.useEffect(()=>{ L.loadBank(id); },[id]);
   if(!c) return null;
   const P=L.courseProgress(id), s=L.state['course:'+id]||{read:{}}, col=c.kind?_rKindCol(T,c.kind):_rAcc(), qs=L.qsOf(id), ready=L.banked(id), left=L.left('course:'+id,qs);
@@ -125,7 +177,7 @@ function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course
   // During a round the header steps aside, so a question sits at the top of a phone's screen (Carey, 20 Dec 2026).
   if(quiz) return <div data-testid={'retail-course-'+id}>
     <_RBack onClick={()=>setQuiz(false)}>{c.title}</_RBack>
-    <div style={{maxWidth:760}}><_RQuiz keyId={'course:'+id} qs={qs} course={id} done={()=>setQuiz(false)}/></div></div>;
+    <div style={{maxWidth:760}}><_RQuiz keyId={'course:'+id} qs={qs} course={id} done={()=>setQuiz(false)} go={cid=>open&&open(cid)}/></div></div>;
   return <div data-testid={'retail-course-'+id}>
     <_RBack onClick={back}>Training</_RBack>
     <div data-cap style={{..._rCaps,color:col}}>{c.tier==='counter'?'For every wine':'The basics'}</div>
@@ -272,7 +324,7 @@ function RetailTrainTab({at,setAt,open,go}){ const T=useTheme(), acc=_rAcc(), L=
   React.useEffect(()=>{ if(!L.loaded&&!L.loading) L.load(); },[]);
   if(!L.loaded) return <div data-testid="retail-train" style={{padding:'60px 0',textAlign:'center',fontFamily:C.P,fontSize:18,fontWeight:300,color:T.ink2}}>{L.error||'Opening your training…'}{L.error&&<div style={{marginTop:14}}><_RBtn onClick={()=>L.load()}>Try again</_RBtn></div>}</div>;
   const back=()=>setAt(null);
-  if(at&&at.course) return <div data-testid="retail-train"><_RCourse id={at.course} back={back}/></div>;
+  if(at&&at.course) return <div data-testid="retail-train"><_RCourse key={at.course+(at.quiz?':q':'')} id={at.course} start={at.quiz} back={back} open={cid=>setAt({course:cid,quiz:true})}/></div>;
   if(at&&at.wine) return <div data-testid="retail-train"><_RWineLearn sku={at.wine} back={back} open={open}/></div>;
   const B=L.board(), wines=R.list().filter(x=>x.wine&&L.bucket(x.wine)).map(x=>x.wine).sort((a,b)=>L.wineProgress(a).done-L.wineProgress(b).done||a.name.localeCompare(b.name));
   const up=B.first.filter(r=>r.P.level>B.level);
