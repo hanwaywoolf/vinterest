@@ -507,13 +507,10 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
   // Each section arrives a beat after the one above, the way the story's scenes do.
   const rise=i=>({animation:`scRise .5s cubic-bezier(.2,.7,.2,1) ${i*0.08}s both`});
   const glass={background:T.soft,border:`1px solid ${T.line}`,borderRadius:16,padding:16};
-  // Signature (pwa-signature.jsx): the number is the screen, set behind the bottle, in place of the ring.
-  const sigHero=T.dark&&typeof Signature!=='undefined'&&Signature.active&&(existingRating>0||(match&&match.pct!=null));
   return <div style={{flex:1,minHeight:0,position:'relative',display:'flex',flexDirection:'column'}}>
     {/* The stage glows in the wine type's colour, as the story does. */}
     <div aria-hidden="true" style={{position:'absolute',top:-40,left:0,right:0,height:300,background:`radial-gradient(ellipse at 50% 0%, ${_alpha(typeCol,T.dark?0.42:0.14)}, transparent 68%)`,pointerEvents:'none',animation:'scFade 1s ease both'}}/>
     <div className="sc-scroll" style={{flex:1,overflowY:'auto',padding:'16px 16px 28px',display:'flex',flexDirection:'column',gap:12,position:'relative'}}>
-    {sigHero&&<SigHero wine={wine} n={existingRating>0?existingRating:match.pct} rated={existingRating>0} col={typeCol}/>}
     <div style={{padding:'6px 2px 2px',...rise(0)}}>
       <WineIdentity wine={wine}/>
       <div style={{display:'flex',alignItems:'center',gap:10,marginTop:10,flexWrap:'wrap'}}>
@@ -523,7 +520,7 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
 
     <Card style={{padding:16,...rise(1)}}>
       <div style={{display:'flex',alignItems:'center',gap:14}}>
-        {!sigHero&&<MatchRing match={match} size={104} rated={existingRating}/>}
+        <MatchRing match={match} size={104} rated={existingRating}/>
         <div style={{flex:1,minWidth:0}}>
           {existingRating>0
             ?<div style={{fontSize:20,fontWeight:800,color:T.tone[ParkerScale.tone(existingRating)],fontFamily:C.P,lineHeight:1.2}}>{ParkerScale.label(existingRating)}</div>

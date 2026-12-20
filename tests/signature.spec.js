@@ -1,6 +1,6 @@
 // Signature: the app's look on the dark stage (pwa-signature.js). Each drinker's colours come from
-// the wines they choose; the hello plays on coming back after days away; WineDNA, Learn, My Wines,
-// Home and a wine's result are laid out round the bottle and the figure, with nothing in a rounded box.
+// the wines they choose and sit behind every screen; thin type and square corners reach every element;
+// the hello plays on coming back after days away. The screens keep their own layouts.
 const { test, expect } = require('@playwright/test');
 const { stubNetwork, makeDeterministic, seedLocalStorage, collectErrors } = require('./helpers');
 
@@ -12,7 +12,6 @@ const WINES = [wine('Alto', 96), wine('Brisa', 92), wine('Cumbre', 90), wine('Du
 
 async function user(context, page, { wines = WINES, extra = {} } = {}) {
   await stubNetwork(context);
-  await context.addInitScript(() => { window.VINTEREST_WINES_VIEW = undefined; });
   await makeDeterministic(page);
   await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP',
     vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1', ...extra });
@@ -78,10 +77,10 @@ test('the hello plays on coming back after days away: their taste, a warm line, 
   await expect(hello).not.toContainText(/to rate|fading|waiting/i);
   await page.getByTestId('hello-go').click();
   await expect(hello).toHaveCount(0);
-  await expect(page.getByTestId('home-hero')).toBeVisible();
+  await expect(root(page)).toContainText('Recently scanned');
   // Opening again straight away: no hello.
   await page.reload();
-  await expect(page.getByTestId('home-hero')).toBeVisible();
+  await expect(root(page)).toContainText('Recently scanned');
   await expect(page.getByTestId('hello')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -97,59 +96,7 @@ test('no hello for someone with too few rated wines, or opening the next day', a
   expect(await page.evaluate(() => [!!Signature.hello(), Signature.helloDue(Date.now() + 86400000)])).toEqual([false, false]);
 });
 
-test('Home leads with the bottle scanned last: its rating beside it, or the question when it has none', async ({ context, page }) => {
-  await user(context, page);
-  await page.goto(`${BASE}/#home`);
-  const hero = page.getByTestId('home-hero');
-  await expect(hero).toContainText('Waiting on you');
-  await expect(hero).toContainText('Era');
-  await expect(hero).toContainText('HOW WAS IT?');
-  await hero.click();
-  await expect(page).toHaveURL(/#identified/);
-});
-
-test('WineDNA is a portrait: their colour as a sphere with its traits called out, then the rules as large lines', async ({ context, page }) => {
-  await user(context, page, { wines: [...WINES, wine('Faro', 91), wine('Gala', 93), wine('Hito', 89)] });
-  await page.goto(`${BASE}/#profile`);
-  const hero = page.getByTestId('dna-hero');
-  await expect(hero).toBeVisible();
-  await expect(page.getByTestId('dna-title')).toContainText('Velvety');
-  await expect(page.getByTestId('dna-callout')).toHaveCount(3);
-  await expect(page.getByTestId('dna-callout').first()).toContainText('Body');
-  await expect(page.getByTestId('dna-rules')).toBeVisible();
-  // A callout opens that trait's page.
-  await page.getByTestId('dna-callout').first().click();
-  await expect(page).toHaveURL(/#dna-trait/);
-});
-
-test('My Wines is a shelf: the best bottle at its head, every bottle standing with its rating; the list is one tap away', async ({ context, page }) => {
-  await user(context, page);
-  await page.goto(`${BASE}/#mywines`);
-  await expect(page.getByTestId('shelf-hero')).toContainText('96');
-  await expect(page.getByTestId('shelf-hero')).toContainText('Alto');
-  await expect(page.getByTestId('shelf-bottle')).toHaveCount(5);
-  await expect(page.getByTestId('shelf-bottle').filter({ hasText: 'Era' })).toContainText('RATE');
-  // An unrated bottle opens its rating, a rated one its own screen.
-  await page.getByTestId('shelf-bottle').filter({ hasText: 'Brisa' }).click();
-  await expect(page).toHaveURL(/#detail/);
-  await page.goBack();
-  await page.getByTestId('wines-view-list').click();
-  await expect(page.locator('#root .mw-row')).toHaveCount(5);
-  await page.reload();
-  await expect(page.locator('#root .mw-row')).toHaveCount(5);   // remembered on the phone
-  await page.getByTestId('wines-view-shelf').click();
-  await expect(page.getByTestId('wine-shelf')).toBeVisible();
-});
-
-test('a wine\'s result sets its match, or the rating they gave it, behind the bottle', async ({ context, page }) => {
-  await user(context, page);
-  await page.goto(`${BASE}/#home`);
-  await page.evaluate(() => { const w = WineHistory.getAll().find((x) => x.name === 'Alto'); Handoff.openWine({ demo: false, source: 'history', wine: w, existingRating: w.rating }); location.hash = '#identified'; });
-  await expect(page.getByTestId('rated-ring')).toContainText('96');
-  await expect(page.getByTestId('rated-ring')).toContainText('Your rating');
-});
-
-test('the new screens fit a small phone at the largest text', async ({ context, page }) => {
+test('the screens fit a small phone at the largest text', async ({ context, page }) => {
   await user(context, page);
   await page.setViewportSize({ width: 375, height: 667 });
   await page.addInitScript(() => { try { localStorage.setItem('vinterest_text_size', 'xl'); } catch (e) {} });

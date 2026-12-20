@@ -32,13 +32,8 @@ function ShowMore({items,limit=3,render,noun}){
 /* The row of section chips at the top of Learn: every kind of learning visible at once, one tap away. */
 function LearnJumpRow({sections,onJump,active}){ const T=useTheme(), cr=T.lift(C.cr);
   // The chip for the section in view is filled; a count is what's new there (unread, not started, fading), never a total.
-  return <div data-testid="learn-chips" style={{display:'flex',gap:8,overflowX:'auto',padding:T.dark&&Signature.active?'6px 20px':'10px 16px',background:T.bg,position:'sticky',top:0,zIndex:2,borderBottom:`1px solid ${T.line}`,scrollbarWidth:'none'}}>
+  return <div data-testid="learn-chips" style={{display:'flex',gap:8,overflowX:'auto',padding:'10px 16px',background:T.bg,position:'sticky',top:0,zIndex:2,borderBottom:`1px solid ${T.line}`,scrollbarWidth:'none'}}>
     {sections.map(x=>{ const on=x.id===active;
-      // Signature: the section's name in small capitals, a line under the one in view, its count as a plain figure.
-      if(T.dark&&Signature.active) return <div key={x.id} role="button" aria-current={on?'true':undefined} onClick={()=>onJump(x.id)} style={{flex:'0 0 auto',padding:'8px 0',marginRight:14,borderBottom:`1px solid ${on?'#fff':'transparent'}`,cursor:'pointer',display:'flex',alignItems:'baseline',gap:6}}>
-        <span style={{fontSize:'13px',fontWeight:on?500:400,letterSpacing:'0.14em',textTransform:'uppercase',color:on?'#fff':T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{x.label}</span>
-        {x.count>0&&<span style={{fontSize:'13px',fontWeight:500,color:'#FFB3C4',fontFamily:C.P}}>{x.count}</span>}
-      </div>;
       return <div key={x.id} role="button" aria-current={on?'true':undefined} onClick={()=>onJump(x.id)} style={{flex:'0 0 auto',padding:'7px 13px',borderRadius:999,background:on?(T.dark?_alpha(cr,0.25):cr):T.glass,border:`1px solid ${on?cr:T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:6,transition:'background .25s, border-color .25s'}}>
         <span style={{fontSize:14,fontWeight:600,color:on?'#fff':T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{x.label}</span>
         {x.count>0&&<span style={{fontSize:12,fontWeight:700,color:on&&!T.dark?C.cr:'#fff',background:on&&!T.dark?'#fff':C.cr,borderRadius:999,padding:'1px 7px',fontFamily:C.P}}>{x.count}</span>}
@@ -97,9 +92,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
     setGenStubs(updated);
   },[article1Done]);
 
-  // Signature (pwa-signature.jsx): Learn opens on what to read next as a headline, grapes are names with a line of progress, nothing sits in a box.
-  const sig=T.dark&&Signature.active;
-  const zoneLabel=sig?{fontSize:'13px',fontWeight:500,color:'rgba(255,255,255,0.78)',letterSpacing:'0.16em',textTransform:'uppercase',fontFamily:C.P,marginBottom:2,marginTop:10}:{fontSize:15,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginBottom:2};
+  const zoneLabel={fontSize:15,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginBottom:2};
   const unreadShelf=(genStubs||[]).filter(s=>!LearnProgress.articleDone(s.id)&&!ContentEngine.stubLocked(s));
   const nextOnRamp=ON_RAMP.find(a=>!onRampDone(a.id));
   const nextBest=nextOnRamp&&!(UserPrefs.skipsOnRamp()&&unreadShelf.length)
@@ -225,16 +218,16 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
-      <div style={sig?{padding:'14px 20px 0',flexShrink:0}:{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px 0',borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
-        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:sig?4:10}}>
+      <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px 0',borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:10}}>
           <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
             <Icon n="back" sz={16} col={T.ink}/>
           </div>
-          <span style={sig?{fontSize:'13px',fontWeight:400,color:'#fff',fontFamily:C.P,flex:1,letterSpacing:'0.2em',textTransform:'uppercase'}:{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P,flex:1,letterSpacing:'-0.4px'}}>Learn</span>
+          <span style={{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P,flex:1,letterSpacing:'-0.4px'}}>Learn</span>
           {/* Mastery, one tap from the top: their knowledge in a ring beside the title (KnowledgeMap.summary). */}
           <div role="button" tabIndex={0} data-testid="learn-mastery-link" onClick={()=>isPro?nav('mastery-map'):showPro('mastery-map')}
             onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); isPro?nav('mastery-map'):showPro('mastery-map'); } }}
-            style={sig?{display:'flex',alignItems:'center',gap:8,padding:'8px 0',cursor:'pointer'}:{display:'flex',alignItems:'center',gap:8,padding:'4px 10px 4px 4px',borderRadius:20,background:T.dark?T.soft:'#FBF8F3',border:`1px solid ${T.line}`,cursor:'pointer'}}>
+            style={{display:'flex',alignItems:'center',gap:8,padding:'4px 10px 4px 4px',borderRadius:20,background:T.dark?T.soft:'#FBF8F3',border:`1px solid ${T.line}`,cursor:'pointer'}}>
             <svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true" style={{flexShrink:0}}>
               <circle r="11.5" fill="none" stroke={T.dark?'rgba(255,255,255,0.22)':SKETCH_PENCIL} strokeWidth="2.5"/>
               <circle r="11.5" fill="none" stroke={cr} strokeWidth="3" strokeLinecap="round" transform="rotate(-90)"
@@ -246,14 +239,14 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             </div>
           </div>
         </div>
-        <div style={{marginBottom:12,...(sig?{marginLeft:46}:{})}}>
+        <div style={{marginBottom:12}}>
           <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:5,minWidth:0}}>
             <Icon n={XPSystem.iconFor(level)} sz={15} col={T.lift(level.color)} style={{flexShrink:0}}/>
             <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{level.name}</span>
             <span style={{fontSize:14,fontWeight:500,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>· {xpData.total} XP</span>
           </div>
-          <div style={{height:sig?2:7,borderRadius:4,background:sig?'rgba(255,255,255,0.2)':T.soft,overflow:'hidden'}}>
-            <div style={{height:'100%',borderRadius:4,background:sig?'#fff':T.lift(level.color),width:`${Math.round(prog*100)}%`,transition:'width .6s ease'}}/>
+          <div style={{height:7,borderRadius:4,background:T.soft,overflow:'hidden'}}>
+            <div style={{height:'100%',borderRadius:4,background:T.lift(level.color),width:`${Math.round(prog*100)}%`,transition:'width .6s ease'}}/>
           </div>
           {nextLvl&&<div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginTop:4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{nextLvl.min - xpData.total} XP to {nextLvl.name}</div>}
         </div>
@@ -277,7 +270,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           if(!nextBest&&!alsoRefresh&&!alsoRegion) return null;
           const why=nextBest&&(nextBest.kind==='shelf'?ContentEngine.because(nextBest.stub,wines):`Start here: ${ON_RAMP.length} short reads that make every label make sense`);
           const row=(key,icon,iconCol,title,sub,cta,go,extra)=>(
-            <div key={key} role="button" onClick={go} {...(extra||{})} style={sig?{display:'flex',alignItems:'center',gap:12,padding:'14px 0',borderTop:'1px solid rgba(255,255,255,0.2)',cursor:'pointer'}:{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',background:T.glass,border:`1px solid ${T.line}`,borderRadius:14,cursor:'pointer'}}>
+            <div key={key} role="button" onClick={go} {...(extra||{})} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',background:T.glass,border:`1px solid ${T.line}`,borderRadius:14,cursor:'pointer'}}>
               <Icon n={icon} sz={17} col={iconCol}/>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{title}</div>
@@ -286,10 +279,9 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
               <span style={{fontSize:14,fontWeight:700,color:cr,fontFamily:C.P,whiteSpace:'nowrap'}}>{cta}</span>
             </div>);
           return <div data-testid="up-next">
-            {!sig&&<div style={zoneLabel}>Up next</div>}
-            <div style={{display:'flex',flexDirection:'column',gap:sig?0:8,marginTop:4}}>
-              {nextBest&&sig&&<SigLearnHero title={nextBest.title} kicker={nextBest.kind==='onramp'?`Up next · ${nextBest.readTime} read`:`Written for you · ${nextBest.stub.readTime||'a few minutes'}`} why={why} onRead={nextBest.action}/>}
-              {nextBest&&!sig&&<div role="button" onClick={nextBest.action} className="qz-rise" style={{position:'relative',background:T.dark?_alpha(cr,0.14):T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`,borderRadius:16,padding:'14px 16px 14px 18px',cursor:'pointer',overflow:'hidden'}}>
+            <div style={zoneLabel}>Up next</div>
+            <div style={{display:'flex',flexDirection:'column',gap:8,marginTop:4}}>
+              {nextBest&&<div role="button" onClick={nextBest.action} className="qz-rise" style={{position:'relative',background:T.dark?_alpha(cr,0.14):T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`,borderRadius:16,padding:'14px 16px 14px 18px',cursor:'pointer',overflow:'hidden'}}>
                 <div style={{position:'absolute',left:0,top:0,bottom:0,width:4,background:cr}}/>
                 <div style={{fontSize:18,fontWeight:800,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{nextBest.title}</div>
                 <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:3}}>{nextBest.kind==='onramp'?`${nextBest.readTime} read · Beginner`:`Written for you · ${nextBest.stub.readTime||'a few minutes'}`}</div>
@@ -502,7 +494,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
                 <span style={{fontSize:12,fontWeight:700,color:on?'#fff':T.mid,fontFamily:C.P}}>{n}</span>
               </div>; })}
           </div>; })()}
-        <div data-testid="grape-shelf" style={sig?{display:'flex',flexDirection:'column',marginTop:6}:grapeGrid
+        <div data-testid="grape-shelf" style={grapeGrid
           ?{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(96px, 1fr))',gap:8,marginTop:10}
           :{display:'flex',gap:8,marginTop:10,overflowX:'auto',scrollSnapType:'x mandatory',scrollbarWidth:'none',padding:'2px 2px 6px',margin:'10px -2px 0'}}>
         {(()=>{ const done=g=>{ const st=grapePillStatus(g); return !!(st&&st.done); };
@@ -515,7 +507,6 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           const state=locked?'locked':!status?'start':status.done?'ripe':'grow';
           const ink=T.dark?'rgba(255,255,255,0.88)':SKETCH_INK;
           const bank=!locked&&grapeQuizBank(g), prog=bank&&QuizMastery.progress('grape:'+g,bank);
-          if(sig) return <SigGrapeLine key={g} g={g} locked={locked} loading={loading} done={!!(status&&status.done)} pct={prog&&prog.total?Math.round(100*prog.correct/prog.total):0} started={!!status} lockWord={isPro?'Open':'Pro'} onTap={()=>handleGrapeTap(g)}/>;
           return(
             <div key={g} role="button" aria-label={locked?`${g}, locked`:`${g} quiz`} onClick={()=>handleGrapeTap(g)} style={{flex:grapeGrid?undefined:'0 0 96px',scrollSnapAlign:'start',padding:'10px 8px 9px',borderRadius:14,background:T.glass,border:`1px solid ${locked?T.line:_alpha(col,0.45)}`,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',gap:5,opacity:locked?0.75:1}}>
               <svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true" style={{overflow:'visible'}}>
@@ -529,7 +520,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             </div>
           );
         })}
-          <div role="button" onClick={()=>isPro?nav('mastery-map'):showPro('mastery-map')} style={sig?{padding:'16px 0',cursor:'pointer',display:'flex',flexDirection:'column',gap:2}:{flex:grapeGrid?undefined:'0 0 96px',gridColumn:grapeGrid?'1 / -1':undefined,scrollSnapAlign:'start',padding:'10px 8px',borderRadius:14,background:T.glass,border:`1px dashed ${T.line}`,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4}}>
+          <div role="button" onClick={()=>isPro?nav('mastery-map'):showPro('mastery-map')} style={{flex:grapeGrid?undefined:'0 0 96px',gridColumn:grapeGrid?'1 / -1':undefined,scrollSnapAlign:'start',padding:'10px 8px',borderRadius:14,background:T.glass,border:`1px dashed ${T.line}`,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4}}>
             <span style={{fontSize:14,fontWeight:700,color:T.ink,fontFamily:C.P}}>All {GRAPE_ALLOWLIST.length} →</span>
             <span style={{fontSize:11,color:T.mid,fontFamily:C.P,textAlign:'center'}}>Your grapes in Mastery</span>
           </div>

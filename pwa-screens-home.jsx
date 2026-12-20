@@ -392,9 +392,6 @@ function HomeScreen({nav, showPro, isTablet}){
       <div style={{flex:1,overflowY:'auto',overscrollBehavior:'none',WebkitOverflowScrolling:'touch'}}>
       <div style={{padding:'10px 20px 8px',display:'flex',flexDirection:'column',gap:12}}>
 
-        {/* Signature: the bottle they scanned last leads the page, its match (or their rating) set large beside it. */}
-        {T.dark&&Signature.active&&!wide&&recentWines[0]&&<SigHomeHero wine={recentWines[0]} wines={allWines}
-          onOpen={()=>openWine(recentWines[0])} onRate={()=>{ Handoff.openWine({demo:false,source:'history',view:'rate',wine:recentWines[0]}); nav('identified'); }}/>}
         {wide&&allWines.length>=3?<WideColumns gap={16}>{cell(doNext)}{cell(done)}</WideColumns>:<>{doNext}{done}</>}
 
         <div style={{height:8}}/>
