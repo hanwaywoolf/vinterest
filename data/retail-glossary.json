@@ -1,0 +1,376 @@
+{
+ "note": "Plain meanings of wine words a customer or a question may use, shown beside a Training question that holds one. Fixed checked text, no call. A term matches its own word and any in 'also', whole words, accents ignored. Common words (Dry, Crisp) come last, so a question shows its rarer words first.",
+ "terms": [
+  {
+   "term": "Tannin",
+   "also": [
+    "tannins",
+    "tannic",
+    "grippy"
+   ],
+   "means": "The drying, gripping feel on your gums and tongue, like strong black tea. It comes from grape skins and seeds, so reds have it and whites barely do."
+  },
+  {
+   "term": "Acidity",
+   "also": [
+    "acid",
+    "acidic",
+    "tart",
+    "zesty"
+   ],
+   "means": "The fresh, mouth-watering bite in a wine. High acidity tastes crisp and makes you salivate; low acidity tastes soft and round."
+  },
+  {
+   "term": "Body",
+   "also": [
+    "full-bodied",
+    "light-bodied",
+    "medium-bodied",
+    "full bodied",
+    "light bodied",
+    "medium bodied"
+   ],
+   "means": "How heavy a wine feels in your mouth, like the difference between skim milk and cream. More alcohol and ripeness usually mean more body."
+  },
+  {
+   "term": "Off-dry",
+   "also": [
+    "off dry",
+    "medium-dry",
+    "medium dry"
+   ],
+   "means": "Just a touch sweet. Enough sugar to soften the edges, not enough to taste like a dessert wine."
+  },
+  {
+   "term": "Oak",
+   "also": [
+    "oaked",
+    "oaky",
+    "barrel",
+    "barrels",
+    "barrel-aged"
+   ],
+   "means": "Wine aged or fermented in oak barrels picks up vanilla, toast or spice and a rounder feel. Unoaked wine tastes purer and fruitier."
+  },
+  {
+   "term": "Unoaked",
+   "also": [
+    "stainless steel",
+    "steel"
+   ],
+   "means": "Made and kept without oak barrels, usually in steel tanks, so the fruit tastes fresh and clean."
+  },
+  {
+   "term": "Buttery",
+   "also": [
+    "creamy"
+   ],
+   "means": "A rich, smooth taste and feel, often from oak and a second, softening fermentation. Common in some Chardonnay."
+  },
+  {
+   "term": "Malolactic",
+   "also": [
+    "malolactic fermentation"
+   ],
+   "means": "A second fermentation that turns sharp, apple-like acid into softer acid. It makes wine rounder and can give a buttery note."
+  },
+  {
+   "term": "Vintage",
+   "also": [],
+   "means": "The year the grapes were picked, printed on the label. Weather changes from year to year, so vintages of the same wine can taste different."
+  },
+  {
+   "term": "Non-vintage",
+   "also": [
+    "nv",
+    "non vintage",
+    "multi-vintage"
+   ],
+   "means": "Blended from more than one year's grapes so the wine tastes the same every time. Most Champagne and sparkling wine is non-vintage."
+  },
+  {
+   "term": "Varietal",
+   "also": [
+    "single varietal",
+    "single grape"
+   ],
+   "means": "A wine made mainly from one grape and often named after it, such as a Merlot or a Riesling."
+  },
+  {
+   "term": "Blend",
+   "also": [
+    "blended"
+   ],
+   "means": "A wine made from more than one grape. Bordeaux, Côtes du Rhône and most Champagne are blends."
+  },
+  {
+   "term": "Terroir",
+   "also": [],
+   "means": "Everything about a place that shapes its wine: soil, slope, sun, rain and wind. It is why the same grape tastes different in different places."
+  },
+  {
+   "term": "Appellation",
+   "also": [
+    "aoc",
+    "doc",
+    "docg",
+    "ava"
+   ],
+   "means": "A named, legally defined wine area with rules about where the grapes grow and how the wine is made. Many European wines are named after their appellation, not their grape."
+  },
+  {
+   "term": "VQA",
+   "also": [
+    "vintners quality alliance"
+   ],
+   "means": "Canada's quality mark: the wine is made entirely from grapes grown in the Canadian region named on the label."
+  },
+  {
+   "term": "Old World",
+   "also": [],
+   "means": "Europe's traditional wine countries, such as France, Italy, Spain, Portugal and Germany. Their wines are often lighter, more savoury and named after a place."
+  },
+  {
+   "term": "New World",
+   "also": [],
+   "means": "Wine countries outside Europe, such as Canada, the US, Australia, Chile and New Zealand. Their wines are often riper, fruitier and named after the grape."
+  },
+  {
+   "term": "Reserve",
+   "also": [
+    "reserva",
+    "riserva",
+    "réserve",
+    "gran reserva"
+   ],
+   "means": "Usually a wine aged longer before release. In Spain and Italy the word has legal ageing rules; elsewhere it is the producer's own word."
+  },
+  {
+   "term": "Finish",
+   "also": [
+    "aftertaste"
+   ],
+   "means": "How long the taste lingers after you swallow. A long finish is a sign of a well-made wine."
+  },
+  {
+   "term": "Aroma",
+   "also": [
+    "aromas",
+    "nose",
+    "bouquet",
+    "aromatic"
+   ],
+   "means": "What you smell in the glass. Aromatic grapes like Gewürztraminer and Muscat smell strongly of flowers and fruit."
+  },
+  {
+   "term": "Minerality",
+   "also": [
+    "mineral",
+    "flinty",
+    "stony"
+   ],
+   "means": "A savoury, wet-stone or chalky taste in some crisp whites, such as Chablis or Sancerre. It is a taste, not actual minerals."
+  },
+  {
+   "term": "Jammy",
+   "also": [],
+   "means": "Tasting of very ripe, cooked fruit, like jam. Common in reds from hot places."
+  },
+  {
+   "term": "Structure",
+   "also": [
+    "structured"
+   ],
+   "means": "How a wine's tannin, acidity and alcohol hold it together. A structured wine feels firm and can often age."
+  },
+  {
+   "term": "Traditional method",
+   "also": [
+    "méthode traditionnelle",
+    "methode traditionnelle",
+    "méthode champenoise",
+    "methode champenoise",
+    "classic method",
+    "bottle-fermented"
+   ],
+   "means": "The way Champagne is made: the second fermentation that makes the bubbles happens in the bottle you buy. It gives fine bubbles and a toasty, bready taste."
+  },
+  {
+   "term": "Tank method",
+   "also": [
+    "charmat",
+    "charmat method"
+   ],
+   "means": "The bubbles are made in a large tank, not each bottle. It keeps a wine fresh and fruity, and it is how most Prosecco is made."
+  },
+  {
+   "term": "Brut",
+   "also": [
+    "extra brut",
+    "brut nature"
+   ],
+   "means": "On sparkling wine, dry. Brut is the most common style; Extra Brut and Brut Nature are drier still."
+  },
+  {
+   "term": "Extra dry",
+   "also": [
+    "extra-dry",
+    "extra sec"
+   ],
+   "means": "On sparkling wine, a little sweeter than Brut, despite the name. Common on Prosecco."
+  },
+  {
+   "term": "Demi-sec",
+   "also": [
+    "demi sec",
+    "doux",
+    "dolce"
+   ],
+   "means": "On sparkling wine, noticeably sweet. It suits dessert and people who find dry bubbles sharp."
+  },
+  {
+   "term": "Champagne",
+   "also": [],
+   "means": "Sparkling wine from the Champagne region of France, made by the traditional method. Only wine from there may use the name."
+  },
+  {
+   "term": "Prosecco",
+   "also": [],
+   "means": "Italian sparkling wine, mostly from the Glera grape and made in tanks. Lighter, fruitier and usually less costly than Champagne."
+  },
+  {
+   "term": "Cava",
+   "also": [],
+   "means": "Spanish sparkling wine made the same way as Champagne, often from local grapes. Dry, fresh and good value."
+  },
+  {
+   "term": "Crémant",
+   "also": [
+    "cremant"
+   ],
+   "means": "French sparkling wine from outside Champagne, made the same traditional way. A good-value alternative to Champagne."
+  },
+  {
+   "term": "Fortified",
+   "also": [
+    "fortified wine"
+   ],
+   "means": "Wine with spirit added, which raises the alcohol to around 15 to 22%. Port, sherry and Madeira are fortified."
+  },
+  {
+   "term": "Port",
+   "also": [
+    "tawny",
+    "ruby",
+    "lbv",
+    "late bottled vintage"
+   ],
+   "means": "Sweet fortified wine from Portugal's Douro Valley. Ruby is young and fruity; tawny is aged in wood and tastes of nuts and caramel."
+  },
+  {
+   "term": "Sherry",
+   "also": [
+    "fino",
+    "manzanilla",
+    "amontillado",
+    "oloroso",
+    "pedro ximénez",
+    "pedro ximenez"
+   ],
+   "means": "Fortified wine from southern Spain. Fino and Manzanilla are pale and bone dry; Oloroso is darker and nutty; Pedro Ximénez is very sweet."
+  },
+  {
+   "term": "Icewine",
+   "also": [
+    "ice wine",
+    "eiswein"
+   ],
+   "means": "Sweet wine from grapes left to freeze on the vine and pressed frozen, so only the concentrated sweet juice comes out. Rich, sweet and high in acidity."
+  },
+  {
+   "term": "Late harvest",
+   "also": [
+    "late-harvest"
+   ],
+   "means": "Made from grapes picked late, when they have more sugar, giving a sweeter wine."
+  },
+  {
+   "term": "Noble rot",
+   "also": [
+    "botrytis",
+    "botrytised"
+   ],
+   "means": "A helpful mould that shrivels ripe grapes and concentrates their sugar. It makes rich sweet wines such as Sauternes and Tokaji."
+  },
+  {
+   "term": "Residual sugar",
+   "also": [
+    "rs"
+   ],
+   "means": "The grape sugar left in a wine after fermentation. More residual sugar means a sweeter wine."
+  },
+  {
+   "term": "Skin contact",
+   "also": [
+    "orange wine",
+    "amber wine"
+   ],
+   "means": "White grapes left to soak with their skins, as red wine is made. It gives an amber colour, some grip and a dry, savoury taste."
+  },
+  {
+   "term": "Natural wine",
+   "also": [
+    "low intervention",
+    "low-intervention"
+   ],
+   "means": "Wine made with as little added as possible, often with wild yeast and little or no sulphite. It can taste cloudy, funky or very fresh."
+  },
+  {
+   "term": "Sulphites",
+   "also": [
+    "sulfites",
+    "sulphite",
+    "sulfite"
+   ],
+   "means": "A preservative found naturally in wine and usually added in small amounts to keep it fresh. Labels must say a wine contains them."
+  },
+  {
+   "term": "Lees",
+   "also": [
+    "sur lie"
+   ],
+   "means": "The spent yeast left after fermentation. Wine kept on its lees gains a creamy, bready taste."
+  },
+  {
+   "term": "Decant",
+   "also": [
+    "decanting",
+    "decanter",
+    "breathe"
+   ],
+   "means": "Pouring wine into another container before serving, to let it take in air or to leave sediment behind. It can soften a young, tannic red."
+  },
+  {
+   "term": "Corked",
+   "also": [
+    "cork taint"
+   ],
+   "means": "A fault from a tainted cork that makes wine smell like wet cardboard or a damp basement. It is the wine, not the customer's taste, and the bottle should be replaced."
+  },
+  {
+   "term": "Sommelier",
+   "also": [],
+   "means": "A trained wine professional in a restaurant who helps guests choose wine and looks after the wine list."
+  },
+  {
+   "term": "Dry",
+   "also": [],
+   "means": "Not sweet: the yeast turned nearly all the grape sugar into alcohol. A dry wine can still taste fruity."
+  },
+  {
+   "term": "Crisp",
+   "also": [],
+   "means": "Fresh and bright, with noticeable acidity and no heaviness. Customers often mean a light, dry white."
+  }
+ ]
+}

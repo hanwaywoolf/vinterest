@@ -78,9 +78,11 @@ function _rStepLeft(id){ const L=RetailLearn, P=L.courseProgress(id), sh=_rShort
   const left=Math.max(0,P.at.need-P.at.first); return `${left} more right first time at ${L.stepName(id,P.at.depth).replace(/^\w/,x=>x.toLowerCase())} and ${sh} reaches ${P.next}.`; }
 /* The end of a course's round: the round and the step ring, where it leaves the four courses, and what to practise next. */
 function _RCourseEnd({course,marks,start,was,wasAll,left,again,done,go}){ const T=useTheme(), L=RetailLearn, c=L.course(course), col=c&&c.kind?_rKindCol(T,c.kind):_rAcc(), n=marks.length, tally=marks.filter(Boolean).length, perfect=n>0&&tally===n;
-  const now=L.level(course), up=now>was, B=L.board(), allUp=B.level>wasAll, plan=c&&c.tier==='first'?L.afterRound(course):null, other=plan&&plan.go!==course?L.course(plan.go):null, phone=useLayoutSize()==='phone';
-  return <div data-testid="retail-quiz-end" style={{fontFamily:C.P}}>
+  const now=L.level(course), up=now>was, B=L.board(), allUp=B.level>wasAll, plan=c&&c.tier==='first'?L.afterRound(course):null, other=plan&&plan.go!==course?L.course(plan.go):null, lay=useLayoutSize(), phone=lay==='phone', wide=lay==='roomy';
+  // On a laptop the round's result sits on the left and what to do next on the right (Carey, 20 Dec 2026).
+  return <div data-testid="retail-quiz-end" data-wide={wide?'1':'0'} style={{fontFamily:C.P,...(wide?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:32,alignItems:'start'}:{})}}>
     <style>{_R_QUIZ_CSS}</style>
+    <div>
     <div style={{display:'flex',alignItems:'center',gap:phone?16:22,padding:phone?'16px':'20px 22px',border:`1px solid ${perfect?_alpha(_R_OK,0.5):_rLine}`,background:perfect?`linear-gradient(120deg,${_alpha(_R_OK,0.16)},transparent 70%)`:'rgba(255,255,255,0.02)'}}>
       {start&&<_RStepRing id={course} depth={start.d} before={start.first} perfect={perfect} col={col} size={phone?104:128}/>}
       <div style={{minWidth:0,flex:1}}>
@@ -90,7 +92,8 @@ function _RCourseEnd({course,marks,start,was,wasAll,left,again,done,go}){ const 
     {up&&<div data-testid="retail-quiz-up" style={{fontSize:17,fontWeight:500,color:_R_OK,marginTop:14}}>{_rShort(c)} has reached {L.LEVELS[now]}.{allUp?` You're now a ${L.LEVELS[B.level]}.`:''}</div>}
     <div data-testid="retail-quiz-next-level" style={{fontSize:15,color:T.ink,lineHeight:1.5,marginTop:up?6:14}}>{_rStepLeft(course)}</div>
     <div data-testid="retail-quiz-left" style={{fontSize:14,color:T.mid,lineHeight:1.5,marginTop:4}}>{tally<n?`The ${n-tally===1?'one you missed comes':n-tally+' you missed come'} back in a later round.`:left?'All new next round.':'You have answered every question here. New ones are added as people reach the end.'}</div>
-    {c&&c.tier==='first'&&<div style={{marginTop:22}}>
+    </div><div>
+    {c&&c.tier==='first'&&<div style={{marginTop:wide?0:22}}>
       <div data-cap style={{..._rCaps,color:T.mid}}>Your level · {L.LEVELS[B.level]}</div>
       <div data-testid="retail-quiz-levels" data-level={now} style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:phone?6:10,marginTop:12,maxWidth:560}}>{B.first.map(r=>{ const me=r.c.id===course, rc=r.c.kind?_rKindCol(T,r.c.kind):_rAcc(), sz=phone?62:78, gain=me&&start?L.step(course,start.d):null, plus=gain?Math.min(gain.first,gain.need)-Math.min(start.first,gain.need):0;
         return <div key={r.c.id} data-testid={'retail-quiz-course-'+r.c.id} style={{position:'relative',display:'flex',flexDirection:'column',alignItems:'center',gap:6,padding:phone?'12px 2px 10px':'14px 6px 12px',border:`1px solid ${me?rc:_rLine}`,background:me?_alpha(rc,0.1):'transparent'}}>
@@ -104,10 +107,38 @@ function _RCourseEnd({course,marks,start,was,wasAll,left,again,done,go}){ const 
     <div style={{display:'flex',flexDirection:phone?'column':'row',gap:10,flexWrap:'wrap',marginTop:20,alignItems:phone?'stretch':'center'}}>
       {other&&<_RBtn primary testid="retail-quiz-go" onClick={()=>go(other.id)}>Practice {_rShort(other)}</_RBtn>}
       {left>0&&<_RBtn primary={!other} testid="retail-quiz-again" onClick={again}>{other?`Another ${_rShort(c)} round`:'Another round'}</_RBtn>}
-      <_RBtn testid="retail-quiz-done" onClick={done}>Finish</_RBtn></div></div>; }
+      <_RBtn testid="retail-quiz-done" onClick={done}>Finish</_RBtn></div></div></div>; }
+
+/* Beside a question on a laptop: where the step stands, live; before answering, the wine words in the question; after,
+   the answer put to work on the store's own shelf (or, for one of its wines, that wine's selling card); and the
+   step's lessons, folded, for a refresher. Never anything from the answers before they are chosen. */
+function _RQuizSide({keyId,course,wine,q,phase,start}){ const T=useTheme(), L=useRetailLearn(), done=phase==='done', terms=q?L.termsIn(q.q):[];
+  const box={border:`1px solid ${_rLine}`,background:'rgba(255,255,255,0.02)',padding:'16px 18px',fontFamily:C.P};
+  const head=(t,tid)=><div data-cap data-testid={tid} style={{..._rCaps,color:T.mid,marginBottom:10}}>{t}</div>;
+  const c=course?L.course(course):null, col=c&&c.kind?_rKindCol(T,c.kind):_rAcc(), st=course&&start?L.step(course,start.d):null;
+  const R=course?L.inRange(course):null, P=wine?L.wineProgress(wine):null, lessons=course&&start?L.lessonsAt(course,start.d):[];
+  return <aside data-testid="retail-quiz-side" style={{display:'grid',gap:12,position:'sticky',top:12}}>
+    {st&&st.need>0&&<div style={{...box,display:'flex',alignItems:'center',gap:16}}>
+      <_RStepRing id={course} depth={start.d} before={start.first} col={col} size={88}/>
+      <div style={{minWidth:0}}>{head('Your progress')}<div data-testid="retail-side-step" style={{fontSize:14,color:T.ink,lineHeight:1.45}}>{L.stepName(course,start.d)}: {st.passed?'passed':`${Math.min(st.first,st.need)} of ${st.need} right first time`}</div></div></div>}
+    {P&&<div style={box}>{head('Your progress')}<div data-testid="retail-side-step" style={{fontSize:14,color:T.ink}}>{P.right} of {P.qs} questions right</div></div>}
+    {!done&&terms.length>0&&<div data-testid="retail-side-words" style={box}>{head('Words in this question')}
+      <div style={{display:'grid',gap:10}}>{terms.map(g=><div key={g.term} data-testid="retail-side-word"><div style={{fontSize:15,fontWeight:500,color:T.ink}}>{g.term}</div><div style={{fontSize:14,color:T.ink2,lineHeight:1.5,marginTop:2}}>{g.means}</div></div>)}</div></div>}
+    {done&&wine&&<div data-testid="retail-side-sell" style={box}>{head('How to sell it')}<RetailSellCard w={wine} flat/></div>}
+    {done&&R&&<div data-testid="retail-side-range" style={box}>{head(c&&c.kind?`Your ${_rShort(c).toLowerCase()} on the shelf`:'On your shelf')}
+      {R.wines.length?<div style={{display:'grid',gap:10}}>{R.wines.map(x=><div key={x.w.sku} data-testid="retail-side-wine" style={{paddingLeft:10,boxShadow:`inset 2px 0 0 ${_rKindCol(T,RetailCatalogue.kind(x.w))}`}}>
+          <div style={{fontSize:14,fontWeight:500,color:T.ink,lineHeight:1.35}}>{x.w.name}</div>
+          <div style={{fontSize:13,color:T.ink2,lineHeight:1.45,marginTop:2}}>{x.style}: for the customer after {x.ask}.</div></div>)}
+        {R.more>0&&<div style={{fontSize:13,color:T.mid}}>And {R.more} more in My range.</div>}</div>
+      :<div style={{fontSize:14,color:T.ink2,lineHeight:1.5}}>Nothing of this kind in your range yet. Customers ask for:</div>}
+      {!R.wines.length&&R.missing.length>0&&<div style={{display:'grid',gap:6,marginTop:8}}>{R.missing.slice(0,3).map(m=><div key={m.k} style={{fontSize:14,color:T.ink,lineHeight:1.45}}>"I'm after {m.ask}." <span style={{color:T.mid}}>· {m.label}</span></div>)}</div>}</div>}
+    {lessons.length>0&&<details data-testid="retail-side-lessons" style={{...box,cursor:'pointer'}}><summary style={{..._rCaps,color:T.mid,listStyle:'none'}}>Refresher · {L.stepName(course,start.d)} ▾</summary>
+      <div style={{display:'grid',gap:12,marginTop:12,cursor:'auto'}}>{lessons.map(l=><div key={l.id}><div style={{fontSize:14,fontWeight:500,color:T.ink}}>{l.title}</div>
+        <ul style={{margin:'6px 0 0',padding:'0 0 0 16px',display:'grid',gap:4}}>{l.points.map((pt,k)=><li key={k} style={{fontSize:13,color:T.ink2,lineHeight:1.5}}>{pt}</li>)}</ul></div>)}</div></details>}
+  </aside>; }
 
 /* A round of questions, one at a time: four answers, the right one shown with why once they pick, then the next. */
-function _RQuiz({keyId,qs,done,course,go}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), was=React.useMemo(()=>course?L.level(course):0,[keyId,seed]), wasAll=React.useMemo(()=>L.overall(),[keyId,seed]), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed,!course),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [phase,setPhase]=React.useState('q'), [marks,setMarks]=React.useState([]), tally=marks.filter(Boolean).length, top=React.useRef(null);
+function _RQuiz({keyId,qs,done,course,go,wine,side=true}){ const wideQ=useLayoutSize()==='roomy', T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), was=React.useMemo(()=>course?L.level(course):0,[keyId,seed]), wasAll=React.useMemo(()=>L.overall(),[keyId,seed]), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed,!course),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [phase,setPhase]=React.useState('q'), [marks,setMarks]=React.useState([]), tally=marks.filter(Boolean).length, top=React.useRef(null);
   const start=React.useMemo(()=>{ if(!course) return null; const d=Math.min(L.DEPTHS,L.level(course)+1), st=L.step(course,d); return {d,first:st?st.first:0}; },[keyId,seed]);
   React.useEffect(()=>{ if(top.current&&top.current.scrollIntoView) top.current.scrollIntoView({block:'start'}); },[i]);
   const q=round[i];
@@ -139,7 +170,7 @@ function _RQuiz({keyId,qs,done,course,go}){ const T=useTheme(), acc=_rAcc(), L=u
       <div data-testid="retail-quiz-left" style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:8}}>{course?(tally<round.length?`The ${round.length-tally===1?'one you missed comes':round.length-tally+' you missed come'} back in a later round.`:left?'All new next round.':'You have answered every question here. New ones are added as people reach the end.'):left?`${_rPlural(left,'question')} still to get right. A question counts once you've answered it right.`:'Every question here answered right.'}</div>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:18}}>{left>0&&<_RBtn primary testid="retail-quiz-again" onClick={()=>{ setI(0); setPick(null); setPhase('q'); setMarks([]); setSeed(Date.now()); }}>Another round</_RBtn>}<_RBtn testid="retail-quiz-done" onClick={done}>Finish</_RBtn></div></div>; }
   const k=_rSpeed(), ok=pick===q.a, col=pick==null?null:ok?_R_OK:_R_NO;
-  return <div ref={top} data-testid="retail-quiz" data-answer={q.a} data-qid={q.id} data-phase={phase} style={{border:`1px solid ${_rLine}`,padding:'20px 22px',fontFamily:C.P,scrollMarginTop:12}}>
+  const body=<div ref={top} data-testid="retail-quiz" data-answer={q.a} data-qid={q.id} data-phase={phase} style={{border:`1px solid ${_rLine}`,padding:'20px 22px',fontFamily:C.P,scrollMarginTop:12}}>
     <style>{_R_QUIZ_CSS}</style>
     <div data-cap style={{..._rCaps,color:T.mid}}>Question {i+1} of {round.length}</div>
     <div key={'q'+i} className="rq-in-r" data-testid="retail-quiz-q" style={{fontSize:phase==='done'?17:19,fontWeight:400,color:phase==='done'?T.ink2:T.ink,lineHeight:1.4,marginTop:10,transition:'font-size .3s, color .3s'}}>{q.q}</div>
@@ -158,7 +189,10 @@ function _RQuiz({keyId,qs,done,course,go}){ const T=useTheme(), acc=_rAcc(), L=u
         <div><span style={{color:T.mid}}>The answer: </span><span style={{fontWeight:500}}>{q.options[q.a]}</span></div></div>
       {q.why&&<div style={{fontSize:16,color:T.ink2,lineHeight:1.55,marginTop:12,paddingTop:12,borderTop:`1px solid ${_rLine}`}}>{q.why}</div>}
       <div style={{marginTop:18}}><_RBtn primary testid="retail-quiz-next" onClick={next}>{i+1<round.length?'Next question':'See how you did'}</_RBtn></div></div>}
-  </div>; }
+  </div>;
+  // On a laptop the round sits beside a panel that teaches from the question on screen (Carey, 20 Dec 2026).
+  if(!(wideQ&&side)) return body;
+  return <div data-testid="retail-quiz-wide" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 340px',gap:28,alignItems:'start'}}>{body}<_RQuizSide keyId={keyId} course={course} wine={wine} q={q} phase={phase} start={start}/></div>; }
 
 /* A lesson to read, with Got it. */
 function _RLesson({l,n,col,onRead}){ const T=useTheme();
@@ -177,7 +211,7 @@ function _RCourse({id,back,start,open}){ const T=useTheme(), L=useRetailLearn(),
   // During a round the header steps aside, so a question sits at the top of a phone's screen (Carey, 20 Dec 2026).
   if(quiz) return <div data-testid={'retail-course-'+id}>
     <_RBack onClick={()=>setQuiz(false)}>{c.title}</_RBack>
-    <div style={{maxWidth:760}}><_RQuiz keyId={'course:'+id} qs={qs} course={id} done={()=>setQuiz(false)} go={cid=>open&&open(cid)}/></div></div>;
+    <div style={{maxWidth:1120}}><_RQuiz keyId={'course:'+id} qs={qs} course={id} done={()=>setQuiz(false)} go={cid=>open&&open(cid)}/></div></div>;
   return <div data-testid={'retail-course-'+id}>
     <_RBack onClick={back}>Training</_RBack>
     <div data-cap style={{..._rCaps,color:col}}>{c.tier==='counter'?'For every wine':'The basics'}</div>
@@ -218,7 +252,7 @@ function _RWineLearn({sku,back,open}){ const T=useTheme(), L=useRetailLearn(), w
   const P=L.wineProgress(w), qs=L.wineQs(w), k=RetailCatalogue.kind(w);
   if(quiz) return <div data-testid="retail-wine-learn">
     <_RBack onClick={()=>setQuiz(false)}>{w.name}</_RBack>
-    <div style={{maxWidth:760}}><_RQuiz keyId={'wine:'+sku} qs={qs} done={()=>setQuiz(false)}/></div></div>;
+    <div style={{maxWidth:1120}}><_RQuiz keyId={'wine:'+sku} qs={qs} wine={w} done={()=>setQuiz(false)}/></div></div>;
   return <div data-testid="retail-wine-learn">
     <_RBack onClick={back}>Training</_RBack>
     <div data-cap style={{..._rCaps,color:_rKindCol(T,k)}}>How to sell it · {L.BUCKETS[L.bucket(w)].label}</div>

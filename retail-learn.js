@@ -208,6 +208,23 @@ const RetailLearn = {
     if (w.country && lands.length >= 3 && !w.country.split(/\s+/).some((x) => this._in(w.name, x))) qs.push({ id: 'from', q: `Where is ${w.name} from?`, options: [w.country, ...this._shuffle(lands.slice(0, 7), w.sku).slice(0, 3)], why: [w.region, w.country].filter(Boolean).join(', ') + '.' });
     try { Object.defineProperty(w, key, { value: { mine: RetailRange.rows.size, qs }, enumerable: false, configurable: true }); } catch (e) {}
     return qs; },
+  /* The wine words in a question, from the checked glossary (data/retail-glossary.json): shown beside it on a wide
+     screen so a word new to someone is explained as they meet it (Teach while asking). Only the question is read,
+     never its answers, so a meaning can't give an answer away. Whole words, accents ignored, at most `max`. */
+  glossary() { if (!this._gl) this._gl = _loadJSON('data/retail-glossary.json').terms; return this._gl; },
+  termsIn(text, max = 3) { const t = ' ' + this._fold(text).replace(/[^a-z0-9]+/g, ' ') + ' ', out = [];
+    for (const g of this.glossary()) { if (out.length >= max) break;
+      const words = [g.term, ...(g.also || [])].map((x) => ' ' + this._fold(x).replace(/[^a-z0-9]+/g, ' ').trim() + ' ');
+      if (words.some((w) => w.trim() && t.includes(w))) out.push(g); }
+    return out; },
+  /* What the store carries of a course's kind, each with the customer it answers, so an answer can be put to work on
+     the shelf. `of` are the styles of that kind with nothing carried, said as what a customer would ask for. */
+  inRange(courseId, max = 4) { const c = this.course(courseId); if (!c) return null;
+    const mine = RetailRange.list().filter((x) => x.wine && this.bucket(x.wine) && (!c.kind || x.wine.type === c.kind)).map((x) => x.wine).sort((a, b) => a.name.localeCompare(b.name));
+    const pre = ({ red: 'red-', white: 'white-', 'rosé': 'rose-', sparkling: 'spark-', fortified: 'fort-', dessert: 'sweet', orange: 'orange' })[c.kind], kinds = Object.keys(this.BUCKETS).filter((k) => !c.kind || k.startsWith(pre));
+    const have = new Set(mine.map((w) => this.bucket(w)));
+    return { wines: mine.slice(0, max).map((w) => ({ w, style: this.BUCKETS[this.bucket(w)].label, ask: this.BUCKETS[this.bucket(w)].ask })), more: Math.max(0, mine.length - max),
+      missing: kinds.filter((k) => !have.has(k)).map((k) => ({ k, label: this.BUCKETS[k].label, ask: this.BUCKETS[k].ask })) }; },
   /* Which customers the store's range can answer: each style with the wines carried in it. The buying tools read this. */
   cover() { const by = {}; RetailRange.list().forEach((x) => { const b = x.wine && this.bucket(x.wine); if (b) (by[b] = by[b] || []).push(x.wine); });
     return Object.keys(this.BUCKETS).map((k) => ({ k, label: this.BUCKETS[k].label, ask: this.BUCKETS[k].ask, wines: by[k] || [] })); },

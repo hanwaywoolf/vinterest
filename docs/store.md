@@ -288,6 +288,10 @@ Carey, 19 and 20 Dec 2026: a course opens on its questions (What a customer woul
 
 As in the consumer app's quiz (Carey, 20 Dec 2026, after the why and Next fell below a phone's screen): a tap turns the pick green or red and shows the right one, the options slide away one after another, and in their place rise the verdict with a ring (Right. or Not quite.), "You said" struck through and "The answer" when it was missed, then the why and Next, all on one screen of a phone. `_RQuiz`'s `phase` (`q`, `reveal`, `leave`, `done`), sped up by `VINTEREST_QUIZ_SPEED` in tests; reduced motion goes straight to the answer.
 
+### On a laptop
+
+Carey, 20 Dec 2026, after a round left most of a laptop's screen empty: from 1024px wide a round keeps the question in its own column and sets a panel beside it (`_RQuizSide`) that teaches from the question on screen. At the top, the step's ring, filling as the round goes. Before answering, Words in this question: plain meanings of the wine words in the question (`RetailLearn.termsIn` over `data/retail-glossary.json`, 48 checked terms, three at most, common words such as Dry last), read from the question only so a meaning never gives an answer away. After answering, the store's own bottles of that kind and the customer each is for (`RetailLearn.inRange`), or with nothing carried the customers who ask for that kind; for one of the store's wines, its selling card. Under them, the step's lessons folded as a refresher. The end of a course's round takes two columns too, the result on the left and the four courses, Next and its buttons on the right. A phone and a tablet upright keep one column.
+
 ### The end of a round
 
 Every round ends on a ring of a segment per question, filling green or red in the order answered. A perfect round (Carey, 19 Dec 2026: acing a section should feel like it) is called one: the ring glows, a tick pops, sparks burst, and "5 for 5. Every one right." For a course the step's bar moves from where the round began to where it ends ("+3"). Reduced motion shows it still. A carried wine's card says when it's known ("You know this wine · 4 of 4 right", `RetailCardLearn`).

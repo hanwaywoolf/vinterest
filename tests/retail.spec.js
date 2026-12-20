@@ -432,6 +432,28 @@ test('a perfect round ends on its step ring, all four courses and the course to 
   expect(errors).toEqual([]);
 });
 
+test('on a laptop a round sits beside a panel: progress live, the words in the question, then the answer on the store\'s shelf', async ({ page }) => {
+  const f = (d, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${d}-q${i}`, 1]));
+  const words = [1, 2, 3, 4, 5].flatMap((d) => Array.from({ length: 12 }, (_, i) => ({ id: `${d}-q${i}`, depth: d, q: `A customer wants something with soft tannin for pizza, ${d}.${i}?`, options: [`Right ${d} ${i}`, 'Wrong one', 'Wrong two', 'Wrong three'], why: 'Because.' })));
+  const read = { what: 1, ask: 1, sell: 1 }, st = (r) => ({ read, right: r, first: r, miss: {} });
+  const { errors } = await open(page, { vp: { width: 1440, height: 900 }, bank: { rose: words }, learn: { 'course:rose': st({ ...f(1, 2), made: 1, dry: 1, dark: 1, old: 1, picnic: 1, sweetpink: 1 }) }, range: [{ sku: MATEUS, count: 3, cost: 10, shelf: 12, updated_by: 'carey', updated_at: 't' }] });
+  await page.getByTestId('retail-tab-train').click(); await page.getByTestId('retail-course-row-rose').click(); await page.getByTestId('retail-course-quiz').click();
+  await expect(page.getByTestId('retail-quiz-wide')).toBeVisible(); await expect(page.getByTestId('retail-side-step')).toContainText('8 of 10 right first time');
+  // Before answering: the question's own wine words, never anything from its answers.
+  await expect(page.getByTestId('retail-side-words')).toContainText('Tannin'); await expect(page.getByTestId('retail-side-range')).toHaveCount(0);
+  const a = Number(await page.getByTestId('retail-quiz').getAttribute('data-answer')); await page.getByTestId('retail-quiz-opt').nth(a).click(); await expect(page.getByTestId('retail-quiz-why')).toBeVisible();
+  await expect(page.getByTestId('retail-side-words')).toHaveCount(0); await expect(page.getByTestId('retail-side-step')).toContainText('9 of 10');
+  // After: the store's own rosé, with the customer it answers.
+  await expect(page.getByTestId('retail-side-range')).toContainText('Mateus'); await expect(page.getByTestId('retail-side-wine').first()).toContainText('for the customer after');
+  await expect(page.getByTestId('retail-side-lessons')).toBeVisible();
+  await page.getByTestId('retail-quiz-next').click(); for (let i = 0; i < 4; i++) await answer(page);
+  await expect(page.getByTestId('retail-quiz-end')).toHaveAttribute('data-wide', '1');
+  // A phone keeps one column and no panel.
+  await page.setViewportSize({ width: 390, height: 844 }); await page.getByTestId('retail-quiz-again').click();
+  await expect(page.getByTestId('retail-quiz')).toBeVisible(); await expect(page.getByTestId('retail-quiz-side')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('the Training dashboard: a ring per course, the one to start on marked, a tap on a step says where it stands, and it fits a phone', async ({ page }) => {
   const f = (d, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${d}-q${i}`, 1]));
   const bank = Object.fromEntries(['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter'].map((c) => [c, BANK(c)]));
@@ -523,7 +545,7 @@ test('Store is compartmentalised: no Teams or Agency file in its bundle, and onl
     if (f !== 'retail-market.js') expect(c.match(/Ontario|LCBO|VQA|HST|en-CA|Toronto/g) || [], f).toEqual([]);
   }
   // The only data files Store's own code reads are its own.
-  expect([...new Set(RETAIL_SOURCES.flatMap((f) => [...code(f).matchAll(/_loadJSON\('([^']+)'\)/g)].map((m) => m[1])))]).toEqual(['data/retail-lcbo.json', 'data/retail-training.json', 'data/retail-lessons.json']);
+  expect([...new Set(RETAIL_SOURCES.flatMap((f) => [...code(f).matchAll(/_loadJSON\('([^']+)'\)/g)].map((m) => m[1])))]).toEqual(['data/retail-lcbo.json', 'data/retail-training.json', 'data/retail-lessons.json', 'data/retail-glossary.json']);
   // Nothing a customer can open says what a call costs or which model wrote it.
   for (const f of RETAIL_SOURCES.filter((x) => /\.jsx$/.test(x))) expect(code(f).match(/token|claude|sonnet|opus|\bmodel\b/gi) || [], f).toEqual([]);
 });
