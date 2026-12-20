@@ -109,7 +109,7 @@ function _typeCol(w){ return (typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[Wi
 /* rated: a bottle they've rated shows its rating in the ring (filled along ParkerScale.MIN to 100,
    in its score band's colour) and "rated" under it, never the match (TasteMatch.ratedOf). */
 function MatchRing({match,size=96,rated=0}){ const T=useTheme();
-  const sw=T.dark&&typeof Signature!=='undefined'&&Signature.active?3:10; // Signature: a fine ring
+  const sw=typeof Signature!=='undefined'&&Signature.active?3:10; // every Appearance: a fine ring
   if(rated>0){
     const r=52,circ=2*Math.PI*r, col=T.tone[ParkerScale.tone(rated)], f=Math.max(0,Math.min(1,(rated-ParkerScale.MIN)/(100-ParkerScale.MIN)));
     return <div data-testid="rated-ring" style={{position:'relative',width:size,height:size,flexShrink:0}}>

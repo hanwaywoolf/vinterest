@@ -123,9 +123,9 @@ function Icon({n,sz=20,col=C.ink,style:s}){
 function BottomNav({active, nav, showPro, dark}){
   // Under a dark screen (Home, the scan story) the bar is dark too, so the screen runs to the edge.
   // Signature (pwa-signature.js): the bar is the stage's black, the tab they're on white, labels small spaced capitals, Scan the raised crimson circle, larger than the other tabs.
-  const sig=dark&&typeof Signature!=='undefined'&&Signature.active;
+  const sig=dark&&typeof Signature!=='undefined'&&Signature.active, look=typeof Signature!=='undefined'&&Signature.active; // look: every Appearance takes the capitals
   const bg=sig?Signature.BG:dark?'#161618':C.white, line=dark?'rgba(255,255,255,0.14)':C.line, on=sig?'#FFFFFF':dark?'#E05A74':C.cr, off=dark?'rgba(255,255,255,0.62)':C.mid;
-  const lab=sig?{fontSize:'13px',letterSpacing:'0.03em',textTransform:'uppercase'}:{fontSize:'13px'};
+  const lab=look?{fontSize:'13px',letterSpacing:'0.03em',textTransform:'uppercase'}:{fontSize:'13px'};
   const homeActive=active==='home'||active==='scan';
   const cellarActive=active==='mywines';
   const learnActive=active==='learn'||active==='quiz'||active==='article';
@@ -346,7 +346,9 @@ function Card({children,style:s,onClick}){
   const T=typeof useTheme==='function'?useTheme():null, dark=!!(T&&T.dark);
   // Vinterest Teams' own look (`T.flat`, set by team-app.jsx; never the consumer app): square, a hairline, barely a wash.
   if(T&&T.flat) return <div onClick={onClick} style={{background:'rgba(255,255,255,0.035)',border:`1px solid ${T.line}`,borderRadius:0,padding:14,...s}}>{children}</div>;
-  return <div onClick={onClick} style={dark?{background:T.soft,border:`1px solid ${T.line}`,borderRadius:16,padding:14,...s}:{background:C.white,borderRadius:16,padding:14,boxShadow:'0 1px 4px rgba(0,0,0,0.06)',...s}}>{children}</div>;
+  // Paper white with the Signature rules on: a white card with a hairline and no shadow, as glass is on the dark stage.
+  const paper=!dark&&typeof Signature!=='undefined'&&Signature.active;
+  return <div onClick={onClick} style={dark?{background:T.soft,border:`1px solid ${T.line}`,borderRadius:16,padding:14,...s}:paper?{background:C.white,border:`1px solid ${C.line}`,padding:14,...s}:{background:C.white,borderRadius:16,padding:14,boxShadow:'0 1px 4px rgba(0,0,0,0.06)',...s}}>{children}</div>;
 }
 function Btn({children,primary,full,small,style:s,onClick}){
   // On the scan story's dark stage (DeckTheme, pwa-scancards.jsx) a plain button is a dark glass pill.
@@ -355,6 +357,8 @@ function Btn({children,primary,full,small,style:s,onClick}){
   if(T&&T.flat&&typeof TeamBtn==='function') return <TeamBtn primary={primary} small={small} onClick={onClick} style={{...(full?{display:'flex',width:'100%'}:{}),...s}}>{children}</TeamBtn>;
   // Signature (the dark stage): square, spaced capitals, never a filled block; the main one a brighter hairline.
   if(dark&&typeof Signature!=='undefined'&&Signature.active) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:'transparent',color:'#fff',border:`1px solid ${primary?'rgba(255,255,255,0.85)':'rgba(255,255,255,0.32)'}`,fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
+  // The same button on Paper white: crimson hairline and capitals for the main one, an ink hairline for the rest.
+  if(!dark&&typeof Signature!=='undefined'&&Signature.active) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:'transparent',color:primary?C.cr:C.ink,border:`1px solid ${primary?C.cr:'rgba(26,20,22,0.3)'}`,fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
   return <div onClick={onClick} style={{padding:small?'8px 14px':'12px 20px',borderRadius:12,background:primary?C.cr:dark?T.soft:C.white,color:primary?inkOn(C.cr):dark?T.ink:C.ink,border:primary?'none':`1px solid ${dark?T.line:C.line}`,fontFamily:C.P,fontSize:small?13:15,fontWeight:600,textAlign:'center',width:full?'100%':'auto',boxShadow:primary?`0 4px 16px ${C.cr}40`:'none',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
 }
 

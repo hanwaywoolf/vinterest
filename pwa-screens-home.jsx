@@ -86,38 +86,41 @@ function WineChatWidget({wines,nav,showPro}){
     <div style={{margin:'0 16px 4px'}}>
       <VinnyBar onSubmit={()=>doAsk(q.trim())} hasText={!!q} canSend={!asking&&!!q.trim()} lit={!!q.trim()} onClear={clearQ} field={<>
           <input ref={inputRef} value={q} onChange={e=>onType(e.target.value)} onKeyDown={onKey} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} aria-label="Ask Vinny"
-            placeholder={open?'Ask a follow-up…':'Ask Vinny about wine…'} style={{position:'absolute',inset:0,width:'100%',border:'none',outline:'none',background:'transparent',fontSize:wideBar?19:16,fontFamily:C.P,color:'#fff'}}/>
+            placeholder={open?'Ask a follow-up…':'Ask Vinny about wine…'} style={{position:'absolute',inset:0,width:'100%',border:'none',outline:'none',background:'transparent',fontSize:wideBar?19:16,fontFamily:C.P,color:_vinnyPaper()?C.ink:'#fff'}}/>
           {idle&&(
-            <div ref={sugRef} onClick={()=>fill(prompts[pIdx])} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',overflow:'hidden',background:'#1C1C1F',cursor:'text'}}>
+            <div ref={sugRef} onClick={()=>fill(prompts[pIdx])} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',overflow:'hidden',background:_vinnyPaper()?C.white:'#1C1C1F',cursor:'text'}}>
               {/* The suggestion types at the bar's own size; one longer than the bar slides left
                   as it goes so the caret and the latest words stay in view (sugRef), never cut. */}
-              <span style={{fontSize:wideBar?'19px':'16px',color:'rgba(255,255,255,0.75)',fontFamily:C.P,whiteSpace:'nowrap',paddingRight:8}}>{typed}<span style={{display:'inline-block',width:1.5,height:15,background:'rgba(255,255,255,0.75)',marginLeft:2,verticalAlign:'-2px',animation:'homeCaret 0.9s step-end infinite'}}/></span>
+              <span style={{fontSize:wideBar?'19px':'16px',color:_vinnyPaper()?C.mid:'rgba(255,255,255,0.75)',fontFamily:C.P,whiteSpace:'nowrap',paddingRight:8}}>{typed}<span style={{display:'inline-block',width:1.5,height:15,background:_vinnyPaper()?C.mid:'rgba(255,255,255,0.75)',marginLeft:2,verticalAlign:'-2px',animation:'homeCaret 0.9s step-end infinite'}}/></span>
             </div>
           )}
       </>}/>
       {recent.length>0&&<div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
-        {recent.map(r=><div key={r} onMouseDown={e=>{e.preventDefault();fill(r);}} role="button" style={{padding:'6px 11px',borderRadius:999,background:'rgba(255,255,255,0.07)',border:'1px solid rgba(255,255,255,0.14)',fontSize:13,color:'rgba(255,255,255,0.86)',fontFamily:C.P,cursor:'pointer',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r}</div>)}
+        {recent.map(r=><div key={r} onMouseDown={e=>{e.preventDefault();fill(r);}} role="button" style={{padding:'6px 11px',borderRadius:999,background:_vinnyPaper()?C.white:'rgba(255,255,255,0.07)',border:`1px solid ${_vinnyPaper()?C.line:'rgba(255,255,255,0.14)'}`,fontSize:13,color:_vinnyPaper()?C.ink:'rgba(255,255,255,0.86)',fontFamily:C.P,cursor:'pointer',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r}</div>)}
       </div>}
       {open&&<VinnyAnswers turns={turns} onClose={()=>setTurns([])} onLink={l=>_openLearn(l,nav,showPro)}/>}
     </div>
   );
 }
 
+/* Paper white draws Vinny's bar and answers on paper; every dark stage keeps them dark. */
+function _vinnyPaper(){ try{ return Signature.active&&Signature.light; }catch(e){ return false; } }
+
 /* The Ask Vinny bar: Vinny's V, the field, a clear button once there's text, and the send arrow
    (crimson when there's something to send). Also the welcome slides' preview (flow-welcome.jsx),
    where the field is the question typing itself and nothing can be tapped. */
-function VinnyBar({field,hasText,canSend,lit=canSend,onSubmit,onClear}){
-  return <form onSubmit={e=>{e.preventDefault(); if(onSubmit) onSubmit();}} style={{display:'flex',alignItems:'center',gap:10,background:'#1C1C1F',border:'1px solid rgba(255,255,255,0.14)',borderRadius:24,padding:'6px 6px 6px 6px'}}>
+function VinnyBar({field,hasText,canSend,lit=canSend,onSubmit,onClear}){ const P=_vinnyPaper();
+  return <form onSubmit={e=>{e.preventDefault(); if(onSubmit) onSubmit();}} style={{display:'flex',alignItems:'center',gap:10,background:P?C.white:'#1C1C1F',border:`1px solid ${P?C.line:'rgba(255,255,255,0.14)'}`,borderRadius:24,padding:'6px 6px 6px 6px'}}>
     <div aria-hidden="true" style={{width:34,height:34,borderRadius:17,background:C.cr,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
       <span style={{fontSize:16,fontWeight:800,color:'#fff',fontFamily:C.P}}>V</span>
     </div>
     <div style={{flex:1,minWidth:0,position:'relative',height:22}}>
       {field}
     </div>
-    {hasText&&<button type="button" onClick={onClear} aria-label="Clear" style={{width:26,height:26,borderRadius:13,border:'none',background:'rgba(255,255,255,0.14)',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',padding:0}}>
-      <svg width="10" height="10" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/></svg>
+    {hasText&&<button type="button" onClick={onClear} aria-label="Clear" style={{width:26,height:26,borderRadius:13,border:'none',background:P?C.line:'rgba(255,255,255,0.14)',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',padding:0}}>
+      <svg width="10" height="10" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke={P?C.ink:"#fff"} strokeWidth="2.2" strokeLinecap="round"/></svg>
     </button>}
-    <button type="submit" disabled={!canSend} aria-label="Ask" style={{width:38,height:38,borderRadius:19,border:'none',background:lit?C.cr:'rgba(255,255,255,0.18)',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',cursor:canSend?'pointer':'default',padding:0,transition:'background .2s'}}>
+    <button type="submit" disabled={!canSend} aria-label="Ask" style={{width:38,height:38,borderRadius:19,border:'none',background:lit?C.cr:P?'rgba(0,0,0,0.12)':'rgba(255,255,255,0.18)',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',cursor:canSend?'pointer':'default',padding:0,transition:'background .2s'}}>
       <svg width="16" height="16" viewBox="0 0 20 20"><path d="M3 10h13M10 4l6.5 6L10 16" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </button>
   </form>;
@@ -125,21 +128,21 @@ function VinnyBar({field,hasText,canSend,lit=canSend,onSubmit,onClear}){
 
 /* Vinny's answers under the box: each question and its answer, with a "Learn more" link on the
    last. Also the welcome slides' preview (flow-welcome.jsx), with no close button or link. */
-function VinnyAnswers({turns,onClose,onLink,style}){
-  return <Card style={{padding:14,marginTop:10,...style,position:'relative',background:'#1C1C1F',border:'1px solid rgba(255,255,255,0.14)',display:'flex',flexDirection:'column',gap:12}}>
-    {onClose&&<div role="button" aria-label="Close" onClick={onClose} style={{position:'absolute',top:10,right:10,width:24,height:24,borderRadius:12,background:'rgba(255,255,255,0.12)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
-      <svg width="11" height="11" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/></svg>
+function VinnyAnswers({turns,onClose,onLink,style}){ const P=_vinnyPaper(), W=a=>P?`rgba(26,20,22,${Math.min(1,a+0.15)})`:`rgba(255,255,255,${a})`;
+  return <Card style={{padding:14,marginTop:10,...style,position:'relative',background:P?C.white:'#1C1C1F',border:`1px solid ${P?C.line:'rgba(255,255,255,0.14)'}`,display:'flex',flexDirection:'column',gap:12}}>
+    {onClose&&<div role="button" aria-label="Close" onClick={onClose} style={{position:'absolute',top:10,right:10,width:24,height:24,borderRadius:12,background:W(0.12),display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+      <svg width="11" height="11" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke={P?C.ink:"#fff"} strokeWidth="1.8" strokeLinecap="round"/></svg>
     </div>}
-    <div style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,0.45)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.08em'}}>Vinny</div>
+    <div style={{fontSize:12,fontWeight:700,color:W(0.45),fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.08em'}}>Vinny</div>
     {turns.map((t,i)=>(
       <div key={i} style={{display:'flex',flexDirection:'column',gap:6}}>
-        <div style={{fontSize:14,fontWeight:600,color:'rgba(255,255,255,0.55)',fontFamily:C.P,paddingRight:24}}>{t.q}</div>
-        {t.err?<div style={{fontSize:15,color:'rgba(255,255,255,0.7)',fontFamily:C.P}}>Couldn't get an answer. Try again.</div>
-          :t.a?<div style={{fontSize:16,color:'#fff',fontFamily:C.P,lineHeight:1.5}}>{t.a}</div>
-          :<div style={{fontSize:15,color:'rgba(255,255,255,0.7)',fontFamily:C.P,fontStyle:'italic'}}>Thinking…</div>}
-        {t.link&&onLink&&i===turns.length-1&&<div role="button" onClick={()=>onLink(t.link)} style={{alignSelf:'flex-start',display:'flex',alignItems:'center',gap:6,padding:'7px 12px',borderRadius:999,background:'rgba(255,255,255,0.1)',cursor:'pointer'}}>
-          <Icon n="book" sz={14} col="#fff"/>
-          <span style={{fontSize:14,fontWeight:700,color:'#fff',fontFamily:C.P}}>Learn more: {t.link.label}</span>
+        <div style={{fontSize:14,fontWeight:600,color:W(0.55),fontFamily:C.P,paddingRight:24}}>{t.q}</div>
+        {t.err?<div style={{fontSize:15,color:W(0.7),fontFamily:C.P}}>Couldn't get an answer. Try again.</div>
+          :t.a?<div style={{fontSize:16,color:P?C.ink:'#fff',fontFamily:C.P,lineHeight:1.5}}>{t.a}</div>
+          :<div style={{fontSize:15,color:W(0.7),fontFamily:C.P,fontStyle:'italic'}}>Thinking…</div>}
+        {t.link&&onLink&&i===turns.length-1&&<div role="button" onClick={()=>onLink(t.link)} style={{alignSelf:'flex-start',display:'flex',alignItems:'center',gap:6,padding:'7px 12px',borderRadius:999,background:P?_alpha(C.cr,0.1):'rgba(255,255,255,0.1)',cursor:'pointer'}}>
+          <Icon n="book" sz={14} col={P?C.cr:"#fff"}/>
+          <span style={{fontSize:14,fontWeight:700,color:P?C.cr:'#fff',fontFamily:C.P}}>Learn more: {t.link.label}</span>
         </div>}
       </div>
     ))}
@@ -294,14 +297,14 @@ function HomeScreen({nav, showPro, isTablet}){
         {/* Up next: one clear thing to do, two more under it */}
         {next.primary&&<div>
           <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,margin:'4px 2px 8px'}}>Up next</div>
-          <div role="button" onClick={()=>_openLearn(next.primary,nav,showPro)} style={T.dark?{background:_alpha(glow,0.16),border:`1px solid ${_alpha(glow,0.4)}`,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer',boxShadow:`0 0 36px ${_alpha(glow,0.18)}`}:{background:C.ink,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
-            <div style={{width:46,height:46,borderRadius:12,background:T.dark?_alpha(glow,0.28):'rgba(255,255,255,0.1)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={next.primary.icon||'book'} sz={21} col={T.dark?glow:'#fff'}/></div>
+          <div role="button" onClick={()=>_openLearn(next.primary,nav,showPro)} style={T.dark?{background:_alpha(glow,0.16),border:`1px solid ${_alpha(glow,0.4)}`,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer',boxShadow:`0 0 36px ${_alpha(glow,0.18)}`}:{background:_alpha(C.cr,0.06),border:`1px solid ${_alpha(C.cr,0.35)}`,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
+            <div style={{width:46,height:46,borderRadius:12,background:T.dark?_alpha(glow,0.28):_alpha(C.cr,0.12),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={next.primary.icon||'book'} sz={21} col={T.dark?glow:C.cr}/></div>
             <div style={{flex:1,minWidth:0}}>
-              {next.primary.progress&&<div style={{fontSize:12,fontWeight:600,color:'rgba(255,255,255,0.5)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>{next.primary.progress}</div>}
-              <div style={{fontSize:17,fontWeight:700,color:'#fff',fontFamily:C.P,lineHeight:1.3}}>{next.primary.title}</div>
-              <div style={{fontSize:14,color:'rgba(255,255,255,0.6)',fontFamily:C.P,lineHeight:1.4,marginTop:3}}>{next.primary.why}</div>
+              {next.primary.progress&&<div style={{fontSize:12,fontWeight:600,color:T.dark?'rgba(255,255,255,0.5)':T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>{next.primary.progress}</div>}
+              <div style={{fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{next.primary.title}</div>
+              <div style={{fontSize:14,color:T.dark?'rgba(255,255,255,0.6)':T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:3}}>{next.primary.why}</div>
             </div>
-            <Icon n="chevron" sz={14} col="rgba(255,255,255,0.4)"/>
+            <Icon n="chevron" sz={14} col={T.dark?"rgba(255,255,255,0.4)":T.mid}/>
           </div>
           {next.more.length>0&&<Card style={{padding:0,overflow:'hidden',marginTop:8}}>
             {next.more.map((m,i)=><div key={m.key} style={i===0?{marginTop:-1}:null}>{row(m.key,m.icon||'book',C.cr,m.title,m.why,()=>_openLearn(m,nav,showPro))}</div>)}

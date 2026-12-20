@@ -87,7 +87,7 @@ const Signature = {
     // A filled control becomes a hairline: no solid blocks on the stage (Carey, 20 Dec 2026).
     // On Paper white the hairline is crimson, its text crimson, and a white fill is just paper.
     if (this.light){
-      if (st.background === C.cr && /^(#fff|#ffffff|white)$/i.test(String(st.color || ''))){ set('background', 'transparent'); set('color', C.cr); if (!st.border) set('border', `1px solid ${C.cr}`); if (st.boxShadow) set('boxShadow', 'none'); }
+      if (st.background === C.cr && /^(#fff|#ffffff|white)$/i.test(String(st.color || ''))){ set('background', 'transparent'); set('color', C.cr); if (!st.border || st.border === 'none') set('border', `1px solid ${C.cr}`); if (st.boxShadow) set('boxShadow', 'none'); }
     }
     else if (st.background === C.cr && /^(#fff|#ffffff|white)$/i.test(String(st.color || ''))){ set('background', 'transparent'); if (!st.border) set('border', '1px solid rgba(255,255,255,0.85)'); if (st.boxShadow) set('boxShadow', 'none'); }
     // A white fill (a chosen chip, a white button) is a hairline too, its text white.

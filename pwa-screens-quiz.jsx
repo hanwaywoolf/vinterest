@@ -34,9 +34,9 @@ function LearnJumpRow({sections,onJump,active}){ const T=useTheme(), cr=T.lift(C
   // The chip for the section in view is filled; a count is what's new there (unread, not started, fading), never a total.
   return <div data-testid="learn-chips" style={{display:'flex',gap:8,overflowX:'auto',padding:'10px 16px',background:T.bg,position:'sticky',top:0,zIndex:2,borderBottom:`1px solid ${T.line}`,scrollbarWidth:'none'}}>
     {sections.map(x=>{ const on=x.id===active;
-      return <div key={x.id} role="button" aria-current={on?'true':undefined} onClick={()=>onJump(x.id)} style={{flex:'0 0 auto',padding:'7px 13px',borderRadius:999,background:on?(T.dark?_alpha(cr,0.25):cr):T.glass,border:`1px solid ${on?cr:T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:6,transition:'background .25s, border-color .25s'}}>
-        <span style={{fontSize:14,fontWeight:600,color:on?'#fff':T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{x.label}</span>
-        {x.count>0&&<span style={{fontSize:12,fontWeight:700,color:on&&!T.dark?C.cr:'#fff',background:on&&!T.dark?'#fff':C.cr,borderRadius:999,padding:'1px 7px',fontFamily:C.P}}>{x.count}</span>}
+      return <div key={x.id} role="button" aria-current={on?'true':undefined} onClick={()=>onJump(x.id)} style={{flex:'0 0 auto',padding:'7px 13px',borderRadius:999,background:on?_alpha(cr,T.dark?0.25:0.08):T.glass,border:`1px solid ${on?cr:T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:6,transition:'background .25s, border-color .25s'}}>
+        <span style={{fontSize:14,fontWeight:600,color:on&&T.dark?'#fff':T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{x.label}</span>
+        {x.count>0&&<span style={{fontSize:12,fontWeight:700,color:T.dark?'#fff':C.cr,background:T.dark?C.cr:'transparent',border:T.dark?undefined:`1px solid ${C.cr}`,borderRadius:999,padding:'1px 7px',fontFamily:C.P}}>{x.count}</span>}
       </div>; })}
   </div>;
 }
@@ -1276,16 +1276,16 @@ function MasteryMapScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <span style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>Your Mastery</span>
       </div>
       <div ref={listRef} style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
-        <div style={T.dark?{background:_alpha(cr,0.16),border:`1px solid ${_alpha(cr,0.4)}`,boxShadow:`0 0 36px ${_alpha(cr,0.18)}`,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}:{background:C.ink,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}}>
-          <div style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.5)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Your wine knowledge</div>
-          <div style={{fontSize:32,fontWeight:800,color:'#fff',fontFamily:C.P}}>{m.overall}% <span style={{fontSize:16,fontWeight:600,color:'rgba(255,255,255,0.6)'}}>{m.level}</span>
-            {prog&&prog.overall>0&&<span style={{fontSize:15,fontWeight:700,color:'#7FD3A6',marginLeft:8}}>▲{prog.overall} in {prog.weeks} week{prog.weeks===1?'':'s'}</span>}</div>
-          <div style={{fontSize:14,color:'rgba(255,255,255,0.65)',fontFamily:C.P,lineHeight:1.5}}>Built from the articles you've read and the quizzes you've passed. Only studying and testing move it.</div>
-          {focus&&focus.score<100&&<div data-testid="mastery-focus" style={{marginTop:4,background:'rgba(255,255,255,0.08)',borderRadius:12,padding:'12px 12px',display:'flex',flexDirection:'column',gap:6}}>
-            <div style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.5)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Start here</div>
-            <div style={{fontSize:16,fontWeight:700,color:'#fff',fontFamily:C.P}}>{focus.area&&focus.area.id==='regions'&&<Flag region={focus.label} size={16} style={{marginRight:6}}/>}{focus.label}</div>
-            <div style={{fontSize:14,color:'rgba(255,255,255,0.75)',fontFamily:C.P,lineHeight:1.45}}>{focus.why||`Your biggest gap, at ${focus.score}%.`}</div>
-            {focus.next&&<div role="button" onClick={()=>go(focus.next)} style={{fontSize:14,fontWeight:700,color:'#fff',fontFamily:C.P,cursor:'pointer',textDecoration:'underline',textUnderlineOffset:3}}>{focus.next.label} →</div>}
+        <div style={T.dark?{background:_alpha(cr,0.16),border:`1px solid ${_alpha(cr,0.4)}`,boxShadow:`0 0 36px ${_alpha(cr,0.18)}`,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}:{background:_alpha(C.cr,0.06),border:`1px solid ${_alpha(C.cr,0.35)}`,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}}>
+          <div style={{fontSize:13,fontWeight:600,color:T.dark?'rgba(255,255,255,0.5)':T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Your wine knowledge</div>
+          <div style={{fontSize:32,fontWeight:800,color:T.ink,fontFamily:C.P}}>{m.overall}% <span style={{fontSize:16,fontWeight:600,color:T.dark?'rgba(255,255,255,0.6)':T.mid}}>{m.level}</span>
+            {prog&&prog.overall>0&&<span style={{fontSize:15,fontWeight:700,color:T.dark?'#7FD3A6':C.green,marginLeft:8}}>▲{prog.overall} in {prog.weeks} week{prog.weeks===1?'':'s'}</span>}</div>
+          <div style={{fontSize:14,color:T.dark?'rgba(255,255,255,0.65)':T.mid,fontFamily:C.P,lineHeight:1.5}}>Built from the articles you've read and the quizzes you've passed. Only studying and testing move it.</div>
+          {focus&&focus.score<100&&<div data-testid="mastery-focus" style={{marginTop:4,background:T.dark?'rgba(255,255,255,0.08)':_alpha(C.cr,0.06),borderRadius:12,padding:'12px 12px',display:'flex',flexDirection:'column',gap:6}}>
+            <div style={{fontSize:13,fontWeight:600,color:T.dark?'rgba(255,255,255,0.5)':T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Start here</div>
+            <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{focus.area&&focus.area.id==='regions'&&<Flag region={focus.label} size={16} style={{marginRight:6}}/>}{focus.label}</div>
+            <div style={{fontSize:14,color:T.dark?'rgba(255,255,255,0.75)':T.mid,fontFamily:C.P,lineHeight:1.45}}>{focus.why||`Your biggest gap, at ${focus.score}%.`}</div>
+            {focus.next&&<div role="button" onClick={()=>go(focus.next)} style={{fontSize:14,fontWeight:700,color:T.ink,fontFamily:C.P,cursor:'pointer',textDecoration:'underline',textUnderlineOffset:3}}>{focus.next.label} →</div>}
           </div>}
         </div>
 
