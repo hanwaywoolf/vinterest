@@ -102,6 +102,10 @@ const CLAUDE_PURPOSE_LIMITS = {
   retail_read: 8192,       // scripts/retail-read.mjs — Vinny's reading of a wholesale catalogue's wines from their names: colour, grapes, region, style, flavours and what sells it (prompts/retail-read.txt)
   retail_questions: 8192,  // scripts/retail-questions.mjs — training questions for a kind of wine at one depth, for the shared bank (prompts/retail-questions.txt)
   retail_qcheck: 4096,     // scripts/retail-questions.mjs — those questions answered blind by a second reader, so one with a second right answer or a wrong fact is left out (prompts/retail-qcheck.txt)
+  // Gintrest (gin-*.js, docs/gintrest.md), a gin companion at /gin/, open while it's a prototype like the team purposes:
+  gin_label: 4096,         // gin-scan.js GinScan.label — a photo of a gin bottle or label -> the gin, its flavour profile and perfect serve (prompts/gin-label.txt)
+  gin_menu: 8192,          // gin-scan.js GinScan.menu — a photo of a bar's drinks menu -> every gin on it, with prices as printed (prompts/gin-menu.txt)
+  gin_search: 3072,        // gin-scan.js GinScan.byName — a gin typed by name, or named by a barcode's product -> the real gin it means (prompts/gin-search.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
 
@@ -415,6 +419,13 @@ export default {
       if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
       const headers = new Headers(res.headers);
       headers.set("Cache-Control", url.pathname.endsWith("/retail.js") && url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-store, must-revalidate");
+      return new Response(res.body, { status: res.status, headers });
+    }
+    // Gintrest (docs/gintrest.md) the same way: the page never from a cache, its hashed bundle and stylesheet kept.
+    if (url.pathname === "/gin" || url.pathname.startsWith("/gin/")) {
+      if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
+      const headers = new Headers(res.headers);
+      headers.set("Cache-Control", /\/gin\.(js|css)$/.test(url.pathname) && url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-store, must-revalidate");
       return new Response(res.body, { status: res.status, headers });
     }
     if (url.pathname === "/agency" || url.pathname.startsWith("/agency/")) {

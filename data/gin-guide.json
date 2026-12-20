@@ -1,0 +1,283 @@
+{
+ "note": "Gintrest's reference text (docs/gintrest.md): the flavour axes every gin is placed on, the styles, mixers and botanicals the Learn tab teaches, and the plan and shop links. The shop links are search links with a placeholder tag until affiliate programmes issue real ones.",
+ "axes": [
+  {
+   "id": "juniper",
+   "label": "Juniper",
+   "color": "#8c97ff",
+   "blurb": "Piney, resinous, the backbone of every gin."
+  },
+  {
+   "id": "citrus",
+   "label": "Citrus",
+   "color": "#ffc857",
+   "blurb": "Lemon, orange, grapefruit, lime and yuzu peel."
+  },
+  {
+   "id": "floral",
+   "label": "Floral",
+   "color": "#f4a6c6",
+   "blurb": "Rose, lavender, elderflower, chamomile, cherry blossom."
+  },
+  {
+   "id": "herbal",
+   "label": "Herbal",
+   "color": "#7fd6a2",
+   "blurb": "Green herbs, tea, heather, fir and garden leaves."
+  },
+  {
+   "id": "spice",
+   "label": "Spice",
+   "color": "#ff8a5b",
+   "blurb": "Cardamom, cubeb, cassia, pepper, ginger."
+  },
+  {
+   "id": "earthy",
+   "label": "Earthy",
+   "color": "#c9a06e",
+   "blurb": "Angelica and orris root, liquorice, malt, wood."
+  },
+  {
+   "id": "fruit",
+   "label": "Fruit",
+   "color": "#e8677f",
+   "blurb": "Berries, apple, pear, sloe, grape."
+  },
+  {
+   "id": "savoury",
+   "label": "Savoury",
+   "color": "#6ec8d9",
+   "blurb": "Olive, seaweed, cucumber, sea air, umami."
+  }
+ ],
+ "styles": {
+  "London Dry": "A production rule, not a place: all flavour comes from botanicals redistilled together, with nothing added after except water. Expect juniper first, crisp and dry.",
+  "Contemporary": "Also called New Western. Juniper is still there but shares the stage with a signature botanical: cucumber, cherry blossom, olive, seaweed.",
+  "Plymouth": "A protected style from one distillery in Plymouth. Softer and earthier than London Dry, with more root and less piney bite.",
+  "Old Tom": "The lightly sweetened gin of the 1800s, the missing link between genever and London Dry. Rounder, made for Tom Collins and Martinez.",
+  "Navy Strength": "Bottled at 57% or above. Bigger, oilier and more intense; botanicals survive dilution, so it shines in a Gimlet.",
+  "Genever": "The Dutch ancestor of gin. A malt-wine base gives it a bready, whisky-like body. Sip it chilled.",
+  "Flavoured": "Gin with fruit or a dominant flavour added after distillation. Often sweeter and lower in ABV. Pink gins live here.",
+  "Sloe": "Gin steeped with sloe berries and sugar. Technically a liqueur at around 26–30%; rich, tart and plummy."
+ },
+ "tonics": {
+  "Indian": {
+   "blurb": "The classic: quinine bitterness with some sweetness. Stands up to big juniper.",
+   "sweet": 6
+  },
+  "Light": {
+   "blurb": "Lower sugar and gentler quinine, so delicate botanicals aren't drowned out.",
+   "sweet": 3
+  },
+  "Mediterranean": {
+   "blurb": "Herbal and floral (often rosemary, thyme, lemon verbena), with a softer bitter edge.",
+   "sweet": 4
+  },
+  "Elderflower": {
+   "blurb": "Floral and sweeter. Pairs with fruit and floral gins; can smother dry ones.",
+   "sweet": 7
+  },
+  "Aromatic": {
+   "blurb": "Bitters-led and pink, with clove and cardamom notes. Good with spiced gins.",
+   "sweet": 5
+  },
+  "Half & half": {
+   "blurb": "Half tonic, half soda. Lets a strong gin speak with less sugar and bitterness.",
+   "sweet": 2
+  },
+  "Soda": {
+   "blurb": "No quinine, no sugar. A gin highball or Collins base.",
+   "sweet": 0
+  },
+  "Ginger ale": {
+   "blurb": "Sweet and warming. Works with spiced and rhubarb gins.",
+   "sweet": 7
+  },
+  "None": {
+   "blurb": "Better neat, chilled, or stirred into a cocktail.",
+   "sweet": 0
+  }
+ },
+ "botanicals": [
+  {
+   "id": "juniper",
+   "name": "Juniper",
+   "axis": "juniper",
+   "taste": "Pine, resin, a faint lavender-pepper edge.",
+   "why": "Legally required. Without it, it isn't gin."
+  },
+  {
+   "id": "coriander",
+   "name": "Coriander seed",
+   "axis": "citrus",
+   "taste": "Warm, lemony, slightly spicy (nothing like the leaf).",
+   "why": "The second most common botanical; it brightens juniper."
+  },
+  {
+   "id": "angelica",
+   "name": "Angelica root",
+   "axis": "earthy",
+   "taste": "Musky, earthy, dry.",
+   "why": "Binds the other flavours together and gives length."
+  },
+  {
+   "id": "orris",
+   "name": "Orris root",
+   "axis": "earthy",
+   "taste": "Powdery violet, faintly sweet.",
+   "why": "A fixative: it helps aromas hold in the glass."
+  },
+  {
+   "id": "liquorice",
+   "name": "Liquorice root",
+   "axis": "earthy",
+   "taste": "Woody sweetness, soft anise.",
+   "why": "Adds roundness and mouthfeel to dry gins."
+  },
+  {
+   "id": "cassia",
+   "name": "Cassia & cinnamon",
+   "axis": "spice",
+   "taste": "Warm bark, sweet spice.",
+   "why": "Gives warmth to the finish."
+  },
+  {
+   "id": "cardamom",
+   "name": "Cardamom",
+   "axis": "spice",
+   "taste": "Eucalyptus, camphor, citrus-spice.",
+   "why": "Lifts the nose and lengthens the finish."
+  },
+  {
+   "id": "cubeb",
+   "name": "Cubeb & grains of paradise",
+   "axis": "spice",
+   "taste": "Peppery heat with citrus and pine.",
+   "why": "Builds a spicy tingle without ginger's sweetness."
+  },
+  {
+   "id": "citrus-peel",
+   "name": "Citrus peel",
+   "axis": "citrus",
+   "taste": "Lemon, Seville orange, grapefruit oils.",
+   "why": "The freshness in almost every London Dry."
+  },
+  {
+   "id": "yuzu",
+   "name": "Yuzu",
+   "axis": "citrus",
+   "taste": "Between grapefruit and mandarin, very aromatic.",
+   "why": "Signature of most Japanese gins."
+  },
+  {
+   "id": "cucumber",
+   "name": "Cucumber",
+   "axis": "savoury",
+   "taste": "Cool, green, watery freshness.",
+   "why": "Made famous by Hendrick's; softens juniper."
+  },
+  {
+   "id": "rose",
+   "name": "Rose petal",
+   "axis": "floral",
+   "taste": "Perfumed, Turkish-delight floral.",
+   "why": "Adds a soft floral top note."
+  },
+  {
+   "id": "lavender",
+   "name": "Lavender",
+   "axis": "floral",
+   "taste": "Herbal floral, slightly soapy if overdone.",
+   "why": "Common in contemporary and Cotswold-style gins."
+  },
+  {
+   "id": "chamomile",
+   "name": "Chamomile & elderflower",
+   "axis": "floral",
+   "taste": "Honeyed hay, apple blossom.",
+   "why": "Gentle florals for softer gins."
+  },
+  {
+   "id": "tea",
+   "name": "Green tea & sakura",
+   "axis": "herbal",
+   "taste": "Grassy, umami, delicately floral.",
+   "why": "Defines Japanese and tea-led gins."
+  },
+  {
+   "id": "herbs",
+   "name": "Rosemary, thyme & basil",
+   "axis": "herbal",
+   "taste": "Savoury garden herbs.",
+   "why": "The heart of Mediterranean-style gins."
+  },
+  {
+   "id": "foraged",
+   "name": "Foraged heathland herbs",
+   "axis": "herbal",
+   "taste": "Heather, bog myrtle, mint, meadowsweet.",
+   "why": "Gives Scottish and Nordic gins their sense of place."
+  },
+  {
+   "id": "conifer",
+   "name": "Fir, spruce & bay",
+   "axis": "herbal",
+   "taste": "Forest floor, Christmas tree, eucalyptus.",
+   "why": "Pushes the pine character further than juniper alone."
+  },
+  {
+   "id": "olive",
+   "name": "Olive",
+   "axis": "savoury",
+   "taste": "Briny, oily, savoury.",
+   "why": "Signature of Gin Mare and coastal Mediterranean gins."
+  },
+  {
+   "id": "seaweed",
+   "name": "Sugar kelp & seaweed",
+   "axis": "savoury",
+   "taste": "Sea spray, iodine, gentle salinity.",
+   "why": "Coastal gins use it for a maritime finish."
+  },
+  {
+   "id": "berries",
+   "name": "Berries & sloe",
+   "axis": "fruit",
+   "taste": "Jammy, tart, sometimes sweet.",
+   "why": "Leads flavoured and pink gins."
+  },
+  {
+   "id": "malt",
+   "name": "Malt wine",
+   "axis": "earthy",
+   "taste": "Bread, cereal, light whisky.",
+   "why": "The base of genever, gin's Dutch ancestor."
+  }
+ ],
+ "plan": {
+  "price": "$6.99",
+  "priceNote": "One payment. No subscription, no ads.",
+  "freeShelf": 8,
+  "freeMenuScans": 2
+ },
+ "shops": [
+  {
+   "id": "amazon",
+   "label": "Amazon",
+   "url": "https://www.amazon.com/s?k={q}&tag={tag}",
+   "tag": "gintrest-20"
+  },
+  {
+   "id": "masterofmalt",
+   "label": "Master of Malt",
+   "url": "https://www.masterofmalt.com/search/?q={q}",
+   "tag": ""
+  },
+  {
+   "id": "thewhisky",
+   "label": "The Whisky Exchange",
+   "url": "https://www.thewhiskyexchange.com/search?q={q}",
+   "tag": ""
+  }
+ ]
+}

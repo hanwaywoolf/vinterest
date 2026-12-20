@@ -1,0 +1,144 @@
+/* Gintrest's camera and what it finds (docs/gintrest.md "Scanning"): the camera screen with its three modes (Bottle,
+   Barcode, Bar menu), the gin a scan or search found, and a bar menu ranked for tonight. The reading itself is GinScan. */
+const GIN_MODES = [['label', 'Bottle', 'Fill the frame with the front label'], ['barcode', 'Barcode', 'Line up the barcode'], ['menu', 'Bar menu', 'Capture the gin section of the menu']];
+
+function GinCameraScreen({ mode, go, back, ui, setUi }) {
+  const videoRef = React.useRef(null), fileRef = React.useRef(null), busyRef = React.useRef(false);
+  const [cam, setCam] = React.useState('starting'), [busy, setBusy] = React.useState(null), [digits, setDigits] = React.useState('');
+  const m = GIN_MODES.find((x) => x[0] === mode) || GIN_MODES[0];
+
+  React.useEffect(() => {
+    let stream = null, stop = null, gone = false;
+    (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false });
+        if (gone) { stream.getTracks().forEach((t) => t.stop()); return; }
+        const v = videoRef.current; v.srcObject = stream; await v.play().catch(() => {}); setCam('on');
+        if (m[0] === 'barcode') stop = GinScan.watch(v, (code) => barcode(code));
+      } catch (e) { setCam('off'); }
+    })();
+    return () => { gone = true; if (stop) stop(); if (stream) stream.getTracks().forEach((t) => t.stop()); };
+  }, [m[0]]);
+
+  async function run(label, sub, job) {
+    if (busyRef.current) return; busyRef.current = true; setBusy([label, sub]);
+    try { await job(); } catch (e) { ui.toast(e.message || "Couldn't read that. Try again."); setBusy(null); }
+    busyRef.current = false;
+  }
+  const image = (src, asMode) => run(asMode === 'menu' ? 'Reading the menu…' : 'Identifying…', asMode === 'menu' ? 'Finding every gin and ranking it for you' : 'Reading the label and matching botanicals', async () => {
+    if (asMode === 'menu') {
+      if (!GinShelf.canScanMenu()) { go('unlock'); return; }
+      const items = await GinScan.menu(await GinScan.shrink(src, 1800));
+      GinShelf.countMenuScan(); setUi({ menu: items, mood: [] }); go('menu');
+    } else {
+      const r = await GinScan.label(await GinScan.shrink(src, 1300));
+      if (r.barcode && r.known) GinShelf.learnBarcode(r.barcode, r.gin.id);
+      setUi({ found: { ...r, photo: await GinScan.shrink(src, 420, 0.8) } }); go('found');
+    }
+  });
+  const barcode = (code) => run('Looking up ' + code, 'Checking your scans and Open Food Facts', async () => {
+    navigator.vibrate && navigator.vibrate(30);
+    const r = await GinScan.barcode(code);
+    if (!r) { ui.toast('Barcode not recognised. Try a photo of the label.'); setBusy(null); return; }
+    setUi({ found: { ...r, barcode: String(code).replace(/\D/g, ''), photo: r.image || null } }); go('found');
+  });
+  const shoot = () => {
+    const v = videoRef.current;
+    if (cam !== 'on' || !v || !v.videoWidth) return fileRef.current.click();
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    image(c.toDataURL('image/jpeg', 0.9), m[0]);
+  };
+
+  return <div className="scan" data-mode={m[0]} data-testid="gin-camera">
+    <video ref={videoRef} playsInline muted className={cam === 'on' ? 'on' : ''}/>
+    {cam === 'off' && <div className="scan-noperm on"><p>Allow camera access, or upload a photo.</p></div>}
+    <div className="frame"><i/><i/><i/><i/>{m[0] === 'barcode' && <div className="laser"/>}</div>
+    <header className="scan-top"><button className="icon-btn glass" onClick={back} aria-label="Close">✕</button>
+      <div className="seg glass" role="tablist">{GIN_MODES.map(([k, l]) => <button key={k} role="tab" aria-selected={k === m[0]} data-testid={'gin-mode-' + k} className={k === m[0] ? 'on' : ''} onClick={() => go('scan/' + k, true)}>{l}</button>)}</div><span style={{ width: 40 }}/></header>
+    <div className="scan-hint">{m[2]}</div>
+    {m[0] === 'barcode' && <form className="digits" onSubmit={(e) => { e.preventDefault(); const d = digits.replace(/\D/g, ''); if (d) barcode(d); }}>
+      <input data-testid="gin-digits" inputMode="numeric" aria-label="Barcode digits" placeholder="…or type the digits" value={digits} onChange={(e) => setDigits(e.target.value)}/><button className="btn sm">Look up</button></form>}
+    <div className="scan-bottom">
+      <label className="icon-btn glass" aria-label="Upload a photo">⇪<input ref={fileRef} data-testid="gin-file" type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) image(URL.createObjectURL(f), m[0] === 'barcode' ? 'label' : m[0]); }}/></label>
+      <button className="shutter" data-testid="gin-shutter" onClick={shoot} aria-label="Take the photo"><span/></button>
+      <button className="icon-btn glass" onClick={() => go('')} aria-label="Search by name instead">⌕</button></div>
+    {busy && <div className="scan-busy on"><div className="spinner"/><b>{busy[0]}</b><span>{busy[1]}</span></div>}
+  </div>;
+}
+
+/* What a scan or a search found: keep it on the shelf, rate it, or look at it. */
+function GinFound({ go, ui, setUi }) {
+  const r = ui.found, [stars, setStars] = React.useState(0);
+  if (!r) return <GinDiscover go={go} ui={ui} setUi={setUi}/>;
+  const g = r.gin, near = GinMatch.neighbours(g, GinCatalogue.all(), new Set([g.id]), 6);
+  const keep = (shelf) => {
+    let gin = g;
+    if (!r.known) gin = GinShelf.keepCustom(g);
+    if (r.barcode) GinShelf.learnBarcode(r.barcode, gin.id);
+    if (shelf) { if (!GinShelf.canAdd()) return go('unlock'); GinShelf.add(gin.id, r.photo && !gin.image ? { photo: r.photo } : {}); ui.toast(`${gin.name} added to your shelf`); }
+    if (stars) GinShelf.rate(gin.id, stars);
+    setUi({ found: null }); go('gin/' + gin.id, true);
+  };
+  return <div data-testid="gin-found">
+    <header className="top"><button className="icon-btn" onClick={() => go('scan/label', true)} aria-label="Scan again">←</button><span className="muted small">{r.confidence ? `${r.confidence}% sure` : ''}{r.source ? ' · via ' + r.source : ''}</span></header>
+    <div className="found">
+      <div className="found-art">{r.photo && /^(data:image\/|https:)/.test(r.photo) && <img src={r.photo} alt="Your photo"/>}<GinArt gin={g} size={0.8}/></div>
+      <div className="eyebrow">{r.known ? 'Matched' : 'New to Gintrest'}</div>
+      <h1 className="d-name" data-testid="gin-found-name">{g.name}</h1>
+      <p className="muted">{[g.style, g.country, g.abv && g.abv + '%'].filter(Boolean).join(' · ')}</p>
+      {g.note && <p className="lede">{g.note}</p>}
+      <div className="card serve mini"><div className="card-h">Serve it with</div><b>{g.serve.garnish}</b> and <b>{ginMixer(g.serve.tonic)}</b></div>
+      <div className="card rate"><div className="card-h">Tasted it? Rate it</div><GinStars big value={stars} onRate={setStars}/></div>
+      <div className="actions col">
+        {GinShelf.owned(g.id) ? <button className="btn ghost wide" onClick={() => keep(false)}>Already on your shelf · open</button> : <button className="btn primary wide" data-testid="gin-keep" onClick={() => keep(true)}>Add to my shelf</button>}
+        <button className="btn ghost wide" data-testid="gin-look" onClick={() => keep(false)}>Just looking · see details</button>
+        <button className="link" onClick={() => go('')}>Not right? Search instead</button></div>
+      <GinSection title="If you like this, try"><GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} go={go}/>)}</GinScroller></GinSection>
+    </div>
+  </div>;
+}
+
+/* A bar's gin list, ranked: against the palate, or against what they're in the mood for tonight. "Order this" is the
+   best one not already on their shelf at home. */
+function GinMenu({ go, ui, setUi }) {
+  const items = ui.menu;
+  if (!items) return <GinDiscover go={go} ui={ui} setUi={setUi}/>;
+  const mood = new Set(ui.mood || []);
+  let pal = GinShelf.palate();
+  if (mood.size) pal = { profile: Object.fromEntries(GIN_AXES.map((a) => [a.id, mood.has(a.id) ? 8.5 : 3])), sweet: mood.has('sweet') ? 6 : 2 };
+  const favs = Object.entries(GinShelf.state().ratings).filter(([, r]) => r.stars >= 4).map(([id]) => GinCatalogue.get(id)).filter(Boolean);
+  const ranked = items.map((it, i) => {
+    const score = pal ? GinMatch.score(GinMatch.vec(pal), GinMatch.vec(it.gin)) : null, tags = [], r = GinShelf.rating(it.gin.id);
+    const like = favs.filter((f) => f.id !== it.gin.id).map((f) => ({ f, s: GinMatch.similarity(f, it.gin) })).sort((a, b) => b.s - a.s)[0];
+    if (r && r.stars) tags.push(`You rated ${'★'.repeat(r.stars)}`);
+    if (GinShelf.owned(it.gin.id)) tags.push('On your shelf at home');
+    if (like && like.s >= 75) tags.push(`Like your ${like.f.name}`);
+    return { ...it, i, score, tags };
+  }).sort((a, b) => (b.score || 0) - (a.score || 0));
+  if (!ranked.length) return <div data-testid="gin-menu"><header className="top"><button className="icon-btn" onClick={() => go('scan/menu', true)} aria-label="Scan again">←</button><h1 className="page">Bar menu</h1></header><p className="pad muted">No gins found on that menu. Try a closer, flatter photo of the gin section.</p></div>;
+  const best = ranked.find((r) => !GinShelf.owned(r.gin.id)) || ranked[0];
+  const topOwned = ranked[0] !== best && GinShelf.owned(ranked[0].gin.id) && (ranked[0].score || 0) > (best.score || 0) ? ranked[0] : null;
+  const save = (i) => { const g = GinShelf.keepCustom(items[i].gin); const next = items.slice(); next[i] = { ...items[i], gin: g, known: true }; setUi({ menu: next }); ui.toast(`Saved ${g.name}`); };
+  const toggle = (k) => { const next = new Set(mood); if (next.has(k)) next.delete(k); else next.add(k); setUi({ mood: [...next] }); };
+  return <div data-testid="gin-menu">
+    <header className="top"><button className="icon-btn" onClick={() => go('scan/menu', true)} aria-label="Scan again">←</button><h1 className="page">Tonight</h1><span className="muted small">{ranked.length} gins found</span></header>
+    <div className="best" data-testid="gin-best" style={{ '--tint': GinMatch.tint(best.gin) }}>
+      <div className="best-art"><GinArt gin={best.gin} size={0.55}/></div>
+      <div><div className="eyebrow">Order this</div><h2>{best.gin.name}</h2>
+        <p>{[best.score != null && `${best.score}% match`, best.price].filter(Boolean).join(' · ')}</p>
+        <p className="small">Ask for <b>{best.gin.serve.garnish.toLowerCase()}</b> and <b>{ginMixer(best.gin.serve.tonic)}</b>.</p>
+        {topOwned && <p className="small">Your top match, {topOwned.gin.name}, is already on your shelf, so try something new.</p>}
+        {best.known && <button className="btn ghost sm" onClick={() => go('gin/' + best.gin.id)}>Details</button>}</div></div>
+    <div className="card"><div className="card-h">{pal && !mood.size ? 'Ranked for your palate. Fancy something different tonight?' : 'What are you in the mood for?'}</div>
+      <div className="chips wrap">{[...GIN_AXES.map((a) => [a.id, a.label]), ['sweet', 'Sweeter']].map(([k, l]) => <button key={k} className={'chip' + (mood.has(k) ? ' on' : '')} aria-pressed={mood.has(k)} onClick={() => toggle(k)}>{l}</button>)}</div></div>
+    <div className="rows">{ranked.map((r) => <div key={r.i} className={'row menu-row' + (r === best ? ' top' : '')} data-testid="gin-menu-row">
+      <div className="row-art"><GinArt gin={r.gin} size={0.3}/></div>
+      <div className="row-body"><div className="row-name">{r.gin.name}</div><div className="row-sub">{r.raw !== r.gin.name ? r.raw : r.gin.style}{r.price ? ' · ' + r.price : ''}</div>
+        {r.tags.length > 0 && <div className="row-tags">{r.tags.map((t) => <span key={t}>{t}</span>)}</div>}
+        <div className="row-serve">{r.gin.serve.garnish} · {r.gin.serve.tonic}</div></div>
+      {r.score != null && <GinScore v={r.score}/>}
+      {r.known ? <button className="row-link" onClick={() => go('gin/' + r.gin.id)} aria-label={'Open ' + r.gin.name}>›</button> : <button className="row-link" onClick={() => save(r.i)} aria-label={'Save ' + r.gin.name}>＋</button>}
+    </div>)}</div>
+    {!pal && <p className="muted small pad">Rate a few gins and this list ranks itself to your palate.</p>}
+  </div>;
+}

@@ -1,0 +1,131 @@
+/* Gintrest's matching (docs/gintrest.md "Matching"). No Claude call: it all runs on the device.
+
+   Every gin is a point in a 9-number flavour space, the eight GinGuide axes (juniper, citrus, floral, herbal, spice,
+   earthy, fruit, savoury, 0-10) plus sweetness. Similarity is cosine similarity after subtracting the catalogue's
+   average, so two juniper-led London Drys only look alike when they differ from a typical gin in the same direction.
+   The same space runs the neighbours, the collection's gaps, the palate and the bar-menu ranking. */
+const GinGuide = _loadJSON('data/gin-guide.json');
+const GIN_AXES = GinGuide.axes;
+
+const GinMatch = (() => {
+  const KEYS = GIN_AXES.map((a) => a.id), SWEET_WEIGHT = 0.7;
+  let mean = null;
+  const vec = (g) => { const p = g.profile || {}; return [...KEYS.map((k) => Number(p[k]) || 0), (Number(g.sweet) || 0) * SWEET_WEIGHT]; };
+  const centre = (v) => v.map((x, i) => x - (mean ? mean[i] : 5));
+  const cosine = (a, b) => { let d = 0, na = 0, nb = 0; for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; } return na && nb ? d / Math.sqrt(na * nb) : 0; };
+  const axis = (id) => GIN_AXES.find((a) => a.id === id);
+
+  /* Text folded for matching: lower case, no accents, '&' as 'and', punctuation dropped. */
+  const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const STOP = new Set(['gin', 'the', 'dry', 'london', 'distilled', 'and', 'of', 'no', 'premium', 'original', 'cl', 'ml', '70cl', '50cl', '1l']);
+  const toks = (s) => fold(s).split(' ').filter((t) => t && !STOP.has(t));
+
+  const M = {
+    KEYS, vec,
+    /* The catalogue's average, which similarity is measured from. Set whenever the catalogue changes. */
+    setCatalogue(gins) { const vs = gins.map(vec); mean = vs[0].map((_, i) => vs.reduce((s, v) => s + v[i], 0) / vs.length); },
+    /* 0-100 between two vectors. */
+    score(va, vb) { return Math.round(Math.max(0, Math.min(100, 50 + 50 * cosine(centre(va), centre(vb))))); },
+    similarity(a, b) { return M.score(vec(a), vec(b)); },
+    /* The axes that define a gin, strongest first. */
+    signature(g, n = 2) { const p = g.profile || {}; return [...GIN_AXES].sort((a, b) => (p[b.id] || 0) - (p[a.id] || 0)).slice(0, n); },
+    tint(g) { return M.signature(g, 1)[0].color; },
+    /* Why two gins are close: the axes both are strong on. */
+    shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0, b.profile[x.id] || 0) })).filter((o) => o.s >= 4).sort((p, q) => q.s - p.s).slice(0, 2).map((o) => o.x.label.toLowerCase()); },
+
+    /* The palate: a blend of the gins on the shelf and the ones rated. Four or five stars pull toward a gin, one or two
+       push away, an unrated bottle on the shelf counts as a mild liking. Null until there's something to learn from. */
+    palate(gins, ratings, shelfIds) {
+      const byId = Object.fromEntries(gins.map((g) => [g.id, g])), w = {};
+      shelfIds.forEach((id) => { w[id] = 0.5; });
+      Object.entries(ratings).forEach(([id, r]) => { if (r && r.stars) w[id] = (r.stars - 2.5) / 2.5; });
+      const entries = Object.entries(w).filter(([id, x]) => byId[id] && x !== 0);
+      if (!entries.length || !mean) return null;
+      const acc = mean.map(() => 0); let tot = 0;
+      entries.forEach(([id, x]) => { centre(vec(byId[id])).forEach((c, i) => { acc[i] += x * c; }); tot += Math.abs(x); });
+      const v = mean.map((m, i) => Math.max(0, Math.min(10, m + (acc[i] / tot) * 1.4)));
+      return { profile: Object.fromEntries(KEYS.map((k, i) => [k, +v[i].toFixed(1)])), sweet: +(v[KEYS.length] / SWEET_WEIGHT).toFixed(1), basis: entries.length };
+    },
+    /* "floral and citrus": the palate's two strongest axes. */
+    lean(pal) { return [...GIN_AXES].sort((a, b) => pal.profile[b.id] - pal.profile[a.id]).slice(0, 2).map((a) => a.label.toLowerCase()).join(' and '); },
+
+    /* Narrow neighbours: the gins closest to one. */
+    neighbours(seed, gins, exclude = new Set(), n = 6) {
+      return gins.filter((g) => g.id !== seed.id && !exclude.has(g.id)).map((g) => ({ gin: g, score: M.similarity(seed, g), why: M.shared(seed, g) }))
+        .sort((a, b) => b.score - a.score).slice(0, n);
+    },
+    /* Gins ranked for a palate. */
+    forPalate(pal, gins, exclude = new Set(), n = 8) {
+      if (!pal) return [];
+      const pv = vec(pal);
+      return gins.filter((g) => !exclude.has(g.id)).map((g) => ({ gin: g, score: M.score(pv, vec(g)) })).sort((a, b) => b.score - a.score).slice(0, n);
+    },
+    /* Rounding out a shelf: bottles that add flavour the shelf doesn't cover yet, kept to ones that suit the palate
+       (45 or more when there is one), each saying what it adds. */
+    complements(shelf, gins, pal, n = 6) {
+      if (!shelf.length) return [];
+      const owned = new Set(shelf.map((g) => g.id)), cover = M.coverage(shelf), styles = new Set(shelf.map((g) => g.style)), pv = pal ? vec(pal) : null;
+      return gins.filter((g) => !owned.has(g.id)).map((g) => {
+        const gains = KEYS.map((k) => ({ k, d: (g.profile[k] || 0) - cover[k] })).filter((o) => o.d > 0).sort((a, b) => b.d - a.d);
+        const gain = gains.reduce((s, o) => s + o.d, 0), newStyle = !styles.has(g.style), fit = pv ? M.score(pv, vec(g)) : 60;
+        const nearest = Math.max(...shelf.map((s) => M.similarity(s, g)));
+        const adds = gains.slice(0, 2).map((o) => axis(o.k).label.toLowerCase());
+        let why = adds.length ? `Adds ${adds.join(' and ')} your shelf doesn't have yet` : 'A different take on flavours you already like';
+        if (newStyle) why += ` · your first ${g.style}`;
+        return { gin: g, score: gain * 4 + (newStyle ? 6 : 0) + fit * 0.6 - Math.max(0, nearest - 85) * 0.8, fit, why };
+      }).filter((c) => !pv || c.fit >= 45).sort((a, b) => b.score - a.score).slice(0, n);
+    },
+    /* The strongest bottle on the shelf for each axis, 0-10. */
+    coverage(shelf) { return Object.fromEntries(KEYS.map((k) => [k, shelf.length ? Math.max(...shelf.map((g) => g.profile[k] || 0)) : 0])); },
+
+    /* A tasting flight of three that differ most: the most juniper-led, then whichever is least like those chosen. */
+    flight(pool) {
+      if (!pool.length) return [];
+      const pick = [pool.slice().sort((a, b) => b.profile.juniper - a.profile.juniper)[0]];
+      while (pick.length < Math.min(3, pool.length)) pick.push(pool.filter((g) => !pick.includes(g)).map((g) => ({ g, d: Math.max(...pick.map((p) => M.similarity(p, g))) })).sort((a, b) => a.d - b.d)[0].g);
+      return pick;
+    },
+
+    fold,
+    /* The catalogue gin a piece of text names, or null: {gin, score 0-1}. */
+    findByName(text, gins) {
+      const q = toks(text); if (!q.length) return null;
+      const qn = fold(text); let best = null;
+      for (const g of gins) {
+        const name = toks(g.name), all = new Set([...name, ...toks(g.distillery), ...toks(g.short)]);
+        const hits = name.filter((t) => q.includes(t)).length, extra = q.filter((t) => all.has(t)).length;
+        let s = name.length ? (hits / name.length) * 0.75 + (extra / q.length) * 0.25 : 0;
+        if (qn.includes(fold(g.name))) s += 0.3;
+        if (!best || s > best.score) best = { gin: g, score: Math.min(1, s) };
+      }
+      return best && best.score >= 0.55 ? best : null;
+    },
+    /* Search across name, distillery, country, style and botanicals; names starting with the query first. */
+    search(q, gins) {
+      const n = fold(q); if (!n) return gins;
+      return gins.map((g) => { const name = fold(g.name), hay = fold([g.name, g.distillery, g.country, g.style, ...(g.botanicals || [])].join(' '));
+        return { g, s: name.startsWith(n) ? 3 : name.includes(n) ? 2 : hay.includes(n) ? 1 : 0 }; }).filter((o) => o.s).sort((a, b) => b.s - a.s).map((o) => o.g);
+    },
+  };
+  return M;
+})();
+
+/* Which botanical in the guide a gin's listed botanical is ("Seville orange peel" is citrus peel), for linking a gin's
+   botanicals to the Learn tab. Null for one the guide doesn't cover. */
+const GinBotanicals = (() => {
+  const RULES = [['juniper', 'juniper'], ['coriander', 'coriander'], ['angelica', 'angelica'], ['orris', 'orris'], ['liquorice', 'liquorice'],
+    ['cassia', 'cassia'], ['cinnamon', 'cassia'], ['cardamom', 'cardamom'], ['cubeb', 'cubeb'], ['grains of paradise', 'cubeb'], ['pepper', 'cubeb'],
+    ['yuzu', 'yuzu'], ['kabosu', 'yuzu'], ['cucumber', 'cucumber'], ['rose', 'rose'], ['lavender', 'lavender'], ['chamomile', 'chamomile'], ['elderflower', 'chamomile'],
+    ['tea', 'tea'], ['sakura', 'tea'], ['gyokuro', 'tea'], ['rosemary', 'herbs'], ['thyme', 'herbs'], ['basil', 'herbs'], ['heather', 'foraged'], ['myrtle', 'foraged'],
+    ['meadowsweet', 'foraged'], ['mint', 'foraged'], ['fir', 'conifer'], ['spruce', 'conifer'], ['bay', 'conifer'], ['hinoki', 'conifer'], ['olive', 'olive'],
+    ['kelp', 'seaweed'], ['seaweed', 'seaweed'], ['sloe', 'berries'], ['berr', 'berries'], ['raspberry', 'berries'], ['strawberry', 'berries'], ['malt', 'malt'],
+    ['lemon', 'citrus-peel'], ['orange', 'citrus-peel'], ['grapefruit', 'citrus-peel'], ['lime', 'citrus-peel'], ['citrus', 'citrus-peel'], ['pomelo', 'citrus-peel']];
+  const byId = Object.fromEntries(GinGuide.botanicals.map((b) => [b.id, b]));
+  return {
+    all: () => GinGuide.botanicals,
+    get: (id) => byId[id] || null,
+    of(name) { const n = String(name).toLowerCase(), hit = RULES.find(([k]) => n.includes(k)); return hit ? byId[hit[1]] : null; },
+    /* Catalogue gins that list it, strongest on its axis first. */
+    gins(id, gins) { const b = byId[id]; return b ? gins.filter((g) => (g.botanicals || []).some((n) => GinBotanicals.of(n) === b)).sort((x, y) => (y.profile[b.axis] || 0) - (x.profile[b.axis] || 0)) : []; },
+  };
+})();
