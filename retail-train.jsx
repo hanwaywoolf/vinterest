@@ -27,9 +27,15 @@ const _R_QUIZ_CSS=`@keyframes rqSeg{from{stroke-dasharray:0 9999}}
 @keyframes rqSpark{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1)}}
 @keyframes rqBar{from{width:var(--from)}to{width:var(--to)}}
 @keyframes rqRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rqOut{to{opacity:0;transform:translateX(-48px)}}
+@keyframes rqDrop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rqPick{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes rqShake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes rqInR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.rq-out{animation:rqOut .3s ease-in both}.rq-drop{animation:rqDrop .3s ease-out both}.rq-pick{animation:rqPick .4s ease-out}.rq-shake{animation:rqShake .4s ease-out}.rq-in-r{animation:rqInR .3s ease-out both}
 .rq-seg{animation:rqSeg .45s cubic-bezier(.2,.8,.2,1) both}.rq-in{animation:rqIn .4s ease-out both}.rq-pop{animation:rqPop .55s cubic-bezier(.2,.9,.3,1.3) both}
 .rq-glow{animation:rqGlow 1.6s ease-in-out 2}.rq-spark{animation:rqSpark 1s cubic-bezier(.1,.7,.3,1) both}.rq-bar{animation:rqBar 1s cubic-bezier(.2,.8,.2,1) both}.rq-rise{animation:rqRise .5s ease-out both}
-@media (prefers-reduced-motion: reduce){.rq-seg,.rq-in,.rq-pop,.rq-glow,.rq-spark,.rq-bar,.rq-rise{animation:none!important}.rq-spark{display:none}}`;
+@media (prefers-reduced-motion: reduce){.rq-out,.rq-drop,.rq-pick,.rq-shake,.rq-in-r,.rq-seg,.rq-in,.rq-pop,.rq-glow,.rq-spark,.rq-bar,.rq-rise{animation:none!important}.rq-spark{display:none}}`;
 const _rSpeed=()=>Number(window.VINTEREST_QUIZ_SPEED)||1;
 function _RRoundRing({marks,col}){ const T=useTheme(), n=marks.length, right=marks.filter(Boolean).length, perfect=n>0&&right===n, size=132, w=11, r=(size-w)/2, c=2*Math.PI*r, gap=Math.min(7,c/n*0.14), len=c/n-gap, k=_rSpeed(), step=0.22/k, end=(0.2+n*step+0.25);
   const sparks=perfect?Array.from({length:16},(_,i)=>({a:i*22.5+(i%2?6:-4),d:78+(i%3)*16,col:[_R_OK,col,'#F2C14E','#fff'][i%4],sz:i%3?6:9})):[];
@@ -51,12 +57,16 @@ function _RStepGain({id,depth,before}){ const T=useTheme(), L=RetailLearn, s=L.s
     <div style={{height:6,background:'rgba(255,255,255,0.1)',marginTop:7}}><div className="rq-bar" style={{height:6,background:col,boxShadow:`0 0 10px ${_alpha(col,0.5)}`,'--from':from*100+'%','--to':to*100+'%',width:to*100+'%',animationDelay:(1.3/k)+'s',animationDuration:(1/k)+'s'}}/></div></div>; }
 
 /* A round of questions, one at a time: four answers, the right one shown with why once they pick, then the next. */
-function _RQuiz({keyId,qs,done,course}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), was=React.useMemo(()=>course?L.level(course):0,[keyId,seed]), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed,!course),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [marks,setMarks]=React.useState([]), tally=marks.filter(Boolean).length, top=React.useRef(null);
+function _RQuiz({keyId,qs,done,course}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), was=React.useMemo(()=>course?L.level(course):0,[keyId,seed]), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed,!course),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [phase,setPhase]=React.useState('q'), [marks,setMarks]=React.useState([]), tally=marks.filter(Boolean).length, top=React.useRef(null);
   const start=React.useMemo(()=>{ if(!course) return null; const d=Math.min(L.DEPTHS,L.level(course)+1), st=L.step(course,d); return {d,first:st?st.first:0}; },[keyId,seed]);
   React.useEffect(()=>{ if(top.current&&top.current.scrollIntoView) top.current.scrollIntoView({block:'start'}); },[i]);
   const q=round[i];
-  const choose=n=>{ if(pick!=null) return; setPick(n); const right=n===q.a; setMarks(m=>[...m,right]); L.answer(keyId,q.id,right); };
-  const next=()=>{ setPick(null); setI(i+1); };
+  // An answer plays out as the consumer quiz's does: the pick turns green or red, the options slide away one after
+  // another, and the verdict rises in their place, so nothing waits below the screen (Carey, 20 Dec 2026).
+  const choose=n=>{ if(pick!=null) return; setPick(n); setPhase(_rCalm()?'done':'reveal'); const right=n===q.a; setMarks(m=>[...m,right]); L.answer(keyId,q.id,right); };
+  React.useEffect(()=>{ if(phase==='q'||phase==='done') return; const k=_rSpeed(), t=setTimeout(()=>setPhase(phase==='reveal'?'leave':'done'),(phase==='reveal'?750:520)/k); return ()=>clearTimeout(t); },[phase]);
+  React.useEffect(()=>{ if(phase==='done'&&top.current&&top.current.scrollIntoView) top.current.scrollIntoView({block:'start'}); },[phase]);
+  const next=()=>{ setPick(null); setPhase('q'); setI(i+1); };
   if(!q){ const left=L.left(keyId,qs), now=course?L.level(course):0, up=course&&now>was;
     if(!round.length) return <div data-testid="retail-quiz-end" style={{border:`1px solid ${_rLine}`,padding:'22px 22px',fontFamily:C.P}}>
       <div data-card-big style={{fontSize:26,fontWeight:300,color:T.ink,lineHeight:1.25}}>You've answered every question here.</div>
@@ -75,18 +85,27 @@ function _RQuiz({keyId,qs,done,course}){ const T=useTheme(), acc=_rAcc(), L=useR
         <_RLevels level={now} testid="retail-quiz-levels"/>
         <div data-testid="retail-quiz-next-level" style={{fontSize:15,color:T.ink,lineHeight:1.5,marginTop:12}}>{_rNextLine(course)}</div></div>}
       <div data-testid="retail-quiz-left" style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:8}}>{course?(tally<round.length?`The ${round.length-tally===1?'one you missed comes':round.length-tally+' you missed come'} back in a later round.`:left?'All new next round.':'You have answered every question here. New ones are added as people reach the end.'):left?`${_rPlural(left,'question')} still to get right. A question counts once you've answered it right.`:'Every question here answered right.'}</div>
-      <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:18}}>{left>0&&<_RBtn primary testid="retail-quiz-again" onClick={()=>{ setI(0); setPick(null); setMarks([]); setSeed(Date.now()); }}>Another round</_RBtn>}<_RBtn testid="retail-quiz-done" onClick={done}>Finish</_RBtn></div></div>; }
-  return <div ref={top} data-testid="retail-quiz" data-answer={q.a} data-qid={q.id} style={{border:`1px solid ${_rLine}`,padding:'20px 22px',fontFamily:C.P}}>
+      <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:18}}>{left>0&&<_RBtn primary testid="retail-quiz-again" onClick={()=>{ setI(0); setPick(null); setPhase('q'); setMarks([]); setSeed(Date.now()); }}>Another round</_RBtn>}<_RBtn testid="retail-quiz-done" onClick={done}>Finish</_RBtn></div></div>; }
+  const k=_rSpeed(), ok=pick===q.a, col=pick==null?null:ok?_R_OK:_R_NO;
+  return <div ref={top} data-testid="retail-quiz" data-answer={q.a} data-qid={q.id} data-phase={phase} style={{border:`1px solid ${_rLine}`,padding:'20px 22px',fontFamily:C.P,scrollMarginTop:12}}>
+    <style>{_R_QUIZ_CSS}</style>
     <div data-cap style={{..._rCaps,color:T.mid}}>Question {i+1} of {round.length}</div>
-    <div data-testid="retail-quiz-q" style={{fontSize:19,fontWeight:400,color:T.ink,lineHeight:1.4,marginTop:10}}>{q.q}</div>
-    <div style={{display:'grid',gap:8,marginTop:16}}>{q.options.map((o,n)=>{ const shown=pick!=null, right=n===q.a, mine=n===pick, line=shown&&right?_R_OK:shown&&mine?_R_NO:'rgba(255,255,255,0.2)';
-      return <div key={n} role="button" tabIndex={0} data-testid="retail-quiz-opt" aria-disabled={shown||undefined} onClick={()=>choose(n)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); choose(n); } }}
-        style={{display:'flex',alignItems:'flex-start',gap:10,padding:'12px 14px',border:`1px solid ${line}`,background:shown&&right?_alpha(_R_OK,0.1):shown&&mine?_alpha(_R_NO,0.1):'transparent',color:T.ink,fontSize:15,lineHeight:1.45,cursor:shown?'default':'pointer',opacity:shown&&!right&&!mine?0.5:1}}>
-        <span aria-hidden="true" style={{width:16,flexShrink:0,color:right?_R_OK:_R_NO,fontWeight:600}}>{shown&&right?'✓':shown&&mine?'✕':''}</span><span>{o}</span></div>; })}</div>
-    {pick!=null&&<div data-testid="retail-quiz-why" style={{marginTop:16}}>
-      <div style={{fontSize:16,fontWeight:500,color:pick===q.a?_R_OK:_R_NO}}>{pick===q.a?'Right.':'Not quite.'}</div>
-      {q.why&&<div style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:6}}>{q.why}</div>}
-      <div style={{marginTop:16}}><_RBtn primary testid="retail-quiz-next" onClick={next}>{i+1<round.length?'Next question':'See how you did'}</_RBtn></div></div>}
+    <div key={'q'+i} className="rq-in-r" data-testid="retail-quiz-q" style={{fontSize:phase==='done'?17:19,fontWeight:400,color:phase==='done'?T.ink2:T.ink,lineHeight:1.4,marginTop:10,transition:'font-size .3s, color .3s'}}>{q.q}</div>
+    {phase!=='done'&&<div style={{display:'grid',gap:8,marginTop:16}}>{q.options.map((o,n)=>{ const shown=pick!=null, right=n===q.a, mine=n===pick, line=shown&&right?_R_OK:shown&&mine?_R_NO:'rgba(255,255,255,0.2)';
+      const cls=phase==='leave'?'rq-out':shown&&mine?(right?'rq-pick':'rq-shake'):'rq-drop';
+      const delay=phase==='leave'?(n*70)/k:shown?0:(0.06+n*0.06)/k*1000;
+      return <div key={i+'-'+n} role="button" tabIndex={0} data-testid="retail-quiz-opt" aria-disabled={shown||undefined} onClick={()=>choose(n)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); choose(n); } }} className={cls}
+        style={{display:'flex',alignItems:'flex-start',gap:10,padding:'12px 14px',border:`1px solid ${line}`,background:shown&&right?_alpha(_R_OK,0.1):shown&&mine?_alpha(_R_NO,0.1):'transparent',color:T.ink,fontSize:15,lineHeight:1.45,cursor:shown?'default':'pointer',opacity:shown&&!right&&!mine?0.45:1,transition:'opacity .25s, border-color .2s, background .2s',animationDelay:delay+'ms'}}>
+        <span aria-hidden="true" style={{width:16,flexShrink:0,color:right?_R_OK:_R_NO,fontWeight:600}}>{shown&&right?'✓':shown&&mine?'✕':''}</span><span>{o}</span></div>; })}</div>}
+    {phase==='done'&&<div data-testid="retail-quiz-why" className="rq-rise" style={{marginTop:18}}>
+      <div style={{display:'flex',alignItems:'center',gap:12}}>
+        <div className="rq-pop" aria-hidden="true" style={{width:40,height:40,borderRadius:'50%',border:`2px solid ${col}`,background:_alpha(col,0.14),display:'flex',alignItems:'center',justifyContent:'center',color:col,fontSize:20,fontWeight:700,flexShrink:0,boxShadow:`0 0 16px ${_alpha(col,0.35)}`}}>{ok?'✓':'✕'}</div>
+        <div style={{fontSize:20,fontWeight:500,color:col}}>{ok?'Right.':'Not quite.'}</div></div>
+      <div data-testid="retail-quiz-answer" style={{marginTop:14,fontSize:15,lineHeight:1.5,color:T.ink}}>
+        {!ok&&<div style={{color:T.mid,marginBottom:4}}>You said <span style={{textDecoration:'line-through'}}>{q.options[pick]}</span></div>}
+        <div><span style={{color:T.mid}}>The answer: </span><span style={{fontWeight:500}}>{q.options[q.a]}</span></div></div>
+      {q.why&&<div style={{fontSize:16,color:T.ink2,lineHeight:1.55,marginTop:12,paddingTop:12,borderTop:`1px solid ${_rLine}`}}>{q.why}</div>}
+      <div style={{marginTop:18}}><_RBtn primary testid="retail-quiz-next" onClick={next}>{i+1<round.length?'Next question':'See how you did'}</_RBtn></div></div>}
   </div>; }
 
 /* A lesson to read, with Got it. */

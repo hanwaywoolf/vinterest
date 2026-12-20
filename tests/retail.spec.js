@@ -30,6 +30,7 @@ async function open(page, { vp, signedIn = true, range = [], shelf = [], used = 
   // The map's tiles are OpenStreetMap's: a blank one here, so no test reaches the network.
   await page.route('**/tile.openstreetmap.org/**', (route) => { tiles.push(route.request().url()); return route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }); });
   if (vp) await page.setViewportSize(vp);
+  await page.addInitScript(() => { window.VINTEREST_QUIZ_SPEED = 8; });
   if (signedIn) await page.addInitScript(() => { try { localStorage.setItem('vstore_login_v1', JSON.stringify({ user: 'carey', pass: 'grape-press-1' })); } catch (e) {} });
   await page.goto('http://localhost:4173/store/');
   await page.waitForSelector(signedIn ? '[data-testid=retail-catalogue]' : '[data-testid=retail-signin]');
@@ -392,6 +393,20 @@ test('the question bank is written fairly: an id says its depth, and a question 
       for (const q of F[c]) { n++; expect(q.id, c).toMatch(new RegExp(`^${q.d}-[a-z0-9]{1,20}$`)); expect(seen.has(q.id), c + ' ' + q.id).toBe(false); seen.add(q.id); expect(q.o.length).toBe(4); expect(new Set(q.o.map((o) => o.toLowerCase())).size).toBe(4); expect(q.w.length).toBeGreaterThan(10);
         expect(q.q + q.o.join(' ') + q.w, c + ' ' + q.id).not.toMatch(/LCBO|Ontario|VQA|\$\d|dearest|dearer/); const len = q.o.map((o) => o.length); if (len[0] > Math.max(...len.slice(1))) longest++; } }
     if (n) expect(longest / n, 'picking the longest answer must not pass').toBeLessThan(0.5); }
+});
+
+test('an answer plays out in place: the options slide away and the verdict, what was said, the answer and why take their place', async ({ page }) => {
+  const { errors } = await open(page, { vp: { width: 390, height: 844 }, bank: { red: BANK('red') }, learn: { 'course:red': { read: { what: 1, ask: 1, sell: 1 }, right: {}, first: {}, miss: {} } } });
+  await page.getByTestId('retail-tab-train').click(); await page.getByTestId('retail-course-row-red').click(); await page.getByTestId('retail-course-quiz').click();
+  const q = page.getByTestId('retail-quiz'), a = Number(await q.getAttribute('data-answer'));
+  await page.getByTestId('retail-quiz-opt').nth((a + 1) % 4).click();
+  await expect(q).toHaveAttribute('data-phase', 'done'); await expect(page.getByTestId('retail-quiz-opt')).toHaveCount(0);
+  const why = page.getByTestId('retail-quiz-why'); await expect(why).toContainText('Not quite.'); await expect(why).toContainText('You said'); await expect(why).toContainText('The answer: Right 1');
+  await expect(why).toContainText('Because that is the answer a customer needs.');
+  // The verdict and its Next fit on a phone without scrolling.
+  const nb = await page.getByTestId('retail-quiz-next').boundingBox(); expect(nb.y + nb.height).toBeLessThan(844);
+  await page.getByTestId('retail-quiz-next').click(); await expect(q).toHaveAttribute('data-phase', 'q'); await expect(page.getByTestId('retail-quiz-opt')).toHaveCount(4);
+  expect(errors).toEqual([]);
 });
 
 test('the Training dashboard: a ring per course, the one holding the level marked, a tap on a step says where it stands, and it fits a phone', async ({ page }) => {

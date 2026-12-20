@@ -284,6 +284,10 @@ Carey, 19 Dec 2026: a course had six questions asked five at a time, so a second
 
 Carey, 19 and 20 Dec 2026: a course opens on its questions (What a customer would ask, with Start the questions), and under them only the lessons of the step being worked on that aren't yet marked Got it (`RetailLearn.lessonStep`). Once each is marked, the course shows nothing but its questions; reaching the next level brings up that step's lessons. Step 1's lessons are the hand-written ones in `data/retail-training.json`; steps 2 to 5 are in `data/retail-lessons.json` (`lessonsAt`), written once by Vinny from each step's own questions so they teach what those questions test (`npm run store:lessons`, `scripts/retail-lessons.mjs`, purpose `retail_lessons`, `prompts/retail-lessons.txt`; `fit` keeps two to four lessons of three to six plain points, nothing about a price or market; `--course`, `--depth`, `--again`). They ship in the app as fixed text, no call when read. Written 19 Dec 2026: 3 lessons a step for all eight courses, about $0.50 in all. Martin should read them beside the questions.
 
+### Answering a question
+
+As in the consumer app's quiz (Carey, 20 Dec 2026, after the why and Next fell below a phone's screen): a tap turns the pick green or red and shows the right one, the options slide away one after another, and in their place rise the verdict with a ring (Right. or Not quite.), "You said" struck through and "The answer" when it was missed, then the why and Next, all on one screen of a phone. `_RQuiz`'s `phase` (`q`, `reveal`, `leave`, `done`), sped up by `VINTEREST_QUIZ_SPEED` in tests; reduced motion goes straight to the answer.
+
 ### The end of a round
 
 Every round ends on a ring of a segment per question, filling green or red in the order answered. A perfect round (Carey, 19 Dec 2026: acing a section should feel like it) is called one: the ring glows, a tick pops, sparks burst, and "5 for 5. Every one right." For a course the step's bar moves from where the round began to where it ends ("+3"). Reduced motion shows it still. A carried wine's card says when it's known ("You know this wine · 4 of 4 right", `RetailCardLearn`).
