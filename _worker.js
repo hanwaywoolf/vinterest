@@ -1861,12 +1861,9 @@ async function handlePriceSearch(payload, env, key, ctx) {
    Answers with the pictures and every call's usage, so a test can work out the cost. Preview
    addresses only (a 404 on the live site), and nothing is stored: it is for measuring. */
 const PHOTO_TEST_MODELS = ["claude-sonnet-4-6", "claude-haiku-5-5", "claude-sonnet-5-5"];
-function _pageImages(html, base) {
-  const out = [], add = (u) => { try { const a = new URL(String(u).trim().replace(/&amp;/g, "&"), base).href; if (/^https:/.test(a) && !out.includes(a)) out.push(a); } catch (e) {} };
-  for (const re of [/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)/gi, /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image/gi,
-    /<meta[^>]+name=["']twitter:image["'][^>]*content=["']([^"']+)/gi, /<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)/gi]) {
-    let m; while ((m = re.exec(html))) add(m[1]);
-  }
+function _pageImages(html, base, words) {
+  const out = [], add = (u) => { try { const a = new URL(String(u).trim().replace(/&amp;/g, "&"), base).href;
+    if (!/^https:/.test(a) || /\.svg(\?|$)|logo|icon|favicon|social|banner|sprite|placeholder|payment|badge|flag/i.test(a) || out.includes(a)) return; out.push(a); } catch (e) {} };
   const ld = html.match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi) || [];
   for (const block of ld) {
     try {
@@ -1877,7 +1874,16 @@ function _pageImages(html, base) {
       walk(j);
     } catch (e) {}
   }
-  return out.slice(0, 4);
+  for (const re of [/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)/gi, /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image/gi]) { let m; while ((m = re.exec(html))) add(m[1]); }
+  // Then any picture on the page whose address or alt text names the wine.
+  const imgs = html.match(/<img\b[^>]*>/gi) || [];
+  for (const tag of imgs) {
+    const src = (tag.match(/\b(?:data-src|src)=["']([^"']+)/i) || [])[1]; if (!src || /^data:/.test(src)) continue;
+    const alt = (tag.match(/\balt=["']([^"']*)/i) || [])[1] || "";
+    const hay = (src + " " + alt).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (words.some((w) => hay.includes(w))) add(src);
+  }
+  return out.slice(0, 6);
 }
 async function handleBottlePhotoTest(request, env, url) {
   if (!/\.vinterest\.pages\.dev$/.test(url.hostname)) return json(404, { error: "Not found" });
@@ -1898,7 +1904,7 @@ async function handleBottlePhotoTest(request, env, url) {
   const usage = [];
   const prompt = `Find the web page that shows a product photo of this exact wine bottle: ${_clean(w.producer)} ${_clean(w.name)} ${vintage || ""}. ${_clean(w.region)}, ${_clean(w.country, 40)}. ${_clean(w.type, 20)}.\n` +
     `Best is the producer's own page for this wine, then a wine shop's product page for the ${vintage || "current"} vintage. Never a search engine, auction, review aggregator or image host.\n` +
-    `Return ONLY JSON, no markdown: {"pages":[{"url":"a page the search returned","kind":"producer|shop|other","vintage":"the year that page sells or shows, or null"}]} with up to 3 pages, best first.`;
+    `Return ONLY JSON, no markdown: {"pages":[{"url":"a page the search returned","kind":"producer|shop|other","vintage":"the year that page sells or shows, or null"}]} with up to 3 pages, best first: each a page about this one wine, never a category or list page.`;
   let found = [], text = "";
   try {
     const messages = [{ role: "user", content: prompt }];
@@ -1923,23 +1929,31 @@ async function handleBottlePhotoTest(request, env, url) {
       const r = await fetch(pg.url, { signal: ac.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; VinterestBot/1.0)", accept: "text/html" } });
       clearTimeout(t);
       const html = (await r.text()).slice(0, 1500000);
-      pages.push({ ...pg, status: r.status, images: _pageImages(html, pg.url) });
+      const words = `${w.producer || ""} ${w.name || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !/^(reserva|riserva|rouge|blanc|wine|domaine|bodegas|chateau)$/.test(x));
+      pages.push({ ...pg, status: r.status, images: _pageImages(html, pg.url, words) });
     } catch (err) { pages.push({ ...pg, error: String(err.message || err), images: [] }); }
   }
+  // Look at every picture until one is, with confidence, this bottle.
+  let chosen = null, looked = 0;
   if (p.check) {
     for (const pg of pages) {
-      const img = pg.images[0]; if (!img) continue;
-      try {
-        const d = await call({ model: "claude-haiku-5-5", max_tokens: 200, messages: [{ role: "user", content: [
-          { type: "image", source: { type: "url", url: img } },
-          { type: "text", text: `Is this a photo of a bottle (or label) of ${_clean(w.producer)} ${_clean(w.name)}? Return ONLY JSON: {"bottle":true|false,"same_wine":true|false,"label_year":"the year printed on the label if readable, else null"}` }] }] });
-        usage.push({ step: "check", model: "claude-haiku-5-5", usage: d.usage });
-        const t2 = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
-        try { pg.check = JSON.parse(t2.slice(t2.indexOf("{"), t2.lastIndexOf("}") + 1)); } catch (e) { pg.check = { raw: t2.slice(0, 200) }; }
-      } catch (err) { pg.check = { error: String(err.message || err) }; }
+      for (const img of pg.images) {
+        if (chosen || looked >= 8) break;
+        looked++;
+        try {
+          const d = await call({ model: "claude-haiku-5-5", max_tokens: 200, messages: [{ role: "user", content: [
+            { type: "image", source: { type: "url", url: img } },
+            { type: "text", text: `Is this a product photo of a bottle (or its label) of ${_clean(w.producer)} ${_clean(w.name)}? Read the label. Return ONLY JSON: {"bottle":true|false,"same_wine":true|false,"confidence":"high|medium|low","label_year":"the year printed on the label if readable, else null"}` }] }] });
+          usage.push({ step: "check", model: "claude-haiku-5-5", usage: d.usage });
+          const t2 = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+          let c = {}; try { c = JSON.parse(t2.slice(t2.indexOf("{"), t2.lastIndexOf("}") + 1)); } catch (e) {}
+          (pg.checks = pg.checks || []).push({ img, ...c });
+          if (c.bottle && c.same_wine && c.confidence === "high") chosen = { img, page: pg.url, label_year: c.label_year || null };
+        } catch (err) { (pg.checks = pg.checks || []).push({ img, error: String(err.message || err).slice(0, 80) }); }
+      }
     }
   }
-  return json(200, { model, pages, usage });
+  return json(200, { model, pages, chosen, looked, usage });
 }
 
 /* The shops the search found the wine at (up to 3), for the Shop tab's "In shops now". A link is
