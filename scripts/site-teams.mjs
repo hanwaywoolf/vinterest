@@ -41,6 +41,8 @@ const PREVIEW_BRANCH = 'claude/teams-site';
 const SELLER_BRANCH = 'claude/wonderful-knuth-rwxzit';
 // Its website (docs/agency-site-setup.md) is live at vinterest.agency; changes are previewed from this branch.
 const SELLER_SITE_BRANCH = 'claude/seller-site';
+// The branch Vinterest Store is built on, for the internal page's Preview links.
+const STORE_BRANCH = 'claude/magical-goodall-af1kc5';
 // A branch's Cloudflare Pages preview name: slashes become dashes, and Cloudflare cuts it at 28 characters.
 const previewName = (branch) => branch.replace(/\//g, '-').slice(0, 28).replace(/-+$/, '');
 const INTERNAL_VENUES = [
@@ -241,6 +243,27 @@ export async function build() {
       <div><h3>What to check</h3><p>Whether the shortlist is what a rep would take; listing types, licensee prices and the markup are guesses until the agency corrects them.</p></div>
     </div>
   </section>`; }
+    // Vinterest Store, the app for retail wine buyers: counted at build time from its catalogue, its training and the
+    // question bank it was given, so the page says what a store opens today without reading the database.
+    const retFile = path.join(ROOT, 'data/retail-lcbo.json'); let store = '';
+    if (fs.existsSync(retFile)) { const cat = JSON.parse(fs.readFileSync(retFile, 'utf8')), w = cat.wines, j = (f) => { const x = path.join(ROOT, f); return fs.existsSync(x) ? JSON.parse(fs.readFileSync(x, 'utf8')) : null; };
+      const tr = j('data/retail-training.json'), ls = j('data/retail-lessons.json'), gl = j('data/retail-glossary.json'), bank = j('intake/store-training/questions.json');
+      const stat = (b, label, small) => `<div><b>${b}</b><span>${label}</span>${small ? `<small>${small}</small>` : ''}</div>`, stp = previewName(STORE_BRANCH);
+      const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      const kinds = {}; w.forEach((x) => { kinds[x.type || 'unread'] = (kinds[x.type || 'unread'] || 0) + 1; });
+      const kindLine = ['red', 'white', 'sparkling', 'rosé'].filter((k) => kinds[k]).map((k) => `${n(kinds[k])} ${k}`).join(', ');
+      const courses = tr ? tr.courses.length : 0, written = tr ? tr.courses.reduce((a, c) => a + c.qs.length, 0) : 0, lessons1 = tr ? tr.courses.reduce((a, c) => a + c.lessons.length, 0) : 0;
+      let lessonsN = 0; if (ls) for (const c in ls) for (const d in ls[c]) lessonsN += ls[c][d].length;
+      let bankN = 0; if (bank) for (const c in bank) bankN += (Array.isArray(bank[c]) ? bank[c] : Object.values(bank[c]).flat()).length;
+      store = `<section class="in-v" id="store-book" data-product="store">
+    <div class="in-head"><div><h2>Vinterest Store</h2><p>For the person who buys wine for a convenience store, a small wine shop or a grocery · Ontario first, never only Ontario</p></div><span class="in-tag">First cut</span></div>
+    <div class="in-stats">${stat(n(w.length), 'Wines in the catalogue', `of ${n(cat.products)} products, from the LCBO's convenience catalogue of ${day(cat.effective)}`)}${stat(n(w.filter((x) => x.read).length), 'Read by Vinny', kindLine)}${stat(n(w.filter((x) => x.page).length), 'With a shelf-price page', 'one lookup a tap, ten a day a store')}${stat(n(courses), 'Training courses', `${n(lessons1 + lessonsN)} lessons over five steps`)}${stat(n(written + bankN), 'Training questions', `${n(written)} written by hand, ${n(bankN)} in the shared bank`)}${stat(n(gl ? gl.terms.length : 0), 'Wine words explained', 'beside a question on a laptop')}</div>
+    <div class="in-links">
+      <div><h3>The app</h3><p>Sign in with the same username and password as Agency. One demo store for now. Live is main; Preview is the branch in progress.</p><div class="row">${btn('https://vinterest.pages.dev/store/', 'Live', true)}${btn(`https://${stp}.vinterest.pages.dev/store/`, 'Preview')}</div></div>
+      <div><h3>What's in it</h3><p>The catalogue with Vinny's reading of each wine, My range (what the store carries, its cost and shelf price), Your area (who lives within 500 m to 15 km, from the 2021 Census) and Training, which teaches the buyer to answer a customer.</p></div>
+      <div><h3>What to check</h3><p>Whether a new-to-wine buyer can find their way through a round of Training on a phone, and whether Vinny's reading of a wine matches the bottle. vinterest.store isn't pointed at the app yet; use Live.</p></div>
+    </div>
+  </section>`; }
     // The release notes (site/teams/_internal-notes.html), with their pictures written into the page itself: they are
     // Agency's real screens on its sample prospect and the first agency's catalogue (scripts/internal-notes-shots.mjs),
     // so they are never files of their own, which anyone could open; the page is behind its sign-in.
@@ -258,15 +281,16 @@ export async function build() {
     const sum = (k) => rows.reduce((a, v) => a + (v.s[k] || 0), 0), tot = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;
     const html = fill(fs.readFileSync(inFile, 'utf8'), { ...vars, PREVIEW_BRANCH, STATS_AT: new Date(stats.at + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       TOTALS: tot(rows.length, 'Restaurants') + tot(n(sum('wines')), 'Wines') + tot(n(sum('dishes')), 'Menu items') + tot(n(sum('cocktails')), 'Cocktails') + tot(n(sum('questions')), 'Quiz questions'),
-      JUMP: rows.map((v) => `<a class="btn small" href="#${esc(v.seed)}">${esc(v.s.name)}</a>`).join('') , NOTES: notes, BOOK: seller, VENUES: rows.map(venue).join('\n  '),
+      JUMP: rows.map((v) => `<a class="btn small" href="#${esc(v.seed)}">${esc(v.s.name)}</a>`).join('') , NOTES: notes, BOOK: seller, STORE: store, VENUES: rows.map(venue).join('\n  '),
       DESK: part('_internal-desk.html'), BUYING: part('_internal-buying.html') });
-    // Two pages from the one template, Agency (internal.html, where the address lands) and Teams (internal-teams.html):
+    // Three pages from the one template, Agency (internal.html, where the address lands), Teams (internal-teams.html) and Store (internal-store.html):
     // each keeps its own view, and the header's navigation marks the page it is on.
     const only = (name, title) => html.replace(/<!--view:(\w+)-->([\s\S]*?)<!--\/view:\1-->/g, (m, v, body) => v === name ? body : '')
       .replace(`data-page="${name}"`, `data-page="${name}" aria-current="page"`).replace('<title>IN_TITLE', '<title>' + title)
-      .replace('data-default="Restaurants and demos">Restaurants and demos<', name === 'agency' ? 'data-default="Vinterest Agency">Vinterest Agency<' : '$&');
+      .replace('data-default="Restaurants and demos">Restaurants and demos<', name === 'agency' ? 'data-default="Vinterest Agency">Vinterest Agency<' : name === 'store' ? 'data-default="Vinterest Store">Vinterest Store<' : '$&');
     fs.writeFileSync(path.join(OUT, 'internal.html'), only('agency', 'Agency'));
     fs.writeFileSync(path.join(OUT, 'internal-teams.html'), only('teams', 'Restaurants and demos'));
+    fs.writeFileSync(path.join(OUT, 'internal-store.html'), only('store', 'Store'));
   }
   // A private page's data (the cards its list opens), served beside it.
   if (fs.existsSync(path.join(SRC, 'for'))) for (const f of fs.readdirSync(path.join(SRC, 'for')).filter((x) => x.endsWith('.json'))) fs.copyFileSync(path.join(SRC, 'for', f), path.join(OUT, 'for', f));

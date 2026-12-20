@@ -259,18 +259,19 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     {
-      // Two pages behind the one sign-in: Agency (where the address lands) and Teams. On the internal address they are
-      // / and /teams; anywhere else /internal and /internal-teams, which is what the pages' own navigation links to.
-      const p = url.pathname.replace(/(\.html|\/)$/, ""), page = p === "/internal" ? "agency" : p === "/internal-teams" ? "teams" : null, home = url.pathname === "/" || url.pathname === "/index.html";
-      const file = (which) => which === "teams" ? "/internal-teams" : "/internal";
+      // Three pages behind the one sign-in: Agency (where the address lands), Teams and Store. On the internal address
+      // they are /, /teams and /store; anywhere else /internal, /internal-teams and /internal-store, which is what the
+      // pages' own navigation links to.
+      const p = url.pathname.replace(/(\.html|\/)$/, ""), page = p === "/internal" ? "agency" : p === "/internal-teams" ? "teams" : p === "/internal-store" ? "store" : null, home = url.pathname === "/" || url.pathname === "/index.html";
+      const file = (which) => which === "agency" ? "/internal" : "/internal-" + which, short = (which) => which === "agency" ? "" : which;
       if (url.hostname === INTERNAL_HOST) {
         if (home) return serveInternal(request, env, url);
-        if (p === "/teams") return serveInternal(request, env, url, file("teams"));
-        if (page) return Response.redirect(`https://${INTERNAL_HOST}/${page === "teams" ? "teams" : ""}`, 302);
+        if (p === "/teams" || p === "/store") return serveInternal(request, env, url, file(p.slice(1)));
+        if (page) return Response.redirect(`https://${INTERNAL_HOST}/${short(page)}`, 302);
         // Only the page's own files are served here; any other page of the site is on vinterest.team.
         if (!INTERNAL_FILES.test(url.pathname)) return Response.redirect(`https://vinterest.team${url.pathname}${url.search}`, 302);
       } else if (page) {
-        return url.hostname === "vinterest.team" ? Response.redirect(`https://${INTERNAL_HOST}/${page === "teams" ? "teams" : ""}`, 302) : serveInternal(request, env, url, file(page));
+        return url.hostname === "vinterest.team" ? Response.redirect(`https://${INTERNAL_HOST}/${short(page)}`, 302) : serveInternal(request, env, url, file(page));
       }
     }
     if (url.hostname === "www.vinterest.team") return Response.redirect(`https://vinterest.team${url.pathname}${url.search}`, 301);
@@ -287,7 +288,7 @@ export default {
     // fonts are kept, and images carry a version too.
     if (/text\/html|javascript|text\/css/.test(type)) out.headers.set("cache-control", "no-cache, must-revalidate");
     else if (/^\/fonts\//.test(url.pathname)) out.headers.set("cache-control", "public, max-age=2592000");
-    if (url.pathname.startsWith("/for/") || /^\/internal(-teams)?(\.html)?$/.test(url.pathname)) out.headers.set("x-robots-tag", "noindex, nofollow"); // private pages for one prospect, and our own
+    if (url.pathname.startsWith("/for/") || /^\/internal(-teams|-store)?(\.html)?$/.test(url.pathname)) out.headers.set("x-robots-tag", "noindex, nofollow"); // private pages for one prospect, and our own
     out.headers.set("x-content-type-options", "nosniff");
     out.headers.set("referrer-policy", "strict-origin-when-cross-origin");
     return out;

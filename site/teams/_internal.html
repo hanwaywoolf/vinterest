@@ -97,7 +97,7 @@ body.in { --neon: #e0b64a; --cr: #e0b64a; --cr-l: #e0b64a; --cr-soft: rgba(224, 
 <body class="in dark">
 <header class="in-top"><div class="wrap">
   <a class="tlogo" href="/internal" aria-label="Vinterest internal"><div class="mark"><img src="/logo.png" alt=""></div></a>
-  <nav class="in-nav" aria-label="Product"><a href="/internal" data-page="agency">Agency</a><a href="/internal-teams" data-page="teams">Teams</a></nav>
+  <nav class="in-nav" aria-label="Product"><a href="/internal" data-page="agency">Agency</a><a href="/internal-teams" data-page="teams">Teams</a><a href="/internal-store" data-page="store">Store</a></nav>
   <span class="in-tag">Internal · not for sharing</span>
 </div></header>
 <main class="wrap">
@@ -119,6 +119,10 @@ body.in { --neon: #e0b64a; --cr: #e0b64a; --cr-l: #e0b64a; --cr-soft: rgba(224, 
     %%VENUES%%
     <p class="in-foot">Counted from each demo on %%STATS_AT%% (<code>npm run site:teams:stats</code>). Quiz questions are everything a team can be asked: about each wine, dish and cocktail. Teams and sales figures in the demos are invented.</p>
   </div><!--/view:teams-->
+  <!--view:store--><div data-view="store">
+    <div class="in-view-h"><h1>Vinterest Store, <em>in one place.</em></h1><p>The app for retail wine buyers: what its catalogue and training hold today, where to open it, and what to check.</p></div>
+    %%STORE%%
+  </div><!--/view:store-->
   <p class="in-foot">This page is kept out of search and isn't linked from the site.</p>
 </main>
 <script>

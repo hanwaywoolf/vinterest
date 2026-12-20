@@ -595,6 +595,19 @@ test('the pricing page shows each plan in the currency picked', async ({ browser
   await page.close();
 });
 
+// The internal page's Store page: Vinterest Store's figures from its own files, its links, and nothing of the others.
+test('the internal page has a Store page with the app\'s figures and its links', async ({ page }) => {
+  await page.goto(`${BASE}/internal-store`);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('.in-nav a[aria-current="page"]')).toHaveText('Store'); await expect(page.locator('[data-venue], [data-product="seller"], [data-notes]')).toHaveCount(0);
+  const block = page.locator('[data-product="store"]'); await expect(block).toContainText('Vinterest Store');
+  const wines = require('../data/retail-lcbo.json').wines.length; await expect(block).toContainText(wines.toLocaleString('en-GB')); await expect(block).toContainText('Training questions');
+  const hrefs = await block.locator('a.btn').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs[0]).toBe('https://vinterest.pages.dev/store/'); expect(hrefs[1]).toMatch(/^https:\/\/claude-[a-z0-9-]{1,21}\.vinterest\.pages\.dev\/store\/$/);
+  // Every page's navigation offers all three.
+  await expect(page.locator('.in-nav a')).toHaveText(['Agency', 'Teams', 'Store']);
+});
+
 // The internal page: every restaurant with its marketing page, demo and latest preview, and what its demo holds.
 test('the internal page lists every restaurant with its links and counts, and stays out of search', async ({ page }) => {
   // Two pages: Teams holds the restaurants, Agency (where the address lands) everything about Agency.
@@ -747,6 +760,12 @@ test('the internal page asks for a username and password, and is closed until th
   { const r = await get('https://internal.vinterest.team/internal-teams'); expect(r.status).toBe(302); expect(r.headers.get('location')).toBe('https://internal.vinterest.team/teams'); }
   expect((await get('https://x.vinterest-teams.pages.dev/internal-teams')).status).toBe(401);
   expect((await get('https://x.vinterest-teams.pages.dev/internal-teams.html', basic('ada', 'correct horse'))).status).toBe(200); expect(asked.pop()).toBe('/internal-teams');
+  // Store is the third, the same way: /store on the internal address, /internal-store anywhere else.
+  expect((await get('https://internal.vinterest.team/store')).status).toBe(401);
+  expect((await get('https://internal.vinterest.team/store', basic('ada', 'correct horse'))).status).toBe(200); expect(asked.pop()).toBe('/internal-store');
+  { const r = await get('https://internal.vinterest.team/internal-store'); expect(r.status).toBe(302); expect(r.headers.get('location')).toBe('https://internal.vinterest.team/store'); }
+  { const r = await get('https://vinterest.team/internal-store'); expect(r.status).toBe(302); expect(r.headers.get('location')).toBe('https://internal.vinterest.team/store'); }
+  expect((await get('https://x.vinterest-teams.pages.dev/internal-store', basic('ada', 'correct horse'))).status).toBe(200); expect(asked.pop()).toBe('/internal-store');
   // Notes on the release notes are behind the same sign-in and go into Agency's feedback table under their own tab.
   { const calls = [], real = globalThis.fetch; globalThis.fetch = async (u, init) => { calls.push({ u: String(u), method: (init && init.method) || 'GET', body: init && init.body ? JSON.parse(init.body) : null });
       return new Response(JSON.stringify(/tab=eq/.test(String(u)) && !(init && init.method) ? [{ id: 'x', note: 'n', status: 'open', target: 'n-fit li 2' }] : [{ id: 'abc', created_at: '2026-12-07T16:00:00Z' }]), { status: 200, headers: { 'content-type': 'application/json' } }); };
