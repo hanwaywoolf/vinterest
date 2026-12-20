@@ -242,8 +242,11 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
   // The Edit/Delete buttons are hidden until the row moves, so they never tint the row's edges.
   function place(x,anim){
     const el=ref.current; if(!el) return;
-    el.style.transition=anim?'transform .22s ease':'none'; el.style.transform=`translateX(${x}px)`;
-    if(actionsRef.current){ if(x<0) actionsRef.current.style.visibility='visible'; else if(!anim) actionsRef.current.style.visibility='hidden'; else setTimeout(()=>{ if(actionsRef.current&&ref.current&&ref.current.style.transform==='translateX(0px)') actionsRef.current.style.visibility='hidden'; },230); }
+    // At rest the row has no transform: one would make it its own layer, and the rating's circle
+    // (RatingDot) couldn't rise above the Signature stage's lightening.
+    el.style.transition=anim?'transform .22s ease':'none'; el.style.transform=x===0&&!anim?'none':`translateX(${x}px)`;
+    if(x===0&&anim) setTimeout(()=>{ if(ref.current&&ref.current.style.transform==='translateX(0px)') ref.current.style.transform='none'; },240);
+    if(actionsRef.current){ if(x<0) actionsRef.current.style.visibility='visible'; else if(!anim) actionsRef.current.style.visibility='hidden'; else setTimeout(()=>{ if(actionsRef.current&&ref.current&&/^(none|translateX\(0px\))$/.test(ref.current.style.transform)) actionsRef.current.style.visibility='hidden'; },230); }
   }
   React.useEffect(()=>{ place(open?-ACTIONS:0,true); },[open]);
   function down(e){ if(e.button>0||(e.target.closest&&e.target.closest('button,[data-noswipe]'))) return; g.current={id:e.pointerId,x:e.clientX,y:e.clientY,base:open?-ACTIONS:0,drag:false,dx:0}; moved.current=false; }
@@ -285,7 +288,7 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
       {/* The score (or Saved / Score it), with the price under it: what they paid, else the average. */}
       <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:2,flexShrink:0}}>
         {w.rating>0
-          ?<span style={{minWidth:34,textAlign:'right',fontSize:17,fontWeight:800,color:T.tone[MyWines.scoreTone(w.rating)],fontFamily:C.P}}>{w.rating}</span>
+          ?<RatingDot n={w.rating} size={40}/>
           :saved
             ?<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P}}>Saved</span>
             :<button onClick={e=>{ e.stopPropagation(); onScore(w); }} style={{border:`1px solid ${_alpha(cr,0.4)}`,background:T.crSoft,color:T.ink,borderRadius:20,padding:'5px 11px',fontSize:13,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>Rate it</button>}

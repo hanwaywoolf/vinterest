@@ -22,6 +22,11 @@ function Flag({wine,region,country,size=15,style}){
 }
 /* A Parker score's colour, the same everywhere: green 90+, amber 80-89, red below 80 (ParkerScale.tone). */
 const _SCORE_COL={good:C.green,neutral:C.amber,bad:'#B04A3A'};
+/* A rating as a filled circle with its figure in white (ParkerScale.fill), on Home and My Wines. It sits
+   above the Signature stage (z-index 40), whose lightening would turn the deep greens grey. */
+function RatingDot({n,size=36}){
+  return <span data-testid="rating-dot" aria-label={`Rated ${n}`} style={{position:'relative',zIndex:41,width:size,height:size,borderRadius:size/2,background:ParkerScale.fill(n),color:'#FFFFFF',display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:`${Math.round(size*0.42)}px`,fontWeight:600,fontFamily:C.P,letterSpacing:'-0.02em',lineHeight:1}}>{n}</span>;
+}
 function scoreCol(score){ return _SCORE_COL[ParkerScale.tone(score)]; }
 /* "Partner" beside a link that earns Vinterest a commission (Shops.link), so it's never hidden. */
 /* Said in words wherever shop links are (the Price tab, "House" Wines), since a tooltip never
@@ -117,7 +122,7 @@ function Icon({n,sz=20,col=C.ink,style:s}){
    five tabs share the width of a small phone, and a wrapped label pushes the whole bar up. */
 function BottomNav({active, nav, showPro, dark}){
   // Under a dark screen (Home, the scan story) the bar is dark too, so the screen runs to the edge.
-  // Signature (pwa-signature.js): the bar is the stage's black, the tab they're on white, labels small spaced capitals, Scan a tab like the rest.
+  // Signature (pwa-signature.js): the bar is the stage's black, the tab they're on white, labels small spaced capitals, Scan the raised crimson circle, larger than the other tabs.
   const sig=dark&&typeof Signature!=='undefined'&&Signature.active;
   const bg=sig?Signature.BG:dark?'#161618':C.white, line=dark?'rgba(255,255,255,0.14)':C.line, on=sig?'#FFFFFF':dark?'#E05A74':C.cr, off=dark?'rgba(255,255,255,0.62)':C.mid;
   const lab=sig?{fontSize:'13px',letterSpacing:'0.03em',textTransform:'uppercase'}:{fontSize:'13px'};
@@ -138,17 +143,13 @@ function BottomNav({active, nav, showPro, dark}){
           <Icon n="wine" sz={22} col={cellarActive?on:off}/>
           <span style={{...lab,whiteSpace:'nowrap',fontWeight:cellarActive?600:400,color:cellarActive?on:off,fontFamily:C.P}}>My Wines</span>
         </div>
-        {/* Scan FAB (Signature: a plain tab, no raised block) */}
-        {sig?<div onClick={()=>nav('camera')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
-          <Icon n="camera" sz={22} col={off}/>
-          <span style={{...lab,whiteSpace:'nowrap',fontWeight:400,color:off,fontFamily:C.P}}>Scan</span>
-        </div>:
+        {/* Scan FAB: raised and larger than the other tabs, on every stage */}
         <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',paddingBottom:'max(env(safe-area-inset-bottom,9px),9px)'}} onClick={()=>nav('camera')}>
           <div style={{width:54,height:54,borderRadius:27,background:C.cr,display:'flex',alignItems:'center',justifyContent:'center',marginTop:-20,boxShadow:`0 4px 22px ${C.cr}60`,border:`3px solid ${bg}`}}>
             <Icon n="camera" sz={22} col="#fff"/>
           </div>
           <span style={{...lab,whiteSpace:'nowrap',fontWeight:600,color:on,fontFamily:C.P,marginTop:3}}>Scan</span>
-        </div>}
+        </div>
         {/* Learn */}
         <div onClick={()=>nav('learn')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="book" sz={22} col={learnActive?on:off}/>

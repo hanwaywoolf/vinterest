@@ -319,7 +319,7 @@ function HomeScreen({nav, showPro, isTablet}){
         {recentWines.length>0&&<Card style={{padding:0,overflow:'hidden'}}>
           {head('Recently scanned','All →',()=>nav('mywines'))}
           {recentWines.map((w,i)=>row('r'+i,'wine',colFor(w),WineDNA.shownName(w),<><Flag wine={w} size={13} style={{marginRight:5}}/>{MyWines.subline(w)}</>,()=>openWine(w),
-            w.rating>0?<span style={{fontSize:15,fontWeight:700,color:T.tone[ParkerScale.tone(w.rating)],fontFamily:C.P,flexShrink:0}}>{w.rating}</span>
+            w.rating>0?<RatingDot n={w.rating} size={36}/>
               :<span style={{fontSize:13,color:T.lift(C.cr),fontFamily:C.P,flexShrink:0,fontWeight:600}}>Rate it →</span>))}
         </Card>}
 

@@ -19,6 +19,15 @@ const ParkerScale = {
   DISLIKED:80,  // below "very good": average or worse
   /* A score's colour band: 'good' (loved, 90+), 'neutral' (80-89), 'bad' (below 80). */
   tone(score){ return score>=this.LOVED?'good':score>=this.DISLIKED?'neutral':'bad'; },
+  /* The fill of a rating's dot on Home and My Wines (Carey, 20 Dec 2026), white figures on it: green
+     from 80, deepening to its strongest at 100; yellow under 80, orange under 60, red under 50. */
+  // Every shade keeps white figures at 4.5:1 or better (the app's contrast rule), so the yellow is a deep gold.
+  FILL:{green80:[46,125,50],green100:[0,88,34],yellow:'#946F00',orange:'#C04A00',red:'#C62828'},
+  fill(score){
+    const F=this.FILL;
+    if(score>=80){ const t=Math.max(0,Math.min(1,(score-80)/20)), c=F.green80.map((v,i)=>Math.round(v+(F.green100[i]-v)*t)); return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); }
+    return score>=60?F.yellow:score>=50?F.orange:F.red;
+  },
   label(score){ if(!score) return ''; const b=this.BANDS.find(x=>score>=x.min); return b?b.label:''; }
 };
 
