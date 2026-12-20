@@ -29,7 +29,7 @@ for (const size of ['standard', 'xl']) {
       await expect(root).toContainText(expectText);
       await page.waitForTimeout(400);
       // The app's own typeface, not a fallback (fonts ship in dist/fonts; nothing comes from Google).
-      expect(await page.evaluate(async () => { await document.fonts.ready; return ['400', '600', '700'].every((w) => document.fonts.check(`${w} 16px Poppins`)) && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Poppins' && f.status === 'loaded'); }), 'Poppins loaded').toBe(true);
+      expect(await page.evaluate(async () => { await document.fonts.ready; return ['400', '500'].every((w) => document.fonts.check(`${w} 16px Poppins`)) && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Poppins' && f.status === 'loaded'); }), 'Poppins loaded').toBe(true);
       await page.screenshot({ path: path.join(info.project.outputDir, 'screens', info.project.name, `${hash}-${size}.png`) });
       // The app fills the screen to its bottom edge (a measured height left a white strip under
       // the nav on iPhone home-screen apps).

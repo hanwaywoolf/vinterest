@@ -215,6 +215,7 @@ function DnaRules({t,nav,onExplore,bare,given}){ const T=useTheme(), col=t.col;
     try:{bg:_alpha(col,0.18),col,glyph:<path d="M4.5 9h9M10 5.5l3.5 3.5-3.5 3.5" {...line} stroke={col}/>},
     more:{bg:T.soft,col:T.mid,glyph:<><circle cx="5" cy="9" r="1.2" fill={T.mid}/><circle cx="9" cy="9" r="1.2" fill={T.mid}/><circle cx="13" cy="9" r="1.2" fill={T.mid}/></>}};
   const go=r=>{ if(!r.link) return; if(r.link.region) return openRegionPage(r.link.region,nav); if(r.link.explore) return onExplore&&onExplore(); };
+  if(T.dark&&Signature.active&&bare) return <SigRules rules={rules} onGo={go}/>;
   return <div data-testid="dna-rules" style={{background:T.dark?'rgba(255,255,255,0.05)':'#FBF8F3',border:`1px solid ${T.line}`,borderRadius:16,padding:'12px 14px',display:'flex',flexDirection:'column',gap:10}}>
     {!bare&&<div style={{fontSize:12,fontWeight:700,letterSpacing:'0.1em',color:T.mid,fontFamily:C.P,textTransform:'uppercase'}}>Next time you're buying</div>}
     {rules.map((r,i)=>{ const m=mark[r.kind]||mark.more, tap=!!r.link;
@@ -973,11 +974,12 @@ function WineDNAScreen({nav,back,showPro}){
       if(FULL[k]){ flush(); tablet.push(<React.Fragment key={k}>{S[k]}</React.Fragment>); return; }
       if(half){ tablet.push(<WideColumns key={half+k}>{cell(S[half])}{cell(S[k])}</WideColumns>); half=null; } else half=k; });
     flush(); }
+  const sgn=T.dark&&Signature.active; // Signature (pwa-signature.jsx): the portrait is their colour as a sphere, no cards
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
 
       {/* Header: the stage glows in the colour of the type on show, as the story glows in the wine's. */}
-      <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(t.col,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px 12px',borderBottom:`1px solid ${T.line}`,flexShrink:0,transition:'background .4s'}}>
+      <div style={sgn?{padding:'14px 20px 6px',flexShrink:0}:{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(t.col,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px 12px',borderBottom:`1px solid ${T.line}`,flexShrink:0,transition:'background .4s'}}>
         <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:4}}>
           <div onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}>
             <Icon n="back" sz={16} col={T.ink}/>
@@ -999,15 +1001,15 @@ function WineDNAScreen({nav,back,showPro}){
           <div role="button" onClick={()=>{ Flags.markDnaWelcomeSeen(); setWelcomed(true); }} style={{alignSelf:'flex-start',fontSize:14,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:2}}>Got it</div>
         </div>}
         <SH label="Your WineDNA"/>
-        {/* ── Synthesis Card ── */}
-        <Card style={{padding:0,overflow:'hidden'}}>
+        {/* ── Synthesis Card ── (Signature: no card; the page itself carries it) */}
+        <Card style={sgn?{padding:0,background:'transparent',border:'none'}:{padding:0,overflow:'hidden'}}>
 
           {/* Type-distribution bar */}
-          <div style={{height:5,display:'flex'}}>
+          {!sgn&&<div style={{height:5,display:'flex'}}>
             {typeStats.filter(ts=>ts.pct>0).map(ts=><div key={ts.key} style={{width:`${ts.pct}%`,background:ts.col}}/>)}
-          </div>
+          </div>}
 
-          <div style={{padding:'14px 16px 16px',display:'flex',flexDirection:'column',gap:12}}>
+          <div style={{padding:sgn?0:'14px 16px 16px',display:'flex',flexDirection:'column',gap:sgn?16:12}}>
 
             {/* Type tabs — base four always shown (greyed out + toast if unscanned, matching Home); Orange/Dessert/Fortified only appear, on a second row, once scanned */}
             <div style={{position:'relative'}}>
@@ -1016,6 +1018,7 @@ function WineDNAScreen({nav,back,showPro}){
                   {row.map(i=>{
                     const tp={..._TYPES[i],col:T.lift(_TYPES[i].col)};
                     return(
+                      sgn?<div key={i} onClick={()=>pickType(i)} style={{padding:'12px 0',marginRight:20,borderBottom:`1px solid ${i===typeIdx?'#fff':'transparent'}`,cursor:'pointer',opacity:typeStats[i].wines.length?1:0.5,fontSize:'13px',fontWeight:i===typeIdx?500:400,letterSpacing:'0.14em',textTransform:'uppercase',color:i===typeIdx?'#fff':T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{tp.tab}</div>:
                       <div key={i} onClick={()=>pickType(i)} style={{flex:1,textAlign:'center',padding:'7px 4px',borderRadius:10,background:i===typeIdx?tp.col+'18':T.soft,border:`1.5px solid ${i===typeIdx?tp.col+'55':'transparent'}`,cursor:'pointer',opacity:typeStats[i].wines.length?1:0.45}}>
                         <div style={{width:7,height:7,borderRadius:4,background:tp.col,margin:'0 auto 3px'}}/>
                         <div style={{fontSize:13,fontWeight:i===typeIdx?700:500,color:i===typeIdx?T.ink:T.mid,fontFamily:C.P}}>{tp.tab}</div>
@@ -1027,7 +1030,7 @@ function WineDNAScreen({nav,back,showPro}){
               ))}
             </div>
 
-            <div style={{height:1,background:T.line}}/>
+            {!sgn&&<div style={{height:1,background:T.line}}/>}
 
             {t.wines.length===0?(
               <div style={{textAlign:'center',padding:'8px 0'}}>
@@ -1036,7 +1039,7 @@ function WineDNAScreen({nav,back,showPro}){
               </div>
             ):(
               <>
-                <DnaTitle t={t} basisLine={basisLine}/>
+                {sgn?<><SigDnaHero t={{...t,label:tLabel}} onTrait={k=>{ Handoff.dnaTrait.set({type:t.key,axis:k}); nav('dna-trait'); }}/>{basisLine&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:-8}}>{basisLine}</div>}</>:<DnaTitle t={t} basisLine={basisLine}/>}
                 <div data-testid="dna-intro" style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:-4}}>Your taste, worked out from the {WineDNA.noun(t.key,t.wines.length)} you've scanned and rated. The more you rate, the sharper it gets.</div>
                 {/* Your rules, then the portrait (DetailLevel): the decision first, the pictures, the written summary one tap away. */}
                 {/* Their year in wine as a picture to share (Wrapped): here all year once there's a card. */}

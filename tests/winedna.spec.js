@@ -230,7 +230,7 @@ test('WineDNA opens on the type they drink most, not the first one ticked at onb
   expect(out).toEqual({ most: 'red', none: 'rose', picked: 'white' });
   await page.goto(`${BASE}/?demo=1#profile`);
   const reds = page.locator('#root').getByText('Red', { exact: true }).first();
-  await expect(reds).toHaveCSS('font-weight', '700');
+  await expect(reds).toHaveCSS('font-weight', '500');
 });
 
 test('wines named in WineDNA open their details', async ({ page }) => {
@@ -285,7 +285,7 @@ test('tapping a type with no wines opens its tab (no pop-up), and tabs name each
   await expect(root.getByText('Reds', { exact: true })).toHaveCount(0);
   await expect(root.getByText('Whites', { exact: true })).toHaveCount(0);
   await root.getByText('White', { exact: true }).first().click();
-  await expect(root.getByText('White', { exact: true }).first()).toHaveCSS('font-weight', '700');
+  await expect(root.getByText('White', { exact: true }).first()).toHaveCSS('font-weight', '500');
   await expect(root).not.toContainText("You haven't scanned a");
   expect(errors).toEqual([]);
 });

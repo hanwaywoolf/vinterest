@@ -324,22 +324,29 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
   }
   function saveEdit(patch){ WineHistory.update(editing.name,editing.vintage,patch); setEditing(null); setVersion(v=>v+1); }
   // A lit chip is its wine colour (lifted on the dark stage), or ink: white on dark, black on light.
-  const chip=(active,col)=>{ const c=col?T.lift(col):(T.dark?'#fff':C.ink);
+  const chip=(active,col)=>{ if(sig) return sigChip(active); const c=col?T.lift(col):(T.dark?'#fff':C.ink);
     return {flexShrink:0,display:'inline-flex',alignItems:'center',gap:6,padding:'7px 12px',borderRadius:20,cursor:'pointer',
       border:`1.5px solid ${active?c:T.line}`,background:active?c:(T.dark?T.soft:C.white),color:active?(T.dark&&!col?'#0F0F0F':'#fff'):T.ink2,fontSize:14,fontWeight:600,fontFamily:C.P,whiteSpace:'nowrap'}; };
   const sortLabel=(MyWines.SORTS.find(s=>s.id===sort)||{}).label;
+  // Signature (pwa-signature.jsx): the page is a shelf of their bottles, their best at its head; the list is one tap away, for editing.
+  const sig=T.dark&&Signature.active;
+  const [view,setView]=React.useState(()=>Device.winesView());
+  const pickView=v=>{ Device.setWinesView(v); setView(v); };
+  const best=!filtered?[...wines].filter(w=>w.rating>0).sort((x,y)=>y.rating-x.rating)[0]:null;
+  const sigChip=active=>({flexShrink:0,display:'inline-flex',alignItems:'center',gap:6,padding:'12px 0',marginRight:18,cursor:'pointer',borderBottom:`1px solid ${active?'#fff':'transparent'}`,color:active?'#fff':T.mid,fontSize:'13px',fontWeight:active?500:400,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:C.P,whiteSpace:'nowrap'});
 
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
       {/* The stage glows crimson at the top, as the story glows in a wine's colour. */}
-      <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 16px 10px',flexShrink:0,borderBottom:`1px solid ${T.line}`}}>
-        <div style={{display:'flex',alignItems:'center',gap:10}}>
+      <div style={sig?{padding:'14px 20px 4px',flexShrink:0}:{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 16px 10px',flexShrink:0,borderBottom:`1px solid ${T.line}`}}>
+        <div style={{display:'flex',alignItems:sig?'flex-start':'center',gap:10}}>
           <div onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}>
             <Icon n="back" sz={16} col={T.ink}/>
           </div>
           <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:19,fontWeight:700,color:T.ink,fontFamily:C.P}}>My Wines</div>
-            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35}}>{MyWines.summary(list)}</div>
+            {sig?<div style={{fontSize:'38px',lineHeight:1.05,fontWeight:200,letterSpacing:'-0.035em',color:T.ink,fontFamily:C.P}}>My <span style={{fontWeight:500}}>wines</span></div>
+              :<div style={{fontSize:19,fontWeight:700,color:T.ink,fontFamily:C.P}}>My Wines</div>}
+            {!sig&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35}}>{MyWines.summary(list)}</div>}
           </div>
           <div style={{position:'relative',flexShrink:0}}>
             <div onClick={()=>setSortOpen(o=>!o)} role="button" aria-label="Sort" style={{display:'flex',alignItems:'center',gap:6,padding:'7px 11px',borderRadius:10,border:`1px solid ${T.line}`,background:T.soft,cursor:'pointer'}}>
@@ -350,8 +357,9 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
             </div>}
           </div>
         </div>
+        {sig&&<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.4,marginTop:8}}>{MyWines.summary(list)}</div>}
         {wines.length>0&&<>
-          <div style={{display:'flex',alignItems:'center',gap:8,marginTop:12,padding:'9px 12px',borderRadius:12,background:T.soft,border:`1px solid ${T.line}`}}>
+          <div style={sig?{display:'flex',alignItems:'center',gap:10,marginTop:14,padding:'10px 0',borderBottom:'1px solid rgba(255,255,255,0.4)'}:{display:'flex',alignItems:'center',gap:8,marginTop:12,padding:'9px 12px',borderRadius:12,background:T.soft,border:`1px solid ${T.line}`}}>
             <Icon n="search" sz={17} col={T.mid}/>
             <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search wine, producer, grape, region" aria-label="Search your wines"
               style={{flex:1,minWidth:0,border:'none',outline:'none',background:'transparent',fontSize:16,fontFamily:C.P,color:T.ink}}/>
@@ -362,9 +370,9 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
             {_MW_TYPES.filter(([k])=>counts.types[k]).map(([k,l])=>{
               const col=_TYPE_COLORS[k];
               return <div key={k} onClick={()=>setType(type===k?'all':k)} style={chip(type===k,col)}>
-                {type!==k&&<span style={{width:8,height:8,borderRadius:4,background:col}}/>}{l} <span style={{opacity:0.7}}>{counts.types[k]}</span></div>;
+                {(sig||type!==k)&&<span style={{width:8,height:8,borderRadius:4,background:sig?T.lift(col):col}}/>}{l} <span style={{opacity:0.7}}>{counts.types[k]}</span></div>;
             })}
-            <div style={{width:1,flexShrink:0,background:T.line,margin:'4px 2px'}}/>
+            {!sig&&<div style={{width:1,flexShrink:0,background:T.line,margin:'4px 2px'}}/>}
             {MyWines.STATUSES.filter(s=>counts.shown[s.id]).map(s=>(
               <div key={s.id} onClick={()=>setStatus(status===s.id?null:s.id)} style={chip(status===s.id,C.cr)}>{s.label} <span style={{opacity:0.7}}>{counts.status[s.id]}</span></div>
             ))}
@@ -385,8 +393,14 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
             <div style={{fontSize:17,fontWeight:600,color:T.ink,fontFamily:C.P}}>No wines match</div>
             {filtered&&<span onClick={()=>{ setType('all'); setStatus(null); setQ(''); }} style={{fontSize:15,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer'}}>Clear filters</span>}
           </div>
+        ):sig&&view==='shelf'?(
+          <>
+            <div style={{display:'flex',justifyContent:'flex-end',padding:'6px 20px 0'}}><div role="button" tabIndex={0} data-testid="wines-view-list" onClick={()=>pickView('list')} style={{...sigChip(false),marginRight:0,color:'#fff'}}>Show as a list</div></div>
+            <SigShelf groups={groups} best={best} onOpen={open} onScore={score}/>
+          </>
         ):(
           <div style={{paddingBottom:90}}>
+            {sig&&<div style={{display:'flex',justifyContent:'flex-end',padding:'6px 20px 0'}}><div role="button" tabIndex={0} data-testid="wines-view-shelf" onClick={()=>pickView('shelf')} style={{...sigChip(false),marginRight:0,color:'#fff'}}>Show as a shelf</div></div>}
             {groups.map(gr=>(
               <div key={gr.label||'all'}>
                 {gr.label&&<div style={{position:'sticky',top:0,zIndex:2,background:T.bg,padding:'14px 16px 6px',fontSize:13,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.06em',textTransform:'uppercase'}}>{gr.label}</div>}

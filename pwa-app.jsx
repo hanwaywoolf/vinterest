@@ -103,9 +103,12 @@ function App(){
     if(!Settings.onboarded()||!MOMENT_SCREENS.includes(screen)) return;
     const t=setTimeout(()=>{ try{ DetailLevel.check(); }catch(e){} try{ Notices.check(); }catch(e){}
       // What's new in this version (WhatsNew): once, on the first calm screen after an update.
-      try{ if(!whatsNew){ const items=WhatsNew.items(); if(items.length) setWhatsNew(items); } }catch(e){} },400);
+      try{ if(!whatsNew&&!hello){ const items=WhatsNew.items(); if(items.length) setWhatsNew(items); } }catch(e){} },400);
     return()=>clearTimeout(t);
   },[screen]);
+  // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
+  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Settings.theme()==='dark'&&Signature.helloDue()) f=Signature.hello(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
+  const closeHello=()=>setHello(null);
   const closeWhatsNew=()=>{ WhatsNew.markSeen(); setWhatsNew(null); };
   const openFromWhatsNew=o=>{ closeWhatsNew(); if(o.camera){ Handoff.cameraMode.set(o.camera); nav('camera'); } else if(o.screen) nav(o.screen); };
   const showXpBadge=!['home','notices','wrapped','camera','search','onboarding','learn','quiz','article','gen-article','guide','identified','detail','mywines','profile','style-explore','winelist','account','settings','mastery-map','grape','region-page','palate-trait','dna-trait'].includes(screen);
@@ -178,6 +181,10 @@ function App(){
 
   const ctx={nav,back,showPro:setProGate,isTablet};
   const theme=THEMED_SCREENS.includes(screen)&&Settings.theme()==='dark'?_DECK_DARK:_DECK_LIGHT, darkChrome=theme.dark;
+  // Signature (pwa-signature.js): the dark stage's look, on for every element made from here (the
+  // consumer app only), with their own colours over the top of each themed screen.
+  Signature.active=Settings.theme()==='dark';
+  const sigStage=theme.dark&&Signature.active&&!['identified','wrapped'].includes(screen);
 
   return(
     <div style={{width:'100%',maxWidth:isTablet?'100%':430,height:'100%',margin:'0 auto',background:(screen==='camera')?'#0A0A0A':C.bg,display:'flex',flexDirection:'column',position:'relative',overflow:'hidden',boxSizing:'border-box',paddingTop:(screen==='onboarding'||screen==='camera')?0:'env(safe-area-inset-top)'}}>
@@ -215,6 +222,8 @@ function App(){
       {showNav&&MOMENT_SCREENS.includes(screen)&&xpDel.moment?<MomentCard m={xpDel.moment} more={xpDel.more} onAct={actOnMoment} onClose={xpDel.dismiss}/>
         :showNav&&!showXpBadge&&<XPChip chip={xpDel.chip} overNav/>}
       {showNav&&<BottomNav active={screen} nav={nav} showPro={setProGate} dark={darkChrome}/>}
+      {sigStage&&<SignatureStage/>}
+      {hello&&screen==='home'&&<HelloScreen facts={hello} onGo={closeHello} onShare={Wrapped.ready()?()=>{ closeHello(); nav('wrapped'); }:null}/>}
       {whatsNew&&MOMENT_SCREENS.includes(screen)&&<WhatsNewSheet items={whatsNew} version={WhatsNew.installed()} onOpen={openFromWhatsNew} onClose={closeWhatsNew}/>}
       {screen==='home'&&<NoticeBell nav={nav} dark={darkChrome}/>}
       {showXpBadge&&(

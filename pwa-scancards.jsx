@@ -95,8 +95,8 @@ const _DECK_LIGHT={dark:false,bg:C.bg,card:C.white,glass:C.white,ink:C.ink,ink2:
   lift:c=>c,tint:(c,soft)=>soft||_alpha(c,0.12)};
 const _DECK_DARK_LIFT={[C.cr]:'#E05A74',[C.green]:'#5FD48F',[C.amber]:'#F2B84B',[C.ink]:'#FFFFFF','#9B6B00':'#F2B84B','#6B2D8B':'#C08BE0','#B04A3A':'#F28B7D','#1E7B4B':'#5FD48F',
   '#5C2A1E':'#B8775C','#8A5A2B':'#D09A58','#B8963E':'#E2BC5A','#C1652B':'#E8854A','#2563A8':'#7FB3F0'}; // crimson, fortified, dessert, white, orange and the match's blue lifted; rosé and sparkling read as they are
-const _DECK_DARK={dark:true,bg:'#0F0F0F',card:'#1A1A1C',glass:'rgba(255,255,255,0.07)',ink:'#FFFFFF',ink2:'rgba(255,255,255,0.86)',mid:'rgba(255,255,255,0.62)',line:'rgba(255,255,255,0.14)',soft:'rgba(255,255,255,0.07)',crSoft:'rgba(224,90,116,0.22)',
-  green:'#5FD48F',greenBg:'rgba(95,212,143,0.16)',amber:'#F2B84B',amberBg:'rgba(242,184,75,0.16)',tone:{good:'#5FD48F',neutral:'#F2B84B',bad:'#F28B7D'},fade0:'rgba(26,26,28,0)',shadow:'0 10px 30px rgba(0,0,0,0.55)',
+const _DECK_DARK={dark:true,bg:'#070405',card:'#120C0E',glass:'rgba(255,255,255,0.06)',ink:'#FFFFFF',ink2:'rgba(255,255,255,0.86)',mid:'rgba(255,255,255,0.62)',line:'rgba(255,255,255,0.16)',soft:'rgba(255,255,255,0.05)',crSoft:'rgba(224,90,116,0.22)',
+  green:'#5FD48F',greenBg:'rgba(95,212,143,0.16)',amber:'#F2B84B',amberBg:'rgba(242,184,75,0.16)',tone:{good:'#5FD48F',neutral:'#F2B84B',bad:'#F28B7D'},fade0:'rgba(7,4,5,0)',shadow:'0 10px 30px rgba(0,0,0,0.55)',
   lift:c=>_DECK_DARK_LIFT[c]||c,tint:c=>_alpha(_DECK_DARK_LIFT[c]||c,0.22)};
 function _alpha(c,a){ const m=/^#([0-9a-f]{6})$/i.exec(c||''); if(!m) return c; const n=parseInt(m[1],16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; }
 const DeckTheme=React.createContext(_DECK_LIGHT);
@@ -109,12 +109,13 @@ function _typeCol(w){ return (typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[Wi
 /* rated: a bottle they've rated shows its rating in the ring (filled along ParkerScale.MIN to 100,
    in its score band's colour) and "rated" under it, never the match (TasteMatch.ratedOf). */
 function MatchRing({match,size=96,rated=0}){ const T=useTheme();
+  const sw=T.dark&&typeof Signature!=='undefined'&&Signature.active?3:10; // Signature: a fine ring
   if(rated>0){
     const r=52,circ=2*Math.PI*r, col=T.tone[ParkerScale.tone(rated)], f=Math.max(0,Math.min(1,(rated-ParkerScale.MIN)/(100-ParkerScale.MIN)));
     return <div data-testid="rated-ring" style={{position:'relative',width:size,height:size,flexShrink:0}}>
       <svg width={size} height={size} viewBox="0 0 130 130" style={{transform:'rotate(-90deg)'}}>
-        <circle cx="65" cy="65" r={r} fill="none" stroke={T.line} strokeWidth="10"/>
-        <circle cx="65" cy="65" r={r} fill="none" stroke={col} strokeWidth="10" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ*(1-f)}/>
+        <circle cx="65" cy="65" r={r} fill="none" stroke={T.line} strokeWidth={sw}/>
+        <circle cx="65" cy="65" r={r} fill="none" stroke={col} strokeWidth={sw} strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ*(1-f)}/>
       </svg>
       <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
         <div style={{fontSize:`${size*0.27}px`,fontWeight:800,color:col,fontFamily:C.P,lineHeight:1}}>{rated}</div>
@@ -126,8 +127,8 @@ function MatchRing({match,size=96,rated=0}){ const T=useTheme();
   const r=52,circ=2*Math.PI*r;
   return <div style={{position:'relative',width:size,height:size,flexShrink:0}}>
     <svg width={size} height={size} viewBox="0 0 130 130" style={{transform:'rotate(-90deg)'}}>
-      <circle cx="65" cy="65" r={r} fill="none" stroke={T.line} strokeWidth="10"/>
-      {pct!=null&&<circle cx="65" cy="65" r={r} fill="none" stroke={col} strokeWidth="10" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ*(1-pct/100)} style={{transition:'stroke-dashoffset 1s cubic-bezier(.34,1.1,.64,1)'}}/>}
+      <circle cx="65" cy="65" r={r} fill="none" stroke={T.line} strokeWidth={sw}/>
+      {pct!=null&&<circle cx="65" cy="65" r={r} fill="none" stroke={col} strokeWidth={sw} strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ*(1-pct/100)} style={{transition:'stroke-dashoffset 1s cubic-bezier(.34,1.1,.64,1)'}}/>}
     </svg>
     <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
       <div style={{fontSize:`${size*0.27}px`,fontWeight:800,color:pct!=null?col:T.mid,fontFamily:C.P,lineHeight:1}}>{pct!=null?pct:'—'}{pct!=null&&<span style={{fontSize:`${size*0.12}px`,fontWeight:700}}>%</span>}</div>
@@ -506,10 +507,13 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
   // Each section arrives a beat after the one above, the way the story's scenes do.
   const rise=i=>({animation:`scRise .5s cubic-bezier(.2,.7,.2,1) ${i*0.08}s both`});
   const glass={background:T.soft,border:`1px solid ${T.line}`,borderRadius:16,padding:16};
+  // Signature (pwa-signature.jsx): the number is the screen, set behind the bottle, in place of the ring.
+  const sigHero=T.dark&&typeof Signature!=='undefined'&&Signature.active&&(existingRating>0||(match&&match.pct!=null));
   return <div style={{flex:1,minHeight:0,position:'relative',display:'flex',flexDirection:'column'}}>
     {/* The stage glows in the wine type's colour, as the story does. */}
     <div aria-hidden="true" style={{position:'absolute',top:-40,left:0,right:0,height:300,background:`radial-gradient(ellipse at 50% 0%, ${_alpha(typeCol,T.dark?0.42:0.14)}, transparent 68%)`,pointerEvents:'none',animation:'scFade 1s ease both'}}/>
     <div className="sc-scroll" style={{flex:1,overflowY:'auto',padding:'16px 16px 28px',display:'flex',flexDirection:'column',gap:12,position:'relative'}}>
+    {sigHero&&<SigHero wine={wine} n={existingRating>0?existingRating:match.pct} rated={existingRating>0} col={typeCol}/>}
     <div style={{padding:'6px 2px 2px',...rise(0)}}>
       <WineIdentity wine={wine}/>
       <div style={{display:'flex',alignItems:'center',gap:10,marginTop:10,flexWrap:'wrap'}}>
@@ -519,7 +523,7 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
 
     <Card style={{padding:16,...rise(1)}}>
       <div style={{display:'flex',alignItems:'center',gap:14}}>
-        <MatchRing match={match} size={104} rated={existingRating}/>
+        {!sigHero&&<MatchRing match={match} size={104} rated={existingRating}/>}
         <div style={{flex:1,minWidth:0}}>
           {existingRating>0
             ?<div style={{fontSize:20,fontWeight:800,color:T.tone[ParkerScale.tone(existingRating)],fontFamily:C.P,lineHeight:1.2}}>{ParkerScale.label(existingRating)}</div>

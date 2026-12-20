@@ -109,11 +109,11 @@ test('Home takes you straight there: a type row opens that tab, the script row o
   await demo(context, page, [], { vinterest_dna_collapsed_v1: JSON.stringify({ scripts: true }) });
   await page.goto(`${BASE}/?demo=1#home`);
   await root(page).getByText('Rosé', { exact: true }).click();
-  await expect(root(page).getByText('Rosé', { exact: true }).first()).toHaveCSS('font-weight', '700');
+  await expect(root(page).getByText('Rosé', { exact: true }).first()).toHaveCSS('font-weight', '500');
 
   await page.goto(`${BASE}/?demo=1#home`);
   await root(page).getByText('Your red sommelier script', { exact: true }).click();
-  await expect(root(page).getByText('Red', { exact: true }).first()).toHaveCSS('font-weight', '700');
+  await expect(root(page).getByText('Red', { exact: true }).first()).toHaveCSS('font-weight', '500');
   const scripts = page.locator('[data-section="scripts"]');
   await expect(scripts).toBeInViewport();
   // Opened, even though it was collapsed: no "Expand for full details" under it.

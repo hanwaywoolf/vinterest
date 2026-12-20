@@ -19,7 +19,7 @@ async function setup(context, page, extra = []) {
   }, extra);
   await page.goto(`${BASE}/?demo=1#mywines`);
 }
-const rowNames = (page) => page.locator('#root .mw-row').evaluateAll((els) => els.map((e) => e.querySelector('div[style*="font-weight: 600"]').textContent));
+const rowNames = (page) => page.locator('#root .mw-row').evaluateAll((els) => els.map((e) => e.querySelector('div[style*="font-weight: 500"]').textContent));
 
 test('search, filters, sort and grouping', async ({ context, page }) => {
   const errors = collectErrors(page);
@@ -149,7 +149,7 @@ test('status counts follow the type picked: White with no buy-again whites reads
 test('a name saved with its year in it shows without the year; the year stays on the line under it', async ({ context, page }) => {
   await setup(context, page, [{ name: 'Yeartest Reserva 2016', producer: 'Yeartest', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2016, rating: 92, times_consumed: 1, scanned_at: '2099-01-01T10:00:00Z', last_scanned: '2099-01-01T10:00:00Z' }]);
   const row = page.locator('#root .mw-row').filter({ hasText: 'Yeartest Reserva' });
-  await expect(row.locator('div[style*="font-weight: 600"]')).toHaveText('Yeartest Reserva');
+  await expect(row.locator('div[style*="font-weight: 500"]')).toHaveText('Yeartest Reserva');
   await expect(row).toContainText('2016');
   const names = await page.evaluate(() => [
     WineDNA.shownName({ name: 'Miloš Plavac 2017', vintage: 2017 }),

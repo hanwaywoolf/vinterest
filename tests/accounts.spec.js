@@ -421,7 +421,7 @@ test('delete the account from Profile: confirm, then the server deletes it and t
   expect(calls).toEqual(['Bearer acc-1', 'Bearer acc-1']);
   const left = await page.evaluate(() => [...Store.keys('vinterest_'), ...Store.keys('vinterest_', { session: true })]);
   // XP writes a fresh, empty record the moment the new start reads it; everything else is gone.
-  expect(left.filter((k) => k !== 'vinterest_xp_v3')).toEqual([]);
+  expect(left.filter((k) => k !== 'vinterest_xp_v3' && k !== 'vinterest_last_open' /* when the app was last opened (Signature's hello): written again as it restarts */)).toEqual([]);
   expect(await page.evaluate(() => [XPSystem.get().total, Account.signedIn()])).toEqual([0, false]);
   expect(errors.filter((e) => !e.includes('status of 502'))).toEqual([]);
 });

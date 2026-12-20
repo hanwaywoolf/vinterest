@@ -117,7 +117,10 @@ function Icon({n,sz=20,col=C.ink,style:s}){
    five tabs share the width of a small phone, and a wrapped label pushes the whole bar up. */
 function BottomNav({active, nav, showPro, dark}){
   // Under a dark screen (Home, the scan story) the bar is dark too, so the screen runs to the edge.
-  const bg=dark?'#161618':C.white, line=dark?'rgba(255,255,255,0.14)':C.line, on=dark?'#E05A74':C.cr, off=dark?'rgba(255,255,255,0.62)':C.mid;
+  // Signature (pwa-signature.js): the bar is the stage's black, the tab they're on white, labels small spaced capitals, Scan a white square.
+  const sig=dark&&typeof Signature!=='undefined'&&Signature.active;
+  const bg=sig?Signature.BG:dark?'#161618':C.white, line=dark?'rgba(255,255,255,0.14)':C.line, on=sig?'#FFFFFF':dark?'#E05A74':C.cr, off=dark?'rgba(255,255,255,0.62)':C.mid;
+  const lab=sig?{fontSize:'13px',letterSpacing:'0.03em',textTransform:'uppercase'}:{fontSize:'13px'};
   const homeActive=active==='home'||active==='scan';
   const cellarActive=active==='mywines';
   const learnActive=active==='learn'||active==='quiz'||active==='article';
@@ -128,29 +131,29 @@ function BottomNav({active, nav, showPro, dark}){
         {/* Home */}
         <div onClick={()=>nav('home')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="home" sz={22} col={homeActive?on:off}/>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:homeActive?600:400,color:homeActive?on:off,fontFamily:C.P}}>Home</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:homeActive?600:400,color:homeActive?on:off,fontFamily:C.P}}>Home</span>
         </div>
         {/* My Wines */}
         <div onClick={()=>nav('mywines')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="wine" sz={22} col={cellarActive?on:off}/>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:cellarActive?600:400,color:cellarActive?on:off,fontFamily:C.P}}>My Wines</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:cellarActive?600:400,color:cellarActive?on:off,fontFamily:C.P}}>My Wines</span>
         </div>
         {/* Scan FAB */}
         <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',paddingBottom:'max(env(safe-area-inset-bottom,9px),9px)'}} onClick={()=>nav('camera')}>
-          <div style={{width:54,height:54,borderRadius:27,background:C.cr,display:'flex',alignItems:'center',justifyContent:'center',marginTop:-20,boxShadow:`0 4px 22px ${C.cr}60`,border:`3px solid ${bg}`}}>
-            <Icon n="camera" sz={22} col="#fff"/>
+          <div style={sig?{width:52,height:52,background:'#FFFFFF',display:'flex',alignItems:'center',justifyContent:'center',marginTop:-14}:{width:54,height:54,borderRadius:27,background:C.cr,display:'flex',alignItems:'center',justifyContent:'center',marginTop:-20,boxShadow:`0 4px 22px ${C.cr}60`,border:`3px solid ${bg}`}}>
+            <Icon n="camera" sz={22} col={sig?Signature.INK:'#fff'}/>
           </div>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:600,color:on,fontFamily:C.P,marginTop:3}}>Scan</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:600,color:on,fontFamily:C.P,marginTop:3}}>Scan</span>
         </div>
         {/* Learn */}
         <div onClick={()=>nav('learn')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="book" sz={22} col={learnActive?on:off}/>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:learnActive?600:400,color:learnActive?on:off,fontFamily:C.P}}>Learn</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:learnActive?600:400,color:learnActive?on:off,fontFamily:C.P}}>Learn</span>
         </div>
         {/* WineDNA */}
         <div onClick={()=>nav('profile')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="brain" sz={22} col={profileActive?on:off}/>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:profileActive?600:400,color:profileActive?on:off,fontFamily:C.P}}>WineDNA</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:profileActive?600:400,color:profileActive?on:off,fontFamily:C.P}}>WineDNA</span>
         </div>
       </div>
     </div>
@@ -345,6 +348,8 @@ function Btn({children,primary,full,small,style:s,onClick}){
   const T=typeof useTheme==='function'?useTheme():null, dark=!!(T&&T.dark);
   // In Teams' look a button is the Teams button (TeamBtn in team-screens.jsx): square, hollow, spaced capitals.
   if(T&&T.flat&&typeof TeamBtn==='function') return <TeamBtn primary={primary} small={small} onClick={onClick} style={{...(full?{display:'flex',width:'100%'}:{}),...s}}>{children}</TeamBtn>;
+  // Signature (the dark stage): square, spaced capitals; the main one white (Signature.restyle turns the crimson fill), the other hollow.
+  if(dark&&typeof Signature!=='undefined'&&Signature.active) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:primary?C.cr:'transparent',color:primary?'#fff':T.ink,border:primary?'none':'1px solid rgba(255,255,255,0.45)',fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
   return <div onClick={onClick} style={{padding:small?'8px 14px':'12px 20px',borderRadius:12,background:primary?C.cr:dark?T.soft:C.white,color:primary?inkOn(C.cr):dark?T.ink:C.ink,border:primary?'none':`1px solid ${dark?T.line:C.line}`,fontFamily:C.P,fontSize:small?13:15,fontWeight:600,textAlign:'center',width:full?'100%':'auto',boxShadow:primary?`0 4px 16px ${C.cr}40`:'none',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
 }
 

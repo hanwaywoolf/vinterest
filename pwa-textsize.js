@@ -38,6 +38,11 @@ const TextSize = {
 TextSize._follow();
 
 function _h(type,props){
+  // The Signature look (pwa-signature.js), where the consumer app has it on: thin type, square boxes, white controls.
+  if(typeof type==='string'&&props&&props.style&&typeof Signature!=='undefined'&&Signature.active){
+    const st=Signature.restyle(props.style);
+    if(st!==props.style){ props={...props,style:st}; arguments[1]=props; }
+  }
   if(typeof type==='string'&&props&&props.style&&typeof props.style.fontSize==='number'){
     arguments[1]={...props,style:{...props.style,fontSize:TextSize.px(props.style.fontSize)}};
   }

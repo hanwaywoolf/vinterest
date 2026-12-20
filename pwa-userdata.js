@@ -135,6 +135,11 @@ const ReviewAsk = {
 
 const Device = {
   FORCE_MOBILE_KEY:'vinterest_force_mobile', DNA_COLLAPSE_KEY:'vinterest_dna_collapsed_v1',
+  /* My Wines as a shelf of bottles or a list (Signature), kept on this phone. Tests pin the list
+     (window.VINTEREST_WINES_VIEW, helpers.stubNetwork), which is where rows are edited and deleted. */
+  WINES_VIEW_KEY:'vinterest_wines_view',
+  winesView(){ try{ if(typeof window!=='undefined'&&window.VINTEREST_WINES_VIEW) return window.VINTEREST_WINES_VIEW; }catch(e){} return Store.get(this.WINES_VIEW_KEY)==='list'?'list':'shelf'; },
+  setWinesView(v){ Store.set(this.WINES_VIEW_KEY,v==='list'?'list':'shelf'); },
   forceMobile(){ return Store.get(this.FORCE_MOBILE_KEY)==='1'; },
   dnaCollapsed(){ return Store.getJSON(this.DNA_COLLAPSE_KEY,null); },
   setDnaCollapsed(v){ Store.setJSON(this.DNA_COLLAPSE_KEY,v); },
