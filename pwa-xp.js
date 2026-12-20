@@ -252,13 +252,6 @@ const XPSystem = {
           awards.push({label:'Blind Call rated',amount,bonus:true});}
           break;
 
-        case 'label_shot':
-          if(r.wineKey && !d.events.includes('label_'+r.wineKey)){
-            d.events.push('label_'+r.wineKey); d.total+=A.label_shot;
-            awards.push({label:'Clean label shot',amount:A.label_shot,bonus:true});
-          }
-          break;
-
         case 'track_complete':
           if(r.trackId && !d.events.includes('track_'+r.trackId)){
             d.events.push('track_'+r.trackId); d.total+=A.track_complete;

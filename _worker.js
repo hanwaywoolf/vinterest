@@ -380,11 +380,6 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleStt(request, env);
     }
-    if (url.pathname === "/bottle-photo") {
-      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
-      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
-      return handleBottlePhoto(request, env, ctx);
-    }
     if (url.pathname === "/claude") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -1852,119 +1847,6 @@ async function handlePriceSearch(payload, env, key, ctx) {
   if (!res) return json(200, { text: "", pending: true });
   if (res.error) return json(res.status || 502, { error: res.error, code: "anthropic_error" });
   return json(200, { text: await _signListings(env, res.text), cached: false });
-}
-
-/* ── A bottle's photo from the web (LabelShot.web in pwa-labelshot.js) ──
-   POST /bottle-photo {wine:{producer,name,vintage,region,country,type}}: for a bottle with no label
-   photo of the user's own (found by name, from a list or a shelf, or scanned before the app kept
-   them). One search for the wine's own product page (the producer's, else a shop's), every picture
-   on the pages found read here (JSON-LD, og:image, an <img> whose address or alt names the wine,
-   never a logo), and Claude Haiku 5.5 looks at each until one is, with high confidence, a bottle or
-   label of this wine. Haiku searches first; only when it finds nothing sure does the price search's
-   model (PRICE_MODEL) try once. The answer, found or not, is kept for every user in PRICE_CACHE
-   (BOTTLE_PHOTO_TTL_S, a miss BOTTLE_MISS_TTL_S), so a wine is searched once. Measured on 20 Dec
-   2026 over 12 bottles: about 2.3 cents a wine on Haiku, 8 on the fallback, a confident picture for
-   6 to 8 of 12; the year on the photo is the shop's, so the app never claims it is theirs.
-   BOTTLE_PHOTO=0 switches it off ({found:false}). */
-const BOTTLE_PHOTO_TTL_S = 180 * 86400, BOTTLE_MISS_TTL_S = 30 * 86400, BOTTLE_WAIT_MS = 25000, BOTTLE_LOOK_MAX = 6;
-function _pageImages(html, base, words) {
-  const out = [], add = (u) => { try { const a = new URL(String(u).trim().replace(/&amp;/g, "&"), base).href;
-    if (!/^https:/.test(a) || /\.svg(\?|$)|logo|icon|favicon|social|banner|sprite|placeholder|payment|badge|flag/i.test(a) || out.includes(a)) return; out.push(a); } catch (e) {} };
-  const ld = html.match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi) || [];
-  for (const block of ld) {
-    try {
-      const j = JSON.parse(block.replace(/^<script[^>]*>|<\/script>$/gi, ""));
-      const walk = (o) => { if (!o || typeof o !== "object") return; if (Array.isArray(o)) return o.forEach(walk);
-        if (/Product/i.test(String(o["@type"] || "")) && o.image) [].concat(o.image).forEach((i) => add(typeof i === "string" ? i : i && i.url));
-        Object.values(o).forEach((v) => typeof v === "object" && walk(v)); };
-      walk(j);
-    } catch (e) {}
-  }
-  for (const re of [/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)/gi, /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image/gi]) { let m; while ((m = re.exec(html))) add(m[1]); }
-  // Then any picture on the page whose address or alt text names the wine.
-  const imgs = html.match(/<img\b[^>]*>/gi) || [];
-  for (const tag of imgs) {
-    const src = (tag.match(/\b(?:data-src|src)=["']([^"']+)/i) || [])[1]; if (!src || /^data:/.test(src)) continue;
-    const alt = (tag.match(/\balt=["']([^"']*)/i) || [])[1] || "";
-    const hay = (src + " " + alt).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (words.some((w) => hay.includes(w))) add(src);
-  }
-  return out.slice(0, 6);
-}
-async function _bottlePhotoFind(env, w, model, usage) {
-  const vintage = /^(19|20)\d{2}$/.test(String(w.vintage || "")) ? String(w.vintage) : "";
-  const call = async (body) => {
-    const opts = modelOptions(body.model, "price_search", env);
-    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", ...(opts.betas.length ? { "anthropic-beta": opts.betas.join(",") } : {}) },
-      body: JSON.stringify({ ...opts.body, ...body }) });
-    const d = await r.json(); if (!r.ok) throw new Error((d && d.error && d.error.message) || "API error " + r.status);
-    usage.push({ model: body.model, usage: d.usage });
-    return d;
-  };
-  const prompt = `Find the web page that shows a product photo of this exact wine bottle: ${_clean(w.producer)} ${_clean(w.name)} ${vintage}. ${_clean(w.region)}, ${_clean(w.country, 40)}. ${_clean(w.type, 20)}.\n` +
-    `Best is the producer's own page for this wine, then a wine shop's product page for the ${vintage || "current"} vintage. Never a search engine, auction, review aggregator or image host.\n` +
-    `Return ONLY JSON, no markdown: {"pages":[{"url":"a page the search returned","kind":"producer|shop|other"}]} with up to 3 pages, best first: each a page about this one wine, never a category or list page.`;
-  const messages = [{ role: "user", content: prompt }];
-  let d;
-  for (let turn = 0; turn < 2; turn++) {
-    d = await call({ model, max_tokens: 1500, messages, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }] });
-    if (d.stop_reason !== "pause_turn") break;
-    messages.push({ role: "assistant", content: d.content });
-  }
-  const seen = new Set();
-  for (const b of d.content || []) if (b.type === "web_search_tool_result" && Array.isArray(b.content)) for (const r of b.content) { try { seen.add(new URL(r.url).href); } catch (e) {} }
-  const text = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
-  let parsed = {}; try { const m = text.match(/\{[\s\S]*\}/); parsed = m ? JSON.parse(m[0]) : {}; } catch (e) {}
-  const pages = (Array.isArray(parsed.pages) ? parsed.pages : []).filter((x) => x && seen.has(String(x.url))).slice(0, 3);
-  const words = `${w.producer || ""} ${w.name || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !/^(reserva|riserva|rouge|blanc|wine|domaine|bodegas|chateau)$/.test(x));
-  let looked = 0;
-  for (const pg of pages) {
-    let images = [];
-    try {
-      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 7000);
-      const r = await fetch(pg.url, { signal: ac.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; VinterestBot/1.0)", accept: "text/html" } });
-      clearTimeout(t);
-      images = _pageImages((await r.text()).slice(0, 1500000), pg.url, words);
-    } catch (e) { continue; }
-    for (const img of images) {
-      if (looked >= BOTTLE_LOOK_MAX) return null;
-      looked++;
-      try {
-        const c = await call({ model: "claude-haiku-5-5", max_tokens: 200, messages: [{ role: "user", content: [
-          { type: "image", source: { type: "url", url: img } },
-          { type: "text", text: `Is this a product photo of a bottle (or its label) of ${_clean(w.producer)} ${_clean(w.name)}? Read the label. Return ONLY JSON: {"bottle":true|false,"same_wine":true|false,"confidence":"high|medium|low","label_year":"the year printed on the label if readable, else null"}` }] }] });
-        const t2 = (c.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
-        const m = t2.match(/\{[\s\S]*?\}/); const v = m ? JSON.parse(m[0]) : {};
-        if (v.bottle && v.same_wine && v.confidence === "high") return { image: img, page: pg.url, label_year: /^(19|20)\d{2}$/.test(String(v.label_year || "")) ? String(v.label_year) : null };
-      } catch (e) {}
-    }
-  }
-  return null;
-}
-async function handleBottlePhoto(request, env, ctx) {
-  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
-  if (env.BOTTLE_PHOTO === "0" || !env.ANTHROPIC_API_KEY) return json(200, { found: false, off: true });
-  let p; try { p = await request.json(); } catch (e) { return json(400, { error: "Bad JSON" }); }
-  const w = (p && p.wine) || {};
-  if (!w.name) return json(400, { error: "wine.name needed", code: "invalid_bottle_photo" });
-  const v = /^(19|20)\d{2}$/.test(String(w.vintage || "")) ? String(w.vintage) : "nv";
-  const k = `photo:v1:${_slug(w.producer)}:${_slug(w.name)}:${v}`;
-  const hit = await priceCacheGet(env, k);
-  if (hit) { try { return json(200, { ...JSON.parse(hit), cached: true }); } catch (e) {} }
-  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests.", code: "rate_limited" });
-  const work = (async () => {
-    const usage = [];
-    let got = null;
-    try { got = await _bottlePhotoFind(env, w, "claude-haiku-5-5", usage); } catch (e) {}
-    if (!got) { try { got = await _bottlePhotoFind(env, w, env.PRICE_MODEL || "claude-sonnet-4-6", usage); } catch (e) {} }
-    const out = got ? { found: true, ...got, at: Date.now() } : { found: false, at: Date.now() };
-    await priceCachePut(env, k, JSON.stringify(out), got ? BOTTLE_PHOTO_TTL_S : BOTTLE_MISS_TTL_S);
-    return out;
-  })();
-  if (ctx && ctx.waitUntil) ctx.waitUntil(work.catch(() => {}));
-  const res = await Promise.race([work, new Promise((ok) => setTimeout(() => ok(null), BOTTLE_WAIT_MS))]);
-  return json(200, res || { pending: true });
 }
 
 /* The shops the search found the wine at (up to 3), for the Shop tab's "In shops now". A link is

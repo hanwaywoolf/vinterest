@@ -273,7 +273,7 @@ function ScanCardsScreen({nav,back,showPro}){
     WineHistory.track(wine);
     if(isNew&&source==='list') WineHistory.setScanIntent(wine.name,wine.vintage,'checking');
     // The grape and region open first: the "New grape" moment is written as the XP is awarded, and reads whether its quiz is open.
-    if(source==='camera'){ ScanFlow.unlockLearning(wine); ScanFlow.awardScanXP(wine); LabelShot.keep(wine); }
+    if(source==='camera'){ ScanFlow.unlockLearning(wine); ScanFlow.awardScanXP(wine); }
   },[wine,confirmed]);
 
   function applyEdit(patch){
@@ -514,7 +514,6 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
     <div aria-hidden="true" style={{position:'absolute',top:-40,left:0,right:0,height:300,background:`radial-gradient(ellipse at 50% 0%, ${_alpha(typeCol,T.dark?0.42:0.14)}, transparent 68%)`,pointerEvents:'none',animation:'scFade 1s ease both'}}/>
     <div className="sc-scroll" style={{flex:1,overflowY:'auto',padding:'16px 16px 28px',display:'flex',flexDirection:'column',gap:12,position:'relative'}}>
     {sigHero&&<SigHero wine={wine} n={existingRating>0?existingRating:match.pct} rated={existingRating>0} col={typeCol}/>}
-    {T.dark&&typeof Signature!=='undefined'&&Signature.active&&(scanData.source||'camera')==='camera'&&<LabelShotCard wine={wine} nav={nav}/>}
     <div style={{padding:'6px 2px 2px',...rise(0)}}>
       <WineIdentity wine={wine}/>
       <div style={{display:'flex',alignItems:'center',gap:10,marginTop:10,flexWrap:'wrap'}}>

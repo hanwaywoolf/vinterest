@@ -20,7 +20,6 @@ export const APP_SOURCES = [
   'pwa-winedna.js',
   'pwa-match.js',
   'pwa-scan.js',
-  'pwa-labelshot.js',
   'pwa-search.js',
   'pwa-prefs.js',
   'pwa-mywines.js',
