@@ -320,4 +320,4 @@ Vinterest Store has its own page on the internal site (Carey, 20 Dec 2026): `int
 - The other three catalogues (grocery, grocery colocate, wine boutique), and beer, ready-to-drink and cider.
 - Stock from a POS export, barcode scanning (the sheet has every UPC) and invoices.
 - A store's own account, and more than one store.
-- Ask Vinny, Vinny's notices, feedback by right click, a phone layout of its own, the internal page's block.
+- Ask Vinny, Vinny's notices, feedback by right click, a phone layout of its own. (The internal page has Store's own page since 20 Dec 2026.)
