@@ -380,6 +380,10 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleStt(request, env);
     }
+    if (url.pathname === "/bottle-photo-test") {
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleBottlePhotoTest(request, env, url);
+    }
     if (url.pathname === "/claude") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -1847,6 +1851,95 @@ async function handlePriceSearch(payload, env, key, ctx) {
   if (!res) return json(200, { text: "", pending: true });
   if (res.error) return json(res.status || 502, { error: res.error, code: "anthropic_error" });
   return json(200, { text: await _signListings(env, res.text), cached: false });
+}
+
+/* ── Trial: a bottle's photo from a web search (Carey, 20 Dec 2026) ──
+   POST /bottle-photo-test {wine:{producer,name,vintage,region,country,type}, model, check}: one search
+   for the wine's own product page (the producer's, else a shop's), then the page's own picture read
+   from it here (og:image, JSON-LD, twitter:image), never one the model wrote. With `check`, Claude
+   Haiku 5.5 looks at each picture and says whether it is this wine and which year its label shows.
+   Answers with the pictures and every call's usage, so a test can work out the cost. Preview
+   addresses only (a 404 on the live site), and nothing is stored: it is for measuring. */
+const PHOTO_TEST_MODELS = ["claude-sonnet-4-6", "claude-haiku-5-5", "claude-sonnet-5-5"];
+function _pageImages(html, base) {
+  const out = [], add = (u) => { try { const a = new URL(String(u).trim().replace(/&amp;/g, "&"), base).href; if (/^https:/.test(a) && !out.includes(a)) out.push(a); } catch (e) {} };
+  for (const re of [/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)/gi, /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image/gi,
+    /<meta[^>]+name=["']twitter:image["'][^>]*content=["']([^"']+)/gi, /<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)/gi]) {
+    let m; while ((m = re.exec(html))) add(m[1]);
+  }
+  const ld = html.match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi) || [];
+  for (const block of ld) {
+    try {
+      const j = JSON.parse(block.replace(/^<script[^>]*>|<\/script>$/gi, ""));
+      const walk = (o) => { if (!o || typeof o !== "object") return; if (Array.isArray(o)) return o.forEach(walk);
+        if (/Product/i.test(String(o["@type"] || "")) && o.image) [].concat(o.image).forEach((i) => add(typeof i === "string" ? i : i && i.url));
+        Object.values(o).forEach((v) => typeof v === "object" && walk(v)); };
+      walk(j);
+    } catch (e) {}
+  }
+  return out.slice(0, 4);
+}
+async function handleBottlePhotoTest(request, env, url) {
+  if (!/\.vinterest\.pages\.dev$/.test(url.hostname)) return json(404, { error: "Not found" });
+  if (!env.ANTHROPIC_API_KEY) return json(503, { error: "No key." });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests.", code: "rate_limited" });
+  let p; try { p = await request.json(); } catch (e) { return json(400, { error: "Bad JSON" }); }
+  const w = p.wine || {}, model = PHOTO_TEST_MODELS.includes(p.model) ? p.model : "claude-sonnet-4-6";
+  if (!w.name) return json(400, { error: "wine.name needed" });
+  const vintage = /^(19|20)\d{2}$/.test(String(w.vintage || "")) ? String(w.vintage) : "";
+  const call = async (body) => {
+    const opts = modelOptions(body.model, "price_search", env);
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", ...(opts.betas.length ? { "anthropic-beta": opts.betas.join(",") } : {}) },
+      body: JSON.stringify({ ...opts.body, ...body }) });
+    const d = await r.json(); if (!r.ok) throw new Error((d && d.error && d.error.message) || "API error " + r.status);
+    return d;
+  };
+  const usage = [];
+  const prompt = `Find the web page that shows a product photo of this exact wine bottle: ${_clean(w.producer)} ${_clean(w.name)} ${vintage || ""}. ${_clean(w.region)}, ${_clean(w.country, 40)}. ${_clean(w.type, 20)}.\n` +
+    `Best is the producer's own page for this wine, then a wine shop's product page for the ${vintage || "current"} vintage. Never a search engine, auction, review aggregator or image host.\n` +
+    `Return ONLY JSON, no markdown: {"pages":[{"url":"a page the search returned","kind":"producer|shop|other","vintage":"the year that page sells or shows, or null"}]} with up to 3 pages, best first.`;
+  let found = [], text = "";
+  try {
+    const messages = [{ role: "user", content: prompt }];
+    let d;
+    for (let turn = 0; turn < 2; turn++) {
+      d = await call({ model, max_tokens: 1500, messages, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }] });
+      usage.push({ step: "search", model, usage: d.usage });
+      if (d.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: d.content });
+    }
+    const seen = new Set();
+    for (const b of d.content || []) if (b.type === "web_search_tool_result" && Array.isArray(b.content)) for (const r of b.content) { try { seen.add(new URL(r.url).href); } catch (e) {} }
+    text = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+    const s = text.indexOf("{"), e = text.lastIndexOf("}");
+    const parsed = s >= 0 && e > s ? JSON.parse(text.slice(s, e + 1)) : {};
+    found = (parsed.pages || []).filter((x) => x && seen.has(String(x.url))).slice(0, 3);
+  } catch (err) { return json(200, { error: String(err.message || err), usage, text }); }
+  const pages = [];
+  for (const pg of found) {
+    try {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 7000);
+      const r = await fetch(pg.url, { signal: ac.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; VinterestBot/1.0)", accept: "text/html" } });
+      clearTimeout(t);
+      const html = (await r.text()).slice(0, 1500000);
+      pages.push({ ...pg, status: r.status, images: _pageImages(html, pg.url) });
+    } catch (err) { pages.push({ ...pg, error: String(err.message || err), images: [] }); }
+  }
+  if (p.check) {
+    for (const pg of pages) {
+      const img = pg.images[0]; if (!img) continue;
+      try {
+        const d = await call({ model: "claude-haiku-5-5", max_tokens: 200, messages: [{ role: "user", content: [
+          { type: "image", source: { type: "url", url: img } },
+          { type: "text", text: `Is this a photo of a bottle (or label) of ${_clean(w.producer)} ${_clean(w.name)}? Return ONLY JSON: {"bottle":true|false,"same_wine":true|false,"label_year":"the year printed on the label if readable, else null"}` }] }] });
+        usage.push({ step: "check", model: "claude-haiku-5-5", usage: d.usage });
+        const t2 = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+        try { pg.check = JSON.parse(t2.slice(t2.indexOf("{"), t2.lastIndexOf("}") + 1)); } catch (e) { pg.check = { raw: t2.slice(0, 200) }; }
+      } catch (err) { pg.check = { error: String(err.message || err) }; }
+    }
+  }
+  return json(200, { model, pages, usage });
 }
 
 /* The shops the search found the wine at (up to 3), for the Shop tab's "In shops now". A link is
