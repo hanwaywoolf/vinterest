@@ -84,7 +84,10 @@ const Signature = {
     }
     const r = st.borderRadius;
     if (typeof r === 'number' ? r > 0 && !(typeof st.width === 'number' && st.width === st.height && r >= st.width / 2 - 1) : (typeof r === 'string' && /\d/.test(r) && !/%/.test(r))) set('borderRadius', 0);
-    if (st.background === C.cr && /^(#fff|#ffffff|white)$/i.test(String(st.color || ''))){ set('background', '#FFFFFF'); set('color', this.INK); if (st.boxShadow) set('boxShadow', 'none'); }
+    // A filled control becomes a hairline: no solid blocks on the stage (Carey, 20 Dec 2026).
+    if (st.background === C.cr && /^(#fff|#ffffff|white)$/i.test(String(st.color || ''))){ set('background', 'transparent'); if (!st.border) set('border', '1px solid rgba(255,255,255,0.85)'); if (st.boxShadow) set('boxShadow', 'none'); }
+    // A white fill (a chosen chip, a white button) is a hairline too, its text white.
+    else if (/^(#fff|#ffffff|white)$/i.test(String(st.background || ''))){ set('background', 'transparent'); set('color', '#fff'); if (!st.border || /solid\s+(#fff|#ffffff|white)/i.test(String(st.border))) set('border', '1px solid rgba(255,255,255,0.85)'); if (st.boxShadow) set('boxShadow', 'none'); }
     return o || st;
   },
 

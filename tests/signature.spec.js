@@ -36,7 +36,7 @@ test('a signature is worked out from the wines they choose: the palette of their
   expect(got.red.depth).toBeGreaterThan(0.6);
 });
 
-test('the look reaches every element: square corners, thin large type, white controls; Paper white keeps the old look', async ({ context, page }) => {
+test('the look reaches every element: square corners, thin large type, hairline controls with no filled blocks; Paper white keeps the old look', async ({ context, page }) => {
   await user(context, page);
   await page.goto(`${BASE}/#home`);
   await expect(page.getByTestId('signature-stage')).toBeVisible();
@@ -45,13 +45,21 @@ test('the look reaches every element: square corners, thin large type, white con
     small: Signature.restyle({ fontWeight: 700, fontSize: 14 }),
     round: Signature.restyle({ width: 34, height: 34, borderRadius: 17 }),
     cta: Signature.restyle({ background: C.cr, color: '#fff', boxShadow: '0 4px 16px red' }),
+    chip: Signature.restyle({ background: '#fff', color: '#0F0F0F', border: '1.5px solid #fff' }),
     same: (() => { const s = { fontSize: 15, color: '#fff' }; return Signature.restyle(s) === s; })(),
   }));
   expect(st.box).toMatchObject({ borderRadius: 0, fontWeight: 200, letterSpacing: '-0.03em' });
   expect(st.small.fontWeight).toBe(500);
   expect(st.round.borderRadius).toBe(17);
-  expect(st.cta).toMatchObject({ background: '#FFFFFF', color: '#14080B', boxShadow: 'none' });
+  expect(st.cta).toMatchObject({ background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,0.85)', boxShadow: 'none' });
+  expect(st.chip).toMatchObject({ background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,0.85)' });
   expect(st.same).toBe(true);
+  // Scan is a tab like the rest, and no button is a solid block.
+  for (const s of ['home', 'mywines', 'learn']) {
+  await page.goto(`${BASE}/#` + s); await page.waitForTimeout(400);
+  const nav = await page.evaluate(() => [...document.querySelectorAll('#root *')].filter((e) => { const c = getComputedStyle(e); return c.backgroundColor === 'rgb(255, 255, 255)' && e.offsetWidth > 30 && e.offsetHeight > 30; }).length);
+  expect(nav, s + ' has a white block').toBe(0);
+  }
   // Light: no stage, and the rules are off.
   await page.evaluate(() => Settings.setTheme('light'));
   await expect(page.getByTestId('signature-stage')).toHaveCount(0);

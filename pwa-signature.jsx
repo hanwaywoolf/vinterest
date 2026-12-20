@@ -67,7 +67,7 @@ function HelloScreen({ facts, onGo, onShare }){
         </div>)}
       </div>
       <div className={a('sg-cta')} style={{marginTop:34,display:'flex',gap:10}}>
-        <div role="button" data-testid="hello-go" onClick={e=>{ e.stopPropagation(); onGo(); }} style={{flex:onShare?1.5:1,height:56,display:'flex',alignItems:'center',justifyContent:'center',background:'#fff',color:Signature.INK,fontSize:'13px',fontWeight:500,letterSpacing:'0.16em',cursor:'pointer'}}>LET'S GO</div>
+        <div role="button" data-testid="hello-go" onClick={e=>{ e.stopPropagation(); onGo(); }} style={{flex:onShare?1.5:1,height:56,display:'flex',alignItems:'center',justifyContent:'center',border:'1px solid rgba(255,255,255,0.85)',color:'#fff',fontSize:'13px',fontWeight:500,letterSpacing:'0.16em',cursor:'pointer',boxSizing:'border-box'}}>LET'S GO</div>
         {onShare&&<div role="button" data-testid="hello-share" onClick={e=>{ e.stopPropagation(); onShare(); }} style={{flex:1,height:56,display:'flex',alignItems:'center',justifyContent:'center',border:'1px solid rgba(255,255,255,0.45)',color:'#fff',fontSize:'13px',fontWeight:400,letterSpacing:'0.16em',cursor:'pointer',boxSizing:'border-box'}}>SHARE IT</div>}
       </div>
     </div>
