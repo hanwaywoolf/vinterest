@@ -323,7 +323,10 @@ test('Training: lessons, then rounds of what was missed and what is new, never a
   expect(Object.keys(learned['course:red'].read).length).toBe(3);
   // With no bank to hand the course asks the six written with it. A round of five, one missed: the miss is kept.
   await expect(page.getByTestId('retail-course-next')).toContainText('Learner: 6 right first time at The basics (0 so far)');
-  await page.getByTestId('retail-course-quiz').click(); const missed = await page.getByTestId('retail-quiz').getAttribute('data-qid'); await answer(page, false); for (let i = 0; i < 4; i++) await answer(page);
+  await page.getByTestId('retail-course-quiz').click();
+  // A round has the question at the top: the course's header steps aside while it runs.
+  await expect(page.getByTestId('retail-course-levels')).toHaveCount(0); await expect(page.getByTestId('retail-course-progress')).toHaveCount(0);
+  const missed = await page.getByTestId('retail-quiz').getAttribute('data-qid'); await answer(page, false); for (let i = 0; i < 4; i++) await answer(page);
   await expect(page.getByTestId('retail-quiz-end')).toContainText('4 of 5'); await expect(page.getByTestId('retail-quiz-left')).toContainText('The one you missed comes back');
   expect(Object.keys(learned['course:red'].right).length).toBe(4); expect(learned['course:red'].miss).toEqual({ [missed]: 1 }); expect(Object.keys(learned['course:red'].first).length).toBe(4);
   // The next round is only what is left: the one missed and the one not yet asked. It is never padded with known ones.

@@ -53,7 +53,7 @@ function _RStepGain({id,depth,before}){ const T=useTheme(), L=RetailLearn, s=L.s
 /* A round of questions, one at a time: four answers, the right one shown with why once they pick, then the next. */
 function _RQuiz({keyId,qs,done,course}){ const T=useTheme(), acc=_rAcc(), L=useRetailLearn(), [seed,setSeed]=React.useState(()=>Date.now()), was=React.useMemo(()=>course?L.level(course):0,[keyId,seed]), round=React.useMemo(()=>L.round(keyId,qs,L.ROUND,seed,!course),[keyId,seed]), [i,setI]=React.useState(0), [pick,setPick]=React.useState(null), [marks,setMarks]=React.useState([]), tally=marks.filter(Boolean).length, top=React.useRef(null);
   const start=React.useMemo(()=>{ if(!course) return null; const d=Math.min(L.DEPTHS,L.level(course)+1), st=L.step(course,d); return {d,first:st?st.first:0}; },[keyId,seed]);
-  React.useEffect(()=>{ if(top.current&&top.current.scrollIntoView) top.current.scrollIntoView({block:'nearest'}); },[i]);
+  React.useEffect(()=>{ if(top.current&&top.current.scrollIntoView) top.current.scrollIntoView({block:'start'}); },[i]);
   const q=round[i];
   const choose=n=>{ if(pick!=null) return; setPick(n); const right=n===q.a; setMarks(m=>[...m,right]); L.answer(keyId,q.id,right); };
   const next=()=>{ setPick(null); setI(i+1); };
@@ -103,13 +103,17 @@ function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course
   const P=L.courseProgress(id), s=L.state['course:'+id]||{read:{}}, col=c.kind?_rKindCol(T,c.kind):_rAcc(), qs=L.qsOf(id), ready=L.banked(id), left=L.left('course:'+id,qs);
   // Only the step being worked on has lessons on show, and only until each is marked Got it (Carey, 20 Dec 2026).
   const work=P.done?5:P.level+1, step=L.lessonStep(id), ls=step?L.lessonsAt(id,step):[], unread=ls.filter(l=>!s.read[l.id]);
+  // During a round the header steps aside, so a question sits at the top of a phone's screen (Carey, 20 Dec 2026).
+  if(quiz) return <div data-testid={'retail-course-'+id}>
+    <_RBack onClick={()=>setQuiz(false)}>{c.title}</_RBack>
+    <div style={{maxWidth:760}}><_RQuiz keyId={'course:'+id} qs={qs} course={id} done={()=>setQuiz(false)}/></div></div>;
   return <div data-testid={'retail-course-'+id}>
     <_RBack onClick={back}>Training</_RBack>
     <div data-cap style={{..._rCaps,color:col}}>{c.tier==='counter'?'For every wine':'The basics'}</div>
     <div style={{fontSize:26,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:4}}>{c.title}. <span style={{color:T.ink2}}>{c.line}</span></div>
     <div style={{marginTop:16}}><_RLevels level={P.level} col={col} testid="retail-course-levels"/></div>
     <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:10}} data-testid="retail-course-progress">{L.stepName(id,work)}{step?`: ${ls.length-unread.length} of ${ls.length} lessons read`:''} · {_rPlural(P.right,'question')} right</div>
-    {quiz?<div style={{marginTop:20,maxWidth:760}}><_RQuiz keyId={'course:'+id} qs={qs} course={id} done={()=>setQuiz(false)}/></div>:<>
+    <>
       <div data-testid="retail-course-ask" style={{marginTop:22,maxWidth:760,border:`1px solid ${_alpha(col,0.5)}`,background:`linear-gradient(120deg,${_alpha(col,0.12)},rgba(255,255,255,0.02) 70%)`,padding:'18px 20px',fontFamily:C.P}}>
         <div style={{fontSize:19,fontWeight:400,color:T.ink}}>What a customer would ask</div>
         <div style={{fontSize:15,color:T.ink2,lineHeight:1.5,marginTop:6}}>Five at a time: any you missed, mixed with new ones. They get harder as your level rises.</div>
@@ -117,7 +121,7 @@ function _RCourse({id,back}){ const T=useTheme(), L=useRetailLearn(), c=L.course
         <div style={{marginTop:14}}>{ready&&!left?<div data-testid="retail-course-all" style={{fontSize:15,color:T.ink2,lineHeight:1.5}}>You've answered every question here. New ones are added as people reach the end.</div>:<_RBtn primary disabled={!ready} testid="retail-course-quiz" onClick={()=>setQuiz(true)}>{!ready?'Getting the questions…':P.started&&P.right+Object.keys(s.miss||{}).length>0?'Carry on with the questions':'Start the questions'}</_RBtn>}</div></div>
       {unread.length>0&&<div data-testid="retail-lessons-step" data-step={step} style={{marginTop:22,maxWidth:760}}>
         <div data-cap style={{..._rCaps,color:col}}>Lessons for {L.stepName(id,step)}</div>
-        <div style={{display:'grid',gap:12,marginTop:10}}>{unread.map(l=><_RLesson key={l.id} l={l} n={ls.indexOf(l)} col={col} onRead={()=>L.read(id,l.id)}/>)}</div></div>}</>}
+        <div style={{display:'grid',gap:12,marginTop:10}}>{unread.map(l=><_RLesson key={l.id} l={l} n={ls.indexOf(l)} col={col} onRead={()=>L.read(id,l.id)}/>)}</div></div>}</>
   </div>; }
 
 /* How to sell one wine, on its own card and in the wine's drawer. */
@@ -141,15 +145,18 @@ function RetailCardLearn({w,learn}){ const T=useTheme(), L=useRetailLearn();
 /* One carried wine: its selling card, then its questions. */
 function _RWineLearn({sku,back,open}){ const T=useTheme(), L=useRetailLearn(), w=RetailCatalogue.get(sku), [quiz,setQuiz]=React.useState(false); if(!w||!L.bucket(w)) return <div><_RBack onClick={back}>Training</_RBack><div style={{fontSize:15,color:T.ink2,fontFamily:C.P}}>There is nothing to practice for this wine yet.</div></div>;
   const P=L.wineProgress(w), qs=L.wineQs(w), k=RetailCatalogue.kind(w);
+  if(quiz) return <div data-testid="retail-wine-learn">
+    <_RBack onClick={()=>setQuiz(false)}>{w.name}</_RBack>
+    <div style={{maxWidth:760}}><_RQuiz keyId={'wine:'+sku} qs={qs} done={()=>setQuiz(false)}/></div></div>;
   return <div data-testid="retail-wine-learn">
     <_RBack onClick={back}>Training</_RBack>
     <div data-cap style={{..._rCaps,color:_rKindCol(T,k)}}>How to sell it · {L.BUCKETS[L.bucket(w)].label}</div>
     <div style={{fontSize:26,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:4}}>{w.name}</div>
     <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8}} data-testid="retail-wine-progress">{P.done?'You can sell this one.':`${P.right} of ${P.qs} questions right`}</div>
-    <div style={{marginTop:20,maxWidth:760}}>{quiz?<_RQuiz keyId={'wine:'+sku} qs={qs} done={()=>setQuiz(false)}/>:<>
+    <div style={{marginTop:20,maxWidth:760}}><>
       <RetailSellCard w={w} open={open}/>
       <div style={{fontSize:12,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:10}}>Built from Vinny's reading of the wine's name and kind: our estimate, to be checked against the bottle.</div>
-      <div style={{marginTop:16,display:'flex',gap:10,flexWrap:'wrap'}}><_RBtn primary testid="retail-wine-quiz" onClick={()=>setQuiz(true)}>{P.done?'Practice again':P.started?'Carry on':'Practice this wine'}</_RBtn><_RBtn onClick={()=>open(sku)} testid="retail-wine-card">Open its card</_RBtn></div></>}</div>
+      <div style={{marginTop:16,display:'flex',gap:10,flexWrap:'wrap'}}><_RBtn primary testid="retail-wine-quiz" onClick={()=>setQuiz(true)}>{P.done?'Practice again':P.started?'Carry on':'Practice this wine'}</_RBtn><_RBtn onClick={()=>open(sku)} testid="retail-wine-card">Open its card</_RBtn></div></></div>
   </div>; }
 
 /* ---- The Training dashboard (Carey, 19 Dec 2026: the rings, picked from three mockups). A ring per course, a segment
