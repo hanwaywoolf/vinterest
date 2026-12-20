@@ -237,7 +237,7 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
   const ref=React.useRef(null), g=React.useRef(null), moved=React.useRef(false);
   const ACTIONS=144;
   const col=T.lift((typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[MyWines.type(w)])||C.cr);
-  const saved=MyWines.isSaved(w), fav=Favorites.has(w), flag=Regions.wineFlag(w), price=MyWines.price(w);
+  const saved=MyWines.isSaved(w), fav=Favorites.has(w), flag=Regions.wineFlag(w);
   const actionsRef=React.useRef(null);
   // The Edit/Delete buttons are hidden until the row moves, so they never tint the row's edges.
   function place(x,anim){
@@ -285,14 +285,13 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
         </div>
       </div>
       {w.times_consumed>1&&<span style={{fontSize:13,color:T.mid,fontFamily:C.P,flexShrink:0}}>×{w.times_consumed}</span>}
-      {/* The score (or Saved / Score it), with the price under it: what they paid, else the average. */}
+      {/* The rating (or Saved / Rate it), with no price under it (Carey, 20 Dec 2026). */}
       <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:2,flexShrink:0}}>
         {w.rating>0
           ?<RatingDot n={w.rating} size={40}/>
           :saved
             ?<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P}}>Saved</span>
             :<button onClick={e=>{ e.stopPropagation(); onScore(w); }} style={{border:`1px solid ${_alpha(cr,0.4)}`,background:T.crSoft,color:T.ink,borderRadius:20,padding:'5px 11px',fontSize:13,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>Rate it</button>}
-        {price&&<span className="mw-price" aria-label={price.label} style={{fontSize:13,color:price.paid?T.ink:T.mid,fontWeight:price.paid?600:400,fontFamily:C.P,whiteSpace:'nowrap'}}>{price.text}</span>}
       </div>
     </div>
   </div>;

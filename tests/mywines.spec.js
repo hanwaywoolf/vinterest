@@ -113,21 +113,12 @@ test('a favourite (the heart on the wine\'s screen) shows a red heart on its row
   expect(errors).toEqual([]);
 });
 
-test('each row shows its price under the rating: what they paid, else the average shop price', async ({ context, page }) => {
+test('a row shows no price under the rating', async ({ context, page }) => {
   const errors = collectErrors(page);
-  const w = (name, extra) => ({ name, producer: 'Test', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2019, rating: 91, times_consumed: 1, scanned_at: '2026-06-20T10:00:00Z', ...extra });
-  await setup(context, page, [
-    w('Paid Test Rioja', { price_usd: 18, shop_price: { amount: 14, code: 'GBP', source: 'estimate' }, price_paid: { amount: 22, code: 'GBP' } }),
-    w('Shop Test Rioja', { price_usd: 18, shop_price: { amount: 14, code: 'GBP', source: 'estimate' } }),
-    w('Bare Test Rioja', { price_usd: 0 }),
-  ]);
-  const root = page.locator('#root');
-  const row = (name) => root.locator('.mw-row', { hasText: name });
-  await expect(row('Paid Test Rioja').locator('.mw-price')).toHaveText('paid £22');
-  await expect(row('Paid Test Rioja').getByLabel('You paid £22')).toBeVisible();
-  await expect(row('Shop Test Rioja').locator('.mw-price')).toHaveText('avg £14');
-  await expect(row('Shop Test Rioja').getByLabel('Average shop price £14')).toBeVisible();
-  await expect(row('Bare Test Rioja').locator('.mw-price')).toHaveCount(0);
+  await setup(context, page, [{ name: 'Paid Test Rioja', producer: 'Test', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2019, rating: 91, times_consumed: 1, scanned_at: '2026-06-20T10:00:00Z', price_paid: { amount: 22, code: 'GBP' } }]);
+  const row = page.locator('#root .mw-row', { hasText: 'Paid Test Rioja' });
+  await expect(row.getByTestId('rating-dot')).toHaveText('91');
+  await expect(row).not.toContainText('£22');
   expect(errors).toEqual([]);
 });
 
