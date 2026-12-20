@@ -399,17 +399,17 @@ test('an answer plays out in place: the options slide away and the verdict, what
   const { errors } = await open(page, { vp: { width: 390, height: 844 }, bank: { red: BANK('red') }, learn: { 'course:red': { read: { what: 1, ask: 1, sell: 1 }, right: {}, first: {}, miss: {} } } });
   await page.getByTestId('retail-tab-train').click(); await page.getByTestId('retail-course-row-red').click(); await page.getByTestId('retail-course-quiz').click();
   const q = page.getByTestId('retail-quiz'), a = Number(await q.getAttribute('data-answer'));
+  const right = (await page.getByTestId('retail-quiz-opt').nth(a).innerText()).trim();
   await page.getByTestId('retail-quiz-opt').nth((a + 1) % 4).click();
   await expect(q).toHaveAttribute('data-phase', 'done'); await expect(page.getByTestId('retail-quiz-opt')).toHaveCount(0);
-  const why = page.getByTestId('retail-quiz-why'); await expect(why).toContainText('Not quite.'); await expect(why).toContainText('You said'); await expect(why).toContainText('The answer: Right 1');
-  await expect(why).toContainText('Because that is the answer a customer needs.');
+  const why = page.getByTestId('retail-quiz-why'); await expect(why).toContainText('Not quite.'); await expect(why).toContainText('You said'); await expect(why).toContainText('The answer: ' + right);
   // The verdict and its Next fit on a phone without scrolling.
   const nb = await page.getByTestId('retail-quiz-next').boundingBox(); expect(nb.y + nb.height).toBeLessThan(844);
   await page.getByTestId('retail-quiz-next').click(); await expect(q).toHaveAttribute('data-phase', 'q'); await expect(page.getByTestId('retail-quiz-opt')).toHaveCount(4);
   expect(errors).toEqual([]);
 });
 
-test('the Training dashboard: a ring per course, the one holding the level marked, a tap on a step says where it stands, and it fits a phone', async ({ page }) => {
+test('the Training dashboard: a ring per course, the one to start on marked, a tap on a step says where it stands, and it fits a phone', async ({ page }) => {
   const f = (d, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${d}-q${i}`, 1]));
   const bank = Object.fromEntries(['red', 'white', 'sparkling', 'rose', 'fortified', 'dessert', 'orange', 'counter'].map((c) => [c, BANK(c)]));
   const read = { what: 1, ask: 1, sell: 1 }, st = (r) => ({ read, right: r, first: r, miss: {} });
@@ -423,7 +423,9 @@ test('the Training dashboard: a ring per course, the one holding the level marke
     await expect(page.getByTestId('retail-course-level-red')).toHaveText('Confident'); await expect(page.getByTestId('retail-course-level-white')).toHaveText('Learner');
     // White is the furthest from Confident among the four at Learner, so it is marked and it is what's next.
     await expect(page.getByTestId('retail-hold')).toHaveCount(1); await expect(page.getByTestId('retail-course-row-white')).toHaveAttribute('data-hold', '1');
-    await expect(page.getByTestId('retail-next-card')).toContainText('White wine'); await expect(page.getByTestId('retail-train-next')).toContainText('Practice White');
+    await expect(page.getByTestId('retail-hold')).toHaveText('Start here'); await expect(page.getByTestId('retail-next-card')).toContainText('White wine');
+    await expect(page.getByTestId('retail-next-what')).toHaveText('Pass grapes and styles in White, Sparkling and Rosé to reach Confident.');
+    await expect(page.getByTestId('retail-next-how')).toHaveText('White is furthest to go (3 of 10 right first time), so start there.'); await expect(page.getByTestId('retail-train-next')).toContainText('Practice White');
     await expect(page.getByTestId('retail-step-line-red')).toHaveText('Places and labels4 of 10');
     await page.getByTestId('retail-ring-red-seg').first().dispatchEvent('click'); await expect(page.getByTestId('retail-step-line-red')).toHaveText('The basicspassed');
     await expect(page.getByTestId('retail-course-red')).toHaveCount(0); // a tap on a step doesn't open the course

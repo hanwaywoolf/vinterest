@@ -220,23 +220,28 @@ function _RTiles({B}){ return <div style={{display:'grid',gridTemplateColumns:'r
   <_RTile testid="retail-stat-wines" n={B.wines?`${B.learned}/${B.wines}`:'–'} label="Wines you can sell" sub={B.wines?null:'Tick wines in the catalogue to learn them.'}/></div>; }
 /* The one thing to do next, and why. */
 function _RNextCard({B,setAt}){ const T=useTheme(), acc=_rAcc(), g=B.gate, tgt=g?g.c:B.next, unread=tgt&&B.rows.find(r=>r.c.id===tgt.id&&r.P.read<r.P.lessons);
-  const why=unread?`Start with its ${_rPlural(unread.P.lessons,'short lesson')}, then the questions.`:g&&g.P.at?`${_rShort(g.c)} is holding your level: ${Math.min(g.P.at.first,g.P.at.need)} of ${g.P.at.need} right first time at ${RetailLearn.stepName(g.c.id,g.P.at.depth)}.`:'Every course is at Wine Master.';
+  /* Their level is the lowest of the four, so every course still at it is needed for the next; the one furthest to go is where to start. */
+  const names=B.first.filter(r=>B.behind.includes(r)).map(r=>_rShort(r.c)), list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0], at=g&&g.P.at, many=B.behind.length>1;
+  const what=g&&at&&B.nextName?`Pass ${RetailLearn.stepName(g.c.id,at.depth).replace(/^\w/,c=>c.toLowerCase())} in ${list} to reach ${B.nextName}.`:null;
+  const how=unread?(many?`${_rShort(tgt)} is furthest to go, so start there: its ${_rPlural(unread.P.lessons,'short lesson')}, then the questions.`:`Start with its ${_rPlural(unread.P.lessons,'short lesson')}, then the questions.`)
+    :at?(many?`${_rShort(g.c)} is furthest to go (${Math.min(at.first,at.need)} of ${at.need} right first time), so start there.`:`${Math.min(at.first,at.need)} of ${at.need} right first time so far.`):'Every course is at Wine Master.';
   const col=tgt&&tgt.kind?_rKindCol(T,tgt.kind):acc, gp=g&&g.P.at&&g.P.at.need?Math.min(1,g.P.at.first/g.P.at.need):0;
   return <div data-testid="retail-next-card" style={{border:`1px solid ${_alpha(col,0.5)}`,background:`linear-gradient(120deg,${_alpha(col,0.16)},rgba(255,255,255,0.02) 70%)`,padding:'18px 20px',fontFamily:C.P,display:'flex',gap:18,alignItems:'center',flexWrap:'wrap'}}>
     <div style={{flex:'1 1 260px',minWidth:0}}>
       <div data-cap style={{..._rCaps,color:col}}>{B.nextName?`Next: ${B.nextName}`:'Up next'}</div>
       <div style={{fontSize:20,fontWeight:400,color:T.ink,marginTop:6,lineHeight:1.3}}>{tgt?tgt.title:'All done'}</div>
-      <div style={{fontSize:14,color:T.ink2,marginTop:6,lineHeight:1.45}}>{why}</div>
+      {what&&<div data-testid="retail-next-what" style={{fontSize:15,color:T.ink,marginTop:6,lineHeight:1.45}}>{what}</div>}
+      <div data-testid="retail-next-how" style={{fontSize:14,color:T.ink2,marginTop:6,lineHeight:1.45}}>{how}</div>
       {!unread&&g&&g.P.at&&<div aria-hidden="true" style={{height:4,background:'rgba(255,255,255,0.12)',marginTop:12,maxWidth:360}}><div style={{height:4,width:gp*100+'%',background:col,transition:'width .4s'}}/></div>}
-      {B.behind.length>1&&<div style={{fontSize:13,color:T.mid,marginTop:10}}>Also at {B.name}: {B.behind.slice(1).map(r=>_rShort(r.c)).join(', ')}</div>}</div>
+      </div>
     {tgt&&<_RBtn primary testid="retail-train-next" onClick={()=>setAt({course:tgt.id})}>{unread?'Start':'Practice'} {_rShort(tgt)}</_RBtn>}</div>; }
 
-/* One of the four first courses as a big ring; the one holding the level back is marked. */
+/* One of the four first courses as a big ring; the one to start on is marked. */
 function _RCourseRing({r,hold,size,setAt}){ const T=useTheme(), L=RetailLearn, col=r.c.kind?_rKindCol(T,r.c.kind):_rAcc(), [tip,setTip]=React.useState(null), phone=size<130;
   const go=()=>setAt({course:r.c.id}), mark=r.P.done?null:r.P.level;
   return <div data-testid={'retail-course-row-'+r.c.id} data-hold={hold?'1':undefined} role="button" tabIndex={0} aria-label={`${r.c.title}: ${r.P.name}, ${r.P.level} of 5 steps`} onClick={go} onKeyDown={e=>{ if(e.key==='Enter') go(); }}
     style={{position:'relative',display:'flex',flexDirection:'column',alignItems:'center',gap:phone?8:10,cursor:'pointer',fontFamily:C.P,padding:phone?'26px 6px 14px':'30px 10px 18px',border:`1px solid ${hold?col:_rLine}`,background:hold?`linear-gradient(180deg,${_alpha(col,0.14)},rgba(255,255,255,0.02))`:'rgba(255,255,255,0.025)',boxShadow:hold?`0 0 24px ${_alpha(col,0.18)}`:'none',minWidth:0}}>
-    {hold&&<div data-pill data-testid="retail-hold" style={{position:'absolute',top:0,left:'50%',transform:'translate(-50%,-50%)',background:col,color:inkOn(col),..._rCaps,fontSize:'10px',letterSpacing:'0.08em',padding:'4px 9px',whiteSpace:'nowrap'}}>Holding your level</div>}
+    {hold&&<div data-pill data-testid="retail-hold" style={{position:'absolute',top:0,left:'50%',transform:'translate(-50%,-50%)',background:col,color:inkOn(col),..._rCaps,fontSize:'10px',letterSpacing:'0.08em',padding:'4px 9px',whiteSpace:'nowrap'}}>Start here</div>}
     <_RRing id={r.c.id} segs={r.steps.map(_rStepPct)} col={col} size={size} w={phone?10:12} mark={mark} testid={'retail-ring-'+r.c.id}
       tips={r.steps.map((_,i)=>_rStepLine(r,i))} onSeg={i=>setTip(t=>t===i?null:i)}>
       <div data-testid={'retail-course-level-'+r.c.id} style={{fontSize:phone?15:17,fontWeight:500,color:T.ink,lineHeight:1.15}}>{r.P.name}</div>
