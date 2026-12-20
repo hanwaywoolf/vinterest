@@ -281,12 +281,12 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           return <div data-testid="up-next">
             <div style={zoneLabel}>Up next</div>
             <div style={{display:'flex',flexDirection:'column',gap:8,marginTop:4}}>
-              {nextBest&&<div role="button" onClick={nextBest.action} className="qz-rise" style={{position:'relative',background:T.dark?_alpha(cr,0.14):T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`,borderRadius:16,padding:'14px 16px 14px 18px',cursor:'pointer',overflow:'hidden'}}>
-                <div style={{position:'absolute',left:0,top:0,bottom:0,width:4,background:cr}}/>
-                <div style={{fontSize:18,fontWeight:800,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{nextBest.title}</div>
-                <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:3}}>{nextBest.kind==='onramp'?`${nextBest.readTime} read · Beginner`:`Written for you · ${nextBest.stub.readTime||'a few minutes'}`}</div>
-                {why&&<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,marginTop:6,lineHeight:1.4}}>{why}</div>}
-                <div style={{display:'flex',justifyContent:'flex-end',marginTop:6}}><span style={{fontSize:15,fontWeight:700,color:cr,fontFamily:C.P}}>Read →</span></div>
+              {nextBest&&<div role="button" onClick={nextBest.action} className="qz-rise" style={{position:'relative',background:T.dark?_alpha(cr,0.14):C.crDeep,border:T.dark?`1px solid ${_alpha(cr,0.4)}`:'none',borderRadius:16,padding:'14px 16px 14px 18px',cursor:'pointer',overflow:'hidden'}}>
+                <div style={{position:'absolute',left:0,top:0,bottom:0,width:4,background:T.dark?cr:'rgba(255,255,255,0.55)'}}/>
+                <div style={{fontSize:18,fontWeight:800,color:T.dark?T.ink:'#fff',fontFamily:C.P,lineHeight:1.25}}>{nextBest.title}</div>
+                <div style={{fontSize:13,color:T.dark?T.mid:'rgba(255,255,255,0.72)',fontFamily:C.P,marginTop:3}}>{nextBest.kind==='onramp'?`${nextBest.readTime} read · Beginner`:`Written for you · ${nextBest.stub.readTime||'a few minutes'}`}</div>
+                {why&&<div style={{fontSize:14,color:T.dark?T.ink2:'rgba(255,255,255,0.88)',fontFamily:C.P,marginTop:6,lineHeight:1.4}}>{why}</div>}
+                <div style={{display:'flex',justifyContent:'flex-end',marginTop:6}}><span style={{fontSize:15,fontWeight:700,color:T.dark?cr:'#fff',fontFamily:C.P}}>Read →</span></div>
               </div>}
               {alsoRefresh&&row('refresh','bolt',T.amber,<>{alsoRefresh.region&&<Flag region={alsoRefresh.region} size={14} style={{marginRight:5}}/>}{alsoRefresh.label}</>,`Time for a refresher · ${alsoRefresh.fading} of ${alsoRefresh.total} answers fading`,'Refresh →',()=>_openLearn(alsoRefresh.learn,nav,showPro),{'data-testid':'refreshers'})}
               {alsoRegion&&row('region','map',cr,<><Flag region={alsoRegion} size={14} style={{marginRight:5}}/>{alsoRegion} quiz</>,(()=>{ const p=RegionQuizBank.get(alsoRegion)&&RegionQuizBank.progress(alsoRegion); return p&&p.correct>0?`${p.correct} of ${p.total} answered`:'5 questions a round'; })(),regionLoading===alsoRegion?'…':'Quiz →',()=>handleRegionTap(alsoRegion))}
@@ -1276,16 +1276,16 @@ function MasteryMapScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <span style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>Your Mastery</span>
       </div>
       <div ref={listRef} style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
-        <div style={T.dark?{background:_alpha(cr,0.16),border:`1px solid ${_alpha(cr,0.4)}`,boxShadow:`0 0 36px ${_alpha(cr,0.18)}`,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}:{background:_alpha(C.cr,0.06),border:`1px solid ${_alpha(C.cr,0.35)}`,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}}>
-          <div style={{fontSize:13,fontWeight:600,color:T.dark?'rgba(255,255,255,0.5)':T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Your wine knowledge</div>
-          <div style={{fontSize:32,fontWeight:800,color:T.ink,fontFamily:C.P}}>{m.overall}% <span style={{fontSize:16,fontWeight:600,color:T.dark?'rgba(255,255,255,0.6)':T.mid}}>{m.level}</span>
-            {prog&&prog.overall>0&&<span style={{fontSize:15,fontWeight:700,color:T.dark?'#7FD3A6':C.green,marginLeft:8}}>▲{prog.overall} in {prog.weeks} week{prog.weeks===1?'':'s'}</span>}</div>
-          <div style={{fontSize:14,color:T.dark?'rgba(255,255,255,0.65)':T.mid,fontFamily:C.P,lineHeight:1.5}}>Built from the articles you've read and the quizzes you've passed. Only studying and testing move it.</div>
-          {focus&&focus.score<100&&<div data-testid="mastery-focus" style={{marginTop:4,background:T.dark?'rgba(255,255,255,0.08)':_alpha(C.cr,0.06),borderRadius:12,padding:'12px 12px',display:'flex',flexDirection:'column',gap:6}}>
-            <div style={{fontSize:13,fontWeight:600,color:T.dark?'rgba(255,255,255,0.5)':T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Start here</div>
-            <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{focus.area&&focus.area.id==='regions'&&<Flag region={focus.label} size={16} style={{marginRight:6}}/>}{focus.label}</div>
-            <div style={{fontSize:14,color:T.dark?'rgba(255,255,255,0.75)':T.mid,fontFamily:C.P,lineHeight:1.45}}>{focus.why||`Your biggest gap, at ${focus.score}%.`}</div>
-            {focus.next&&<div role="button" onClick={()=>go(focus.next)} style={{fontSize:14,fontWeight:700,color:T.ink,fontFamily:C.P,cursor:'pointer',textDecoration:'underline',textUnderlineOffset:3}}>{focus.next.label} →</div>}
+        <div style={T.dark?{background:_alpha(cr,0.16),border:`1px solid ${_alpha(cr,0.4)}`,boxShadow:`0 0 36px ${_alpha(cr,0.18)}`,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}:{background:C.crDeep,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}}>
+          <div style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.72)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Your wine knowledge</div>
+          <div style={{fontSize:32,fontWeight:800,color:'#fff',fontFamily:C.P}}>{m.overall}% <span style={{fontSize:16,fontWeight:600,color:'rgba(255,255,255,0.72)'}}>{m.level}</span>
+            {prog&&prog.overall>0&&<span style={{fontSize:15,fontWeight:700,color:'#7FD3A6',marginLeft:8}}>▲{prog.overall} in {prog.weeks} week{prog.weeks===1?'':'s'}</span>}</div>
+          <div style={{fontSize:14,color:'rgba(255,255,255,0.72)',fontFamily:C.P,lineHeight:1.5}}>Built from the articles you've read and the quizzes you've passed. Only studying and testing move it.</div>
+          {focus&&focus.score<100&&<div data-testid="mastery-focus" style={{marginTop:4,background:'rgba(255,255,255,0.1)',borderRadius:12,padding:'12px 12px',display:'flex',flexDirection:'column',gap:6}}>
+            <div style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.72)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Start here</div>
+            <div style={{fontSize:16,fontWeight:700,color:'#fff',fontFamily:C.P}}>{focus.area&&focus.area.id==='regions'&&<Flag region={focus.label} size={16} style={{marginRight:6}}/>}{focus.label}</div>
+            <div style={{fontSize:14,color:'rgba(255,255,255,0.75)',fontFamily:C.P,lineHeight:1.45}}>{focus.why||`Your biggest gap, at ${focus.score}%.`}</div>
+            {focus.next&&<div role="button" onClick={()=>go(focus.next)} style={{fontSize:14,fontWeight:700,color:'#fff',fontFamily:C.P,cursor:'pointer',textDecoration:'underline',textUnderlineOffset:3}}>{focus.next.label} →</div>}
           </div>}
         </div>
 

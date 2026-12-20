@@ -297,14 +297,14 @@ function HomeScreen({nav, showPro, isTablet}){
         {/* Up next: one clear thing to do, two more under it */}
         {next.primary&&<div>
           <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,margin:'4px 2px 8px'}}>Up next</div>
-          <div role="button" onClick={()=>_openLearn(next.primary,nav,showPro)} style={T.dark?{background:_alpha(glow,0.16),border:`1px solid ${_alpha(glow,0.4)}`,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer',boxShadow:`0 0 36px ${_alpha(glow,0.18)}`}:{background:_alpha(C.cr,0.06),border:`1px solid ${_alpha(C.cr,0.35)}`,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
-            <div style={{width:46,height:46,borderRadius:12,background:T.dark?_alpha(glow,0.28):_alpha(C.cr,0.12),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={next.primary.icon||'book'} sz={21} col={T.dark?glow:C.cr}/></div>
+          <div role="button" onClick={()=>_openLearn(next.primary,nav,showPro)} style={T.dark?{background:_alpha(glow,0.16),border:`1px solid ${_alpha(glow,0.4)}`,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer',boxShadow:`0 0 36px ${_alpha(glow,0.18)}`}:{background:C.crDeep,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
+            <div style={{width:46,height:46,borderRadius:12,background:T.dark?_alpha(glow,0.28):'rgba(255,255,255,0.14)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={next.primary.icon||'book'} sz={21} col={T.dark?glow:'#fff'}/></div>
             <div style={{flex:1,minWidth:0}}>
-              {next.primary.progress&&<div style={{fontSize:12,fontWeight:600,color:T.dark?'rgba(255,255,255,0.5)':T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>{next.primary.progress}</div>}
-              <div style={{fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{next.primary.title}</div>
-              <div style={{fontSize:14,color:T.dark?'rgba(255,255,255,0.6)':T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:3}}>{next.primary.why}</div>
+              {next.primary.progress&&<div style={{fontSize:12,fontWeight:600,color:T.dark?'rgba(255,255,255,0.5)':'rgba(255,255,255,0.72)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>{next.primary.progress}</div>}
+              <div style={{fontSize:17,fontWeight:700,color:'#fff',fontFamily:C.P,lineHeight:1.3}}>{next.primary.title}</div>
+              <div style={{fontSize:14,color:T.dark?'rgba(255,255,255,0.6)':'rgba(255,255,255,0.78)',fontFamily:C.P,lineHeight:1.4,marginTop:3}}>{next.primary.why}</div>
             </div>
-            <Icon n="chevron" sz={14} col={T.dark?"rgba(255,255,255,0.4)":T.mid}/>
+            <Icon n="chevron" sz={14} col="rgba(255,255,255,0.55)"/>
           </div>
           {next.more.length>0&&<Card style={{padding:0,overflow:'hidden',marginTop:8}}>
             {next.more.map((m,i)=><div key={m.key} style={i===0?{marginTop:-1}:null}>{row(m.key,m.icon||'book',C.cr,m.title,m.why,()=>_openLearn(m,nav,showPro))}</div>)}

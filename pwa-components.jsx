@@ -1,7 +1,7 @@
 /* Vinterest PWA — Shared tokens, icons, primitives */
 
 const C = {
-  cr:'#8B1A2F', crL:'#B02440', crDim:'rgba(139,26,47,0.13)', crSoft:'rgba(139,26,47,0.07)',
+  cr:'#8B1A2F', crDeep:'#5E1121', crL:'#B02440', crDim:'rgba(139,26,47,0.13)', crSoft:'rgba(139,26,47,0.07)',
   ink:'#0F0F0F', ink2:'#3A3A3A', mid:'#8A8A8A', line:'#E8E8E8',
   bg:'#FAFAFA', white:'#FFFFFF', offWhite:'#F5F3F0',
   green:'#1E7B4B', greenBg:'#EAF7F0', amber:'#B06C00', amberBg:'#FFF4E0',
