@@ -20,6 +20,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 a { color: inherit; }
 h1, h2 { margin: 0; font-weight: 300; }
 p { margin: 0; }
+.art { display: block; line-height: 0; }
 em { font-style: normal; font-weight: 300; color: var(--lime); }
 small { font-size: .72em; color: var(--mute); font-weight: 400; }
 .muted { color: var(--mute); }
@@ -60,9 +61,11 @@ small { font-size: .72em; color: var(--mute); font-weight: 400; }
 .hero.palate { grid-template-columns: 1fr 140px; }
 .hero-radar .radar text { font-size: 8.5px; }
 .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
-.hero-bottles { display: flex; justify-content: center; align-items: flex-end; gap: 2px; margin: 22px -10px -30px; opacity: .95; }
-.hero-bottles svg { filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
-.hero-bottles svg:nth-child(odd) { transform: translateY(10px); }
+.hero-bottles { display: flex; justify-content: center; align-items: flex-end; gap: 4px; margin-top: 22px; padding-bottom: 2px; }
+/* Each bottle shrinks to fit a narrow phone rather than spilling past the card; every other one sits a little higher. */
+.hero-bottles .art { flex: 0 1 59px; min-width: 0; }
+.hero-bottles .art:nth-child(even) { transform: translateY(-8px); }
+.hero-bottles svg { width: 100%; height: auto; filter: drop-shadow(0 10px 12px rgba(0,0,0,.45)); }
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: var(--r-md); font-weight: 300; font-size: 14.5px; border: 1px solid var(--line2); transition: transform .12s, background .2s; }
