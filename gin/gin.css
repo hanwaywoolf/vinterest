@@ -61,11 +61,19 @@ small { font-size: .72em; color: var(--mute); font-weight: 400; }
 .hero.palate { grid-template-columns: 1fr 140px; }
 .hero-radar .radar text { font-size: 8.5px; }
 .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
-.hero-bottles { display: flex; justify-content: center; align-items: flex-end; gap: 4px; margin-top: 22px; padding-bottom: 2px; }
-/* Each bottle shrinks to fit a narrow phone rather than spilling past the card; every other one sits a little higher. */
+.hero-bottles { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin-top: 22px; padding: 0 6px; }
+/* Each bottle shrinks to fit a narrow phone rather than spilling past the card; all stand on one line, the shelf below. */
 .hero-bottles .art { flex: 0 1 59px; min-width: 0; }
-.hero-bottles .art:nth-child(even) { transform: translateY(-8px); }
-.hero-bottles svg { width: 100%; height: auto; filter: drop-shadow(0 10px 12px rgba(0,0,0,.45)); }
+.hero-bottles svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
+/* A wooden shelf the bottles stand on: a lit top edge, then the board's front with a little grain. */
+.shelf { position: relative; height: 16px; margin: -3px -4px 0; border-radius: 2px;
+  background:
+    linear-gradient(180deg, #c89a68 0, #b5865a 3px, #8a5e38 4px, #74492a 60%, #5c3920 100%),
+    #74492a;
+  box-shadow: 0 8px 14px rgba(0,0,0,.5), inset 0 -1px 0 rgba(0,0,0,.35); overflow: hidden; }
+.shelf::after { content: ""; position: absolute; inset: 4px 0 0; opacity: .35;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 1px, transparent 1px 7px, rgba(255,255,255,.06) 7px 8px, transparent 8px 19px); }
+.shelf.narrow { max-width: 220px; margin: -3px auto 22px; }
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: var(--r-md); font-weight: 300; font-size: 14.5px; border: 1px solid var(--line2); transition: transform .12s, background .2s; }
@@ -188,7 +196,8 @@ small { font-size: .72em; color: var(--mute); font-weight: 400; }
 .sec > p.small { padding: 0 20px; }
 .cov { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; font-size: 12.5px; color: var(--mute); }
 .empty { text-align: center; padding: 10px 28px; }
-.empty-art { display: flex; justify-content: center; align-items: flex-end; margin-bottom: 18px; }
+.empty-art { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+.empty-art svg { display: block; }
 .empty h2 { font: 300 26px/1.15 var(--serif); margin-bottom: 8px; }
 .empty p { margin: 0 auto 20px; max-width: 32ch; }
 .empty .hero-ctas { justify-content: center; }

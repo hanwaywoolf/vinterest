@@ -79,7 +79,8 @@ function GinDiscover({ go, ui, setUi }) {
         <h1>Find the gin<br/><em>you'll actually love.</em></h1>
         <p className="muted">Scan a bottle, a barcode or a bar menu. Rate what you drink and Ginterest learns your palate, then finds the next bottle and its perfect serve.</p>
         <div className="hero-ctas"><button className="btn primary" onClick={() => go('scan/label')}>Scan your first bottle</button><button className="btn ghost" onClick={() => go('learn')}>How gin tastes</button></div>
-        <div className="hero-bottles">{['hendricks', 'monkey-47', 'roku', 'bombay-sapphire', 'gin-mare'].map((id) => GinCatalogue.get(id)).filter(Boolean).map((g) => <GinArt key={g.id} gin={g} size={0.42}/>)}</div></div>}
+        <div className="hero-bottles" data-testid="gin-hero-bottles">{['hendricks', 'monkey-47', 'roku', 'bombay-sapphire', 'gin-mare'].map((id) => GinCatalogue.get(id)).filter(Boolean).map((g) => <GinArt key={g.id} gin={g} size={0.42}/>)}</div>
+        <div className="shelf" aria-hidden="true"/></div>}
     <div className="search"><span aria-hidden="true">⌕</span><input data-testid="gin-search" type="search" placeholder="Search gins, botanicals, countries" value={ui.query} autoComplete="off" onChange={(e) => setUi({ query: e.target.value })}/></div>
     <div className="chips">{['All', ...Object.keys(GinGuide.styles)].map((s) => <button key={s} className={'chip' + ((ui.style || 'All') === s ? ' on' : '')} onClick={() => setUi({ style: s })}>{s}</button>)}</div>
     {picks.length > 0 && !ui.query && <GinSection title="Picked for your palate"><GinScroller>{picks.map((p) => <GinTile key={p.gin.id} gin={p.gin} score={p.score} go={go}/>)}</GinScroller></GinSection>}
@@ -149,7 +150,7 @@ function GinShelfTab({ go }) {
   const shelf = GinShelf.gins(), pal = GinShelf.palate(), wish = GinShelf.wishlist();
   if (!shelf.length) return <div data-testid="gin-shelf">
     <header className="top"><h1 className="page">Your shelf</h1></header>
-    <div className="empty"><div className="empty-art">{['tanqueray', 'hendricks', 'roku'].map((id) => <GinArt key={id} gin={GinCatalogue.get(id)} size={0.5} fill={0.5}/>)}</div>
+    <div className="empty"><div className="empty-art">{['tanqueray', 'hendricks', 'roku'].map((id) => <GinArt key={id} gin={GinCatalogue.get(id)} size={0.5} fill={0.5}/>)}</div><div className="shelf narrow" aria-hidden="true"/>
       <h2>Start your home bar</h2><p className="muted">Scan a label or barcode, or search, to add the gins you own. Ginterest maps what you have and finds what's missing.</p>
       <div className="hero-ctas"><button className="btn primary" onClick={() => go('scan/barcode')}>Scan a barcode</button><button className="btn ghost" onClick={() => go('')}>Browse gins</button></div></div>
     {wish.length > 0 && <GinSection title="Wishlist"><GinScroller>{wish.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</GinScroller></GinSection>}

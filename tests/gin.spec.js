@@ -30,6 +30,10 @@ test('it opens on Discover with the whole catalogue, titled Ginterest, with no e
   await expect(page.getByTestId('gin-logo')).toHaveAttribute('aria-label', 'Ginterest');
   const n = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-catalogue.json'), 'utf8')).gins.length;
   await expect(page.getByTestId('gin-grid').getByTestId('gin-tile')).toHaveCount(n);
+  // The bottles under the headline stand on one line (the shelf), none cut off by the card.
+  const art = await page.evaluate(() => { const card = document.querySelector('.hero').getBoundingClientRect();
+    return [...document.querySelectorAll('[data-testid=gin-hero-bottles] svg')].map((s) => { const r = s.getBoundingClientRect(); return { bottom: Math.round(r.bottom), inside: r.bottom <= card.bottom && r.left >= card.left && r.right <= card.right }; }); });
+  expect(art.length).toBe(5); expect(new Set(art.map((b) => b.bottom)).size).toBe(1); expect(art.every((b) => b.inside)).toBe(true);
   // Search reaches botanicals as well as names.
   await page.getByTestId('gin-search').fill('cucumber');
   await expect(page.getByTestId('gin-grid').getByTestId('gin-tile')).toHaveCount(1);
