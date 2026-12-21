@@ -16,6 +16,7 @@ function GinHome({ go, ui }) {
       <div className="hero-ctas"><button className="btn primary" onClick={() => go('scan/label')}>Scan a gin</button><button className="btn ghost" onClick={() => go('discover')}>Discover</button></div>
     </div>
 
+    <GinInstall/>
     <button className="card link-card" data-testid="gin-home-dna" onClick={() => go('dna')}>
       <div className="card-h">Your GinDNA <span aria-hidden="true">›</span></div>
       {pal ? <><p className="big-line">You lean <GinLean pal={pal}/></p>

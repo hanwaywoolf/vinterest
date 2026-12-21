@@ -225,3 +225,23 @@ test('every catalogue gin has a complete profile and serve; every quiz question 
     expect(q.options.length, q.id).toBe(4); expect(new Set(q.options).size, q.id).toBe(4); expect(q.why, q.id).toBeTruthy();
   }
 });
+
+test('it installs to a home screen: a manifest with icons, an Install offer, and a reload onto a newer version', async ({ page }) => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist/gin/manifest.webmanifest'), 'utf8'));
+  expect(manifest).toMatchObject({ name: 'Ginterest', start_url: '/gin/', scope: '/gin/', display: 'standalone' });
+  for (const icon of manifest.icons) expect(fs.existsSync(path.join(ROOT, 'dist', icon.src)), icon.src).toBe(true);
+  expect(manifest.icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable')).toBe(true);
+  await open(page);
+  await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/gin/manifest.webmanifest');
+  // Chrome's offer shows the Install button, which opens Chrome's own sheet.
+  await expect(page.getByTestId('gin-install')).toHaveCount(0);
+  await page.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.__prompted = true; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); });
+  await page.getByTestId('gin-install-go').click();
+  expect(await page.evaluate(() => window.__prompted)).toBe(true);
+  // Back on screen with a newer build out, the page reloads onto it.
+  let served = 0;
+  await page.route('**/gin/version.json', (route) => { served++; return route.fulfill({ json: { v: 'newer-build' } }); });
+  const reloaded = page.waitForEvent('load');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await reloaded; expect(served).toBeGreaterThan(0);
+});

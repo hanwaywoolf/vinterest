@@ -30,7 +30,7 @@ for ch in WORD:
         for at, r, dx in holes:
             cy, rr = TOP - at * CAP, r * CAP
             d += f' M{cx + dx - rr:.1f} {cy:.1f}a{rr:.1f} {rr:.1f} 0 1 0 {2 * rr:.1f} 0a{rr:.1f} {rr:.1f} 0 1 0 {-2 * rr:.1f} 0Z'
-        i_box = cx
+        i_box = cx; i_path, i_x = d, x
     paths.append(d)
     x += g.width + TRACK
 width = x - TRACK
@@ -54,4 +54,11 @@ for tone, ink in (('dark', '#F2EFEA'), ('light', '#1F1F1F')):
            + ''.join(f'<circle cx="{b["cx"]}" cy="{b["cy"]}" r="{b["r"]}" fill="{JUNIPER}" opacity="{b["o"]}"/>' for b in art['bubbles'])
            + '</svg>\n')
     with open(os.path.join(ROOT, f'gin/logo-on-{tone}.svg'), 'w') as out: out.write(svg)
+# The app's icon (gin/icon.svg): the Tonic I alone with its two bubbles, on the app's near-black, inside a maskable icon's safe middle.
+ix0, ix1 = i_x + 56, i_x + 252; top_i = min(cy - r for _, cy, r, _ in dots); h = TOP - top_i; k = 370 / h
+tx, ty = 256 - k * ((ix0 + ix1) / 2 - 8), 256 - k * (top_i + h / 2)
+icon = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0a0f0e"/>'
+        f'<g transform="translate({tx:.1f} {ty:.1f}) scale({k:.4f})"><path fill="#F2EFEA" fill-rule="evenodd" d="{i_path}"/>'
+        + ''.join(f'<circle cx="{b["cx"]}" cy="{b["cy"]}" r="{b["r"]}" fill="#8c97ff" opacity="{b["o"]}"/>' for b in art['bubbles']) + '</g></svg>\n')
+with open(os.path.join(ROOT, 'gin/icon.svg'), 'w') as out: out.write(icon)
 print('wrote gin-logo.js and gin/logo-on-dark.svg, gin/logo-on-light.svg;', art['viewBox'])

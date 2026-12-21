@@ -441,6 +441,7 @@ export default {
       if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
       const headers = new Headers(res.headers);
       headers.set("Cache-Control", /\/gin\.(js|css)$/.test(url.pathname) && url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-store, must-revalidate");
+      if (url.pathname.endsWith(".webmanifest")) headers.set("Content-Type", "application/manifest+json");
       return new Response(res.body, { status: res.status, headers });
     }
     if (url.pathname === "/agency" || url.pathname.startsWith("/agency/")) {
