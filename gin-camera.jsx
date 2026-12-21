@@ -1,4 +1,4 @@
-/* Gintrest's camera and what it finds (docs/gintrest.md "Scanning"): the camera screen with its three modes (Bottle,
+/* Ginterest's camera and what it finds (docs/ginterest.md "Scanning"): the camera screen with its three modes (Bottle,
    Barcode, Bar menu), the gin a scan or search found, and a bar menu ranked for tonight. The reading itself is GinScan. */
 const GIN_MODES = [['label', 'Bottle', 'Fill the frame with the front label'], ['barcode', 'Barcode', 'Line up the barcode'], ['menu', 'Bar menu', 'Capture the gin section of the menu']];
 
@@ -83,7 +83,7 @@ function GinFound({ go, ui, setUi }) {
     <header className="top"><button className="icon-btn" onClick={() => go('scan/label', true)} aria-label="Scan again">←</button><span className="muted small">{r.confidence ? `${r.confidence}% sure` : ''}{r.source ? ' · via ' + r.source : ''}</span></header>
     <div className="found">
       <div className="found-art">{r.photo && /^(data:image\/|https:)/.test(r.photo) && <img src={r.photo} alt="Your photo"/>}<GinArt gin={g} size={0.8}/></div>
-      <div className="eyebrow">{r.known ? 'Matched' : 'New to Gintrest'}</div>
+      <div className="eyebrow">{r.known ? 'Matched' : 'New to Ginterest'}</div>
       <h1 className="d-name" data-testid="gin-found-name">{g.name}</h1>
       <p className="muted">{[g.style, g.country, g.abv && g.abv + '%'].filter(Boolean).join(' · ')}</p>
       {g.note && <p className="lede">{g.note}</p>}

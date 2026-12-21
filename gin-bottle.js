@@ -1,4 +1,4 @@
-/* Gintrest's bottle art (docs/gintrest.md "Bottle pictures"): a drawn bottle for every gin, from its `bottle` hints
+/* Ginterest's bottle art (docs/ginterest.md "Bottle pictures"): a drawn bottle for every gin, from its `bottle` hints
    (shape, glass, label, cap and ink colours) in data/gin-catalogue.json, so no brand photography ships. A gin with an
    `image` (a real product shot from a retailer's feed, or Open Food Facts after a barcode scan) shows that instead.
    GinBottle.svg returns markup with every value escaped; screens place it with dangerouslySetInnerHTML. */

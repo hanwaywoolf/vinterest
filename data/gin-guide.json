@@ -1,5 +1,5 @@
 {
- "note": "Gintrest's reference text (docs/gintrest.md): the flavour axes every gin is placed on, the styles, mixers and botanicals the Learn tab teaches, and the plan and shop links. The shop links are search links with a placeholder tag until affiliate programmes issue real ones.",
+ "note": "Ginterest's reference text (docs/ginterest.md): the flavour axes every gin is placed on, the styles, mixers and botanicals the Learn tab teaches, and the plan and shop links. The shop links are search links with a placeholder tag until affiliate programmes issue real ones.",
  "axes": [
   {
    "id": "juniper",
@@ -265,7 +265,7 @@
    "id": "amazon",
    "label": "Amazon",
    "url": "https://www.amazon.com/s?k={q}&tag={tag}",
-   "tag": "gintrest-20"
+   "tag": "ginterest-20"
   },
   {
    "id": "masterofmalt",

@@ -1,4 +1,4 @@
-/* Gintrest's screens (docs/gintrest.md). Markup and wiring only: what is on the shelf, matching, scanning and the
+/* Ginterest's screens (docs/ginterest.md). Markup and wiring only: what is on the shelf, matching, scanning and the
    catalogue live in gin-shelf.js, gin-match.js, gin-scan.js. Styles are classes in gin/gin.css. Every screen gets
    `go(route)` to move, and `toast(text)`. */
 
@@ -68,16 +68,16 @@ function GinDiscover({ go, ui, setUi }) {
     setAsking(false);
   };
   return <div data-testid="gin-discover">
-    <header className="top"><div className="wordmark" data-testid="gin-logo" aria-label="Gintrest">Gin<span>trest</span></div>
+    <header className="top"><div className="wordmark" data-testid="gin-logo" aria-label="Ginterest">Gin<span>terest</span></div>
       <button className="icon-btn" onClick={() => go('unlock')} aria-label="Lifetime access">{GinShelf.unlocked() ? '✦' : '◇'}</button></header>
     {pal ? <div className="hero palate" data-testid="gin-palate">
       <div><div className="eyebrow">Your palate</div><h1>You lean <em>{GinMatch.lean(pal)}</em></h1>
         <p className="muted">Built from {pal.basis} gin{pal.basis > 1 ? 's' : ''} you own or rated. Rate more and it sharpens.</p>
         <button className="btn ghost sm" onClick={() => go('match')}>See your matches</button></div>
       <div className="hero-radar"><GinRadar profile={pal.profile} size={200}/></div></div>
-    : <div className="hero intro"><div className="eyebrow">Welcome to Gintrest</div>
+    : <div className="hero intro"><div className="eyebrow">Welcome to Ginterest</div>
         <h1>Find the gin<br/><em>you'll actually love.</em></h1>
-        <p className="muted">Scan a bottle, a barcode or a bar menu. Rate what you drink and Gintrest learns your palate, then finds the next bottle and its perfect serve.</p>
+        <p className="muted">Scan a bottle, a barcode or a bar menu. Rate what you drink and Ginterest learns your palate, then finds the next bottle and its perfect serve.</p>
         <div className="hero-ctas"><button className="btn primary" onClick={() => go('scan/label')}>Scan your first bottle</button><button className="btn ghost" onClick={() => go('learn')}>How gin tastes</button></div>
         <div className="hero-bottles">{['hendricks', 'monkey-47', 'roku', 'bombay-sapphire', 'gin-mare'].map((id) => GinCatalogue.get(id)).filter(Boolean).map((g) => <GinArt key={g.id} gin={g} size={0.42}/>)}</div></div>}
     <div className="search"><span aria-hidden="true">⌕</span><input data-testid="gin-search" type="search" placeholder="Search gins, botanicals, countries" value={ui.query} autoComplete="off" onChange={(e) => setUi({ query: e.target.value })}/></div>
@@ -85,7 +85,7 @@ function GinDiscover({ go, ui, setUi }) {
     {picks.length > 0 && !ui.query && <GinSection title="Picked for your palate"><GinScroller>{picks.map((p) => <GinTile key={p.gin.id} gin={p.gin} score={p.score} go={go}/>)}</GinScroller></GinSection>}
     <GinSection title={ui.query ? <>Results <small>{list.length}</small></> : ui.style && ui.style !== 'All' ? ui.style : 'All gins'} testid="gin-grid">
       {list.length ? <div className="grid">{list.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</div> : <p className="muted pad">No gins match that yet.</p>}
-      {ui.query.trim().length > 2 && <button className="ask" data-testid="gin-ask" disabled={asking} onClick={ask}>{asking ? <><span className="spinner sm"/> Asking…</> : <><b>Can't see it?</b> Ask Gintrest to find “{ui.query}”</>}</button>}
+      {ui.query.trim().length > 2 && <button className="ask" data-testid="gin-ask" disabled={asking} onClick={ask}>{asking ? <><span className="spinner sm"/> Asking…</> : <><b>Can't see it?</b> Ask Ginterest to find “{ui.query}”</>}</button>}
     </GinSection>
   </div>;
 }
@@ -139,7 +139,7 @@ function GinDetail({ id, go, back, ui, setUi }) {
 
       <div className="card buy" ref={buyRef} data-testid="gin-buy"><div className="card-h">Find &amp; buy</div>
         {GinGuide.shops.map((s) => <a key={s.id} className="buy-row" target="_blank" rel="noopener sponsored" href={s.url.replace('{q}', q).replace('{tag}', s.tag)}><span>{s.label}</span><span aria-hidden="true">→</span></a>)}
-        <p className="muted small">Gintrest may earn a commission on purchases. Prices and stock are set by the retailer.</p></div>
+        <p className="muted small">Ginterest may earn a commission on purchases. Prices and stock are set by the retailer.</p></div>
     </div>
   </div>;
 }
@@ -150,7 +150,7 @@ function GinShelfTab({ go }) {
   if (!shelf.length) return <div data-testid="gin-shelf">
     <header className="top"><h1 className="page">Your shelf</h1></header>
     <div className="empty"><div className="empty-art">{['tanqueray', 'hendricks', 'roku'].map((id) => <GinArt key={id} gin={GinCatalogue.get(id)} size={0.5} fill={0.5}/>)}</div>
-      <h2>Start your home bar</h2><p className="muted">Scan a label or barcode, or search, to add the gins you own. Gintrest maps what you have and finds what's missing.</p>
+      <h2>Start your home bar</h2><p className="muted">Scan a label or barcode, or search, to add the gins you own. Ginterest maps what you have and finds what's missing.</p>
       <div className="hero-ctas"><button className="btn primary" onClick={() => go('scan/barcode')}>Scan a barcode</button><button className="btn ghost" onClick={() => go('')}>Browse gins</button></div></div>
     {wish.length > 0 && <GinSection title="Wishlist"><GinScroller>{wish.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</GinScroller></GinSection>}
   </div>;
@@ -232,7 +232,7 @@ function GinLearn({ go, back, sub, arg }) {
 function GinUnlock({ back, ui }) {
   const P = GinShelf.PLAN, [sure, setSure] = React.useState(false);
   return <div data-testid="gin-unlock"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header>
-    <div className="unlock"><div className="wordmark big">Gin<span>trest</span></div>
+    <div className="unlock"><div className="wordmark big">Gin<span>terest</span></div>
       {GinShelf.unlocked() ? <><h1>You're all set.</h1><p className="muted">Lifetime access is unlocked on this device.</p></> : <><h1>Lifetime access<br/><em>{P.price}</em></h1><p className="muted">{P.priceNote}</p></>}
       <ul className="feat"><li>Unlimited bottles on your shelf <span>(free: {P.freeShelf})</span></li><li>Unlimited bar-menu scans <span>(free: {P.freeMenuScans})</span></li><li>Label and barcode scanning</li><li>Palate matching and collection gaps</li><li>Botanical and style guide</li></ul>
       {!GinShelf.unlocked() && <><button className="btn primary wide" data-testid="gin-unlock-go" onClick={() => { GinShelf.unlock(); ui.toast('Lifetime access unlocked'); }}>Unlock for {P.price}</button><p className="muted small center">Prototype: this unlocks without payment.</p></>}

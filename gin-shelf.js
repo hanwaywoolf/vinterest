@@ -1,4 +1,4 @@
-/* Gintrest's catalogue and the drinker's own gins (docs/gintrest.md). Everything is kept on this device through
+/* Ginterest's catalogue and the drinker's own gins (docs/ginterest.md). Everything is kept on this device through
    GinDevice under one key, `gin_state_v1`; nothing goes to a server yet.
 
    GinCatalogue is the shipped catalogue (data/gin-catalogue.json) plus any gin Claude identified that isn't in it
@@ -54,7 +54,7 @@ const GinShelf = (() => {
     canScanMenu: () => s.unlocked || s.menuScans < PLAN.freeMenuScans,
     countMenuScan() { s.menuScans++; save(); },
     unlocked: () => !!s.unlocked,
-    /* Prototype: there is no payment yet, so this unlocks on the spot (docs/gintrest.md "Before launch"). */
+    /* Prototype: there is no payment yet, so this unlocks on the spot (docs/ginterest.md "Before launch"). */
     unlock() { s.unlocked = true; save(); },
     reset() { s = blank(); save(); },
   };

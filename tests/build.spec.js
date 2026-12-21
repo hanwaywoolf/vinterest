@@ -31,7 +31,7 @@ test('dist/app.js has no synchronous XHR and inlines every loader path', async (
   // Vinterest Store (dist/store/retail.js) carries the consumer app's files plus its own catalogue.
   const retail = fs.readFileSync(path.join(ROOT, 'dist/store/retail.js'), 'utf8');
   expect(retail).not.toContain('XMLHttpRequest');
-  // Gintrest (dist/gin/gin.js) carries only its own gin data and prompts, none of the wine app's.
+  // Ginterest (dist/gin/gin.js) carries only its own gin data and prompts, none of the wine app's.
   const gin = fs.readFileSync(path.join(ROOT, 'dist/gin/gin.js'), 'utf8');
   expect(gin).not.toContain('XMLHttpRequest');
   const inlined = assets(app), teamInlined = assets(team), sellerInlined = assets(seller), retailInlined = assets(retail), ginInlined = assets(gin);

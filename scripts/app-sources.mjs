@@ -103,7 +103,7 @@ export const SELLER_ALL = [...TEAM_ALL.filter((f) => f !== 'team-app.jsx').flatM
 export const RETAIL_SOURCES = ['retail-market.js', 'retail-catalogue.js', 'retail-cloud.js', 'retail-range.js', 'retail-around.js', 'retail-learn.js', 'retail-screens.jsx', 'retail-train.jsx', 'retail-app.jsx'];
 export const RETAIL_ALL = [...APP_SOURCES.filter((f) => f !== 'pwa-app.jsx').flatMap((f) => (f === 'pwa-store.js' ? [f, 'retail-store.js'] : [f])), ...RETAIL_SOURCES];
 
-// Gintrest (dist/gin/, docs/gintrest.md): a gin companion, the fifth app in this repo. It shares no wine code or data, so
+// Ginterest (dist/gin/, docs/ginterest.md): a gin companion, the fifth app in this repo. It shares no wine code or data, so
 // it carries only the platform helpers and the Claude bridge, then its own files; gin-store.js gives it its own loaders
 // and its own `gin_*` keys on the device.
 export const GIN_SOURCES = ['gin-store.js', 'gin-match.js', 'gin-shelf.js', 'gin-scan.js', 'gin-bottle.js', 'gin-screens.jsx', 'gin-camera.jsx', 'gin-app.jsx'];

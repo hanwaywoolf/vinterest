@@ -1,4 +1,4 @@
-/* Gintrest's scanning (docs/gintrest.md "Scanning"): a bottle's label, a barcode, a bar's gin list, or a name typed in
+/* Ginterest's scanning (docs/ginterest.md "Scanning"): a bottle's label, a barcode, a bar's gin list, or a name typed in
    search. Claude is called through /claude with purposes gin_label, gin_menu and gin_search (prompts/gin-*.txt). Every
    answer is parsed defensively and cleaned before a screen shows it or the shelf keeps it. */
 const GinScan = (() => {

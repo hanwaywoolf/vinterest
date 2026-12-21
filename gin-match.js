@@ -1,4 +1,4 @@
-/* Gintrest's matching (docs/gintrest.md "Matching"). No Claude call: it all runs on the device.
+/* Ginterest's matching (docs/ginterest.md "Matching"). No Claude call: it all runs on the device.
 
    Every gin is a point in a 9-number flavour space, the eight GinGuide axes (juniper, citrus, floral, herbal, spice,
    earthy, fruit, savoury, 0-10) plus sweetness. Similarity is cosine similarity after subtracting the catalogue's

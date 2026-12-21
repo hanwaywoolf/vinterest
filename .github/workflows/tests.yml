@@ -1,7 +1,7 @@
 # Runs the test suite on every pull request and on main:
 #   - agency: Agency's own tests alone, on a pull request whose title starts "Agency" (the other two are skipped).
 #   - store: Store's own tests alone, on a pull request whose title starts "Store" (the other jobs are skipped).
-#   - gin: Gintrest's own tests alone, on a pull request whose title starts "Gintrest" (the other jobs are skipped).
+#   - gin: Ginterest's own tests alone, on a pull request whose title starts "Ginterest" (the other jobs are skipped).
 #   - chrome: the whole suite (npm test), as on a developer's machine.
 #   - iphone-ipad: the layout checks on WebKit, Safari's engine, at iPhone SE, iPhone 15 Pro Max
 #     and iPad Pro 11 sizes, with a screenshot of every main screen kept as the "screens" artifact.
@@ -52,10 +52,10 @@ jobs:
         env:
           CI: '1'
           STORE_ONLY: '1'
-  # A pull request whose title starts "Gintrest" is Gintrest work (docs/gintrest.md): it runs Gintrest's own tests and
+  # A pull request whose title starts "Ginterest" is Ginterest work (docs/ginterest.md): it runs Ginterest's own tests and
   # the build check, nothing else. The whole suite still runs on main after the merge.
   gin:
-    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, 'Gintrest')
+    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, 'Ginterest')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -71,7 +71,7 @@ jobs:
           CI: '1'
           GIN_ONLY: '1'
   chrome:
-    if: github.event_name != 'pull_request' || !(startsWith(github.event.pull_request.title, 'Agency') || startsWith(github.event.pull_request.title, 'Store') || startsWith(github.event.pull_request.title, 'Gintrest'))
+    if: github.event_name != 'pull_request' || !(startsWith(github.event.pull_request.title, 'Agency') || startsWith(github.event.pull_request.title, 'Store') || startsWith(github.event.pull_request.title, 'Ginterest'))
     runs-on: ubuntu-24.04 # Playwright 1.56 has no build for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     steps:
@@ -86,7 +86,7 @@ jobs:
         env:
           CI: '1'
   iphone-ipad:
-    if: github.event_name != 'pull_request' || !(startsWith(github.event.pull_request.title, 'Agency') || startsWith(github.event.pull_request.title, 'Store') || startsWith(github.event.pull_request.title, 'Gintrest'))
+    if: github.event_name != 'pull_request' || !(startsWith(github.event.pull_request.title, 'Agency') || startsWith(github.event.pull_request.title, 'Store') || startsWith(github.event.pull_request.title, 'Ginterest'))
     runs-on: ubuntu-24.04 # Playwright 1.56 has no build for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     steps:

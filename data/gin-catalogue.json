@@ -1,5 +1,5 @@
 {
- "note": "Gintrest's gin catalogue (docs/gintrest.md). Flavour profiles are 0-10 editorial estimates from published botanical lists and common tasting notes, written for the first cut; a gin specialist reviews them before launch. ABV is the most common UK/EU figure. `bottle` drives the generated bottle art (gin-bottle.js); set `image` to use a real product shot.",
+ "note": "Ginterest's gin catalogue (docs/ginterest.md). Flavour profiles are 0-10 editorial estimates from published botanical lists and common tasting notes, written for the first cut; a gin specialist reviews them before launch. ABV is the most common UK/EU figure. `bottle` drives the generated bottle art (gin-bottle.js); set `image` to use a real product shot.",
  "gins": [
   {
    "id": "hendricks",

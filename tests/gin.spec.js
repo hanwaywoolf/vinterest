@@ -1,4 +1,4 @@
-// Gintrest (docs/gintrest.md): the gin companion at /gin/.
+// Ginterest (docs/ginterest.md): the gin companion at /gin/.
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
 
@@ -24,10 +24,10 @@ async function open(page, { answers = {}, state = null, at = '' } = {}) {
 }
 const shelfOf = (ids, ratings = {}) => ({ shelf: Object.fromEntries(ids.map((id, i) => [id, { addedAt: 1000 + i, fill: 1 }])), ratings: Object.fromEntries(Object.entries(ratings).map(([id, stars]) => [id, { stars, at: 1 }])) });
 
-test('it opens on Discover with the whole catalogue, titled Gintrest, with no errors', async ({ page }) => {
+test('it opens on Discover with the whole catalogue, titled Ginterest, with no errors', async ({ page }) => {
   const { errors } = await open(page);
-  await expect(page).toHaveTitle('Gintrest');
-  await expect(page.getByTestId('gin-logo')).toHaveAttribute('aria-label', 'Gintrest');
+  await expect(page).toHaveTitle('Ginterest');
+  await expect(page.getByTestId('gin-logo')).toHaveAttribute('aria-label', 'Ginterest');
   const n = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-catalogue.json'), 'utf8')).gins.length;
   await expect(page.getByTestId('gin-grid').getByTestId('gin-tile')).toHaveCount(n);
   // Search reaches botanicals as well as names.
@@ -48,7 +48,7 @@ test('a gin shows its perfect serve, and adding and rating it builds a palate th
   await expect(page.getByTestId('gin-fit')).toContainText('palate match');
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')));
   expect(Object.keys(kept.shelf)).toEqual(['hendricks']); expect(kept.ratings.hendricks.stars).toBe(5);
-  // Nothing outside Gintrest's own key is written.
+  // Nothing outside Ginterest's own key is written.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => !k.startsWith('gin_')))).toEqual([]);
   await page.getByTestId('gin-tab-discover').click();
   await expect(page.getByTestId('gin-palate')).toContainText('You lean');
@@ -95,7 +95,7 @@ test('a label photo is read by Claude (gin_label) and the gin goes on the shelf 
 test('a gin not in the catalogue is cleaned and kept as the drinker\'s own', async ({ page }) => {
   await open(page, { at: 'scan/label', answers: { gin_label: { matchId: null, confidence: 70, gin: { ...HEDGEROW, profile: { ...HEDGEROW.profile, juniper: 40 }, style: 'Space gin', name: '<b>Hedgerow Dry</b>' } } } });
   await page.getByTestId('gin-file').setInputFiles(PHOTO);
-  await expect(page.getByTestId('gin-found')).toContainText('New to Gintrest');
+  await expect(page.getByTestId('gin-found')).toContainText('New to Ginterest');
   await page.getByTestId('gin-keep').click();
   const g = await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')).custom[0]);
   expect(g.name).toBe('<b>Hedgerow Dry</b>'); // kept as text: React writes it as text, never markup

@@ -1,14 +1,14 @@
-/* Gintrest: where it keeps its data (docs/gintrest.md).
+/* Ginterest: where it keeps its data (docs/ginterest.md).
 
-   Gintrest is served from the same origin as the consumer app, /team/, /agency/ and /store/, but it carries none of their
-   code: GIN_ALL in scripts/app-sources.mjs is pwa-platform.js and claude-bridge.js, then Gintrest's own files. So it
-   has its own loaders for the build's inlined data, and its own way to the device, GinDevice, under Gintrest's own
+   Ginterest is served from the same origin as the consumer app, /team/, /agency/ and /store/, but it carries none of their
+   code: GIN_ALL in scripts/app-sources.mjs is pwa-platform.js and claude-bridge.js, then Ginterest's own files. So it
+   has its own loaders for the build's inlined data, and its own way to the device, GinDevice, under Ginterest's own
    keys (`gin_*`), so a consumer's wines or a restaurant at /team/ are never read or touched. */
 
 /* data/*.json and prompts/*.txt are inlined into the bundle as __VINTEREST_ASSETS__ (scripts/build.mjs), so these stay
    synchronous with no network request. The build fails on a path it can't resolve. */
 function _loadTextSync(path){
-  if(!Object.prototype.hasOwnProperty.call(__VINTEREST_ASSETS__,path)) throw new Error('[Gintrest] '+path+' was not inlined at build time');
+  if(!Object.prototype.hasOwnProperty.call(__VINTEREST_ASSETS__,path)) throw new Error('[Ginterest] '+path+' was not inlined at build time');
   return __VINTEREST_ASSETS__[path];
 }
 function _loadJSON(path){ return JSON.parse(_loadTextSync(path)); }
@@ -30,5 +30,5 @@ const GinDevice = (() => {
 function _ginFill(tpl, vars){ return tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? String(vars[k]) : m)); }
 
 /* The build compiles JSX to _h (scripts/build.mjs). The consumer app's _h scales inline font sizes by the reader's text
-   size (pwa-textsize.js); Gintrest sizes its text in gin/gin.css, so here it is plain React.createElement. */
+   size (pwa-textsize.js); Ginterest sizes its text in gin/gin.css, so here it is plain React.createElement. */
 function _h(){ return React.createElement.apply(React, arguments); }

@@ -1,4 +1,4 @@
-/* Gintrest's shell (docs/gintrest.md): a gin companion at /gin/. Tabs for Discover, Shelf, Match and Learn around a
+/* Ginterest's shell (docs/ginterest.md): a gin companion at /gin/. Tabs for Discover, Shelf, Match and Learn around a
    Scan button; a gin, the camera, a scan's result, a bar menu and the unlock open over them. The route is the page's
    hash (#/gin/hendricks), so the phone's back gesture and the in-app arrow both step back. Booted instead of the
    consumer app's shell (GIN_ALL in scripts/app-sources.mjs). */

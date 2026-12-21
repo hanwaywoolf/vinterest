@@ -1,4 +1,4 @@
-# Gintrest
+# Ginterest
 
 A fifth app in this repo, beside the consumer app, Teams, Agency and Store: a companion for gin drinkers. It is built
 to `dist/gin/` and served at `/gin/`. This is the first cut (Carey, 20 Dec 2026).
@@ -23,7 +23,7 @@ The name people see and the name in code are the same: files `gin-*`, modules `G
 
 ## How it is put together
 
-`GIN_ALL` in `scripts/app-sources.mjs` is `pwa-platform.js` and `claude-bridge.js`, then Gintrest's own files. It
+`GIN_ALL` in `scripts/app-sources.mjs` is `pwa-platform.js` and `claude-bridge.js`, then Ginterest's own files. It
 carries none of the wine app's code or data, so its bundle is about 300 KB.
 
 | File | What it holds |
