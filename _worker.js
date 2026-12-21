@@ -102,10 +102,10 @@ const CLAUDE_PURPOSE_LIMITS = {
   retail_read: 8192,       // scripts/retail-read.mjs — Vinny's reading of a wholesale catalogue's wines from their names: colour, grapes, region, style, flavours and what sells it (prompts/retail-read.txt)
   retail_questions: 8192,  // scripts/retail-questions.mjs — training questions for a kind of wine at one depth, for the shared bank (prompts/retail-questions.txt)
   retail_qcheck: 4096,     // scripts/retail-questions.mjs — those questions answered blind by a second reader, so one with a second right answer or a wrong fact is left out (prompts/retail-qcheck.txt)
-  // Ginterest (gin-*.js, docs/ginterest.md), a gin companion at /gin/, open while it's a prototype like the team purposes:
-  gin_label: 4096,         // gin-scan.js GinScan.label — a photo of a gin bottle or label -> the gin, its flavour profile and perfect serve (prompts/gin-label.txt)
-  gin_menu: 8192,          // gin-scan.js GinScan.menu — a photo of a bar's drinks menu -> every gin on it, with prices as printed (prompts/gin-menu.txt)
-  gin_search: 3072,        // gin-scan.js GinScan.byName — a gin typed by name, or named by a barcode's product -> the real gin it means (prompts/gin-search.txt)
+  // Ginterest (gin-*.js, docs/ginterest.md), a gin companion at /gin/, called only from the Worker's own /gin-api (handleGin):
+  gin_label: 4096,         // handleGin label — a photo of a gin bottle or label -> the gin, its flavour profile and perfect serve (prompts/gin-label.txt)
+  gin_menu: 8192,          // handleGin menu — a photo of a bar's drinks menu -> every gin on it, with prices as printed (prompts/gin-menu.txt)
+  gin_search: 3072,        // handleGin search and barcode — a gin typed by name, or named by a barcode's product -> the real gin it means (prompts/gin-search.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
 
@@ -365,6 +365,11 @@ export default {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleAgencyFetch(request, env);
+    }
+    if (url.pathname === "/gin-api") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleGin(request, env);
     }
     if (url.pathname === "/store-api") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -774,6 +779,165 @@ async function storePlace(q, postal, country) {
     catch (e) { return null; } finally { clearTimeout(t); } };
   return (q && await ask("q=" + encodeURIComponent(q))) || (postal && await ask("postalcode=" + encodeURIComponent(postal))) || null;
 }
+/* Ginterest (docs/ginterest.md): POST /gin-api. Every Claude call Ginterest makes goes through here, so the prompts are
+   the deployed ones (prompts/gin-*.txt) and never come from a browser, and so a gin that one scan identifies with high
+   confidence can be added to everyone's catalogue (gin_shared, migration 0031). Ops:
+     catalogue            the shared gins (live) and the barcodes tied to gins, for every device to merge in
+     label {image}        a bottle or label photo -> {gin, known, confidence, barcode, shared}
+     menu {image}         a drinks menu photo -> {items: [{raw, price, gin, known}]}
+     search {query}       a gin typed by name -> {gin, known, confidence} (never shared: typing isn't a scan)
+     barcode {code}       a barcode -> the gin tied to it, else Open Food Facts' product name identified by Claude,
+                          shared with its barcode when confident
+   A gin is shared when Claude is at least GIN_SHARE_CONFIDENCE sure from that one scan, it isn't already in the
+   catalogue (shipped or shared) by id or folded name, and its reading is complete (a name, a distillery, two or more
+   botanicals, a profile with a clear lead). Seen again, its count of scans goes up. Without Supabase the reading still
+   works and nothing is shared. */
+const GIN_SHARE_CONFIDENCE = 85;
+const GIN_STYLES = ["London Dry", "Contemporary", "Plymouth", "Old Tom", "Navy Strength", "Genever", "Flavoured", "Sloe"];
+const GIN_TONICS = ["Indian", "Light", "Mediterranean", "Elderflower", "Aromatic", "Half & half", "Soda", "Ginger ale", "None"];
+const GIN_AXES = ["juniper", "citrus", "floral", "herbal", "spice", "earthy", "fruit", "savoury"];
+const ginFold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const GIN_SCHEMA = `{"name":string,"distillery":string,"country":string,"style":${GIN_STYLES.map((s) => `"${s}"`).join("|")},"abv":number,"botanicals":string[],"profile":{${GIN_AXES.map((a) => `"${a}":0-10`).join(",")}},"sweet":0-10,"note":string,"serve":{"garnish":string,"tonic":${GIN_TONICS.map((s) => `"${s}"`).join("|")},"glass":string,"ratio":string}}`;
+
+/* A gin from Claude made safe to keep and show: every field typed and bounded. */
+function ginClean(o, fallback) {
+  o = o && typeof o === "object" ? o : {};
+  const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+  const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
+  const name = clip(o.name || fallback || "Unknown gin", 80), sv = o.serve && typeof o.serve === "object" ? o.serve : {};
+  return {
+    id: "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin"), name, distillery: clip(o.distillery, 80), country: clip(o.country, 40),
+    style: GIN_STYLES.includes(o.style) ? o.style : "Contemporary", abv: num(o.abv, 0, 79, 0) || null,
+    botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40)).filter(Boolean) : [],
+    profile: Object.fromEntries(GIN_AXES.map((a) => [a, Math.round(num(o.profile && o.profile[a], 0, 10, 0) * 10) / 10])),
+    sweet: Math.round(num(o.sweet, 0, 10, 1) * 10) / 10, note: clip(o.note, 200),
+    serve: { garnish: clip(sv.garnish || "Lemon peel", 80), tonic: GIN_TONICS.includes(sv.tonic) ? sv.tonic : "Indian", glass: clip(sv.glass || "Copa", 30), ratio: clip(sv.ratio || "1 : 3", 40) },
+  };
+}
+
+async function ginAsset(env, request, rel) {
+  const r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(new URL("/" + rel, request.url))) : null;
+  if (!r || !r.ok) throw new Error(`${rel} is missing from the deploy`);
+  return r.text();
+}
+
+/* One Claude call for Ginterest, on the model and settings its purpose gets everywhere else (modelFor, modelOptions). */
+async function ginAsk(env, purpose, content) {
+  const model = modelFor(purpose, env, false), opts = modelOptions(model, purpose, env, false);
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", ...(opts.betas.length ? { "anthropic-beta": opts.betas.join(",") } : {}) },
+    body: JSON.stringify({ model, max_tokens: thinkingCap(model, purpose, CLAUDE_PURPOSE_LIMITS[purpose]), messages: [{ role: "user", content }], ...opts.body }),
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data) throw Object.assign(new Error((data && data.error && data.error.message) || "Claude couldn't be reached."), { status: 502 });
+  if (data.stop_reason === "refusal") throw Object.assign(new Error("Claude couldn't read that one. Try another photo."), { status: 422 });
+  const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+  const m = text.match(/\{[\s\S]*\}/);
+  try { return JSON.parse(m ? m[0] : text); } catch (e) { throw Object.assign(new Error("Couldn't read the answer. Try again, or search by name."), { status: 502 }); }
+}
+
+async function handleGin(request, env) {
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) return json(413, { error: "That photo is too large.", code: "body_too_large" });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
+  const dbOn = !!(env.SUPABASE_URL && env.SUPABASE_SECRET_KEY);
+
+  // The catalogue as deployed plus what's been shared: ids and folded names, to match against and to tell Claude.
+  const known = async () => {
+    const shipped = JSON.parse(await ginAsset(env, request, "data/gin-catalogue.json")).gins;
+    let shared = [];
+    if (dbOn) { const r = await db(env, "gin_shared?status=eq.live&select=id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,scans&order=updated_at.desc&limit=2000"); if (r.ok) shared = await r.json(); }
+    const all = [...shipped, ...shared], byFold = new Map(all.map((g) => [ginFold(g.name), g]));
+    return { all, shared, byId: (id) => all.find((g) => g.id === id) || null, byName: (n) => byFold.get(ginFold(n)) || null, list: all.map((g) => `${g.id}=${g.name}`).join("; ") };
+  };
+  const image = () => {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.image || ""));
+    if (!m) throw Object.assign(new Error("Send a JPEG, PNG or WebP photo."), { status: 400 });
+    return { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } };
+  };
+  const confidence = (c) => { const n = Number(c); return Math.round(Math.max(0, Math.min(100, n <= 1 ? n * 100 : n))) || 0; };
+  const resolve = (k, o) => {
+    let gin = o.matchId ? k.byId(String(o.matchId)) : null;
+    if (!gin && o.gin && o.gin.name) gin = k.byName(o.gin.name);
+    return gin ? { gin, known: true } : { gin: ginClean(o.gin), known: false };
+  };
+  const strong = (g, c) => c >= GIN_SHARE_CONFIDENCE && g.name && !/unknown/i.test(g.name) && g.distillery && g.botanicals.length >= 2 && Math.max(...GIN_AXES.map((a) => g.profile[a])) >= 5;
+  // Shares a new gin (or counts another scan of one already shared). True when it is in everyone's catalogue now.
+  const share = async (k, g, c) => {
+    if (!dbOn || !strong(g, c)) return false;
+    const had = k.shared.find((s) => s.id === g.id);
+    if (had) { await db(env, `gin_shared?id=eq.${encodeURIComponent(g.id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ scans: (had.scans || 1) + 1, updated_at: new Date().toISOString() }) }); return true; }
+    const r = await db(env, "gin_shared?on_conflict=id", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ ...g, confidence: c }) });
+    return r.ok;
+  };
+  const tieBarcode = async (code, id, c) => {
+    if (!dbOn || !/^[0-9]{8,14}$/.test(code || "") || c < GIN_SHARE_CONFIDENCE) return false;
+    const r = await db(env, "gin_barcodes?on_conflict=code", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ code, gin_id: id }) });
+    return r.ok;
+  };
+  const prompt = async (file, vars) => (await ginAsset(env, request, file)).replace(/\{\{(\w+)\}\}/g, (m, key) => (key in vars ? String(vars[key]) : m));
+
+  try {
+    if (b.op === "catalogue") {
+      const k = await known();
+      let barcodes = [];
+      if (dbOn) { const r = await db(env, "gin_barcodes?select=code,gin_id&limit=20000"); if (r.ok) barcodes = await r.json(); }
+      return json(200, { gins: k.shared.map(({ scans, ...g }) => g), barcodes: Object.fromEntries(barcodes.map((x) => [x.code, x.gin_id])) });
+    }
+    if (b.op === "label") {
+      const k = await known(), img = image();
+      const o = await ginAsk(env, "gin_label", [img, { type: "text", text: await prompt("prompts/gin-label.txt", { catalogue: k.list, schema: GIN_SCHEMA }) }]);
+      const c = confidence(o.confidence), r = resolve(k, o), code = o.barcode ? String(o.barcode).replace(/\D/g, "") : null;
+      const shared = !r.known && await share(k, r.gin, c);
+      if (code && (r.known || shared)) await tieBarcode(code, r.gin.id, c);
+      return json(200, { ...r, confidence: c, barcode: code || null, shared });
+    }
+    if (b.op === "menu") {
+      const k = await known(), img = image();
+      const o = await ginAsk(env, "gin_menu", [img, { type: "text", text: await prompt("prompts/gin-menu.txt", { catalogue: k.list, schema: GIN_SCHEMA }) }]);
+      const items = (Array.isArray(o.items) ? o.items : []).slice(0, 40).map((it) => {
+        const raw = String(it.raw || (it.gin && it.gin.name) || "").slice(0, 120), r = resolve(k, { matchId: it.matchId, gin: it.gin || { name: raw } });
+        return { raw, price: it.price ? String(it.price).slice(0, 20) : null, ...r };
+      });
+      return json(200, { items });
+    }
+    if (b.op === "search") {
+      const query = String(b.query || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 120);
+      if (query.length < 2) return json(400, { error: "Type a gin's name." });
+      const k = await known(), o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query }));
+      return json(200, { ...resolve(k, o), confidence: confidence(o.confidence) });
+    }
+    if (b.op === "barcode") {
+      const code = String(b.code || "").replace(/\D/g, "");
+      if (!/^[0-9]{8,14}$/.test(code)) return json(400, { error: "A barcode is 8 to 14 digits." });
+      const k = await known();
+      if (dbOn) {
+        const r = await db(env, `gin_barcodes?code=eq.${code}&select=gin_id`);
+        const hit = r.ok ? (await r.json())[0] : null, gin = hit && k.byId(hit.gin_id);
+        if (gin) { db(env, `gin_barcodes?code=eq.${code}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: "{}" }).catch(() => {}); return json(200, { gin, known: true, confidence: 95, source: "Ginterest" }); }
+      }
+      let off = null;
+      try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,image_front_url`, { headers: { "user-agent": "Ginterest/1.0 (+https://vinterest.pages.dev/gin/)" } }); if (r.ok) { const j = await r.json(); if (j.status === 1) off = j.product; } } catch (e) {}
+      if (!off) return json(200, { gin: null });
+      const name = [off.brands, off.product_name].filter(Boolean).join(" ").slice(0, 120);
+      const image = /^https:\/\//.test(off.image_front_url || "") ? off.image_front_url : null;
+      const o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query: name.replace(/["\u0000-\u001f]+/g, " ") }));
+      const c = confidence(o.confidence), r = resolve(k, o);
+      if (c < 30) return json(200, { gin: null });
+      const shared = !r.known && await share(k, r.gin, c);
+      if (r.known || shared) await tieBarcode(code, r.gin.id, c);
+      return json(200, { ...r, confidence: c, source: "Open Food Facts", image, shared });
+    }
+    return json(400, { error: "Bad request." });
+  } catch (e) {
+    return json(e.status || 502, { error: e.message || "Something went wrong.", code: "gin_error" });
+  }
+}
+
 async function handleStore(request, env) {
   const users = agencyUsers(env);
   if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
@@ -1163,6 +1327,8 @@ async function handleClaude(request, env, ctx) {
   if (purpose !== "price_search" && !CLAUDE_PURPOSE_LIMITS[purpose]) {
     return json(400, { error: "Request must include a valid purpose.", code: "invalid_purpose" });
   }
+  // Ginterest's purposes run only inside /gin-api, on the deployed prompts (handleGin).
+  if (/^gin_/.test(purpose)) return json(400, { error: "Ginterest reads through /gin-api.", code: "invalid_purpose" });
   // Signed in: verified, metered for the week, and checked for Pro. Signed out: as before.
   const gate = await gateAccount(request, env, purpose);
   if (gate.response) return gate.response;

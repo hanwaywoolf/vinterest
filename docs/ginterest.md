@@ -1,67 +1,89 @@
 # Ginterest
 
-A fifth app in this repo, beside the consumer app, Teams, Agency and Store: a companion for gin drinkers. It is built
-to `dist/gin/` and served at `/gin/`. This is the first cut (Carey, 20 Dec 2026).
+A fifth app in this repo, beside the consumer app, Teams, Agency and Store: a companion for gin drinkers. Built to
+`dist/gin/` and served at `/gin/`. First cut 20 Dec 2026; second round (Carey's feedback) 21 Dec 2026.
 
 The name people see and the name in code are the same: files `gin-*`, modules `Gin*`, purposes `gin_*`.
 
-## What it does
+## The tabs
 
-- **Scanning.** One camera screen with three modes: Bottle (a label photo, read by Claude), Barcode (live where the
-  browser can read barcodes, or typed digits) and Bar menu (every gin on a drinks menu, ranked for the person).
-  Uploading a photo works wherever the camera doesn't.
-- **The shelf.** The gins at home, how full each bottle is, a wishlist, and bars showing which flavours the shelf
-  covers and where its gaps are.
-- **Rating.** One to five stars and a tasting note per gin. Ratings build the palate.
-- **Matching.** Neighbours (closest gins to one they like), Round out (bottles that fill the shelf's gaps and still
-  suit them) and For you (everything ranked against the palate).
-- **Learning.** A three-gin tasting flight built from the shelf, the flavour wheel, eight styles, 22 botanicals and
-  nine mixers, each botanical listing the gins that show it.
-- **Find and buy.** Shop links on every gin (placeholders until affiliate programmes issue real links and tags).
-- **One-time purchase.** The free plan keeps 8 bottles and reads 2 bar menus; lifetime access lifts both. The unlock
-  button is a stub with no payment yet.
+- **Home.** A shelf of five bottles with a hand that reaches in, lifts one out and sets another in its place. Until
+  the drinker owns five gins it shows five well-known ones and swaps in others from the catalogue; with exactly five
+  it shows theirs, still; with more than five it shows five of theirs and swaps in the rest. Then a card for each tab:
+  a GinDNA summary (opens GinDNA), Discover (some to try, some to buy), Learn (level, next quiz, reads picked for
+  them) and the shelf (what they have, what they could be missing).
+- **Discover.** Finding gins. Search by name, botanical or country; filter by flavour (with its drawing) and style.
+  Otherwise: gins like one they love (picked from their shelf, standing on a wooden shelf), For you (ranked for their
+  palate once they've rated enough, with "you lean" shown as pictures), Round out your shelf (a flavour the shelf is
+  missing, kept to gins that still suit them) and Something completely different. What was Match lives here.
+- **GinDNA.** Scan a gin comes first. Until three gins are rated it asks for ratings, with stars on each unrated bottle
+  on the shelf. Then, as WineDNA does: how well we know you, your rules (three things to do next time), your portrait
+  (a sentence, a row per flavour that opens to the gins strongest in it, the chart, dry to sweet), what you love and
+  what didn't work, your style, the botanicals in your favourites, and what to ask for at a bar. Then the shelf, on
+  wooden shelves, with its flavour coverage, and the wishlist.
+- **Learn.** The level (Curious, Sipper, Enthusiast, Connoisseur, Gin Expert, Master Distiller) and the next quiz;
+  seven courses, each with study cards and a quiz (what makes a gin, flavour profiles, botanicals, styles, tonic and
+  mixer pairings, garnish glass and serve, and perfect serves built from the catalogue); reads picked from their GinDNA;
+  the flavour wheel (tap a flavour for the gins that lead with it); the style picker; a drawing of where each botanical
+  grows (trees, shrubs, vines, herbs, flowers, underground, the sea, grain), each plant tappable; and tonics and mixers,
+  each opening to its leading brands, how they differ, and the gins served with it.
 
 ## How it is put together
 
-`GIN_ALL` in `scripts/app-sources.mjs` is `pwa-platform.js` and `claude-bridge.js`, then Ginterest's own files. It
-carries none of the wine app's code or data, so its bundle is about 300 KB.
+`GIN_ALL` in `scripts/app-sources.mjs` is Ginterest's own files, in load order:
 
 | File | What it holds |
 |---|---|
-| `gin-store.js` | Loaders for the inlined data, a plain `_h`, `GinDevice` (the device, `gin_*` keys), `_ginFill` for prompts |
-| `gin-match.js` | `GinGuide` (`data/gin-guide.json`), `GinMatch` (vectors, palate, neighbours, complements, flight, name matching, search), `GinBotanicals` |
-| `gin-shelf.js` | `GinCatalogue` (the shipped catalogue plus kept custom gins) and `GinShelf` (everything the person keeps, in `gin_state_v1`) |
-| `gin-scan.js` | `GinScan`: `label`, `menu`, `byName` (Claude), `barcode` (learned scans, then Open Food Facts), `watch` (live barcodes), `shrink` |
+| `gin-store.js` | Loaders for the inlined data, a plain `_h`, `GinDevice` (the device, `gin_*` keys), `_ginFill` |
+| `gin-match.js` | `GinGuide` (`data/gin-guide.json`), `GinMatch` (vectors, palate, neighbours, complements, different, search), `GinBotanicals` |
+| `gin-scan.js` | `GinScan`: `clean` (every gin from the server checked again), barcode lookup order, live barcodes, `shrink` |
+| `gin-cloud.js` | `GinCloud`: the Worker's `/gin-api`, and the shared gins and barcodes kept on the device (`gin_shared_v1`) |
+| `gin-shelf.js` | `GinCatalogue` (shipped + shared + this device's own) and `GinShelf` (everything personal, `gin_state_v1`) |
+| `gin-dna.js` | `GinDNA`: the palate (three ratings first), portrait, rules, loves, styles, botanicals, the bar order, the shelf's gap |
+| `gin-learn.js` | `GinLearn`: courses, rounds of five, XP and levels, mastery, what to suggest, reads |
 | `gin-bottle.js` | `GinBottle.svg`: the drawn bottle for a gin |
-| `gin-screens.jsx` | Discover, a gin, the shelf, Match, Learn, the unlock, and the small pieces they share |
-| `gin-camera.jsx` | The camera screen, what a scan found, and a bar menu ranked for tonight |
-| `gin-app.jsx` | The shell: hash routes, tabs, toast |
-| `gin/index.html`, `gin/gin.css`, `gin/icon.svg` | The page, its stylesheet and icon (copied by `buildGin`) |
+| `gin-logo.js` | The wordmark's outlines (generated by `scripts/gin-logo.py`) |
+| `gin-ui.jsx` | Shared pieces: the logo, flavour icons, bottles, the wooden shelf and its hand, chart, stars, tiles, rows |
+| `gin-home.jsx`, `gin-discover.jsx`, `gin-dnatab.jsx`, `gin-learnscreens.jsx`, `gin-camera.jsx` | The screens |
+| `gin-app.jsx` | The shell: hash routes, tabs, toast, the shared catalogue's sync |
 
-Data is `data/gin-catalogue.json` (45 gins) and `data/gin-guide.json` (axes, styles, tonics, botanicals, the plan,
-shop links). Claude is called through the Worker's `/claude` with purposes `gin_label`, `gin_menu` and `gin_search`
-(`prompts/gin-label.txt`, `gin-menu.txt`, `gin-search.txt`), open while it's a prototype like Store's.
+Data: `data/gin-catalogue.json` (45 gins), `data/gin-guide.json` (axes, styles, tonics with brands, botanicals with how
+they grow, the plan, shop links) and `data/gin-learn.json` (levels, courses, lessons, questions).
 
-## Matching
+## The shared catalogue
 
-Every gin is nine numbers: juniper, citrus, floral, herbal, spice, earthy, fruit and savoury (0-10), plus sweetness at
-0.7 weight. Similarity is cosine similarity after subtracting the catalogue's average, shown as 0-100. The palate is a
-blend of the shelf (each bottle a mild liking) and ratings (4-5 stars pull toward a gin, 1-2 push away). It all runs
-on the device, so it costs nothing per use.
+Every Claude call Ginterest makes goes through the Worker's `POST /gin-api` (`handleGin` in `_worker.js`), on the
+deployed prompts, never ones from a browser; `/claude` refuses the `gin_*` purposes.
 
-## Bottle pictures
+| Op | Does |
+|---|---|
+| `catalogue` | The shared gins (`status = 'live'`) and the barcodes tied to gins, for every device to merge in |
+| `label` | A bottle photo read by Claude (`gin_label`); shares the gin if it qualifies, and ties its barcode |
+| `menu` | A drinks menu photo read by Claude (`gin_menu`); never shares (a line on a menu isn't a confident reading) |
+| `search` | A name typed in Discover (`gin_search`); never shares |
+| `barcode` | A barcode: a tied gin answers with no reading; else Open Food Facts' product name, identified by Claude, shared with its barcode if it qualifies |
 
-Each gin's bottle is drawn from its `bottle` hints (shape, glass, label, cap and ink colours), so no brand photography
-ships and nothing is scraped. A gin with an `image` shows that instead: a retailer's product feed, or the Open Food
-Facts front image after a barcode scan.
+A reading is shared with everyone when Claude is at least `GIN_SHARE_CONFIDENCE` (85) sure from that one scan, the gin
+isn't already in the catalogue (shipped or shared, by id or folded name) and the reading is complete: a name, a
+distillery, two or more botanicals and a clear lead flavour (5 or more). It goes into `gin_shared`, and its barcode,
+when read, into `gin_barcodes` (migration `0031`; row-level security on, revoked from `anon` and `authenticated`, so
+only the Worker reads and writes them). Seen again, a shared gin's `scans` goes up. A reading that doesn't qualify is
+kept on that device only, and the app says so. Setting a row's `status` to `hidden` takes it out of everyone's
+catalogue without deleting it. Without Supabase configured, everything still reads and nothing is shared.
+
+## Logo
+
+GINTEREST in Poppins 800 caps, tight spacing, ink `#F2EFEA` on dark and `#1F1F1F` on light, drawn as outlines. The I
+has four round bubbles knocked out of its stem (at 17, 37, 60 and 82% of the cap height, alternating either side) and
+two juniper bubbles (`#4A5A9A`) above it, the larger acting as its dot. `python3 scripts/gin-logo.py` regenerates
+`gin-logo.js` and `gin/logo-on-dark.svg` / `-on-light.svg` (needs `fonttools` and `brotli`).
 
 ## Before launch
 
-- **Catalogue accuracy.** The flavour profiles and perfect serves are editorial estimates written for the first cut.
-  A gin specialist reviews them: every recommendation depends on them.
-- **Barcodes.** None ship. They are learned from confirmed scans and looked up on Open Food Facts. Verified EANs from
-  partners can be added per gin as `barcodes: [...]`.
-- **Payment.** Wire the unlock to a one-time purchase (RevenueCat in the native apps, as `docs/revenuecat.md`
-  describes for Pro, or a web checkout) and check it server-side.
+- **Accuracy.** Flavour profiles, perfect serves and the tonic brand notes are editorial first drafts. A gin
+  specialist reviews them: every recommendation depends on them.
+- **Shared gins.** Review what scans add (a list on the internal page would do it), with `hidden` for any that are wrong.
+- **Payment.** Wire the unlock to a one-time purchase and check it server-side.
 - **Shop links.** Replace the search links and tag in `data/gin-guide.json` `shops` with the affiliate links issued.
 - **A domain**, and the Worker's handling of it, as vinterest.store has.
+- **The database migration** `0031_gin_shared.sql` has to be applied to the live Supabase project before sharing works.

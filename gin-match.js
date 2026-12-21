@@ -49,6 +49,14 @@ const GinMatch = (() => {
     /* "floral and citrus": the palate's two strongest axes. */
     lean(pal) { return [...GIN_AXES].sort((a, b) => pal.profile[b.id] - pal.profile[a.id]).slice(0, 2).map((a) => a.label.toLowerCase()).join(' and '); },
 
+    /* The catalogue's average profile, by axis. */
+    average() { return Object.fromEntries(KEYS.map((k, i) => [k, mean ? mean[i] : 5])); },
+    /* Completely different: the gins least like a palate (or a gin), for stepping outside what they know. */
+    different(pal, gins, exclude = new Set(), n = 6) {
+      if (!pal) return [];
+      const pv = vec(pal);
+      return gins.filter((g) => !exclude.has(g.id) && !g.custom).map((g) => ({ gin: g, score: M.score(pv, vec(g)) })).sort((a, b) => a.score - b.score).slice(0, n);
+    },
     /* Narrow neighbours: the gins closest to one. */
     neighbours(seed, gins, exclude = new Set(), n = 6) {
       return gins.filter((g) => g.id !== seed.id && !exclude.has(g.id)).map((g) => ({ gin: g, score: M.similarity(seed, g), why: M.shared(seed, g) }))

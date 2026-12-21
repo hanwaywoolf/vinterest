@@ -32,7 +32,7 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
       GinShelf.countMenuScan(); setUi({ menu: items, mood: [] }); go('menu');
     } else {
       const r = await GinScan.label(await GinScan.shrink(src, 1300));
-      if (r.barcode && r.known) GinShelf.learnBarcode(r.barcode, r.gin.id);
+      if (r.barcode && (r.known || r.shared)) GinShelf.learnBarcode(r.barcode, r.gin.id);
       setUi({ found: { ...r, photo: await GinScan.shrink(src, 420, 0.8) } }); go('found');
     }
   });
@@ -69,11 +69,11 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
 /* What a scan or a search found: keep it on the shelf, rate it, or look at it. */
 function GinFound({ go, ui, setUi }) {
   const r = ui.found, [stars, setStars] = React.useState(0);
-  if (!r) return <GinDiscover go={go} ui={ui} setUi={setUi}/>;
+  if (!r) return <GinHome go={go} ui={ui}/>;
   const g = r.gin, near = GinMatch.neighbours(g, GinCatalogue.all(), new Set([g.id]), 6);
   const keep = (shelf) => {
     let gin = g;
-    if (!r.known) gin = GinShelf.keepCustom(g);
+    if (!r.known) gin = GinShelf.keep(g);
     if (r.barcode) GinShelf.learnBarcode(r.barcode, gin.id);
     if (shelf) { if (!GinShelf.canAdd()) return go('unlock'); GinShelf.add(gin.id, r.photo && !gin.image ? { photo: r.photo } : {}); ui.toast(`${gin.name} added to your shelf`); }
     if (stars) GinShelf.rate(gin.id, stars);
@@ -87,6 +87,8 @@ function GinFound({ go, ui, setUi }) {
       <h1 className="d-name" data-testid="gin-found-name">{g.name}</h1>
       <p className="muted">{[g.style, g.country, g.abv && g.abv + '%'].filter(Boolean).join(' · ')}</p>
       {g.note && <p className="lede">{g.note}</p>}
+      {r.shared && <p className="shared-note" data-testid="gin-shared">You've added this gin to Ginterest for everyone. Thanks.</p>}
+      {!r.known && !r.shared && <p className="muted small">Ginterest wasn't sure enough to add this for everyone, so it stays on your device.</p>}
       <div className="card serve mini"><div className="card-h">Serve it with</div><b>{g.serve.garnish}</b> and <b>{ginMixer(g.serve.tonic)}</b></div>
       <div className="card rate"><div className="card-h">Tasted it? Rate it</div><GinStars big value={stars} onRate={setStars}/></div>
       <div className="actions col">
@@ -102,7 +104,7 @@ function GinFound({ go, ui, setUi }) {
    best one not already on their shelf at home. */
 function GinMenu({ go, ui, setUi }) {
   const items = ui.menu;
-  if (!items) return <GinDiscover go={go} ui={ui} setUi={setUi}/>;
+  if (!items) return <GinHome go={go} ui={ui}/>;
   const mood = new Set(ui.mood || []);
   let pal = GinShelf.palate();
   if (mood.size) pal = { profile: Object.fromEntries(GIN_AXES.map((a) => [a.id, mood.has(a.id) ? 8.5 : 3])), sweet: mood.has('sweet') ? 6 : 2 };
@@ -118,7 +120,7 @@ function GinMenu({ go, ui, setUi }) {
   if (!ranked.length) return <div data-testid="gin-menu"><header className="top"><button className="icon-btn" onClick={() => go('scan/menu', true)} aria-label="Scan again">←</button><h1 className="page">Bar menu</h1></header><p className="pad muted">No gins found on that menu. Try a closer, flatter photo of the gin section.</p></div>;
   const best = ranked.find((r) => !GinShelf.owned(r.gin.id)) || ranked[0];
   const topOwned = ranked[0] !== best && GinShelf.owned(ranked[0].gin.id) && (ranked[0].score || 0) > (best.score || 0) ? ranked[0] : null;
-  const save = (i) => { const g = GinShelf.keepCustom(items[i].gin); const next = items.slice(); next[i] = { ...items[i], gin: g, known: true }; setUi({ menu: next }); ui.toast(`Saved ${g.name}`); };
+  const save = (i) => { const g = GinShelf.keep(items[i].gin); const next = items.slice(); next[i] = { ...items[i], gin: g, known: true }; setUi({ menu: next }); ui.toast(`Saved ${g.name}`); };
   const toggle = (k) => { const next = new Set(mood); if (next.has(k)) next.delete(k); else next.add(k); setUi({ mood: [...next] }); };
   return <div data-testid="gin-menu">
     <header className="top"><button className="icon-btn" onClick={() => go('scan/menu', true)} aria-label="Scan again">←</button><h1 className="page">Tonight</h1><span className="muted small">{ranked.length} gins found</span></header>

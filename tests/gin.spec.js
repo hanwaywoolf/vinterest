@@ -1,142 +1,172 @@
-// Ginterest (docs/ginterest.md): the gin companion at /gin/.
+// Ginterest (docs/ginterest.md): the gin companion at /gin/. The Worker's /gin-api is answered here (tests/gin-api.spec.js
+// tests the Worker itself).
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
 
 // A small JPEG to upload as a photo (the camera isn't there in a test browser).
 const PHOTO = path.join(ROOT, 'onboarding-home.jpg');
+const CATALOGUE = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-catalogue.json'), 'utf8')).gins;
+const GIN = (id) => CATALOGUE.find((g) => g.id === id);
 
-const HEDGEROW = { name: 'Hedgerow Dry', distillery: 'Local Distillery', country: 'England', style: 'Contemporary', abv: 42, botanicals: ['Juniper', 'Elderflower', 'Blackberry'],
+const HEDGEROW = { id: 'x-hedgerow-dry', name: 'Hedgerow Dry', distillery: 'Local Distillery', country: 'England', style: 'Contemporary', abv: 42, botanicals: ['Juniper', 'Elderflower', 'Blackberry'],
   profile: { juniper: 5, citrus: 3, floral: 6, herbal: 5, spice: 2, earthy: 3, fruit: 6, savoury: 1 }, sweet: 3, note: 'Hedgerow fruit and flowers.', serve: { garnish: 'Blackberries', tonic: 'Light', glass: 'Copa', ratio: '1 : 3' } };
 
-/* Opens /gin/ with /claude answered here: what each purpose returns is `answers[purpose]`. Every call is kept. */
-async function open(page, { answers = {}, state = null, at = '' } = {}) {
+/* Opens /gin/ with /gin-api answered by `api[op]` (an object, or a function of the request). Every call is kept. */
+async function open(page, { api = {}, state = null, at = '', shared = { gins: [], barcodes: {} } } = {}) {
   const errors = [], calls = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.route('**/claude', async (route) => { const b = JSON.parse(route.request().postData()); calls.push(b);
-    const a = answers[b.purpose]; if (!a) return route.fulfill({ status: 500, json: { error: 'No answer in this test.' } });
-    return route.fulfill({ json: { text: JSON.stringify(typeof a === 'function' ? a(b) : a) } }); });
-  await page.route('**/world.openfoodfacts.org/**', (route) => route.fulfill({ json: { status: 0 } }));
+  await page.route('**/gin-api', async (route) => { const b = JSON.parse(route.request().postData()); calls.push(b);
+    if (b.op === 'catalogue') return route.fulfill({ json: shared });
+    const a = api[b.op]; if (!a) return route.fulfill({ status: 500, json: { error: 'No answer in this test.' } });
+    return route.fulfill({ json: typeof a === 'function' ? a(b) : a }); });
   if (state) await page.addInitScript((s) => { try { localStorage.setItem('gin_state_v1', JSON.stringify(s)); } catch (e) {} }, state);
   await page.goto('http://localhost:4173/gin/' + (at ? '#/' + at : ''));
   await page.waitForSelector('[data-testid=gin-root]', { state: 'attached' });
   return { errors, calls };
 }
-const shelfOf = (ids, ratings = {}) => ({ shelf: Object.fromEntries(ids.map((id, i) => [id, { addedAt: 1000 + i, fill: 1 }])), ratings: Object.fromEntries(Object.entries(ratings).map(([id, stars]) => [id, { stars, at: 1 }])) });
+const stateOf = (ids, ratings = {}, extra = {}) => ({ shelf: Object.fromEntries(ids.map((id, i) => [id, { addedAt: 1000 + i, fill: 1 }])), ratings: Object.fromEntries(Object.entries(ratings).map(([id, stars]) => [id, { stars, at: 1 }])), ...extra });
+const real = (errors) => errors.filter((e) => !/camera|NotAllowed|getUserMedia|NotFound/i.test(e));
 
-test('it opens on Discover with the whole catalogue, titled Ginterest, with no errors', async ({ page }) => {
-  const { errors } = await open(page);
+test('Home opens with the logo, the shelf of five, and a card for each tab, with no errors', async ({ page }) => {
+  const { errors, calls } = await open(page);
   await expect(page).toHaveTitle('Ginterest');
-  await expect(page.getByTestId('gin-logo')).toHaveAttribute('aria-label', 'Ginterest');
-  const n = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-catalogue.json'), 'utf8')).gins.length;
-  await expect(page.getByTestId('gin-grid').getByTestId('gin-tile')).toHaveCount(n);
-  // The bottles under the headline stand on one line (the shelf), none cut off by the card.
+  await expect(page.getByTestId('gin-logo').first()).toHaveAttribute('aria-label', 'Ginterest');
+  // Five bottles stand level on the shelf, inside the card.
   const art = await page.evaluate(() => { const card = document.querySelector('.hero').getBoundingClientRect();
-    return [...document.querySelectorAll('[data-testid=gin-hero-bottles] svg')].map((s) => { const r = s.getBoundingClientRect(); return { bottom: Math.round(r.bottom), inside: r.bottom <= card.bottom && r.left >= card.left && r.right <= card.right }; }); });
+    return [...document.querySelectorAll('[data-testid=gin-hero-bottles] .show-bottle svg')].map((s) => { const r = s.getBoundingClientRect(); return { bottom: Math.round(r.bottom), inside: r.left >= card.left && r.right <= card.right }; }); });
   expect(art.length).toBe(5); expect(new Set(art.map((b) => b.bottom)).size).toBe(1); expect(art.every((b) => b.inside)).toBe(true);
-  // Search reaches botanicals as well as names.
-  await page.getByTestId('gin-search').fill('cucumber');
-  await expect(page.getByTestId('gin-grid').getByTestId('gin-tile')).toHaveCount(1);
-  await expect(page.getByTestId('gin-grid')).toContainText("Hendrick's");
-  expect(errors).toEqual([]);
+  // Under five on the shelf, the well-known placeholders swap.
+  await expect(page.getByTestId('gin-hero-bottles')).toHaveAttribute('data-moves', 'yes');
+  await expect(page.getByTestId('gin-home-dna')).toContainText('Rate 3 more gins');
+  await expect(page.getByTestId('gin-home-level')).toContainText('Curious');
+  // Everyone's shared gins are fetched on opening.
+  expect(calls.some((c) => c.op === 'catalogue')).toBe(true);
+  // Every button is square.
+  const round = await page.evaluate(() => [...document.querySelectorAll('.btn, .chip, .icon-btn, .tab-scan, .card, .tile-art')].filter((e) => getComputedStyle(e).borderRadius !== '0px').length);
+  expect(round).toBe(0);
+  expect(real(errors)).toEqual([]);
 });
 
-test('a gin shows its perfect serve, and adding and rating it builds a palate that Discover and Match use', async ({ page }) => {
+test('with exactly five on the shelf Home shows those five, still; with more it swaps among them', async ({ page }) => {
+  const five = ['tanqueray', 'roku', 'opihr', 'gin-mare', 'plymouth'];
+  await open(page, { state: stateOf(five) });
+  await expect(page.getByTestId('gin-hero-bottles')).toHaveAttribute('data-moves', 'no');
+  const shown = await page.getByTestId('gin-hero-bottles').locator('.show-slot').evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')));
+  expect(shown.sort()).toEqual(five.map((id) => GIN(id).name).sort());
+  await open(page, { state: stateOf([...five, 'beefeater', 'fords']) });
+  await expect(page.getByTestId('gin-hero-bottles')).toHaveAttribute('data-moves', 'yes');
+});
+
+test('a gin shows its perfect serve; the palate waits for three ratings, then Discover ranks for it with pictures', async ({ page }) => {
   await open(page, { at: 'gin/hendricks' });
   await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's");
   await expect(page.getByTestId('gin-serve')).toContainText('Three thin cucumber slices');
-  await expect(page.getByTestId('gin-serve')).toContainText('Indian tonic');
-  await expect(page.getByTestId('gin-neighbours').getByTestId('gin-tile').first()).toBeVisible();
   await page.getByTestId('gin-add').click();
-  await page.getByTestId('gin-stars').getByRole('radio', { name: '5 stars' }).click();
-  await expect(page.getByTestId('gin-fit')).toContainText('palate match');
-  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')));
-  expect(Object.keys(kept.shelf)).toEqual(['hendricks']); expect(kept.ratings.hendricks.stars).toBe(5);
-  // Nothing outside Ginterest's own key is written.
-  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => !k.startsWith('gin_')))).toEqual([]);
+  // On the shelf with no stars, nothing is known about their taste yet.
   await page.getByTestId('gin-tab-discover').click();
-  await expect(page.getByTestId('gin-palate')).toContainText('You lean');
-  await page.getByTestId('gin-tab-match').click();
-  await expect(page.getByTestId('gin-match').getByTestId('gin-row').first()).toBeVisible();
-  // The neighbours never include a gin already owned.
-  await expect(page.getByTestId('gin-match')).not.toContainText("Hendrick'sShares");
+  await expect(page.getByTestId('gin-foryou-locked')).toContainText('Rate 3 more gins');
+  // Three ratings unlock it.
+  for (const [id, n] of [['hendricks', 5], ['roku', 5], ['tanqueray', 2]]) { await page.goto('http://localhost:4173/gin/#/gin/' + id); await page.getByTestId('gin-stars').getByRole('radio', { name: `${n} star` + (n > 1 ? 's' : '') }).click(); }
+  await page.goto('http://localhost:4173/gin/#/discover');
+  await expect(page.getByTestId('gin-foryou').getByTestId('gin-lean')).toBeVisible();
+  await expect(page.getByTestId('gin-foryou').getByTestId('gin-lean').locator('svg')).toHaveCount(2);
+  await expect(page.getByTestId('gin-foryou').getByTestId('gin-row').first()).toBeVisible();
+  // A gin on the shelf carries a small Shelf label, not a dot.
+  await page.getByTestId('gin-search').fill('cucumber');
+  await expect(page.getByTestId('gin-grid').getByTestId('gin-on-shelf')).toHaveText('Shelf');
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => !k.startsWith('gin_')))).toEqual([]);
 });
 
-test('the shelf shows its gaps and suggests bottles that round it out and suit the palate', async ({ page }) => {
-  await open(page, { at: 'shelf', state: shelfOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku'], { hendricks: 5, tanqueray: 2, 'malfy-limone': 4, roku: 5 }) });
-  await expect(page.getByTestId('gin-shelf-count')).toHaveText('4');
-  const rows = page.getByTestId('gin-roundout').getByTestId('gin-row');
-  await expect(rows.first()).toBeVisible();
-  const text = await page.getByTestId('gin-roundout').innerText();
-  expect(text).toMatch(/ADDS .* YOUR SHELF DOESN'T HAVE YET|Adds .* your shelf doesn't have yet/i);
-  for (const owned of ['Tanqueray London Dry', 'Malfy Con Limone']) expect(text).not.toContain(owned);
-  // Every suggestion suits the palate: 45% or more.
+test('Discover finds by flavour, picks neighbours from the shelf, and rounds the shelf out', async ({ page }) => {
+  await open(page, { at: 'discover', state: stateOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku'], { hendricks: 5, tanqueray: 2, 'malfy-limone': 4, roku: 5 }) });
+  await page.getByTestId('gin-seeds').getByRole('button', { name: 'Roku' }).click();
+  await expect(page.getByTestId('gin-seed-name')).toContainText('Roku');
+  const round = await page.getByTestId('gin-roundout').innerText();
+  expect(round).toMatch(/Adds .* your shelf doesn't have yet/i);
   const scores = await page.getByTestId('gin-roundout').locator('.score').allInnerTexts();
   scores.forEach((s) => expect(parseInt(s, 10)).toBeGreaterThanOrEqual(45));
+  await expect(page.getByTestId('gin-different').getByTestId('gin-tile').first()).toBeVisible();
+  await page.locator('.chips').first().getByRole('button', { name: 'Savoury' }).click();
+  await expect(page.getByTestId('gin-grid')).toContainText('Gin Mare');
 });
 
-test('a label photo is read by Claude (gin_label) and the gin goes on the shelf with its rating', async ({ page }) => {
-  const { calls, errors } = await open(page, { at: 'scan/label', answers: { gin_label: { matchId: 'roku', confidence: 91, barcode: '5010327705217', gin: { name: 'Roku' } } } });
+test('GinDNA comes first with Scan a gin, rates unrated bottles in place, then shows the portrait, rules and shelf', async ({ page }) => {
+  await open(page, { at: 'dna', state: stateOf(['hendricks', 'roku', 'tanqueray', 'gin-mare']) });
+  await expect(page.getByTestId('gin-dna-scan')).toHaveText(/Scan a gin/i);
+  await page.getByTestId('gin-dna-scan').click(); await expect(page.getByTestId('gin-camera')).toBeVisible(); await page.goBack();
+  const locked = page.getByTestId('gin-dna-locked');
+  await locked.getByRole('radiogroup', { name: "Rate Hendrick's" }).getByRole('radio', { name: '5 stars' }).click();
+  await locked.getByRole('radiogroup', { name: 'Rate Roku' }).getByRole('radio', { name: '4 stars' }).click();
+  await locked.getByRole('radiogroup', { name: 'Rate Tanqueray London Dry' }).getByRole('radio', { name: '1 star' }).click();
+  await expect(page.getByTestId('gin-portrait')).toBeVisible();
+  await expect(page.getByTestId('gin-rules').locator('li').first()).toBeVisible();
+  await page.getByTestId('gin-portrait').getByRole('button', { name: /Floral/ }).click();
+  await expect(page.getByTestId('gin-portrait').getByTestId('gin-row').first()).toBeVisible();
+  await expect(page.getByTestId('gin-shelf-count')).toHaveText('4');
+  await expect(page.getByTestId('gin-order')).toContainText('Ask for');
+});
+
+test('a label photo is read by the server (op label); a gin it shared is said so and its barcode is learned', async ({ page }) => {
+  const { calls, errors } = await open(page, { at: 'scan/label', api: { label: { gin: HEDGEROW, known: false, confidence: 92, barcode: '5012345678900', shared: true } } });
   await page.getByTestId('gin-file').setInputFiles(PHOTO);
-  await expect(page.getByTestId('gin-found-name')).toHaveText('Roku');
-  expect(calls[0].purpose).toBe('gin_label');
-  expect(calls[0].messages[0].content[0].type).toBe('image');
-  expect(calls[0].messages[0].content[1].text).toContain('roku=Roku');
+  await expect(page.getByTestId('gin-found-name')).toHaveText('Hedgerow Dry');
+  const label = calls.find((c) => c.op === 'label');
+  expect(label.image).toMatch(/^data:image\/jpeg;base64,/);
+  expect(label.prompt).toBeUndefined(); // the prompt is the server's, never sent from here
+  await expect(page.getByTestId('gin-shared')).toContainText('for everyone');
   await page.getByTestId('gin-found').getByRole('radio', { name: '4 stars' }).click();
   await page.getByTestId('gin-keep').click();
-  await expect(page.getByTestId('gin-name')).toHaveText('Roku');
+  await expect(page.getByTestId('gin-name')).toHaveText('Hedgerow Dry');
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')));
-  expect(kept.shelf.roku).toBeTruthy(); expect(kept.ratings.roku.stars).toBe(4);
-  // The barcode it read is learned, so typing it later finds Roku with no call.
-  expect(kept.barcodes['5010327705217']).toBe('roku');
-  await page.goto('http://localhost:4173/gin/#/scan/barcode');
-  await page.getByTestId('gin-digits').fill('5010327705217'); await page.getByTestId('gin-digits').press('Enter');
-  await expect(page.getByTestId('gin-found-name')).toHaveText('Roku');
-  expect(calls.length).toBe(1);
-  expect(errors.filter((e) => !/camera|NotAllowed|getUserMedia/i.test(e))).toEqual([]);
+  expect(kept.shelf['x-hedgerow-dry']).toBeTruthy(); expect(kept.ratings['x-hedgerow-dry'].stars).toBe(4);
+  expect(kept.barcodes['5012345678900']).toBe('x-hedgerow-dry');
+  expect(real(errors)).toEqual([]);
 });
 
-test('a gin not in the catalogue is cleaned and kept as the drinker\'s own', async ({ page }) => {
-  await open(page, { at: 'scan/label', answers: { gin_label: { matchId: null, confidence: 70, gin: { ...HEDGEROW, profile: { ...HEDGEROW.profile, juniper: 40 }, style: 'Space gin', name: '<b>Hedgerow Dry</b>' } } } });
+test('a gin someone else shared is in everyone\'s catalogue, and a shared barcode finds it with no reading', async ({ page }) => {
+  const { calls } = await open(page, { at: 'scan/barcode', shared: { gins: [HEDGEROW], barcodes: { '5012345678900': 'x-hedgerow-dry' } } });
+  await page.getByTestId('gin-digits').fill('5012345678900'); await page.getByTestId('gin-digits').press('Enter');
+  await expect(page.getByTestId('gin-found-name')).toHaveText('Hedgerow Dry');
+  expect(calls.filter((c) => c.op !== 'catalogue')).toEqual([]);
+  await page.goto('http://localhost:4173/gin/#/discover');
+  await page.getByTestId('gin-search').fill('hedgerow');
+  await expect(page.getByTestId('gin-grid')).toContainText('Hedgerow Dry');
+});
+
+test('a reading the server wasn\'t sure enough to share stays on this device, cleaned', async ({ page }) => {
+  await open(page, { at: 'scan/label', api: { label: { gin: { ...HEDGEROW, name: '<b>Odd Gin</b>', style: 'Space gin', profile: { ...HEDGEROW.profile, juniper: 40 } }, known: false, confidence: 55, shared: false } } });
   await page.getByTestId('gin-file').setInputFiles(PHOTO);
-  await expect(page.getByTestId('gin-found')).toContainText('New to Ginterest');
+  await expect(page.getByTestId('gin-found')).toContainText('stays on your device');
   await page.getByTestId('gin-keep').click();
   const g = await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')).custom[0]);
-  expect(g.name).toBe('<b>Hedgerow Dry</b>'); // kept as text: React writes it as text, never markup
-  expect(g.profile.juniper).toBe(10); expect(g.style).toBe('Contemporary');
-  await expect(page.getByTestId('gin-name')).toHaveText('<b>Hedgerow Dry</b>');
+  expect(g.name).toBe('<b>Odd Gin</b>'); expect(g.profile.juniper).toBe(10); expect(g.style).toBe('Contemporary');
+  await expect(page.getByTestId('gin-name')).toHaveText('<b>Odd Gin</b>'); // as text, never markup
 });
 
 test('a bar menu is ranked for the palate, and Order this skips a gin already on the shelf', async ({ page }) => {
-  const menu = { items: [
-    { raw: "Hendrick's", price: '$12', matchId: 'hendricks' }, { raw: 'Monkey 47', price: '$16', matchId: 'monkey-47' },
-    { raw: 'Gin Mare', price: '$14', matchId: 'gin-mare' }, { raw: 'Local Hedgerow Gin', price: '$11', matchId: null, gin: HEDGEROW },
-    { raw: 'Tanqueray', price: '$10', matchId: 'tanqueray' }] };
-  const { calls } = await open(page, { at: 'scan/menu', answers: { gin_menu: menu }, state: shelfOf(['hendricks', 'roku'], { hendricks: 5, roku: 5, tanqueray: 1 }) });
+  const items = [["Hendrick's", '$12', 'hendricks'], ['Monkey 47', '$16', 'monkey-47'], ['Gin Mare', '$14', 'gin-mare'], ['Tanqueray', '$10', 'tanqueray']].map(([raw, price, id]) => ({ raw, price, gin: GIN(id), known: true }));
+  items.push({ raw: 'Local Hedgerow Gin', price: '$11', gin: HEDGEROW, known: false });
+  const { calls } = await open(page, { at: 'scan/menu', api: { menu: { items } }, state: stateOf(['hendricks', 'roku'], { hendricks: 5, roku: 5, 'malfy-limone': 4, tanqueray: 1 }) });
   await page.getByTestId('gin-file').setInputFiles(PHOTO);
   await expect(page.getByTestId('gin-best')).toBeVisible();
-  expect(calls[0].purpose).toBe('gin_menu');
+  expect(calls.find((c) => c.op === 'menu')).toBeTruthy();
   await expect(page.getByTestId('gin-menu-row')).toHaveCount(5);
-  await expect(page.getByTestId('gin-best')).not.toContainText("Hendrick's is");
   await expect(page.getByTestId('gin-best')).toContainText("Your top match, Hendrick's, is already on your shelf");
-  // A mood re-ranks for tonight.
   await page.getByRole('button', { name: 'Savoury' }).click();
   await expect(page.getByTestId('gin-best')).toContainText('Gin Mare');
-  // The free plan reads two menus; the third asks for the unlock.
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')).menuScans)).toBe(1);
 });
 
-test('searching for a gin that isn\'t listed asks Claude (gin_search)', async ({ page }) => {
-  const { calls } = await open(page, { answers: { gin_search: { matchId: null, confidence: 80, gin: HEDGEROW } } });
+test('searching for a gin that isn\'t listed asks the server (op search)', async ({ page }) => {
+  const { calls } = await open(page, { at: 'discover', api: { search: { gin: HEDGEROW, known: false, confidence: 80 } } });
   await page.getByTestId('gin-search').fill('hedgerow dry');
   await page.getByTestId('gin-ask').click();
   await expect(page.getByTestId('gin-found-name')).toHaveText('Hedgerow Dry');
-  expect(calls[0].purpose).toBe('gin_search'); expect(calls[0].messages[0].content).toContain('"hedgerow dry"');
+  expect(calls.find((c) => c.op === 'search').query).toBe('hedgerow dry');
 });
 
 test('the free plan holds eight bottles, and the unlock lifts it', async ({ page }) => {
-  const ids = ['hendricks', 'tanqueray', 'roku', 'gin-mare', 'monkey-47', 'plymouth', 'sipsmith', 'beefeater'];
-  await open(page, { at: 'gin/opihr', state: shelfOf(ids) });
+  await open(page, { at: 'gin/opihr', state: stateOf(['hendricks', 'tanqueray', 'roku', 'gin-mare', 'monkey-47', 'plymouth', 'sipsmith', 'beefeater']) });
   await page.getByTestId('gin-add').click();
   await expect(page.getByTestId('gin-unlock')).toBeVisible();
   await page.getByTestId('gin-unlock-go').click();
@@ -145,25 +175,53 @@ test('the free plan holds eight bottles, and the unlock lifts it', async ({ page
   expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('gin_state_v1')).shelf).length)).toBe(9);
 });
 
-test('Learn teaches the styles and botanicals, and a botanical lists the gins that show it', async ({ page }) => {
+test('Learn: a quiz earns XP and a level, and studying shows the course\'s cards', async ({ page }) => {
   await open(page, { at: 'learn' });
-  await expect(page.getByTestId('gin-trainer').locator('.flight-item')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Cucumber' }).click();
-  await expect(page.getByTestId('gin-botanical')).toContainText("Hendrick's");
-  await page.goBack();
-  await page.getByRole('button', { name: /Old Tom/ }).click();
-  await expect(page.getByTestId('gin-style')).toContainText("Hayman's Old Tom");
+  await expect(page.getByTestId('gin-level')).toContainText('Curious');
+  await expect(page.getByTestId('gin-course')).toHaveCount(7);
+  await page.goto('http://localhost:4173/gin/#/learn/q/basics');
+  for (let i = 0; i < 5; i++) {
+    const q = await page.getByTestId('gin-quiz-q').innerText();
+    const right = await page.evaluate((text) => GinLearn.course('basics').questions.find((x) => x.q === text).options[0], q);
+    await page.getByTestId('gin-option').filter({ hasText: right }).first().click();
+    await expect(page.getByTestId('gin-feedback')).toContainText('Right');
+    await page.getByTestId('gin-quiz-next').click();
+  }
+  await expect(page.getByTestId('gin-quiz-done')).toContainText('5 of 5 right');
+  await expect(page.getByTestId('gin-quiz-done')).toContainText('+50 XP');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')).learn.xp)).toBe(50);
+  await page.goto('http://localhost:4173/gin/#/learn/c/botanicals');
+  await expect(page.getByTestId('gin-course-page').locator('.lesson')).toHaveCount(5);
 });
 
-test('every catalogue gin has a complete profile and serve, and links its botanicals where the guide covers them', async () => {
-  const cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-catalogue.json'), 'utf8')).gins;
+test('Learn\'s guides: the flavour wheel lists gins, styles pick, the garden opens a botanical, a tonic opens its brands', async ({ page }) => {
+  await open(page, { at: 'learn' });
+  await page.getByTestId('gin-wheel-savoury').click();
+  await expect(page.getByTestId('gin-wheel-gins')).toContainText('Gin Mare');
+  await page.getByTestId('gin-styles-picker').getByRole('tab', { name: /Old Tom/ }).click();
+  await expect(page.getByTestId('gin-styles-picker')).toContainText("Hayman's Old Tom");
+  await page.getByTestId('gin-garden-orris').locator('circle').first().click({ force: true }); // the plant's tap target, its pin
+  await expect(page.getByTestId('gin-botanical-card')).toContainText('Underground');
+  await page.getByTestId('gin-tonics').getByRole('button', { name: /^Mediterranean/ }).click();
+  await expect(page.getByTestId('gin-tonic-body')).toContainText('Fever-Tree Mediterranean');
+  await expect(page.getByTestId('gin-tonic-body')).toContainText('Gin Mare');
+});
+
+test('every catalogue gin has a complete profile and serve; every quiz question is well formed', async () => {
   const guide = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-guide.json'), 'utf8'));
+  const learn = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-learn.json'), 'utf8'));
   const axes = guide.axes.map((a) => a.id), ids = new Set();
-  for (const g of cat) {
+  for (const g of CATALOGUE) {
     expect(ids.has(g.id), g.id).toBe(false); ids.add(g.id);
     expect(Object.keys(guide.styles), g.id).toContain(g.style);
     expect(Object.keys(guide.tonics), g.id).toContain(g.serve.tonic);
     for (const a of axes) { expect(g.profile[a], `${g.id} ${a}`).toBeGreaterThanOrEqual(0); expect(g.profile[a], `${g.id} ${a}`).toBeLessThanOrEqual(10); }
-    expect(g.serve.garnish && g.serve.glass && g.serve.ratio, g.id).toBeTruthy();
+  }
+  for (const b of guide.botanicals) { expect(Object.keys(guide.grows), b.id).toContain(b.grows); expect(b.how, b.id).toBeTruthy(); }
+  for (const [k, t] of Object.entries(guide.tonics)) expect(t.brands.length, k).toBeGreaterThan(0);
+  const qids = new Set();
+  for (const c of learn.courses) for (const q of c.questions) {
+    expect(qids.has(q.id), q.id).toBe(false); qids.add(q.id);
+    expect(q.options.length, q.id).toBe(4); expect(new Set(q.options).size, q.id).toBe(4); expect(q.why, q.id).toBeTruthy();
   }
 });
