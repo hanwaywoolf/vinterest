@@ -258,6 +258,9 @@ async function buildGin(version, vendor) {
   fs.writeFileSync(path.join(dir, 'gin.js'), js);
   fs.writeFileSync(path.join(dir, 'gin.css'), css);
   fs.copyFileSync(path.join(ROOT, 'gin/icon.svg'), path.join(dir, 'icon.svg'));
+  // On a phone's home screen (docs/ginterest.md "On the home screen"): the manifest and its icons (npm run gin:icons).
+  fs.copyFileSync(path.join(ROOT, 'gin/manifest.webmanifest'), path.join(dir, 'manifest.webmanifest'));
+  fs.cpSync(path.join(ROOT, 'gin/icons'), path.join(dir, 'icons'), { recursive: true });
   const html = read('gin/index.html');
   if (!html.includes('gin.js') || !html.includes('gin.css')) throw new Error('gin/index.html: no gin.js or gin.css tag');
   fs.writeFileSync(path.join(dir, 'index.html'), html.replace(/gin\.js(\?v=[^"]*)?/, `gin.js?v=${hash}`).replace(/gin\.css(\?v=[^"]*)?/, `gin.css?v=${cssHash}`));

@@ -1,0 +1,17 @@
+{
+  "name": "Ginterest",
+  "short_name": "Ginterest",
+  "description": "Scan, rate and match gins. Find your next bottle and its perfect serve.",
+  "id": "/gin/",
+  "start_url": "/gin/",
+  "scope": "/gin/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0f0e",
+  "theme_color": "#0a0f0e",
+  "icons": [
+    { "src": "/gin/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/gin/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/gin/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

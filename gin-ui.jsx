@@ -132,3 +132,23 @@ const GinScroller = ({ children }) => <div className="scroller">{children}</div>
 const ginMixer = (t) => (/tonic|none|soda|ale|half/i.test(t) ? t : t + ' tonic');
 /* A thin bar, 0-100. */
 const GinBar = ({ pct, color }) => <div className="bar"><i style={{ width: Math.max(0, Math.min(100, pct)) + '%', background: color }}/></div>;
+
+/* Add to Home screen (docs/ginterest.md "On the home screen"): Chrome's own install sheet where it offers one (kept by
+   the page's inline script as window.__ginInstall); on an iPhone, the words for Safari's Share menu. Not shown once
+   installed (opened from the home screen) or after it's dismissed on this device. */
+function GinInstall() {
+  const KEY = 'gin_install_dismissed';
+  const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+  const [can, setCan] = React.useState(!!window.__ginInstall), [gone, setGone] = React.useState(() => !!GinDevice.get(KEY));
+  React.useEffect(() => { const on = () => setCan(true), done = () => setGone(true); window.addEventListener('gin:installable', on); window.addEventListener('appinstalled', done);
+    return () => { window.removeEventListener('gin:installable', on); window.removeEventListener('appinstalled', done); }; }, []);
+  if (standalone || gone || (!can && !ios)) return null;
+  const dismiss = () => { GinDevice.set(KEY, '1'); setGone(true); };
+  const install = async () => { const e = window.__ginInstall; if (!e) return; e.prompt(); try { await e.userChoice; } catch (x) {} window.__ginInstall = null; setCan(false); };
+  return <div className="install" data-testid="gin-install">
+    <p>{can ? 'Add Ginterest to your home screen: it opens like an app and is always up to date.' : 'Add Ginterest to your home screen: tap Share, then “Add to Home Screen”.'}</p>
+    {can && <button className="btn primary sm" data-testid="gin-install-go" onClick={install}>Install</button>}
+    <button className="x" aria-label="Not now" onClick={dismiss}>✕</button>
+  </div>;
+}

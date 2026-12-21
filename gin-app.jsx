@@ -2,7 +2,14 @@
    Learn around a Scan button; a gin, the camera, a scan's result, a bar menu and the unlock open over them. The route is the page's
    hash (#/gin/hendricks), so the phone's back gesture and the in-app arrow both step back. Booted instead of the
    consumer app's shell (GIN_ALL in scripts/app-sources.mjs). */
-const GIN_TABS = [['', 'Home', '⌂'], ['discover', 'Discover', '◎'], ['scan', '', ''], ['dna', 'GinDNA', '⟡'], ['learn', 'Learn', '❦']];
+const GIN_TABS = [['', 'Home', 'home'], ['discover', 'Discover', 'discover'], ['scan', '', ''], ['dna', 'GinDNA', 'dna'], ['learn', 'Learn', 'learn']];
+/* The tabs' icons, drawn to one size and weight. */
+const GIN_TAB_ICONS = {
+  home: <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" strokeLinejoin="round"/>,
+  discover: <><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" strokeLinecap="round"/></>,
+  dna: <><path d="M12 3l7.8 5.7-3 9.2H7.2l-3-9.2z" strokeLinejoin="round"/><path d="M12 8l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" strokeLinejoin="round"/></>,
+  learn: <><path d="M4 6c3-1.5 5.5-1.5 8 0v13c-2.5-1.5-5-1.5-8 0zM20 6c-3-1.5-5.5-1.5-8 0v13c2.5-1.5 5-1.5 8 0z" strokeLinejoin="round"/></>,
+};
 const ginRoute = () => (location.hash || '').replace(/^#\/?/, '');
 
 function GinApp() {
@@ -46,7 +53,7 @@ function GinApp() {
     <main id="view" data-testid="gin-root" key={root + '/' + (a || '')}>{screen}</main>
     {root !== 'scan' && <nav id="tabs" aria-label="Main">{GIN_TABS.map(([k, label, ico]) => k === 'scan'
       ? <button key={k} className="tab-scan" data-testid="gin-tab-scan" aria-label="Scan" onClick={() => go('scan/label')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7h4M11 7v2.5c-1.5.8-2 2-2 3.5v4h6v-4c0-1.5-.5-2.7-2-3.5V7"/></svg></button>
-      : <button key={k} className={'tab' + (tab === k ? ' on' : '')} data-testid={'gin-tab-' + (k || 'home')} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}><span aria-hidden="true">{ico}</span>{label}</button>)}</nav>}
+      : <button key={k} className={'tab' + (tab === k ? ' on' : '')} data-testid={'gin-tab-' + (k || 'home')} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{GIN_TAB_ICONS[ico]}</svg>{label}</button>)}</nav>}
     <div id="toast" role="status" aria-live="polite" className={toastText ? 'on' : ''}>{toastText}</div>
   </>;
 }

@@ -7,15 +7,42 @@
 <meta name="description" content="Scan, rate and match gins. Find your next bottle and its perfect serve."/>
 <meta name="theme-color" content="#0a0f0e"/>
 <meta name="robots" content="noindex"/>
-<meta name="claude-proxy" content="/claude"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Ginterest"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<link rel="manifest" href="/gin/manifest.webmanifest"/>
 <link rel="icon" href="icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="/gin/icons/apple-touch-icon.png"/>
 <link rel="preload" href="/fonts/poppins-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="stylesheet" href="/fonts/fonts.css"/>
 <link rel="stylesheet" href="gin.css"/>
+<script>
+/* Chrome's offer to install can fire before the app's script has loaded: kept here for GinInstall (gin-ui.jsx). */
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__ginInstall = e; window.dispatchEvent(new Event('gin:installable')); });
+</script>
 </head>
 <body>
 <div id="root"></div>
 <script src="gin.js"></script>
+<script>
+/* Always the latest version (docs/ginterest.md "On the home screen"). The page is never cached (_worker.js), so opening
+   the app loads what is live. An app left open is checked against version.json each time it comes back on screen and
+   reloaded when a newer build is out, unless a scan is being read, when it waits for the next time. */
+(function(){
+  var mine=((document.querySelector('script[src*="gin.js?v="]')||{}).src||'').split('v=')[1];
+  if(!mine||!window.fetch) return;
+  var check=function(){
+    if(document.visibilityState!=='visible'||document.querySelector('.scan-busy')) return;
+    fetch('/gin/version.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+      if(j&&j.v&&j.v!==mine) location.reload();
+    }).catch(function(){});
+  };
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('pageshow',function(e){ if(e.persisted) check(); });
+  window.addEventListener('focus',check);
+})();
+</script>
 </body>
 </html>

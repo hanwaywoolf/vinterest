@@ -216,7 +216,7 @@ small { font-size: .72em; color: var(--mute); font-weight: 400; }
 .flight-item { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
 .flight-item .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 0; background: var(--card2); font-size: 11px; margin-right: 6px; }
 .flight-item p { color: var(--mute); font-size: 13px; margin-top: 2px; }
-.sec .card { margin: 0 16px; }
+.sec .card { margin: 0 16px 10px; }
 .axes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; }
 .axis { padding: 12px 14px; border-radius: var(--r); background: linear-gradient(150deg, color-mix(in srgb, var(--c) 16%, transparent), transparent); border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); }
 .axis b { display: block; color: var(--c); font-weight: 300; margin-bottom: 2px; }
@@ -296,7 +296,7 @@ body[data-route=menu] .card { margin: 0 16px 12px; }
   display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center; height: 66px; padding: 0 6px; border-radius: 0;
   background: rgba(16,24,22,.72); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); border: 1px solid var(--line2); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--dim); font-weight: 500; }
-.tab span { font-size: 18px; line-height: 1; }
+.tab svg { width: 22px; height: 22px; display: block; margin-bottom: 3px; }
 .tab.on { color: var(--lime); font-weight: 300; }
 .tab-scan { width: 60px; height: 60px; margin: -24px auto 0; border-radius: 0; background: var(--lime); color: #0d1410; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(216,241,113,.28); transition: transform .12s; }
 .tab-scan:active { transform: scale(.94); }
@@ -349,7 +349,7 @@ b, strong { font-weight: 500; }
 .board-row .board-slot:only-child, .board .board-slot { opacity: 1; }
 .board[data-testid=gin-seeds] .board-slot:not(.on) { opacity: .6; }
 .show { margin: 6px -4px 18px; }
-.show-row { overflow: hidden; padding-top: 64px; position: relative; }
+.show-row { overflow: hidden; padding-top: 34px; position: relative; }
 .show-slot { flex: 0 1 59px; min-width: 0; position: relative; display: block; }
 .show-bottle { display: block; }
 .hand { position: absolute; left: 50%; width: 38%; bottom: 72%; transform: translate(-50%, -260%); pointer-events: none; opacity: 0; }
@@ -375,7 +375,7 @@ b, strong { font-weight: 500; }
 .sec-lede { padding: 0 20px 12px; color: var(--mute); font-size: 14px; }
 .sec .card { margin-left: 16px; margin-right: 16px; }
 .level-card { margin: 0 16px 12px; }
-.level-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.level-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .level-name { font-weight: 300; font-size: 22px; text-transform: uppercase; display: block; }
 .level-card .btn { margin-top: 12px; }
 .level-up { border-color: var(--lime); }
@@ -471,3 +471,19 @@ b, strong { font-weight: 500; }
 .sec > .sweet, .sec > .center { padding: 0 16px; }
 .seed-name { padding: 0 20px 12px; font-size: 14px; }
 .seed-name b { font-weight: 400; color: var(--lime); }
+
+/* Spacing (Carey, 22 Dec 2026): a button never sits tight against the text above it, and stacked cards keep one gap. */
+.card > p + .btn, .card > .dots + .btn, .card > .bar + .btn, .card > .coverage + p, .card > p + p { margin-top: 14px; }
+.card > .btn:last-child { margin-bottom: 2px; }
+.level-card { margin-bottom: 10px; }
+.level-card .bar { display: block; margin: 2px 0 8px; }
+.level-card .btn { margin-top: 16px; }
+.sec .reads, .sec .courses { margin-top: 0; }
+.sec > .board + .seed-name { padding-top: 4px; }
+.sec-h { padding-bottom: 14px; }
+.hero-ctas { margin-top: 4px; }
+/* Add to Home screen (GinInstall). */
+.install { margin: 0 16px 12px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid rgba(216,241,113,.35); background: rgba(216,241,113,.06); }
+.install p { flex: 1; font-size: 13.5px; }
+.install .btn { flex: none; }
+.install .x { color: var(--mute); padding: 6px; }

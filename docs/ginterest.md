@@ -79,6 +79,22 @@ domain, add it and its `www` as custom domains on the vinterest Pages project (W
 domains). gintrest.com's DNS is already in Cloudflare, so that is the whole job; ginterest.app needs its nameservers
 moved to Cloudflare first (add it as a site in Cloudflare, then change the nameservers at the registrar).
 
+## On the home screen
+
+Ginterest installs like an app (Carey, 22 Dec 2026). `gin/manifest.webmanifest` (name, `/gin/` as its start and scope,
+standalone, the icons in `gin/icons/`, drawn from `gin/icon.svg` by `npm run gin:icons`) makes Chrome offer to install
+it; Home shows an Install bar (`GinInstall` in `gin-ui.jsx`) that opens Chrome's own sheet, or on an iPhone says to use
+Share, then Add to Home Screen. It is always the latest version: the Worker never lets the page be cached, so opening
+the app loads what is live, and an app left open checks `version.json` each time it comes back on screen and reloads
+when a newer build is out (not while a scan is being read). There is no service worker, so it needs a connection.
+
+## Where things are stored
+
+Only what is shared is in the database: gins that scans added for everyone (`gin_shared`) and their barcodes
+(`gin_barcodes`). A person's own shelf, ratings, notes, wishlist, quiz progress and unlock are on their device
+(`gin_state_v1`), since there are no accounts yet: clearing the browser's data or changing phone loses them. Accounts
+and sync, as the consumer app has, would move them to the database.
+
 ## Logo
 
 GINTEREST in Poppins 800 caps, tight spacing, ink `#F2EFEA` on dark and `#1F1F1F` on light, drawn as outlines. The I
