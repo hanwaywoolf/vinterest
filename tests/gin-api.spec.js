@@ -95,3 +95,15 @@ test('/claude refuses Ginterest\'s purposes: they run only inside /gin-api', asy
   const r = await worker.fetch(new Request('https://vinterest.pages.dev/claude', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev' }, body: JSON.stringify({ purpose: 'gin_label', messages: [{ role: 'user', content: 'anything' }] }) }), { ANTHROPIC_API_KEY: 'k' }, { waitUntil() {} });
   expect(r.status).toBe(400);
 });
+
+test('gintrest.com and ginterest.app open Ginterest: the root goes to /gin/, www to the bare domain, and the API takes their origin', async () => {
+  const worker = await loadWorker(), env = { ASSETS: { fetch: async () => new Response('ok') }, ANTHROPIC_API_KEY: 'k' };
+  for (const host of ['gintrest.com', 'ginterest.app']) {
+    const root = await worker.fetch(new Request(`https://${host}/`), env, { waitUntil() {} });
+    expect(root.status).toBe(302); expect(root.headers.get('location')).toBe(`https://${host}/gin/`);
+    const www = await worker.fetch(new Request(`https://www.${host}/gin/?a=1`), env, { waitUntil() {} });
+    expect(www.status).toBe(301); expect(www.headers.get('location')).toBe(`https://${host}/gin/?a=1`);
+    const api = await worker.fetch(new Request(`https://${host}/gin-api`, { method: 'POST', headers: { origin: `https://${host}`, 'content-type': 'application/json' }, body: JSON.stringify({ op: 'nope' }) }), env, { waitUntil() {} });
+    expect(api.status).toBe(400); // past the origin check (a refused origin is 403)
+  }
+});
