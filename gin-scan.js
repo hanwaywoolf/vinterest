@@ -1,0 +1,56 @@
+/* Ginterest's scanning (docs/ginterest.md "Scanning"): a bottle's label, a barcode, a bar's gin list, or a name typed in
+   search. The reading is done by the Worker (GinCloud, /gin-api); this file cleans what comes back, reads barcodes live
+   where the browser can, and shrinks photos before they are sent. */
+const GinScan = (() => {
+  const STYLES = Object.keys(GinGuide.styles), TONICS = Object.keys(GinGuide.tonics);
+  const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
+
+  /* A gin from the server made safe to keep: every field typed and bounded, its id from its name (x-<name>). The
+     server applies the same rule (ginClean in _worker.js); this is the device's own check. */
+  function clean(o, fallback) {
+    o = o && typeof o === 'object' ? o : {};
+    const name = clip(o.name || fallback || 'Unknown gin', 80), sv = o.serve && typeof o.serve === 'object' ? o.serve : {};
+    return {
+      id: 'x-' + (GinMatch.fold(name).replace(/ /g, '-').slice(0, 80) || 'gin'), name, short: name.toUpperCase().slice(0, 14), custom: true,
+      distillery: clip(o.distillery, 80), country: clip(o.country, 40),
+      style: STYLES.includes(o.style) ? o.style : 'Contemporary', abv: num(o.abv, 0, 79, 0) || null,
+      botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40)) : [],
+      profile: Object.fromEntries(GIN_AXES.map((a) => [a.id, num(o.profile && o.profile[a.id], 0, 10, 0)])), sweet: num(o.sweet, 0, 10, 1), note: clip(o.note, 200),
+      serve: { garnish: clip(sv.garnish || 'Lemon peel', 80), tonic: TONICS.includes(sv.tonic) ? sv.tonic : 'Indian', glass: clip(sv.glass || 'Copa', 30), ratio: clip(sv.ratio || '1 : 3', 40) },
+      bottle: { shape: 'classic', glass: '#e6ecea', label: '#efe9dd', cap: '#2a2a2a', ink: '#2a2a2a' },
+      image: /^https:\/\//.test(o.image || '') ? o.image : null,
+    };
+  }
+
+  const S = {
+    clean,
+    label: (image) => GinCloud.label(image),
+    menu: (image) => GinCloud.menu(image),
+    byName: (query) => GinCloud.search(String(query).slice(0, 120)),
+    /* A barcode: one this device learned, then everyone's (the shared barcodes), then the server (Open Food Facts and
+       Claude). Null when nothing knows it. */
+    async barcode(code) {
+      code = String(code).replace(/\D/g, ''); if (!code) return null;
+      const id = GinShelf.barcode(code) || GinCloud.knownBarcode(code), gin = id && GinCatalogue.get(id);
+      if (gin) return { gin, known: true, source: GinShelf.barcode(code) ? 'your scans' : 'Ginterest', confidence: 95 };
+      return GinCloud.barcode(code);
+    },
+    /* Live barcode reading on a <video>: the browser's own BarcodeDetector where there is one (Chrome on Android).
+       Returns a stop function, or null where the browser can't read barcodes (the digits can be typed instead). */
+    watch(video, onCode) {
+      if (!('BarcodeDetector' in window)) return null;
+      let stopped = false; const det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+      const tick = async () => { if (stopped) return; try { const r = await det.detect(video); if (r.length) { onCode(r[0].rawValue); return; } } catch (e) {} setTimeout(tick, 250); };
+      tick();
+      return () => { stopped = true; };
+    },
+    /* An image as a JPEG data URL no longer than `max` on its longest side. */
+    shrink(src, max = 1400, q = 0.85) {
+      return new Promise((res) => { const img = new Image();
+        img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); };
+        img.onerror = () => res(src); img.src = src; });
+    },
+  };
+  return S;
+})();

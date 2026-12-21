@@ -103,6 +103,13 @@ export const SELLER_ALL = [...TEAM_ALL.filter((f) => f !== 'team-app.jsx').flatM
 export const RETAIL_SOURCES = ['retail-market.js', 'retail-catalogue.js', 'retail-cloud.js', 'retail-range.js', 'retail-around.js', 'retail-learn.js', 'retail-screens.jsx', 'retail-train.jsx', 'retail-app.jsx'];
 export const RETAIL_ALL = [...APP_SOURCES.filter((f) => f !== 'pwa-app.jsx').flatMap((f) => (f === 'pwa-store.js' ? [f, 'retail-store.js'] : [f])), ...RETAIL_SOURCES];
 
+// Ginterest (dist/gin/, docs/ginterest.md): a gin companion, the fifth app in this repo. It shares no wine code or data and
+// reaches Claude only through the Worker's /gin-api, so it carries nothing but its own files; gin-store.js gives it its
+// own loaders, its own `gin_*` keys on the device, and a plain _h.
+export const GIN_SOURCES = ['gin-store.js', 'gin-match.js', 'gin-scan.js', 'gin-cloud.js', 'gin-shelf.js', 'gin-dna.js', 'gin-learn.js', 'gin-bottle.js', 'gin-logo.js',
+  'gin-ui.jsx', 'gin-home.jsx', 'gin-discover.jsx', 'gin-dnatab.jsx', 'gin-learnscreens.jsx', 'gin-camera.jsx', 'gin-app.jsx'];
+export const GIN_ALL = [...GIN_SOURCES];
+
 // Copied into dist/ unchanged. Directories are copied recursively.
 export const STATIC_FILES = [
   'manifest.json',
@@ -110,6 +117,10 @@ export const STATIC_FILES = [
   '_worker.js',
   'data/retailers.json', // read by the Worker's /go, so link routing follows the deployed list
   'data/tts-say.json', // read by the Worker's /tts: how the voice says the names it gets wrong
+  'data/gin-catalogue.json', // read by the Worker's /gin-api (handleGin): Ginterest's shipped gins, to match scans against
+  'prompts/gin-label.txt', // read by /gin-api: Ginterest's prompts run on the server, never sent from a browser
+  'prompts/gin-menu.txt',
+  'prompts/gin-search.txt',
   '_headers',
   '_redirects',
   'icons',

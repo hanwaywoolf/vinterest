@@ -142,4 +142,12 @@ select pg_temp.check(pg_temp.refused('anon', null, 'select count(*) from public.
 select pg_temp.check(pg_temp.refused('authenticated', :B, 'select count(*) from public.shop_products'), 'a signed-in user cannot read shop products');
 select pg_temp.check(pg_temp.refused('authenticated', :B, $q$select * from public.shop_candidates('winebuyers', '{muga}', 5)$q$), 'a signed-in user cannot call shop_candidates');
 select pg_temp.check(pg_temp.refused('anon', null, $q$delete from public.shop_products$q$), 'signed-out cannot change shop products');
+-- Ginterest's shared catalogue (0031): written only by the server, read by no one else (everyone reads it through /gin-api).
+select pg_temp.check(not pg_temp.refused('service_role', null, $q$insert into public.gin_shared (id, name, style, profile, serve, confidence) values ('x-hedgerow-dry', 'Hedgerow Dry', 'Contemporary', '{"juniper":5}', '{"tonic":"Light"}', 92)$q$), 'the server shares a gin');
+select pg_temp.check(pg_temp.refused('service_role', null, $q$insert into public.gin_shared (id, name, style, profile, serve, confidence) values ('hendricks', 'Hendrick''s', 'Contemporary', '{}', '{}', 92)$q$), 'a shared gin never takes a catalogue id');
+select pg_temp.check(not pg_temp.refused('service_role', null, $q$insert into public.gin_barcodes (code, gin_id) values ('5010327705217', 'roku')$q$), 'the server ties a barcode to a gin');
+select pg_temp.check(pg_temp.refused('service_role', null, $q$insert into public.gin_barcodes (code, gin_id) values ('12ab', 'roku')$q$), 'a barcode is 8 to 14 digits');
+select pg_temp.check(pg_temp.refused('anon', null, 'select count(*) from public.gin_shared'), 'signed-out cannot read the shared gins directly');
+select pg_temp.check(pg_temp.refused('authenticated', :B, 'select count(*) from public.gin_barcodes'), 'a signed-in user cannot read the barcodes directly');
+select pg_temp.check(pg_temp.refused('anon', null, $q$insert into public.gin_shared (id, name, style, profile, serve, confidence) values ('x-junk', 'Junk', 'Contemporary', '{}', '{}', 99)$q$), 'signed-out cannot add a gin');
 rollback;

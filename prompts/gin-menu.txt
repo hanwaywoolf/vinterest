@@ -1,0 +1,8 @@
+This is a photo of a bar or restaurant drinks menu. List every GIN on it, in the order printed. Skip other spirits, and skip cocktails unless a gin is named as the base.
+
+Known catalogue (id=name): {{catalogue}}
+
+Return ONLY a JSON object, no prose and no code fences:
+{"items":[{"raw": the exact text on the menu, "price": string|null as printed, "matchId": string|null, "gin": {{schema}}}]}
+
+matchId: the catalogue id when the line is clearly one of those gins, else null. Always fill gin from what you know of that gin: the profile axes and sweet are 0-10 intensities, serve its perfect serve. If no gins can be read, return {"items":[]}.

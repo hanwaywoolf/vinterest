@@ -1,0 +1,461 @@
+{
+ "note": "Ginterest's reference text (docs/ginterest.md): the flavour axes every gin is placed on, the styles, mixers and botanicals the Learn tab teaches, and the plan and shop links. The shop links are search links with a placeholder tag until affiliate programmes issue real ones. Tonic brand notes are a first draft from the brands' own descriptions; check them before launch.",
+ "axes": [
+  {
+   "id": "juniper",
+   "label": "Juniper",
+   "color": "#8c97ff",
+   "blurb": "Piney, resinous, the backbone of every gin."
+  },
+  {
+   "id": "citrus",
+   "label": "Citrus",
+   "color": "#ffc857",
+   "blurb": "Lemon, orange, grapefruit, lime and yuzu peel."
+  },
+  {
+   "id": "floral",
+   "label": "Floral",
+   "color": "#f4a6c6",
+   "blurb": "Rose, lavender, elderflower, chamomile, cherry blossom."
+  },
+  {
+   "id": "herbal",
+   "label": "Herbal",
+   "color": "#7fd6a2",
+   "blurb": "Green herbs, tea, heather, fir and garden leaves."
+  },
+  {
+   "id": "spice",
+   "label": "Spice",
+   "color": "#ff8a5b",
+   "blurb": "Cardamom, cubeb, cassia, pepper, ginger."
+  },
+  {
+   "id": "earthy",
+   "label": "Earthy",
+   "color": "#c9a06e",
+   "blurb": "Angelica and orris root, liquorice, malt, wood."
+  },
+  {
+   "id": "fruit",
+   "label": "Fruit",
+   "color": "#e8677f",
+   "blurb": "Berries, apple, pear, sloe, grape."
+  },
+  {
+   "id": "savoury",
+   "label": "Savoury",
+   "color": "#6ec8d9",
+   "blurb": "Olive, seaweed, cucumber, sea air, umami."
+  }
+ ],
+ "styles": {
+  "London Dry": "A production rule, not a place: all flavour comes from botanicals redistilled together, with nothing added after except water. Expect juniper first, crisp and dry.",
+  "Contemporary": "Also called New Western. Juniper is still there but shares the stage with a signature botanical: cucumber, cherry blossom, olive, seaweed.",
+  "Plymouth": "A style made by one distillery in Plymouth, England, the city's oldest working one. Softer and earthier than London Dry, with more root and less piney bite.",
+  "Old Tom": "The lightly sweetened gin of the 1800s, the missing link between genever and London Dry. Rounder, made for Tom Collins and Martinez.",
+  "Navy Strength": "Bottled at 57% or above. Bigger, oilier and more intense; botanicals survive dilution, so it shines in a Gimlet.",
+  "Genever": "The Dutch ancestor of gin. A malt-wine base gives it a bready, whisky-like body. Sip it chilled.",
+  "Flavoured": "Gin with fruit or a dominant flavour added after distillation. Often sweeter and lower in ABV. Pink gins live here.",
+  "Sloe": "Gin steeped with sloe berries and sugar. Technically a liqueur at around 26–30%; rich, tart and plummy."
+ },
+ "tonics": {
+  "Indian": {
+   "blurb": "The classic: quinine bitterness with some sweetness. Stands up to big juniper.",
+   "sweet": 6,
+   "brands": [
+    {
+     "name": "Fever-Tree Premium Indian",
+     "notes": "Quinine from the Democratic Republic of Congo, bitter orange; crisp and fairly sweet."
+    },
+    {
+     "name": "Schweppes Indian Tonic",
+     "notes": "The classic since the 1800s: brighter fizz, more sugar, a familiar bitter finish."
+    },
+    {
+     "name": "Fentimans Premium Indian",
+     "notes": "Botanically brewed with lemongrass; softer bubbles and a rounder taste."
+    },
+    {
+     "name": "Q Tonic",
+     "notes": "Sweetened with agave, so less sugar; very dry and strongly carbonated."
+    },
+    {
+     "name": "Thomas Henry Tonic Water",
+     "notes": "German, with a pronounced quinine bitterness; good with big London Drys."
+    }
+   ]
+  },
+  "Light": {
+   "blurb": "Lower sugar and gentler quinine, so delicate botanicals aren't drowned out.",
+   "sweet": 3,
+   "brands": [
+    {
+     "name": "Fever-Tree Refreshingly Light",
+     "notes": "About a third fewer calories than their Indian, the same quinine and citrus."
+    },
+    {
+     "name": "Schweppes Light / Slimline",
+     "notes": "Sweetened partly with sweeteners; the cheapest way to cut sugar."
+    },
+    {
+     "name": "Q Light Tonic",
+     "notes": "Very low in calories with a clean, sharp finish."
+    },
+    {
+     "name": "1724 Tonic Water",
+     "notes": "Quinine from Peru, lightly sweet and delicate; lets subtle gins speak."
+    }
+   ]
+  },
+  "Mediterranean": {
+   "blurb": "Herbal and floral (often rosemary, thyme, lemon verbena), with a softer bitter edge.",
+   "sweet": 4,
+   "brands": [
+    {
+     "name": "Fever-Tree Mediterranean",
+     "notes": "Floral and herbal with rosemary, thyme and lemon; a softer bitter edge."
+    }
+   ]
+  },
+  "Elderflower": {
+   "blurb": "Floral and sweeter. Pairs with fruit and floral gins; can smother dry ones.",
+   "sweet": 7,
+   "brands": [
+    {
+     "name": "Fever-Tree Elderflower",
+     "notes": "Their Indian tonic with elderflower: floral and noticeably sweeter."
+    },
+    {
+     "name": "Q Elderflower Tonic",
+     "notes": "A drier take, with less sugar than most flavoured tonics."
+    }
+   ]
+  },
+  "Aromatic": {
+   "blurb": "Bitters-led and pink, with clove and cardamom notes. Good with spiced gins.",
+   "sweet": 5,
+   "brands": [
+    {
+     "name": "Fever-Tree Aromatic",
+     "notes": "Angostura bark, cardamom and ginger; pink in the glass and gently spiced."
+    }
+   ]
+  },
+  "Half & half": {
+   "blurb": "Half tonic, half soda. Lets a strong gin speak with less sugar and bitterness.",
+   "sweet": 2,
+   "brands": [
+    {
+     "name": "Any tonic + any soda",
+     "notes": "Half each cuts the sugar and bitterness, so a strong gin shows more of itself."
+    }
+   ]
+  },
+  "Soda": {
+   "blurb": "No quinine, no sugar. A gin highball or Collins base.",
+   "sweet": 0,
+   "brands": [
+    {
+     "name": "Club soda",
+     "notes": "Lightly salted, sharp bubbles; the base of a Collins."
+    },
+    {
+     "name": "Sparkling mineral water",
+     "notes": "Softer and rounder; some carry a little natural salt."
+    }
+   ]
+  },
+  "Ginger ale": {
+   "blurb": "Sweet and warming. Works with spiced and rhubarb gins.",
+   "sweet": 7,
+   "brands": [
+    {
+     "name": "Canada Dry Ginger Ale",
+     "notes": "Mild and sweet; the everyday North American ginger ale."
+    },
+    {
+     "name": "Fever-Tree Ginger Ale",
+     "notes": "Drier, with three gingers; more spice than sugar."
+    },
+    {
+     "name": "Q Ginger Ale",
+     "notes": "Spicy and less sweet, with a real ginger kick."
+    }
+   ]
+  },
+  "None": {
+   "blurb": "Better neat, chilled, or stirred into a cocktail.",
+   "sweet": 0,
+   "brands": [
+    {
+     "name": "Neat, chilled",
+     "notes": "Stir with ice or keep the bottle in the freezer, then sip."
+    },
+    {
+     "name": "In a cocktail",
+     "notes": "Martini, Negroni, Martinez or Gimlet, depending on the gin."
+    }
+   ]
+  }
+ },
+ "botanicals": [
+  {
+   "id": "juniper",
+   "name": "Juniper",
+   "axis": "juniper",
+   "taste": "Pine, resin, a faint lavender-pepper edge.",
+   "why": "Legally required. Without it, it isn't gin.",
+   "grows": "shrub",
+   "part": "berry",
+   "how": "A spiky evergreen shrub; the \"berries\" are really tiny cones, picked when blue-black."
+  },
+  {
+   "id": "coriander",
+   "name": "Coriander seed",
+   "axis": "citrus",
+   "taste": "Warm, lemony, slightly spicy (nothing like the leaf).",
+   "why": "The second most common botanical; it brightens juniper.",
+   "grows": "herb",
+   "part": "seed",
+   "how": "A leafy herb that flowers and sets round seeds; the dried seeds go in, not the leaves."
+  },
+  {
+   "id": "angelica",
+   "name": "Angelica root",
+   "axis": "earthy",
+   "taste": "Musky, earthy, dry.",
+   "why": "Binds the other flavours together and gives length.",
+   "grows": "root",
+   "part": "root",
+   "how": "A tall herb; the root is dug up and dried."
+  },
+  {
+   "id": "orris",
+   "name": "Orris root",
+   "axis": "earthy",
+   "taste": "Powdery violet, faintly sweet.",
+   "why": "A fixative: it helps aromas hold in the glass.",
+   "grows": "root",
+   "part": "root",
+   "how": "The underground stem (rhizome) of an iris, dried for years until it smells of violets."
+  },
+  {
+   "id": "liquorice",
+   "name": "Liquorice root",
+   "axis": "earthy",
+   "taste": "Woody sweetness, soft anise.",
+   "why": "Adds roundness and mouthfeel to dry gins.",
+   "grows": "root",
+   "part": "root",
+   "how": "A pea-family plant whose long roots are dug up and dried."
+  },
+  {
+   "id": "cassia",
+   "name": "Cassia & cinnamon",
+   "axis": "spice",
+   "taste": "Warm bark, sweet spice.",
+   "why": "Gives warmth to the finish.",
+   "grows": "tree",
+   "part": "bark",
+   "how": "The inner bark of a cinnamon-family tree, peeled off and dried into quills."
+  },
+  {
+   "id": "cardamom",
+   "name": "Cardamom",
+   "axis": "spice",
+   "taste": "Eucalyptus, camphor, citrus-spice.",
+   "why": "Lifts the nose and lengthens the finish.",
+   "grows": "herb",
+   "part": "seed",
+   "how": "A ginger-family plant; the pods grow on runners near the ground."
+  },
+  {
+   "id": "cubeb",
+   "name": "Cubeb & grains of paradise",
+   "axis": "spice",
+   "taste": "Peppery heat with citrus and pine.",
+   "why": "Builds a spicy tingle without ginger's sweetness.",
+   "grows": "vine",
+   "part": "berry",
+   "how": "Climbing pepper vines; the berries dry into peppercorns with little tails."
+  },
+  {
+   "id": "citrus-peel",
+   "name": "Citrus peel",
+   "axis": "citrus",
+   "taste": "Lemon, Seville orange, grapefruit oils.",
+   "why": "The freshness in almost every London Dry.",
+   "grows": "tree",
+   "part": "peel",
+   "how": "Lemon, orange and grapefruit trees; only the oily outer peel is used."
+  },
+  {
+   "id": "yuzu",
+   "name": "Yuzu",
+   "axis": "citrus",
+   "taste": "Between grapefruit and mandarin, very aromatic.",
+   "why": "Signature of most Japanese gins.",
+   "grows": "tree",
+   "part": "peel",
+   "how": "A small, thorny Japanese citrus tree; the fragrant peel is used."
+  },
+  {
+   "id": "cucumber",
+   "name": "Cucumber",
+   "axis": "savoury",
+   "taste": "Cool, green, watery freshness.",
+   "why": "Made famous by Hendrick's; softens juniper.",
+   "grows": "vine",
+   "part": "fruit",
+   "how": "A trailing vine that sprawls along the ground."
+  },
+  {
+   "id": "rose",
+   "name": "Rose petal",
+   "axis": "floral",
+   "taste": "Perfumed, Turkish-delight floral.",
+   "why": "Adds a soft floral top note.",
+   "grows": "flower",
+   "part": "petal",
+   "how": "A thorny shrub; the petals are dried or used fresh."
+  },
+  {
+   "id": "lavender",
+   "name": "Lavender",
+   "axis": "floral",
+   "taste": "Herbal floral, slightly soapy if overdone.",
+   "why": "Common in contemporary and Cotswold-style gins.",
+   "grows": "flower",
+   "part": "petal",
+   "how": "A woody, low shrub; the flower spikes are picked in summer."
+  },
+  {
+   "id": "chamomile",
+   "name": "Chamomile & elderflower",
+   "axis": "floral",
+   "taste": "Honeyed hay, apple blossom.",
+   "why": "Gentle florals for softer gins.",
+   "grows": "flower",
+   "part": "petal",
+   "how": "Small daisy-like flowers on a low herb, and elderflower from a hedgerow tree."
+  },
+  {
+   "id": "tea",
+   "name": "Green tea & sakura",
+   "axis": "herbal",
+   "taste": "Grassy, umami, delicately floral.",
+   "why": "Defines Japanese and tea-led gins.",
+   "grows": "shrub",
+   "part": "leaf",
+   "how": "The tea bush, and the cherry tree for sakura blossom and leaf."
+  },
+  {
+   "id": "herbs",
+   "name": "Rosemary, thyme & basil",
+   "axis": "herbal",
+   "taste": "Savoury garden herbs.",
+   "why": "The heart of Mediterranean-style gins.",
+   "grows": "herb",
+   "part": "leaf",
+   "how": "Low Mediterranean herbs; the leaves and tips are used."
+  },
+  {
+   "id": "foraged",
+   "name": "Foraged heathland herbs",
+   "axis": "herbal",
+   "taste": "Heather, bog myrtle, mint, meadowsweet.",
+   "why": "Gives Scottish and Nordic gins their sense of place.",
+   "grows": "herb",
+   "part": "leaf",
+   "how": "Wild heath and meadow plants, picked by hand."
+  },
+  {
+   "id": "conifer",
+   "name": "Fir, spruce & bay",
+   "axis": "herbal",
+   "taste": "Forest floor, Christmas tree, eucalyptus.",
+   "why": "Pushes the pine character further than juniper alone.",
+   "grows": "tree",
+   "part": "leaf",
+   "how": "Fir and spruce needles and bay leaves, from trees."
+  },
+  {
+   "id": "olive",
+   "name": "Olive",
+   "axis": "savoury",
+   "taste": "Briny, oily, savoury.",
+   "why": "Signature of Gin Mare and coastal Mediterranean gins.",
+   "grows": "tree",
+   "part": "fruit",
+   "how": "The olive tree; the fruit is distilled on its own."
+  },
+  {
+   "id": "seaweed",
+   "name": "Sugar kelp & seaweed",
+   "axis": "savoury",
+   "taste": "Sea spray, iodine, gentle salinity.",
+   "why": "Coastal gins use it for a maritime finish.",
+   "grows": "sea",
+   "part": "leaf",
+   "how": "Kelp grows in cold, clear sea water and is cut by hand."
+  },
+  {
+   "id": "berries",
+   "name": "Berries & sloe",
+   "axis": "fruit",
+   "taste": "Jammy, tart, sometimes sweet.",
+   "why": "Leads flavoured and pink gins.",
+   "grows": "shrub",
+   "part": "berry",
+   "how": "Hedgerow and garden bushes: sloe, blackberry, raspberry."
+  },
+  {
+   "id": "malt",
+   "name": "Malt wine",
+   "axis": "earthy",
+   "taste": "Bread, cereal, light whisky.",
+   "why": "The base of genever, gin's Dutch ancestor.",
+   "grows": "grain",
+   "part": "seed",
+   "how": "Barley and rye, malted and distilled into the base spirit."
+  }
+ ],
+ "plan": {
+  "price": "$6.99",
+  "priceNote": "One payment. No subscription, no ads.",
+  "freeShelf": 8,
+  "freeMenuScans": 2
+ },
+ "shops": [
+  {
+   "id": "amazon",
+   "label": "Amazon",
+   "url": "https://www.amazon.com/s?k={q}&tag={tag}",
+   "tag": "ginterest-20"
+  },
+  {
+   "id": "masterofmalt",
+   "label": "Master of Malt",
+   "url": "https://www.masterofmalt.com/search/?q={q}",
+   "tag": ""
+  },
+  {
+   "id": "thewhisky",
+   "label": "The Whisky Exchange",
+   "url": "https://www.thewhiskyexchange.com/search?q={q}",
+   "tag": ""
+  }
+ ],
+ "grows": {
+  "tree": "Trees",
+  "shrub": "Shrubs & bushes",
+  "vine": "Vines",
+  "herb": "Herbs",
+  "flower": "Flowers",
+  "root": "Underground",
+  "sea": "The sea",
+  "grain": "Grain"
+ }
+}

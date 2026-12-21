@@ -1,0 +1,122 @@
+{
+ "note": "Ginterest's study cards and quizzes (gin-learn.js, docs/ginterest.md \"Learn\"). Fixed, checked text with no Claude call: each course has short lessons to study, then questions whose FIRST option is the right one (shuffled when shown) with a line saying why. Perfect-serve questions are also built from the catalogue at run time. Keep answers about the same length as the wrong options, and never name a price.",
+ "levels": [
+  {"name": "Curious", "xp": 0},
+  {"name": "Sipper", "xp": 60},
+  {"name": "Enthusiast", "xp": 160},
+  {"name": "Connoisseur", "xp": 320},
+  {"name": "Gin Expert", "xp": 520},
+  {"name": "Master Distiller", "xp": 800}
+ ],
+ "courses": [
+  {
+   "id": "basics", "title": "What makes a gin", "blurb": "Juniper, the base spirit, and how the flavour gets in.",
+   "lessons": [
+    {"title": "Juniper first", "text": "Gin is a neutral spirit flavoured mainly with juniper. Without juniper's piney, resinous taste leading, it isn't gin. Everything else is a supporting botanical."},
+    {"title": "The base spirit", "text": "Most gin starts as a clean grain spirit. Some use grape, rice, apple or malt spirit, which changes the texture: Ki No Bi uses rice, genever a malty grain base."},
+    {"title": "Getting the flavour in", "text": "Botanicals are steeped in the spirit and redistilled, hung in a basket so the vapour passes through them (Bombay Sapphire), or blended in cold without redistilling (Bathtub). Each gives a different weight and brightness."},
+    {"title": "Proof matters", "text": "Most gins sit around 40 to 47% ABV. Higher proof carries more botanical oil, so flavours last longer in a drink; Navy Strength gins go to 57% or more."}
+   ],
+   "questions": [
+    {"id": "b1", "q": "Which botanical must lead for a spirit to be gin?", "options": ["Juniper", "Coriander", "Citrus peel", "Angelica"], "why": "Juniper is the defining flavour of gin; the rest support it."},
+    {"id": "b2", "q": "What does vapour infusion mean?", "options": ["Botanicals sit in a basket the vapour rises through", "Botanicals are soaked for a year", "Flavourings are stirred in after bottling", "The spirit is aged in oak"], "why": "The vapour picks up lighter, more aromatic oils, as in Bombay Sapphire."},
+    {"id": "b3", "q": "What is a cold-compounded gin?", "options": ["Botanicals steeped in spirit with no redistilling", "Gin distilled at freezing point", "Gin served straight from the freezer", "Gin made without any juniper"], "why": "Cold compounding infuses without a second distillation, as Bathtub Gin does, giving an oilier, fuller texture."},
+    {"id": "b4", "q": "What strength is Navy Strength gin?", "options": ["57% ABV or more", "37.5% ABV", "40% ABV exactly", "Over 80% ABV"], "why": "Navy Strength is bottled at about 57% or above, historically strong enough to keep gunpowder lighting if spilled."},
+    {"id": "b5", "q": "Which gin is made on a rice spirit base?", "options": ["Ki No Bi Kyoto Dry", "Gordon's London Dry", "Plymouth Gin", "Beefeater London Dry"], "why": "Ki No Bi starts from a Japanese rice spirit, which gives it a soft texture."},
+    {"id": "b6", "q": "Why does higher proof matter in a gin and tonic?", "options": ["More botanical oil survives the dilution", "It makes the drink sweeter", "It removes the juniper", "It keeps the tonic flatter"], "why": "Alcohol carries the oils, so a stronger gin keeps its flavour through tonic and ice."}
+   ]
+  },
+  {
+   "id": "flavours", "title": "Flavour profiles", "blurb": "The eight directions a gin's flavour can lean.",
+   "lessons": [
+    {"title": "Reading a gin", "text": "Ginterest places every gin on eight flavour directions: juniper, citrus, floral, herbal, spice, earthy, fruit and savoury, plus how sweet it is. Most gins lead with one or two."},
+    {"title": "Juniper-led", "text": "Pine, resin and a little pepper. Tanqueray, Sipsmith VJOP and No. 3 are about as juniper-forward as gin gets."},
+    {"title": "Citrus-led", "text": "Lemon, orange, grapefruit and yuzu peel. Malfy Con Limone and Tanqueray No. TEN are bright and zesty."},
+    {"title": "Floral and herbal", "text": "Floral gins carry rose, lavender or chamomile (Hendrick's, Silent Pool). Herbal gins taste of garden and forest leaves (The Botanist, St. George Terroir)."},
+    {"title": "Spice, earth, fruit, savoury", "text": "Spice is cardamom, cubeb and pepper (Opihr). Earthy is roots and malt (Plymouth, genever). Fruit leads in sloe and pink gins. Savoury means olive, seaweed or cucumber (Gin Mare, Isle of Harris)."}
+   ],
+   "questions": [
+    {"id": "f1", "q": "Which gin leads with savoury olive and herbs?", "options": ["Gin Mare", "Malfy Con Limone", "Gordon's Premium Pink", "Hayman's Old Tom"], "why": "Gin Mare is distilled with Arbequina olives, basil, thyme and rosemary."},
+    {"id": "f2", "q": "Which gin is famous for rose and cucumber?", "options": ["Hendrick's", "Tanqueray London Dry", "Opihr", "Bols Genever"], "why": "Hendrick's adds rose and cucumber after distillation, over a soft juniper base."},
+    {"id": "f3", "q": "Which direction does cardamom push a gin?", "options": ["Spice", "Floral", "Fruit", "Savoury"], "why": "Cardamom is a warm spice, with a eucalyptus lift."},
+    {"id": "f4", "q": "What makes a gin taste earthy?", "options": ["Roots like angelica and orris", "Lots of lemon peel", "Rose petals", "Added sugar"], "why": "Root botanicals and malt give a dry, earthy depth."},
+    {"id": "f5", "q": "Which gin is the most spice-led?", "options": ["Opihr Oriental Spiced", "Malfy Con Limone", "Hendrick's", "Tanqueray No. TEN"], "why": "Opihr is built on cubeb, black pepper, cumin and cardamom."},
+    {"id": "f6", "q": "Isle of Harris Gin gets its coastal, savoury note from what?", "options": ["Sugar kelp", "Olives", "Cucumber", "Smoked malt"], "why": "Hand-dived sugar kelp gives it a soft salinity."},
+    {"id": "f7", "q": "Which gin is the classic citrus-forward London Dry?", "options": ["Tanqueray No. TEN", "Plymouth Gin", "Bols Genever", "Sipsmith Sloe Gin"], "why": "No. TEN is distilled with whole fresh grapefruit, orange and lime."},
+    {"id": "f8", "q": "A herbal gin tastes mostly of what?", "options": ["Leaves, herbs and forest", "Berries and jam", "Sweet vanilla", "Smoke and peat"], "why": "Herbal means green leaves, tea, heather, fir and garden herbs."}
+   ]
+  },
+  {
+   "id": "botanicals", "title": "Botanicals", "blurb": "What goes into gin, and how it grows.",
+   "lessons": [
+    {"title": "The classic backbone", "text": "Juniper, coriander seed, angelica root and orris root turn up in most London Dry gins. Juniper leads, coriander brightens, angelica binds, orris fixes the aroma."},
+    {"title": "From under the ground", "text": "Angelica, orris and liquorice are roots, dug up and dried. They give dryness, length and a little sweetness."},
+    {"title": "From trees", "text": "Citrus peel, cassia bark, olives, fir and bay come from trees. Peel brings brightness, bark brings warmth."},
+    {"title": "Seeds and berries", "text": "Coriander and cardamom are seeds; juniper and cubeb are berries. Seeds and berries carry concentrated oils, so a small amount goes a long way."},
+    {"title": "Signature botanicals", "text": "Contemporary gins add one standout: cucumber (Hendrick's), sakura and tea (Roku), olive (Gin Mare), kelp (Isle of Harris), lingonberry (Hernö)."}
+   ],
+   "questions": [
+    {"id": "o1", "q": "Which part of the coriander plant goes into gin?", "options": ["The seed", "The leaf", "The root", "The flower"], "why": "Coriander seed tastes warm and lemony, nothing like the leaf."},
+    {"id": "o2", "q": "What does orris root do in a gin?", "options": ["Holds the aroma together", "Makes it sweet", "Adds colour", "Adds fizz"], "why": "Orris is a fixative: it helps the other aromas last in the glass."},
+    {"id": "o3", "q": "Juniper berries are really what?", "options": ["Tiny cones from a shrub", "Grapes", "Seeds from a pod", "Flower buds"], "why": "Juniper is a conifer; its 'berries' are small fleshy cones."},
+    {"id": "o4", "q": "Which of these grows underground?", "options": ["Angelica root", "Lemon peel", "Lavender", "Cubeb"], "why": "Angelica root is dug up and dried."},
+    {"id": "o5", "q": "Cassia comes from which part of the plant?", "options": ["The bark", "The petals", "The seeds", "The roots"], "why": "Cassia is a cinnamon-family bark."},
+    {"id": "o6", "q": "Which botanical gives Roku its cherry-blossom note?", "options": ["Sakura", "Yuzu", "Sansho pepper", "Gyokuro tea"], "why": "Roku uses both sakura flower and sakura leaf."},
+    {"id": "o7", "q": "Which root adds a soft woody sweetness?", "options": ["Liquorice", "Angelica", "Orris", "Ginger"], "why": "Liquorice root rounds out dry gins with gentle sweetness."},
+    {"id": "o8", "q": "Where does sugar kelp grow?", "options": ["In cold sea water", "On hillside shrubs", "Underground", "On climbing vines"], "why": "Kelp is a seaweed, cut by hand from clear, cold water."}
+   ]
+  },
+  {
+   "id": "styles", "title": "Gin styles", "blurb": "London Dry, Plymouth, Old Tom and the rest.",
+   "lessons": [
+    {"title": "London Dry is a method", "text": "London Dry can be made anywhere. It means every flavour comes from redistilled natural botanicals, with nothing added after but water and a tiny amount of sugar at most."},
+    {"title": "Plymouth", "text": "A softer, earthier style tied to the one distillery in Plymouth, England."},
+    {"title": "Old Tom", "text": "A lightly sweetened style from the 1800s, the bridge between genever and London Dry. It is the gin of the original Tom Collins and Martinez."},
+    {"title": "Navy Strength", "text": "Bottled at about 57% or above. Big, oily and intense, and perfect in a Gimlet."},
+    {"title": "Genever, flavoured and sloe", "text": "Genever is the Dutch ancestor with a malty base. Flavoured gins add fruit after distilling; sloe gin steeps sloe berries and sugar and is technically a liqueur."}
+   ],
+   "questions": [
+    {"id": "s1", "q": "Does a London Dry gin have to be made in London?", "options": ["No, it's a method, not a place", "Yes, only in the City", "Yes, anywhere in England", "Only if it's bottled there"], "why": "London Dry describes how it's made: botanicals redistilled, nothing added after."},
+    {"id": "s2", "q": "Which style is lightly sweetened?", "options": ["Old Tom", "London Dry", "Navy Strength", "Plymouth"], "why": "Old Tom is the sweeter style of the 1800s."},
+    {"id": "s3", "q": "Which style has a malty, bready base?", "options": ["Genever", "London Dry", "Contemporary", "Plymouth"], "why": "Genever uses malt wine, so it tastes closer to a light whisky."},
+    {"id": "s4", "q": "Which cocktail is the classic use for Navy Strength gin?", "options": ["Gimlet", "Tom Collins", "Bramble", "Aviation"], "why": "Gin and lime cordial: the Navy's own drink."},
+    {"id": "s5", "q": "Sloe gin is technically a what?", "options": ["Liqueur", "London Dry", "Genever", "Wine"], "why": "With added sugar and around 26 to 30% ABV, sloe gin is a liqueur."},
+    {"id": "s6", "q": "What does Contemporary (New Western) gin mean?", "options": ["Juniper shares the lead with a signature botanical", "It has no juniper", "It is aged in oak", "It is always pink"], "why": "Contemporary gins keep juniper but let another botanical stand out."}
+   ]
+  },
+  {
+   "id": "mixers", "title": "Tonic & mixer pairings", "blurb": "Which tonic, and why.",
+   "lessons": [
+    {"title": "Indian tonic", "text": "The classic: quinine bitterness with some sweetness. It stands up to juniper-heavy London Drys."},
+    {"title": "Light tonic", "text": "Less sugar and gentler quinine. Use it with delicate, floral or citrus gins so they aren't drowned."},
+    {"title": "Mediterranean and elderflower", "text": "Mediterranean tonic is herbal and floral: great with herb-led gins like Gin Mare. Elderflower is sweeter and suits fruit and floral gins."},
+    {"title": "Beyond tonic", "text": "Half tonic, half soda cuts sugar so a strong gin shows more of itself. Ginger ale suits spiced and rhubarb gins. Some gins are best neat or in a cocktail."}
+   ],
+   "questions": [
+    {"id": "m1", "q": "Which tonic suits a big juniper-led London Dry?", "options": ["Indian tonic", "Elderflower tonic", "Ginger ale", "Cola"], "why": "Indian tonic's bitterness and sweetness balance strong juniper."},
+    {"id": "m2", "q": "Why choose a light tonic for a delicate gin?", "options": ["Less sugar and quinine to cover it", "It's stronger", "It adds colour", "It has more bubbles"], "why": "Gentler tonics let subtle botanicals come through."},
+    {"id": "m3", "q": "Which mixer suits an olive-and-herb gin like Gin Mare?", "options": ["Mediterranean tonic", "Ginger ale", "Elderflower tonic", "Cola"], "why": "Mediterranean tonic's herbs echo the gin's rosemary, thyme and basil."},
+    {"id": "m4", "q": "What gives tonic its bitterness?", "options": ["Quinine", "Juniper", "Lemon juice", "Hops"], "why": "Quinine, from cinchona bark, is tonic's defining bitter."},
+    {"id": "m5", "q": "What does half tonic, half soda do?", "options": ["Cuts sugar and bitterness", "Makes it sweeter", "Adds more quinine", "Removes the bubbles"], "why": "Soda dilutes the tonic so the gin leads."},
+    {"id": "m6", "q": "Which mixer suits a spiced or rhubarb gin?", "options": ["Ginger ale", "Light tonic", "Soda", "Mediterranean tonic"], "why": "Ginger's warmth sits well with spice and tart fruit."}
+   ]
+  },
+  {
+   "id": "garnish", "title": "Garnish, glass & serve", "blurb": "The accoutrements that make a perfect serve.",
+   "lessons": [
+    {"title": "Garnish to echo the gin", "text": "A good garnish repeats a botanical already in the gin: cucumber for Hendrick's, grapefruit for citrus-led gins, rosemary and olive for Gin Mare, ginger for Roku."},
+    {"title": "Peel beats wedge", "text": "A twist of peel releases aromatic oils without adding sourness. Squeeze it over the glass, then drop it in."},
+    {"title": "The glass", "text": "A balloon (copa) glass holds aroma and lots of ice; a highball keeps the drink colder and fizzier for longer. A coupe or rocks glass is for gin served without tonic."},
+    {"title": "Ice and ratio", "text": "Fill the glass with plenty of large, hard ice: more ice melts slower. One part gin to three parts tonic is the classic ratio; go 1 to 2 for a stronger drink."}
+   ],
+   "questions": [
+    {"id": "g1", "q": "Which garnish is Hendrick's perfect serve known for?", "options": ["Cucumber", "Lime wedge", "Orange peel", "Olive"], "why": "Cucumber echoes the gin's own cucumber infusion."},
+    {"id": "g2", "q": "Why use a twist of peel instead of a wedge?", "options": ["It adds aroma without sourness", "It makes the drink sweeter", "It keeps the ice frozen", "It adds more fizz"], "why": "Peel carries the aromatic oils; the juice in a wedge adds acidity."},
+    {"id": "g3", "q": "What is the classic gin to tonic ratio?", "options": ["1 to 3", "1 to 1", "1 to 10", "3 to 1"], "why": "One part gin to three parts tonic, adjusted to taste."},
+    {"id": "g4", "q": "Why use plenty of ice?", "options": ["It melts slower and dilutes less", "It makes the gin stronger", "It adds flavour", "It keeps the tonic flat"], "why": "A full glass of ice stays colder, so less of it melts into the drink."},
+    {"id": "g5", "q": "Which garnish echoes Gin Mare's botanicals?", "options": ["Rosemary and an olive", "Strawberries", "Cucumber", "Star anise"], "why": "Gin Mare is distilled with olive, rosemary, thyme and basil."},
+    {"id": "g6", "q": "Which glass keeps a G&T fizzier for longer?", "options": ["Highball", "Copa", "Coupe", "Wine glass"], "why": "A tall, narrow highball has less surface for bubbles to escape."}
+   ]
+  }
+ ]
+}

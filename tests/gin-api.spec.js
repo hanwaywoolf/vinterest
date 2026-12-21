@@ -1,0 +1,97 @@
+// The Worker's /gin-api (handleGin in _worker.js, docs/ginterest.md "The shared catalogue"): Ginterest's readings run on
+// the server's own prompts, and a gin one scan identifies with high confidence is shared with everyone.
+const { test, expect } = require('@playwright/test');
+const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
+const ROOT = path.join(__dirname, '..');
+
+async function loadWorker() {
+  const copy = path.join(require('node:os').tmpdir(), `worker-gin-${process.pid}.mjs`);
+  fs.copyFileSync(path.join(ROOT, '_worker.js'), copy);
+  return (await import(pathToFileURL(copy).href + `?t=${Date.now()}`)).default;
+}
+const HEDGEROW = { name: 'Hedgerow Dry', distillery: 'Local Distillery', country: 'England', style: 'Contemporary', abv: 42, botanicals: ['Juniper', 'Elderflower', 'Blackberry'],
+  profile: { juniper: 5, citrus: 3, floral: 6, herbal: 5, spice: 2, earthy: 3, fruit: 6, savoury: 1 }, sweet: 3, note: 'Hedgerow fruit and flowers.', serve: { garnish: 'Blackberries', tonic: 'Light', glass: 'Copa', ratio: '1 : 3' } };
+const IMAGE = 'data:image/jpeg;base64,' + Buffer.from('not really a jpeg').toString('base64');
+
+/* Runs requests against the Worker. Claude answers `claude` (an object to send as its JSON); the database is a small
+   in-memory stand-in for the two tables; Open Food Facts answers `off`. */
+async function run({ claude, db = true, shared = [], barcodes = [], off = null }, bodies) {
+  const worker = await loadWorker(), realFetch = global.fetch, sent = [], tables = { gin_shared: [...shared], gin_barcodes: [...barcodes] };
+  global.fetch = async (url, init = {}) => {
+    url = String(url);
+    if (url.startsWith('https://api.anthropic.com')) { sent.push(JSON.parse(init.body)); return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(claude) }] }), { status: 200 }); }
+    if (url.startsWith('https://world.openfoodfacts.org')) return new Response(JSON.stringify(off ? { status: 1, product: off } : { status: 0 }), { status: 200 });
+    const m = /\/rest\/v1\/(gin_shared|gin_barcodes)(\?.*)?$/.exec(url);
+    if (m) { const t = tables[m[1]], q = new URLSearchParams(m[2] || '');
+      if ((init.method || 'GET') === 'POST') { const row = JSON.parse(init.body), key = m[1] === 'gin_shared' ? 'id' : 'code'; if (!t.some((r) => r[key] === row[key])) t.push({ scans: 1, status: 'live', ...row }); return new Response(null, { status: 201 }); }
+      if (init.method === 'PATCH') { const id = (q.get('id') || q.get('code') || '').replace(/^eq\./, ''); t.filter((r) => r.id === id || r.code === id).forEach((r) => Object.assign(r, JSON.parse(init.body))); return new Response(null, { status: 204 }); }
+      const code = q.get('code'); return new Response(JSON.stringify(code ? t.filter((r) => 'eq.' + r.code === code) : t), { status: 200 }); }
+    throw new Error('unexpected fetch ' + url);
+  };
+  const ASSETS = { fetch: async (req) => { const p = path.join(ROOT, new URL(req.url).pathname); return fs.existsSync(p) ? new Response(fs.readFileSync(p, 'utf8')) : new Response('', { status: 404 }); } };
+  const env = { ANTHROPIC_API_KEY: 'k', ASSETS, ...(db ? { SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 's' } : {}) }, out = [];
+  try {
+    for (const b of bodies) { const r = await worker.fetch(new Request('https://vinterest.pages.dev/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev' }, body: JSON.stringify(b) }), env, { waitUntil() {} }); out.push({ status: r.status, json: await r.json() }); }
+  } finally { global.fetch = realFetch; }
+  return { out, sent, tables };
+}
+
+test('a confident label reading of a new gin is shared with everyone, with its barcode', async () => {
+  const { out, sent, tables } = await run({ claude: { matchId: null, confidence: 92, barcode: '5012345678900', gin: HEDGEROW } }, [{ op: 'label', image: IMAGE }]);
+  expect(out[0].json).toMatchObject({ known: false, shared: true, confidence: 92, gin: { id: 'x-hedgerow-dry', name: 'Hedgerow Dry' } });
+  expect(tables.gin_shared.map((g) => g.id)).toEqual(['x-hedgerow-dry']);
+  expect(tables.gin_barcodes).toEqual([expect.objectContaining({ code: '5012345678900', gin_id: 'x-hedgerow-dry' })]);
+  // The prompt is the deployed one, with the catalogue in it; the photo goes as an image block.
+  const content = sent[0].messages[0].content;
+  expect(content[0]).toMatchObject({ type: 'image', source: { media_type: 'image/jpeg' } });
+  expect(content[1].text).toContain('hendricks=Hendrick');
+  // Everyone's catalogue now carries it.
+  const c = await run({ claude: {}, shared: tables.gin_shared, barcodes: tables.gin_barcodes }, [{ op: 'catalogue' }]);
+  expect(c.out[0].json.gins.map((g) => g.id)).toEqual(['x-hedgerow-dry']);
+  expect(c.out[0].json.barcodes).toEqual({ '5012345678900': 'x-hedgerow-dry' });
+});
+
+test('an unsure, incomplete or already-catalogued reading is never shared', async () => {
+  const unsure = await run({ claude: { confidence: 70, gin: HEDGEROW } }, [{ op: 'label', image: IMAGE }]);
+  expect(unsure.out[0].json.shared).toBe(false); expect(unsure.tables.gin_shared).toEqual([]);
+  const thin = await run({ claude: { confidence: 95, gin: { ...HEDGEROW, distillery: '', botanicals: ['Juniper'] } } }, [{ op: 'label', image: IMAGE }]);
+  expect(thin.out[0].json.shared).toBe(false);
+  const known = await run({ claude: { matchId: 'roku', confidence: 96, barcode: '4901777300446', gin: { name: 'Roku' } } }, [{ op: 'label', image: IMAGE }]);
+  expect(known.out[0].json).toMatchObject({ known: true, shared: false, gin: { id: 'roku' } });
+  expect(known.tables.gin_shared).toEqual([]);
+  // A known gin's barcode is still tied to it, so the next person's scan finds it.
+  expect(known.tables.gin_barcodes).toEqual([expect.objectContaining({ code: '4901777300446', gin_id: 'roku' })]);
+  // A name typed in search is never shared, however sure.
+  const typed = await run({ claude: { confidence: 99, gin: HEDGEROW } }, [{ op: 'search', query: 'hedgerow' }]);
+  expect(typed.tables.gin_shared).toEqual([]);
+});
+
+test('a second scan of a shared gin counts it rather than adding another', async () => {
+  const shared = [{ id: 'x-hedgerow-dry', name: 'Hedgerow Dry', style: 'Contemporary', profile: HEDGEROW.profile, serve: HEDGEROW.serve, scans: 1, status: 'live' }];
+  const { out, tables } = await run({ claude: { confidence: 90, gin: HEDGEROW }, shared }, [{ op: 'label', image: IMAGE }]);
+  expect(out[0].json).toMatchObject({ known: true, gin: { id: 'x-hedgerow-dry' } });
+  expect(tables.gin_shared.length).toBe(1);
+});
+
+test('a barcode: a shared one answers with no reading; an unknown one goes Open Food Facts, then Claude, then shared', async () => {
+  const hit = await run({ claude: {}, barcodes: [{ code: '4901777300446', gin_id: 'roku' }] }, [{ op: 'barcode', code: '4901777300446' }]);
+  expect(hit.out[0].json).toMatchObject({ known: true, gin: { id: 'roku' } }); expect(hit.sent).toEqual([]);
+  const fresh = await run({ claude: { confidence: 90, gin: HEDGEROW }, off: { brands: 'Local Distillery', product_name: 'Hedgerow Dry Gin', image_front_url: 'https://images.openfoodfacts.org/x.jpg' } }, [{ op: 'barcode', code: '5012345678900' }]);
+  expect(fresh.out[0].json).toMatchObject({ shared: true, image: 'https://images.openfoodfacts.org/x.jpg', gin: { id: 'x-hedgerow-dry' } });
+  expect(fresh.sent[0].messages[0].content).toContain('Local Distillery Hedgerow Dry Gin');
+  expect(fresh.tables.gin_barcodes[0]).toMatchObject({ code: '5012345678900', gin_id: 'x-hedgerow-dry' });
+  const none = await run({ claude: {} }, [{ op: 'barcode', code: '0000000000000' }]);
+  expect(none.out[0].json.gin).toBeNull();
+});
+
+test('without the database the reading still works and nothing is shared; bad input is refused', async () => {
+  const { out } = await run({ claude: { confidence: 95, gin: HEDGEROW }, db: false }, [{ op: 'label', image: IMAGE }, { op: 'label', image: 'javascript:alert(1)' }, { op: 'barcode', code: '12ab' }, { op: 'nope' }]);
+  expect(out[0].json).toMatchObject({ shared: false, gin: { name: 'Hedgerow Dry' } });
+  expect(out[1].status).toBe(400); expect(out[2].status).toBe(400); expect(out[3].status).toBe(400);
+});
+
+test('/claude refuses Ginterest\'s purposes: they run only inside /gin-api', async () => {
+  const worker = await loadWorker();
+  const r = await worker.fetch(new Request('https://vinterest.pages.dev/claude', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev' }, body: JSON.stringify({ purpose: 'gin_label', messages: [{ role: 'user', content: 'anything' }] }) }), { ANTHROPIC_API_KEY: 'k' }, { waitUntil() {} });
+  expect(r.status).toBe(400);
+});
