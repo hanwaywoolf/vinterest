@@ -194,6 +194,7 @@ function thinkingCap(model, purpose, cap) {
   return Math.max(cap, THINKING_FLOOR[purpose] || 0);
 }
 
+const GIN_HOSTS = new Set(["gintrest.com", "ginterest.app"]); // Ginterest's own domains (docs/ginterest.md "Domains")
 const ALLOWED_ORIGINS = [
   "https://vinterest.app",
   "https://test.vinterest.app", // the web app's test address (a custom domain on the vinterest Pages project)
@@ -201,6 +202,10 @@ const ALLOWED_ORIGINS = [
   "https://demo.vinterest.team", // the teams demo (serveTeamDemo), a custom domain on this project
   "https://vinterest.store", // Vinterest Store (docs/store.md), a custom domain on this project whose root opens /store/
   "https://www.vinterest.store",
+  "https://gintrest.com", // Ginterest (docs/ginterest.md), custom domains on this project whose root opens /gin/
+  "https://www.gintrest.com",
+  "https://ginterest.app",
+  "https://www.ginterest.app",
   "capacitor://localhost",
   "https://localhost"
 ];
@@ -282,6 +287,11 @@ export default {
     // vinterest.store is Vinterest Store: its root opens the app, and www goes to the bare domain.
     if (url.hostname === "www.vinterest.store") return Response.redirect(`https://vinterest.store${url.pathname}${url.search}`, 301);
     if (url.hostname === "vinterest.store" && (url.pathname === "/" || url.pathname === "/index.html")) return Response.redirect(`${url.origin}/store/${url.search}`, 302);
+    // gintrest.com and ginterest.app are Ginterest: the root opens the app, and www goes to the bare domain.
+    if (GIN_HOSTS.has(url.hostname.replace(/^www\./, ""))) {
+      if (url.hostname.startsWith("www.")) return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
+      if (url.pathname === "/" || url.pathname === "/index.html") return Response.redirect(`${url.origin}/gin/${url.search}`, 302);
+    }
     if (url.pathname === "/seller" || url.pathname.startsWith("/seller/")) return Response.redirect(`${url.origin}/agency/${url.pathname.slice(8)}${url.search}`, 302);
     if (url.pathname === "/me") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));

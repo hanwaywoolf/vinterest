@@ -71,6 +71,14 @@ only the Worker reads and writes them). Seen again, a shared gin's `scans` goes 
 kept on that device only, and the app says so. Setting a row's `status` to `hidden` takes it out of everyone's
 catalogue without deleting it. Without Supabase configured, everything still reads and nothing is shared.
 
+## Domains
+
+Carey bought gintrest.com (in Cloudflare) and ginterest.app (21 Dec 2026). The Worker lists both, with `www`, among its
+allowed origins, sends each root to `/gin/` and sends `www` to the bare domain (`GIN_HOSTS`). To put the app on a
+domain, add it and its `www` as custom domains on the vinterest Pages project (Workers & Pages → vinterest → Custom
+domains). gintrest.com's DNS is already in Cloudflare, so that is the whole job; ginterest.app needs its nameservers
+moved to Cloudflare first (add it as a site in Cloudflare, then change the nameservers at the registrar).
+
 ## Logo
 
 GINTEREST in Poppins 800 caps, tight spacing, ink `#F2EFEA` on dark and `#1F1F1F` on light, drawn as outlines. The I
@@ -85,5 +93,4 @@ two juniper bubbles (`#4A5A9A`) above it, the larger acting as its dot. `python3
 - **Shared gins.** Review what scans add (a list on the internal page would do it), with `hidden` for any that are wrong.
 - **Payment.** Wire the unlock to a one-time purchase and check it server-side.
 - **Shop links.** Replace the search links and tag in `data/gin-guide.json` `shops` with the affiliate links issued.
-- **A domain**, and the Worker's handling of it, as vinterest.store has.
 - **The database migration** `0031_gin_shared.sql` has to be applied to the live Supabase project before sharing works.
