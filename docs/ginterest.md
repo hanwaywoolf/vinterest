@@ -122,9 +122,19 @@ In the database: gins that scans added for everyone (`gin_shared`), their barcod
 drinker's own shelf, ratings, notes, wishlist, quiz progress and plan (`gin_items`). Signed out, a person's things are
 on their device only (`gin_state_v1`): clearing the browser's data or changing phone loses them.
 
+## Reviewing shared gins
+
+For the team, at `/gin/#/review` (`GinReviewScreen`; Carey, 23 Dec 2026): sign in with an Agency username and password
+(`AGENCY_USERS`, the same sign-ins as Agency and Store; kept on the device as `gin_admin_v1`). It lists every gin that
+scans have added for everyone, newest first, with what was read (distillery, style, the flavours it leads with, serve,
+botanicals, barcodes), how sure the reading was, how many scans have seen it and when it was added. "Hide from
+everyone" sets its `status` to `hidden`, which takes it out of every catalogue at each device's next sync; "Put back"
+restores it. Nothing is deleted. Once signed in there, the Account screen links to it. The Worker's ops are `review`
+and `review_set`, refused without the sign-in. Correcting a reading's details isn't built: hide a wrong one.
+
 ## Logo
 
-GINTEREST in Poppins 800 caps, tight spacing, ink `#F2EFEA` on dark and `#1F1F1F` on light, drawn as outlines. The I
+GINTEREST in Poppins caps, GIN at weight 800 and TEREST at 300 (Carey, 23 Dec 2026), ink `#F2EFEA` on dark and `#1F1F1F` on light, drawn as outlines. The I
 has four round bubbles knocked out of its stem (at 17, 37, 60 and 82% of the cap height, alternating either side) and
 two juniper bubbles (`#4A5A9A`) above it, the larger acting as its dot. `python3 scripts/gin-logo.py` regenerates
 `gin-logo.js` and `gin/logo-on-dark.svg` / `-on-light.svg` (needs `fonttools` and `brotli`).
@@ -133,7 +143,6 @@ two juniper bubbles (`#4A5A9A`) above it, the larger acting as its dot. `python3
 
 - **Accuracy.** Flavour profiles, perfect serves and the tonic brand notes are editorial first drafts. A gin
   specialist reviews them: every recommendation depends on them.
-- **Shared gins.** Review what scans add (a list on the internal page would do it), with `hidden` for any that are wrong.
 - **Payment.** Wire the unlock to a one-time purchase and check it server-side.
 - **Shop links.** Replace the search links and tag in `data/gin-guide.json` `shops` with the affiliate links issued.
 - **The unlock** is still a stub: once payment exists it should be the server's to grant, not a synced flag.

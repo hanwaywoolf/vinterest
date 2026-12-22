@@ -40,3 +40,29 @@ const GinCloud = (() => {
     async barcode(code) { const j = await call({ op: 'barcode', code }); if (!j.gin) return null; if (j.shared) this.sync(true); const gin = fix(j.gin); if (j.image && !gin.image) gin.image = j.image; return { ...j, gin }; },
   };
 })();
+
+/* Reviewing what scans have shared (docs/ginterest.md "Reviewing shared gins"): for the team, behind the same username
+   and password as Agency and Store, kept on this device (`gin_admin_v1`) and sent with each call. */
+const GinReview = (() => {
+  const KEY = 'gin_admin_v1';
+  const cred = () => { const j = GinDevice.json(KEY, null); return j && j.user && j.pass ? j : null; };
+  const basic = (c) => { const b = new TextEncoder().encode(c.user + ':' + c.pass); let s = ''; b.forEach((x) => { s += String.fromCharCode(x); }); return 'Basic ' + btoa(s); };
+  async function call(body, c) {
+    c = c || cred(); if (!c) throw Object.assign(new Error('Sign in first.'), { status: 401 });
+    let r; try { r = await fetch('/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', authorization: basic(c) }, body: JSON.stringify(body) }); }
+    catch (e) { throw Object.assign(new Error("Ginterest can't be reached just now."), { status: 0 }); }
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (r.status === 404) throw Object.assign(new Error("Reviewing isn't set up here."), { status: 404 });
+    if (!r.ok) throw Object.assign(new Error((j && j.error) || 'That didn\'t work.'), { status: r.status });
+    return j || {};
+  }
+  return {
+    signedIn: () => !!cred(),
+    user: () => (cred() || {}).user || null,
+    async signIn(user, pass) { const c = { user: String(user || '').trim().toLowerCase(), pass: String(pass || '') }; if (!c.user || !c.pass) throw new Error('A username and a password, please.'); const r = await call({ op: 'review' }, c); GinDevice.set(KEY, JSON.stringify(c)); return r; },
+    signOut() { GinDevice.remove(KEY); },
+    list: () => call({ op: 'review' }),
+    /* Hides a gin from everyone's catalogue, or puts it back; this device's copy of the catalogue follows at once. */
+    async set(id, status) { const r = await call({ op: 'review_set', id, status }); GinCloud.sync(true); return r; },
+  };
+})();

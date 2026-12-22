@@ -801,6 +801,7 @@ async function storePlace(q, postal, country) {
      search {query}       a gin typed by name -> {gin, known, confidence} (never shared: typing isn't a scan)
      barcode {code}       a barcode -> the gin tied to it, else Open Food Facts' product name identified by Claude,
                           shared with its barcode when confident
+     review, review_set   for Carey and Martin (AGENCY_USERS): every shared gin, and hiding one or putting it back
    A gin is shared when Claude is at least GIN_SHARE_CONFIDENCE sure from that one scan, it isn't already in the
    catalogue (shipped or shared) by id or folded name, and its reading is complete (a name, a distillery, two or more
    botanicals, a profile with a clear lead). Seen again, its count of scans goes up. Without Supabase the reading still
@@ -893,6 +894,30 @@ async function handleGin(request, env) {
     return r.ok;
   };
   const prompt = async (file, vars) => (await ginAsset(env, request, file)).replace(/\{\{(\w+)\}\}/g, (m, key) => (key in vars ? String(vars[key]) : m));
+
+  // Reviewing what scans have shared (docs/ginterest.md "Reviewing shared gins"): behind AGENCY_USERS, the same
+  // sign-ins as Agency and Store. `review` lists every shared gin, hidden ones too, with its scans, confidence and
+  // barcodes; `review_set` hides one from everyone's catalogue or puts it back. Nothing is ever deleted here.
+  if (b.op === "review" || b.op === "review_set") {
+    const users = agencyUsers(env);
+    if (!users || !dbOn) return json(404, { error: "Not found" });
+    const who = agencyUser(request, users);
+    if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
+    try {
+      if (b.op === "review_set") {
+        const id = String(b.id || ""), status = b.status === "hidden" ? "hidden" : b.status === "live" ? "live" : null;
+        if (!/^x-[a-z0-9-]{1,80}$/.test(id) || !status) return json(400, { error: "Bad request." });
+        const r = await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ status, updated_at: new Date().toISOString() }) });
+        if (!r.ok) return json(502, { error: "That couldn't be saved just now.", code: "db" });
+        return json(200, { ok: true, id, status, by: who });
+      }
+      const g = await db(env, "gin_shared?select=id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,confidence,scans,status,first_seen,updated_at&order=first_seen.desc&limit=2000");
+      const c = await db(env, "gin_barcodes?select=code,gin_id&limit=20000");
+      if (!g.ok) return json(502, { error: "The shared gins couldn't be read just now.", code: "db" });
+      const codes = c.ok ? await c.json() : [], rows = await g.json();
+      return json(200, { user: who, gins: rows.map((row) => ({ ...row, barcodes: codes.filter((x) => x.gin_id === row.id).map((x) => x.code) })) });
+    } catch (e) { return json(502, { error: "Something went wrong.", code: "gin_error" }); }
+  }
 
   try {
     if (b.op === "catalogue") {

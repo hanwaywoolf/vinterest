@@ -335,3 +335,31 @@ test('a shelf scan reads several bottles from one photo; ticked ones go on the s
   await expect(page.getByTestId('gin-shelf-count')).toHaveText('3');
   expect(await page.evaluate(() => Object.keys(GinShelf.state().shelf).sort())).toEqual(['hendricks', 'roku', 'x-hedgerow-dry']);
 });
+
+test('the team\'s review screen: sign in, see what scans shared, hide one and put it back', async ({ page }) => {
+  const rows = [{ ...HEDGEROW, confidence: 92, scans: 3, status: 'live', first_seen: '2026-12-22T10:00:00Z', barcodes: ['5012345678900'] }, { ...HEDGEROW, id: 'x-joke-gin', name: 'Joke Gin', confidence: 86, scans: 1, status: 'hidden', first_seen: '2026-12-21T10:00:00Z', barcodes: [] }];
+  const sets = [], ok = (b, auth) => Buffer.from((auth || '').replace(/^Basic /, ''), 'base64').toString() === 'carey:grape-press-1';
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/gin-api', (route) => { const b = JSON.parse(route.request().postData()), auth = route.request().headers().authorization;
+    if (b.op === 'catalogue') return route.fulfill({ json: { gins: rows.filter((r) => r.status === 'live'), barcodes: {} } });
+    if (!ok(b, auth)) return route.fulfill({ status: 401, json: { error: 'That username and password were not recognised.' } });
+    if (b.op === 'review') return route.fulfill({ json: { user: 'carey', gins: rows } });
+    if (b.op === 'review_set') { sets.push([b.id, b.status]); rows.find((r) => r.id === b.id).status = b.status; return route.fulfill({ json: { ok: true } }); }
+    return route.fulfill({ status: 400, json: {} }); });
+  await page.goto('http://localhost:4173/gin/#/review');
+  await page.getByTestId('gin-review-user').fill('carey'); await page.getByTestId('gin-review-pass').fill('nope'); await page.getByTestId('gin-review-signin').click();
+  await expect(page.getByTestId('gin-review-error')).toContainText('not recognised');
+  await page.getByTestId('gin-review-pass').fill('grape-press-1'); await page.getByTestId('gin-review-signin').click();
+  await expect(page.getByTestId('gin-review-row')).toHaveCount(1);
+  await expect(page.getByTestId('gin-review-row')).toContainText('92% sure · 3 scans');
+  await expect(page.getByTestId('gin-review-row')).toContainText('5012345678900');
+  await page.getByTestId('gin-review-hide').click();
+  await expect(page.getByRole('tab', { name: /Hidden \(2\)/ })).toBeVisible();
+  await page.getByRole('tab', { name: /Hidden/ }).click();
+  await page.getByTestId('gin-review-row').filter({ hasText: 'Joke Gin' }).getByTestId('gin-review-restore').click();
+  expect(sets).toEqual([['x-hedgerow-dry', 'hidden'], ['x-joke-gin', 'live']]);
+  // The Account screen links to it once signed in to review.
+  await page.goto('http://localhost:4173/gin/#/account');
+  await expect(page.getByRole('button', { name: /Review shared gins/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});

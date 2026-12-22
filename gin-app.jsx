@@ -44,6 +44,7 @@ function GinApp() {
   else if (root === 'learn') screen = <GinLearnTab key={route} go={go} back={back} sub={a} arg={b}/>;
   else if (root === 'unlock') screen = <GinUnlock back={back} ui={ui}/>;
   else if (root === 'account') screen = <GinAccountScreen go={go} back={back} ui={ui}/>;
+  else if (root === 'review') screen = <GinReviewScreen go={go} back={back} ui={ui}/>;
   else if (root === 'scan') screen = <GinCameraScreen key={a} mode={a} go={go} back={back} ui={ui} setUi={setUi}/>;
   else if (root === 'found') screen = <GinFound go={go} ui={ui} setUi={setUi}/>;
   else if (root === 'menu') screen = <GinMenu go={go} ui={ui} setUi={setUi}/>;
