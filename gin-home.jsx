@@ -99,6 +99,7 @@ function GinAccountScreen({ go, back, ui }) {
         <p className="muted small">If you use Vinterest, the same email signs you in to both.{n > 0 ? ` The ${n} thing${n > 1 ? 's' : ''} already on this device will be added to your account.` : ''}</p>
       </div>}
     <button className="card link-card" onClick={() => go('unlock')}><div className="card-h">Lifetime access <span aria-hidden="true">›</span></div><p className="muted">{GinShelf.unlocked() ? 'Unlocked.' : `One payment of ${GinShelf.PLAN.price}. No subscription.`}</p></button>
+    {GinReview.signedIn() && <button className="card link-card" onClick={() => go('review')}><div className="card-h">Review shared gins <span aria-hidden="true">›</span></div><p className="muted">What people's scans have added for everyone.</p></button>}
     <div className="pad-x"><button className="link danger" data-testid="gin-reset" onClick={wipe}>{sure ? 'Tap again to delete your shelf, ratings and progress for good' : GinAccount.signedIn() ? 'Delete everything of mine, here and in my account' : 'Delete everything on this device'}</button></div>
   </div>;
 }
@@ -107,4 +108,43 @@ function GinAccountScreen({ go, back, ui }) {
 function GinSaveNudge({ go }) {
   if (!GinAccount.available() || GinAccount.signedIn() || !GinShelf.any()) return null;
   return <button className="card link-card nudge" data-testid="gin-save-nudge" onClick={() => go('account')}><div className="card-h">Only on this phone <span aria-hidden="true">›</span></div><p className="muted">Sign in to save your shelf and ratings to your account.</p></button>;
+}
+
+/* Reviewing shared gins (docs/ginterest.md "Reviewing shared gins"): for the team, at #/review. Every gin that scans
+   have added for everyone, newest first, with what was read and how sure the reading was; Hide takes one out of
+   everyone's catalogue and Restore puts it back. */
+function GinReviewScreen({ go, back, ui }) {
+  const [rows, setRows] = React.useState(null), [err, setErr] = React.useState(''), [busy, setBusy] = React.useState(false), [show, setShow] = React.useState('live');
+  const [user, setUser] = React.useState(''), [pass, setPass] = React.useState(''), [signed, setSigned] = React.useState(GinReview.signedIn());
+  const load = async () => { setErr(''); try { setRows((await GinReview.list()).gins || []); } catch (e) { if (e.status === 401) { GinReview.signOut(); setSigned(false); } setErr(e.message); } };
+  React.useEffect(() => { if (signed) load(); }, [signed]);
+  const signIn = async (e) => { e.preventDefault(); setBusy(true); setErr(''); try { const r = await GinReview.signIn(user, pass); setRows(r.gins || []); setSigned(true); setPass(''); } catch (x) { setErr(x.message); } setBusy(false); };
+  const set = async (g, status) => { setBusy(true); try { await GinReview.set(g.id, status); setRows((rs) => rs.map((r) => (r.id === g.id ? { ...r, status } : r))); ui.toast(status === 'hidden' ? `${g.name} is hidden from everyone` : `${g.name} is back in the catalogue`); } catch (x) { setErr(x.message); } setBusy(false); };
+  const when = (t) => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const head = <header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button><h1 className="page">Shared gins</h1><span style={{ width: 40 }}/></header>;
+  if (!signed) return <div data-testid="gin-review">{head}
+    <div className="card pad-card"><div className="card-h">For the Ginterest team</div><p className="muted">Sign in with your Agency username and password to review what scans have added.</p>
+      <form className="form" onSubmit={signIn}>
+        <input data-testid="gin-review-user" aria-label="Username" autoComplete="username" autoCapitalize="none" placeholder="Username" value={user} onChange={(e) => setUser(e.target.value)}/>
+        <input data-testid="gin-review-pass" aria-label="Password" type="password" autoComplete="current-password" placeholder="Password" value={pass} onChange={(e) => setPass(e.target.value)}/>
+        <button className="btn primary wide" data-testid="gin-review-signin" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button></form>
+      {err && <p className="err" role="alert" data-testid="gin-review-error">{err}</p>}</div></div>;
+  const live = (rows || []).filter((r) => r.status === 'live'), hidden = (rows || []).filter((r) => r.status !== 'live'), list = show === 'live' ? live : hidden;
+  return <div data-testid="gin-review">{head}
+    <div className="seg" role="tablist"><button role="tab" aria-selected={show === 'live'} className={show === 'live' ? 'on' : ''} onClick={() => setShow('live')}>In the catalogue ({live.length})</button><button role="tab" aria-selected={show === 'hidden'} className={show === 'hidden' ? 'on' : ''} onClick={() => setShow('hidden')}>Hidden ({hidden.length})</button></div>
+    {err && <p className="err pad-x" role="alert">{err}</p>}
+    {rows == null ? <p className="pad muted">Loading…</p> : !list.length ? <p className="pad muted">{show === 'live' ? "No scans have added a gin yet. A gin appears here when a label or barcode scan reads one that isn't in the catalogue, confidently." : 'Nothing is hidden.'}</p>
+    : <div className="reviews">{list.map((r) => { const g = GinScan.clean(r), top = GinMatch.signature(g, 3);
+        return <div key={r.id} className="card review" data-testid="gin-review-row">
+          <div className="review-head"><div className="row-art"><GinArt gin={g} size={0.3} fit/></div>
+            <div><b className="review-name">{g.name}</b><div className="muted small">{[g.distillery, g.country, g.style, g.abv && g.abv + '%'].filter(Boolean).join(' · ')}</div>
+              <div className="row-serve">{r.confidence}% sure · {r.scans} scan{r.scans > 1 ? 's' : ''} · added {when(r.first_seen)}</div></div></div>
+          {g.note && <p className="review-note">{g.note}</p>}
+          <div className="review-facts"><div><span>Leads with</span><b>{top.map((a) => `${a.label} ${g.profile[a.id]}`).join(' · ')}</b></div><div><span>Serve</span><b>{g.serve.garnish} · {ginMixer(g.serve.tonic)}</b></div>
+            <div><span>Botanicals</span><b>{g.botanicals.join(', ') || 'None read'}</b></div>{r.barcodes && r.barcodes.length > 0 && <div><span>Barcode{r.barcodes.length > 1 ? 's' : ''}</span><b>{r.barcodes.join(', ')}</b></div>}</div>
+          <div className="hero-ctas">{r.status === 'live' ? <button className="btn ghost sm" data-testid="gin-review-hide" disabled={busy} onClick={() => set(r, 'hidden')}>Hide from everyone</button> : <button className="btn primary sm" data-testid="gin-review-restore" disabled={busy} onClick={() => set(r, 'live')}>Put back</button>}
+            {r.status === 'live' && GinCatalogue.get(r.id) && <button className="btn ghost sm" onClick={() => go('gin/' + r.id)}>See it as people do</button>}</div>
+        </div>; })}</div>}
+    <div className="pad-x"><button className="link" onClick={load}>Refresh</button> <span className="muted small">Signed in as {GinReview.user()}.</span> <button className="link" onClick={() => { GinReview.signOut(); setSigned(false); setRows(null); }}>Sign out</button></div>
+  </div>;
 }

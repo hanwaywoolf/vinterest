@@ -15,7 +15,7 @@ const IMAGE = 'data:image/jpeg;base64,' + Buffer.from('not really a jpeg').toStr
 
 /* Runs requests against the Worker. Claude answers `claude` (an object to send as its JSON); the database is a small
    in-memory stand-in for the two tables; Open Food Facts answers `off`. */
-async function run({ claude, db = true, shared = [], barcodes = [], off = null }, bodies) {
+async function run({ claude, db = true, shared = [], barcodes = [], off = null, users = null, auth = null }, bodies) {
   const worker = await loadWorker(), realFetch = global.fetch, sent = [], tables = { gin_shared: [...shared], gin_barcodes: [...barcodes] };
   global.fetch = async (url, init = {}) => {
     url = String(url);
@@ -25,13 +25,13 @@ async function run({ claude, db = true, shared = [], barcodes = [], off = null }
     if (m) { const t = tables[m[1]], q = new URLSearchParams(m[2] || '');
       if ((init.method || 'GET') === 'POST') { const row = JSON.parse(init.body), key = m[1] === 'gin_shared' ? 'id' : 'code'; if (!t.some((r) => r[key] === row[key])) t.push({ scans: 1, status: 'live', ...row }); return new Response(null, { status: 201 }); }
       if (init.method === 'PATCH') { const id = (q.get('id') || q.get('code') || '').replace(/^eq\./, ''); t.filter((r) => r.id === id || r.code === id).forEach((r) => Object.assign(r, JSON.parse(init.body))); return new Response(null, { status: 204 }); }
-      const code = q.get('code'); return new Response(JSON.stringify(code ? t.filter((r) => 'eq.' + r.code === code) : t), { status: 200 }); }
+      const code = q.get('code'), status = q.get('status'); return new Response(JSON.stringify(code ? t.filter((r) => 'eq.' + r.code === code) : status ? t.filter((r) => 'eq.' + r.status === status) : t), { status: 200 }); }
     throw new Error('unexpected fetch ' + url);
   };
   const ASSETS = { fetch: async (req) => { const p = path.join(ROOT, new URL(req.url).pathname); return fs.existsSync(p) ? new Response(fs.readFileSync(p, 'utf8')) : new Response('', { status: 404 }); } };
-  const env = { ANTHROPIC_API_KEY: 'k', ASSETS, ...(db ? { SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 's' } : {}) }, out = [];
+  const env = { ANTHROPIC_API_KEY: 'k', ASSETS, ...(users ? { AGENCY_USERS: JSON.stringify(users) } : {}), ...(db ? { SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 's' } : {}) }, out = [];
   try {
-    for (const b of bodies) { const r = await worker.fetch(new Request('https://vinterest.pages.dev/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev' }, body: JSON.stringify(b) }), env, { waitUntil() {} }); out.push({ status: r.status, json: await r.json() }); }
+    for (const b of bodies) { const r = await worker.fetch(new Request('https://vinterest.pages.dev/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(b) }), env, { waitUntil() {} }); out.push({ status: r.status, json: await r.json() }); }
   } finally { global.fetch = realFetch; }
   return { out, sent, tables };
 }
@@ -115,4 +115,20 @@ test('a shelf photo: each gin read is matched or cleaned, a confident new one is
   expect(out[0].json.unread).toBe(1);
   expect(tables.gin_shared.map((g) => g.id)).toEqual(['x-hedgerow-dry']); expect(tables.gin_barcodes).toEqual([]);
   expect(sent[0].messages[0].content[1].text).toContain('whose label you can actually read');
+});
+
+test('reviewing shared gins is the team\'s alone: it lists hidden ones too, and hiding one takes it out of everyone\'s catalogue', async () => {
+  const row = (id, name, status = 'live') => ({ id, name, distillery: 'D', style: 'Contemporary', profile: HEDGEROW.profile, serve: HEDGEROW.serve, confidence: 90, scans: 2, status, first_seen: '2026-12-22T10:00:00Z' });
+  const shared = [row('x-hedgerow-dry', 'Hedgerow Dry'), row('x-joke-gin', 'Joke Gin', 'hidden')], barcodes = [{ code: '5012345678900', gin_id: 'x-hedgerow-dry' }], users = { Carey: 'grape-press-1' };
+  // Without a sign-in, or with a wrong one, nothing; with no team sign-ins configured, it isn't there at all.
+  expect((await run({ claude: {}, shared, users }, [{ op: 'review' }])).out[0].status).toBe(401);
+  expect((await run({ claude: {}, shared, users, auth: 'carey:wrong' }, [{ op: 'review_set', id: 'x-hedgerow-dry', status: 'hidden' }])).out[0].status).toBe(401);
+  expect((await run({ claude: {}, shared, auth: 'carey:grape-press-1' }, [{ op: 'review' }])).out[0].status).toBe(404);
+  const { out, tables } = await run({ claude: {}, shared, barcodes, users, auth: 'carey:grape-press-1' }, [{ op: 'review' }, { op: 'review_set', id: 'x-hedgerow-dry', status: 'hidden' }, { op: 'catalogue' }, { op: 'review_set', id: 'hendricks', status: 'hidden' }, { op: 'review_set', id: 'x-joke-gin', status: 'live' }, { op: 'catalogue' }]);
+  expect(out[0].json.gins.map((g) => [g.id, g.status, g.barcodes])).toEqual([['x-hedgerow-dry', 'live', ['5012345678900']], ['x-joke-gin', 'hidden', []]]);
+  expect(out[1].json).toMatchObject({ ok: true, status: 'hidden', by: 'carey' });
+  expect(out[2].json.gins).toEqual([]); // hidden: gone from everyone's catalogue, still in the table
+  expect(tables.gin_shared.length).toBe(2);
+  expect(out[3].status).toBe(400); // a shipped catalogue gin isn't a shared one
+  expect(out[5].json.gins.map((g) => g.id)).toEqual(['x-joke-gin']);
 });

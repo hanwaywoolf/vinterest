@@ -512,3 +512,13 @@ b, strong { font-weight: 500; }
 .sticky-cta { display: grid; gap: 8px; margin-top: 14px; }
 .scan[data-mode=shelf] .frame { width: min(90vw, 460px); height: min(70vw, 340px); }
 .scan-top .seg button { padding: 0 6px; font-size: 11px; }
+
+/* Reviewing shared gins */
+.reviews { display: grid; gap: 10px; padding: 0 16px 12px; }
+.review { margin: 0; display: grid; gap: 10px; }
+.review-head { display: flex; gap: 14px; align-items: center; }
+.review-name { display: block; font-weight: 400; font-size: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.review-note { color: #d6ded9; }
+.review-facts { display: grid; gap: 8px; }
+.review-facts span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+.review-facts b { font-weight: 400; font-size: 14px; }
