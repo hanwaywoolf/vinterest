@@ -104,6 +104,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   retail_qcheck: 4096,     // scripts/retail-questions.mjs — those questions answered blind by a second reader, so one with a second right answer or a wrong fact is left out (prompts/retail-qcheck.txt)
   // Ginterest (gin-*.js, docs/ginterest.md), a gin companion at /gin/, called only from the Worker's own /gin-api (handleGin):
   gin_label: 4096,         // handleGin label — a photo of a gin bottle or label -> the gin, its flavour profile and perfect serve (prompts/gin-label.txt)
+  gin_shelf: 12288,        // handleGin shelf — a photo of several bottles -> each gin whose label can be read (prompts/gin-shelf.txt)
   gin_menu: 8192,          // handleGin menu — a photo of a bar's drinks menu -> every gin on it, with prices as printed (prompts/gin-menu.txt)
   gin_search: 3072,        // handleGin search and barcode — a gin typed by name, or named by a barcode's product -> the real gin it means (prompts/gin-search.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
@@ -796,6 +797,7 @@ async function storePlace(q, postal, country) {
      catalogue            the shared gins (live) and the barcodes tied to gins, for every device to merge in
      label {image}        a bottle or label photo -> {gin, known, confidence, barcode, shared}
      menu {image}         a drinks menu photo -> {items: [{raw, price, gin, known}]}
+     shelf {image}        a photo of several bottles -> {items: [{gin, known, confidence, shared}], unread}
      search {query}       a gin typed by name -> {gin, known, confidence} (never shared: typing isn't a scan)
      barcode {code}       a barcode -> the gin tied to it, else Open Food Facts' product name identified by Claude,
                           shared with its barcode when confident
@@ -915,6 +917,19 @@ async function handleGin(request, env) {
         return { raw, price: it.price ? String(it.price).slice(0, 20) : null, ...r };
       });
       return json(200, { items });
+    }
+    // Several bottles in one photo (a home shelf, a back bar): each gin whose label can be read, with its own confidence.
+    // One read confidently and completely is shared like a single label's; nothing is tied to a barcode from here.
+    if (b.op === "shelf") {
+      const k = await known(), img = image();
+      const o = await ginAsk(env, "gin_shelf", [img, { type: "text", text: await prompt("prompts/gin-shelf.txt", { catalogue: k.list, schema: GIN_SCHEMA }) }]);
+      const items = [], seen = new Set();
+      for (const it of (Array.isArray(o.items) ? o.items : []).slice(0, 30)) {
+        const c = confidence(it.confidence), r = resolve(k, it);
+        if (c < 30 || seen.has(r.gin.id)) continue; seen.add(r.gin.id);
+        items.push({ ...r, confidence: c, shared: !r.known && await share(k, r.gin, c) });
+      }
+      return json(200, { items, unread: Math.max(0, Math.min(99, Math.round(Number(o.unread) || 0))) });
     }
     if (b.op === "search") {
       const query = String(b.query || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 120);

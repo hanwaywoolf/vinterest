@@ -34,6 +34,7 @@ const GinCloud = (() => {
       } catch (e) { /* offline or not deployed: the device's copy stands */ }
     },
     async label(image) { const j = await call({ op: 'label', image }); if (j.shared) this.sync(true); return { ...j, gin: fix(j.gin) }; },
+    async shelf(image) { const j = await call({ op: 'shelf', image }); if ((j.items || []).some((it) => it.shared)) this.sync(true); return { items: (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })), unread: j.unread || 0 }; },
     async menu(image) { const j = await call({ op: 'menu', image }); return (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })); },
     async search(query) { const j = await call({ op: 'search', query }); return { ...j, gin: fix(j.gin) }; },
     async barcode(code) { const j = await call({ op: 'barcode', code }); if (!j.gin) return null; if (j.shared) this.sync(true); const gin = fix(j.gin); if (j.image && !gin.image) gin.image = j.image; return { ...j, gin }; },

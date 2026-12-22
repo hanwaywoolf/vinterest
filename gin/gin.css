@@ -503,3 +503,12 @@ b, strong { font-weight: 500; }
 .err { color: #ff8a8a; font-size: 13.5px; margin: 8px 0; }
 .icon-btn.in { color: var(--lime); border-color: rgba(216,241,113,.4); }
 .nudge { margin-top: 12px; }
+
+/* A shelf scan's ticked rows. */
+.pick-row .tick { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border: 1px solid var(--line2); color: #0d1410; font-size: 15px; }
+.pick-row.on .tick { background: var(--lime); border-color: var(--lime); }
+.pick-row:not(.on) { opacity: .55; }
+.row.had { opacity: .6; }
+.sticky-cta { display: grid; gap: 8px; margin-top: 14px; }
+.scan[data-mode=shelf] .frame { width: min(90vw, 460px); height: min(70vw, 340px); }
+.scan-top .seg button { padding: 0 6px; font-size: 11px; }

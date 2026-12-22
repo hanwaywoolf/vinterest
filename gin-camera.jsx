@@ -1,6 +1,6 @@
-/* Ginterest's camera and what it finds (docs/ginterest.md "Scanning"): the camera screen with its three modes (Bottle,
-   Barcode, Bar menu), the gin a scan or search found, and a bar menu ranked for tonight. The reading itself is GinScan. */
-const GIN_MODES = [['label', 'Bottle', 'Fill the frame with the front label'], ['barcode', 'Barcode', 'Line up the barcode'], ['menu', 'Bar menu', 'Capture the gin section of the menu']];
+/* Ginterest's camera and what it finds (docs/ginterest.md "Scanning"): the camera screen with its four modes (Bottle,
+   Shelf, Barcode, Menu), the gin a scan or search found, and a bar menu ranked for tonight. The reading itself is GinScan. */
+const GIN_MODES = [['label', 'Bottle', 'Fill the frame with the front label'], ['shelf', 'Shelf', 'Get every label in the shot, facing you'], ['barcode', 'Barcode', 'Line up the barcode'], ['menu', 'Menu', 'Capture the gin section of the menu']];
 
 function GinCameraScreen({ mode, go, back, ui, setUi }) {
   const videoRef = React.useRef(null), fileRef = React.useRef(null), busyRef = React.useRef(false);
@@ -25,8 +25,11 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
     try { await job(); } catch (e) { ui.toast(e.message || "Couldn't read that. Try again."); setBusy(null); }
     busyRef.current = false;
   }
-  const image = (src, asMode) => run(asMode === 'menu' ? 'Reading the menu…' : 'Identifying…', asMode === 'menu' ? 'Finding every gin and ranking it for you' : 'Reading the label and matching botanicals', async () => {
-    if (asMode === 'menu') {
+  const image = (src, asMode) => run(asMode === 'menu' ? 'Reading the menu…' : asMode === 'shelf' ? 'Reading your shelf…' : 'Identifying…', asMode === 'menu' ? 'Finding every gin and ranking it for you' : asMode === 'shelf' ? 'Finding every gin whose label can be read' : 'Reading the label and matching botanicals', async () => {
+    if (asMode === 'shelf') {
+      const r = await GinScan.shelf(await GinScan.shrink(src, 1800));
+      setUi({ shelfScan: r }); go('shelfscan');
+    } else if (asMode === 'menu') {
       if (!GinShelf.canScanMenu()) { go('unlock'); return; }
       const items = await GinScan.menu(await GinScan.shrink(src, 1800));
       GinShelf.countMenuScan(); setUi({ menu: items, mood: [] }); go('menu');
@@ -142,5 +145,37 @@ function GinMenu({ go, ui, setUi }) {
       {r.known ? <button className="row-link" onClick={() => go('gin/' + r.gin.id)} aria-label={'Open ' + r.gin.name}>›</button> : <button className="row-link" onClick={() => save(r.i)} aria-label={'Save ' + r.gin.name}>＋</button>}
     </div>)}</div>
     {!pal && <p className="muted small pad">Rate a few gins and this list ranks itself to your palate.</p>}
+  </div>;
+}
+
+/* A shelf scan's result: every gin read from one photo, ticked to go on the shelf (ones already there are said so and
+   left out). The free plan's limit applies to how many can be added. */
+function GinShelfScan({ go, ui, setUi }) {
+  const r = ui.shelfScan;
+  const [off, setOff] = React.useState(() => new Set());
+  if (!r) return <GinHome go={go} ui={ui}/>;
+  const fresh = r.items.filter((it) => !GinShelf.owned(it.gin.id)), had = r.items.filter((it) => GinShelf.owned(it.gin.id));
+  const picked = fresh.filter((it) => !off.has(it.gin.id));
+  const toggle = (id) => { const n = new Set(off); if (n.has(id)) n.delete(id); else n.add(id); setOff(n); };
+  const add = () => {
+    let added = 0, full = false;
+    for (const it of picked) { if (!GinShelf.canAdd()) { full = true; break; } const g = it.known ? it.gin : GinShelf.keep(it.gin); GinShelf.add(g.id); added++; }
+    setUi({ shelfScan: null });
+    if (full) { ui.toast(`Added ${added}. The free shelf is full.`); go('unlock', true); } else { ui.toast(`${added} gin${added === 1 ? '' : 's'} added to your shelf`); go('dna', true); }
+  };
+  return <div data-testid="gin-shelfscan">
+    <header className="top"><button className="icon-btn" onClick={() => go('scan/shelf', true)} aria-label="Scan again">←</button><h1 className="page">Your shelf</h1><span className="muted small">{r.items.length} read</span></header>
+    {!r.items.length ? <p className="pad muted">No gin labels could be read in that photo. Try closer, with the labels facing you and in good light.</p> : <>
+      <p className="sec-lede">{fresh.length ? 'Untick any that are wrong, then add the rest.' : 'Every gin read is already on your shelf.'}{r.unread > 0 ? ` ${r.unread} more bottle${r.unread > 1 ? 's' : ''} couldn't be read: scan ${r.unread > 1 ? 'those' : 'it'} one at a time.` : ''}</p>
+      <div className="rows">{fresh.map((it) => { const on = !off.has(it.gin.id);
+        return <button key={it.gin.id} className={'row pick-row' + (on ? ' on' : '')} role="checkbox" aria-checked={on} data-testid="gin-shelfscan-row" onClick={() => toggle(it.gin.id)}>
+          <div className="row-art"><GinArt gin={it.gin} size={0.3} fit/></div>
+          <div className="row-body"><div className="row-name">{it.gin.name}</div><div className="row-sub">{[it.gin.style, it.gin.country].filter(Boolean).join(' · ')}</div>
+            <div className="row-serve">{it.known ? `${it.confidence}% sure` : it.shared ? 'New to Ginterest: added for everyone' : 'New to Ginterest'}</div></div>
+          <span className="tick" aria-hidden="true">{on ? '✓' : ''}</span></button>; })}
+        {had.map((it) => <div key={it.gin.id} className="row had"><div className="row-art"><GinArt gin={it.gin} size={0.3} fit/></div><div className="row-body"><div className="row-name">{it.gin.name}</div><div className="row-sub">Already on your shelf</div></div></div>)}</div>
+      <div className="pad-x sticky-cta">{fresh.length > 0 && <button className="btn primary wide" data-testid="gin-shelfscan-add" disabled={!picked.length} onClick={add}>{picked.length ? `Add ${picked.length} to my shelf` : 'Nothing ticked'}</button>}
+        <button className="btn ghost wide" onClick={() => go('scan/shelf', true)}>Scan another shelf</button></div>
+    </>}
   </div>;
 }
