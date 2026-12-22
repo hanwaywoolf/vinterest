@@ -494,3 +494,12 @@ b, strong { font-weight: 500; }
 .row-art svg { max-height: 100%; max-width: 100%; width: auto; height: auto; display: block; }
 .row-art .bottle-img { max-height: 100%; max-width: 100%; }
 .split .rows.tight, .trait-more .rows.tight, .card .rows.tight { padding: 0; }
+
+/* Account */
+.pad-card { margin: 0 16px 12px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 6px 0 12px; }
+.form input { width: 100%; min-width: 0; height: 48px; padding: 0 14px; background: rgba(0,0,0,.25); border: 1px solid var(--line2); color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+.form input:focus { border-color: var(--lime); }
+.err { color: #ff8a8a; font-size: 13.5px; margin: 8px 0; }
+.icon-btn.in { color: var(--lime); border-color: rgba(216,241,113,.4); }
+.nudge { margin-top: 12px; }

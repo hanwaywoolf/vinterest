@@ -192,7 +192,8 @@ test('Learn: a quiz earns XP and a level, and studying shows the course\'s cards
   }
   await expect(page.getByTestId('gin-quiz-done')).toContainText('5 of 5 right');
   await expect(page.getByTestId('gin-quiz-done')).toContainText('+50 XP');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')).learn.xp)).toBe(50);
+  // Each answer keeps what it earned (so it syncs); the total is their sum.
+  expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('gin_state_v1')).learn.q).reduce((n, r) => n + r.xp, 0))).toBe(50);
   await page.goto('http://localhost:4173/gin/#/learn/c/botanicals');
   await expect(page.getByTestId('gin-course-page').locator('.lesson')).toHaveCount(5);
 });
@@ -247,4 +248,72 @@ test('it installs to a home screen: a manifest with icons, an Install offer, and
   const reloaded = page.waitForEvent('load');
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await reloaded; expect(served).toBeGreaterThan(0);
+});
+
+/* Accounts and sync (gin-account.js): Supabase's sign-in and the gin_items table, stood in for here. `cloud` is the
+   database (shared by every page given it); each page is a separate device. */
+async function device(browser, cloud, state) {
+  const ctx = await browser.newContext(), page = await ctx.newPage();
+  await page.addInitScript(() => { window.GIN_SUPABASE = { url: 'https://db.test', key: 'pk' }; });
+  await page.route('https://db.test/auth/v1/**', (route) => { const u = route.request().url(), b = JSON.parse(route.request().postData() || '{}');
+    if (u.includes('/otp')) { cloud.codes.push(b.email); return route.fulfill({ json: {} }); }
+    if (u.includes('/verify')) return b.token === '123456' ? route.fulfill({ json: { access_token: 'tok-' + b.email, refresh_token: 'r', expires_in: 3600, user: { id: 'user-' + b.email, email: b.email } } }) : route.fulfill({ status: 400, json: { error: 'bad code' } });
+    return route.fulfill({ json: {} }); });
+  await page.route('https://db.test/rest/v1/gin_items**', (route) => { const req = route.request(), user = (req.headers().authorization || '').replace('Bearer tok-', 'user-');
+    if (req.method() === 'POST') { for (const r of JSON.parse(req.postData())) { if (r.user_id !== user) return route.fulfill({ status: 403, json: {} }); cloud.rows.set(`${user}|${r.kind}|${r.item}`, { ...r, updated_at: new Date(++cloud.clock).toISOString() }); } return route.fulfill({ status: 201, body: '' }); }
+    const since = new URL(req.url()).searchParams.get('updated_at');
+    const rows = [...cloud.rows.values()].filter((r) => r.user_id === user && (!since || r.updated_at > since.replace('gt.', ''))).sort((a, b) => (a.updated_at < b.updated_at ? -1 : 1));
+    return route.fulfill({ json: rows }); });
+  await open(page, { state, at: 'account' });
+  const signIn = async (email) => { await page.getByTestId('gin-email').fill(email); await page.getByTestId('gin-send-code').click(); await page.getByTestId('gin-code').fill('123456'); await page.getByTestId('gin-verify').click(); await expect(page.getByTestId('gin-account-in')).toContainText(email); await expect(page.getByTestId('gin-sync-status')).toContainText('Everything is saved'); };
+  const sync = () => page.evaluate(() => GinSync.run());
+  const shelf = () => page.evaluate(() => Object.keys(GinShelf.state().shelf).sort());
+  return { page, signIn, sync, shelf, close: () => ctx.close() };
+}
+
+test('signing in saves the shelf to the account, and a second device signed in gets it; changes and removals travel both ways', async ({ browser }) => {
+  const cloud = { rows: new Map(), codes: [], clock: Date.parse('2026-12-22T00:00:00Z') };
+  const a = await device(browser, cloud, stateOf(['hendricks', 'roku'], { hendricks: 5 }));
+  // A wrong code is refused in words.
+  await a.page.getByTestId('gin-email').fill('carey@example.com'); await a.page.getByTestId('gin-send-code').click();
+  await a.page.getByTestId('gin-code').fill('000000'); await a.page.getByTestId('gin-verify').click();
+  await expect(a.page.getByTestId('gin-account-error')).toContainText("didn't work");
+  await a.page.getByRole('button', { name: 'Use a different email' }).click();
+  await a.signIn('carey@example.com');
+  expect(cloud.codes).toContain('carey@example.com');
+  const kinds = [...cloud.rows.values()].map((r) => `${r.kind}:${r.item}`).sort();
+  expect(kinds).toEqual(['rating:hendricks', 'shelf:hendricks', 'shelf:roku']);
+  // A second device, empty, signs in and has it all.
+  const b = await device(browser, cloud, null);
+  await b.signIn('carey@example.com');
+  expect(await b.shelf()).toEqual(['hendricks', 'roku']);
+  expect(await b.page.evaluate(() => GinShelf.rating('hendricks').stars)).toBe(5);
+  // B adds a gin, rates one and removes one; A gets all three after its next sync.
+  await b.page.evaluate(() => { GinShelf.add('gin-mare'); GinShelf.rate('roku', 4); GinShelf.remove('hendricks'); GinLearn.answer({ id: 'b1', answer: 0 }, 0); });
+  await b.sync(); await a.sync();
+  expect(await a.shelf()).toEqual(['gin-mare', 'roku']);
+  expect(await a.page.evaluate(() => [GinShelf.rating('roku').stars, GinLearn.xp()])).toEqual([4, 10]);
+  // Another person's account never sees it.
+  const c = await device(browser, cloud, null);
+  await c.signIn('someone@example.com');
+  expect(await c.shelf()).toEqual([]);
+  // Signing out clears the device; signing back in brings it back.
+  await a.page.getByTestId('gin-signout').click();
+  await expect(a.page.getByTestId('gin-account-out')).toBeVisible();
+  expect(await a.shelf()).toEqual([]);
+  await a.signIn('carey@example.com');
+  expect(await a.shelf()).toEqual(['gin-mare', 'roku']);
+  await a.close(); await b.close(); await c.close();
+});
+
+test('signed out, nothing leaves the device, and GinDNA nudges to sign in once there is something to keep', async ({ page }) => {
+  const sent = [];
+  await page.addInitScript(() => { window.GIN_SUPABASE = { url: 'https://db.test', key: 'pk' }; });
+  await page.route('https://db.test/**', (route) => { sent.push(route.request().url()); return route.fulfill({ json: [] }); });
+  await open(page, { at: 'dna', state: stateOf(['hendricks']) });
+  await expect(page.getByTestId('gin-save-nudge')).toBeVisible();
+  await page.evaluate(() => GinShelf.add('roku')); await page.waitForTimeout(2500);
+  expect(sent).toEqual([]);
+  await page.getByTestId('gin-save-nudge').click();
+  await expect(page.getByTestId('gin-account-out')).toContainText('already on this device will be added');
 });

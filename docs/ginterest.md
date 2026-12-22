@@ -88,12 +88,31 @@ Share, then Add to Home Screen. It is always the latest version: the Worker neve
 the app loads what is live, and an app left open checks `version.json` each time it comes back on screen and reloads
 when a newer build is out (not while a scan is being read). There is no service worker, so it needs a connection.
 
+## Accounts and sync
+
+Sign-in is optional (Carey, 22 Dec 2026): nothing needs an account. `GinAccount` (`gin-account.js`) signs in the way
+Vinterest does, with a 6-digit code Supabase emails, in the same Supabase project, so one email is one account across
+Vinterest and Ginterest (and the code's email is Vinterest's template until Ginterest has its own). The person icon at
+the top of Home opens the Account screen (`GinAccountScreen`): sign in, when it last saved, sign out, and deleting
+everything of theirs. GinDNA nudges a signed-out drinker to sign in once there is something to keep.
+
+Signed in, `GinSync` keeps their things in the database, in `gin_items` (migration `0032`): one row per item, by kind
+(`shelf`, `rating`, `wish`, `custom`, `barcode`, `learn`, `plan`) and id, read and written with the user's own token,
+row-level security keeping each row to its owner. The device stays the working copy. `GinShelf` stamps every change
+to an item with its time and leaves a tombstone for a removal; a sync pulls the rows changed since it last looked,
+applies those later than what is here, and pushes whatever differs from what it last sent: about two seconds after a
+change, on sign-in, on opening and on coming back on screen. Between two devices the later change to an item wins; the
+plan is combined (unlocked stays unlocked). XP is the sum of what each answered question earned, so it syncs with them.
+
+Signing out runs a last sync and then clears the device, so the next person to use the phone doesn't find the shelf or
+add theirs to it; signing back in brings it all back. "Delete everything of mine" removes it from the device and the
+account (tombstones), not the account itself, which Vinterest may also be using.
+
 ## Where things are stored
 
-Only what is shared is in the database: gins that scans added for everyone (`gin_shared`) and their barcodes
-(`gin_barcodes`). A person's own shelf, ratings, notes, wishlist, quiz progress and unlock are on their device
-(`gin_state_v1`), since there are no accounts yet: clearing the browser's data or changing phone loses them. Accounts
-and sync, as the consumer app has, would move them to the database.
+In the database: gins that scans added for everyone (`gin_shared`), their barcodes (`gin_barcodes`), and a signed-in
+drinker's own shelf, ratings, notes, wishlist, quiz progress and plan (`gin_items`). Signed out, a person's things are
+on their device only (`gin_state_v1`): clearing the browser's data or changing phone loses them.
 
 ## Logo
 
@@ -109,4 +128,4 @@ two juniper bubbles (`#4A5A9A`) above it, the larger acting as its dot. `python3
 - **Shared gins.** Review what scans add (a list on the internal page would do it), with `hidden` for any that are wrong.
 - **Payment.** Wire the unlock to a one-time purchase and check it server-side.
 - **Shop links.** Replace the search links and tag in `data/gin-guide.json` `shops` with the affiliate links issued.
-- **The database migration** `0031_gin_shared.sql` has to be applied to the live Supabase project before sharing works.
+- **The unlock** is still a stub: once payment exists it should be the server's to grant, not a synced flag.
