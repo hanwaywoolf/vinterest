@@ -32,11 +32,11 @@ function GinLean({ pal, n = 2 }) {
   return <span className="lean" data-testid="gin-lean">{top.map((r, i) => <React.Fragment key={r.axis.id}>{i > 0 && <span className="and">and</span>}<span className="lean-item" style={{ color: r.axis.color }}><GinIcon id={r.axis.id} size={20}/>{r.axis.label}</span></React.Fragment>)}</span>;
 }
 
-function GinArt({ gin, fill = 1, size = 1, photo }) {
+function GinArt({ gin, fill = 1, size = 1, photo, fit }) {
   const src = photo || gin.image;
   const [bad, setBad] = React.useState(false);
   if (src && !bad && /^(https:|data:image\/)/.test(src)) return <img className="bottle-img" src={src} alt={gin.name} loading="lazy" onError={() => setBad(true)}/>;
-  return <span className="art" dangerouslySetInnerHTML={{ __html: GinBottle.svg(gin, { fill, size }) }}/>;
+  return <span className="art" dangerouslySetInnerHTML={{ __html: GinBottle.svg(gin, { fill, size, fit }) }}/>;
 }
 
 /* Bottles standing on a wooden shelf. `onPick` makes each bottle a button; `on` marks the chosen one. */
@@ -121,7 +121,7 @@ function GinTile({ gin, score, why, fill, go }) {
 
 function GinRow({ gin, score, why, onClick, children }) {
   return <button className="row" data-testid="gin-row" onClick={onClick}>
-    <div className="row-art"><GinArt gin={gin} size={0.3}/></div>
+    <div className="row-art"><GinArt gin={gin} size={0.3} fit/></div>
     <div className="row-body"><div className="row-name">{gin.name}{GinShelf.owned(gin.id) && <span className="on-shelf inline">Shelf</span>}</div><div className="row-sub">{why || `${gin.style} · ${gin.country}`}</div>{children}</div>
     {score != null && <GinScore v={score}/>}
   </button>;

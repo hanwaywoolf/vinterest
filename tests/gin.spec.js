@@ -40,6 +40,9 @@ test('Home opens with the logo, the shelf of five, and a card for each tab, with
   await expect(page.getByTestId('gin-hero-bottles')).toHaveAttribute('data-moves', 'yes');
   await expect(page.getByTestId('gin-home-dna')).toContainText('Rate 3 more gins');
   await expect(page.getByTestId('gin-home-level')).toContainText('Curious');
+  // A row's thumbnail shows the whole bottle inside its box, never a cropped piece, and centred (a short bottle has no empty space above it).
+  const thumbs = await page.evaluate(() => [...document.querySelectorAll('[data-testid=gin-row] .row-art')].map((box) => { const b = box.getBoundingClientRect(), s = box.querySelector('svg').getBoundingClientRect(); return s.top >= b.top - 0.5 && s.bottom <= b.bottom + 0.5 && s.left >= b.left - 0.5 && s.right <= b.right + 0.5 && s.height > 55 && Math.abs((s.top + s.bottom) / 2 - (b.top + b.bottom) / 2) < 1.5; }));
+  expect(thumbs.length).toBeGreaterThan(0); expect(thumbs.every(Boolean)).toBe(true);
   // Everyone's shared gins are fetched on opening.
   expect(calls.some((c) => c.op === 'catalogue')).toBe(true);
   // Every button is square.
