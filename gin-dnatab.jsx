@@ -8,6 +8,7 @@ function GinDNATab({ go, ui }) {
   return <div data-testid="gin-dna">
     <header className="top"><h1 className="page">GinDNA</h1></header>
     <div className="pad-x"><button className="btn primary wide" data-testid="gin-dna-scan" onClick={() => go('scan/label')}>Scan a gin</button></div>
+    <GinSaveNudge go={go}/>
 
     {!pal ? <div className="card" data-testid="gin-dna-locked">
       <div className="card-h">Build your GinDNA</div>

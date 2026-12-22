@@ -8,7 +8,7 @@ function GinHome({ go, ui }) {
   const lv = GinLearn.level(), next = GinLearn.suggest(), reads = GinLearn.reads().slice(0, 2), gap = GinDNA.gap(shelf, pal);
   const gapPick = gap && GinMatch.complements(shelf, GinCatalogue.all(), pal, 12).find((c) => (c.gin.profile[gap.id] || 0) >= 7);
   return <div data-testid="gin-home">
-    <header className="top"><GinLogo height={30}/><button className="icon-btn" onClick={() => go('unlock')} aria-label="Lifetime access">{GinShelf.unlocked() ? '✦' : '◇'}</button></header>
+    <header className="top"><GinLogo height={30}/><button className={'icon-btn' + (GinAccount.signedIn() ? ' in' : '')} data-testid="gin-account-open" onClick={() => go('account')} aria-label={GinAccount.signedIn() ? 'Your account' : 'Sign in'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-4 4-5.5 7.5-5.5s6.300 1.500 7.500 5.500" strokeLinecap="round"/></svg></button></header>
     <div className="hero intro">
       <div className="eyebrow">{shelf.length >= 5 ? 'Your shelf' : 'Welcome to Ginterest'}</div>
       <h1>Find the gin<br/><em>you'll actually love.</em></h1>
@@ -53,12 +53,58 @@ function GinHome({ go, ui }) {
 
 /* ---------- the one-time unlock ---------- */
 function GinUnlock({ back, ui }) {
-  const P = GinShelf.PLAN, [sure, setSure] = React.useState(false);
+  const P = GinShelf.PLAN;
   return <div data-testid="gin-unlock"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header>
     <div className="unlock"><div className="unlock-logo"><GinLogo height={34}/></div>
       {GinShelf.unlocked() ? <><h1>You're all set.</h1><p className="muted">Lifetime access is unlocked on this device.</p></> : <><h1>Lifetime access<br/><em>{P.price}</em></h1><p className="muted">{P.priceNote}</p></>}
       <ul className="feat"><li>Unlimited bottles on your shelf <span>(free: {P.freeShelf})</span></li><li>Unlimited bar-menu scans <span>(free: {P.freeMenuScans})</span></li><li>Label and barcode scanning</li><li>Palate matching and collection gaps</li><li>Botanical and style guide</li></ul>
-      {!GinShelf.unlocked() && <><button className="btn primary wide" data-testid="gin-unlock-go" onClick={() => { GinShelf.unlock(); ui.toast('Lifetime access unlocked'); }}>Unlock for {P.price}</button><p className="muted small center">Prototype: this unlocks without payment.</p></>}
-      <button className="link danger" data-testid="gin-reset" onClick={() => { if (!sure) { setSure(true); setTimeout(() => setSure(false), 4000); return; } GinShelf.reset(); ui.toast('Everything on this device was deleted'); back(); }}>{sure ? 'Tap again to delete your shelf, ratings and scans' : 'Reset all data on this device'}</button></div>
+      {!GinShelf.unlocked() && <><button className="btn primary wide" data-testid="gin-unlock-go" onClick={() => { GinShelf.unlock(); ui.toast('Lifetime access unlocked'); }}>Unlock for {P.price}</button><p className="muted small center">Prototype: this unlocks without payment.</p></>}</div>
   </div>;
+}
+
+/* The account (docs/ginterest.md "Accounts and sync"): sign in with a code sent by email, so the shelf, ratings and
+   progress are kept in the database and follow the drinker between devices. Signed in: who, when it last synced, sign
+   out, and deleting everything of theirs. Lifetime access is reached from here too. */
+function GinAccountScreen({ go, back, ui }) {
+  const [email, setEmail] = React.useState(''), [code, setCode] = React.useState(''), [step, setStep] = React.useState('email'), [busy, setBusy] = React.useState(false), [err, setErr] = React.useState('');
+  const [sure, setSure] = React.useState(false), [, bump] = React.useReducer((n) => n + 1, 0);
+  React.useEffect(() => { const a = GinAccount.subscribe(bump), b = GinSync.subscribe(bump); return () => { a(); b(); }; }, []);
+  const send = async (e) => { e.preventDefault(); setBusy(true); setErr(''); const r = await GinAccount.requestCode(email); setBusy(false); if (r.ok) setStep('code'); else setErr(r.error); };
+  const verify = async (e) => { e.preventDefault(); setBusy(true); setErr(''); const r = await GinAccount.verifyCode(email, code); setBusy(false); if (r.ok) { setCode(''); setStep('email'); ui.toast('Signed in. Your shelf is being saved to your account.'); } else setErr(r.error); };
+  const out = async (force) => { setBusy(true); setErr(''); const r = await GinAccount.signOut({ force }); setBusy(false); if (r.ok) ui.toast('Signed out. Your shelf is safe in your account.'); else setErr(r.error); };
+  const wipe = async () => { if (!sure) { setSure(true); setTimeout(() => setSure(false), 5000); return; } setSure(false); if (GinAccount.signedIn()) await GinSync.deleteMine(); else GinShelf.reset(); ui.toast('Everything of yours was deleted'); };
+  const st = GinSync.status(), n = Object.keys(GinShelf.items()).length;
+  return <div data-testid="gin-account"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button><h1 className="page">Account</h1><span style={{ width: 40 }}/></header>
+    {!GinAccount.available() ? <div className="card pad-card"><p className="muted">Sign-in isn't set up on this copy of Ginterest. Everything is kept on this device.</p></div>
+    : GinAccount.signedIn() ? <div className="card pad-card" data-testid="gin-account-in">
+        <div className="card-h">Signed in</div><p className="big-line">{GinAccount.email()}</p>
+        <p className="muted small" data-testid="gin-sync-status">{st.error ? st.error : st.pending ? `Saving ${st.pending} change${st.pending > 1 ? 's' : ''}…` : st.at ? 'Everything is saved to your account.' : 'Saving to your account…'}</p>
+        <p className="muted small">Your shelf, ratings, notes, wishlist and quiz progress follow you to any device you sign in on.</p>
+        {err && <p className="err" role="alert">{err}</p>}
+        <div className="hero-ctas"><button className="btn ghost" disabled={busy} onClick={() => GinSync.run()}>Sync now</button><button className="btn ghost" data-testid="gin-signout" disabled={busy} onClick={() => out(!!err)}>{err ? 'Sign out anyway' : 'Sign out'}</button></div>
+      </div>
+    : <div className="card pad-card" data-testid="gin-account-out">
+        <div className="card-h">Keep your shelf safe</div>
+        <p className="big-line">Sign in and your shelf, ratings and progress are saved, and follow you to a new phone.</p>
+        {step === 'email' ? <form onSubmit={send} className="form">
+            <label className="muted small" htmlFor="gin-email">Your email. We'll send a 6-digit code: no password.</label>
+            <input id="gin-email" data-testid="gin-email" type="email" inputMode="email" autoComplete="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)}/>
+            <button className="btn primary wide" data-testid="gin-send-code" disabled={busy}>{busy ? 'Sending…' : 'Email me a code'}</button></form>
+          : <form onSubmit={verify} className="form">
+            <label className="muted small" htmlFor="gin-code">Enter the 6-digit code sent to {email}.</label>
+            <input id="gin-code" data-testid="gin-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="123456" value={code} onChange={(e) => setCode(e.target.value)}/>
+            <button className="btn primary wide" data-testid="gin-verify" disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button>
+            <button type="button" className="link" onClick={() => { setStep('email'); setErr(''); }}>Use a different email</button></form>}
+        {err && <p className="err" role="alert" data-testid="gin-account-error">{err}</p>}
+        <p className="muted small">If you use Vinterest, the same email signs you in to both.{n > 0 ? ` The ${n} thing${n > 1 ? 's' : ''} already on this device will be added to your account.` : ''}</p>
+      </div>}
+    <button className="card link-card" onClick={() => go('unlock')}><div className="card-h">Lifetime access <span aria-hidden="true">›</span></div><p className="muted">{GinShelf.unlocked() ? 'Unlocked.' : `One payment of ${GinShelf.PLAN.price}. No subscription.`}</p></button>
+    <div className="pad-x"><button className="link danger" data-testid="gin-reset" onClick={wipe}>{sure ? 'Tap again to delete your shelf, ratings and progress for good' : GinAccount.signedIn() ? 'Delete everything of mine, here and in my account' : 'Delete everything on this device'}</button></div>
+  </div>;
+}
+
+/* A nudge to sign in, shown once there is something worth keeping. */
+function GinSaveNudge({ go }) {
+  if (!GinAccount.available() || GinAccount.signedIn() || !GinShelf.any()) return null;
+  return <button className="card link-card nudge" data-testid="gin-save-nudge" onClick={() => go('account')}><div className="card-h">Only on this phone <span aria-hidden="true">›</span></div><p className="muted">Sign in to save your shelf and ratings to your account.</p></button>;
 }

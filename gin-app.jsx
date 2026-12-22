@@ -21,7 +21,7 @@ function GinApp() {
   const toast = (t) => { setToast(t); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(''), 2600); };
   const ui = { ...state, toast };
 
-  React.useEffect(() => GinShelf.subscribe(bump), []);
+  React.useEffect(() => { const a = GinShelf.subscribe(bump), b = GinAccount.subscribe(bump); return () => { a(); b(); }; }, []);
   // Everyone's shared gins and barcodes (GinCloud): on opening, and when the app comes back on screen.
   React.useEffect(() => { GinCloud.sync(); const on = () => { if (document.visibilityState === 'visible') GinCloud.sync(); }; document.addEventListener('visibilitychange', on); return () => document.removeEventListener('visibilitychange', on); }, []);
   React.useEffect(() => { const on = () => setRoute(ginRoute()); window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on); }, []);
@@ -43,6 +43,7 @@ function GinApp() {
   else if (root === 'dna') screen = <GinDNATab go={go} ui={ui}/>;
   else if (root === 'learn') screen = <GinLearnTab key={route} go={go} back={back} sub={a} arg={b}/>;
   else if (root === 'unlock') screen = <GinUnlock back={back} ui={ui}/>;
+  else if (root === 'account') screen = <GinAccountScreen go={go} back={back} ui={ui}/>;
   else if (root === 'scan') screen = <GinCameraScreen key={a} mode={a} go={go} back={back} ui={ui} setUi={setUi}/>;
   else if (root === 'found') screen = <GinFound go={go} ui={ui} setUi={setUi}/>;
   else if (root === 'menu') screen = <GinMenu go={go} ui={ui} setUi={setUi}/>;
@@ -58,4 +59,6 @@ function GinApp() {
   </>;
 }
 
+// A signed-in drinker's things are kept in step with their account (gin-account.js).
+GinSync.start();
 ReactDOM.createRoot(document.getElementById('root')).render(<GinApp/>);

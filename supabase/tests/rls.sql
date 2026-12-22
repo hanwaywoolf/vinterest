@@ -150,4 +150,12 @@ select pg_temp.check(pg_temp.refused('service_role', null, $q$insert into public
 select pg_temp.check(pg_temp.refused('anon', null, 'select count(*) from public.gin_shared'), 'signed-out cannot read the shared gins directly');
 select pg_temp.check(pg_temp.refused('authenticated', :B, 'select count(*) from public.gin_barcodes'), 'a signed-in user cannot read the barcodes directly');
 select pg_temp.check(pg_temp.refused('anon', null, $q$insert into public.gin_shared (id, name, style, profile, serve, confidence) values ('x-junk', 'Junk', 'Contemporary', '{}', '{}', 99)$q$), 'signed-out cannot add a gin');
+-- Ginterest's own things (0032): each signed-in drinker reads and writes only their own rows.
+insert into auth.users values (:A), (:B) on conflict do nothing;
+select pg_temp.check(not pg_temp.refused('authenticated', :A, $q$insert into public.gin_items (user_id, kind, item, data) values ('aaaaaaaa-0000-0000-0000-00000000000a', 'shelf', 'hendricks', '{"fill":1}')$q$), 'A keeps a gin on their shelf');
+select pg_temp.check(pg_temp.refused('authenticated', :A, $q$insert into public.gin_items (user_id, kind, item) values ('bbbbbbbb-0000-0000-0000-00000000000b', 'shelf', 'roku')$q$), 'A cannot add to B''s shelf');
+select pg_temp.check(pg_temp.refused('authenticated', :A, $q$insert into public.gin_items (user_id, kind, item) values ('aaaaaaaa-0000-0000-0000-00000000000a', 'nonsense', 'x')$q$), 'a gin item is one of the known kinds');
+select pg_temp.check(pg_temp.count_as('authenticated', :A, 'select count(*)::int from public.gin_items') = 1, 'A sees their own gin items');
+select pg_temp.check(pg_temp.count_as('authenticated', :B, 'select count(*)::int from public.gin_items') = 0, 'B sees none of A''s gin items');
+select pg_temp.check(pg_temp.refused('anon', null, 'select count(*) from public.gin_items'), 'signed-out cannot read gin items');
 rollback;
