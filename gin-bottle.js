@@ -16,7 +16,8 @@ const GinBottle = (() => {
   const lum = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16 & 255) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114) / 255; };
   let uid = 0;
 
-  function svg(gin, { fill = 1, size = 1 } = {}) {
+  /* fit: the picture is cut to the bottle itself (cap to base), so a short bottle isn't drawn under empty space. */
+  function svg(gin, { fill = 1, size = 1, fit = false } = {}) {
     const b = gin.bottle || {}, s = SHAPES[b.shape] || SHAPES.classic, id = 'gb' + (++uid);
     const glass = hex(b.glass, '#e6ecea'), label = hex(b.label, '#efe9dd'), cap = hex(b.cap, '#2a2a2a'), ink = hex(b.ink, '#2a2a2a');
     const L = CX - s.bw / 2, R = CX + s.bw / 2, yb = BASE - s.bh, ys = yb - s.sh, yn = ys - s.nh, nl = CX - s.nw / 2, nr = CX + s.nw / 2;
@@ -30,7 +31,8 @@ const GinBottle = (() => {
     if (b.shape === 'hex') deco.push(`<line x1="${CX - s.bw * 0.22}" x2="${CX - s.bw * 0.22}" y1="${yb}" y2="${BASE - 4}" stroke="rgba(255,255,255,.25)"/><line x1="${CX + s.bw * 0.22}" x2="${CX + s.bw * 0.22}" y1="${yb}" y2="${BASE - 4}" stroke="rgba(0,0,0,.12)"/>`);
     if (b.shape === 'ripple') for (let i = 0; i < 6; i++) deco.push(`<path d="M${L} ${yb + 14 + i * 22} q${s.bw / 4} -6 ${s.bw / 2} 0 t${s.bw / 2} 0" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>`);
     if (b.shape === 'jug') deco.push(`<path d="M${R - 4} ${yb - 6} q22 8 6 40" fill="none" stroke="${glass}" stroke-width="7" stroke-linecap="round"/>`);
-    return `<svg class="gin-bottle" viewBox="0 0 ${W} 300" width="${W * size}" height="${300 * size}" role="img" aria-label="${esc(gin.name)} bottle">
+    const capTop = yn - s.ch, vx = fit ? L - 8 : 0, vy = fit ? capTop - 4 : 0, vw = fit ? s.bw + (b.shape === 'jug' ? 34 : 16) : W, vh = fit ? BASE + 8 - vy : 300;
+    return `<svg class="gin-bottle" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw * size}" height="${vh * size}" role="img" aria-label="${esc(gin.name)} bottle">
 <defs><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="${glass}" stop-opacity="${dark ? 1 : 0.55}"/><stop offset=".45" stop-color="${glass}" stop-opacity="${dark ? 0.85 : 0.25}"/><stop offset="1" stop-color="${glass}" stop-opacity="${dark ? 1 : 0.6}"/></linearGradient>
 <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${liquid}" stop-opacity=".75"/><stop offset=".5" stop-color="${liquid}" stop-opacity=".45"/><stop offset="1" stop-color="${liquid}" stop-opacity=".8"/></linearGradient>
 <clipPath id="${id}c"><path d="${d}"/></clipPath></defs>

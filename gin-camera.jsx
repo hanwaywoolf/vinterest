@@ -134,7 +134,7 @@ function GinMenu({ go, ui, setUi }) {
     <div className="card"><div className="card-h">{pal && !mood.size ? 'Ranked for your palate. Fancy something different tonight?' : 'What are you in the mood for?'}</div>
       <div className="chips wrap">{[...GIN_AXES.map((a) => [a.id, a.label]), ['sweet', 'Sweeter']].map(([k, l]) => <button key={k} className={'chip' + (mood.has(k) ? ' on' : '')} aria-pressed={mood.has(k)} onClick={() => toggle(k)}>{l}</button>)}</div></div>
     <div className="rows">{ranked.map((r) => <div key={r.i} className={'row menu-row' + (r === best ? ' top' : '')} data-testid="gin-menu-row">
-      <div className="row-art"><GinArt gin={r.gin} size={0.3}/></div>
+      <div className="row-art"><GinArt gin={r.gin} size={0.3} fit/></div>
       <div className="row-body"><div className="row-name">{r.gin.name}</div><div className="row-sub">{r.raw !== r.gin.name ? r.raw : r.gin.style}{r.price ? ' · ' + r.price : ''}</div>
         {r.tags.length > 0 && <div className="row-tags">{r.tags.map((t) => <span key={t}>{t}</span>)}</div>}
         <div className="row-serve">{r.gin.serve.garnish} · {r.gin.serve.tonic}</div></div>
