@@ -120,6 +120,7 @@ export const STATIC_FILES = [
   'data/gin-catalogue.json', // read by the Worker's /gin-api (handleGin): Ginterest's shipped gins, to match scans against
   'prompts/gin-label.txt', // read by /gin-api: Ginterest's prompts run on the server, never sent from a browser
   'prompts/gin-menu.txt',
+  'prompts/gin-shelf.txt',
   'prompts/gin-search.txt',
   '_headers',
   '_redirects',

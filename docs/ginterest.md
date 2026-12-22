@@ -28,6 +28,13 @@ The name people see and the name in code are the same: files `gin-*`, modules `G
   grows (trees, shrubs, vines, herbs, flowers, underground, the sea, grain), each plant tappable; and tonics and mixers,
   each opening to its leading brands, how they differ, and the gins served with it.
 
+## Shelf scanning
+
+The camera's second mode (Bottle, Shelf, Barcode, Menu; Carey, 22 Dec 2026): one photo of a home shelf or back bar.
+The server lists each different gin whose label it can read, never one guessed from a bottle's shape, and counts the
+rest as unread. The result (`GinShelfScan` in `gin-camera.jsx`) lists them ticked, says which are already on the shelf,
+and adds the ticked ones in one tap; the free plan's limit still applies. An empty shelf offers "Scan my whole shelf".
+
 ## How it is put together
 
 `GIN_ALL` in `scripts/app-sources.mjs` is Ginterest's own files, in load order:
@@ -59,6 +66,7 @@ deployed prompts, never ones from a browser; `/claude` refuses the `gin_*` purpo
 |---|---|
 | `catalogue` | The shared gins (`status = 'live'`) and the barcodes tied to gins, for every device to merge in |
 | `label` | A bottle photo read by Claude (`gin_label`); shares the gin if it qualifies, and ties its barcode |
+| `shelf` | A photo of several bottles read by Claude (`gin_shelf`, `prompts/gin-shelf.txt`): each gin whose label can be read, with its own confidence; one read confidently and completely is shared, none is tied to a barcode |
 | `menu` | A drinks menu photo read by Claude (`gin_menu`); never shares (a line on a menu isn't a confident reading) |
 | `search` | A name typed in Discover (`gin_search`); never shares |
 | `barcode` | A barcode: a tied gin answers with no reading; else Open Food Facts' product name, identified by Claude, shared with its barcode if it qualifies |

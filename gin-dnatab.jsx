@@ -58,8 +58,8 @@ function GinDNATab({ go, ui }) {
           <p className="muted small">The strongest bottle you own on each flavour. Short bars are what you could be missing.</p>
           <button className="btn ghost sm" onClick={() => go('discover')}>Find gins to round it out</button></div>
       </> : <div className="empty"><GinShelfBoard gins={['tanqueray', 'hendricks', 'roku'].map(GinCatalogue.get)} size={0.5} fills={{ tanqueray: 0.5, hendricks: 0.5, roku: 0.5 }}/>
-        <h2>Start your home bar</h2><p className="muted">Scan the label or barcode of each gin you own. Ginterest maps what you have and finds what's missing.</p>
-        <div className="hero-ctas"><button className="btn primary" onClick={() => go('scan/label')}>Scan a gin</button><button className="btn ghost" onClick={() => go('discover')}>Browse gins</button></div></div>}
+        <h2>Start your home bar</h2><p className="muted">Take one photo of your gins with the labels facing you, and Ginterest adds every one it can read. Or scan them one at a time.</p>
+        <div className="hero-ctas"><button className="btn primary" data-testid="gin-scan-shelf" onClick={() => go('scan/shelf')}>Scan my whole shelf</button><button className="btn ghost" onClick={() => go('discover')}>Browse gins</button></div></div>}
     </GinSection>
     {wish.length > 0 && <GinSection title="Wishlist"><GinScroller>{wish.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</GinScroller></GinSection>}
   </div>;

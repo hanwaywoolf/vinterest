@@ -107,3 +107,12 @@ test('gintrest.com and ginterest.app open Ginterest: the root goes to /gin/, www
     expect(api.status).toBe(400); // past the origin check (a refused origin is 403)
   }
 });
+
+test('a shelf photo: each gin read is matched or cleaned, a confident new one is shared, an unsure or repeated one is dropped', async () => {
+  const claude = { unread: 1, items: [{ matchId: 'roku', confidence: 93, gin: { name: 'Roku' } }, { matchId: 'roku', confidence: 90, gin: { name: 'Roku' } }, { matchId: null, confidence: 91, gin: HEDGEROW }, { matchId: null, confidence: 20, gin: { ...HEDGEROW, name: 'Blurry Gin' } }] };
+  const { out, tables, sent } = await run({ claude }, [{ op: 'shelf', image: IMAGE }]);
+  expect(out[0].json.items.map((i) => [i.gin.id, i.known, i.shared])).toEqual([['roku', true, false], ['x-hedgerow-dry', false, true]]);
+  expect(out[0].json.unread).toBe(1);
+  expect(tables.gin_shared.map((g) => g.id)).toEqual(['x-hedgerow-dry']); expect(tables.gin_barcodes).toEqual([]);
+  expect(sent[0].messages[0].content[1].text).toContain('whose label you can actually read');
+});

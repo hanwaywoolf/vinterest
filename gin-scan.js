@@ -27,6 +27,8 @@ const GinScan = (() => {
     clean,
     label: (image) => GinCloud.label(image),
     menu: (image) => GinCloud.menu(image),
+    /* Several bottles in one photo: {items: [{gin, known, confidence, shared}], unread}. */
+    shelf: (image) => GinCloud.shelf(image),
     byName: (query) => GinCloud.search(String(query).slice(0, 120)),
     /* A barcode: one this device learned, then everyone's (the shared barcodes), then the server (Open Food Facts and
        Claude). Null when nothing knows it. */

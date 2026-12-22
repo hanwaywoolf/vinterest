@@ -317,3 +317,21 @@ test('signed out, nothing leaves the device, and GinDNA nudges to sign in once t
   await page.getByTestId('gin-save-nudge').click();
   await expect(page.getByTestId('gin-account-out')).toContainText('already on this device will be added');
 });
+
+test('a shelf scan reads several bottles from one photo; ticked ones go on the shelf, owned ones are left out', async ({ page }) => {
+  const items = [{ gin: GIN('hendricks'), known: true, confidence: 94 }, { gin: GIN('roku'), known: true, confidence: 90 }, { gin: GIN('tanqueray'), known: true, confidence: 88 }, { gin: HEDGEROW, known: false, confidence: 91, shared: true }];
+  const { calls } = await open(page, { at: 'dna', api: { shelf: { items, unread: 2 } }, state: stateOf(['roku']) });
+  await page.goto('http://localhost:4173/gin/#/scan/shelf');
+  await expect(page.getByTestId('gin-mode-shelf')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  await expect(page.getByTestId('gin-shelfscan-row')).toHaveCount(3); // Roku is already owned
+  await expect(page.getByTestId('gin-shelfscan')).toContainText('Already on your shelf');
+  await expect(page.getByTestId('gin-shelfscan')).toContainText("2 more bottles couldn't be read");
+  expect(calls.find((c) => c.op === 'shelf').image).toMatch(/^data:image\/jpeg;base64,/);
+  // Untick one, add the rest.
+  await page.getByTestId('gin-shelfscan-row').filter({ hasText: 'Tanqueray' }).click();
+  await expect(page.getByTestId('gin-shelfscan-add')).toHaveText(/Add 2 to my shelf/i);
+  await page.getByTestId('gin-shelfscan-add').click();
+  await expect(page.getByTestId('gin-shelf-count')).toHaveText('3');
+  expect(await page.evaluate(() => Object.keys(GinShelf.state().shelf).sort())).toEqual(['hendricks', 'roku', 'x-hedgerow-dry']);
+});

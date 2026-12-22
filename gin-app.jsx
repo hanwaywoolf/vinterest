@@ -16,7 +16,7 @@ function GinApp() {
   const [route, setRoute] = React.useState(ginRoute);
   const [, bump] = React.useReducer((n) => n + 1, 0);
   const [toastText, setToast] = React.useState(''), toastTimer = React.useRef(null);
-  const [state, setState] = React.useState({ query: '', style: 'All', flavour: null, seed: null, found: null, menu: null, mood: [] });
+  const [state, setState] = React.useState({ query: '', style: 'All', flavour: null, seed: null, found: null, menu: null, shelfScan: null, mood: [] });
   const setUi = (patch) => setState((s) => ({ ...s, ...patch }));
   const toast = (t) => { setToast(t); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(''), 2600); };
   const ui = { ...state, toast };
@@ -47,6 +47,7 @@ function GinApp() {
   else if (root === 'scan') screen = <GinCameraScreen key={a} mode={a} go={go} back={back} ui={ui} setUi={setUi}/>;
   else if (root === 'found') screen = <GinFound go={go} ui={ui} setUi={setUi}/>;
   else if (root === 'menu') screen = <GinMenu go={go} ui={ui} setUi={setUi}/>;
+  else if (root === 'shelfscan') screen = <GinShelfScan go={go} ui={ui} setUi={setUi}/>;
   else screen = <GinHome go={go} ui={ui}/>;
 
   return <>
