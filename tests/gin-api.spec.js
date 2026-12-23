@@ -15,11 +15,13 @@ const IMAGE = 'data:image/jpeg;base64,' + Buffer.from('not really a jpeg').toStr
 
 /* Runs requests against the Worker. Claude answers `claude` (an object to send as its JSON); the database is a small
    in-memory stand-in for the two tables; Open Food Facts answers `off`. */
-async function run({ claude, db = true, shared = [], barcodes = [], off = null, users = null, auth = null }, bodies) {
+async function run({ claude, db = true, shared = [], barcodes = [], off = null, offSearch = null, users = null, auth = null }, bodies) {
   const worker = await loadWorker(), realFetch = global.fetch, sent = [], tables = { gin_shared: [...shared], gin_barcodes: [...barcodes] };
   global.fetch = async (url, init = {}) => {
     url = String(url);
     if (url.startsWith('https://api.anthropic.com')) { sent.push(JSON.parse(init.body)); return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(claude) }] }), { status: 200 }); }
+    if (url.includes('openfoodfacts.org/cgi/search.pl')) return new Response(JSON.stringify({ products: offSearch || [] }), { status: 200 });
+    if (url.startsWith('https://images.openfoodfacts.org/')) return new Response(new Uint8Array(900).fill(7), { status: 200, headers: { 'content-type': 'image/jpeg' } });
     if (url.startsWith('https://world.openfoodfacts.org')) return new Response(JSON.stringify(off ? { status: 1, product: off } : { status: 0 }), { status: 200 });
     const m = /\/rest\/v1\/(gin_shared|gin_barcodes)(\?.*)?$/.exec(url);
     if (m) { const t = tables[m[1]], q = new URLSearchParams(m[2] || '');
@@ -136,9 +138,9 @@ test('reviewing shared gins is the team\'s alone: it lists hidden ones too, and 
 test('a reading carries how the bottle looks, cleaned to what the app can draw, and it is shared with the gin', async () => {
   const bottle = { shape: 'apothecary', glass: '#1C1A18', label: '#ECE3CF', cap: '#2a2522', ink: '#1c1a18', liquid: null, extra: 'x' };
   const { out, tables, sent } = await run({ claude: { confidence: 92, gin: { ...HEDGEROW, bottle } } }, [{ op: 'label', image: IMAGE }]);
-  expect(out[0].json.gin.bottle).toEqual({ shape: 'apothecary', glass: '#1c1a18', label: '#ece3cf', cap: '#2a2522', ink: '#1c1a18' });
+  expect(out[0].json.gin.bottle).toEqual({ v: 2, shape: 'apothecary', glass: '#1c1a18', label: '#ece3cf', cap: '#2a2522', ink: '#1c1a18' });
   expect(tables.gin_shared[0].bottle).toEqual(out[0].json.gin.bottle);
-  expect(sent[0].messages[0].content[1].text).toContain('how the bottle itself looks');
+  expect(sent[0].messages[0].content[1].text).toContain("how this gin's own bottle looks");
   // A shape the app can't draw, or a colour that isn't one, is no bottle at all: the plain one is drawn.
   for (const bad of [{ ...bottle, shape: 'pyramid' }, { ...bottle, glass: 'url(javascript:1)' }, 'round', null]) {
     const r = await run({ claude: { confidence: 92, gin: { ...HEDGEROW, bottle: bad } } }, [{ op: 'label', image: IMAGE }]);
@@ -147,7 +149,7 @@ test('a reading carries how the bottle looks, cleaned to what the app can draw, 
 });
 
 test('op bottle: a named gin\'s bottle from what Claude knows, kept on a shared gin that had none; unknown is null', async () => {
-  const bottle = { shape: 'tall', glass: '#2a63c4', label: '#dfe9fb', cap: '#9fb6d9', ink: '#123a7a' };
+  const bottle = { v: 2, shape: 'tall', glass: '#2a63c4', label: '#dfe9fb', cap: '#9fb6d9', ink: '#123a7a', finish: 'tinted', labelShape: 'oval', stopper: 'cork', tall: 5, wide: 2 };
   const shared = [{ id: 'x-hedgerow-dry', name: 'Hedgerow Dry', style: 'Contemporary', profile: HEDGEROW.profile, serve: HEDGEROW.serve, scans: 1, status: 'live', bottle: null }];
   const { out, tables, sent } = await run({ claude: { known: true, bottle }, shared }, [{ op: 'bottle', name: 'Hedgerow Dry', distillery: 'Local Distillery' }]);
   expect(out[0].json.bottle).toEqual(bottle);
@@ -156,4 +158,33 @@ test('op bottle: a named gin\'s bottle from what Claude knows, kept on a shared 
   expect(sent[0].max_tokens).toBeLessThanOrEqual(1200);
   const unknown = await run({ claude: { known: false, bottle }, shared }, [{ op: 'bottle', name: 'Hedgerow Dry' }, { op: 'bottle', name: '' }]);
   expect(unknown.out[0].json.bottle).toBeNull(); expect(unknown.out[1].status).toBe(400);
+});
+
+test('a bottle sketch looks at a product photo found by the name, and keeps the bottle\'s own details', async () => {
+  const bottle = { shape: 'squat', glass: '#101010', label: '#d9c9a0', cap: '#101010', ink: '#101010', finish: 'opaque', labelShape: 'diamond', accent: '#b08d3c', stopper: 'cork', tall: 2, wide: 5, neck: 1, shoulders: 'round', nonsense: 9, neckband: 'x' };
+  const offSearch = [{ brands: 'Other', product_name: 'Tonic water', image_front_url: 'https://images.openfoodfacts.org/a.jpg' }, { brands: 'Local Distillery', product_name: 'Hedgerow Dry Gin', image_front_url: 'https://images.openfoodfacts.org/b.jpg' }];
+  const { out, sent } = await run({ claude: { known: true, bottle }, offSearch }, [{ op: 'bottle', name: 'Hedgerow Dry' }]);
+  const content = sent[0].messages[0].content;
+  expect(content[0]).toMatchObject({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg' } });
+  expect(content[1].text).toContain('A product photo found by searching');
+  expect(out[0].json.bottle).toEqual({ v: 2, shape: 'squat', glass: '#101010', label: '#d9c9a0', cap: '#101010', ink: '#101010', accent: '#b08d3c', finish: 'opaque', shoulders: 'round', labelShape: 'diamond', stopper: 'cork', tall: 2, wide: 5, neck: 1 });
+  // No product by that name: Claude answers from what it knows, with no picture.
+  const none = await run({ claude: { known: true, bottle }, offSearch: [offSearch[0]] }, [{ op: 'bottle', name: 'Hedgerow Dry' }]);
+  expect(typeof none.sent[0].messages[0].content).toBe('string');
+});
+
+test('review_edit corrects a shared gin for everyone and keeps its id; review_redraw sketches its bottle again', async () => {
+  const users = { carey: 'pw' }, shared = [{ id: 'x-hedgerow-dry', name: 'Hedgerow Dry', style: 'Contemporary', profile: HEDGEROW.profile, serve: HEDGEROW.serve, scans: 1, status: 'live', bottle: null }];
+  const gin = { ...HEDGEROW, name: 'Hedgerow Dry Gin', country: 'Wales', abv: 43, profile: { ...HEDGEROW.profile, fruit: 99 }, style: 'Nonsense' };
+  const bottle = { shape: 'tall', glass: '#2a63c4', label: '#dfe9fb', cap: '#9fb6d9', ink: '#123a7a' };
+  const { out, tables } = await run({ claude: { known: true, bottle }, shared, users, auth: 'carey:pw' }, [{ op: 'review_edit', id: 'x-hedgerow-dry', gin }, { op: 'review_redraw', id: 'x-hedgerow-dry' }, { op: 'review_edit', id: 'x-hedgerow-dry', gin: { name: '' } }, { op: 'catalogue' }]);
+  expect(out[0].json).toMatchObject({ ok: true, id: 'x-hedgerow-dry', name: 'Hedgerow Dry Gin', country: 'Wales' });
+  expect(tables.gin_shared[0]).toMatchObject({ id: 'x-hedgerow-dry', name: 'Hedgerow Dry Gin', abv: 43, style: 'Contemporary' });
+  expect(tables.gin_shared[0].profile.fruit).toBe(10); // cleaned like any reading
+  expect(out[1].json.bottle).toMatchObject({ v: 2, shape: 'tall' }); expect(tables.gin_shared[0].bottle.shape).toBe('tall');
+  expect(out[2].status).toBe(400);
+  expect(out[3].json.gins[0]).toMatchObject({ id: 'x-hedgerow-dry', name: 'Hedgerow Dry Gin' });
+  // Not for anyone signed out.
+  const anon = await run({ claude: {}, shared: [{ id: 'x-hedgerow-dry', name: 'Hedgerow Dry', status: 'live' }], users }, [{ op: 'review_edit', id: 'x-hedgerow-dry', gin }]);
+  expect(anon.out[0].status).toBe(401); expect(anon.tables.gin_shared[0].name).toBe('Hedgerow Dry');
 });

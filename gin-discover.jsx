@@ -32,7 +32,7 @@ function GinDiscover({ go, ui, setUi }) {
       <GinSection title="Like one you love" testid="gin-like" lede={seeds.length ? 'Pick a gin from your shelf: these are its closest neighbours in flavour.' : "These are the closest gins in flavour to Hendrick's. Add gins to your shelf to pick your own."}>
         {seeds.length > 0 && <GinShelfBoard gins={seeds} on={seed.id} onPick={(g) => setUi({ seed: g.id })} size={0.3} testid="gin-seeds"/>}
         <p className="seed-name" data-testid="gin-seed-name">Closest to <b>{seed.name}</b></p>
-        <GinScroller>{GinMatch.neighbours(seed, GinCatalogue.all(), owned, 8).map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.why.length ? 'Shares ' + n.why.join(' & ') : n.gin.style} go={go}/>)}</GinScroller>
+        <GinScroller>{GinMatch.neighbours(seed, GinCatalogue.all(), owned, 8).map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller>
       </GinSection>
 
       <GinSection title="For you" testid="gin-foryou">
@@ -100,7 +100,7 @@ function GinDetail({ id, go, back, ui, setUi }) {
         <div className="tags">{(g.botanicals || []).map((b) => { const m = GinBotanicals.of(b); return m ? <button key={b} className="tag" style={{ '--c': GIN_AXES.find((a) => a.id === m.axis).color }} onClick={() => go('learn/b/' + m.id)}>{b}</button> : <span key={b} className="tag">{b}</span>; })}</div></div>
 
       <GinSection title="Narrow neighbours" testid="gin-neighbours" aside={<button className="link" onClick={() => { setUi({ seed: id, query: '', flavour: null, style: 'All' }); go('discover'); }}>More</button>}>
-        <GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.why.length ? 'Shares ' + n.why.join(' & ') : n.gin.style} go={go}/>)}</GinScroller></GinSection>
+        <GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller></GinSection>
 
       {mine && <div className="card"><div className="card-h">How much is left?</div>
         <input type="range" min="0" max="100" aria-label="How much is left" defaultValue={Math.round(mine.fill * 100)} onChange={(e) => GinShelf.setFill(id, e.target.value / 100)}/>

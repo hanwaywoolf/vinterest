@@ -150,20 +150,43 @@ everyone" sets its `status` to `hidden`, which takes it out of every catalogue a
 restores it. Nothing is deleted. Once signed in there, the Account screen links to it. The Worker's ops are `review`
 and `review_set`, refused without the sign-in. Correcting a reading's details isn't built: hide a wrong one.
 
+Each gin there can be corrected (Carey, 23 Dec 2026): "Edit details" opens every field a scan read (name, distillery,
+country, style, ABV, botanicals, the sentence, the eight flavours and sweetness, the serve) and "Save for everyone"
+sends them through the same cleaning a reading gets (`review_edit`). The gin keeps its id, so a corrected name moves
+no one's shelf or rating (`GinScan.clean` keeps a valid `x-` id it is given).
+
+## Matching
+
+`GinMatch` (`gin-match.js`), on the device, no Claude call. A drinker's palate is matched to a gin by cosine similarity
+of their flavour vectors after subtracting the catalogue's average. Two gins are compared on more (`similarity`;
+Carey, 23 Dec 2026: "just because it shares fruit doesn't make it 99% matched"): flavour pointing the same way (40%),
+flavour of the same strength axis by axis (30%), the botanicals that set each apart being the same ones (15%, the
+backbone every gin has left out) and being the same style (15%). A pink gin beside a sloe gin lands around 60; two
+London Drys in the 80s; only the same style with the same telling botanicals and profile reaches the 90s. Each
+neighbour's tile says why (`why`): the shared style and botanicals, or "a different style".
+
 ## Bottle pictures
 
-Each gin's bottle is drawn (`GinBottle`, `gin-bottle.js`) from its `bottle` hints: one of nine shapes, and the colours
-of its glass, label, cap, lettering and, when it isn't clear, its liquid. No brand photography ships and nothing is
-scraped. A gin with an `image` shows that instead (the Open Food Facts front image after a barcode scan).
+Each gin's bottle is drawn (`GinBottle`, `gin-bottle.js`) from its `bottle` hints; no brand photography ships. A gin
+with an `image` shows that instead (the Open Food Facts front image after a barcode scan).
 
-The 45 shipped gins carry hand-written hints. A gin a scan adds gets its own (Carey, 23 Dec 2026): the reading asks
-Claude how the bottle itself looks, from the photo for a label or shelf scan and from what it knows of the bottle for
-a barcode, search or menu line, and the server keeps only what the app can draw (`ginBottle`: a known shape and
-six-digit colours, else null). It is stored with a shared gin (`gin_shared.bottle`, migration `0033`). A gin added
-before that, or read without a bottle, is drawn plain; the app asks about a few of the shelf's each visit
-(`GinCloud.sketch`, op `bottle`, purpose `gin_bottle`: by name, null when Claude isn't confident it knows the bottle),
-keeps the answers on the device (`gin_bottles_v1`) and, for a shared gin with none, on the server for everyone. This
-is Claude describing a bottle, not a web image search: no picture is fetched or copied.
+The hints (version 2, `v: 2`; Carey, 23 Dec 2026, "I still see generic bottles"): one of nine base shapes, then the
+bottle's own proportions (`tall`, `wide`, `neck`, 1-5 each; `shoulders` sloped, round or square), its `finish` (clear,
+tinted, or opaque for painted or ceramic bottles), the colours of its glass, liquid, label, lettering and cap, an
+`accent` colour, the label's outline (`labelShape`: rect, wide, tall, oval, round, diamond, band, shield, or none when
+the name is printed on the glass) and its `stopper` (screw, cork, wax). The 45 shipped gins carry hand-written hints.
+
+A gin a scan adds gets its own. Every reading asks Claude for the bottle: from the photo for a label or shelf scan,
+from what it knows for a barcode, search or menu line. The server keeps only what the app can draw (`ginBottle`, and
+`GinScan.bottle` again on the device) and stores it with a shared gin (`gin_shared.bottle`, migration `0033`).
+
+A gin with no version 2 sketch is asked about by name (`GinCloud.sketch`, op `bottle`, purpose `gin_bottle`): up to
+twelve a visit, shelf first, each redrawn as its answer arrives, the answers kept on the device (`gin_bottles_v2`).
+The server first does a quick picture search, Open Food Facts by name, and when a product matching every word of the
+name has a front photo, Claude looks at it and describes the bottle from it; otherwise it answers from what it knows,
+and says it doesn't know (null, the plain bottle) when it isn't confident. The photo is only looked at, never shown or
+kept. A shared gin with no version 2 sketch keeps the answer for everyone. The review screen's "Redraw bottle" does the
+same on demand (`review_redraw`).
 
 ## Logo
 

@@ -1,6 +1,8 @@
 You are a gin specialist. Describe how the bottle of this gin looks, for a simple drawing of it: {{name}}{{by}}.
 
+{{photo}}
+
 Return ONLY a JSON object, no prose and no code fences:
 {"known": boolean, "bottle": {{bottle}}}
 
-known: true only if you are confident what this gin's standard 700 ml or 750 ml bottle looks like. If you are not, return {"known": false, "bottle": null}: never guess.
+known: true only if you can see this gin's bottle in the photo or are confident what its standard 700 ml or 750 ml bottle looks like. If not, return {"known": false, "bottle": null}: never guess.

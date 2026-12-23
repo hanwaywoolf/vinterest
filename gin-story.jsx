@@ -50,10 +50,10 @@ function GinStoryFlavour({ gin, sc }) {
   return <>
     <div className="eyebrow st-in">How it tastes</div>
     <h1 className="st-title st-in" style={ginD(0.2)}>Leads with <span className="lean">{sc.top.slice(0, 2).map((a, n) => <React.Fragment key={a.id}>{n > 0 && <span className="and">and</span>}<span className="lean-item" style={{ color: a.color }}><GinIcon id={a.id} size={26}/>{a.label}</span></React.Fragment>)}</span></h1>
-    <div className="st-radar st-draw"><GinRadar profile={gin.profile} size={250}/></div>
-    <div className="st-bars">{sc.top.map((a, n) => <div key={a.id} className="st-bar st-in" style={ginD(0.9 + n * 0.25)}><GinIcon id={a.id} size={18}/><span>{a.label}</span><div className="bar"><i className="st-grow" style={{ width: (gin.profile[a.id] || 0) * 10 + '%', background: a.color, animationDelay: 1.1 + n * 0.25 + 's' }}/></div><b>{gin.profile[a.id]}</b></div>)}</div>
-    {gin.note && <p className="st-line st-in" style={ginD(1.9)}>{gin.note}</p>}
-    <div className="meta st-in" style={ginD(2.2)}><span className="pill">{sc.sweet}</span></div>
+    <div className="st-radar st-zoomin" data-testid="gin-story-chart"><GinRadar profile={gin.profile} size={340}/></div>
+    <div className="st-mini">{sc.top.map((a, n) => <span key={a.id} className="st-in" style={{ ...ginD(1.6 + n * 0.2), color: a.color }}><GinIcon id={a.id} size={14}/>{a.label} <b>{gin.profile[a.id]}</b></span>)}</div>
+    {gin.note && <p className="st-line st-in" style={ginD(2.2)}>{gin.note}</p>}
+    <div className="meta st-in" style={ginD(2.5)}><span className="pill">{sc.sweet}</span></div>
   </>;
 }
 
