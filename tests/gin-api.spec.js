@@ -209,3 +209,12 @@ test('confirm: keeping a new gin a scan read shares it whatever the confidence, 
   expect(auto2.tables.gin_shared[0]).toMatchObject({ source: 'shelf', how: 'auto', confirms: 0 });
   expect(auto2.out[0].json.items[0].ticket).toBeUndefined(); expect(typeof auto2.out[0].json.items[1].ticket).toBe('string');
 });
+
+test('a typed search is never shared by itself, but is once the drinker keeps it', async () => {
+  const first = await run({ claude: { matchId: null, confidence: 95, gin: HEDGEROW } }, [{ op: 'search', query: 'hedgerow dry' }]);
+  const read = first.out[0].json;
+  expect(first.tables.gin_shared).toEqual([]); expect(typeof read.ticket).toBe('string');
+  const { out, tables } = await run({ claude: {} }, [{ op: 'confirm', source: 'search', confidence: read.confidence, gin: read.gin, ticket: read.ticket }, { op: 'confirm', source: 'label', confidence: read.confidence, gin: read.gin, ticket: read.ticket }]);
+  expect(out[0].json).toEqual({ shared: true }); expect(out[1].status).toBe(403);
+  expect(tables.gin_shared[0]).toMatchObject({ id: 'x-hedgerow-dry', source: 'search', how: 'confirmed' });
+});

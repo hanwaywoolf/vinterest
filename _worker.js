@@ -1053,7 +1053,7 @@ async function handleGin(request, env) {
     // whatever the reading's confidence (Carey, 23 Dec 2026). Only a reading this server signed is taken, exactly as
     // read. Who confirmed it is recorded when they're signed in, for the review screen.
     if (b.op === "confirm") {
-      const source = ["label", "shelf", "barcode"].includes(b.source) ? b.source : null, c = confidence(b.confidence), code = /^[0-9]{8,14}$/.test(b.barcode || "") ? b.barcode : "";
+      const source = ["label", "shelf", "barcode", "search"].includes(b.source) ? b.source : null, c = confidence(b.confidence), code = /^[0-9]{8,14}$/.test(b.barcode || "") ? b.barcode : "";
       if (!source || !b.gin || typeof b.gin !== "object" || typeof b.ticket !== "string") return json(400, { error: "Bad request." });
       const g = ginClean(b.gin);
       if (!dbOn || b.ticket !== await sign(source, c, g, code)) return json(403, { error: "That reading can't be confirmed.", code: "bad_ticket" });
@@ -1083,7 +1083,9 @@ async function handleGin(request, env) {
       const query = String(b.query || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 120);
       if (query.length < 2) return json(400, { error: "Type a gin's name." });
       const k = await known(), o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query, bottle: GIN_BOTTLE_NOTE }));
-      return json(200, { ...resolve(k, o), confidence: confidence(o.confidence) });
+      // A typed search is never shared by itself, however sure: only once the drinker keeps what it found.
+      const r = resolve(k, o), c = confidence(o.confidence);
+      return json(200, { ...r, confidence: c, ...(!r.known && c >= 30 ? { ticket: await sign("search", c, r.gin) } : {}) });
     }
     if (b.op === "barcode") {
       const code = String(b.code || "").replace(/\D/g, "");

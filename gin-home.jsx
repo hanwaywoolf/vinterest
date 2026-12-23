@@ -174,7 +174,7 @@ function GinReviewScreen({ go, back, ui }) {
         return <div key={r.id} className="card review" data-testid="gin-review-row">
           <div className="review-head"><div className="row-art"><GinArt gin={g} size={0.3} fit/></div>
             <div><b className="review-name">{g.name}</b><div className="muted small">{[g.distillery, g.country, g.style, g.abv && g.abv + '%'].filter(Boolean).join(' · ')}</div>
-              <div className="row-serve" data-testid="gin-review-how">{[r.source ? { label: 'Label scan', shelf: 'Shelf scan', barcode: 'Barcode scan' }[r.source] : null, `${r.confidence}% sure`,
+              <div className="row-serve" data-testid="gin-review-how">{[r.source ? { label: 'Label scan', shelf: 'Shelf scan', barcode: 'Barcode scan', search: 'Typed search' }[r.source] : null, `${r.confidence}% sure`,
                 r.how === 'confirmed' ? `confirmed by ${r.added_by || 'a drinker not signed in'}${r.confirms > 1 ? ` and ${r.confirms - 1} more` : ''}` : r.source ? 'added automatically' : null,
                 `${r.scans} scan${r.scans > 1 ? 's' : ''}`, `added ${when(r.first_seen)}`].filter(Boolean).join(' · ')}</div></div></div>
           {editing === r.id ? <GinReviewEdit row={r} onCancel={() => setEditing(null)} onSaved={(nr) => { setRows((rs) => rs.map((x) => (x.id === r.id ? nr : x))); setEditing(null); ui.toast(`${nr.name} is corrected for everyone`); }}/> : <>
