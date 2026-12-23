@@ -97,6 +97,17 @@ only the Worker reads and writes them). Seen again, a shared gin's `scans` goes 
 kept on that device only, and the app says so. Setting a row's `status` to `hidden` takes it out of everyone's
 catalogue without deleting it. Without Supabase configured, everything still reads and nothing is shared.
 
+**Confirmed by a drinker** (Carey, 23 Dec 2026: "all gins scanned should add to the database when the user says yes
+that's the right gin"). A new gin a label, shelf or barcode scan read that wasn't confident enough to share by itself
+comes back with a `ticket`: the reading, signed by the server. When the drinker keeps it (adds it to the shelf, rates
+it, or leaves it ticked on a shelf scan and adds), the app sends the reading and ticket back (`GinCloud.confirm`, op
+`confirm`) and the gin joins everyone's catalogue whatever its confidence; its barcode is tied too. Only a reading
+this server signed is taken, exactly as read, so nobody can post a made-up gin. Typed searches and bar menus are still
+never shared. What added each gin is kept for the review screen (migration `0034`): `source` (label, shelf, barcode),
+`how` ('auto' for one confident reading, 'confirmed' by a drinker), `confirms`, the reading's `confidence`, and
+`added_by`, the email of the signed-in drinker who first confirmed it (null when not signed in). Those never go out
+with the catalogue. Hiding a gin on the review screen revokes it for everyone.
+
 ## Domains
 
 Carey bought gintrest.com (in Cloudflare) and ginterest.app (21 Dec 2026). The Worker lists both, with `www`, among its
