@@ -46,6 +46,11 @@ function GinApp() {
   else if (root === 'account') screen = <GinAccountScreen go={go} back={back} ui={ui}/>;
   else if (root === 'review') screen = <GinReviewScreen go={go} back={back} ui={ui}/>;
   else if (root === 'scan') screen = <GinCameraScreen key={a} mode={a} go={go} back={back} ui={ui} setUi={setUi}/>;
+  else if (root === 'story') {
+    // A gin's story (gin-story.jsx): after a scan it leads on to what was found; otherwise back to the gin.
+    const scanned = a === 'found' && state.found, g = scanned ? state.found.gin : GinCatalogue.get(decodeURIComponent(a || ''));
+    screen = g ? <GinStoryScreen key={g.id} gin={g} doneLabel={scanned ? 'Rate it or add it' : 'Done'} onDone={() => go(scanned ? 'found' : 'gin/' + g.id, true)}/> : <GinHome go={go} ui={ui}/>;
+  }
   else if (root === 'found') screen = <GinFound go={go} ui={ui} setUi={setUi}/>;
   else if (root === 'menu') screen = <GinMenu go={go} ui={ui} setUi={setUi}/>;
   else if (root === 'shelfscan') screen = <GinShelfScan go={go} ui={ui} setUi={setUi}/>;
@@ -54,7 +59,7 @@ function GinApp() {
   return <>
     <div className="bubbles" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
     <main id="view" data-testid="gin-root" key={root + '/' + (a || '')}>{screen}</main>
-    {root !== 'scan' && <nav id="tabs" aria-label="Main">{GIN_TABS.map(([k, label, ico]) => k === 'scan'
+    {root !== 'scan' && root !== 'story' && <nav id="tabs" aria-label="Main">{GIN_TABS.map(([k, label, ico]) => k === 'scan'
       ? <button key={k} className="tab-scan" data-testid="gin-tab-scan" aria-label="Scan" onClick={() => go('scan/label')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7h4M11 7v2.5c-1.5.8-2 2-2 3.5v4h6v-4c0-1.5-.5-2.7-2-3.5V7"/></svg></button>
       : <button key={k} className={'tab' + (tab === k ? ' on' : '')} data-testid={'gin-tab-' + (k || 'home')} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{GIN_TAB_ICONS[ico]}</svg>{label}</button>)}</nav>}
     <div id="toast" role="status" aria-live="polite" className={toastText ? 'on' : ''}>{toastText}</div>

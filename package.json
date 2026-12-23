@@ -32,6 +32,7 @@
     "site:video": "node scripts/site-video.mjs",
     "trailer": "node scripts/trailer.mjs",
     "gin:icons": "node scripts/gin-icons.mjs",
+    "gin:map": "node scripts/gin-map.mjs",
     "gin:logo": "python3 scripts/gin-logo.py",
     "store:shots": "node scripts/store-shots.mjs",
     "store:preview": "node scripts/app-preview.mjs",

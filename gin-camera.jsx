@@ -36,14 +36,14 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
     } else {
       const r = await GinScan.label(await GinScan.shrink(src, 1300));
       if (r.barcode && (r.known || r.shared)) GinShelf.learnBarcode(r.barcode, r.gin.id);
-      setUi({ found: { ...r, photo: await GinScan.shrink(src, 420, 0.8) } }); go('found');
+      setUi({ found: { ...r, photo: await GinScan.shrink(src, 420, 0.8) } }); go(GinStory.due(r.gin.id) ? 'story/found' : 'found');
     }
   });
   const barcode = (code) => run('Looking up ' + code, 'Checking your scans and Open Food Facts', async () => {
     navigator.vibrate && navigator.vibrate(30);
     const r = await GinScan.barcode(code);
     if (!r) { ui.toast('Barcode not recognised. Try a photo of the label.'); setBusy(null); return; }
-    setUi({ found: { ...r, barcode: String(code).replace(/\D/g, ''), photo: r.image || null } }); go('found');
+    setUi({ found: { ...r, barcode: String(code).replace(/\D/g, ''), photo: r.image || null } }); go(GinStory.due(r.gin.id) ? 'story/found' : 'found');
   });
   const shoot = () => {
     const v = videoRef.current;
@@ -80,7 +80,7 @@ function GinFound({ go, ui, setUi }) {
     if (r.barcode) GinShelf.learnBarcode(r.barcode, gin.id);
     if (shelf) { if (!GinShelf.canAdd()) return go('unlock'); GinShelf.add(gin.id, r.photo && !gin.image ? { photo: r.photo } : {}); ui.toast(`${gin.name} added to your shelf`); }
     if (stars) GinShelf.rate(gin.id, stars);
-    setUi({ found: null }); go('gin/' + gin.id, true);
+    setUi({ found: null }); go((GinStory.due(gin.id) ? 'story/' : 'gin/') + gin.id, true); // a gin found by typing its name gets its story once it's kept
   };
   return <div data-testid="gin-found">
     <header className="top"><button className="icon-btn" onClick={() => go('scan/label', true)} aria-label="Scan again">←</button><span className="muted small">{r.confidence ? `${r.confidence}% sure` : ''}{r.source ? ' · via ' + r.source : ''}</span></header>
