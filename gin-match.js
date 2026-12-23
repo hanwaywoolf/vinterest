@@ -1,8 +1,9 @@
 /* Ginterest's matching (docs/ginterest.md "Matching"). No Claude call: it all runs on the device.
 
    Every gin is a point in a 9-number flavour space, the eight GinGuide axes (juniper, citrus, floral, herbal, spice,
-   earthy, fruit, savoury, 0-10) plus sweetness. Similarity is cosine similarity after subtracting the catalogue's
-   average, so two juniper-led London Drys only look alike when they differ from a typical gin in the same direction.
+   earthy, fruit, savoury, 0-10) plus sweetness. A palate is matched to a gin by cosine similarity after subtracting the
+   catalogue's average, so two juniper-led London Drys only look alike when they differ from a typical gin in the same
+   direction. Two gins are compared on more than that (`similarity`): strength, telling botanicals and style too.
    The same space runs the neighbours, the collection's gaps, the palate and the bar-menu ranking. */
 const GinGuide = _loadJSON('data/gin-guide.json');
 const GIN_AXES = GinGuide.axes;
@@ -20,18 +21,41 @@ const GinMatch = (() => {
   const STOP = new Set(['gin', 'the', 'dry', 'london', 'distilled', 'and', 'of', 'no', 'premium', 'original', 'cl', 'ml', '70cl', '50cl', '1l']);
   const toks = (s) => fold(s).split(' ').filter((t) => t && !STOP.has(t));
 
+  /* The botanicals that set a gin apart, as words: its list without the backbone nearly every gin has. */
+  const COMMON = new Set(['juniper', 'coriander', 'angelica', 'orris', 'liquorice', 'licorice', 'cassia', 'root', 'seed', 'seeds', 'peel', 'berries', 'berry', 'bark', 'leaf', 'leaves', 'flower', 'flowers', 'fresh', 'dried', 'and']);
+  const telling = (g) => new Set((g.botanicals || []).flatMap((b) => fold(b).split(' ')).map((t) => t.replace(/s$/, '')).filter((t) => t.length > 2 && !COMMON.has(t) && !COMMON.has(t + 's')));
+
   const M = {
     KEYS, vec,
     /* The catalogue's average, which similarity is measured from. Set whenever the catalogue changes. */
     setCatalogue(gins) { const vs = gins.map(vec); mean = vs[0].map((_, i) => vs.reduce((s, v) => s + v[i], 0) / vs.length); },
     /* 0-100 between two vectors. */
     score(va, vb) { return Math.round(Math.max(0, Math.min(100, 50 + 50 * cosine(centre(va), centre(vb))))); },
-    similarity(a, b) { return M.score(vec(a), vec(b)); },
+    /* How alike two gins are, 0-100 (Carey, 23 Dec 2026: a pink gin is not a 99 for a sloe gin just because both are
+       fruity). Four things count: flavour pointing the same way (the cosine above, 40%), flavour of the same strength,
+       axis by axis (30%), the botanicals that set each apart being the same ones (15%), and being the same style
+       (15%). So only a gin of the same style, with the same telling botanicals and the same profile, reaches the 90s. */
+    similarity(a, b) {
+      const va = vec(a), vb = vec(b), dir = (1 + cosine(centre(va), centre(vb))) / 2;
+      const dist = Math.sqrt(va.reduce((t, x, i) => t + (x - vb[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 12);
+      const ta = telling(a), tb = telling(b), both = [...ta].filter((t) => tb.has(t)).length;
+      // Botanicals: the share of the shorter list the other has too; neutral when one of them lists none that tell.
+      const bots = ta.size && tb.size ? both / Math.min(ta.size, tb.size) : 0.5, style = a.style && a.style === b.style ? 1 : 0;
+      return Math.round(100 * (0.4 * dir + 0.3 * near + 0.15 * bots + 0.15 * style));
+    },
     /* The axes that define a gin, strongest first. */
     signature(g, n = 2) { const p = g.profile || {}; return [...GIN_AXES].sort((a, b) => (p[b.id] || 0) - (p[a.id] || 0)).slice(0, n); },
     tint(g) { return M.signature(g, 1)[0].color; },
     /* Why two gins are close: the axes both are strong on. */
-    shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0, b.profile[x.id] || 0) })).filter((o) => o.s >= 4).sort((p, q) => q.s - p.s).slice(0, 2).map((o) => o.x.label.toLowerCase()); },
+shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0, b.profile[x.id] || 0) })).filter((o) => o.s >= 4).sort((p, q) => q.s - p.s).slice(0, 2).map((o) => o.x.label.toLowerCase()); },
+    /* The same in words for a tile: the style when it's shared, the botanicals both have, else the flavours. */
+    why(a, b) {
+      const ta = telling(a), common = (b.botanicals || []).filter((n) => fold(n).split(' ').some((t) => ta.has(t.replace(/s$/, '')))).slice(0, 2).map((n) => n.toLowerCase()), sh = M.shared(a, b);
+      if (a.style === b.style && common.length) return `Also ${a.style}, with ${common.join(' & ')}`;
+      if (common.length) return `Shares ${common.join(' & ')}`;
+      if (a.style === b.style) return sh.length ? `Also ${a.style}: ${sh.join(' & ')}` : `Also ${a.style}`;
+      return sh.length ? `Similar ${sh.join(' & ')}, a different style` : b.style;
+    },
 
     /* The palate: a blend of the gins on the shelf and the ones rated. Four or five stars pull toward a gin, one or two
        push away, an unrated bottle on the shelf counts as a mild liking. Null until there's something to learn from. */
@@ -59,7 +83,7 @@ const GinMatch = (() => {
     },
     /* Narrow neighbours: the gins closest to one. */
     neighbours(seed, gins, exclude = new Set(), n = 6) {
-      return gins.filter((g) => g.id !== seed.id && !exclude.has(g.id)).map((g) => ({ gin: g, score: M.similarity(seed, g), why: M.shared(seed, g) }))
+      return gins.filter((g) => g.id !== seed.id && !exclude.has(g.id)).map((g) => ({ gin: g, score: M.similarity(seed, g), why: M.shared(seed, g), line: M.why(seed, g) }))
         .sort((a, b) => b.score - a.score).slice(0, n);
     },
     /* Gins ranked for a palate. */

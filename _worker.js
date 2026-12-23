@@ -105,7 +105,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   // Ginterest (gin-*.js, docs/ginterest.md), a gin companion at /gin/, called only from the Worker's own /gin-api (handleGin):
   gin_label: 4096,         // handleGin label — a photo of a gin bottle or label -> the gin, its flavour profile and perfect serve (prompts/gin-label.txt)
   gin_shelf: 12288,        // handleGin shelf — a photo of several bottles -> each gin whose label can be read (prompts/gin-shelf.txt)
-  gin_bottle: 600,         // handleGin bottle — how a named gin's bottle looks, for the app to draw (prompts/gin-bottle.txt)
+  gin_bottle: 900,         // handleGin bottle — how a named gin's bottle looks, for the app to draw (prompts/gin-bottle.txt)
   gin_menu: 8192,          // handleGin menu — a photo of a bar's drinks menu -> every gin on it, with prices as printed (prompts/gin-menu.txt)
   gin_search: 3072,        // handleGin search and barcode — a gin typed by name, or named by a barcode's product -> the real gin it means (prompts/gin-search.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
@@ -803,6 +803,7 @@ async function storePlace(q, postal, country) {
      barcode {code}       a barcode -> the gin tied to it, else Open Food Facts' product name identified by Claude,
                           shared with its barcode when confident
      bottle {name}        how that gin's bottle looks, for the app to draw; kept on a shared gin that has none
+     review_edit, review_redraw   for the same people: correct a shared gin's details; sketch its bottle again
      review, review_set   for Carey and Martin (AGENCY_USERS): every shared gin, and hiding one or putting it back
    A gin is shared when Claude is at least GIN_SHARE_CONFIDENCE sure from that one scan, it isn't already in the
    catalogue (shipped or shared) by id or folded name, and its reading is complete (a name, a distillery, two or more
@@ -814,16 +815,21 @@ const GIN_TONICS = ["Indian", "Light", "Mediterranean", "Elderflower", "Aromatic
 const GIN_AXES = ["juniper", "citrus", "floral", "herbal", "spice", "earthy", "fruit", "savoury"];
 const ginFold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const GIN_BOTTLE_SHAPES = ["classic", "tall", "apothecary", "squat", "shaker", "flask", "hex", "ripple", "jug"];
-const GIN_BOTTLE_SCHEMA = `{"shape":${GIN_BOTTLE_SHAPES.map((x) => `"${x}"`).join("|")},"glass":"#rrggbb","label":"#rrggbb","cap":"#rrggbb","ink":"#rrggbb","liquid":"#rrggbb"|null}|null`;
+const GIN_BOTTLE_SCHEMA = `{"shape":${GIN_BOTTLE_SHAPES.map((x) => `"${x}"`).join("|")},"finish":"clear"|"tinted"|"opaque","glass":"#rrggbb","liquid":"#rrggbb"|null,"tall":1-5,"wide":1-5,"neck":1-5,"shoulders":"sloped"|"round"|"square","label":"#rrggbb","labelShape":"rect"|"wide"|"tall"|"oval"|"round"|"diamond"|"band"|"shield"|"none","ink":"#rrggbb","accent":"#rrggbb"|null,"cap":"#rrggbb","stopper":"screw"|"cork"|"wax"}|null`;
 const GIN_SCHEMA = `{"name":string,"distillery":string,"country":string,"style":${GIN_STYLES.map((s) => `"${s}"`).join("|")},"abv":number,"botanicals":string[],"profile":{${GIN_AXES.map((a) => `"${a}":0-10`).join(",")}},"sweet":0-10,"note":string,"serve":{"garnish":string,"tonic":${GIN_TONICS.map((s) => `"${s}"`).join("|")},"glass":string,"ratio":string},"bottle":${GIN_BOTTLE_SCHEMA}}`;
-const GIN_BOTTLE_NOTE = "bottle: how the bottle itself looks, for a simple drawing of it. shape is the closest of: classic (round shoulders, medium neck), tall (slim and tall), apothecary (short, wide, stubby neck, like a medicine bottle), squat (short and wide), shaker (like a cocktail shaker, with rings on the shoulder), flask (flat and rectangular), hex (faceted sides), ripple (textured or rippled glass), jug (a stoneware crock). glass, label, cap and ink (the lettering on the label) are colours as #rrggbb; liquid only when the gin itself is coloured (pink, amber, purple), else null. Where the bottle has no paper label, give label the colour of the glass and ink the colour of the printing on it.";
+const GIN_BOTTLE_NOTE = "bottle: how this gin's own bottle looks, for a drawing people should recognise it by. Be specific to this bottle; don't fall back on an average one. shape is the closest of: classic (round shoulders, medium neck), tall (slim and tall), apothecary (short, wide, stubby neck, like a medicine bottle), squat (short and wide), shaker (like a cocktail shaker, with rings on the shoulder), flask (flat and rectangular), hex (faceted sides), ripple (textured or rippled glass), jug (a stoneware crock). Then its own proportions, each 1-5: tall (1 very short, 5 very tall), wide (1 slim, 5 broad), neck (1 almost none, 5 long). shoulders: sloped, round or square. finish: clear (see-through glass), tinted (coloured see-through glass) or opaque (painted, coated, frosted solid or ceramic: the colour you see is the bottle). glass is the bottle's colour as #rrggbb (for clear glass a very pale tint). liquid only when the gin itself is coloured (pink, amber, purple, blue) and shows through, else null. label is the label's main colour and labelShape its outline: rect, wide (wraps the whole body), tall, oval, round, diamond, band (a narrow strip), shield, or none when the name is printed straight on the glass (then ink is the print colour). ink is the lettering colour; accent a second colour on the label or neck (a stripe, border or foil), else null. cap is the closure's colour and stopper its kind: screw, cork (a stopper with a wide top) or wax.";
 /* A bottle from Claude made safe to draw: a shape the app has and six-digit colours, or null. */
 function ginBottle(b) {
   if (!b || typeof b !== "object" || !GIN_BOTTLE_SHAPES.includes(b.shape)) return null;
-  const hex = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v).toLowerCase() : null);
-  const glass = hex(b.glass), label = hex(b.label), cap = hex(b.cap), ink = hex(b.ink), liquid = hex(b.liquid);
+  const hex = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v).toLowerCase() : null), one = (v, list) => (list.includes(v) ? v : null), n15 = (v) => (Number.isInteger(v) && v >= 1 && v <= 5 ? v : null);
+  const glass = hex(b.glass), label = hex(b.label), cap = hex(b.cap), ink = hex(b.ink);
   if (!glass || !label || !cap || !ink) return null;
-  return { shape: b.shape, glass, label, cap, ink, ...(liquid ? { liquid } : {}) };
+  const out = { v: 2, shape: b.shape, glass, label, cap, ink };
+  // What makes it this bottle and not any bottle: all optional, each kept only if it is one of the values drawn.
+  const extra = { liquid: hex(b.liquid), accent: hex(b.accent), finish: one(b.finish, ["clear", "tinted", "opaque"]), shoulders: one(b.shoulders, ["sloped", "round", "square"]),
+    labelShape: one(b.labelShape, ["rect", "wide", "tall", "oval", "round", "diamond", "band", "shield", "none"]), stopper: one(b.stopper, ["screw", "cork", "wax"]), tall: n15(b.tall), wide: n15(b.wide), neck: n15(b.neck) };
+  Object.keys(extra).forEach((k) => { if (extra[k] != null) out[k] = extra[k]; });
+  return out;
 }
 
 /* A gin from Claude made safe to keep and show: every field typed and bounded. */
@@ -915,11 +921,36 @@ async function handleGin(request, env) {
     return r.ok;
   };
   const prompt = async (file, vars) => (await ginAsset(env, request, file)).replace(/\{\{(\w+)\}\}/g, (m, key) => (key in vars ? String(vars[key]) : m));
+  // A bottle's sketch by name (docs/ginterest.md "Bottle pictures"). A quick picture search first: Open Food Facts by
+  // name, for a product photo Claude can look at; then Claude describes the bottle from that photo if it shows this
+  // gin, else from what it knows of the bottle. Null when it isn't confident either way. The photo is only looked at.
+  const photo = async (name, by) => {
+    try {
+      const want = ginFold(name).split(" ").filter((t) => t.length > 2 && !["gin", "the", "dry", "london", "and", "distilled"].includes(t));
+      if (!want.length) return null;
+      const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(name)}&search_simple=1&action=process&json=1&page_size=10&fields=product_name,brands,image_front_url`, { headers: { "user-agent": "Ginterest/1.0 (+https://gintrest.com)" }, signal: AbortSignal.timeout(4000) });
+      if (!r.ok) return null;
+      const hit = ((await r.json()).products || []).find((x) => { const hay = " " + ginFold([x.brands, x.product_name].join(" ")) + " "; return /^https:\/\/[a-z0-9.-]*openfoodfacts\.org\//.test(x.image_front_url || "") && want.every((t) => hay.includes(" " + t + " ")); });
+      if (!hit) return null;
+      const im = await fetch(hit.image_front_url, { signal: AbortSignal.timeout(4000) }), type = (im.headers.get("content-type") || "").split(";")[0];
+      if (!im.ok || !["image/jpeg", "image/png", "image/webp"].includes(type)) return null;
+      const bytes = new Uint8Array(await im.arrayBuffer()); if (bytes.length > 1500000 || bytes.length < 500) return null;
+      let bin = ""; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      return { type, data: btoa(bin) };
+    } catch (e) { return null; }
+  };
+  const sketch = async (name, by) => {
+    const pic = await photo(name, by);
+    const text = await prompt("prompts/gin-bottle.txt", { name, by: by ? `, by ${by}` : "", bottle: GIN_BOTTLE_SCHEMA + ". " + GIN_BOTTLE_NOTE, photo: pic ? "A product photo found by searching for that name is attached. If it clearly shows this gin's bottle, describe the bottle from the photo. If it shows something else, ignore it." : "" });
+    const o = await ginAsk(env, "gin_bottle", pic ? [{ type: "image", source: { type: "base64", media_type: pic.type, data: pic.data } }, { type: "text", text }] : text);
+    return o && o.known === true ? ginBottle(o.bottle) : null;
+  };
+  const line = (v, n) => String(v || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, n);
 
   // Reviewing what scans have shared (docs/ginterest.md "Reviewing shared gins"): behind AGENCY_USERS, the same
   // sign-ins as Agency and Store. `review` lists every shared gin, hidden ones too, with its scans, confidence and
   // barcodes; `review_set` hides one from everyone's catalogue or puts it back. Nothing is ever deleted here.
-  if (b.op === "review" || b.op === "review_set") {
+  if (b.op === "review" || b.op === "review_set" || b.op === "review_edit" || b.op === "review_redraw") {
     const users = agencyUsers(env);
     if (!users || !dbOn) return json(404, { error: "Not found" });
     const who = agencyUser(request, users);
@@ -931,6 +962,27 @@ async function handleGin(request, env) {
         const r = await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ status, updated_at: new Date().toISOString() }) });
         if (!r.ok) return json(502, { error: "That couldn't be saved just now.", code: "db" });
         return json(200, { ok: true, id, status, by: who });
+      }
+      // `review_edit` corrects a shared gin's details for everyone: the same cleaning a reading gets, its id kept so
+      // no one's shelf or rating moves. `review_redraw` sketches its bottle again and keeps the answer.
+      if (b.op === "review_edit" || b.op === "review_redraw") {
+        const id = String(b.id || "");
+        if (!/^x-[a-z0-9-]{1,80}$/.test(id)) return json(400, { error: "Bad request." });
+        let patch;
+        if (b.op === "review_edit") {
+          if (!b.gin || typeof b.gin !== "object" || line(b.gin.name, 80).length < 2) return json(400, { error: "A gin needs a name." });
+          const g = ginClean(b.gin);
+          patch = { name: g.name, distillery: g.distillery, country: g.country, style: g.style, abv: g.abv, botanicals: g.botanicals, profile: g.profile, sweet: g.sweet, note: g.note, serve: g.serve };
+        } else {
+          const cur = await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}&select=name,distillery`), row = cur.ok ? (await cur.json())[0] : null;
+          if (!row) return json(404, { error: "That gin isn't there." });
+          const bottle = await sketch(line(row.name, 80), line(row.distillery, 80));
+          if (!bottle) return json(200, { ok: true, id, bottle: null });
+          patch = { bottle };
+        }
+        const r = await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ ...patch, updated_at: new Date().toISOString() }) });
+        if (!r.ok) return json(502, { error: "That couldn't be saved just now.", code: "db" });
+        return json(200, { ok: true, id, by: who, ...patch });
       }
       const rc = "id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,confidence,scans,status,first_seen,updated_at", rq = (c) => db(env, `gin_shared?select=${c}&order=first_seen.desc&limit=2000`);
       let g = await rq(rc + ",bottle"); if (!g.ok) g = await rq(rc); // `bottle` is migration 0033
@@ -982,13 +1034,13 @@ async function handleGin(request, env) {
     // before bottles were read, or read without one. From what Claude knows of the bottle by name; null when it doesn't.
     // A shared gin with no bottle yet keeps the answer, so every device draws it.
     if (b.op === "bottle") {
-      const name = String(b.name || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 80), by = String(b.distillery || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 80);
+      const name = line(b.name, 80), by = line(b.distillery, 80);
       if (name.length < 2) return json(400, { error: "Bad request." });
-      const o = await ginAsk(env, "gin_bottle", await prompt("prompts/gin-bottle.txt", { name, by: by ? `, by ${by}` : "", bottle: GIN_BOTTLE_SCHEMA + ". " + GIN_BOTTLE_NOTE }));
-      const bottle = o && o.known === true ? ginBottle(o.bottle) : null;
+      const bottle = await sketch(name, by);
       if (bottle && dbOn) {
-        const id = "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin");
-        await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}&bottle=is.null`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ bottle }) }).catch(() => {});
+        // Kept on the shared gin when it has no sketch, or one from before sketches carried the bottle's own details.
+        const id = /^x-[a-z0-9-]{1,80}$/.test(b.id || "") ? b.id : "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin");
+        await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}&or=(bottle.is.null,bottle->>v.is.null)`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ bottle }) }).catch(() => {});
       }
       return json(200, { bottle });
     }

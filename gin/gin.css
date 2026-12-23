@@ -593,3 +593,19 @@ body[data-route=story] #view { padding: 0; max-width: none; }
 .st-spin { transform-origin: 80px 80px; animation: st-spin 24s linear infinite; }
 @keyframes st-spin { to { transform: rotate(360deg); } }
 .story.still .st-spin { animation: none; }
+
+/* The story's flavour scene: the chart is the picture. It starts small and far, and comes up to fill the width. */
+.st-radar.st-zoomin { margin: 6px -8px 2px; transform-origin: 50% 50%; animation: st-zoomin 1.5s cubic-bezier(.2,.7,.2,1) .35s both; }
+.st-radar.st-zoomin .radar { max-width: 340px !important; }
+@keyframes st-zoomin { from { transform: scale(.42); opacity: 0; } 35% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+.story.still .st-zoomin { animation: none; }
+.st-mini { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
+.st-mini span { display: inline-flex; align-items: center; gap: 5px; }
+.st-mini b { font-weight: 400; color: var(--ink); }
+/* Correcting a shared gin (the review screen). */
+.edit { display: grid; gap: 10px; }
+.edit label { display: grid; gap: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+.edit input, .edit select, .edit textarea { width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 15px; padding: 10px; border-radius: 0; text-transform: none; letter-spacing: 0; }
+.edit textarea { min-height: 64px; resize: vertical; }
+.edit-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.edit-axes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

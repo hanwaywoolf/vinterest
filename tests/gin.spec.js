@@ -442,3 +442,29 @@ test('a scanned gin is drawn as its own bottle, and one added before bottles wer
   expect(calls.filter((c) => c.op === 'bottle').length).toBe(1); // kept on the device, not asked again
   expect(await page.evaluate(() => GinCatalogue.get('x-old-gin').bottle.shape)).toBe('tall');
 });
+
+test('two gins are only close when style, telling botanicals and strength agree, not just a shared flavour', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const g = (id) => GinCatalogue.get(id), sim = (a, b) => GinMatch.similarity(g(a), g(b));
+    const sloe = g('sipsmith-sloe'), near = GinMatch.neighbours(sloe, GinCatalogue.all(), new Set(), 3);
+    return { pink: sim('sipsmith-sloe', 'gordons-pink'), self: sim('sipsmith-sloe', 'sipsmith-sloe'), dry: sim('tanqueray', 'beefeater'), far: sim('tanqueray', 'sipsmith-sloe'), line: near[0].line }; });
+  expect(r.self).toBe(100);
+  expect(r.pink).toBeLessThan(80);       // both fruity, but a pink gin is not a sloe gin
+  expect(r.dry).toBeGreaterThan(r.pink); // two London Drys are closer than that
+  expect(r.far).toBeLessThan(r.pink);
+  expect(r.line).toBeTruthy();
+});
+
+test('the review screen edits a shared gin and redraws its bottle', async ({ page }) => {
+  const row = { ...HEDGEROW, id: 'x-hedgerow-dry', confidence: 92, scans: 2, status: 'live', first_seen: '2026-12-01T10:00:00Z', barcodes: [] };
+  const { calls } = await open(page, { at: 'review', api: { review: { user: 'carey', gins: [row] }, review_edit: (b) => ({ ok: true, id: b.id, ...b.gin }), review_redraw: { ok: true, bottle: { v: 2, shape: 'squat', glass: '#8c2222', label: '#e2c48a', cap: '#c9a24a', ink: '#5a1414', finish: 'opaque' } } } });
+  await page.evaluate(() => { localStorage.setItem('gin_admin_v1', JSON.stringify({ user: 'carey', pass: 'pw' })); }); await page.reload();
+  await page.getByTestId('gin-review-edit').click();
+  await page.getByTestId('gin-edit-name').fill('Hedgerow Dry Gin'); await page.getByTestId('gin-edit-fruit').fill('7'); await page.getByTestId('gin-edit-botanicals').fill('juniper, bramble, nettle');
+  await page.getByTestId('gin-edit-save').click();
+  await expect(page.locator('.review-name')).toHaveText('Hedgerow Dry Gin');
+  const sent = calls.find((c) => c.op === 'review_edit');
+  expect(sent).toMatchObject({ id: 'x-hedgerow-dry', gin: { name: 'Hedgerow Dry Gin', botanicals: ['juniper', 'bramble', 'nettle'], profile: { fruit: 7 } } });
+  await page.getByTestId('gin-review-redraw').click();
+  await expect.poll(() => page.getByTestId('gin-review-row').locator('svg.gin-bottle').innerHTML()).toContain('#8c2222');
+});

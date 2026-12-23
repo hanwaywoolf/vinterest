@@ -10,8 +10,15 @@ const GinScan = (() => {
   /* A bottle's look made safe to draw: a shape GinBottle has and six-digit colours, or null. */
   function bottle(b) {
     if (!b || typeof b !== 'object' || !SHAPES.includes(b.shape)) return null;
-    const hex = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v) : null), glass = hex(b.glass), label = hex(b.label), cap = hex(b.cap), ink = hex(b.ink), liquid = hex(b.liquid);
-    return glass && label && cap && ink ? { shape: b.shape, glass, label, cap, ink, ...(liquid ? { liquid } : {}) } : null;
+    const hex = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : null), one = (v, list) => (list.includes(v) ? v : null), n15 = (v) => (Number.isInteger(v) && v >= 1 && v <= 5 ? v : null);
+    const glass = hex(b.glass), label = hex(b.label), cap = hex(b.cap), ink = hex(b.ink);
+    if (!glass || !label || !cap || !ink) return null;
+    const out = { v: 2, shape: b.shape, glass, label, cap, ink };
+    // What makes it this bottle and not any bottle: all optional, each kept only if it is one of the values drawn.
+    const extra = { liquid: hex(b.liquid), accent: hex(b.accent), finish: one(b.finish, ['clear', 'tinted', 'opaque']), shoulders: one(b.shoulders, ['sloped', 'round', 'square']),
+      labelShape: one(b.labelShape, ['rect', 'wide', 'tall', 'oval', 'round', 'diamond', 'band', 'shield', 'none']), stopper: one(b.stopper, ['screw', 'cork', 'wax']), tall: n15(b.tall), wide: n15(b.wide), neck: n15(b.neck) };
+    Object.keys(extra).forEach((k) => { if (extra[k] != null) out[k] = extra[k]; });
+    return out;
   }
 
   /* A gin from the server made safe to keep: every field typed and bounded, its id from its name (x-<name>). The
@@ -20,7 +27,8 @@ const GinScan = (() => {
     o = o && typeof o === 'object' ? o : {};
     const name = clip(o.name || fallback || 'Unknown gin', 80), sv = o.serve && typeof o.serve === 'object' ? o.serve : {};
     return {
-      id: 'x-' + (GinMatch.fold(name).replace(/ /g, '-').slice(0, 80) || 'gin'), name, short: name.toUpperCase().slice(0, 14), custom: true,
+      // A shared gin keeps the id it was first given, so correcting its name (the review screen) moves no one's shelf.
+      id: /^x-[a-z0-9-]{1,80}$/.test(o.id || '') ? o.id : 'x-' + (GinMatch.fold(name).replace(/ /g, '-').slice(0, 80) || 'gin'), name, short: name.toUpperCase().slice(0, 14), custom: true,
       distillery: clip(o.distillery, 80), country: clip(o.country, 40),
       style: STYLES.includes(o.style) ? o.style : 'Contemporary', abv: num(o.abv, 0, 79, 0) || null,
       botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40)) : [],
