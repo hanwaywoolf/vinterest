@@ -28,6 +28,24 @@ The name people see and the name in code are the same: files `gin-*`, modules `G
   grows (trees, shrubs, vines, herbs, flowers, underground, the sea, grain), each plant tappable; and tonics and mixers,
   each opening to its leading brands, how they differ, and the gins served with it.
 
+## The story
+
+A gin's story (Carey, 23 Dec 2026) plays the first time it comes into a drinker's world: after a label or barcode scan
+(before the result), on adding it to the shelf, or on rating it (from its own screen, a scan's result or GinDNA's
+list). It is Ginterest's version of Vinterest's reveal, about three things: how it tastes, where it's from and how to
+serve it. Scenes, each only if its facts are there (`GinStory.scenes`, `gin-story.js`): the bottle; how it tastes (the
+flavours it leads with, the chart, dry to sweet); the botanicals you'll notice (the ones fewest gins have first, each
+with what it tastes of and how it grows); where it's from (a world map closing in on its pin, `data/gin-map.json` from
+`npm run gin:map`, with the catalogue's `place` and a line about it; a gin with no place shows its country's middle,
+or no map); and the perfect serve (the glass drawn with its garnish, mixer, glass, ratio). How it should suit them
+is always the second scene, straight after the bottle, so someone who skips early has still seen it: the palate match
+with why, or, with no GinDNA yet, an empty dashed ring with a question mark (never a made-up score) and how many gins
+to rate first. No Claude call. It plays by itself (`GinStoryScreen`,
+`gin-story.jsx`): a tap moves on, a tap on the left goes back, pause holds it, Skip ends it; reduced motion shows each
+scene finished and waits. Each gin's story plays by itself once (`gin_story_seen`, on the device) and "Play its story"
+on the gin's screen plays it again. A shelf scan adds several gins at once, so it plays none; each plays when that gin
+is first rated. Tests turn it off (`window.GIN_STORY = 'off'`) unless they test it.
+
 ## Shelf scanning
 
 The camera's second mode (Bottle, Shelf, Barcode, Menu; Carey, 22 Dec 2026): one photo of a home shelf or back bar.

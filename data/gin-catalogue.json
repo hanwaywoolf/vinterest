@@ -1,5 +1,5 @@
 {
- "note": "Ginterest's gin catalogue (docs/ginterest.md). Flavour profiles are 0-10 editorial estimates from published botanical lists and common tasting notes, written for the first cut; a gin specialist reviews them before launch. ABV is the most common UK/EU figure. `bottle` drives the generated bottle art (gin-bottle.js); set `image` to use a real product shot.",
+ "note": "Ginterest's gin catalogue (docs/ginterest.md). Flavour profiles are 0-10 editorial estimates from published botanical lists and common tasting notes, written for the first cut; a gin specialist reviews them before launch. ABV is the most common UK/EU figure. `bottle` drives the generated bottle art (gin-bottle.js); set `image` to use a real product shot. `place` is where it is distilled (a name, coordinates for the story's map, and a line about it): first drafts to be checked.",
  "gins": [
   {
    "id": "hendricks",
@@ -48,6 +48,12 @@
     "label": "#ece3cf",
     "cap": "#2a2522",
     "ink": "#1c1a18"
+   },
+   "place": {
+    "name": "Girvan, Ayrshire",
+    "lat": 55.24,
+    "lng": -4.86,
+    "line": "Made at the Girvan distillery on Scotland's south-west coast, in two old stills whose spirits are blended."
    }
   },
   {
@@ -88,6 +94,12 @@
     "label": "#f1ead8",
     "cap": "#c8102e",
     "ink": "#1f5b3b"
+   },
+   "place": {
+    "name": "Cameronbridge, Fife",
+    "lat": 56.19,
+    "lng": -3.07,
+    "line": "A London gin by birth (Bloomsbury, 1830), now distilled at Cameronbridge in Fife."
    }
   },
   {
@@ -132,6 +144,12 @@
     "label": "#e6efe9",
     "cap": "#c9b37e",
     "ink": "#1d4d33"
+   },
+   "place": {
+    "name": "Cameronbridge, Fife",
+    "lat": 56.19,
+    "lng": -3.07,
+    "line": "Named after the small still, No. 10, it was first made in. Distilled at Cameronbridge in Fife."
    }
   },
   {
@@ -178,6 +196,12 @@
     "label": "#dfe9fb",
     "cap": "#9fb6d9",
     "ink": "#123a7a"
+   },
+   "place": {
+    "name": "Laverstoke Mill, Hampshire",
+    "lat": 51.24,
+    "lng": -1.3,
+    "line": "Distilled at Laverstoke Mill, a restored paper mill on the River Test in Hampshire."
    }
   },
   {
@@ -223,6 +247,12 @@
     "label": "#c8102e",
     "cap": "#c8102e",
     "ink": "#ffffff"
+   },
+   "place": {
+    "name": "Kennington, London",
+    "lat": 51.487,
+    "lng": -0.112,
+    "line": "One of the few big gins still distilled in London itself, in Kennington."
    }
   },
   {
@@ -266,6 +296,12 @@
     "label": "#f3e8c9",
     "cap": "#b31b1b",
     "ink": "#7a1414"
+   },
+   "place": {
+    "name": "Cameronbridge, Fife",
+    "lat": 56.19,
+    "lng": -3.07,
+    "line": "Founded in London in 1769; today distilled at Cameronbridge in Fife."
    }
   },
   {
@@ -312,6 +348,12 @@
     "label": "#f2eee6",
     "cap": "#b87333",
     "ink": "#b87333"
+   },
+   "place": {
+    "name": "Chiswick, London",
+    "lat": 51.492,
+    "lng": -0.262,
+    "line": "From the first traditional copper distillery to open in London in nearly 200 years, in Chiswick."
    }
   },
   {
@@ -355,6 +397,12 @@
     "label": "#f6f2ea",
     "cap": "#20304a",
     "ink": "#20304a"
+   },
+   "place": {
+    "name": "Plymouth, Devon",
+    "lat": 50.368,
+    "lng": -4.137,
+    "line": "Made at the Black Friars Distillery in Plymouth, England's oldest working gin distillery."
    }
   },
   {
@@ -403,6 +451,12 @@
     "label": "#e3ebe9",
     "cap": "#2a2a2a",
     "ink": "#2a2a2a"
+   },
+   "place": {
+    "name": "Islay, Hebrides",
+    "lat": 55.766,
+    "lng": -6.361,
+    "line": "Distilled at Bruichladdich on the island of Islay, with 22 botanicals foraged on the island."
    }
   },
   {
@@ -450,6 +504,12 @@
     "label": "#e8dcc0",
     "cap": "#2b1b10",
     "ink": "#4a2e1a"
+   },
+   "place": {
+    "name": "Black Forest",
+    "lat": 48.41,
+    "lng": 8.45,
+    "line": "From the Black Forest in south-west Germany, using local spruce, lingonberries and soft spring water."
    }
   },
   {
@@ -498,6 +558,12 @@
     "label": "#f3ece3",
     "cap": "#8a7a5a",
     "ink": "#3a2f25"
+   },
+   "place": {
+    "name": "Osaka",
+    "lat": 34.67,
+    "lng": 135.43,
+    "line": "Made by Suntory in Osaka. Roku means six, for its six Japanese botanicals."
    }
   },
   {
@@ -545,6 +611,12 @@
     "label": "#ece7dc",
     "cap": "#1b1b1b",
     "ink": "#1b1b1b"
+   },
+   "place": {
+    "name": "Miyagikyo, Sendai",
+    "lat": 38.31,
+    "lng": 140.65,
+    "line": "Distilled in Coffey stills at Nikka's Miyagikyo distillery, in the hills near Sendai."
    }
   },
   {
@@ -591,6 +663,12 @@
     "label": "#f4f0e8",
     "cap": "#a33a2a",
     "ink": "#a33a2a"
+   },
+   "place": {
+    "name": "Kyoto",
+    "lat": 34.95,
+    "lng": 135.75,
+    "line": "From Kyoto's first gin distillery, blended with water from the sake-brewing district of Fushimi."
    }
   },
   {
@@ -637,6 +715,12 @@
     "label": "#f2f0ea",
     "cap": "#2a4d6e",
     "ink": "#2a4d6e"
+   },
+   "place": {
+    "name": "Costa Dorada, Catalonia",
+    "lat": 41.22,
+    "lng": 1.73,
+    "line": "Made in a fishing village on the Costa Dorada, south of Barcelona."
    }
   },
   {
@@ -681,6 +765,12 @@
     "label": "#f6d84a",
     "cap": "#c9a227",
     "ink": "#1f3b6b"
+   },
+   "place": {
+    "name": "Moncalieri, Turin",
+    "lat": 45.0,
+    "lng": 7.68,
+    "line": "Distilled near Turin in northern Italy, with lemons from the Amalfi coast and Sicily."
    }
   },
   {
@@ -727,6 +817,12 @@
     "label": "#1b1b24",
     "cap": "#1b1b24",
     "ink": "#d9d4e8"
+   },
+   "place": {
+    "name": "West Midlands",
+    "lat": 52.5,
+    "lng": -2.0,
+    "line": "Distilled in an old copper still in the English Midlands."
    }
   },
   {
@@ -770,6 +866,12 @@
     "label": "#ebe6dc",
     "cap": "#1e2a3a",
     "ink": "#1e2a3a"
+   },
+   "place": {
+    "name": "Portland, Oregon",
+    "lat": 45.52,
+    "lng": -122.68,
+    "line": "From Portland, Oregon, where it helped start the American craft gin movement."
    }
   },
   {
@@ -816,6 +918,12 @@
     "label": "#f0e4c8",
     "cap": "#6b2b1a",
     "ink": "#6b2b1a"
+   },
+   "place": {
+    "name": "Balham, London",
+    "lat": 51.44,
+    "lng": -0.15,
+    "line": "Made by the Hayman family, gin distillers for five generations, in south London."
    }
   },
   {
@@ -860,6 +968,12 @@
     "cap": "#3a2a1a",
     "ink": "#3a2a1a",
     "liquid": "#d39a4a"
+   },
+   "place": {
+    "name": "Sheridan, Oregon",
+    "lat": 45.1,
+    "lng": -123.39,
+    "line": "Distilled in Oregon's Willamette Valley from a historical recipe, then rested in wine barrels."
    }
   },
   {
@@ -908,6 +1022,12 @@
     "label": "#3a3d42",
     "cap": "#1d1f22",
     "ink": "#e9e9e9"
+   },
+   "place": {
+    "name": "Warrington, Cheshire",
+    "lat": 53.39,
+    "lng": -2.59,
+    "line": "Distilled in the north-west of England."
    }
   },
   {
@@ -955,6 +1075,12 @@
     "label": "#f3f1ec",
     "cap": "#b5202e",
     "ink": "#b5202e"
+   },
+   "place": {
+    "name": "Speyside",
+    "lat": 57.33,
+    "lng": -3.53,
+    "line": "Made at Balmenach, a whisky distillery in Speyside in the Scottish Highlands."
    }
   },
   {
@@ -1000,6 +1126,12 @@
     "label": "#b9dcdc",
     "cap": "#2a3a44",
     "ink": "#2a3a44"
+   },
+   "place": {
+    "name": "Tarbert, Isle of Harris",
+    "lat": 57.9,
+    "lng": -6.8,
+    "line": "From the village of Tarbert on the Isle of Harris, in the Outer Hebrides."
    }
   },
   {
@@ -1045,6 +1177,12 @@
     "label": "#2e8a86",
     "cap": "#c4a46a",
     "ink": "#f4efe2"
+   },
+   "place": {
+    "name": "Surrey Hills",
+    "lat": 51.23,
+    "lng": -0.48,
+    "line": "Made beside the Silent Pool, a spring-fed lake in the Surrey Hills."
    }
   },
   {
@@ -1088,6 +1226,12 @@
     "label": "#e8e3d6",
     "cap": "#2d3b2a",
     "ink": "#2d3b2a"
+   },
+   "place": {
+    "name": "Alameda, California",
+    "lat": 37.78,
+    "lng": -122.3,
+    "line": "Distilled in an old aircraft hangar in Alameda, on San Francisco Bay."
    }
   },
   {
@@ -1134,6 +1278,12 @@
     "label": "#f2efe7",
     "cap": "#1d1d1d",
     "ink": "#1d1d1d"
+   },
+   "place": {
+    "name": "Yarra Valley, Victoria",
+    "lat": -37.65,
+    "lng": 145.52,
+    "line": "From Healesville in Victoria's Yarra Valley, wine country east of Melbourne."
    }
   },
   {
@@ -1176,6 +1326,12 @@
     "cap": "#7a1530",
     "ink": "#7a1530",
     "liquid": "#8a1838"
+   },
+   "place": {
+    "name": "Yarra Valley, Victoria",
+    "lat": -37.65,
+    "lng": 145.52,
+    "line": "Made in the Yarra Valley each harvest, with local Shiraz grapes."
    }
   },
   {
@@ -1218,6 +1374,12 @@
     "label": "#1f5a40",
     "cap": "#c9a85a",
     "ink": "#c9a85a"
+   },
+   "place": {
+    "name": "Schiedam",
+    "lat": 51.92,
+    "lng": 4.4,
+    "line": "Created by London wine merchant Berry Bros. & Rudd and distilled in Schiedam, the Dutch home of gin."
    }
   },
   {
@@ -1263,6 +1425,12 @@
     "label": "#ebe6da",
     "cap": "#2b2b2b",
     "ink": "#2b2b2b"
+   },
+   "place": {
+    "name": "London",
+    "lat": 51.5,
+    "lng": -0.12,
+    "line": "Distilled in London, to a recipe built with bartenders."
    }
   },
   {
@@ -1309,6 +1477,12 @@
     "label": "#1e2a44",
     "cap": "#b87333",
     "ink": "#e8dcc0"
+   },
+   "place": {
+    "name": "Chiswick, London",
+    "lat": 51.492,
+    "lng": -0.262,
+    "line": "Made at Sipsmith's copper distillery in Chiswick, west London."
    }
   },
   {
@@ -1352,6 +1526,12 @@
     "label": "#20304a",
     "cap": "#20304a",
     "ink": "#f6f2ea"
+   },
+   "place": {
+    "name": "Plymouth, Devon",
+    "lat": 50.368,
+    "lng": -4.137,
+    "line": "Made at Black Friars in Plymouth, which supplied the Royal Navy for nearly two centuries."
    }
   },
   {
@@ -1391,6 +1571,12 @@
     "cap": "#6b1a3a",
     "ink": "#6b1a3a",
     "liquid": "#6e1838"
+   },
+   "place": {
+    "name": "Chiswick, London",
+    "lat": 51.492,
+    "lng": -0.262,
+    "line": "Made in Chiswick each autumn, steeping hand-picked sloe berries in London Dry gin."
    }
   },
   {
@@ -1432,6 +1618,12 @@
     "label": "#f1ead8",
     "cap": "#3e7a3a",
     "ink": "#3e7a3a"
+   },
+   "place": {
+    "name": "Cameronbridge, Fife",
+    "lat": 56.19,
+    "lng": -3.07,
+    "line": "Distilled at Cameronbridge in Fife, with Rangpur limes."
    }
   },
   {
@@ -1475,6 +1667,12 @@
     "cap": "#cf6a2a",
     "ink": "#cf6a2a",
     "liquid": "#f2b88a"
+   },
+   "place": {
+    "name": "Cameronbridge, Fife",
+    "lat": 56.19,
+    "lng": -3.07,
+    "line": "Distilled at Cameronbridge in Fife, inspired by the orange groves of Seville."
    }
   },
   {
@@ -1520,6 +1718,12 @@
     "cap": "#1d1b3a",
     "ink": "#1d1b3a",
     "liquid": "#3a2f94"
+   },
+   "place": {
+    "name": "Vancouver Island",
+    "lat": 48.65,
+    "lng": -123.4,
+    "line": "Made on Vancouver Island and named for the Fairmont Empress hotel in Victoria, whose tea is in it."
    }
   },
   {
@@ -1568,6 +1772,12 @@
     "label": "#e8eef6",
     "cap": "#1d3550",
     "ink": "#1d3550"
+   },
+   "place": {
+    "name": "Drumshanbo, County Leitrim",
+    "lat": 54.05,
+    "lng": -8.04,
+    "line": "From The Shed Distillery in the village of Drumshanbo, in rural County Leitrim."
    }
   },
   {
@@ -1614,6 +1824,12 @@
     "label": "#e2c48a",
     "cap": "#c9a24a",
     "ink": "#5a1414"
+   },
+   "place": {
+    "name": "Warrington, Cheshire",
+    "lat": 53.39,
+    "lng": -2.59,
+    "line": "Distilled in the north-west of England, with spices from along the old Spice Route."
    }
   },
   {
@@ -1658,6 +1874,12 @@
     "cap": "#3a2a1a",
     "ink": "#3a2a1a",
     "liquid": "#efe3c4"
+   },
+   "place": {
+    "name": "England",
+    "lat": 52.0,
+    "lng": -1.0,
+    "line": "Made in England in small batches, by steeping the botanicals in copper-pot spirit."
    }
   },
   {
@@ -1703,6 +1925,12 @@
     "label": "#ece8de",
     "cap": "#7a6a8a",
     "ink": "#3a3550"
+   },
+   "place": {
+    "name": "Stourton, Cotswolds",
+    "lat": 52.03,
+    "lng": -1.6,
+    "line": "Distilled in the village of Stourton in the Cotswold hills."
    }
   },
   {
@@ -1747,6 +1975,12 @@
     "label": "#f0ede6",
     "cap": "#c6463a",
     "ink": "#1f3550"
+   },
+   "place": {
+    "name": "Salcombe, Devon",
+    "lat": 50.24,
+    "lng": -3.77,
+    "line": "Made on the waterfront in Salcombe, on the south Devon coast."
    }
   },
   {
@@ -1790,6 +2024,12 @@
     "label": "#efe6d2",
     "cap": "#2a1d12",
     "ink": "#2a1d12"
+   },
+   "place": {
+    "name": "Amsterdam",
+    "lat": 52.37,
+    "lng": 4.9,
+    "line": "From Amsterdam, where the Bols family began distilling in 1575."
    }
   },
   {
@@ -1834,6 +2074,12 @@
     "label": "#eeeae0",
     "cap": "#1d2a3a",
     "ink": "#1d2a3a"
+   },
+   "place": {
+    "name": "Härnösand",
+    "lat": 62.63,
+    "lng": 17.94,
+    "line": "Distilled in the village of Dala in northern Sweden, in a red and white wooden manor."
    }
   },
   {
@@ -1874,6 +2120,12 @@
     "label": "#2b5aa6",
     "cap": "#c0c4cc",
     "ink": "#eef2f8"
+   },
+   "place": {
+    "name": "Philadelphia",
+    "lat": 39.97,
+    "lng": -75.13,
+    "line": "Made in Philadelphia, and named for the blue coats of the American Revolution."
    }
   },
   {
@@ -1916,6 +2168,12 @@
     "cap": "#b31b1b",
     "ink": "#7a1414",
     "liquid": "#f2a1b3"
+   },
+   "place": {
+    "name": "Cameronbridge, Fife",
+    "lat": 56.19,
+    "lng": -3.07,
+    "line": "Distilled at Cameronbridge in Fife, from an 1880s Gordon's recipe."
    }
   },
   {
@@ -1962,6 +2220,12 @@
     "cap": "#3a1a30",
     "ink": "#5a2a4a",
     "liquid": "#8b2a52"
+   },
+   "place": {
+    "name": "Laverstoke Mill, Hampshire",
+    "lat": 51.24,
+    "lng": -1.3,
+    "line": "Made at Laverstoke Mill in Hampshire."
    }
   },
   {
@@ -2005,6 +2269,12 @@
     "cap": "#a52a3a",
     "ink": "#a52a3a",
     "liquid": "#f3b7bf"
+   },
+   "place": {
+    "name": "England",
+    "lat": 52.5,
+    "lng": -1.5,
+    "line": "Made in England, from a family recipe inspired by English country gardens."
    }
   }
  ]

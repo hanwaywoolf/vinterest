@@ -66,7 +66,9 @@ function GinDetail({ id, go, back, ui, setUi }) {
   const near = GinMatch.neighbours(g, GinCatalogue.all(), new Set(), 8);
   const tonic = GinGuide.tonics[g.serve.tonic] || GinGuide.tonics.Indian;
   const q = encodeURIComponent(`${g.name} gin`);
-  const add = () => { if (!GinShelf.canAdd()) return go('unlock'); GinShelf.add(id); ui.toast('Added to your shelf'); };
+  // Its story plays the first time it comes into their world: added here, or rated here.
+  const story = () => { if (GinStory.due(id)) go('story/' + id); };
+  const add = () => { if (!GinShelf.canAdd()) return go('unlock'); GinShelf.add(id); ui.toast('Added to your shelf'); story(); };
   return <div className="detail" data-testid="gin-detail" style={{ '--tint': GinMatch.tint(g) }}>
     <header className="top float"><button className="icon-btn" onClick={back} aria-label="Back">←</button>
       <button className={'icon-btn' + (GinShelf.wished(id) ? ' on' : '')} data-testid="gin-wish" onClick={() => GinShelf.toggleWish(id)} aria-label="Wishlist" aria-pressed={GinShelf.wished(id)}>{GinShelf.wished(id) ? '♥' : '♡'}</button></header>
@@ -79,9 +81,10 @@ function GinDetail({ id, go, back, ui, setUi }) {
       <div className="actions">
         {mine ? <button className="btn ghost" onClick={() => go('dna')}>✓ On your shelf</button> : <button className="btn primary" data-testid="gin-add" onClick={add}>Add to my shelf</button>}
         <button className="btn ghost" onClick={() => buyRef.current && buyRef.current.scrollIntoView({ behavior: 'smooth' })}>Buy</button></div>
+      <button className="link story-link" data-testid="gin-play-story" onClick={() => go('story/' + id)}>▶ Play its story: taste, origin and serve</button>
 
       <div className="card rate"><div className="card-h">Your rating</div>
-        <GinStars big value={r.stars || 0} onRate={(n) => { GinShelf.rate(id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to unlock your GinDNA.` : 'Rated. Your GinDNA is updated.'); }}/>
+        <GinStars big value={r.stars || 0} onRate={(n) => { GinShelf.rate(id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to unlock your GinDNA.` : 'Rated. Your GinDNA is updated.'); story(); }}/>
         <textarea data-testid="gin-note" placeholder="Tasting note: what stood out?" rows={2} defaultValue={r.note || ''} onBlur={(e) => { if (e.target.value !== (r.note || '')) { GinShelf.note(id, e.target.value); ui.toast('Note saved'); } }}/></div>
 
       <div className="card serve" data-testid="gin-serve"><div className="card-h">Perfect serve</div>
