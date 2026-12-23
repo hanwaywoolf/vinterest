@@ -486,3 +486,9 @@ test('the personal match counts strength, style and botanicals, not just which w
   expect(r.sloe).toBeGreaterThan(r.pink);
   expect(r.dry).toBeLessThan(45);
 });
+
+test('a dark bottle is drawn with a pale rim so it shows on the dark ground; a pale one is not', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const svg = (glass) => GinBottle.svg({ name: 'A', bottle: { shape: 'classic', glass, label: '#eeeeee', cap: '#111111', ink: '#111111' } }); return { dark: /<path[^>]*stroke="rgba\(255,255,255,/.test(svg('#15131f')), pale: /<path d="M[^>]*fill="url\(#gb\d+g\)" stroke=/.test(svg('#e6ecea')) }; });
+  expect(r).toEqual({ dark: true, pale: false });
+});
