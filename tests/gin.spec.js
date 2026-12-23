@@ -478,3 +478,11 @@ test('keeping a new gin from a scan confirms it for everyone, sending back the r
   await expect.poll(() => calls.filter((c) => c.op === 'confirm').length).toBe(1);
   expect(calls.find((c) => c.op === 'confirm')).toMatchObject({ source: 'label', confidence: 55, ticket: 'T1', gin: { name: 'Hedgerow Dry' } });
 });
+
+test('the personal match counts strength, style and botanicals, not just which way the flavour leans', async ({ page }) => {
+  await open(page, { state: stateOf(['sipsmith-sloe'], { 'sipsmith-sloe': 5, 'four-pillars-bloody-shiraz': 4, tanqueray: 1 }) });
+  const r = await page.evaluate(() => { const pal = GinDNA.palate(), f = (id) => GinMatch.fit(pal, GinCatalogue.get(id)); return { pink: f('gordons-pink'), sloe: f('sipsmith-sloe'), dry: f('tanqueray') }; });
+  expect(r.pink).toBeLessThan(90);          // fruity like the palate, but not a style or botanicals they've liked
+  expect(r.sloe).toBeGreaterThan(r.pink);
+  expect(r.dry).toBeLessThan(45);
+});
