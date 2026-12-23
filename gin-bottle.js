@@ -39,7 +39,7 @@ const GinBottle = (() => {
     const opaque = b.finish === 'opaque' || b.shape === 'jug', dark = opaque || b.finish === 'tinted' || (b.finish !== 'clear' && lum(glass) < 0.45);
     const liquid = hex(b.liquid, dark ? glass : '#eaf3f6'), go = opaque ? [1, 0.94, 1] : dark ? [1, 0.85, 1] : [0.55, 0.25, 0.6];
     const top = BASE - s.bh * Math.max(0, Math.min(1, fill)) * 0.96;
-    // A dark bottle on the app's near-black ground gets a pale rim and a sheen down its sides, so its outline reads.
+    // A dark bottle on the app's near-black ground gets a pale rim, so its outline reads. Every bottle has the same soft sheen down its sides.
     const gl = lum(glass), rim = gl < 0.3 ? (gl < 0.15 ? 0.42 : 0.3) : 0, capRim = lum(cap) < 0.22;
     // The label: its shape and where it sits.
     const shape = ['wide', 'tall', 'oval', 'round', 'diamond', 'band', 'shield', 'none'].includes(b.labelShape) ? b.labelShape : 'rect';
@@ -75,7 +75,7 @@ const GinBottle = (() => {
 <clipPath id="${id}c"><path d="${d}"/></clipPath></defs>
 <ellipse cx="${CX}" cy="${BASE + 2}" rx="${s.bw * 0.55}" ry="4" fill="rgba(0,0,0,.35)"/>
 <path d="${d}" fill="url(#${id}g)"${rim ? ` stroke="rgba(255,255,255,${rim})" stroke-width="1.3"` : ''}/>
-${rim ? `<path d="${d}" fill="url(#${id}s)"/>` : ''}
+<path d="${d}" fill="url(#${id}s)"/>
 ${opaque ? '' : `<rect x="0" y="${top}" width="${W}" height="${BASE - top}" fill="url(#${id}l)" clip-path="url(#${id}c)"/>`}${deco.join('')}
 ${panel}
 ${shape === 'rect' || shape === 'tall' ? `<line x1="${lx + 6}" x2="${lx + lw - 6}" y1="${cy - lh * 0.2}" y2="${cy - lh * 0.2}" stroke="${ink}" stroke-opacity=".35" stroke-width=".8"/>` : ''}
