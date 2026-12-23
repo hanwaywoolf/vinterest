@@ -43,6 +43,17 @@ const GinMatch = (() => {
       const bots = ta.size && tb.size ? both / Math.min(ta.size, tb.size) : 0.5, style = a.style && a.style === b.style ? 1 : 0;
       return Math.round(100 * (0.4 * dir + 0.3 * near + 0.15 * bots + 0.15 * style));
     },
+    /* How well a gin suits a palate, 0-100: the personal match (Carey, 23 Dec 2026: tightened like `similarity`, so a
+       fruity palate doesn't make every fruity gin a 99). Flavour leaning the same way (50%), flavour of the strength
+       they like, axis by axis (30%), and what they've liked beyond flavour (20%): the gin's style among the styles
+       they rate well, and its telling botanicals among those of gins they liked. */
+    fit(pal, g) {
+      const pv = vec(pal), gv = vec(g), dir = (1 + cosine(centre(pv), centre(gv))) / 2;
+      const dist = Math.sqrt(pv.reduce((t, x, i) => t + (x - gv[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 12);
+      const tg = telling(g), known = pal.bots && pal.bots.size, st = pal.styles && Object.keys(pal.styles).length ? (pal.styles[g.style] || 0) : 0.5;
+      const bots = known && tg.size ? [...tg].filter((t) => pal.bots.has(t)).length / tg.size : 0.5;
+      return Math.round(100 * (0.5 * dir + 0.3 * near + 0.2 * (0.5 * st + 0.5 * bots)));
+    },
     /* The axes that define a gin, strongest first. */
     signature(g, n = 2) { const p = g.profile || {}; return [...GIN_AXES].sort((a, b) => (p[b.id] || 0) - (p[a.id] || 0)).slice(0, n); },
     tint(g) { return M.signature(g, 1)[0].color; },
@@ -68,7 +79,11 @@ shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0
       const acc = mean.map(() => 0); let tot = 0;
       entries.forEach(([id, x]) => { centre(vec(byId[id])).forEach((c, i) => { acc[i] += x * c; }); tot += Math.abs(x); });
       const v = mean.map((m, i) => Math.max(0, Math.min(10, m + (acc[i] / tot) * 1.4)));
-      return { profile: Object.fromEntries(KEYS.map((k, i) => [k, +v[i].toFixed(1)])), sweet: +(v[KEYS.length] / SWEET_WEIGHT).toFixed(1), basis: entries.length };
+      // What they've liked beyond flavour: the styles (each as a share of the most-liked one) and the telling botanicals.
+      const styles = {}, bots = new Set();
+      entries.filter(([, x]) => x > 0).forEach(([id, x]) => { const g = byId[id]; styles[g.style] = (styles[g.style] || 0) + x; telling(g).forEach((t) => bots.add(t)); });
+      const top = Math.max(0, ...Object.values(styles)); Object.keys(styles).forEach((k) => { styles[k] = top ? styles[k] / top : 0; });
+      return { profile: Object.fromEntries(KEYS.map((k, i) => [k, +v[i].toFixed(1)])), sweet: +(v[KEYS.length] / SWEET_WEIGHT).toFixed(1), basis: entries.length, styles, bots };
     },
     /* "floral and citrus": the palate's two strongest axes. */
     lean(pal) { return [...GIN_AXES].sort((a, b) => pal.profile[b.id] - pal.profile[a.id]).slice(0, 2).map((a) => a.label.toLowerCase()).join(' and '); },
@@ -79,7 +94,7 @@ shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0
     different(pal, gins, exclude = new Set(), n = 6) {
       if (!pal) return [];
       const pv = vec(pal);
-      return gins.filter((g) => !exclude.has(g.id) && !g.custom).map((g) => ({ gin: g, score: M.score(pv, vec(g)) })).sort((a, b) => a.score - b.score).slice(0, n);
+      return gins.filter((g) => !exclude.has(g.id) && !g.custom).map((g) => ({ gin: g, score: M.fit(pal, g) })).sort((a, b) => a.score - b.score).slice(0, n);
     },
     /* Narrow neighbours: the gins closest to one. */
     neighbours(seed, gins, exclude = new Set(), n = 6) {
@@ -90,7 +105,7 @@ shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0
     forPalate(pal, gins, exclude = new Set(), n = 8) {
       if (!pal) return [];
       const pv = vec(pal);
-      return gins.filter((g) => !exclude.has(g.id)).map((g) => ({ gin: g, score: M.score(pv, vec(g)) })).sort((a, b) => b.score - a.score).slice(0, n);
+      return gins.filter((g) => !exclude.has(g.id)).map((g) => ({ gin: g, score: M.fit(pal, g) })).sort((a, b) => b.score - a.score).slice(0, n);
     },
     /* Rounding out a shelf: bottles that add flavour the shelf doesn't cover yet, kept to ones that suit the palate
        (45 or more when there is one), each saying what it adds. */
@@ -99,7 +114,7 @@ shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0
       const owned = new Set(shelf.map((g) => g.id)), cover = M.coverage(shelf), styles = new Set(shelf.map((g) => g.style)), pv = pal ? vec(pal) : null;
       return gins.filter((g) => !owned.has(g.id)).map((g) => {
         const gains = KEYS.map((k) => ({ k, d: (g.profile[k] || 0) - cover[k] })).filter((o) => o.d > 0).sort((a, b) => b.d - a.d);
-        const gain = gains.reduce((s, o) => s + o.d, 0), newStyle = !styles.has(g.style), fit = pv ? M.score(pv, vec(g)) : 60;
+        const gain = gains.reduce((s, o) => s + o.d, 0), newStyle = !styles.has(g.style), fit = pal ? M.fit(pal, g) : 60;
         const nearest = Math.max(...shelf.map((s) => M.similarity(s, g)));
         const adds = gains.slice(0, 2).map((o) => axis(o.k).label.toLowerCase());
         let why = adds.length ? `Adds ${adds.join(' and ')} your shelf doesn't have yet` : 'A different take on flavours you already like';

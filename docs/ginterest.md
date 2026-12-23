@@ -169,8 +169,10 @@ no one's shelf or rating (`GinScan.clean` keeps a valid `x-` id it is given).
 
 ## Matching
 
-`GinMatch` (`gin-match.js`), on the device, no Claude call. A drinker's palate is matched to a gin by cosine similarity
-of their flavour vectors after subtracting the catalogue's average. Two gins are compared on more (`similarity`;
+`GinMatch` (`gin-match.js`), on the device, no Claude call. A drinker's palate is matched to a gin (`fit`, the personal match;
+tightened the same day) on flavour leaning the same way (cosine after subtracting the catalogue's average, 50%),
+flavour of the strength they like (30%), and what they've liked beyond flavour (20%): the gin's style among the styles
+they rate well and its telling botanicals among those of gins they liked. Two gins are compared on more (`similarity`;
 Carey, 23 Dec 2026: "just because it shares fruit doesn't make it 99% matched"): flavour pointing the same way (40%),
 flavour of the same strength axis by axis (30%), the botanicals that set each apart being the same ones (15%, the
 backbone every gin has left out) and being the same style (15%). A pink gin beside a sloe gin lands around 60; two

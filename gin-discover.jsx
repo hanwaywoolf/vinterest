@@ -62,7 +62,7 @@ function GinDetail({ id, go, back, ui, setUi }) {
   const buyRef = React.useRef(null);
   if (!g) return <div><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header><p className="pad muted">That gin isn't in the catalogue.</p></div>;
   const r = GinShelf.rating(id) || {}, mine = GinShelf.bottle(id), pal = GinShelf.palate();
-  const fit = pal ? GinMatch.score(GinMatch.vec(pal), GinMatch.vec(g)) : null;
+  const fit = pal ? GinMatch.fit(pal, g) : null;
   const near = GinMatch.neighbours(g, GinCatalogue.all(), new Set(), 8);
   const tonic = GinGuide.tonics[g.serve.tonic] || GinGuide.tonics.Indian;
   const q = encodeURIComponent(`${g.name} gin`);

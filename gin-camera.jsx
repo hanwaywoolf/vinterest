@@ -113,7 +113,7 @@ function GinMenu({ go, ui, setUi }) {
   if (mood.size) pal = { profile: Object.fromEntries(GIN_AXES.map((a) => [a.id, mood.has(a.id) ? 8.5 : 3])), sweet: mood.has('sweet') ? 6 : 2 };
   const favs = Object.entries(GinShelf.state().ratings).filter(([, r]) => r.stars >= 4).map(([id]) => GinCatalogue.get(id)).filter(Boolean);
   const ranked = items.map((it, i) => {
-    const score = pal ? GinMatch.score(GinMatch.vec(pal), GinMatch.vec(it.gin)) : null, tags = [], r = GinShelf.rating(it.gin.id);
+    const score = pal ? GinMatch.fit(pal, it.gin) : null, tags = [], r = GinShelf.rating(it.gin.id);
     const like = favs.filter((f) => f.id !== it.gin.id).map((f) => ({ f, s: GinMatch.similarity(f, it.gin) })).sort((a, b) => b.s - a.s)[0];
     if (r && r.stars) tags.push(`You rated ${'★'.repeat(r.stars)}`);
     if (GinShelf.owned(it.gin.id)) tags.push('On your shelf at home');

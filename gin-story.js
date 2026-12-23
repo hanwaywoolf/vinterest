@@ -40,7 +40,7 @@ const GinStory = (() => {
     you(g) {
       const pal = GinShelf.palate();
       if (!pal) return { need: GinDNA.needed() };
-      const score = GinMatch.score(GinMatch.vec(pal), GinMatch.vec(g));
+      const score = GinMatch.fit(pal, g);
       const like = GinDNA.loves().filter((r) => r.gin.id !== g.id).map((r) => ({ gin: r.gin, s: GinMatch.similarity(r.gin, g) })).sort((a, b) => b.s - a.s)[0];
       const shared = GIN_AXES.filter((a) => (g.profile[a.id] || 0) >= 6 && pal.profile[a.id] >= 5.5).slice(0, 2);
       return { score, word: score >= 80 ? 'Made for you' : score >= 62 ? 'Should suit you' : score >= 45 ? 'Worth a try' : 'A stretch for you', like: like && like.s >= 72 ? like.gin : null, shared };
