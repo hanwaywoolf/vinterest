@@ -37,8 +37,9 @@ serve it. Scenes, each only if its facts are there (`GinStory.scenes`, `gin-stor
 flavours it leads with, the chart, dry to sweet); the botanicals you'll notice (the ones fewest gins have first, each
 with what it tastes of and how it grows); where it's from (a world map closing in on its pin, `data/gin-map.json` from
 `npm run gin:map`, with the catalogue's `place` and a line about it; a gin with no place shows its country's middle,
-or no map); the perfect serve (the glass drawn with its garnish, mixer, glass, ratio); and how it should suit them
-(the palate match, or how many gins to rate first). No Claude call. It plays by itself (`GinStoryScreen`,
+or no map); and the perfect serve (the glass drawn with its garnish, mixer, glass, ratio). How it should suit them
+is the second scene, straight after the bottle, when there is a palate match to show; when there isn't one yet it is
+the last, saying how many gins to rate first. No Claude call. It plays by itself (`GinStoryScreen`,
 `gin-story.jsx`): a tap moves on, a tap on the left goes back, pause holds it, Skip ends it; reduced motion shows each
 scene finished and waits. Each gin's story plays by itself once (`gin_story_seen`, on the device) and "Play its story"
 on the gin's screen plays it again. A shelf scan adds several gins at once, so it plays none; each plays when that gin

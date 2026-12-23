@@ -374,6 +374,8 @@ test('a gin\'s story plays once: on a scan before the result, and on adding or r
   await expect(st).toHaveAttribute('data-scene', 'bottle');
   await expect(page.getByTestId('gin-story-bottle')).toContainText("Hendrick's");
   const next = () => st.click({ position: { x: 300, y: 500 } });
+  // With a GinDNA, the match is the second scene.
+  await next(); await expect(st).toHaveAttribute('data-scene', 'you'); await expect(page.getByTestId('gin-story-score')).toContainText('%');
   await next(); await expect(page.getByTestId('gin-story-flavour')).toContainText('Leads with');
   await expect(page.getByTestId('gin-story-flavour')).toContainText('Floral');
   await next(); await expect(page.getByTestId('gin-story-botanicals')).toContainText('Cucumber');
@@ -384,11 +386,13 @@ test('a gin\'s story plays once: on a scan before the result, and on adding or r
   expect(Math.abs(pin[0] - want[0]) + Math.abs(pin[1] - want[1])).toBeLessThan(0.01);
   await next(); await expect(page.getByTestId('gin-story-serve')).toContainText('Three thin cucumber slices');
   await expect(page.getByTestId('gin-story-serve')).toContainText('Indian tonic');
-  await next(); await expect(page.getByTestId('gin-story-score')).toContainText('%');
   // A tap on the left goes back; the end leads on to what the scan found.
-  await st.click({ position: { x: 30, y: 500 } }); await expect(st).toHaveAttribute('data-scene', 'serve');
+  await st.click({ position: { x: 30, y: 500 } }); await expect(st).toHaveAttribute('data-scene', 'place');
   await next(); await page.getByTestId('gin-story-done').click();
   await expect(page.getByTestId('gin-found-name')).toHaveText("Hendrick's");
+  // The serve line reads as one sentence, its label above it, nothing overlapping.
+  const serve = await page.getByTestId('gin-found-serve').evaluate((c) => { const h = c.querySelector('.card-h').getBoundingClientRect(), p = c.querySelector('.serve-line').getBoundingClientRect(); return { below: p.top >= h.bottom - 1, wide: p.width > c.getBoundingClientRect().width * 0.7 }; });
+  expect(serve).toEqual({ below: true, wide: true });
   // Seen once: adding it now goes straight to the gin, with the story there to play again.
   await page.getByTestId('gin-keep').click();
   await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's");

@@ -92,7 +92,7 @@ function GinFound({ go, ui, setUi }) {
       {g.note && <p className="lede">{g.note}</p>}
       {r.shared && <p className="shared-note" data-testid="gin-shared">You've added this gin to Ginterest for everyone. Thanks.</p>}
       {!r.known && !r.shared && <p className="muted small">Ginterest wasn't sure enough to add this for everyone, so it stays on your device.</p>}
-      <div className="card serve mini"><div className="card-h">Serve it with</div><b>{g.serve.garnish}</b> and <b>{ginMixer(g.serve.tonic)}</b></div>
+      <div className="card serve" data-testid="gin-found-serve"><div className="card-h">Serve it with</div><p className="serve-line"><b>{g.serve.garnish}</b> and <b>{ginMixer(g.serve.tonic)}</b></p></div>
       <div className="card rate"><div className="card-h">Tasted it? Rate it</div><GinStars big value={stars} onRate={setStars}/></div>
       <div className="actions col">
         {GinShelf.owned(g.id) ? <button className="btn ghost wide" onClick={() => keep(false)}>Already on your shelf · open</button> : <button className="btn primary wide" data-testid="gin-keep" onClick={() => keep(true)}>Add to my shelf</button>}
