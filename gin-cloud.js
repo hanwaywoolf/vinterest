@@ -5,7 +5,7 @@
 const GinCloud = (() => {
   const KEY = 'gin_shared_v1';
   let shared = GinDevice.json(KEY, null) || { gins: [], barcodes: {}, at: 0 };
-  const subs = new Set();
+  const subs = new Set(), SKETCH = 'gin_bottles_v1', sketches = GinDevice.json(SKETCH, null) || {};
 
   async function call(body) {
     let r;
@@ -32,6 +32,20 @@ const GinCloud = (() => {
         GinDevice.set(KEY, JSON.stringify(shared));
         subs.forEach((f) => f());
       } catch (e) { /* offline or not deployed: the device's copy stands */ }
+    },
+    /* Bottle sketches (docs/ginterest.md "Bottle pictures"): gins kept or shared before their bottle was read are drawn
+       plain. For each of `gins` not yet asked about, the server says how its bottle looks (from Claude's knowledge of it,
+       null when it doesn't know), and the answer is kept on this device (`gin_bottles_v1`: id -> bottle or null), at
+       most MAX_SKETCH a visit. */
+    sketched: (id) => sketches[id] || null,
+    async sketch(gins, max = 4) {
+      const todo = gins.filter((g) => g && !g.drawn && !(g.id in sketches) && /^x-/.test(g.id)).slice(0, max); let any = false;
+      for (const g of todo) {
+        try { const j = await call({ op: 'bottle', name: g.name, distillery: g.distillery || '' }); sketches[g.id] = GinScan.bottle(j.bottle); any = any || !!sketches[g.id]; }
+        catch (e) { break; } // offline or busy: ask again another visit
+      }
+      if (todo.length) GinDevice.set(SKETCH, JSON.stringify(sketches));
+      if (any) subs.forEach((f) => f());
     },
     async label(image) { const j = await call({ op: 'label', image }); if (j.shared) this.sync(true); return { ...j, gin: fix(j.gin) }; },
     async shelf(image) { const j = await call({ op: 'shelf', image }); if ((j.items || []).some((it) => it.shared)) this.sync(true); return { items: (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })), unread: j.unread || 0 }; },

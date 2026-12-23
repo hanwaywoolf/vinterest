@@ -6,6 +6,14 @@ const GinScan = (() => {
   const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
   const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
 
+  const SHAPES = ['classic', 'tall', 'apothecary', 'squat', 'shaker', 'flask', 'hex', 'ripple', 'jug'], PLAIN = { shape: 'classic', glass: '#e6ecea', label: '#efe9dd', cap: '#2a2a2a', ink: '#2a2a2a' };
+  /* A bottle's look made safe to draw: a shape GinBottle has and six-digit colours, or null. */
+  function bottle(b) {
+    if (!b || typeof b !== 'object' || !SHAPES.includes(b.shape)) return null;
+    const hex = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v) : null), glass = hex(b.glass), label = hex(b.label), cap = hex(b.cap), ink = hex(b.ink), liquid = hex(b.liquid);
+    return glass && label && cap && ink ? { shape: b.shape, glass, label, cap, ink, ...(liquid ? { liquid } : {}) } : null;
+  }
+
   /* A gin from the server made safe to keep: every field typed and bounded, its id from its name (x-<name>). The
      server applies the same rule (ginClean in _worker.js); this is the device's own check. */
   function clean(o, fallback) {
@@ -18,13 +26,14 @@ const GinScan = (() => {
       botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40)) : [],
       profile: Object.fromEntries(GIN_AXES.map((a) => [a.id, num(o.profile && o.profile[a.id], 0, 10, 0)])), sweet: num(o.sweet, 0, 10, 1), note: clip(o.note, 200),
       serve: { garnish: clip(sv.garnish || 'Lemon peel', 80), tonic: TONICS.includes(sv.tonic) ? sv.tonic : 'Indian', glass: clip(sv.glass || 'Copa', 30), ratio: clip(sv.ratio || '1 : 3', 40) },
-      bottle: { shape: 'classic', glass: '#e6ecea', label: '#efe9dd', cap: '#2a2a2a', ink: '#2a2a2a' },
+      // Its own bottle as the server read it (shape and colours), or the plain one; `drawn` says which.
+      bottle: bottle(o.bottle) || PLAIN, drawn: !!bottle(o.bottle),
       image: /^https:\/\//.test(o.image || '') ? o.image : null,
     };
   }
 
   const S = {
-    clean,
+    clean, bottle,
     label: (image) => GinCloud.label(image),
     menu: (image) => GinCloud.menu(image),
     /* Several bottles in one photo: {items: [{gin, known, confidence, shared}], unread}. */

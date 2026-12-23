@@ -425,3 +425,20 @@ test('the story fits what it knows: no palate yet says how many to rate, and a g
 test('every catalogue gin has a home the story can pin', async () => {
   for (const g of CATALOGUE) { expect(g.place && g.place.name, g.id).toBeTruthy(); expect(Math.abs(g.place.lat) <= 72 && Math.abs(g.place.lng) <= 180, g.id).toBe(true); expect(g.place.line, g.id).toMatch(/\.$/); }
 });
+
+test('a scanned gin is drawn as its own bottle, and one added before bottles were read gets its sketch', async ({ page }) => {
+  const bottle = { shape: 'squat', glass: '#8c2222', label: '#e2c48a', cap: '#c9a24a', ink: '#5a1414' };
+  const old = { ...HEDGEROW, id: 'x-old-gin', name: 'Old Gin', bottle: undefined };
+  const { calls } = await open(page, { at: 'scan/label', api: { label: { gin: { ...HEDGEROW, bottle }, known: false, confidence: 92, shared: true }, bottle: (b) => ({ bottle: b.name === 'Old Gin' ? { shape: 'tall', glass: '#2a63c4', label: '#dfe9fb', cap: '#9fb6d9', ink: '#123a7a' } : null }) },
+    state: { shelf: { 'x-old-gin': { addedAt: 1, fill: 1 } }, custom: [old] } });
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  await expect(page.getByTestId('gin-found-name')).toHaveText('Hedgerow Dry');
+  // The drawing uses the bottle that was read: its glass colour is in the picture.
+  expect(await page.getByTestId('gin-found').locator('.found-art svg').innerHTML()).toContain('#8c2222');
+  // The older gin on the shelf is asked about once, and redrawn.
+  await expect.poll(() => calls.filter((c) => c.op === 'bottle').map((c) => c.name)).toEqual(['Old Gin']);
+  await expect.poll(() => page.evaluate(() => GinCatalogue.get('x-old-gin').bottle.glass)).toBe('#2a63c4');
+  await page.reload(); await page.waitForTimeout(2200);
+  expect(calls.filter((c) => c.op === 'bottle').length).toBe(1); // kept on the device, not asked again
+  expect(await page.evaluate(() => GinCatalogue.get('x-old-gin').bottle.shape)).toBe('tall');
+});

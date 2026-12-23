@@ -105,6 +105,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   // Ginterest (gin-*.js, docs/ginterest.md), a gin companion at /gin/, called only from the Worker's own /gin-api (handleGin):
   gin_label: 4096,         // handleGin label — a photo of a gin bottle or label -> the gin, its flavour profile and perfect serve (prompts/gin-label.txt)
   gin_shelf: 12288,        // handleGin shelf — a photo of several bottles -> each gin whose label can be read (prompts/gin-shelf.txt)
+  gin_bottle: 600,         // handleGin bottle — how a named gin's bottle looks, for the app to draw (prompts/gin-bottle.txt)
   gin_menu: 8192,          // handleGin menu — a photo of a bar's drinks menu -> every gin on it, with prices as printed (prompts/gin-menu.txt)
   gin_search: 3072,        // handleGin search and barcode — a gin typed by name, or named by a barcode's product -> the real gin it means (prompts/gin-search.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
@@ -801,6 +802,7 @@ async function storePlace(q, postal, country) {
      search {query}       a gin typed by name -> {gin, known, confidence} (never shared: typing isn't a scan)
      barcode {code}       a barcode -> the gin tied to it, else Open Food Facts' product name identified by Claude,
                           shared with its barcode when confident
+     bottle {name}        how that gin's bottle looks, for the app to draw; kept on a shared gin that has none
      review, review_set   for Carey and Martin (AGENCY_USERS): every shared gin, and hiding one or putting it back
    A gin is shared when Claude is at least GIN_SHARE_CONFIDENCE sure from that one scan, it isn't already in the
    catalogue (shipped or shared) by id or folded name, and its reading is complete (a name, a distillery, two or more
@@ -811,7 +813,18 @@ const GIN_STYLES = ["London Dry", "Contemporary", "Plymouth", "Old Tom", "Navy S
 const GIN_TONICS = ["Indian", "Light", "Mediterranean", "Elderflower", "Aromatic", "Half & half", "Soda", "Ginger ale", "None"];
 const GIN_AXES = ["juniper", "citrus", "floral", "herbal", "spice", "earthy", "fruit", "savoury"];
 const ginFold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const GIN_SCHEMA = `{"name":string,"distillery":string,"country":string,"style":${GIN_STYLES.map((s) => `"${s}"`).join("|")},"abv":number,"botanicals":string[],"profile":{${GIN_AXES.map((a) => `"${a}":0-10`).join(",")}},"sweet":0-10,"note":string,"serve":{"garnish":string,"tonic":${GIN_TONICS.map((s) => `"${s}"`).join("|")},"glass":string,"ratio":string}}`;
+const GIN_BOTTLE_SHAPES = ["classic", "tall", "apothecary", "squat", "shaker", "flask", "hex", "ripple", "jug"];
+const GIN_BOTTLE_SCHEMA = `{"shape":${GIN_BOTTLE_SHAPES.map((x) => `"${x}"`).join("|")},"glass":"#rrggbb","label":"#rrggbb","cap":"#rrggbb","ink":"#rrggbb","liquid":"#rrggbb"|null}|null`;
+const GIN_SCHEMA = `{"name":string,"distillery":string,"country":string,"style":${GIN_STYLES.map((s) => `"${s}"`).join("|")},"abv":number,"botanicals":string[],"profile":{${GIN_AXES.map((a) => `"${a}":0-10`).join(",")}},"sweet":0-10,"note":string,"serve":{"garnish":string,"tonic":${GIN_TONICS.map((s) => `"${s}"`).join("|")},"glass":string,"ratio":string},"bottle":${GIN_BOTTLE_SCHEMA}}`;
+const GIN_BOTTLE_NOTE = "bottle: how the bottle itself looks, for a simple drawing of it. shape is the closest of: classic (round shoulders, medium neck), tall (slim and tall), apothecary (short, wide, stubby neck, like a medicine bottle), squat (short and wide), shaker (like a cocktail shaker, with rings on the shoulder), flask (flat and rectangular), hex (faceted sides), ripple (textured or rippled glass), jug (a stoneware crock). glass, label, cap and ink (the lettering on the label) are colours as #rrggbb; liquid only when the gin itself is coloured (pink, amber, purple), else null. Where the bottle has no paper label, give label the colour of the glass and ink the colour of the printing on it.";
+/* A bottle from Claude made safe to draw: a shape the app has and six-digit colours, or null. */
+function ginBottle(b) {
+  if (!b || typeof b !== "object" || !GIN_BOTTLE_SHAPES.includes(b.shape)) return null;
+  const hex = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v).toLowerCase() : null);
+  const glass = hex(b.glass), label = hex(b.label), cap = hex(b.cap), ink = hex(b.ink), liquid = hex(b.liquid);
+  if (!glass || !label || !cap || !ink) return null;
+  return { shape: b.shape, glass, label, cap, ink, ...(liquid ? { liquid } : {}) };
+}
 
 /* A gin from Claude made safe to keep and show: every field typed and bounded. */
 function ginClean(o, fallback) {
@@ -826,6 +839,7 @@ function ginClean(o, fallback) {
     profile: Object.fromEntries(GIN_AXES.map((a) => [a, Math.round(num(o.profile && o.profile[a], 0, 10, 0) * 10) / 10])),
     sweet: Math.round(num(o.sweet, 0, 10, 1) * 10) / 10, note: clip(o.note, 200),
     serve: { garnish: clip(sv.garnish || "Lemon peel", 80), tonic: GIN_TONICS.includes(sv.tonic) ? sv.tonic : "Indian", glass: clip(sv.glass || "Copa", 30), ratio: clip(sv.ratio || "1 : 3", 40) },
+    bottle: ginBottle(o.bottle),
   };
 }
 
@@ -864,7 +878,12 @@ async function handleGin(request, env) {
   const known = async () => {
     const shipped = JSON.parse(await ginAsset(env, request, "data/gin-catalogue.json")).gins;
     let shared = [];
-    if (dbOn) { const r = await db(env, "gin_shared?status=eq.live&select=id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,scans&order=updated_at.desc&limit=2000"); if (r.ok) shared = await r.json(); }
+    if (dbOn) {
+      // `bottle` is migration 0033: until it is applied the column isn't there, and the shared gins are read without it.
+      const cols = "id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,scans", q = (c) => db(env, `gin_shared?status=eq.live&select=${c}&order=updated_at.desc&limit=2000`);
+      let r = await q(cols + ",bottle"); if (!r.ok) r = await q(cols);
+      if (r.ok) shared = await r.json();
+    }
     const all = [...shipped, ...shared], byFold = new Map(all.map((g) => [ginFold(g.name), g]));
     return { all, shared, byId: (id) => all.find((g) => g.id === id) || null, byName: (n) => byFold.get(ginFold(n)) || null, list: all.map((g) => `${g.id}=${g.name}`).join("; ") };
   };
@@ -885,7 +904,9 @@ async function handleGin(request, env) {
     if (!dbOn || !strong(g, c)) return false;
     const had = k.shared.find((s) => s.id === g.id);
     if (had) { await db(env, `gin_shared?id=eq.${encodeURIComponent(g.id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ scans: (had.scans || 1) + 1, updated_at: new Date().toISOString() }) }); return true; }
-    const r = await db(env, "gin_shared?on_conflict=id", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ ...g, confidence: c }) });
+    const post = (row) => db(env, "gin_shared?on_conflict=id", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ ...row, confidence: c }) });
+    let r = await post(g);
+    if (!r.ok && g.bottle !== undefined) { const { bottle, ...rest } = g; r = await post(rest); } // before migration 0033
     return r.ok;
   };
   const tieBarcode = async (code, id, c) => {
@@ -911,7 +932,8 @@ async function handleGin(request, env) {
         if (!r.ok) return json(502, { error: "That couldn't be saved just now.", code: "db" });
         return json(200, { ok: true, id, status, by: who });
       }
-      const g = await db(env, "gin_shared?select=id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,confidence,scans,status,first_seen,updated_at&order=first_seen.desc&limit=2000");
+      const rc = "id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,confidence,scans,status,first_seen,updated_at", rq = (c) => db(env, `gin_shared?select=${c}&order=first_seen.desc&limit=2000`);
+      let g = await rq(rc + ",bottle"); if (!g.ok) g = await rq(rc); // `bottle` is migration 0033
       const c = await db(env, "gin_barcodes?select=code,gin_id&limit=20000");
       if (!g.ok) return json(502, { error: "The shared gins couldn't be read just now.", code: "db" });
       const codes = c.ok ? await c.json() : [], rows = await g.json();
@@ -928,7 +950,7 @@ async function handleGin(request, env) {
     }
     if (b.op === "label") {
       const k = await known(), img = image();
-      const o = await ginAsk(env, "gin_label", [img, { type: "text", text: await prompt("prompts/gin-label.txt", { catalogue: k.list, schema: GIN_SCHEMA }) }]);
+      const o = await ginAsk(env, "gin_label", [img, { type: "text", text: await prompt("prompts/gin-label.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }]);
       const c = confidence(o.confidence), r = resolve(k, o), code = o.barcode ? String(o.barcode).replace(/\D/g, "") : null;
       const shared = !r.known && await share(k, r.gin, c);
       if (code && (r.known || shared)) await tieBarcode(code, r.gin.id, c);
@@ -936,7 +958,7 @@ async function handleGin(request, env) {
     }
     if (b.op === "menu") {
       const k = await known(), img = image();
-      const o = await ginAsk(env, "gin_menu", [img, { type: "text", text: await prompt("prompts/gin-menu.txt", { catalogue: k.list, schema: GIN_SCHEMA }) }]);
+      const o = await ginAsk(env, "gin_menu", [img, { type: "text", text: await prompt("prompts/gin-menu.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }]);
       const items = (Array.isArray(o.items) ? o.items : []).slice(0, 40).map((it) => {
         const raw = String(it.raw || (it.gin && it.gin.name) || "").slice(0, 120), r = resolve(k, { matchId: it.matchId, gin: it.gin || { name: raw } });
         return { raw, price: it.price ? String(it.price).slice(0, 20) : null, ...r };
@@ -947,7 +969,7 @@ async function handleGin(request, env) {
     // One read confidently and completely is shared like a single label's; nothing is tied to a barcode from here.
     if (b.op === "shelf") {
       const k = await known(), img = image();
-      const o = await ginAsk(env, "gin_shelf", [img, { type: "text", text: await prompt("prompts/gin-shelf.txt", { catalogue: k.list, schema: GIN_SCHEMA }) }]);
+      const o = await ginAsk(env, "gin_shelf", [img, { type: "text", text: await prompt("prompts/gin-shelf.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }]);
       const items = [], seen = new Set();
       for (const it of (Array.isArray(o.items) ? o.items : []).slice(0, 30)) {
         const c = confidence(it.confidence), r = resolve(k, it);
@@ -956,10 +978,24 @@ async function handleGin(request, env) {
       }
       return json(200, { items, unread: Math.max(0, Math.min(99, Math.round(Number(o.unread) || 0))) });
     }
+    // How a gin's bottle looks, for the app to draw (docs/ginterest.md "Bottle pictures"): for a gin kept or shared
+    // before bottles were read, or read without one. From what Claude knows of the bottle by name; null when it doesn't.
+    // A shared gin with no bottle yet keeps the answer, so every device draws it.
+    if (b.op === "bottle") {
+      const name = String(b.name || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 80), by = String(b.distillery || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 80);
+      if (name.length < 2) return json(400, { error: "Bad request." });
+      const o = await ginAsk(env, "gin_bottle", await prompt("prompts/gin-bottle.txt", { name, by: by ? `, by ${by}` : "", bottle: GIN_BOTTLE_SCHEMA + ". " + GIN_BOTTLE_NOTE }));
+      const bottle = o && o.known === true ? ginBottle(o.bottle) : null;
+      if (bottle && dbOn) {
+        const id = "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin");
+        await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}&bottle=is.null`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ bottle }) }).catch(() => {});
+      }
+      return json(200, { bottle });
+    }
     if (b.op === "search") {
       const query = String(b.query || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 120);
       if (query.length < 2) return json(400, { error: "Type a gin's name." });
-      const k = await known(), o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query }));
+      const k = await known(), o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query, bottle: GIN_BOTTLE_NOTE }));
       return json(200, { ...resolve(k, o), confidence: confidence(o.confidence) });
     }
     if (b.op === "barcode") {
@@ -976,7 +1012,7 @@ async function handleGin(request, env) {
       if (!off) return json(200, { gin: null });
       const name = [off.brands, off.product_name].filter(Boolean).join(" ").slice(0, 120);
       const image = /^https:\/\//.test(off.image_front_url || "") ? off.image_front_url : null;
-      const o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query: name.replace(/["\u0000-\u001f]+/g, " ") }));
+      const o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query: name.replace(/["\u0000-\u001f]+/g, " "), bottle: GIN_BOTTLE_NOTE }));
       const c = confidence(o.confidence), r = resolve(k, o);
       if (c < 30) return json(200, { gin: null });
       const shared = !r.known && await share(k, r.gin, c);
