@@ -60,10 +60,10 @@ const GinStory = (() => {
       const place = S.place(g);
       if (place) add('place', { place }, `${place.name} ${place.country} ${place.line}`, 3000);
       if (g.serve && g.serve.garnish) add('serve', { garnish: S.garnish(g), glass: S.glass(g), tonic: GinGuide.tonics[g.serve.tonic] || null }, `${g.serve.garnish} ${g.serve.tonic} ${g.serve.glass} ${g.serve.ratio}`, 2600);
-      // How it suits them: straight after the bottle when there is a match to show (Carey, 23 Dec 2026); when there
-      // isn't one yet, last, where it says how many gins to rate first.
-      const you = S.you(g), scene = { k: 'you', you, ms: 4600 };
-      if (you.need) out.push(scene); else out.splice(1, 0, scene);
+      // How it suits them is always the second scene, straight after the bottle, so someone who skips or closes early
+      // has still seen it (Carey, 23 Dec 2026). With no palate yet it shows where the match will be, clearly not a
+      // score, and how many gins to rate first.
+      out.splice(1, 0, { k: 'you', you: S.you(g), ms: 5200 });
       return out;
     },
   };

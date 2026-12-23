@@ -589,3 +589,7 @@ body[data-route=story] #view { padding: 0; max-width: none; }
 @keyframes st-sweep { from { stroke-dashoffset: var(--from); } }
 .story.still .st-sweep, .story.still .st-fill, .story.still .st-bubble, .story.still .st-pulse { animation: none; }
 .story-link { display: block; text-align: left; margin: -6px 0 14px; }
+
+.st-spin { transform-origin: 80px 80px; animation: st-spin 24s linear infinite; }
+@keyframes st-spin { to { transform: rotate(360deg); } }
+.story.still .st-spin { animation: none; }

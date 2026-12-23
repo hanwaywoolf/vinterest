@@ -411,11 +411,15 @@ test('the story fits what it knows: no palate yet says how many to rate, and a g
   await open(page, { story: true, at: 'scan/label', api: { label: { gin: { ...HEDGEROW, country: 'Atlantis' }, known: false, confidence: 60, shared: false } } });
   await page.getByTestId('gin-file').setInputFiles(PHOTO);
   const scenes = await page.evaluate(() => GinStory.scenes({ ...GinCatalogue.get('hendricks'), place: null, country: 'Atlantis' }).map((s) => s.k));
-  expect(scenes).toEqual(['bottle', 'flavour', 'botanicals', 'serve', 'you']);
+  expect(scenes).toEqual(['bottle', 'you', 'flavour', 'botanicals', 'serve']);
   expect(await page.evaluate(() => GinStory.scenes(GinCatalogue.get('hendricks')).every((s) => s.ms >= 3800 && s.ms < 15000))).toBe(true);
   const st = page.getByTestId('gin-story');
-  for (let n = 0; n < 6 && (await st.getAttribute('data-scene')) !== 'you'; n++) await st.click({ position: { x: 300, y: 500 } });
+  // The match is always the second scene; with no GinDNA yet it shows where the match will be, never a made-up score.
+  await st.click({ position: { x: 300, y: 500 } });
+  await expect(st).toHaveAttribute('data-scene', 'you');
   await expect(page.getByTestId('gin-story-you')).toContainText('Rate 3 more gins');
+  await expect(page.getByTestId('gin-story-nomatch')).toContainText('?');
+  await expect(page.getByTestId('gin-story-score')).toHaveCount(0);
 });
 
 test('every catalogue gin has a home the story can pin', async () => {

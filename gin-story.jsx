@@ -125,11 +125,16 @@ function GinStoryServe({ gin, sc }) {
 
 function GinStoryYou({ gin, sc }) {
   const y = sc.you;
+  // No palate yet: the ring is there, empty and dashed, with a question mark where the figure will be. Never a made-up score.
   if (y.need) return <>
-    <div className="eyebrow st-in">For you</div>
-    <h1 className="st-title st-in" style={ginD(0.2)}>Rate {y.need} more gin{y.need > 1 ? 's' : ''} and Ginterest can tell you how well this one suits you</h1>
-    <div className="dots st-in" style={ginD(0.6)}>{Array.from({ length: GinDNA.MIN_RATED }, (_, n) => <i key={n} className={n < GinDNA.ratedCount() ? 'on' : ''}/>)}</div>
-    <p className="st-line st-in" style={ginD(0.9)}>Tasted this one? Give it stars and it counts.</p>
+    <div className="eyebrow st-in">Your match</div>
+    <div className="st-ring st-in" style={ginD(0.2)} data-testid="gin-story-nomatch"><svg viewBox="0 0 160 160" width="170" role="img" aria-label="Your match isn't known yet">
+      <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="10" strokeDasharray="6 9" className="st-spin"/>
+      <text x="80" y="80" textAnchor="middle" className="st-ring-n">?</text><text x="80" y="102" textAnchor="middle" className="st-ring-l">match</text></svg></div>
+    <h1 className="st-title st-in" style={ginD(0.6)}>Rate {y.need} more gin{y.need > 1 ? 's' : ''} to see how well this suits you</h1>
+    <div className="dots st-in" style={ginD(0.9)}>{Array.from({ length: GinDNA.MIN_RATED }, (_, n) => <i key={n} className={n < GinDNA.ratedCount() ? 'on' : ''}/>)}</div>
+    <p className="st-line st-in" style={ginD(1.2)}>Every gin then gets a match out of 100 here, with why: the flavours you like in it, and the favourite of yours it's closest to.</p>
+    <p className="st-line st-in" style={ginD(1.5)}>Tasted this one? Give it stars and it counts.</p>
   </>;
   const R = 64, C2 = 2 * Math.PI * R;
   return <>
