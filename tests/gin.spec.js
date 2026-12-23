@@ -468,3 +468,13 @@ test('the review screen edits a shared gin and redraws its bottle', async ({ pag
   await page.getByTestId('gin-review-redraw').click();
   await expect.poll(() => page.getByTestId('gin-review-row').locator('svg.gin-bottle').innerHTML()).toContain('#8c2222');
 });
+
+test('keeping a new gin from a scan confirms it for everyone, sending back the reading and its ticket', async ({ page }) => {
+  const { calls } = await open(page, { at: 'scan/label', api: { label: { gin: HEDGEROW, known: false, confidence: 55, shared: false, ticket: 'T1' }, confirm: { shared: true }, bottle: { bottle: null } } });
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  await expect(page.getByTestId('gin-found-name')).toHaveText('Hedgerow Dry');
+  expect(calls.some((c) => c.op === 'confirm')).toBe(false); // looking isn't confirming
+  await page.getByTestId('gin-keep').click();
+  await expect.poll(() => calls.filter((c) => c.op === 'confirm').length).toBe(1);
+  expect(calls.find((c) => c.op === 'confirm')).toMatchObject({ source: 'label', confidence: 55, ticket: 'T1', gin: { name: 'Hedgerow Dry' } });
+});

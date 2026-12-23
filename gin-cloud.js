@@ -48,11 +48,21 @@ const GinCloud = (() => {
         if (sketches[g.id]) subs.forEach((f) => f()); // each bottle is redrawn as its sketch arrives
       }
     },
-    async label(image) { const j = await call({ op: 'label', image }); if (j.shared) this.sync(true); return { ...j, gin: fix(j.gin) }; },
-    async shelf(image) { const j = await call({ op: 'shelf', image }); if ((j.items || []).some((it) => it.shared)) this.sync(true); return { items: (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })), unread: j.unread || 0 }; },
+    /* A reading of a new gin that wasn't shared by itself comes with a ticket; `read` is the gin exactly as the server
+       read it, which is what `confirm` sends back with that ticket. */
+    async label(image) { const j = await call({ op: 'label', image }); if (j.shared) this.sync(true); return { ...j, gin: fix(j.gin), read: j.gin, via: 'label' }; },
+    /* "Yes, that's the right gin": the drinker kept or rated a new gin a scan read, so it joins everyone's catalogue
+       (docs/ginterest.md "The shared catalogue"). Quiet: a failure changes nothing for them. */
+    async confirm(r) {
+      if (!r || r.known || r.shared || !r.ticket || !r.read) return false;
+      try { const token = await GinAccount.token().catch(() => null);
+        const j = await call({ op: 'confirm', source: r.via, confidence: r.confidence, barcode: r.barcode || '', gin: r.read, ticket: r.ticket, ...(token ? { token } : {}) });
+        if (j.shared) this.sync(true); return !!j.shared; } catch (e) { return false; }
+    },
+    async shelf(image) { const j = await call({ op: 'shelf', image }); if ((j.items || []).some((it) => it.shared)) this.sync(true); return { items: (j.items || []).map((it) => ({ ...it, gin: fix(it.gin), read: it.gin, via: 'shelf' })), unread: j.unread || 0 }; },
     async menu(image) { const j = await call({ op: 'menu', image }); return (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })); },
-    async search(query) { const j = await call({ op: 'search', query }); return { ...j, gin: fix(j.gin) }; },
-    async barcode(code) { const j = await call({ op: 'barcode', code }); if (!j.gin) return null; if (j.shared) this.sync(true); const gin = fix(j.gin); if (j.image && !gin.image) gin.image = j.image; return { ...j, gin }; },
+    async search(query) { const j = await call({ op: 'search', query }); return { ...j, gin: fix(j.gin), read: j.gin, via: 'search' }; },
+    async barcode(code) { const j = await call({ op: 'barcode', code }); if (!j.gin) return null; if (j.shared) this.sync(true); const gin = fix(j.gin); if (j.image && !gin.image) gin.image = j.image; return { ...j, gin, read: j.gin, via: 'barcode', barcode: code }; },
   };
 })();
 

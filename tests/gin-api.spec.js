@@ -188,3 +188,33 @@ test('review_edit corrects a shared gin for everyone and keeps its id; review_re
   const anon = await run({ claude: {}, shared: [{ id: 'x-hedgerow-dry', name: 'Hedgerow Dry', status: 'live' }], users }, [{ op: 'review_edit', id: 'x-hedgerow-dry', gin }]);
   expect(anon.out[0].status).toBe(401); expect(anon.tables.gin_shared[0].name).toBe('Hedgerow Dry');
 });
+
+test('confirm: keeping a new gin a scan read shares it whatever the confidence, with what added it; only a signed reading is taken', async () => {
+  // An unsure reading isn't shared by itself, but comes with a ticket.
+  const first = await run({ claude: { matchId: null, confidence: 55, gin: HEDGEROW } }, [{ op: 'label', image: IMAGE }]);
+  const read = first.out[0].json;
+  expect(read).toMatchObject({ shared: false, known: false }); expect(typeof read.ticket).toBe('string'); expect(first.tables.gin_shared).toEqual([]);
+  const body = { op: 'confirm', source: 'label', confidence: read.confidence, gin: read.gin, ticket: read.ticket };
+  const { out, tables } = await run({ claude: {} }, [body, { ...body, gin: { ...read.gin, name: 'Made Up Gin' } }, { ...body, confidence: 99 }, { ...body, ticket: 'x' }, { op: 'catalogue' }]);
+  expect(out[0].json).toEqual({ shared: true });
+  expect(tables.gin_shared).toHaveLength(1);
+  expect(tables.gin_shared[0]).toMatchObject({ id: 'x-hedgerow-dry', source: 'label', how: 'confirmed', confirms: 1, confidence: 55, added_by: null });
+  for (const n of [1, 2, 3]) expect(out[n].status).toBe(403); // a changed gin, a changed confidence, no ticket
+  expect(out[4].json.gins.map((g) => g.id)).toEqual(['x-hedgerow-dry']);
+  expect(out[4].json.gins[0].added_by).toBeUndefined(); // who added it never leaves the review screen
+  // A confident reading is still shared at once, marked automatic, with no ticket to confirm.
+  const auto = await run({ claude: { matchId: null, confidence: 92, gin: HEDGEROW } }, [{ op: 'shelf', image: IMAGE }]);
+  expect(auto.tables.gin_shared).toEqual([]); // (the shelf op reads `items`)
+  const auto2 = await run({ claude: { items: [{ matchId: null, confidence: 92, gin: HEDGEROW }, { matchId: null, confidence: 50, gin: { ...HEDGEROW, name: 'Bramble Lane' } }], unread: 0 } }, [{ op: 'shelf', image: IMAGE }]);
+  expect(auto2.tables.gin_shared[0]).toMatchObject({ source: 'shelf', how: 'auto', confirms: 0 });
+  expect(auto2.out[0].json.items[0].ticket).toBeUndefined(); expect(typeof auto2.out[0].json.items[1].ticket).toBe('string');
+});
+
+test('a typed search is never shared by itself, but is once the drinker keeps it', async () => {
+  const first = await run({ claude: { matchId: null, confidence: 95, gin: HEDGEROW } }, [{ op: 'search', query: 'hedgerow dry' }]);
+  const read = first.out[0].json;
+  expect(first.tables.gin_shared).toEqual([]); expect(typeof read.ticket).toBe('string');
+  const { out, tables } = await run({ claude: {} }, [{ op: 'confirm', source: 'search', confidence: read.confidence, gin: read.gin, ticket: read.ticket }, { op: 'confirm', source: 'label', confidence: read.confidence, gin: read.gin, ticket: read.ticket }]);
+  expect(out[0].json).toEqual({ shared: true }); expect(out[1].status).toBe(403);
+  expect(tables.gin_shared[0]).toMatchObject({ id: 'x-hedgerow-dry', source: 'search', how: 'confirmed' });
+});

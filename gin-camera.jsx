@@ -76,7 +76,7 @@ function GinFound({ go, ui, setUi }) {
   const g = r.gin, near = GinMatch.neighbours(g, GinCatalogue.all(), new Set([g.id]), 6);
   const keep = (shelf) => {
     let gin = g;
-    if (!r.known) gin = GinShelf.keep(g);
+    if (!r.known) { gin = GinShelf.keep(g); GinCloud.confirm(r); } // keeping it says the reading was right: it joins everyone's catalogue
     if (r.barcode) GinShelf.learnBarcode(r.barcode, gin.id);
     if (shelf) { if (!GinShelf.canAdd()) return go('unlock'); GinShelf.add(gin.id, r.photo && !gin.image ? { photo: r.photo } : {}); ui.toast(`${gin.name} added to your shelf`); }
     if (stars) GinShelf.rate(gin.id, stars);
@@ -159,7 +159,7 @@ function GinShelfScan({ go, ui, setUi }) {
   const toggle = (id) => { const n = new Set(off); if (n.has(id)) n.delete(id); else n.add(id); setOff(n); };
   const add = () => {
     let added = 0, full = false;
-    for (const it of picked) { if (!GinShelf.canAdd()) { full = true; break; } const g = it.known ? it.gin : GinShelf.keep(it.gin); GinShelf.add(g.id); added++; }
+    for (const it of picked) { if (!GinShelf.canAdd()) { full = true; break; } const g = it.known ? it.gin : GinShelf.keep(it.gin); if (!it.known) GinCloud.confirm(it); GinShelf.add(g.id); added++; }
     setUi({ shelfScan: null });
     if (full) { ui.toast(`Added ${added}. The free shelf is full.`); go('unlock', true); } else { ui.toast(`${added} gin${added === 1 ? '' : 's'} added to your shelf`); go('dna', true); }
   };
@@ -171,7 +171,7 @@ function GinShelfScan({ go, ui, setUi }) {
         return <button key={it.gin.id} className={'row pick-row' + (on ? ' on' : '')} role="checkbox" aria-checked={on} data-testid="gin-shelfscan-row" onClick={() => toggle(it.gin.id)}>
           <div className="row-art"><GinArt gin={it.gin} size={0.3} fit/></div>
           <div className="row-body"><div className="row-name">{it.gin.name}</div><div className="row-sub">{[it.gin.style, it.gin.country].filter(Boolean).join(' · ')}</div>
-            <div className="row-serve">{it.known ? `${it.confidence}% sure` : it.shared ? 'New to Ginterest: added for everyone' : 'New to Ginterest'}</div></div>
+            <div className="row-serve">{it.known ? `${it.confidence}% sure` : it.shared ? 'New to Ginterest: added for everyone' : 'New to Ginterest: adding it shares it with everyone'}</div></div>
           <span className="tick" aria-hidden="true">{on ? '✓' : ''}</span></button>; })}
         {had.map((it) => <div key={it.gin.id} className="row had"><div className="row-art"><GinArt gin={it.gin} size={0.3} fit/></div><div className="row-body"><div className="row-name">{it.gin.name}</div><div className="row-sub">Already on your shelf</div></div></div>)}</div>
       <div className="pad-x sticky-cta">{fresh.length > 0 && <button className="btn primary wide" data-testid="gin-shelfscan-add" disabled={!picked.length} onClick={add}>{picked.length ? `Add ${picked.length} to my shelf` : 'Nothing ticked'}</button>}

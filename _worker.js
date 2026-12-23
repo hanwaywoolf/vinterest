@@ -802,6 +802,7 @@ async function storePlace(q, postal, country) {
      search {query}       a gin typed by name -> {gin, known, confidence} (never shared: typing isn't a scan)
      barcode {code}       a barcode -> the gin tied to it, else Open Food Facts' product name identified by Claude,
                           shared with its barcode when confident
+     confirm {gin, ticket}  a drinker kept a new gin a scan read: it joins everyone's catalogue, with what added it
      bottle {name}        how that gin's bottle looks, for the app to draw; kept on a shared gin that has none
      review_edit, review_redraw   for the same people: correct a shared gin's details; sketch its bottle again
      review, review_set   for Carey and Martin (AGENCY_USERS): every shared gin, and hiding one or putting it back
@@ -887,7 +888,7 @@ async function handleGin(request, env) {
     if (dbOn) {
       // `bottle` is migration 0033: until it is applied the column isn't there, and the shared gins are read without it.
       const cols = "id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,scans", q = (c) => db(env, `gin_shared?status=eq.live&select=${c}&order=updated_at.desc&limit=2000`);
-      let r = await q(cols + ",bottle"); if (!r.ok) r = await q(cols);
+      let r = await q(cols + ",bottle,confirms"); if (!r.ok) r = await q(cols + ",bottle"); if (!r.ok) r = await q(cols);
       if (r.ok) shared = await r.json();
     }
     const all = [...shipped, ...shared], byFold = new Map(all.map((g) => [ginFold(g.name), g]));
@@ -906,17 +907,34 @@ async function handleGin(request, env) {
   };
   const strong = (g, c) => c >= GIN_SHARE_CONFIDENCE && g.name && !/unknown/i.test(g.name) && g.distillery && g.botanicals.length >= 2 && Math.max(...GIN_AXES.map((a) => g.profile[a])) >= 5;
   // Shares a new gin (or counts another scan of one already shared). True when it is in everyone's catalogue now.
-  const share = async (k, g, c) => {
-    if (!dbOn || !strong(g, c)) return false;
-    const had = k.shared.find((s) => s.id === g.id);
-    if (had) { await db(env, `gin_shared?id=eq.${encodeURIComponent(g.id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ scans: (had.scans || 1) + 1, updated_at: new Date().toISOString() }) }); return true; }
+  const share = async (k, g, c, source, by) => {
+    // `by` is set when a drinker confirmed the reading ({email|null}): then confidence doesn't gate it, only that
+    // there is a real gin to keep (docs/ginterest.md "The shared catalogue").
+    const real = g.name && !/unknown/i.test(g.name) && Math.max(...GIN_AXES.map((a) => g.profile[a])) >= 3;
+    if (!dbOn || !(by ? real : strong(g, c))) return false;
+    const had = k.shared.find((s) => s.id === g.id), now = new Date().toISOString();
+    if (had) {
+      const patch = (body) => db(env, `gin_shared?id=eq.${encodeURIComponent(g.id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(body) });
+      const r = await patch({ scans: (had.scans || 1) + 1, updated_at: now, ...(by ? { confirms: (had.confirms || 0) + 1 } : {}) });
+      if (!r.ok && by) await patch({ scans: (had.scans || 1) + 1, updated_at: now }); // before migration 0034
+      return true;
+    }
     const post = (row) => db(env, "gin_shared?on_conflict=id", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ ...row, confidence: c }) });
-    let r = await post(g);
+    let r = await post({ ...g, source: source || null, how: by ? "confirmed" : "auto", confirms: by ? 1 : 0, added_by: (by && by.email) || null });
+    if (!r.ok) r = await post(g);                                                                 // before migration 0034
     if (!r.ok && g.bottle !== undefined) { const { bottle, ...rest } = g; r = await post(rest); } // before migration 0033
     return r.ok;
   };
-  const tieBarcode = async (code, id, c) => {
-    if (!dbOn || !/^[0-9]{8,14}$/.test(code || "") || c < GIN_SHARE_CONFIDENCE) return false;
+  // A reading a drinker can confirm later: the gin as read, signed, so `confirm` only ever shares what a scan here
+  // really read (nobody can post a made-up gin into everyone's catalogue).
+  const sign = async (source, c, g, code) => {
+    if (!dbOn) return null;
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode("gin-confirm:" + env.SUPABASE_SECRET_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(JSON.stringify([source, c, code || "", ginClean(g)]))));
+    return btoa(String.fromCharCode.apply(null, mac)).replace(/=+$/, "");
+  };
+  const tieBarcode = async (code, id, c, sure) => {
+    if (!dbOn || !/^[0-9]{8,14}$/.test(code || "") || (c < GIN_SHARE_CONFIDENCE && !sure)) return false;
     const r = await db(env, "gin_barcodes?on_conflict=code", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ code, gin_id: id }) });
     return r.ok;
   };
@@ -985,7 +1003,7 @@ async function handleGin(request, env) {
         return json(200, { ok: true, id, by: who, ...patch });
       }
       const rc = "id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,confidence,scans,status,first_seen,updated_at", rq = (c) => db(env, `gin_shared?select=${c}&order=first_seen.desc&limit=2000`);
-      let g = await rq(rc + ",bottle"); if (!g.ok) g = await rq(rc); // `bottle` is migration 0033
+      let g = await rq(rc + ",bottle,source,how,confirms,added_by"); if (!g.ok) g = await rq(rc + ",bottle"); if (!g.ok) g = await rq(rc); // migrations 0034, 0033
       const c = await db(env, "gin_barcodes?select=code,gin_id&limit=20000");
       if (!g.ok) return json(502, { error: "The shared gins couldn't be read just now.", code: "db" });
       const codes = c.ok ? await c.json() : [], rows = await g.json();
@@ -998,15 +1016,15 @@ async function handleGin(request, env) {
       const k = await known();
       let barcodes = [];
       if (dbOn) { const r = await db(env, "gin_barcodes?select=code,gin_id&limit=20000"); if (r.ok) barcodes = await r.json(); }
-      return json(200, { gins: k.shared.map(({ scans, ...g }) => g), barcodes: Object.fromEntries(barcodes.map((x) => [x.code, x.gin_id])) });
+      return json(200, { gins: k.shared.map(({ scans, confirms, added_by, source, how, confidence, status, first_seen, updated_at, ...g }) => g), barcodes: Object.fromEntries(barcodes.map((x) => [x.code, x.gin_id])) });
     }
     if (b.op === "label") {
       const k = await known(), img = image();
       const o = await ginAsk(env, "gin_label", [img, { type: "text", text: await prompt("prompts/gin-label.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }]);
       const c = confidence(o.confidence), r = resolve(k, o), code = o.barcode ? String(o.barcode).replace(/\D/g, "") : null;
-      const shared = !r.known && await share(k, r.gin, c);
+      const shared = !r.known && await share(k, r.gin, c, "label");
       if (code && (r.known || shared)) await tieBarcode(code, r.gin.id, c);
-      return json(200, { ...r, confidence: c, barcode: code || null, shared });
+      return json(200, { ...r, confidence: c, barcode: code || null, shared, ...(!r.known && !shared ? { ticket: await sign("label", c, r.gin, code) } : {}) });
     }
     if (b.op === "menu") {
       const k = await known(), img = image();
@@ -1026,9 +1044,26 @@ async function handleGin(request, env) {
       for (const it of (Array.isArray(o.items) ? o.items : []).slice(0, 30)) {
         const c = confidence(it.confidence), r = resolve(k, it);
         if (c < 30 || seen.has(r.gin.id)) continue; seen.add(r.gin.id);
-        items.push({ ...r, confidence: c, shared: !r.known && await share(k, r.gin, c) });
+        const shared = !r.known && await share(k, r.gin, c, "shelf");
+        items.push({ ...r, confidence: c, shared, ...(!r.known && !shared ? { ticket: await sign("shelf", c, r.gin) } : {}) });
       }
       return json(200, { items, unread: Math.max(0, Math.min(99, Math.round(Number(o.unread) || 0))) });
+    }
+    // "Yes, that's the right gin": a drinker kept or rated a new gin a scan read, so it joins everyone's catalogue
+    // whatever the reading's confidence (Carey, 23 Dec 2026). Only a reading this server signed is taken, exactly as
+    // read. Who confirmed it is recorded when they're signed in, for the review screen.
+    if (b.op === "confirm") {
+      const source = ["label", "shelf", "barcode", "search"].includes(b.source) ? b.source : null, c = confidence(b.confidence), code = /^[0-9]{8,14}$/.test(b.barcode || "") ? b.barcode : "";
+      if (!source || !b.gin || typeof b.gin !== "object" || typeof b.ticket !== "string") return json(400, { error: "Bad request." });
+      const g = ginClean(b.gin);
+      if (!dbOn || b.ticket !== await sign(source, c, g, code)) return json(403, { error: "That reading can't be confirmed.", code: "bad_ticket" });
+      let email = null;
+      if (typeof b.token === "string" && accountsOn(env)) { try { const u = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: `Bearer ${b.token}` } }); if (u.ok) email = String((await u.json()).email || "").slice(0, 200) || null; } catch (e) {} }
+      const k = await known();
+      if (k.byId(g.id) && !k.shared.find((x) => x.id === g.id)) return json(200, { shared: false }); // a shipped gin
+      const shared = await share(k, g, c, source, { email });
+      if (shared && code) await tieBarcode(code, g.id, c, true);
+      return json(200, { shared });
     }
     // How a gin's bottle looks, for the app to draw (docs/ginterest.md "Bottle pictures"): for a gin kept or shared
     // before bottles were read, or read without one. From what Claude knows of the bottle by name; null when it doesn't.
@@ -1048,7 +1083,9 @@ async function handleGin(request, env) {
       const query = String(b.query || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 120);
       if (query.length < 2) return json(400, { error: "Type a gin's name." });
       const k = await known(), o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query, bottle: GIN_BOTTLE_NOTE }));
-      return json(200, { ...resolve(k, o), confidence: confidence(o.confidence) });
+      // A typed search is never shared by itself, however sure: only once the drinker keeps what it found.
+      const r = resolve(k, o), c = confidence(o.confidence);
+      return json(200, { ...r, confidence: c, ...(!r.known && c >= 30 ? { ticket: await sign("search", c, r.gin) } : {}) });
     }
     if (b.op === "barcode") {
       const code = String(b.code || "").replace(/\D/g, "");
@@ -1067,9 +1104,9 @@ async function handleGin(request, env) {
       const o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query: name.replace(/["\u0000-\u001f]+/g, " "), bottle: GIN_BOTTLE_NOTE }));
       const c = confidence(o.confidence), r = resolve(k, o);
       if (c < 30) return json(200, { gin: null });
-      const shared = !r.known && await share(k, r.gin, c);
+      const shared = !r.known && await share(k, r.gin, c, "barcode");
       if (r.known || shared) await tieBarcode(code, r.gin.id, c);
-      return json(200, { ...r, confidence: c, source: "Open Food Facts", image, shared });
+      return json(200, { ...r, confidence: c, source: "Open Food Facts", image, shared, ...(!r.known && !shared ? { ticket: await sign("barcode", c, r.gin, code) } : {}) });
     }
     return json(400, { error: "Bad request." });
   } catch (e) {
