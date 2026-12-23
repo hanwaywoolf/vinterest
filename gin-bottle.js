@@ -39,6 +39,8 @@ const GinBottle = (() => {
     const opaque = b.finish === 'opaque' || b.shape === 'jug', dark = opaque || b.finish === 'tinted' || (b.finish !== 'clear' && lum(glass) < 0.45);
     const liquid = hex(b.liquid, dark ? glass : '#eaf3f6'), go = opaque ? [1, 0.94, 1] : dark ? [1, 0.85, 1] : [0.55, 0.25, 0.6];
     const top = BASE - s.bh * Math.max(0, Math.min(1, fill)) * 0.96;
+    // A dark bottle on the app's near-black ground gets a pale rim and a sheen down its sides, so its outline reads.
+    const gl = lum(glass), rim = gl < 0.3 ? (gl < 0.15 ? 0.42 : 0.3) : 0, capRim = lum(cap) < 0.22;
     // The label: its shape and where it sits.
     const shape = ['wide', 'tall', 'oval', 'round', 'diamond', 'band', 'shield', 'none'].includes(b.labelShape) ? b.labelShape : 'rect';
     let lw = s.bw * 0.8, lh = s.bh * 0.44, cy = BASE - s.bh * 0.4;
@@ -64,14 +66,16 @@ const GinBottle = (() => {
     const capTop = yn - s.ch;
     const closure = b.stopper === 'cork' ? `<rect x="${nl + 1}" y="${yn - 9}" width="${s.nw - 2}" height="10" fill="#c9a877"/><rect x="${nl - 6}" y="${capTop}" width="${s.nw + 12}" height="${s.ch - 8}" rx="2" fill="${cap}"/>`
       : b.stopper === 'wax' ? `<path d="M${nl - 3} ${capTop + 2} Q${nl - 3} ${capTop} ${nl - 1} ${capTop} L${nr + 1} ${capTop} Q${nr + 3} ${capTop} ${nr + 3} ${capTop + 2} L${nr + 3} ${yn + 12} q-3 7 -6 0 q-3 -5 -6 2 q-3 8 -6 0 q-3 -6 -${s.nw - 12} 2 Z" fill="${cap}"/>`
-      : `<rect x="${nl - 3}" y="${capTop}" width="${s.nw + 6}" height="${s.ch + 2}" rx="2" fill="${cap}"/>`;
+      : `<rect x="${nl - 3}" y="${capTop}" width="${s.nw + 6}" height="${s.ch + 2}" rx="2" fill="${cap}"${capRim ? ' stroke="rgba(255,255,255,.34)" stroke-width="1"' : ''}/>`;
     const vx = fit ? L - 8 : 0, vy = fit ? capTop - 4 : 0, vw = fit ? s.bw + (b.shape === 'jug' ? 34 : 16) : W, vh = fit ? BASE + 8 - vy : 300;
     return `<svg class="gin-bottle" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw * size}" height="${vh * size}" role="img" aria-label="${esc(gin.name)} bottle">
 <defs><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="${glass}" stop-opacity="${go[0]}"/><stop offset=".45" stop-color="${glass}" stop-opacity="${go[1]}"/><stop offset="1" stop-color="${glass}" stop-opacity="${go[2]}"/></linearGradient>
 <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${liquid}" stop-opacity=".75"/><stop offset=".5" stop-color="${liquid}" stop-opacity=".45"/><stop offset="1" stop-color="${liquid}" stop-opacity=".8"/></linearGradient>
+<linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
 <clipPath id="${id}c"><path d="${d}"/></clipPath></defs>
 <ellipse cx="${CX}" cy="${BASE + 2}" rx="${s.bw * 0.55}" ry="4" fill="rgba(0,0,0,.35)"/>
-<path d="${d}" fill="url(#${id}g)"/>
+<path d="${d}" fill="url(#${id}g)"${rim ? ` stroke="rgba(255,255,255,${rim})" stroke-width="1.3"` : ''}/>
+${rim ? `<path d="${d}" fill="url(#${id}s)"/>` : ''}
 ${opaque ? '' : `<rect x="0" y="${top}" width="${W}" height="${BASE - top}" fill="url(#${id}l)" clip-path="url(#${id}c)"/>`}${deco.join('')}
 ${panel}
 ${shape === 'rect' || shape === 'tall' ? `<line x1="${lx + 6}" x2="${lx + lw - 6}" y1="${cy - lh * 0.2}" y2="${cy - lh * 0.2}" stroke="${ink}" stroke-opacity=".35" stroke-width=".8"/>` : ''}
