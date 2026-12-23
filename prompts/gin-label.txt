@@ -7,3 +7,5 @@ Return ONLY a JSON object, no prose and no code fences:
 
 matchId: the catalogue id if this is exactly one of those gins (the same expression, not just the same brand), else null.
 gin: always fill it in, even when matched. The profile axes and sweet are 0-10 intensities. serve is the brand's recommended perfect serve if it has one, else the classic serve for its style. note: one plain sentence about how it tastes. Never invent a gin: if you can't read enough to know, give your best guess and a confidence under 40.
+
+{{bottle}} From the photo in front of you.

@@ -121,6 +121,7 @@ export const STATIC_FILES = [
   'prompts/gin-label.txt', // read by /gin-api: Ginterest's prompts run on the server, never sent from a browser
   'prompts/gin-menu.txt',
   'prompts/gin-shelf.txt',
+  'prompts/gin-bottle.txt',
   'prompts/gin-search.txt',
   '_headers',
   '_redirects',

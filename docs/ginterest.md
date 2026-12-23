@@ -150,6 +150,21 @@ everyone" sets its `status` to `hidden`, which takes it out of every catalogue a
 restores it. Nothing is deleted. Once signed in there, the Account screen links to it. The Worker's ops are `review`
 and `review_set`, refused without the sign-in. Correcting a reading's details isn't built: hide a wrong one.
 
+## Bottle pictures
+
+Each gin's bottle is drawn (`GinBottle`, `gin-bottle.js`) from its `bottle` hints: one of nine shapes, and the colours
+of its glass, label, cap, lettering and, when it isn't clear, its liquid. No brand photography ships and nothing is
+scraped. A gin with an `image` shows that instead (the Open Food Facts front image after a barcode scan).
+
+The 45 shipped gins carry hand-written hints. A gin a scan adds gets its own (Carey, 23 Dec 2026): the reading asks
+Claude how the bottle itself looks, from the photo for a label or shelf scan and from what it knows of the bottle for
+a barcode, search or menu line, and the server keeps only what the app can draw (`ginBottle`: a known shape and
+six-digit colours, else null). It is stored with a shared gin (`gin_shared.bottle`, migration `0033`). A gin added
+before that, or read without a bottle, is drawn plain; the app asks about a few of the shelf's each visit
+(`GinCloud.sketch`, op `bottle`, purpose `gin_bottle`: by name, null when Claude isn't confident it knows the bottle),
+keeps the answers on the device (`gin_bottles_v1`) and, for a shared gin with none, on the server for everyone. This
+is Claude describing a bottle, not a web image search: no picture is fetched or copied.
+
 ## Logo
 
 GINTEREST in Poppins caps, GIN at weight 800 and TEREST at 300 (Carey, 23 Dec 2026), ink `#F2EFEA` on dark and `#1F1F1F` on light, drawn as outlines. The I

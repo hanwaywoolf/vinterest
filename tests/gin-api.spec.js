@@ -132,3 +132,28 @@ test('reviewing shared gins is the team\'s alone: it lists hidden ones too, and 
   expect(out[3].status).toBe(400); // a shipped catalogue gin isn't a shared one
   expect(out[5].json.gins.map((g) => g.id)).toEqual(['x-joke-gin']);
 });
+
+test('a reading carries how the bottle looks, cleaned to what the app can draw, and it is shared with the gin', async () => {
+  const bottle = { shape: 'apothecary', glass: '#1C1A18', label: '#ECE3CF', cap: '#2a2522', ink: '#1c1a18', liquid: null, extra: 'x' };
+  const { out, tables, sent } = await run({ claude: { confidence: 92, gin: { ...HEDGEROW, bottle } } }, [{ op: 'label', image: IMAGE }]);
+  expect(out[0].json.gin.bottle).toEqual({ shape: 'apothecary', glass: '#1c1a18', label: '#ece3cf', cap: '#2a2522', ink: '#1c1a18' });
+  expect(tables.gin_shared[0].bottle).toEqual(out[0].json.gin.bottle);
+  expect(sent[0].messages[0].content[1].text).toContain('how the bottle itself looks');
+  // A shape the app can't draw, or a colour that isn't one, is no bottle at all: the plain one is drawn.
+  for (const bad of [{ ...bottle, shape: 'pyramid' }, { ...bottle, glass: 'url(javascript:1)' }, 'round', null]) {
+    const r = await run({ claude: { confidence: 92, gin: { ...HEDGEROW, bottle: bad } } }, [{ op: 'label', image: IMAGE }]);
+    expect(r.out[0].json.gin.bottle).toBeNull();
+  }
+});
+
+test('op bottle: a named gin\'s bottle from what Claude knows, kept on a shared gin that had none; unknown is null', async () => {
+  const bottle = { shape: 'tall', glass: '#2a63c4', label: '#dfe9fb', cap: '#9fb6d9', ink: '#123a7a' };
+  const shared = [{ id: 'x-hedgerow-dry', name: 'Hedgerow Dry', style: 'Contemporary', profile: HEDGEROW.profile, serve: HEDGEROW.serve, scans: 1, status: 'live', bottle: null }];
+  const { out, tables, sent } = await run({ claude: { known: true, bottle }, shared }, [{ op: 'bottle', name: 'Hedgerow Dry', distillery: 'Local Distillery' }]);
+  expect(out[0].json.bottle).toEqual(bottle);
+  expect(tables.gin_shared[0].bottle).toEqual(bottle);
+  expect(sent[0].messages[0].content).toContain('Hedgerow Dry, by Local Distillery');
+  expect(sent[0].max_tokens).toBeLessThanOrEqual(1200);
+  const unknown = await run({ claude: { known: false, bottle }, shared }, [{ op: 'bottle', name: 'Hedgerow Dry' }, { op: 'bottle', name: '' }]);
+  expect(unknown.out[0].json.bottle).toBeNull(); expect(unknown.out[1].status).toBe(400);
+});

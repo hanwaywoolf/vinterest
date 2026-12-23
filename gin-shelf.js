@@ -22,7 +22,9 @@ const GinCatalogue = (() => {
     isShared: (id) => sharedIds.has(id),
     _rebuild(custom) {
       const shared = GinCloud.gins().filter((g) => !byId.has(g.id)); sharedIds = new Set(shared.map((g) => g.id));
-      all = [...SHIPPED, ...shared.map((g) => ({ ...g, custom: false, shared: true })), ...custom.filter((g) => !sharedIds.has(g.id) && !byId.has(g.id))];
+      // A gin whose bottle wasn't read when it was added takes the sketch fetched for it since (GinCloud.sketch).
+      const drawn = (g) => { const b = !g.drawn && GinCloud.sketched(g.id); return b ? { ...g, bottle: b, drawn: true } : g; };
+      all = [...SHIPPED, ...shared.map((g) => drawn({ ...g, custom: false, shared: true })), ...custom.filter((g) => !sharedIds.has(g.id) && !byId.has(g.id)).map(drawn)];
       GinMatch.setCatalogue(all);
     },
   };
