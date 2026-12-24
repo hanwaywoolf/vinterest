@@ -68,7 +68,11 @@ footer{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px max(20px
 #credit{font-size:13px;margin:6px 0 0;color:#c4cfe4}
 @media(max-width:900px){#win{position:relative;right:auto;top:auto;width:auto;flex:1 0 100%;border-radius:18px;display:grid;grid-template-columns:92px minmax(0,1fr)}#peek{height:100%;min-height:104px}#w-in{padding:9px 12px 9px}#win h2{font-size:20px;margin:0}#win p,#w-facts{font-size:15px;line-height:1.3}
 #w-facts{margin-top:3px;padding:0;list-style:none}#w-facts li{margin:0 0 4px;font-size:15px;line-height:1.3}#win:not(.open) :is(#w-say,#w-facts li+li,.row>:not(#w-more)){display:none}#w-more{display:block;position:absolute;right:4px;top:0;background:none;color:#ffd25e;text-decoration:underline;font-size:15px}#w-top{padding-right:52px}#win .row{margin-top:4px;gap:6px}#win:not(.open) .row{margin:0}#win button{min-height:44px;font-size:15px;padding-inline:12px}
-#win~#where :is(#now,#next){display:none}footer{padding-top:30px!important}#night{gap:10px}#where{flex-basis:70px}#acts{flex-wrap:nowrap}#credit{font-size:12px!important;line-height:1.25;margin:0!important}#card{left:12px;right:12px;top:12px;width:auto;padding:14px 16px}h1{font-size:21px;margin-bottom:8px}#when{font-size:38px}footer{padding-inline:16px}}
+#win~#where :is(#now,#next){display:none}#top{font-size:13px;padding:6px 10px 4px;line-height:1.25}
+#card,#win,#night{transition:opacity .4s}.fade{opacity:0}#sleigh{width:min(88vw,430px)}
+#card.mini{right:auto;padding:2px 8px 2px 16px;border-radius:24px;max-width:calc(100vw - 24px)}.mini #ans{padding-right:32px;min-height:44px}.mini #who{display:none}.mini #when,.mini #when.w{font-size:20px;padding-top:4px}.mini #when::before{content:attr(data-k);color:#fff}.mini #fold{right:0;top:2px}
+#win.mini{flex:1 1 130px;min-height:44px;border-radius:22px;display:flex;align-items:center;cursor:pointer}.mini #peek,.mini :is(#w-top,#w-when,#w-facts,#w-say){display:none!important}.mini #w-in{padding:3px 58px 0 16px;width:100%}#win.mini h2{font-size:16px}#win.mini h2::before{content:"Next: ";color:#ffd25e}#win.mini #w-more{top:0}
+#win.mini~#night,#win.mini~#acts .z,#win.mini~#where #gifts:empty{display:none}#win.mini~#acts{order:1}#win.mini~#where{order:2;flex:1 0 100%}#win.mini~#where #credit{font-size:11px!important}footer{padding-top:30px!important;padding-bottom:12px!important}#night{gap:10px}#where{flex-basis:70px}#acts{flex-wrap:nowrap}#credit{font-size:12px!important;line-height:1.25;margin:0!important}#card{left:12px;right:12px;top:12px;width:auto;padding:14px 16px}h1{font-size:21px;margin-bottom:8px}#when{font-size:38px}footer{padding-inline:16px}}
 @media(max-height:560px){h1{margin-bottom:6px}#card{padding-block:10px}#when{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.talk #arm,#bob,.la,.lb,.nose{animation:none}}
 </style></head><body>
@@ -153,7 +157,7 @@ function answer(s){
   if(!house)return;
   const k=kid(),at=due().at,d=at-now(),end=k?`, ${k}!`:'!';
   const here=d<=0&&d>-5*6e4,past=d<=-5*6e4,mine=Intl.DateTimeFormat().resolvedOptions().timeZone;
-  $('when').classList.toggle('w',here||past);
+  $('when').classList.toggle('w',here||past);$('when').dataset.k=k?k+': ':'';
   set('who',past?house.full:here?`${house.full}, right now`:k?`Santa gets to ${k} in ${house.full} at`:`Santa lands in ${house.full} at`);
   set('when',here?"He's here!":past?'Presents delivered!':tm(at,house.z));
   set('left',here?`Eyes shut${end}`:past?`Merry Christmas${end}`:`on Christmas morning. That's in ${span(d)}. Be asleep by then${end}`);
@@ -251,7 +255,7 @@ const label=(p,t,col)=>{const [a,b]=proj(p);if(a<-20||a>W+20||b<-20||b>Q+20)retu
 function middle(){
   if(W>900)return Q*.48;
   const k=$('card'),v=$('win'),o=$('stage').getBoundingClientRect().top,top=k.offsetTop+k.offsetHeight,foot=v.getBoundingClientRect().top-o;
-  return Math.max(Q*.3,Math.min(Q*.7,(top+foot)/2+22));
+  return Math.max(Q*.3,Math.min(Q*.72,(top+foot)/2+$('sleigh').offsetWidth*.2*(1-zoom*.4)));
 }
 function draw(){
   if(!W||!Q)return;
@@ -336,6 +340,7 @@ function hello(){
 }
 let shown=null;
 function tap(e){
+  if(phone()&&!shrunk())calm();
   const q=c.getBoundingClientRect(),X=e.clientX-q.left,Y=e.clientY-q.top,a=$('art').getBoundingClientRect(),v=proj.rotate(),mid=[-v[0],-v[1]];
   let best=null;R.slice(1,-1).forEach((r,i)=>{if(d3.geoDistance(pt(r),mid)>1.45)return;const [x0,y0]=proj(pt(r)),d=Math.hypot(x0-X,y0-Y);if(d<22&&(!best||d<best.d))best={d,i:i+1}});
   const onSanta=$('sleigh').style.opacity!=='0'&&e.clientX>a.left&&e.clientX<a.right&&e.clientY>a.top&&e.clientY<a.bottom;
@@ -431,7 +436,7 @@ function peek(p){
 const turnPage=i=>{page=i;stopWindow();if(i!==null)shown={i,till:Date.now()+9e3};draw()};
 $('w-prev').onclick=()=>turnPage((page===null?nextStop():page)-1);$('w-next').onclick=()=>turnPage((page===null?nextStop():page)+1);
 $('w-now').onclick=()=>{shown=null;turnPage(null)};
-$('w-more').onclick=()=>{const o=$('win').classList.toggle('open');$('w-more').textContent=o?'Less':'More';$('w-more').setAttribute('aria-expanded',o);drawn='';stopWindow()};
+$('w-more').onclick=()=>{const o=winb.classList.toggle('open');shut(!o);if(o&&waiting())foldCard(true);stopWindow();draw()};
 // On a phone the window sits at the foot of the screen, in place of the headline
 const dock=()=>{const f=document.querySelector('footer'),in0=$('win').parentNode===f;if(W<901&&!in0)f.prepend($('win'));else if(W>900&&in0)$('stage').append($('win'))};
 $('jobs-open').onclick=()=>{jobs();$('ans').hidden=true;$('ready').hidden=false};
@@ -477,10 +482,21 @@ $('look').addEventListener('input',()=>{
   if(d&&Math.abs(t-d)<(end()-a)*.008)t=d+1000; // settles on their town
   ahead=v?t-Date.now():0;$('back').hidden=!ahead;document.querySelector('#slot label').hidden=!!ahead;btn();words();draw();if(world&&own===null)go()});
 $('back').onclick=()=>{ahead=0;$('look').value=0;$('back').hidden=true;document.querySelector('#slot label').hidden=false;btn();words();draw();go();$('look').focus()};
-let tidy;const settle=()=>{clearTimeout(tidy);tidy=setTimeout(()=>{if(W<901&&!$('ans').hidden&&!$('card').classList.contains('mini'))$('fold').click()},1e4)};
-$('card').addEventListener('pointerdown',()=>clearTimeout(tidy));
-picked=settle;if(house)settle();
-$('fold').onclick=()=>{const m=$('card').classList.toggle('mini');$('fold').setAttribute('aria-expanded',!m);$('fold').textContent=m?'Show more':'Fold away';draw()};
+// On a phone the panels show, then fade down to two small pills so Santa has the screen to himself
+const phone=()=>W<901,card=$('card'),winb=$('win');let tidy,fading;
+function foldCard(m){card.classList.toggle('mini',m);$('fold').setAttribute('aria-expanded',!m);$('fold').textContent=m?'Show more':'Fold away'}
+function shut(m){winb.classList.toggle('mini',m);if(m)winb.classList.remove('open');$('w-more').textContent=winb.classList.contains('open')?'Less':'More';$('w-more').setAttribute('aria-expanded',winb.classList.contains('open'));drawn=''}
+const waiting=()=>!$('ans').hidden&&!card.classList.contains('mini'),shrunk=()=>winb.classList.contains('mini')&&!waiting();
+function calm(){
+  clearTimeout(tidy);if(!phone()||shrunk())return;
+  const both=[waiting()&&card,!winb.classList.contains('mini')&&winb,!winb.classList.contains('mini')&&$('night')].filter(Boolean);both.forEach(e=>e.classList.add('fade'));
+  clearTimeout(fading);fading=setTimeout(()=>{if(waiting())foldCard(true);shut(true);if(world&&!view&&own===null){world=false;btn()}stopWindow();go();requestAnimationFrame(()=>both.forEach(e=>e.classList.remove('fade')))},still?0:450);
+}
+const settle=()=>{clearTimeout(tidy);tidy=setTimeout(()=>{if($('ready').hidden)calm()},6500)};
+for(const e of[card,document.querySelector('footer'),winb])for(const n of['pointerdown','keydown','input'])e.addEventListener(n,()=>{clearTimeout(tidy);clearTimeout(fading);for(const x of[card,winb,$('night')])x.classList.remove('fade')},true);
+picked=()=>{foldCard(false);if(phone())shut(false);settle()};settle();
+winb.addEventListener('click',e=>{if(winb.classList.contains('mini')&&phone()){e.stopPropagation();if(waiting())foldCard(true);shut(false);winb.classList.add('open');shut(false);stopWindow();draw()}},true);
+$('fold').onclick=()=>{const m=!card.classList.contains('mini');foldCard(m);if(!m&&phone())shut(true);stopWindow();draw()};
 later=()=>{dock();stopWindow()};later();
 words();draw();snow(0);setInterval(words,1000);setInterval(()=>{if(grab||pinch||spin||easing)return;if(Math.abs(zoom-goal())>.01)go();else draw()},250);document.fonts?.ready.then(draw);
 addEventListener('DOMContentLoaded',()=>startEarth().catch(e=>{earth=null;console.warn(e)}));

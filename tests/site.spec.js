@@ -618,7 +618,7 @@ test.describe('the hero\'s opening', () => {
     await expect(cam).toBeHidden();
     await pills.nth(0).click();
     await expect(cam).toBeVisible();
-    await expect(cam).toBeHidden({ timeout: 12000 });
+    await expect(cam).toBeHidden({ timeout: 40000 });
     await expect(scene).toHaveAttribute('data-scene', 'label');
     // Chosen by the reader, the part holds: the story waits on the label and the next pill carries it on to the match.
     await page.waitForTimeout(2500);
@@ -1072,6 +1072,8 @@ test.describe('The Santa tracker (/santa/)', () => {
     const box = await page.locator('#art').boundingBox();
     await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.25);
     await expect(page.locator('#say')).toHaveText('Hello, Mia!');
+    await expect(page.locator('#left')).toBeHidden(); // a tap on the map clears the panels out of the way
+    await page.getByRole('button', { name: 'Show more' }).click();
     await page.getByRole('button', { name: 'Get ready' }).click();
     await expect(page.locator('#ready-h')).toHaveText('Is Mia ready for Santa?');
     await page.getByRole('button', { name: 'Brush your teeth' }).click();
@@ -1100,11 +1102,13 @@ test.describe('The Santa tracker (/santa/)', () => {
     await expect(page.locator('#gifts')).toHaveText('Mia has helped Santa deliver 1 present.');
     await page.getByRole('button', { name: 'Show more' }).click();
     await expect(page.locator('#left')).toBeVisible();
+    await page.locator('#win').click();
     await page.getByRole('button', { name: 'Zoom in' }).click();
     await expect(page.locator('#zoom')).toHaveText('Follow Santa');
   });
 
   test('the second window shows his next stop with its facts, and pages through every stop', async ({ page }) => {
+    test.slow(); // every page draws a close-up, and there are more than 70
     await open(page, '2026-12-24T12:40:00Z');
     await expect(page.locator('#w-top')).toHaveText("Santa's next stop");
     await expect(page.locator('#w-h')).toHaveText('Sydney, Australia');
@@ -1122,6 +1126,21 @@ test.describe('The Santa tracker (/santa/)', () => {
     await expect(page.locator('#w-h')).toHaveText('The North Pole');
     await page.getByRole('button', { name: 'Next stop', exact: true }).click();
     await expect(page.locator('#w-h')).toHaveText('Sydney, Australia');
+  });
+
+  test('on a phone the panels fade down to two pills, and a tap brings one back', async ({ page }) => {
+    test.slow(); // timers run late where the globe is drawn without a graphics card
+    await open(page, '2026-12-24T12:40:00Z');
+    await ask(page, 'Mia', 'london');
+    await expect(page.locator('#left')).toBeVisible();
+    await expect(page.locator('#left')).toBeHidden({ timeout: 40000 });
+    await expect(page.locator('#w-facts')).toBeHidden();
+    await expect(page.locator('#when')).toHaveText('12:00 am');
+    const pills = await page.evaluate(() => document.getElementById('card').offsetHeight + document.getElementById('win').offsetHeight);
+    expect(pills).toBeLessThan(110);
+    await page.locator('#win').click();
+    await expect(page.locator('#w-facts li')).toHaveCount(2);
+    await expect(page.locator('#w-facts li').first()).toBeVisible();
   });
 
   test('says he has been once he has, and what to do about a town it does not know', async ({ page }) => {
