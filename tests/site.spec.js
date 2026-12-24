@@ -1040,8 +1040,8 @@ test.describe('The Santa tracker (/santa/)', () => {
     await open(page, '2026-12-24T12:40:00Z');
     await expect(page.locator('#now')).toHaveText('Santa is flying to Sydney');
     await ask(page, 'Mia', 'london');
-    await expect(page.locator('#who')).toHaveText('Santa lands in London, United Kingdom at');
-    await expect(page.locator('#when')).toHaveText(/12:00/);
+    await expect(page.locator('#who')).toHaveText('Santa gets to Mia in London, United Kingdom at');
+    await expect(page.locator('#when')).toHaveText('12:00 am');
     await expect(page.locator('#left')).toContainText('Be asleep by then, Mia!');
     await page.reload();
     await expect(page.locator('#left')).toContainText('Mia');
@@ -1052,13 +1052,33 @@ test.describe('The Santa tracker (/santa/)', () => {
   test('shows the route to the child: how many stops first, and a way back to following him', async ({ page }) => {
     await open(page, '2026-12-24T12:40:00Z');
     await ask(page, 'Mia', 'brisbane');
-    await expect(page.locator('#hops')).toHaveText('3 stops to make before he gets to you.');
+    await expect(page.locator('#hops')).toHaveText('3 stops to make before he gets to Mia.');
     await expect(page.locator('#zoom')).toHaveText('Follow Santa');
     await page.locator('#zoom').click();
     await expect(page.locator('#zoom')).toHaveText('Show the route');
-    await page.getByRole('button', { name: 'Change name or city' }).click();
+    await page.getByRole('button', { name: 'Change' }).click();
     await ask(page, 'Mia', 'sydney');
-    await expect(page.locator('#hops')).toHaveText("You're next!");
+    await expect(page.locator('#hops')).toHaveText("Mia, you're next!");
+  });
+
+  test('uses the name throughout, answers a tap, and keeps the bedtime list', async ({ page }) => {
+    await open(page, '2026-12-24T12:40:00Z');
+    await page.getByLabel("Child's name").fill('Mia');
+    await expect(page.locator('#ask-h')).toHaveText("When will Santa get to Mia's house?");
+    await ask(page, 'Mia', 'brisbane');
+    await expect(page.locator('#now')).toHaveText('Mia, Santa is flying to Sydney');
+    await page.locator('#zoom').click();
+    await page.waitForTimeout(1500);
+    const box = await page.locator('#art').boundingBox();
+    await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.25);
+    await expect(page.locator('#say')).toHaveText('Hello, Mia!');
+    await page.getByRole('button', { name: 'Get ready' }).click();
+    await expect(page.locator('#ready-h')).toHaveText('Is Mia ready for Santa?');
+    await page.getByRole('button', { name: 'Brush your teeth' }).click();
+    await expect(page.locator('#ready-p')).toHaveText('5 things to go, Mia.');
+    await page.reload();
+    await page.getByRole('button', { name: 'Get ready' }).click();
+    await expect(page.getByRole('button', { name: 'Brush your teeth' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('says he has been once he has, and what to do about a town it does not know', async ({ page }) => {
@@ -1072,6 +1092,7 @@ test.describe('The Santa tracker (/santa/)', () => {
   test('the parents\' link goes to /get', async ({ page }) => {
     await open(page, '2026-12-24T12:40:00Z');
     await expect(page.locator('#top')).toContainText('For parents wrapping presents late at night');
+    await expect(page.locator('#top')).toContainText('wine app, 18+');
     await expect(page.locator('#top a')).toHaveAttribute('href', '/get');
   });
 });
