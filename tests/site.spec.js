@@ -1104,6 +1104,22 @@ test.describe('The Santa tracker (/santa/)', () => {
     await expect(page.locator('#zoom')).toHaveText('Follow Santa');
   });
 
+  test('has quick facts for every stop, to page through', async ({ page }) => {
+    await open(page, '2026-12-24T12:40:00Z');
+    await page.getByRole('button', { name: 'About Sydney' }).click();
+    await expect(page.locator('#ab-h')).toHaveText('Sydney, Australia');
+    await expect(page.locator('#ab-facts li')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Stop before' }).click();
+    await expect(page.locator('#ab-h')).toHaveText('Fiji');
+    const next = page.getByRole('button', { name: 'Next stop' });
+    let n = 0;
+    while (await next.isEnabled()) { await next.click(); n += 1; expect((await page.locator('#ab-facts').innerText()).length).toBeGreaterThan(40); }
+    expect(n).toBeGreaterThan(60);
+    await expect(page.locator('#ab-h')).toHaveText('The North Pole');
+    await page.getByRole('button', { name: 'Back to Santa' }).click();
+    await expect(page.getByLabel("Child's name")).toBeVisible();
+  });
+
   test('says he has been once he has, and what to do about a town it does not know', async ({ page }) => {
     await open(page, '2026-12-25T06:00:00Z');
     await page.getByLabel('City or town').fill('zzzz');
