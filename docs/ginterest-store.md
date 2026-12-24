@@ -84,20 +84,23 @@ Public keys, so ordinary variables. They reach the app through `/gin-api`, so ch
 ## Which model reads what
 
 Each function can run on its own model, so the cheap model does the easy reading and the stronger one is kept for
-where a wrong answer hurts. A function uses its own variable, else `GIN_MODEL`, else the wine app's `CLAUDE_MODEL`.
+where a wrong answer hurts. A function uses its own variable, else `GIN_MODEL`, else the built-in mix in the table
+(`GIN_MODEL_DEFAULTS` in `_worker.js`; Carey, 24 Dec 2026, to try it on the live site). To go back to one model for
+everything, set `GIN_MODEL`.
 
-| Variable | Function | Suggested start | Why |
+| Variable | Function | Built-in | Why |
 |---|---|---|---|
 | `GIN_SEARCH_MODEL` | A typed search, a new barcode | `claude-haiku-5-5` | Text only, and the drinker confirms it |
 | `GIN_BOTTLE_MODEL` | A bottle sketch | `claude-haiku-5-5` | Low stakes, once per gin, redrawn from the review screen |
 | `GIN_LABEL_MODEL` | A label | `claude-haiku-5-5`, with the backup below | Usually one clear label |
-| `GIN_MENU_MODEL` | A bar menu | `claude-haiku-5-5` after a trial | Copying print; small type and long lists are the risk |
-| `GIN_SHELF_MODEL` | A shelf of bottles | a Sonnet | Small, angled, half-hidden labels; also the rarest scan |
+| `GIN_MENU_MODEL` | A bar menu | `claude-haiku-5-5` | Copying print; small type and long lists are the risk |
+| `GIN_SHELF_MODEL` | A shelf of bottles | `claude-sonnet-5-5` | Small, angled, half-hidden labels; also the rarest scan |
 
-The suggestions are judgement, not test results: compare real photos on a preview before setting them in Production
-(set the variables for the Preview environment only, and push to rebuild the preview).
+The mix is judgement, not test results: watch real label, shelf and menu scans, and move a function to the stronger
+model with its variable if it slips.
 
-**The label's second look.** With `GIN_LABEL_BACKUP_MODEL` set to a stronger model, a label is read again by it when
+**The label's second look.** The backup model is `claude-sonnet-5-5` unless `GIN_LABEL_BACKUP_MODEL` names another
+(`off` for none; setting `GIN_MODEL` alone also means none). A label is read again by it when
 the first reading's confidence is under `GIN_LABEL_BACKUP_BELOW` (default 85), or when the gin is one nobody has
 catalogued yet, since its flavour profile and serve are about to be shared with everyone. The second answer is the one
 used; if the second reading fails, the first stands. As the shared catalogue fills, fewer labels need it. Each second

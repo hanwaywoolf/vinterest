@@ -252,7 +252,9 @@ test('each function reads on its own model: its variable, else GIN_MODEL, else t
   const ops = [{ op: 'label', image: IMAGE }, { op: 'shelf', image: IMAGE }, { op: 'menu', image: IMAGE }, { op: 'search', q: 'hedgerow' }, { op: 'bottle', name: 'Hedgerow Dry' }];
   const claude = { matchId: 'hendricks', confidence: 95, items: [] }; // an answer every function can take
   const models = async (vars) => (await run({ claude, vars }, ops)).sent.map((q) => q.model);
-  expect(new Set(await models({}))).toEqual(new Set(['claude-sonnet-4-6']));
+  // With no variable: the built-in mix, the quick model everywhere but the shelf.
+  const builtIn = await models({});
+  expect(builtIn.slice(0, 2)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5']); expect(builtIn.length).toBeGreaterThanOrEqual(4); expect(builtIn.slice(2).every((m) => m === 'claude-haiku-5-5')).toBe(true);
   expect(new Set(await models({ GIN_MODEL: 'claude-haiku-5-5' }))).toEqual(new Set(['claude-haiku-5-5']));
   const mixed = await models({ GIN_MODEL: 'claude-haiku-5-5', GIN_SHELF_MODEL: 'claude-sonnet-5-5', CLAUDE_MODEL: 'claude-opus-5-5' });
   expect(mixed[0]).toBe('claude-haiku-5-5'); expect(mixed[1]).toBe('claude-sonnet-5-5'); expect(mixed.slice(2).every((m) => m === 'claude-haiku-5-5')).toBe(true);
@@ -279,9 +281,14 @@ test('a label the first model is unsure of, or a gin nobody has catalogued, gets
   expect(r.sent.length).toBe(2);
   r = await run({ claude: (q) => (/haiku/.test(q.model) ? { matchId: 'hendricks', confidence: 50 } : null), vars }, label);
   expect(r.out[0].status).toBe(200); expect(r.out[0].json).toMatchObject({ confidence: 50, by: 'first_backup_failed', gin: { id: 'hendricks' } });
-  // No backup named, or the same model: never a second reading.
-  r = await run({ claude: { matchId: 'hendricks', confidence: 40 }, vars: { GIN_LABEL_MODEL: 'claude-haiku-5-5' } }, label);
+  // With no variables at all the built-in pair does the same; "off" turns the second look off; GIN_MODEL alone means one model.
+  r = await run({ claude: (q) => (/haiku/.test(q.model) ? { matchId: 'hendricks', confidence: 60 } : { matchId: 'tanqueray', confidence: 93 }) }, label);
+  expect(r.sent.map((q) => q.model)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5']);
+  r = await run({ claude: { matchId: 'hendricks', confidence: 40 }, vars: { GIN_LABEL_BACKUP_MODEL: 'off' } }, label);
   expect(r.sent.length).toBe(1);
+  r = await run({ claude: { matchId: 'hendricks', confidence: 40 }, vars: { GIN_MODEL: 'claude-sonnet-4-6' } }, label);
+  expect(r.sent.map((q) => q.model)).toEqual(['claude-sonnet-4-6']);
+  // The backup being the same model as the first: never a second reading.
   r = await run({ claude: { matchId: 'hendricks', confidence: 40 }, vars: { GIN_MODEL: 'claude-sonnet-5-5', GIN_LABEL_BACKUP_MODEL: 'claude-sonnet-5-5' } }, label);
   expect(r.sent.length).toBe(1);
 });
