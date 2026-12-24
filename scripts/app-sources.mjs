@@ -106,7 +106,7 @@ export const RETAIL_ALL = [...APP_SOURCES.filter((f) => f !== 'pwa-app.jsx').fla
 // Ginterest (dist/gin/, docs/ginterest.md): a gin companion, the fifth app in this repo. It shares no wine code or data and
 // reaches Claude only through the Worker's /gin-api, so it carries nothing but its own files; gin-store.js gives it its
 // own loaders, its own `gin_*` keys on the device, and a plain _h.
-export const GIN_SOURCES = ['gin-store.js', 'gin-match.js', 'gin-scan.js', 'gin-cloud.js', 'gin-shelf.js', 'gin-account.js', 'gin-dna.js', 'gin-learn.js', 'gin-story.js', 'gin-bottle.js', 'gin-logo.js',
+export const GIN_SOURCES = ['gin-store.js', 'gin-match.js', 'gin-scan.js', 'gin-cloud.js', 'gin-shelf.js', 'gin-account.js','gin-billing.js', 'gin-dna.js', 'gin-learn.js', 'gin-story.js', 'gin-bottle.js', 'gin-logo.js',
   'gin-ui.jsx', 'gin-home.jsx', 'gin-discover.jsx', 'gin-dnatab.jsx', 'gin-learnscreens.jsx', 'gin-story.jsx', 'gin-camera.jsx', 'gin-app.jsx'];
 export const GIN_ALL = [...GIN_SOURCES];
 

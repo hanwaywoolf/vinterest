@@ -1,0 +1,36 @@
+{
+  "appId": "app.ginterest",
+  "appName": "Ginterest",
+  "webDir": "www",
+  "backgroundColor": "#0a0f0e",
+  "ios": {
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": [
+    "@capacitor/status-bar",
+    "@revenuecat/purchases-capacitor"
+  ],
+  "vinterestNative": {
+    "_about": "Ginterest's phone app (docs/ginterest-store.md). scripts/native.mjs <ios|android> --gin writes this into gin-app/ (generated, never committed) and applies these to the native projects after every sync. `plugins` are the native plugins the app is built with.",
+    "ios": {
+      "infoPlist": {
+        "NSCameraUsageDescription": "Ginterest uses the camera to read gin labels, barcodes, shelves and bar menus, so it can tell you about a gin and whether it's for you.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "features": [
+        {
+          "name": "android.hardware.camera",
+          "required": false
+        }
+      ]
+    }
+  }
+}

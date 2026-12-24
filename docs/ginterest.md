@@ -213,6 +213,7 @@ two juniper bubbles (`#4A5A9A`) above it, the larger acting as its dot. `python3
 
 - **Accuracy.** Flavour profiles, perfect serves and the tonic brand notes are editorial first drafts. A gin
   specialist reviews them: every recommendation depends on them.
-- **Payment.** Wire the unlock to a one-time purchase and check it server-side.
+- **Payment.** The phone apps sell the unlock through the stores with RevenueCat (`docs/ginterest-store.md`: the store
+  setup, the price and what a drinker costs). Still to do: the Worker counting readings and refusing past the plan.
 - **Shop links.** Replace the search links and tag in `data/gin-guide.json` `shops` with the affiliate links issued.
 - **The unlock** is still a stub: once payment exists it should be the server's to grant, not a synced flag.

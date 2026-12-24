@@ -20,6 +20,7 @@ async function open(page, { api = {}, state = null, at = '', shared = { gins: []
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.route('**/gin-api', async (route) => { const b = JSON.parse(route.request().postData()); calls.push(b);
     if (b.op === 'catalogue') return route.fulfill({ json: shared });
+    if (b.op === 'config' && !api.config) return route.fulfill({ json: { billing: null, selling: false, stores: {} } });
     const a = api[b.op]; if (!a) return route.fulfill({ status: 500, json: { error: 'No answer in this test.' } });
     return route.fulfill({ json: typeof a === 'function' ? a(b) : a }); });
   if (state) await page.addInitScript((s) => { try { localStorage.setItem('gin_state_v1', JSON.stringify(s)); } catch (e) {} }, state);
@@ -133,7 +134,7 @@ test('a gin someone else shared is in everyone\'s catalogue, and a shared barcod
   const { calls } = await open(page, { at: 'scan/barcode', shared: { gins: [HEDGEROW], barcodes: { '5012345678900': 'x-hedgerow-dry' } } });
   await page.getByTestId('gin-digits').fill('5012345678900'); await page.getByTestId('gin-digits').press('Enter');
   await expect(page.getByTestId('gin-found-name')).toHaveText('Hedgerow Dry');
-  expect(calls.filter((c) => c.op !== 'catalogue')).toEqual([]);
+  expect(calls.filter((c) => c.op !== 'catalogue' && c.op !== 'config')).toEqual([]);
   await page.goto('http://localhost:4173/gin/#/discover');
   await page.getByTestId('gin-search').fill('hedgerow');
   await expect(page.getByTestId('gin-grid')).toContainText('Hedgerow Dry');
@@ -491,4 +492,59 @@ test('a dark bottle is drawn with a pale rim so it shows on the dark ground; a p
   await open(page);
   const r = await page.evaluate(() => { const svg = (glass) => GinBottle.svg({ name: 'A', bottle: { shape: 'classic', glass, label: '#eeeeee', cap: '#111111', ink: '#111111' } }); return { dark: /<path[^>]*stroke="rgba\(255,255,255,/.test(svg('#15131f')), pale: /<path d="M[^>]*fill="url\(#gb\d+g\)" stroke=/.test(svg('#e6ecea')) }; });
   expect(r).toEqual({ dark: true, pale: false });
+});
+
+/* The phone app (docs/ginterest-store.md): a fake Capacitor and a fake RevenueCat plugin stand in for the store. */
+const fakeStore = (opts) => { const o = Object.assign({ owned: false, cancel: false }, opts); window.__rc = { calls: [] }; window.GIN_API_ORIGIN = '';
+  const info = (on) => ({ customerInfo: { entitlements: { active: on ? { unlock: { identifier: 'unlock' } } : {} } } });
+  // Capacitor's own script (in the vendor bundle) fills in window.Capacitor as it loads, as a browser: the fake keeps
+  // its two answers whatever is written over them.
+  const fake = { isNativePlatform: () => true, getPlatform: () => 'ios' }, cap = new Proxy({}, { get: (t, k) => (k in fake ? fake[k] : t[k]), set: (t, k, v) => { t[k] = v; return true; } });
+  Object.defineProperty(window, 'Capacitor', { get: () => cap, set: () => {}, configurable: true });
+  const P = { configure: async (c) => { window.__rc.calls.push(['configure', c.apiKey]); }, getCustomerInfo: async () => info(o.owned), logIn: async () => info(o.owned), logOut: async () => ({}),
+    getOfferings: async () => ({ current: { lifetime: { identifier: '$rc_lifetime', product: { identifier: 'ginterest_lifetime', priceString: 'CA$12.99' } }, availablePackages: [] } }),
+    purchasePackage: async (a) => { window.__rc.calls.push(['buy', a.aPackage.identifier]); if (o.cancel) { const e = new Error('cancelled'); e.userCancelled = true; throw e; } return info(true); },
+    restorePurchases: async () => { window.__rc.calls.push(['restore']); return info(o.restore); } };
+  // The vendor bundle sets window.VinterestNative when gin.js loads: the fake plugin is put in its place whenever it is read.
+  let real; Object.defineProperty(window, 'VinterestNative', { get: () => Object.assign({}, real, { Purchases: P, StatusBar: null }), set: (v) => { real = v; }, configurable: true }); };
+const SELLING = { config: { billing: { ios: 'appl_test', android: 'goog_test' }, selling: true, stores: { ios: 'https://apps.apple.com/app/id1', android: 'https://play.google.com/store/apps/details?id=app.ginterest' } } };
+
+test('in the phone app the unlock is bought through the store: its price, a cancel, a purchase', async ({ page }) => {
+  await page.addInitScript(fakeStore, { cancel: true });
+  const { errors, calls } = await open(page, { api: SELLING, at: 'unlock' });
+  await expect(page.getByTestId('gin-unlock-price')).toHaveText('CA$12.99');
+  await expect(page.getByTestId('gin-unlock-go')).toHaveText('Unlock for CA$12.99');
+  await expect(page.getByTestId('gin-unlock')).not.toContainText('Prototype');
+  // Backing out of the store's sheet changes nothing and shows no error.
+  await page.getByTestId('gin-unlock-go').click();
+  await expect.poll(() => page.evaluate(() => window.__rc.calls.filter((c) => c[0] === 'buy').length)).toBe(1);
+  await expect(page.getByTestId('gin-unlock-error')).toHaveCount(0);
+  await expect(page.getByTestId('gin-unlock-go')).toBeVisible();
+  // Restore with nothing bought says so.
+  await page.getByTestId('gin-unlock-restore').click();
+  await expect(page.getByTestId('gin-unlock-error')).toContainText('No earlier purchase');
+  expect(await page.evaluate(() => window.__rc.calls[0])).toEqual(['configure', 'appl_test']);
+  expect(calls.some((c) => c.op === 'config')).toBe(true);
+  expect(real(errors)).toEqual([]);
+});
+
+test('a purchase unlocks, and one made before comes back when the app opens', async ({ page }) => {
+  await page.addInitScript(fakeStore, {});
+  await open(page, { api: SELLING, at: 'unlock' });
+  await page.getByTestId('gin-unlock-go').click();
+  await expect(page.getByTestId('gin-unlock')).toContainText("You're all set.");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gin_state_v1')).unlocked)).toBe(true);
+  // A fresh install on the same store account: the store already has it.
+  await page.evaluate(() => localStorage.clear());
+  await page.addInitScript(fakeStore, { owned: true });
+  await page.reload();
+  await expect(page.getByTestId('gin-unlock')).toContainText("You're all set.");
+});
+
+test('on the web, once the apps are selling, the unlock points at the stores and gives nothing away', async ({ page }) => {
+  await open(page, { api: SELLING, at: 'unlock' });
+  await expect(page.getByTestId('gin-unlock-stores')).toBeVisible();
+  await expect(page.getByTestId('gin-unlock-go')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/id1');
+  await expect(page.getByRole('link', { name: 'Google Play' })).toHaveAttribute('href', /play\.google\.com/);
 });

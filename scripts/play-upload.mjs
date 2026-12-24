@@ -10,7 +10,8 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
-const PACKAGE = JSON.parse(fs.readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8')).appId;
+// The app's package: capacitor.config.json's, unless the workflow names another app of ours (PLAY_PACKAGE: Ginterest's app.ginterest).
+const PACKAGE = (/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(process.env.PLAY_PACKAGE || '') && process.env.PLAY_PACKAGE) || JSON.parse(fs.readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8')).appId;
 const API = 'https://androidpublisher.googleapis.com';
 
 const b64url = (b) => Buffer.from(b).toString('base64url');

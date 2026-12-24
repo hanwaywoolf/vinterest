@@ -15,6 +15,18 @@ function _loadJSON(path){ return JSON.parse(_loadTextSync(path)); }
 
 /* The device. Never throws; `set` says whether the write was kept. A browser that blocks storage gets a memory copy
    for the visit, so the app still works and simply forgets on close. */
+/* The web app or the phone app (docs/ginterest-store.md). The same gin.js runs in both. In the Capacitor app the page is
+   bundled inside the app, so there is no server behind it: the Worker's /gin-api is called on the live site instead. */
+const GinPlatform = {
+  ORIGIN: 'https://gintrest.com',
+  native() { try { const c = window.Capacitor; return !!(c && typeof c.isNativePlatform === 'function' && c.isNativePlatform()); } catch (e) { return false; } },
+  name() { try { return this.native() ? window.Capacitor.getPlatform() : 'web'; } catch (e) { return 'web'; } },
+  /* A test names its own origin (window.GIN_API_ORIGIN, '' for the page's). */
+  api(path) { return this.native() ? (typeof window.GIN_API_ORIGIN === 'string' ? window.GIN_API_ORIGIN : this.ORIGIN) + path : path; },
+  /* The phone's status bar matches the app's dark top (Android's default is a white strip). */
+  statusBar() { if (!this.native()) return; const SB = (window.VinterestNative || {}).StatusBar; if (!SB) return; try { SB.setStyle({ style: 'DARK' }); } catch (e) {} try { SB.setBackgroundColor({ color: '#0a0f0e' }); } catch (e) {} },
+};
+
 const GinDevice = (() => {
   let real = null; try { real = window.localStorage; real.getItem('gin_x'); } catch (e) { real = null; }
   const mem = new Map();
