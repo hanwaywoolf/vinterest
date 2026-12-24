@@ -164,6 +164,10 @@ function cacheSplit(messages) {
 // is written by TEAM_DRAFT_MODEL, default Claude Sonnet 5.5, whatever TEAM_MODEL says. It can only make a call
 // cheaper, so the request may ask for it; the model itself still never comes from the request.
 const TEAM_DRAFT_DEFAULT = "claude-sonnet-5-5";
+// What each of Ginterest's functions reads on when no variable says otherwise: the quick model for text and single
+// labels, the stronger one for a shelf of bottles and for a label's second look (GIN_LABEL_BACKUP_MODEL; "off" for none).
+const GIN_MODEL_DEFAULTS = { gin_label: "claude-haiku-5-5", gin_shelf: "claude-sonnet-5-5", gin_menu: "claude-haiku-5-5", gin_search: "claude-haiku-5-5", gin_bottle: "claude-haiku-5-5" };
+const GIN_LABEL_BACKUP_DEFAULT = "claude-sonnet-5-5";
 const GIN_MODEL_VARS = { gin_label: "GIN_LABEL_MODEL", gin_shelf: "GIN_SHELF_MODEL", gin_menu: "GIN_MENU_MODEL", gin_search: "GIN_SEARCH_MODEL", gin_bottle: "GIN_BOTTLE_MODEL" };
 function modelFor(purpose, env, draft) {
   if (draft && /^team_/.test(purpose)) return env.TEAM_DRAFT_MODEL || TEAM_DRAFT_DEFAULT;
@@ -183,7 +187,8 @@ function modelFor(purpose, env, draft) {
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
   // Ginterest's readings run on their own models, so their cost is set apart from the wine app's: one variable per
   // function (GIN_MODEL_VARS), else GIN_MODEL for all of them (docs/ginterest-store.md "Which model reads what").
-  if (/^gin_/.test(purpose)) { const m = env[GIN_MODEL_VARS[purpose]] || env.GIN_MODEL; if (m) return m; }
+  // With none set, the mix in GIN_MODEL_DEFAULTS (Carey, 24 Dec 2026: try it on the live site).
+  if (/^gin_/.test(purpose)) return env[GIN_MODEL_VARS[purpose]] || env.GIN_MODEL || GIN_MODEL_DEFAULTS[purpose] || env.CLAUDE_MODEL || "claude-sonnet-4-6";
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
 }
 
@@ -1036,7 +1041,7 @@ async function handleGin(request, env) {
       // A second look (docs/ginterest-store.md "Which model reads what"): when GIN_LABEL_BACKUP_MODEL names a stronger
       // model, a reading the first one is unsure of (under GIN_LABEL_BACKUP_BELOW, default 85) or of a gin nobody has
       // catalogued yet (its flavour profile is about to be everyone's) is read again by it. If that fails, the first stands.
-      const first = modelFor("gin_label", env, false), backup = env.GIN_LABEL_BACKUP_MODEL, below = Math.min(100, Math.max(1, Number(env.GIN_LABEL_BACKUP_BELOW) || 85));
+      const first = modelFor("gin_label", env, false), backup = env.GIN_LABEL_BACKUP_MODEL === "off" ? null : env.GIN_LABEL_BACKUP_MODEL || (env.GIN_MODEL ? null : GIN_LABEL_BACKUP_DEFAULT), below = Math.min(100, Math.max(1, Number(env.GIN_LABEL_BACKUP_BELOW) || 85));
       let by = "first";
       if (backup && backup !== first && (c < below || !r.known)) {
         const was = c;
