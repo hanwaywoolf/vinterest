@@ -218,3 +218,31 @@ test('a typed search is never shared by itself, but is once the drinker keeps it
   expect(out[0].json).toEqual({ shared: true }); expect(out[1].status).toBe(403);
   expect(tables.gin_shared[0]).toMatchObject({ id: 'x-hedgerow-dry', source: 'search', how: 'confirmed' });
 });
+
+test('config: the stores\' RevenueCat keys and links come from variables, and nothing is on sale without them', async () => {
+  const worker = await loadWorker(), ask = async (env) => (await worker.fetch(new Request('https://gintrest.com/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://gintrest.com' }, body: JSON.stringify({ op: 'config' }) }), { ANTHROPIC_API_KEY: 'k', ...env }, { waitUntil() {} })).json();
+  expect(await ask({})).toEqual({ billing: null, selling: false, stores: { ios: null, android: null } });
+  expect(await ask({ GIN_REVENUECAT_IOS_KEY: 'appl_x', GIN_APP_STORE_URL: 'https://apps.apple.com/app/id1', GIN_PLAY_URL: 'https://evil.example/x' }))
+    .toEqual({ billing: { ios: 'appl_x', android: null }, selling: true, stores: { ios: 'https://apps.apple.com/app/id1', android: null } });
+  // The phone app's page has no Origin the Worker knows by name; Capacitor's are allowed.
+  const r = await worker.fetch(new Request('https://gintrest.com/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'capacitor://localhost' }, body: JSON.stringify({ op: 'config' }) }), { ANTHROPIC_API_KEY: 'k' }, { waitUntil() {} });
+  expect(r.status).toBe(200);
+});
+
+test('the phone app: its own id, the camera wording, a start page that finds its files, and both store workflows', async () => {
+  const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url'), ROOT = path.join(__dirname, '..');
+  const conf = JSON.parse(fs.readFileSync(path.join(ROOT, 'gin/native/capacitor.config.json'), 'utf8')), main = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
+  expect(conf.appId).toBe('app.ginterest'); expect(conf.appId).not.toBe(main.appId); expect(conf.appName).toBe('Ginterest');
+  expect(conf.vinterestNative.ios.infoPlist.NSCameraUsageDescription).toMatch(/gin/);
+  expect(conf.plugins).toContain('@revenuecat/purchases-capacitor');
+  const { ginStartPage } = await import(pathToFileURL(path.join(ROOT, 'scripts/native-config.mjs')).href);
+  const page = ginStartPage(fs.readFileSync(path.join(ROOT, 'gin/index.html'), 'utf8'));
+  expect(page).toContain('src="/gin/gin.js'); expect(page).toContain('href="/gin/gin.css'); expect(page).not.toContain('rel="manifest"');
+  for (const f of ['ios/AppIcon-1024.png', 'ios/splash-2732.png', 'android/ic_launcher-xxxhdpi.png', 'android/ic_launcher_foreground-mdpi.png', 'android/splash-land-hdpi.png', 'android/play-icon-512.png'])
+    expect(fs.existsSync(path.join(ROOT, 'gin/native', f)), f).toBe(true);
+  // The App Store refuses an icon with an alpha channel: colour type 2 is plain RGB.
+  expect(fs.readFileSync(path.join(ROOT, 'gin/native/ios/AppIcon-1024.png'))[25]).toBe(2);
+  const tf = fs.readFileSync(path.join(ROOT, '.github/workflows/gin-testflight.yml'), 'utf8'), play = fs.readFileSync(path.join(ROOT, '.github/workflows/gin-play.yml'), 'utf8');
+  expect(tf).toContain('native.mjs ios --gin'); expect(tf).toContain('APP_BUNDLE_ID: app.ginterest'); expect(tf).not.toMatch(/push:|pull_request:/);
+  expect(play).toContain('native.mjs android --gin'); expect(play).toContain('PLAY_PACKAGE: app.ginterest'); expect(play).not.toMatch(/push:|pull_request:/);
+});

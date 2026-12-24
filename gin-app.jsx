@@ -25,6 +25,7 @@ function GinApp() {
   // Everyone's shared gins and barcodes (GinCloud): on opening, and when the app comes back on screen.
   // Gins on the shelf still drawn as the plain bottle get their own sketch, a few a visit (GinCloud.sketch).
   React.useEffect(() => { const t = setTimeout(() => GinCloud.sketch([...GinShelf.gins(), ...GinCatalogue.all()]), 1500); return () => clearTimeout(t); }, []);
+  React.useEffect(() => { GinPlatform.statusBar(); GinBilling.start(); }, []); // the unlock's price and any earlier purchase (docs/ginterest-store.md)
   React.useEffect(() => { GinCloud.sync(); const on = () => { if (document.visibilityState === 'visible') GinCloud.sync(); }; document.addEventListener('visibilitychange', on); return () => document.removeEventListener('visibilitychange', on); }, []);
   React.useEffect(() => { const on = () => setRoute(ginRoute()); window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on); }, []);
   // A new screen opens at its top.

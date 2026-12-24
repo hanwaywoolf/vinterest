@@ -60,3 +60,12 @@ export const ENTITLEMENTS_PATH = 'App/App.entitlements';
 export function patchPbxproj(text) {
   return text.replace(/(\n(\t+)INFOPLIST_FILE = App\/Info\.plist;)(?!\n\t+CODE_SIGN_ENTITLEMENTS)/g, (m, line, tabs) => `${line}\n${tabs}CODE_SIGN_ENTITLEMENTS = ${ENTITLEMENTS_PATH};`);
 }
+
+/* Ginterest's start page in its phone app: dist/gin/index.html moved to the web folder's root, so what it named beside
+   itself (gin.js, gin.css, icon.svg) is named under /gin/. The web's "add to home screen" tags are dropped. */
+export function ginStartPage(html) {
+  const out = html.replace(/(src|href)="(gin\.js|gin\.css|icon\.svg)(\?[^"]*)?"/g, (m, attr, file, q) => `${attr}="/gin/${file}${q || ''}"`)
+    .replace(/<link rel="manifest"[^>]*>\n?/, '');
+  if (!out.includes('src="/gin/gin.js')) throw new Error('gin/index.html: gin.js tag not found');
+  return out;
+}

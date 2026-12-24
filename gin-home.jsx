@@ -53,12 +53,26 @@ function GinHome({ go, ui }) {
 
 /* ---------- the one-time unlock ---------- */
 function GinUnlock({ back, ui }) {
-  const P = GinShelf.PLAN;
+  const P = GinShelf.PLAN, [, bump] = React.useReducer((n) => n + 1, 0);
+  const [offer, setOffer] = React.useState(null), [busy, setBusy] = React.useState(false), [err, setErr] = React.useState('');
+  const can = GinBilling.available(), selling = GinBilling.selling(), stores = GinBilling.stores();
+  React.useEffect(() => { const a = GinBilling.subscribe(bump), b = GinShelf.subscribe(bump); return () => { a(); b(); }; }, []);
+  React.useEffect(() => { let on = true; if (can) GinBilling.offer().then((o) => { if (on) setOffer(o); }); return () => { on = false; }; }, [can]);
+  const run = async (what) => { setBusy(true); setErr(''); const r = await what(); setBusy(false); if (r.ok) ui.toast('Lifetime access unlocked'); else if (!r.cancelled) setErr(r.error); };
+  const price = (offer && offer.price) || P.price;
   return <div data-testid="gin-unlock"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header>
     <div className="unlock"><div className="unlock-logo"><GinLogo height={34}/></div>
-      {GinShelf.unlocked() ? <><h1>You're all set.</h1><p className="muted">Lifetime access is unlocked on this device.</p></> : <><h1>Lifetime access<br/><em>{P.price}</em></h1><p className="muted">{P.priceNote}</p></>}
+      {GinShelf.unlocked() ? <><h1>You're all set.</h1><p className="muted">Lifetime access is unlocked.</p></> : <><h1>Lifetime access{(can || !selling) && <><br/><em data-testid="gin-unlock-price">{price}</em></>}</h1><p className="muted">{P.priceNote}</p></>}
       <ul className="feat"><li>Unlimited bottles on your shelf <span>(free: {P.freeShelf})</span></li><li>Unlimited bar-menu scans <span>(free: {P.freeMenuScans})</span></li><li>Label and barcode scanning</li><li>Palate matching and collection gaps</li><li>Botanical and style guide</li></ul>
-      {!GinShelf.unlocked() && <><button className="btn primary wide" data-testid="gin-unlock-go" onClick={() => { GinShelf.unlock(); ui.toast('Lifetime access unlocked'); }}>Unlock for {P.price}</button><p className="muted small center">Prototype: this unlocks without payment.</p></>}</div>
+      {!GinShelf.unlocked() && (can ? <>
+          <button className="btn primary wide" data-testid="gin-unlock-go" disabled={busy || !offer} onClick={() => run(() => GinBilling.buy(offer))}>{busy ? 'One moment…' : offer ? `Unlock for ${price}` : 'Loading the price…'}</button>
+          <button className="link center" data-testid="gin-unlock-restore" disabled={busy} onClick={() => run(() => GinBilling.restore())}>Restore purchase</button>
+          {err && <p className="err" role="alert" data-testid="gin-unlock-error">{err}</p>}
+          <p className="muted small center">One payment through {GinPlatform.name() === 'ios' ? 'the App Store' : 'Google Play'}. It stays yours on any phone signed in to the same store account.</p></>
+        : selling ? <>
+          <p className="muted center" data-testid="gin-unlock-stores">Lifetime access is bought in the Ginterest app. Sign in there and here with the same email and it unlocks on both.</p>
+          <div className="unlock-stores">{stores.ios && <a className="btn primary sm" href={stores.ios} target="_blank" rel="noopener">App Store</a>}{stores.android && <a className="btn primary sm" href={stores.android} target="_blank" rel="noopener">Google Play</a>}</div></>
+        : <><button className="btn primary wide" data-testid="gin-unlock-go" onClick={() => { GinShelf.unlock(); ui.toast('Lifetime access unlocked'); }}>Unlock for {P.price}</button><p className="muted small center">Prototype: this unlocks without payment.</p></>)}</div>
   </div>;
 }
 

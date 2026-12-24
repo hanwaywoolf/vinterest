@@ -9,7 +9,7 @@ const GinCloud = (() => {
 
   async function call(body) {
     let r;
-    try { r = await fetch('/gin-api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
+    try { r = await fetch(GinPlatform.api('/gin-api'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
     catch (e) { throw new Error("Couldn't reach Ginterest. Check your connection and try again."); }
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok) throw new Error((j && j.error) || `Ginterest couldn't answer just now (${r.status}).`);
@@ -19,6 +19,8 @@ const GinCloud = (() => {
   const fix = (g) => (g && g.id && !/^x-/.test(g.id) && GinCatalogue.shipped(g.id)) || GinScan.clean(g);
 
   return {
+    /* What the server says about selling the unlock: the stores' public RevenueCat keys and the store links. */
+    config: () => call({ op: 'config' }),
     gins: () => shared.gins,
     /* The gin everyone's scans have tied to a barcode, or null. */
     knownBarcode: (code) => shared.barcodes[code] || null,
@@ -74,7 +76,7 @@ const GinReview = (() => {
   const basic = (c) => { const b = new TextEncoder().encode(c.user + ':' + c.pass); let s = ''; b.forEach((x) => { s += String.fromCharCode(x); }); return 'Basic ' + btoa(s); };
   async function call(body, c) {
     c = c || cred(); if (!c) throw Object.assign(new Error('Sign in first.'), { status: 401 });
-    let r; try { r = await fetch('/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', authorization: basic(c) }, body: JSON.stringify(body) }); }
+    let r; try { r = await fetch(GinPlatform.api('/gin-api'), { method: 'POST', headers: { 'content-type': 'application/json', authorization: basic(c) }, body: JSON.stringify(body) }); }
     catch (e) { throw Object.assign(new Error("Ginterest can't be reached just now."), { status: 0 }); }
     let j = null; try { j = await r.json(); } catch (e) {}
     if (r.status === 404) throw Object.assign(new Error("Reviewing isn't set up here."), { status: 404 });

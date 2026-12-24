@@ -180,6 +180,8 @@ function modelFor(purpose, env, draft) {
   if (purpose === "retail_questions" || purpose === "retail_qcheck") return env.RETAIL_QUESTIONS_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
+  // Ginterest's readings can run on their own model (GIN_MODEL), so their cost is set apart from the wine app's (docs/ginterest-store.md "What a drinker costs").
+  if (env.GIN_MODEL && /^gin_/.test(purpose)) return env.GIN_MODEL;
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
 }
 
@@ -802,6 +804,7 @@ async function storePlace(q, postal, country) {
      search {query}       a gin typed by name -> {gin, known, confidence} (never shared: typing isn't a scan)
      barcode {code}       a barcode -> the gin tied to it, else Open Food Facts' product name identified by Claude,
                           shared with its barcode when confident
+     config               the stores' RevenueCat keys and links, for selling the unlock
      confirm {gin, ticket}  a drinker kept a new gin a scan read: it joins everyone's catalogue, with what added it
      bottle {name}        how that gin's bottle looks, for the app to draw; kept on a shared gin that has none
      review_edit, review_redraw   for the same people: correct a shared gin's details; sketch its bottle again
@@ -1012,6 +1015,12 @@ async function handleGin(request, env) {
   }
 
   try {
+    // Selling the unlock (docs/ginterest-store.md): the stores' public RevenueCat SDK keys for the phone apps, and the
+    // store links the web app sends people to once it is on sale. Variables, so they change without an app update.
+    if (b.op === "config") {
+      const ios = env.GIN_REVENUECAT_IOS_KEY || null, android = env.GIN_REVENUECAT_ANDROID_KEY || null, ok = (u) => (/^https:\/\/(apps\.apple\.com|play\.google\.com)\//.test(u || "") ? u : null);
+      return json(200, { billing: ios || android ? { ios, android } : null, selling: !!(ios || android), stores: { ios: ok(env.GIN_APP_STORE_URL), android: ok(env.GIN_PLAY_URL) } });
+    }
     if (b.op === "catalogue") {
       const k = await known();
       let barcodes = [];

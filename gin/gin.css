@@ -609,3 +609,7 @@ body[data-route=story] #view { padding: 0; max-width: none; }
 .edit textarea { min-height: 64px; resize: vertical; }
 .edit-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .edit-axes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+/* The web's unlock, once the apps sell it: the two stores side by side (docs/ginterest-store.md). */
+.unlock-stores { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.unlock-stores a { text-decoration: none; }
