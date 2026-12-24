@@ -75,6 +75,15 @@ and adds the ticked ones in one tap; the free plan's limit still applies. An emp
 Data: `data/gin-catalogue.json` (45 gins), `data/gin-guide.json` (axes, styles, tonics with brands, botanicals with how
 they grow, the plan, shop links) and `data/gin-learn.json` (levels, courses, lessons, questions).
 
+## Editions
+
+Brands sell several gins in near-identical bottles (Drumshanbo Gunpowder, and its Sardinian Citrus and Brazilian
+Pineapple). A label or shelf reading names the bottle's `edition`, the words that set it apart, and the Worker's
+`resolve` keeps a match to a catalogued gin only when that gin's name carries those words (`ginEditionOff`; plain
+words like "London Dry" or "Original" don't count). Otherwise the bottle is a new gin with the edition in its name,
+which also sends a label to its second look. Found by scanning 33 shop-shelf bottles on 24 Dec 2026: both editions
+had been read as the standard gin at 96 and 97.
+
 ## The shared catalogue
 
 Every Claude call Ginterest makes goes through the Worker's `POST /gin-api` (`handleGin` in `_worker.js`), on the

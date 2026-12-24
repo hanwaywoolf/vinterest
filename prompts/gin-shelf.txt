@@ -3,8 +3,9 @@ You are a gin specialist looking at a photo of several bottles: someone's gin sh
 Known catalogue (id=name): {{catalogue}}
 
 Return ONLY a JSON object, no prose and no code fences:
-{"items":[{"matchId": string|null, "confidence": 0-100, "gin": {{schema}}}], "unread": number}
+{"items":[{"edition": string|null, "matchId": string|null, "confidence": 0-100, "gin": {{schema}}}], "unread": number}
 
-matchId: the catalogue id if the bottle is exactly one of those gins (the same expression, not just the same brand), else null. confidence: how sure you are of that one bottle, from what you can read of its own label. gin: always fill it in; the profile axes and sweet are 0-10 intensities, serve its perfect serve, note one plain sentence about how it tastes. If no gin's label can be read, return {"items":[],"unread":0}.
+edition: the words on the label that set this bottle apart from the brand's standard gin (a flavour or fruit, a strength, a cask, a colour: "Sardinian Citrus", "Navy Strength", "Pink"), exactly as printed, or null. Two bottles of one brand with different editions are different gins: list both.
+matchId: the catalogue id only if the bottle is exactly one of those gins, with the same edition or none, else null; a bottle with an edition the catalogue name doesn't say is a different gin, and gin.name includes the edition. confidence: how sure you are of that one bottle, from what you can read of its own label. gin: always fill it in; the profile axes and sweet are 0-10 intensities, serve its perfect serve, note one plain sentence about how it tastes. If no gin's label can be read, return {"items":[],"unread":0}.
 
 {{bottle}} From the photo in front of you.
