@@ -844,6 +844,13 @@ function ginBottle(b) {
 }
 
 /* A gin from Claude made safe to keep and show: every field typed and bounded. */
+/* True when a label's edition says something the gin's name doesn't: a telling word of it (not "gin", "dry", "edition"…) is missing from the name. */
+const GIN_EDITION_PLAIN = new Set(["gin", "the", "and", "with", "edition", "editions", "flavour", "flavoured", "flavor", "flavored", "infused", "distilled", "dry", "london", "original", "classic", "premium", "small", "batch", "craft", "handcrafted", "release", "limited", "signature", "botanical", "botanicals", "natural", "finest", "spirit", "spirits"]);
+function ginEditionOff(edition, name) {
+  const words = (v) => ginFold(String(v || "")).split(" ").filter((w) => w.length >= 3 || /^\d+$/.test(w));
+  const have = new Set(words(name));
+  return words(String(edition || "").slice(0, 80)).some((w) => !GIN_EDITION_PLAIN.has(w) && !have.has(w));
+}
 function ginClean(o, fallback) {
   o = o && typeof o === "object" ? o : {};
   const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
@@ -910,9 +917,17 @@ async function handleGin(request, env) {
     return { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } };
   };
   const confidence = (c) => { const n = Number(c); return Math.round(Math.max(0, Math.min(100, n <= 1 ? n * 100 : n))) || 0; };
+  // A reading matched to a catalogued gin stands only if it is that same expression. The reading names the label's
+  // edition (the flavour, cask, strength or colour that sets it apart: "Sardinian Citrus", "Navy Strength"); when
+  // the matched gin's name doesn't carry it, the bottle is a different gin of the same brand and is kept as a new one.
   const resolve = (k, o) => {
     let gin = o.matchId ? k.byId(String(o.matchId)) : null;
     if (!gin && o.gin && o.gin.name) gin = k.byName(o.gin.name);
+    if (gin && ginEditionOff(o.edition, gin.name)) {
+      const base = o.gin && o.gin.name ? String(o.gin.name) : gin.name, name = ginEditionOff(o.edition, base) ? `${base} ${String(o.edition).replace(/\s+/g, " ").trim()}`.slice(0, 80) : base;
+      const other = k.byName(name); if (other) return { gin: other, known: true };
+      return { gin: ginClean({ ...(o.gin || {}), name }), known: false, variant: true };
+    }
     return gin ? { gin, known: true } : { gin: ginClean(o.gin), known: false };
   };
   const strong = (g, c) => c >= GIN_SHARE_CONFIDENCE && g.name && !/unknown/i.test(g.name) && g.distillery && g.botanicals.length >= 2 && Math.max(...GIN_AXES.map((a) => g.profile[a])) >= 5;

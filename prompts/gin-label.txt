@@ -3,9 +3,10 @@ You are a gin specialist. Identify the gin in this photo of a bottle or its labe
 Known catalogue (id=name): {{catalogue}}
 
 Return ONLY a JSON object, no prose and no code fences:
-{"matchId": string|null, "confidence": 0-100, "barcode": string|null, "gin": {{schema}}}
+{"edition": string|null, "matchId": string|null, "confidence": 0-100, "barcode": string|null, "gin": {{schema}}}
 
-matchId: the catalogue id if this is exactly one of those gins (the same expression, not just the same brand), else null.
-gin: always fill it in, even when matched. The profile axes and sweet are 0-10 intensities. serve is the brand's recommended perfect serve if it has one, else the classic serve for its style. note: one plain sentence about how it tastes. Never invent a gin: if you can't read enough to know, give your best guess and a confidence under 40.
+edition: read this first. Many brands sell several gins in near-identical bottles, told apart by a line on the label: a flavour or fruit ("Sardinian Citrus", "Brazilian Pineapple", "Wild Berry", "Pink"), a strength ("Navy Strength"), a cask, a season or a place. Give those words exactly as printed, or null when the label has none and this is the brand's standard gin. Liquid of an unusual colour for the brand is a sign there is one.
+matchId: the catalogue id only if this is exactly one of those gins: the same expression, with the same edition or none. A bottle with an edition the catalogue name doesn't say is a DIFFERENT gin: matchId null, and gin.name includes the edition.
+gin: always fill it in, even when matched, for this exact edition and not the brand's standard gin. The profile axes and sweet are 0-10 intensities. serve is the brand's recommended perfect serve if it has one, else the classic serve for its style. note: one plain sentence about how it tastes. Never invent a gin: if you can't read enough to know, give your best guess and a confidence under 40.
 
 {{bottle}} From the photo in front of you.

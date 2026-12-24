@@ -292,3 +292,31 @@ test('a label the first model is unsure of, or a gin nobody has catalogued, gets
   r = await run({ claude: { matchId: 'hendricks', confidence: 40 }, vars: { GIN_MODEL: 'claude-sonnet-5-5', GIN_LABEL_BACKUP_MODEL: 'claude-sonnet-5-5' } }, label);
   expect(r.sent.length).toBe(1);
 });
+
+test('a flavoured or named edition of a catalogued brand is its own gin, never the standard one', async () => {
+  const label = [{ op: 'label', image: IMAGE }], base = 'Drumshanbo Gunpowder Irish Gin', vars = { GIN_LABEL_BACKUP_MODEL: 'off' };
+  // The first model matched the brand and named the edition: the match is dropped and the gin is new, with the edition in its name.
+  let r = await run({ claude: { edition: 'Sardinian Citrus', matchId: 'drumshanbo', confidence: 96, gin: { ...HEDGEROW, name: base } }, vars }, label);
+  expect(r.out[0].json).toMatchObject({ known: false, gin: { id: 'x-drumshanbo-gunpowder-irish-gin-sardinian-citrus', name: base + ' Sardinian Citrus' } });
+  // The same when the model gave no id but the standard gin's name.
+  r = await run({ claude: { edition: 'with Brazilian Pineapple', matchId: null, confidence: 96, gin: { ...HEDGEROW, name: base } }, vars }, label);
+  expect(r.out[0].json).toMatchObject({ known: false, gin: { name: base + ' with Brazilian Pineapple' } });
+  // A name that already says the edition is left as it is.
+  r = await run({ claude: { edition: 'Sardinian Citrus', matchId: 'drumshanbo', confidence: 96, gin: { ...HEDGEROW, name: 'Drumshanbo Gunpowder Irish Gin Sardinian Citrus' } }, vars }, label);
+  expect(r.out[0].json.gin.name).toBe('Drumshanbo Gunpowder Irish Gin Sardinian Citrus');
+  // No edition, or one that says nothing new ("London Dry Gin", words the name has): the match stands.
+  for (const edition of [null, '', 'London Dry Gin', 'Gunpowder Irish Gin', 'Original'])
+    expect((await run({ claude: { edition, matchId: 'drumshanbo', confidence: 96, gin: { ...HEDGEROW, name: base } }, vars }, label)).out[0].json).toMatchObject({ known: true, gin: { id: 'drumshanbo' } });
+  // An edition already shared is found, not added twice.
+  const citrus = { ...HEDGEROW, id: 'x-drumshanbo-gunpowder-irish-gin-sardinian-citrus', name: base + ' Sardinian Citrus', status: 'live', scans: 1 };
+  r = await run({ claude: { edition: 'Sardinian Citrus', matchId: 'drumshanbo', confidence: 96, gin: { ...HEDGEROW, name: base } }, shared: [citrus], vars }, label);
+  expect(r.out[0].json).toMatchObject({ known: true, gin: { id: citrus.id } });
+  // With the backup on, an edition is a new gin, so the stronger model reads it too.
+  r = await run({ claude: { edition: 'Sardinian Citrus', matchId: 'drumshanbo', confidence: 96, gin: { ...HEDGEROW, name: base } }, vars: { GIN_LABEL_MODEL: 'claude-haiku-5-5', GIN_LABEL_BACKUP_MODEL: 'claude-sonnet-5-5' } }, label);
+  expect(r.sent.map((q) => q.model)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5']);
+  // A shelf: the two editions and the standard gin are three gins.
+  r = await run({ claude: { items: [{ edition: null, matchId: 'drumshanbo', confidence: 95, gin: { ...HEDGEROW, name: base } }, { edition: 'Sardinian Citrus', matchId: 'drumshanbo', confidence: 95, gin: { ...HEDGEROW, name: base } }, { edition: 'Brazilian Pineapple', matchId: 'drumshanbo', confidence: 95, gin: { ...HEDGEROW, name: base } }], unread: 0 } }, [{ op: 'shelf', image: IMAGE }]);
+  expect(r.out[0].json.items.map((i) => i.gin.name)).toEqual([base, base + ' Sardinian Citrus', base + ' Brazilian Pineapple']);
+  // The prompt asks for the edition.
+  expect(r.sent[0].messages[0].content[1].text).toContain('"edition"');
+});
