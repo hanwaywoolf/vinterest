@@ -1092,6 +1092,7 @@ test.describe('The Santa tracker (/santa/)', () => {
   test('the parents\' link goes to /get', async ({ page }) => {
     await open(page, '2026-12-24T12:40:00Z');
     await expect(page.locator('#top')).toContainText('For parents wrapping presents late at night');
+    await expect(page.locator('#top')).toContainText('wine app, 18+');
     await expect(page.locator('#top a')).toHaveAttribute('href', '/get');
   });
 });
