@@ -71,7 +71,7 @@ secrets.
 | `GIN_REVENUECAT_ANDROID_KEY` | RevenueCat's public Android key. |
 | `GIN_APP_STORE_URL` | The App Store page, once live. The web's unlock screen links to it. |
 | `GIN_PLAY_URL` | The Play page, once live. |
-| `GIN_MODEL` | Optional: the model Ginterest's readings run on (see below). Default: `CLAUDE_MODEL`. |
+| `GIN_MODEL` and the per-function ones | Optional: which model reads what ("Which model reads what" below). Default: `CLAUDE_MODEL`. |
 
 Public keys, so ordinary variables. They reach the app through `/gin-api`, so changing them needs no app update.
 
@@ -80,6 +80,33 @@ Public keys, so ordinary variables. They reach the app through `/gin-api`, so ch
 - iPhone: a sandbox Apple ID on the TestFlight build. Buy, delete the app, reinstall, Restore purchase.
 - Android: a licence tester on the internal track. The same.
 - RevenueCat's customer page should show the purchase and the `unlock` entitlement.
+
+## Which model reads what
+
+Each function can run on its own model, so the cheap model does the easy reading and the stronger one is kept for
+where a wrong answer hurts. A function uses its own variable, else `GIN_MODEL`, else the wine app's `CLAUDE_MODEL`.
+
+| Variable | Function | Suggested start | Why |
+|---|---|---|---|
+| `GIN_SEARCH_MODEL` | A typed search, a new barcode | `claude-haiku-5-5` | Text only, and the drinker confirms it |
+| `GIN_BOTTLE_MODEL` | A bottle sketch | `claude-haiku-5-5` | Low stakes, once per gin, redrawn from the review screen |
+| `GIN_LABEL_MODEL` | A label | `claude-haiku-5-5`, with the backup below | Usually one clear label |
+| `GIN_MENU_MODEL` | A bar menu | `claude-haiku-5-5` after a trial | Copying print; small type and long lists are the risk |
+| `GIN_SHELF_MODEL` | A shelf of bottles | a Sonnet | Small, angled, half-hidden labels; also the rarest scan |
+
+The suggestions are judgement, not test results: compare real photos on a preview before setting them in Production
+(set the variables for the Preview environment only, and push to rebuild the preview).
+
+**The label's second look.** With `GIN_LABEL_BACKUP_MODEL` set to a stronger model, a label is read again by it when
+the first reading's confidence is under `GIN_LABEL_BACKUP_BELOW` (default 85), or when the gin is one nobody has
+catalogued yet, since its flavour profile and serve are about to be shared with everyone. The second answer is the one
+used; if the second reading fails, the first stands. As the shared catalogue fills, fewer labels need it. Each second
+look writes a line to the Worker's log (`"gin":"label_backup"`, both models, both confidences), and the answer says
+`by: "first"` or `"backup"`. Cloudflare keeps those logs only while they are being watched, so counting how often it
+happens over a week needs a table, which goes with counting readings per account.
+
+With labels on Haiku and perhaps one in five read twice, shelves on a Sonnet and the rest on Haiku, a keen drinker's
+year is roughly US$0.80, against US$3.90 all on Sonnet 5.x and US$0.19 all on Haiku.
 
 ## The price
 

@@ -15,11 +15,12 @@ const IMAGE = 'data:image/jpeg;base64,' + Buffer.from('not really a jpeg').toStr
 
 /* Runs requests against the Worker. Claude answers `claude` (an object to send as its JSON); the database is a small
    in-memory stand-in for the two tables; Open Food Facts answers `off`. */
-async function run({ claude, db = true, shared = [], barcodes = [], off = null, offSearch = null, users = null, auth = null }, bodies) {
+async function run({ claude, db = true, shared = [], barcodes = [], off = null, offSearch = null, users = null, auth = null, vars = {} }, bodies) {
   const worker = await loadWorker(), realFetch = global.fetch, sent = [], tables = { gin_shared: [...shared], gin_barcodes: [...barcodes] };
   global.fetch = async (url, init = {}) => {
     url = String(url);
-    if (url.startsWith('https://api.anthropic.com')) { sent.push(JSON.parse(init.body)); return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(claude) }] }), { status: 200 }); }
+    if (url.startsWith('https://api.anthropic.com')) { const q = JSON.parse(init.body); sent.push(q); const a = typeof claude === 'function' ? claude(q) : claude; if (a === null) return new Response(JSON.stringify({ error: { message: 'down' } }), { status: 500 });
+      return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(a) }] }), { status: 200 }); }
     if (url.includes('openfoodfacts.org/cgi/search.pl')) return new Response(JSON.stringify({ products: offSearch || [] }), { status: 200 });
     if (url.startsWith('https://images.openfoodfacts.org/')) return new Response(new Uint8Array(900).fill(7), { status: 200, headers: { 'content-type': 'image/jpeg' } });
     if (url.startsWith('https://world.openfoodfacts.org')) return new Response(JSON.stringify(off ? { status: 1, product: off } : { status: 0 }), { status: 200 });
@@ -31,7 +32,7 @@ async function run({ claude, db = true, shared = [], barcodes = [], off = null, 
     throw new Error('unexpected fetch ' + url);
   };
   const ASSETS = { fetch: async (req) => { const p = path.join(ROOT, new URL(req.url).pathname); return fs.existsSync(p) ? new Response(fs.readFileSync(p, 'utf8')) : new Response('', { status: 404 }); } };
-  const env = { ANTHROPIC_API_KEY: 'k', ASSETS, ...(users ? { AGENCY_USERS: JSON.stringify(users) } : {}), ...(db ? { SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 's' } : {}) }, out = [];
+  const env = { ANTHROPIC_API_KEY: 'k', ASSETS, ...vars, ...(users ? { AGENCY_USERS: JSON.stringify(users) } : {}), ...(db ? { SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 's' } : {}) }, out = [];
   try {
     for (const b of bodies) { const r = await worker.fetch(new Request('https://vinterest.pages.dev/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(b) }), env, { waitUntil() {} }); out.push({ status: r.status, json: await r.json() }); }
   } finally { global.fetch = realFetch; }
@@ -245,4 +246,42 @@ test('the phone app: its own id, the camera wording, a start page that finds its
   const tf = fs.readFileSync(path.join(ROOT, '.github/workflows/gin-testflight.yml'), 'utf8'), play = fs.readFileSync(path.join(ROOT, '.github/workflows/gin-play.yml'), 'utf8');
   expect(tf).toContain('native.mjs ios --gin'); expect(tf).toContain('APP_BUNDLE_ID: app.ginterest'); expect(tf).not.toMatch(/push:|pull_request:/);
   expect(play).toContain('native.mjs android --gin'); expect(play).toContain('PLAY_PACKAGE: app.ginterest'); expect(play).not.toMatch(/push:|pull_request:/);
+});
+
+test('each function reads on its own model: its variable, else GIN_MODEL, else the wine app\'s', async () => {
+  const ops = [{ op: 'label', image: IMAGE }, { op: 'shelf', image: IMAGE }, { op: 'menu', image: IMAGE }, { op: 'search', q: 'hedgerow' }, { op: 'bottle', name: 'Hedgerow Dry' }];
+  const claude = { matchId: 'hendricks', confidence: 95, items: [] }; // an answer every function can take
+  const models = async (vars) => (await run({ claude, vars }, ops)).sent.map((q) => q.model);
+  expect(new Set(await models({}))).toEqual(new Set(['claude-sonnet-4-6']));
+  expect(new Set(await models({ GIN_MODEL: 'claude-haiku-5-5' }))).toEqual(new Set(['claude-haiku-5-5']));
+  const mixed = await models({ GIN_MODEL: 'claude-haiku-5-5', GIN_SHELF_MODEL: 'claude-sonnet-5-5', CLAUDE_MODEL: 'claude-opus-5-5' });
+  expect(mixed[0]).toBe('claude-haiku-5-5'); expect(mixed[1]).toBe('claude-sonnet-5-5'); expect(mixed.slice(2).every((m) => m === 'claude-haiku-5-5')).toBe(true);
+  // Haiku reads without thinking, which would be billed as output.
+  const { sent } = await run({ claude, vars: { GIN_LABEL_MODEL: 'claude-haiku-5-5' } }, [ops[0]]);
+  expect(sent[0].thinking).toEqual({ type: 'disabled' });
+});
+
+test('a label the first model is unsure of, or a gin nobody has catalogued, gets a second look from the backup model', async () => {
+  const vars = { GIN_LABEL_MODEL: 'claude-haiku-5-5', GIN_LABEL_BACKUP_MODEL: 'claude-sonnet-5-5' }, label = [{ op: 'label', image: IMAGE }];
+  // Sure of a gin in the catalogue: one reading, on the first model.
+  let r = await run({ claude: { matchId: 'hendricks', confidence: 95 }, vars }, label);
+  expect(r.sent.map((q) => q.model)).toEqual(['claude-haiku-5-5']); expect(r.out[0].json).toMatchObject({ known: true, by: 'first' });
+  // Unsure: the backup reads the same photo and prompt, and its answer is the one that counts.
+  r = await run({ claude: (q) => (/haiku/.test(q.model) ? { matchId: 'hendricks', confidence: 60 } : { matchId: 'tanqueray', confidence: 93 }), vars }, label);
+  expect(r.sent.map((q) => q.model)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5']);
+  expect(r.sent[1].messages).toEqual(r.sent[0].messages);
+  expect(r.out[0].json).toMatchObject({ known: true, confidence: 93, by: 'backup', gin: { id: 'tanqueray' } });
+  // A new gin, however sure: the profile that is shared with everyone is the backup's.
+  r = await run({ claude: (q) => ({ matchId: null, confidence: 96, gin: { ...HEDGEROW, note: /haiku/.test(q.model) ? 'First.' : 'Second.' } }), vars }, label);
+  expect(r.sent.length).toBe(2); expect(r.out[0].json).toMatchObject({ shared: true, by: 'backup' }); expect(r.tables.gin_shared[0].note).toBe('Second.');
+  // The threshold is a variable; the backup failing leaves the first reading standing.
+  r = await run({ claude: { matchId: 'hendricks', confidence: 88 }, vars: { ...vars, GIN_LABEL_BACKUP_BELOW: '90' } }, label);
+  expect(r.sent.length).toBe(2);
+  r = await run({ claude: (q) => (/haiku/.test(q.model) ? { matchId: 'hendricks', confidence: 50 } : null), vars }, label);
+  expect(r.out[0].status).toBe(200); expect(r.out[0].json).toMatchObject({ confidence: 50, by: 'first_backup_failed', gin: { id: 'hendricks' } });
+  // No backup named, or the same model: never a second reading.
+  r = await run({ claude: { matchId: 'hendricks', confidence: 40 }, vars: { GIN_LABEL_MODEL: 'claude-haiku-5-5' } }, label);
+  expect(r.sent.length).toBe(1);
+  r = await run({ claude: { matchId: 'hendricks', confidence: 40 }, vars: { GIN_MODEL: 'claude-sonnet-5-5', GIN_LABEL_BACKUP_MODEL: 'claude-sonnet-5-5' } }, label);
+  expect(r.sent.length).toBe(1);
 });

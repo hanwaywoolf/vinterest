@@ -164,6 +164,7 @@ function cacheSplit(messages) {
 // is written by TEAM_DRAFT_MODEL, default Claude Sonnet 5.5, whatever TEAM_MODEL says. It can only make a call
 // cheaper, so the request may ask for it; the model itself still never comes from the request.
 const TEAM_DRAFT_DEFAULT = "claude-sonnet-5-5";
+const GIN_MODEL_VARS = { gin_label: "GIN_LABEL_MODEL", gin_shelf: "GIN_SHELF_MODEL", gin_menu: "GIN_MENU_MODEL", gin_search: "GIN_SEARCH_MODEL", gin_bottle: "GIN_BOTTLE_MODEL" };
 function modelFor(purpose, env, draft) {
   if (draft && /^team_/.test(purpose)) return env.TEAM_DRAFT_MODEL || TEAM_DRAFT_DEFAULT;
   if (draft && /^seller_/.test(purpose)) return env.SELLER_DRAFT_MODEL || env.TEAM_DRAFT_MODEL || TEAM_DRAFT_DEFAULT;
@@ -180,8 +181,9 @@ function modelFor(purpose, env, draft) {
   if (purpose === "retail_questions" || purpose === "retail_qcheck") return env.RETAIL_QUESTIONS_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
-  // Ginterest's readings can run on their own model (GIN_MODEL), so their cost is set apart from the wine app's (docs/ginterest-store.md "What a drinker costs").
-  if (env.GIN_MODEL && /^gin_/.test(purpose)) return env.GIN_MODEL;
+  // Ginterest's readings run on their own models, so their cost is set apart from the wine app's: one variable per
+  // function (GIN_MODEL_VARS), else GIN_MODEL for all of them (docs/ginterest-store.md "Which model reads what").
+  if (/^gin_/.test(purpose)) { const m = env[GIN_MODEL_VARS[purpose]] || env.GIN_MODEL; if (m) return m; }
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
 }
 
@@ -860,8 +862,8 @@ async function ginAsset(env, request, rel) {
 }
 
 /* One Claude call for Ginterest, on the model and settings its purpose gets everywhere else (modelFor, modelOptions). */
-async function ginAsk(env, purpose, content) {
-  const model = modelFor(purpose, env, false), opts = modelOptions(model, purpose, env, false);
+async function ginAsk(env, purpose, content, as) {
+  const model = as || modelFor(purpose, env, false), opts = modelOptions(model, purpose, env, false);
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", ...(opts.betas.length ? { "anthropic-beta": opts.betas.join(",") } : {}) },
@@ -1029,11 +1031,22 @@ async function handleGin(request, env) {
     }
     if (b.op === "label") {
       const k = await known(), img = image();
-      const o = await ginAsk(env, "gin_label", [img, { type: "text", text: await prompt("prompts/gin-label.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }]);
-      const c = confidence(o.confidence), r = resolve(k, o), code = o.barcode ? String(o.barcode).replace(/\D/g, "") : null;
+      const content = [img, { type: "text", text: await prompt("prompts/gin-label.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }];
+      let o = await ginAsk(env, "gin_label", content), c = confidence(o.confidence), r = resolve(k, o);
+      // A second look (docs/ginterest-store.md "Which model reads what"): when GIN_LABEL_BACKUP_MODEL names a stronger
+      // model, a reading the first one is unsure of (under GIN_LABEL_BACKUP_BELOW, default 85) or of a gin nobody has
+      // catalogued yet (its flavour profile is about to be everyone's) is read again by it. If that fails, the first stands.
+      const first = modelFor("gin_label", env, false), backup = env.GIN_LABEL_BACKUP_MODEL, below = Math.min(100, Math.max(1, Number(env.GIN_LABEL_BACKUP_BELOW) || 85));
+      let by = "first";
+      if (backup && backup !== first && (c < below || !r.known)) {
+        const was = c;
+        try { const o2 = await ginAsk(env, "gin_label", content, backup); o = o2; c = confidence(o.confidence); r = resolve(k, o); by = "backup"; } catch (e) { by = "first_backup_failed"; }
+        console.log(JSON.stringify({ gin: "label_backup", first, backup, firstConfidence: was, confidence: c, known: r.known, by }));
+      }
+      const code = o.barcode ? String(o.barcode).replace(/\D/g, "") : null;
       const shared = !r.known && await share(k, r.gin, c, "label");
       if (code && (r.known || shared)) await tieBarcode(code, r.gin.id, c);
-      return json(200, { ...r, confidence: c, barcode: code || null, shared, ...(!r.known && !shared ? { ticket: await sign("label", c, r.gin, code) } : {}) });
+      return json(200, { ...r, confidence: c, barcode: code || null, shared, by, ...(!r.known && !shared ? { ticket: await sign("label", c, r.gin, code) } : {}) });
     }
     if (b.op === "menu") {
       const k = await known(), img = image();
