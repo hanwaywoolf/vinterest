@@ -1049,6 +1049,18 @@ test.describe('The Santa tracker (/santa/)', () => {
     expect(away).toEqual([]);
   });
 
+  test('shows the route to the child: how many stops first, and a way back to following him', async ({ page }) => {
+    await open(page, '2026-12-24T12:40:00Z');
+    await ask(page, 'Mia', 'brisbane');
+    await expect(page.locator('#hops')).toHaveText('3 stops to make before he gets to you.');
+    await expect(page.locator('#zoom')).toHaveText('Follow Santa');
+    await page.locator('#zoom').click();
+    await expect(page.locator('#zoom')).toHaveText('Show the route');
+    await page.getByRole('button', { name: 'Change name or city' }).click();
+    await ask(page, 'Mia', 'sydney');
+    await expect(page.locator('#hops')).toHaveText("You're next!");
+  });
+
   test('says he has been once he has, and what to do about a town it does not know', async ({ page }) => {
     await open(page, '2026-12-25T06:00:00Z');
     await page.getByLabel('City or town').fill('zzzz');
