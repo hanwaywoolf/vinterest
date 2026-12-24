@@ -874,19 +874,29 @@ async function ginAsset(env, request, rel) {
 }
 
 /* One Claude call for Ginterest, on the model and settings its purpose gets everywhere else (modelFor, modelOptions). */
+/* One reading by Claude, as an object. An answer that can't be parsed, or Anthropic failing, is asked once more before
+   it is an error: the quick model now and then returns JSON that doesn't parse. Errors are 503, not 502: on Ginterest's
+   own domains Cloudflare replaces a 502's body with its own page, and the app would lose the message. */
 async function ginAsk(env, purpose, content, as) {
   const model = as || modelFor(purpose, env, false), opts = modelOptions(model, purpose, env, false);
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", ...(opts.betas.length ? { "anthropic-beta": opts.betas.join(",") } : {}) },
-    body: JSON.stringify({ model, max_tokens: thinkingCap(model, purpose, CLAUDE_PURPOSE_LIMITS[purpose]), messages: [{ role: "user", content }], ...opts.body }),
-  });
-  const data = await r.json().catch(() => null);
-  if (!r.ok || !data) throw Object.assign(new Error((data && data.error && data.error.message) || "Claude couldn't be reached."), { status: 502 });
-  if (data.stop_reason === "refusal") throw Object.assign(new Error("Claude couldn't read that one. Try another photo."), { status: 422 });
-  const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
-  const m = text.match(/\{[\s\S]*\}/);
-  try { return JSON.parse(m ? m[0] : text); } catch (e) { throw Object.assign(new Error("Couldn't read the answer. Try again, or search by name."), { status: 502 }); }
+  const once = async () => {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", ...(opts.betas.length ? { "anthropic-beta": opts.betas.join(",") } : {}) },
+      body: JSON.stringify({ model, max_tokens: thinkingCap(model, purpose, CLAUDE_PURPOSE_LIMITS[purpose]), messages: [{ role: "user", content }], ...opts.body }),
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data) throw Object.assign(new Error((data && data.error && data.error.message) || "Claude couldn't be reached."), { status: 503, why: "api_" + r.status });
+    if (data.stop_reason === "refusal") throw Object.assign(new Error("Claude couldn't read that one. Try another photo."), { status: 422 });
+    const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+    const m = text.match(/\{[\s\S]*\}/);
+    try { return JSON.parse(m ? m[0] : text); } catch (e) { throw Object.assign(new Error("Couldn't read the answer. Try again, or search by name."), { status: 503, why: "unparsed_" + (data.stop_reason || "") }); }
+  };
+  try { return await once(); } catch (e) {
+    if (e.status !== 503) throw e;
+    console.log(JSON.stringify({ gin: "read_failed", purpose, model, why: e.why }));
+    try { return await once(); } catch (e2) { if (e2.status === 503) console.log(JSON.stringify({ gin: "read_failed_twice", purpose, model, why: e2.why })); throw e2; }
+  }
 }
 
 async function handleGin(request, env) {
@@ -1052,13 +1062,15 @@ async function handleGin(request, env) {
     if (b.op === "label") {
       const k = await known(), img = image();
       const content = [img, { type: "text", text: await prompt("prompts/gin-label.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }];
-      let o = await ginAsk(env, "gin_label", content), c = confidence(o.confidence), r = resolve(k, o);
+      const first = modelFor("gin_label", env, false), backup = env.GIN_LABEL_BACKUP_MODEL === "off" ? null : env.GIN_LABEL_BACKUP_MODEL || (env.GIN_MODEL ? null : GIN_LABEL_BACKUP_DEFAULT), below = Math.min(100, Math.max(1, Number(env.GIN_LABEL_BACKUP_BELOW) || 85));
+      // If the first model can't give a reading at all, the backup gives it (when there is one).
+      let o, by = "first";
+      try { o = await ginAsk(env, "gin_label", content); } catch (e) { if (!backup || backup === first || e.status !== 503) throw e; o = await ginAsk(env, "gin_label", content, backup); by = "backup_first_failed"; }
+      let c = confidence(o.confidence), r = resolve(k, o);
       // A second look (docs/ginterest-store.md "Which model reads what"): when GIN_LABEL_BACKUP_MODEL names a stronger
       // model, a reading the first one is unsure of (under GIN_LABEL_BACKUP_BELOW, default 85) or of a gin nobody has
       // catalogued yet (its flavour profile is about to be everyone's) is read again by it. If that fails, the first stands.
-      const first = modelFor("gin_label", env, false), backup = env.GIN_LABEL_BACKUP_MODEL === "off" ? null : env.GIN_LABEL_BACKUP_MODEL || (env.GIN_MODEL ? null : GIN_LABEL_BACKUP_DEFAULT), below = Math.min(100, Math.max(1, Number(env.GIN_LABEL_BACKUP_BELOW) || 85));
-      let by = "first";
-      if (backup && backup !== first && (c < below || !r.known)) {
+      if (by === "first" && backup && backup !== first && (c < below || !r.known)) {
         const was = c;
         try { const o2 = await ginAsk(env, "gin_label", content, backup); o = o2; c = confidence(o.confidence); r = resolve(k, o); by = "backup"; } catch (e) { by = "first_backup_failed"; }
         console.log(JSON.stringify({ gin: "label_backup", first, backup, firstConfidence: was, confidence: c, known: r.known, by }));
@@ -1152,7 +1164,7 @@ async function handleGin(request, env) {
     }
     return json(400, { error: "Bad request." });
   } catch (e) {
-    return json(e.status || 502, { error: e.message || "Something went wrong.", code: "gin_error" });
+    return json(e.status || 500, { error: e.message || "Something went wrong.", code: "gin_error" });
   }
 }
 

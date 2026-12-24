@@ -19,7 +19,8 @@ async function run({ claude, db = true, shared = [], barcodes = [], off = null, 
   const worker = await loadWorker(), realFetch = global.fetch, sent = [], tables = { gin_shared: [...shared], gin_barcodes: [...barcodes] };
   global.fetch = async (url, init = {}) => {
     url = String(url);
-    if (url.startsWith('https://api.anthropic.com')) { const q = JSON.parse(init.body); sent.push(q); const a = typeof claude === 'function' ? claude(q) : claude; if (a === null) return new Response(JSON.stringify({ error: { message: 'down' } }), { status: 500 });
+    if (url.startsWith('https://api.anthropic.com')) { const q = JSON.parse(init.body); sent.push(q); const a = typeof claude === 'function' ? claude(q, sent.length) : claude; if (typeof a === 'string') return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: a }] }), { status: 200 });
+      if (a === null) return new Response(JSON.stringify({ error: { message: 'down' } }), { status: 500 });
       return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(a) }] }), { status: 200 }); }
     if (url.includes('openfoodfacts.org/cgi/search.pl')) return new Response(JSON.stringify({ products: offSearch || [] }), { status: 200 });
     if (url.startsWith('https://images.openfoodfacts.org/')) return new Response(new Uint8Array(900).fill(7), { status: 200, headers: { 'content-type': 'image/jpeg' } });
@@ -319,4 +320,22 @@ test('a flavoured or named edition of a catalogued brand is its own gin, never t
   expect(r.out[0].json.items.map((i) => i.gin.name)).toEqual([base, base + ' Sardinian Citrus', base + ' Brazilian Pineapple']);
   // The prompt asks for the edition.
   expect(r.sent[0].messages[0].content[1].text).toContain('"edition"');
+});
+
+test('an answer that can\'t be read is asked again, then given to the backup model, and an error keeps its message', async () => {
+  const label = [{ op: 'label', image: IMAGE }], good = { matchId: 'hendricks', confidence: 95 };
+  // Broken JSON once: the same model is asked again and the drinker never knows.
+  let r = await run({ claude: (q, n) => (n === 1 ? '{"matchId": "hendricks", "confidence": 9' : good) }, label);
+  expect(r.out[0].json).toMatchObject({ known: true, by: 'first', gin: { id: 'hendricks' } }); expect(r.sent.map((q) => q.model)).toEqual(['claude-haiku-5-5', 'claude-haiku-5-5']);
+  // Broken twice, or Anthropic failing twice: the backup model reads it.
+  r = await run({ claude: (q) => (/haiku/.test(q.model) ? 'not json at all' : good) }, label);
+  expect(r.out[0].json).toMatchObject({ known: true, by: 'backup_first_failed' }); expect(r.sent.map((q) => q.model)).toEqual(['claude-haiku-5-5', 'claude-haiku-5-5', 'claude-sonnet-5-5']);
+  r = await run({ claude: (q) => (/haiku/.test(q.model) ? null : good) }, label);
+  expect(r.out[0].json).toMatchObject({ known: true, by: 'backup_first_failed' });
+  // Nothing readable from anyone: an error the app can show, not a 502 (Cloudflare would replace its body).
+  r = await run({ claude: 'nope' }, label);
+  expect(r.out[0].status).toBe(503); expect(r.out[0].json.error).toMatch(/Couldn't read the answer/);
+  // A shelf has no backup: one more try, then the error.
+  r = await run({ claude: (q, n) => (n === 1 ? 'nope' : { items: [], unread: 0 }) }, [{ op: 'shelf', image: IMAGE }]);
+  expect(r.out[0].status).toBe(200); expect(r.sent.length).toBe(2);
 });
