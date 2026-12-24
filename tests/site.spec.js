@@ -1104,20 +1104,24 @@ test.describe('The Santa tracker (/santa/)', () => {
     await expect(page.locator('#zoom')).toHaveText('Follow Santa');
   });
 
-  test('has quick facts for every stop, to page through', async ({ page }) => {
+  test('the second window shows his next stop with its facts, and pages through every stop', async ({ page }) => {
     await open(page, '2026-12-24T12:40:00Z');
-    await page.getByRole('button', { name: 'About Sydney' }).click();
-    await expect(page.locator('#ab-h')).toHaveText('Sydney, Australia');
-    await expect(page.locator('#ab-facts li')).toHaveCount(2);
+    await expect(page.locator('#w-top')).toHaveText("Santa's next stop");
+    await expect(page.locator('#w-h')).toHaveText('Sydney, Australia');
+    await expect(page.locator('#w-facts li').first()).toBeVisible();
+    await ask(page, 'Mia', 'london');
+    await expect(page.locator('#w-top')).toHaveText("Mia, Santa's next stop is");
+    await expect(page.locator('#w-facts li').first()).toBeVisible();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('button', { name: 'Stop before' }).click();
-    await expect(page.locator('#ab-h')).toHaveText('Fiji');
-    const next = page.getByRole('button', { name: 'Next stop' });
+    await expect(page.locator('#w-h')).toHaveText('Fiji');
+    const after = page.getByRole('button', { name: 'Stop after' });
     let n = 0;
-    while (await next.isEnabled()) { await next.click(); n += 1; expect((await page.locator('#ab-facts').innerText()).length).toBeGreaterThan(40); }
+    while (await after.isEnabled()) { await after.click(); n += 1; expect((await page.locator('#w-facts').innerText()).length).toBeGreaterThan(40); }
     expect(n).toBeGreaterThan(60);
-    await expect(page.locator('#ab-h')).toHaveText('The North Pole');
-    await page.getByRole('button', { name: 'Back to Santa' }).click();
-    await expect(page.getByLabel("Child's name")).toBeVisible();
+    await expect(page.locator('#w-h')).toHaveText('The North Pole');
+    await page.getByRole('button', { name: 'Next stop', exact: true }).click();
+    await expect(page.locator('#w-h')).toHaveText('Sydney, Australia');
   });
 
   test('says he has been once he has, and what to do about a town it does not know', async ({ page }) => {
