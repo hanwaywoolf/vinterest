@@ -34,7 +34,7 @@ input{width:100%;min-height:46px;border:0;border-radius:12px;padding:8px 14px 4p
 #list{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#fff;color:#3d0913;border-radius:14px;box-shadow:0 10px 24px #0007;max-height:min(270px,40vh);overflow:auto;z-index:4}
 #list li{padding:9px 10px 6px;border-radius:9px;cursor:pointer;line-height:1.2}#list li small{font-size:14px;display:block;color:#6d4750}#list li[aria-selected=true]{background:#ffe3a0}#list li.none{cursor:default}
 #ans p{margin:0}#when{font-size:46px;line-height:1.05;font-weight:800;color:var(--gold);margin:4px 0!important}#when.w{font-size:32px}
-#left{font-variant-numeric:tabular-nums}#ans button{margin-top:12px}
+#hops{font-weight:800}#left{font-variant-numeric:tabular-nums}#ans button{margin-top:12px}
 footer{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px max(20px,calc(50vw - 600px)) 20px;background:linear-gradient(#05091400,#050914e6 65%);display:flex;gap:16px;align-items:flex-end;justify-content:space-between;pointer-events:none}footer button{pointer-events:auto;flex:none}
 #now{font-size:clamp(28px,4.2vw,50px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance}#next{margin:6px 0 0;font-variant-numeric:tabular-nums}
 #credit{font-size:13px;margin:6px 0 0;color:#c4cfe4}
@@ -71,7 +71,7 @@ footer{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px max(20px
 <div id="card"><form id="ask" autocomplete="off"><h1>When will Santa get to your house?</h1>
 <label for="kid">Child's name</label><input id="kid" maxlength="24" placeholder="First name">
 <label for="city">City or town</label><div id="pick"><input id="city" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" placeholder="Start typing"><ul id="list" role="listbox" hidden></ul></div></form>
-<div id="ans" hidden><p id="who"></p><p id="when"></p><p id="left"></p><p id="yours"></p><button id="edit">Change name or city</button></div></div>
+<div id="ans" hidden><p id="who"></p><p id="when"></p><p id="left"></p><p id="hops"></p><p id="yours"></p><button id="edit">Change name or city</button></div></div>
 </div>
 <footer><div><p id="now" aria-live="polite">Finding Santa…</p><p id="next"></p><p id="credit">Imagery: NASA. Places: GeoNames, CC BY.</p></div><button id="zoom">Whole world</button></footer>
 <script src="/santa/d3.min.js"></script>
@@ -99,20 +99,29 @@ function where(){
 const hourIn=(ms,z)=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'numeric',minute:'numeric',day:'numeric',hourCycle:'h23'}).formatToParts(ms),g=t=>+p.find(q=>q.type===t).value;return{h:g('hour')+g('minute')/60,d:g('day')}};
 function arrival(o){
   let best=null;
-  for(let i=1;i<N-1;i++){const ms=base()+R[i][3]*H,l=hourIn(ms,o.z);if(l.d!==25||l.h>=4)continue;const km=d3.geoDistance(pt(R[i]),o.p)*6371;if(!best||km<best.km)best={km,ms}}
+  for(let i=1;i<N-1;i++){const ms=base()+R[i][3]*H,l=hourIn(ms,o.z);if(l.d!==25||l.h>=4)continue;const km=d3.geoDistance(pt(R[i]),o.p)*6371;if(!best||km<best.km)best={km,ms,i}}
   if(!best)return null;
-  return Math.round((best.ms+(best.km<40?0:Math.min(25,2+best.km/130)*6e4))/6e4)*6e4;
+  return{at:Math.round((best.ms+(best.km<40?0:Math.min(25,2+best.km/130)*6e4))/6e4)*6e4,i:best.i,on:best.km<40};
+}
+// The chosen town's landing, worked out once a year, and the way there: Santa, the stops still to make, the town
+const due=()=>{if(house.year!==base()){house.year=base();house.due=arrival(house)}return house.due};
+function wayTo(s){
+  if(!house||s.mode==='home'||due().at<=Date.now())return null;
+  const d=due(),stops=R.slice(s.i+1,d.i+1).map(pt);if(d.on)stops.pop();
+  return{line:[s.p,...stops,house.p],stops:stops.length};
 }
 const tm=(ms,z)=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZone:z});
 const kid=()=>$('kid').value.trim();
 function answer(s){
   if(!house)return;
-  const k=kid(),at=arrival(house),d=at-Date.now(),end=k?`, ${k}!`:'!';
+  const k=kid(),at=due().at,d=at-Date.now(),end=k?`, ${k}!`:'!';
   const here=d<=0&&d>-5*6e4,past=d<=-5*6e4,mine=Intl.DateTimeFormat().resolvedOptions().timeZone;
   $('when').classList.toggle('w',here||past);
   set('who',past?house.full:here?`${house.full}, right now`:`Santa lands in ${house.full} at`);
   set('when',here?"He's here!":past?'Presents delivered!':tm(at,house.z));
   set('left',here?`Eyes shut${end}`:past?`Merry Christmas${end}`:`on Christmas morning. That's in ${span(d)}. Be asleep by then${end}`);
+  const way=wayTo(s);
+  set('hops',!way?'':way.stops?`${way.stops} ${way.stops===1?'stop':'stops'} to make before he gets to you.`:"You're next!");
   const other=!here&&!past&&tm(at,house.z)!==tm(at,mine);
   set('yours',other?`On your clock: ${new Date(at).toLocaleString([],{weekday:'long',hour:'numeric',minute:'2-digit'})}.`:'');
 }
@@ -178,10 +187,11 @@ let W=0,Q=0,view=null,world=false,zoom=0;
 const label=(p,t,col)=>{const [a,b]=proj(p);if(a<-20||a>W+20||b<-20||b>Q+20)return;x.font='800 18px Grandstander,sans-serif';x.textAlign='center';x.lineWidth=5;x.lineJoin='round';x.strokeStyle='#0a1226';const h=x.measureText(t).width/2+8,ax=Math.max(h,Math.min(W-h,a));x.strokeText(t,ax,b+26);x.fillStyle=col;x.fillText(t,ax,b+26)};
 function draw(){
   if(!W||!Q)return;
-  const s=where(),dpr=Math.min(2,devicePixelRatio||1),near=Math.max(W,Q)*.72,far=Math.min(W,Q)*.45,r=near*Math.pow(far/near,zoom),cx=W/2,cy=Q*(W<701?.6:.48);
+  const s=where(),dpr=Math.min(2,devicePixelRatio||1),near=Math.max(W,Q)*.72,far=Math.min(W,Q)*.45,way=wayTo(s),r=near*Math.pow(far/near,zoom),cx=W/2,cy=Q*(W<701?.6:.48);
   if(c.width!==Math.round(W*dpr)||c.height!==Math.round(Q*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(Q*dpr)}
   x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Q);
-  const rot=view||[-s.p[0],-s.p[1]*(1-zoom*.45)];
+  let rot=view||[-s.p[0],-s.p[1]*(1-zoom*.45)];
+  if(!view&&way){const q=d3.geoInterpolate(s.p,house.p)(.5*Math.min(1,zoom/wide()));rot=[-q[0],-Math.max(-60,Math.min(60,q[1]))]}
   proj.translate([cx,cy]).scale(r).rotate(rot).clipExtent([[-20,-20],[W+20,Q+20]]).clipAngle(90);
   const fill=(o,f)=>{x.beginPath();path(o);x.fillStyle=f;x.fill()},line=(o,f,w)=>{x.beginPath();path(o);x.strokeStyle=f;x.lineWidth=w;x.stroke()};
   const u=new Date(),sun=-15*(u.getUTCHours()+u.getUTCMinutes()/60-12);
@@ -193,7 +203,7 @@ function draw(){
   }
   const nx=R[s.i+1],on=s.mode!=='wait'&&s.mode!=='home';
   if(s.mode!=='wait')line({type:'LineString',coordinates:[...R.slice(0,s.i+1).map(pt),s.p]},'#e0233d',3);
-  if(on){x.setLineDash([3,10]);x.lineCap='round';line({type:'LineString',coordinates:[s.p,pt(nx)]},'#ffd25e',4);x.setLineDash([])}
+  if(way||on){x.setLineDash([3,10]);x.lineCap='round';line({type:'LineString',coordinates:way?way.line:[s.p,pt(nx)]},'#ffd25e',4);x.setLineDash([])}
   const mid=[-rot[0],-rot[1]],seen=p=>d3.geoDistance(p,mid)<1.5;
   R.forEach((q,i)=>{const p=pt(q);if(!seen(p))return;const [a,b]=proj(p),ok=i<=s.i&&s.mode!=='wait';x.beginPath();x.arc(a,b,ok?6:4,0,7);x.fillStyle=ok?'#ffd25e':'#e0233d';x.fill();x.strokeStyle='#3d0913';x.lineWidth=1;x.stroke()});
   if(house&&seen(house.p)){const HOME=house.p;const [a,b]=proj(HOME);x.beginPath();for(let k=0;k<10;k++){const q=k%2?5.5:13,w=k*Math.PI/5-Math.PI/2;x.lineTo(a+q*Math.cos(w),b+q*Math.sin(w))}x.closePath();x.fillStyle='#ffd25e';x.strokeStyle='#3d0913';x.lineWidth=2.5;x.stroke();x.fill();label(HOME,kid()||house.name,'#ffd25e')}
@@ -210,10 +220,16 @@ ${i===2?'<circle class="nose" cx="67" cy="-41" r="20" fill="url(#gN)"/><circle c
 <path d="M4-22Q12-8 6 5M26-32Q32-20 43-24" fill="none" stroke="#d11b35" stroke-width="6"/><g fill="url(#gG)" stroke="#7d4d08" stroke-width=".8"><circle cx="8" cy="-14" r="3.6"/><circle cx="8.500" cy="-4" r="3.6"/><circle cx="29" cy="-23" r="3.6"/><circle cx="37" cy="-20" r="3.6"/></g>
 <g class="lb" style="animation-delay:${-i*.13}s"><path d="M-18 0Q-30 14-24 24L-36 32M20 0Q32 14 26 22L34 32" fill="none" stroke="#96592c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></g>`).join('');
 const size=new ResizeObserver(()=>{W=$('stage').clientWidth;Q=$('stage').clientHeight;draw()});size.observe($('stage'));
+// How far to zoom out: far enough to hold both Santa and the chosen town, else the whole globe
+function wide(){
+  const s=where();if(!wayTo(s)||!W)return 1;
+  const near=Math.max(W,Q)*.72,m=Math.min(W,Q),far=m*.45,r=m*.3/Math.sin(Math.max(.02,d3.geoDistance(s.p,house.p)/2));
+  return Math.max(.12,Math.min(1,Math.log(r/near)/Math.log(far/near)));
+}
 let easing=false;
-function ease(){const to=world?1:0;zoom+=(to-zoom)*.14;if(still||Math.abs(to-zoom)<.004)zoom=to;draw();if(zoom!==to)requestAnimationFrame(ease);else easing=false}
+function ease(){const to=world?wide():0;zoom+=(to-zoom)*.14;if(still||Math.abs(to-zoom)<.004)zoom=to;draw();if(zoom!==to)requestAnimationFrame(ease);else easing=false}
 const go=()=>{if(!easing){easing=true;requestAnimationFrame(ease)}};
-const btn=()=>set('zoom',world||view?'Follow Santa':'Whole world');
+const btn=()=>set('zoom',world||view?'Follow Santa':wayTo(where())?'Show the route':'Whole world');
 $('zoom').onclick=()=>{if(world||view){world=false;view=null}else world=true;btn();go()};
 let grab=null;
 c.addEventListener('pointerdown',e=>{const r=proj.rotate();grab=[e.clientX,e.clientY,r[0],r[1]];c.setPointerCapture(e.pointerId)});
@@ -250,7 +266,7 @@ function show(){
 const save=()=>{try{localStorage.setItem('santa-house',JSON.stringify({kid:kid(),city:house&&house.l}))}catch(e){}};
 function choose(o){
   house={...o,full:`${o.name}, ${nation(o)}`};$('city').value=o.name;$('list').hidden=true;$('city').setAttribute('aria-expanded','false');
-  $('ask').hidden=true;$('ans').hidden=false;document.activeElement&&document.activeElement.blur();save();words();draw();
+  $('ask').hidden=true;$('ans').hidden=false;document.activeElement&&document.activeElement.blur();save();world=!!wayTo(where());view=null;btn();words();draw();go();
 }
 $('city').addEventListener('input',show);$('city').addEventListener('focus',()=>{if($('city').value)show()});
 $('kid').addEventListener('input',save);
@@ -273,6 +289,6 @@ function dust(w){if(still)return;if(tail&&$('sleigh').style.opacity!=='0'&&bits.
   for(let i=bits.length;i--;){const b=bits[i];b[0]+=b[2];b[1]+=b[3];b[4]-=.014;if(b[4]<=0){bits.splice(i,1);continue}const z=1+b[4]*3*Math.random();sx.fillStyle=`rgba(255,${200+b[4]*50|0},${120+b[4]*100|0},${b[4]})`;sx.fillRect(b[0]-z,b[1]-.5,z*2,1);sx.fillRect(b[0]-.5,b[1]-z,1,z*2)}}
 const sc=$('snow'),sx=sc.getContext('2d'),fl=Array.from({length:60},()=>[Math.random(),Math.random(),1+Math.random()*2.5,.3+Math.random()]);
 function snow(t){const w=W,h=Q||1;if(sc.width!==w||sc.height!==h){sc.width=w;sc.height=h}sx.clearRect(0,0,w,h);sx.fillStyle='#ffffffb0';for(const f of fl){sx.beginPath();sx.arc(f[0]*w+Math.sin(t/1500+f[1]*9)*12,(f[1]*h+t*.03*f[3])%h,f[2],0,7);sx.fill()}dust(w,h);if(!still)requestAnimationFrame(snow)}
-words();draw();snow(0);setInterval(words,1000);setInterval(()=>{if(!grab&&!easing)draw()},250);document.fonts?.ready.then(draw);
+words();draw();snow(0);setInterval(words,1000);setInterval(()=>{if(grab||easing)return;if(world&&Math.abs(zoom-wide())>.01)go();else draw()},250);document.fonts?.ready.then(draw);
 addEventListener('DOMContentLoaded',()=>startEarth().catch(e=>{earth=null;console.warn(e)}));
 }</script></body></html>
