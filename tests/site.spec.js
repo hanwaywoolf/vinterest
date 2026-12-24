@@ -1021,3 +1021,45 @@ test.describe('the download-link form', () => {
     expect(await (await page.request.get(`${BASE}/sitemap.xml`)).text()).not.toContain('app-link');
   });
 });
+
+test.describe('The Santa tracker (/santa/)', () => {
+  const open = async (page, at) => {
+    await page.clock.setFixedTime(new Date(at));
+    await page.goto(`${BASE}/santa/`);
+  };
+  const ask = async (page, name, city) => {
+    await page.getByLabel("Child's name").fill(name);
+    await page.getByLabel('City or town').fill(city);
+    await page.getByRole('option').first().click();
+  };
+
+  test('says where Santa is and when he lands in a city, keeps the name on the device, and calls nobody else', async ({ page }) => {
+    const errors = [], away = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (r) => { if (/^http/.test(r.url()) && (new URL(r.url()).origin !== BASE || /Mia/.test(r.url() + (r.postData() || '')))) away.push(r.url()); });
+    await open(page, '2026-12-24T12:40:00Z');
+    await expect(page.locator('#now')).toHaveText('Santa is flying to Sydney');
+    await ask(page, 'Mia', 'london');
+    await expect(page.locator('#who')).toHaveText('Santa lands in London, United Kingdom at');
+    await expect(page.locator('#when')).toHaveText(/12:00/);
+    await expect(page.locator('#left')).toContainText('Be asleep by then, Mia!');
+    await page.reload();
+    await expect(page.locator('#left')).toContainText('Mia');
+    expect(errors).toEqual([]);
+    expect(away).toEqual([]);
+  });
+
+  test('says he has been once he has, and what to do about a town it does not know', async ({ page }) => {
+    await open(page, '2026-12-25T06:00:00Z');
+    await page.getByLabel('City or town').fill('zzzz');
+    await expect(page.locator('#list')).toContainText("Can't find that one");
+    await ask(page, 'Mia', 'sydney');
+    await expect(page.locator('#when')).toHaveText('Presents delivered!');
+  });
+
+  test('the parents\' link goes to /get', async ({ page }) => {
+    await open(page, '2026-12-24T12:40:00Z');
+    await expect(page.locator('#top')).toContainText('For parents wrapping presents late at night');
+    await expect(page.locator('#top a')).toHaveAttribute('href', '/get');
+  });
+});
