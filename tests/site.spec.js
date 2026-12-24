@@ -1081,6 +1081,29 @@ test.describe('The Santa tracker (/santa/)', () => {
     await expect(page.getByRole('button', { name: 'Brush your teeth' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('looks ahead along the night, takes a present down, and folds the card away', async ({ page }) => {
+    await open(page, '2026-12-24T12:40:00Z');
+    await ask(page, 'Mia', 'london');
+    await page.locator('#look').fill('470');
+    await expect(page.locator('#next')).toContainText('Looking ahead to');
+    // midnight in London is 11h20 into the 23h20 that are left, and the slider settles on it when it comes near
+    await page.locator('#look').fill('483');
+    await expect(page.locator('#when')).toHaveText("He's here!");
+    await page.getByRole('button', { name: 'Back to now' }).click();
+    await expect(page.locator('#when')).toHaveText('12:00 am');
+    await expect(page.locator('#now')).toHaveText('Mia, Santa is flying to Sydney');
+    await page.getByRole('button', { name: 'Fold away' }).click();
+    await expect(page.locator('#left')).toBeHidden();
+    await page.locator('#zoom').click();
+    await page.waitForTimeout(1200);
+    await page.mouse.click(60, 300);
+    await expect(page.locator('#gifts')).toHaveText('Mia has helped Santa deliver 1 present.');
+    await page.getByRole('button', { name: 'Show more' }).click();
+    await expect(page.locator('#left')).toBeVisible();
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(page.locator('#zoom')).toHaveText('Follow Santa');
+  });
+
   test('says he has been once he has, and what to do about a town it does not know', async ({ page }) => {
     await open(page, '2026-12-25T06:00:00Z');
     await page.getByLabel('City or town').fill('zzzz');
