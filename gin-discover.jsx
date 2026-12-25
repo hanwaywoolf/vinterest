@@ -29,7 +29,7 @@ function GinDiscover({ go, ui, setUi }) {
       {list.length ? <div className="grid">{list.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</div> : <p className="muted pad">No gins match that yet.</p>}
       {q.length > 2 && <button className="ask" data-testid="gin-ask" disabled={asking} onClick={ask}>{asking ? <><span className="spinner sm"/> Asking…</> : <><b>Can't see it?</b> Ask Ginterest to find “{q}”</>}</button>}
     </GinSection> : <>
-      <GinSection title="Like one you love" testid="gin-like" lede={seeds.length ? 'Pick a gin from your shelf: these are its closest neighbours in flavour.' : "These are the closest gins in flavour to Hendrick's. Add gins to your shelf to pick your own."}>
+      <GinSection title={seeds.length ? 'Similar to a gin you own' : "Similar to Hendrick's"} testid="gin-like" lede={seeds.length ? 'Tap a bottle from your shelf to see the gins that taste most like it.' : "The gins that taste most like Hendrick's. Add gins to your shelf to pick your own."}>
         {seeds.length > 0 && <GinShelfBoard gins={seeds} on={seed.id} onPick={(g) => setUi({ seed: g.id })} size={0.3} testid="gin-seeds"/>}
         <p className="seed-name" data-testid="gin-seed-name">Closest to <b>{seed.name}</b></p>
         <GinScroller>{GinMatch.neighbours(seed, GinCatalogue.all(), owned, 8).map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller>
