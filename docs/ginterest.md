@@ -99,6 +99,18 @@ Home says "Powered by Vinterest" under the logo: it comes in, stays about four s
 (`GinVinterest`): a line about Vinterest, the promo code `GINTREST` (a month of Pro; a row in `promo_codes`, 500 uses;
 typed codes work on Android and the web, iPhone uses Apple's offer codes) and a link to `vinterest.app/get`.
 
+## Where a scanned gin is from
+
+A reading names where the gin is distilled: `place` {name, lat, lng}, the town or district with its region
+("Drumshanbo, County Leitrim") and its position, or null when Claude doesn't know (it is told never to guess). The
+Worker checks it (`ginPlace`), shares it with the gin (`gin_shared.place`, migration 0037), and a gin shared before
+places were asked for takes the one a later reading gives. The story's map then closes in on the town (nine times,
+against about three for a country alone) and names it above the country.
+
+The map (`data/gin-map.json`, `npm run gin:map`) is Natural Earth's 1:110m land, so a coast seen that close is rough.
+Two faults drew bars across it until 25 Dec 2026: land north of 72° was flattened onto the top edge, and Russia's far
+east, which crosses the date line, was drawn as one ring right across the world.
+
 ## Editions
 
 Brands sell several gins in near-identical bottles (Drumshanbo Gunpowder, and its Sardinian Citrus and Brazilian
