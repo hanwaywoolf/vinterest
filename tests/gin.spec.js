@@ -662,3 +662,17 @@ test('one gin, one entry: a scan kept under another spelling joins the catalogue
   expect(await page.evaluate(() => GinMatch.sameKey('The Botanist Gin') === GinMatch.sameKey('The Botanist'))).toBe(true);
   expect(real(errors)).toEqual([]);
 });
+
+test('picking another gin on Discover starts its neighbours from the closest, not where the last row was scrolled to', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, { state: stateOf(['hendricks', 'tanqueray', 'gin-mare']), at: 'discover' });
+  const row = page.getByTestId('gin-like').locator('.scroller');
+  await row.evaluate((el) => { el.scrollLeft = 600; });
+  await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(200);
+  const other = page.getByTestId('gin-seeds').locator('.board-slot:not(.on)').first();
+  await other.click();
+  await expect.poll(() => page.getByTestId('gin-like').locator('.scroller').evaluate((el) => el.scrollLeft)).toBe(0);
+  // The first tile is the best match: the scores run downward.
+  const scores = (await page.getByTestId('gin-like').locator('.score').allTextContents()).map((t) => parseInt(t, 10));
+  expect(scores).toEqual([...scores].sort((a, b) => b - a));
+});

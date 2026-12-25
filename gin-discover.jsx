@@ -32,7 +32,11 @@ function GinDiscover({ go, ui, setUi }) {
       <GinSection title={seeds.length ? 'Similar to a gin you own' : "Similar to Hendrick's"} testid="gin-like" lede={seeds.length ? 'Tap a bottle from your shelf to see the gins that taste most like it.' : "The gins that taste most like Hendrick's. Add gins to your shelf to pick your own."}>
         {seeds.length > 0 && <GinShelfBoard gins={seeds} on={seed.id} onPick={(g) => setUi({ seed: g.id })} size={0.3} testid="gin-seeds"/>}
         <p className="seed-name" data-testid="gin-seed-name">Closest to <b>{seed.name}</b></p>
-        <GinScroller>{GinMatch.neighbours(seed, GinCatalogue.all(), owned, 8).map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller>
+        {/* A new row whenever the gin picked or its neighbours change, so it starts at the closest one. Otherwise the row
+            stays where it was scrolled to, and when the shared catalogue arrives and closer gins join at the front the
+            browser holds on to the tile it had snapped to, leaving the row part-way along. */}
+        {(() => { const near = GinMatch.neighbours(seed, GinCatalogue.all(), owned, 8);
+          return <GinScroller key={seed.id + ':' + near.map((n) => n.gin.id).join(',')}>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller>; })()}
       </GinSection>
 
       <GinSection title="For you" testid="gin-foryou">
