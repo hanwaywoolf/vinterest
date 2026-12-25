@@ -834,7 +834,7 @@ test('the account screen has what a store asks for, and Learn is two views', asy
   await expect(page.getByTestId('gin-courses')).toBeVisible(); await expect(page.getByTestId('gin-wheel')).toHaveCount(0);
   await page.getByTestId('gin-learn-guide').click();
   await expect(page.getByTestId('gin-wheel')).toBeVisible(); await expect(page.getByTestId('gin-courses')).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(4500);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(5200); // it was over 6,000 as one page
 });
 
 test('an insight needs two rated gins of a style, and a country is written plainly', async ({ page }) => {
@@ -857,4 +857,18 @@ test('the story lays the drinker\'s chart over the gin\'s and says the match, an
   expect(await page.evaluate(() => ['Large wine glass', 'Copa', 'Coupe', 'Highball', 'Collins glass', 'Rocks glass', 'Tumbler'].map((glass) => GinStory.glass({ serve: { glass } })))).toEqual(['copa', 'copa', 'copa', 'tall', 'tall', 'short', 'short']);
   // A gin already rated isn't asked about again.
   expect(await page.evaluate(() => [GinStory.scenes(GinCatalogue.get('roku')).some((x) => x.k === 'rate'), GinStory.scenes(GinCatalogue.get('hendricks')).some((x) => x.k === 'rate')])).toEqual([false, true]);
+});
+
+test('botanicals are named for what they are: the Gin Foundry wheel\'s are covered, and look-alike words don\'t cross', async ({ page }) => {
+  await open(page);
+  const of = (names) => page.evaluate((ns) => ns.map((n) => (GinBotanicals.of(n) || {}).id || null), names);
+  // "Rose" is not in "rosemary", "fir" not in "kaffir", "grape" not "grapefruit", "pine" and "apple" not "pineapple".
+  expect(await of(['Rosemary', 'Rose petal', 'Kaffir lime leaves', 'Douglas fir', 'Grapefruit peel', 'Grape', 'Pineapple', 'Pine needles', 'Peppermint', 'Pink peppercorn', 'Lemon verbena', 'Lemon peel', 'Green tea', 'Steamed rice']))
+    .toEqual(['herbs', 'rose', 'lemon-herbs', 'conifer', 'citrus-peel', 'grape', 'stone-fruit', 'conifer', 'foraged', 'cubeb', 'lemon-herbs', 'citrus-peel', 'tea', null]);
+  // The wheel's families each have a home.
+  expect(await of(['Ginger', 'Star anise', 'Clove', 'Fennel', 'Caraway seeds', 'Bergamot', 'Peach', 'Apple', 'Rhubarb', 'Cherry', 'Hibiscus', 'Violet', 'Sage', 'Vanilla', 'Tonka beans', 'Almond', 'Nutmeg']))
+    .toEqual(['ginger', 'warm-spice', 'warm-spice', 'fennel', 'fennel', 'citrus-peel', 'stone-fruit', 'orchard', 'rhubarb', 'stone-fruit', 'blossom', 'blossom', 'herbs', 'vanilla', 'vanilla', 'nuts', 'warm-spice']);
+  // Every botanical in the guide has the facts a screen shows, on a flavour and a place the app knows.
+  expect(await page.evaluate(() => GinGuide.botanicals.every((b) => b.name && b.taste && b.why && b.how && b.part && GinGuide.grows[b.grows] && GIN_AXES.some((a) => a.id === b.axis)))).toBe(true);
+  expect(await page.evaluate(() => GinGuide.botanicals.length)).toBe(33);
 });

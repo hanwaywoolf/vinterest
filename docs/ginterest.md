@@ -128,6 +128,19 @@ Halfway through "How it tastes", someone with a GinDNA sees their own chart laid
 copa, a wine glass, a coupe) is the bowl on a stem. The last scene asks for a rating, unless they've given one: after
 a scan it is carried to the result, otherwise it is saved at once. On a gin's page the rating sits straight after the
 buttons.
+## Botanicals and the Gin Foundry wheel
+
+Checked against the Gin Foundry flavour wheel (Carey, 26 Dec 2026). Its eleven families sit on Ginterest's eight
+flavour directions like this: Piney is juniper; Citrussy is citrus; Spiced is spice; Floral is floral; Herbal and
+Grassy are herbal; Fruity and Berries are fruit; Rooty and Nutty are earthy; Sweet is the dry-to-sweet scale. Savoury
+(olive, seaweed, brine) is Ginterest's own: the wheel has no family for it. What the eight don't separate: fresh green
+and mentholic from kitchen herbs, crisp orchard fruit from jammy berries, and nutty richness from rooty earth.
+
+The guide's botanicals went from 22 to 33 so a gin's botanicals link to something: ginger; clove, star anise and
+nutmeg; fennel, caraway and anise; lemon verbena, lemongrass and lime leaf; peach, apricot and tropical fruit; apple,
+pear and quince; rhubarb; grape; hibiscus, violet and jasmine; vanilla, honey and tonka; almond and nuts. Of the
+wheel's 79 botanicals 74 are now recognised (39 before). `GinBotanicals.of` also stopped reading "rosemary" as rose
+and "kaffir" as fir: short names must be whole words.
 
 ## One gin, one entry
 
