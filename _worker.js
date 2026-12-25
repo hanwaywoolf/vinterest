@@ -872,7 +872,8 @@ function ginClean(o, fallback) {
   return {
     id: "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin"), name, distillery: clip(o.distillery, 80), country: clip(o.country, 40),
     style: GIN_STYLES.includes(o.style) ? o.style : "Contemporary", abv: num(o.abv, 0, 79, 0) || null,
-    botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40)).filter(Boolean) : [],
+    // Botanicals start with a capital, as the shipped catalogue writes them ("Gunpowder tea"), however the reading wrote them.
+    botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40)).filter(Boolean).map((b) => b.charAt(0).toUpperCase() + b.slice(1)) : [],
     profile: Object.fromEntries(GIN_AXES.map((a) => [a, Math.round(num(o.profile && o.profile[a], 0, 10, 0) * 10) / 10])),
     sweet: Math.round(num(o.sweet, 0, 10, 1) * 10) / 10, note: clip(o.note, 200),
     serve: { garnish: clip(sv.garnish || "Lemon peel", 80), tonic: GIN_TONICS.includes(sv.tonic) ? sv.tonic : "Indian", glass: clip(sv.glass || "Copa", 30), ratio: clip(sv.ratio || "1 : 3", 40) },

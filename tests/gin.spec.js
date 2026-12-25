@@ -677,6 +677,14 @@ test('picking another gin on Discover starts its neighbours from the closest, no
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
 });
 
+test('botanicals start with a capital however a scan wrote them, for gins kept before and after', async ({ page }) => {
+  const old = { ...HEDGEROW, id: 'x-lower-case', name: 'Lower Case', custom: true, botanicals: ['juniper', 'gunpowder tea', 'Sardinian citrus'] };
+  await open(page, { state: { ...stateOf([old.id]), custom: [old] }, shared: { gins: [{ ...HEDGEROW, id: 'x-shared-lower', name: 'Shared Lower', botanicals: ['coriander seed', 'Lemon'] }], barcodes: {} } });
+  await expect.poll(() => page.evaluate(() => (GinCatalogue.get('x-shared-lower') || {}).botanicals)).toEqual(['Coriander seed', 'Lemon']);
+  expect(await page.evaluate(() => GinCatalogue.get('x-lower-case').botanicals)).toEqual(['Juniper', 'Gunpowder tea', 'Sardinian citrus']);
+  expect(await page.evaluate(() => GinScan.clean({ name: 'New One', botanicals: ['  angelica root', 'ORRIS', ''] }).botanicals)).toEqual(['Angelica root', 'ORRIS']);
+});
+
 test('the story\'s map closes in on the town a scan read, and its land has no bands across it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const gin = { ...HEDGEROW, country: 'Ireland', distillery: 'The Shed Distillery', place: { name: 'Drumshanbo, County Leitrim', lat: 54.05, lng: -8.04 } };

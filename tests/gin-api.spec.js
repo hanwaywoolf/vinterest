@@ -432,6 +432,11 @@ test('a reading named a little differently from the catalogue ("â€¦ Gin", "The â
   expect(r.out[0].json.known).toBe(false);
 });
 
+test('a reading\'s botanicals are kept with a capital first letter', async () => {
+  const r = await run({ claude: { matchId: null, confidence: 93, gin: { ...HEDGEROW, botanicals: ['juniper', 'gunpowder tea', 'Sardinian citrus', ' '] } }, vars: { GIN_LABEL_BACKUP_MODEL: 'off' } }, [{ op: 'label', image: IMAGE }]);
+  expect(r.out[0].json.gin.botanicals).toEqual(['Juniper', 'Gunpowder tea', 'Sardinian citrus']); expect(r.tables.gin_shared[0].botanicals).toEqual(['Juniper', 'Gunpowder tea', 'Sardinian citrus']);
+});
+
 test('a reading says where the gin is distilled: the town and its position are kept, checked, and filled in for a gin shared before', async () => {
   const label = [{ op: 'label', image: IMAGE }], vars = { GIN_LABEL_BACKUP_MODEL: 'off' }, town = { name: 'Drumshanbo,  County Leitrim', lat: 54.0512, lng: -8.0389 };
   // A new gin is shared with its place, rounded; the prompt asks for it.

@@ -29,7 +29,10 @@ const GinCatalogue = (() => {
       const fresh = (g) => { const k = GinMatch.sameKey(g.name), to = keys.get(k); if (to && to !== g.id) { alias[g.id] = to; return false; } keys.set(k, g.id); return true; };
       const shared = GinCloud.gins().filter((g) => !byId.has(g.id)).filter(fresh); sharedIds = new Set(shared.map((g) => g.id));
       // A gin whose bottle wasn't read when it was added takes the sketch fetched for it since (GinCloud.sketch).
-      const drawn = (g) => { const b = !(g.bottle && g.bottle.v === 2) && GinCloud.sketched(g.id); return b ? { ...g, bottle: b, drawn: true } : g; };
+      // Botanicals start with a capital everywhere, as the shipped catalogue writes them: a scan kept before this was the
+      // rule (on the device or shared) may have "juniper" (Carey, 25 Dec 2026).
+      const cased = (g) => (Array.isArray(g.botanicals) && g.botanicals.some((b) => b && b.charAt(0) !== b.charAt(0).toUpperCase()) ? { ...g, botanicals: g.botanicals.map((b) => String(b).charAt(0).toUpperCase() + String(b).slice(1)) } : g);
+      const drawn = (g0) => { const g = cased(g0), b = !(g.bottle && g.bottle.v === 2) && GinCloud.sketched(g.id); return b ? { ...g, bottle: b, drawn: true } : g; };
       all = [...SHIPPED, ...shared.map((g) => drawn({ ...g, custom: false, shared: true })), ...custom.filter((g) => !sharedIds.has(g.id) && !byId.has(g.id)).filter(fresh).map(drawn)];
       GinMatch.setCatalogue(all);
     },
