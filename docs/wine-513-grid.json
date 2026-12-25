@@ -1,0 +1,13069 @@
+{
+"_about": "The 513 wine styles Vinterest can describe: each wine type with each of its traits (WineDNA.AXES_FOR) at low, mid or high (WineDNA.level: low <= 0.40, high >= 0.67). `pinned`: explore styles (data/explore-styles.json) whose profile gives every trait and lands in this cell. `touched`: explore styles whose profile leaves a trait out and is consistent with this cell. `corner`: no trait at mid. Generated 25 Dec 2026; not read by the app.",
+"cells": [
+{
+"id": "red:l-l-l-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mellow",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-l-l-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-l-l-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mellow",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-l-m-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Silky",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"zweigelt"
+]
+},
+{
+"id": "red:l-l-m-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Silky",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"zweigelt"
+]
+},
+{
+"id": "red:l-l-m-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Silky",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"zweigelt"
+]
+},
+{
+"id": "red:l-l-h-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mouth-watering",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"cru_beaujolais"
+]
+},
+{
+"id": "red:l-l-h-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cru_beaujolais"
+]
+},
+{
+"id": "red:l-l-h-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mouth-watering",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"cru_beaujolais"
+]
+},
+{
+"id": "red:l-m-l-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mellow",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-m-l-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-m-l-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mellow",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-m-m-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-m-m-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-m-m-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-m-h-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mouth-watering",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-m-h-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-m-h-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mouth-watering",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-l-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mellow",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-l-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-l-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mellow",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-m-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-m-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-m-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-h-l",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mouth-watering",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-h-m",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:l-h-h-h",
+"type": "red",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mouth-watering",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-l-l-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mellow",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-l-l-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-l-l-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mellow",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-l-m-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-l-m-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-l-m-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-l-h-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mouth-watering",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"barbera",
+"central_otago_pinot"
+]
+},
+{
+"id": "red:m-l-h-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"barbera",
+"central_otago_pinot"
+]
+},
+{
+"id": "red:m-l-h-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mouth-watering",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"barbera",
+"central_otago_pinot"
+]
+},
+{
+"id": "red:m-m-l-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mellow",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-m-l-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-m-l-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mellow",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-m-m-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"northern_rhone_syrah",
+"mencia"
+]
+},
+{
+"id": "red:m-m-m-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"northern_rhone_syrah",
+"mencia"
+]
+},
+{
+"id": "red:m-m-m-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"northern_rhone_syrah",
+"mencia"
+]
+},
+{
+"id": "red:m-m-h-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mouth-watering",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"etna_rosso",
+"loire_cab_franc"
+]
+},
+{
+"id": "red:m-m-h-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"etna_rosso",
+"loire_cab_franc"
+]
+},
+{
+"id": "red:m-m-h-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mouth-watering",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"etna_rosso",
+"loire_cab_franc"
+]
+},
+{
+"id": "red:m-h-l-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mellow",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-h-l-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-h-l-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mellow",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-h-m-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-h-m-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-h-m-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:m-h-h-l",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mouth-watering",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"xinomavro"
+]
+},
+{
+"id": "red:m-h-h-m",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"xinomavro"
+]
+},
+{
+"id": "red:m-h-h-h",
+"type": "red",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mouth-watering",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"xinomavro"
+]
+},
+{
+"id": "red:h-l-l-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mellow",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-l-l-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-l-l-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mellow",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-l-m-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-l-m-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-l-m-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-l-h-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mouth-watering",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-l-h-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-l-h-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mouth-watering",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-m-l-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mellow",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-m-l-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-m-l-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mellow",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-m-m-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"uco_malbec",
+"valpolicella_ripasso",
+"saint_emilion",
+"chilean_carmenere",
+"nero_davola"
+]
+},
+{
+"id": "red:h-m-m-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"uco_malbec",
+"valpolicella_ripasso",
+"saint_emilion",
+"chilean_carmenere",
+"nero_davola"
+]
+},
+{
+"id": "red:h-m-m-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"uco_malbec",
+"valpolicella_ripasso",
+"saint_emilion",
+"chilean_carmenere",
+"nero_davola"
+]
+},
+{
+"id": "red:h-m-h-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mouth-watering",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-m-h-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-m-h-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mouth-watering",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-h-l-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mellow",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-h-l-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-h-l-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mellow",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "red:h-h-m-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"douro_red",
+"ribera_del_duero",
+"priorat"
+]
+},
+{
+"id": "red:h-h-m-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"douro_red",
+"ribera_del_duero",
+"priorat"
+]
+},
+{
+"id": "red:h-h-m-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"douro_red",
+"ribera_del_duero",
+"priorat"
+]
+},
+{
+"id": "red:h-h-h-l",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mouth-watering",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"aglianico"
+]
+},
+{
+"id": "red:h-h-h-m",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"aglianico"
+]
+},
+{
+"id": "red:h-h-h-h",
+"type": "red",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mouth-watering",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"aglianico"
+]
+},
+{
+"id": "white:l-l-l-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Crisp",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-l-l-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-l-l-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Crisp",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-l-m-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-l-m-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-l-m-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-l-h-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Creamy",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-l-h-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-l-h-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "low",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Creamy",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-l-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Crisp",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-l-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-l-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Crisp",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-m-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-m-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-m-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-h-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Creamy",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-h-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-m-h-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Creamy",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-h-l-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Crisp",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"albarino",
+"dry_riesling",
+"hunter_semillon"
+]
+},
+{
+"id": "white:l-h-l-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-h-l-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Crisp",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-h-m-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"albarino",
+"dry_riesling",
+"hunter_semillon"
+]
+},
+{
+"id": "white:l-h-m-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-h-m-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-h-h-l",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Creamy",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"albarino",
+"dry_riesling",
+"hunter_semillon"
+]
+},
+{
+"id": "white:l-h-h-m",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:l-h-h-h",
+"type": "white",
+"levels": {
+"body": "low",
+"acidity": "high",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Creamy",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-l-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Crisp",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-l-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-l-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Crisp",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-m-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-m-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-m-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-h-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Creamy",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-h-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-l-h-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Creamy",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-m-l-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Crisp",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"soave",
+"godello",
+"vermentino",
+"fiano_avellino"
+]
+},
+{
+"id": "white:m-m-l-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-m-l-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Crisp",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-m-m-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"soave",
+"godello",
+"vermentino",
+"fiano_avellino"
+]
+},
+{
+"id": "white:m-m-m-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-m-m-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-m-h-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Creamy",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"soave",
+"godello",
+"vermentino",
+"fiano_avellino"
+]
+},
+{
+"id": "white:m-m-h-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-m-h-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Creamy",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-h-l-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Crisp",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"gruner",
+"assyrtiko",
+"chenin",
+"chablis"
+]
+},
+{
+"id": "white:m-h-l-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-h-l-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Crisp",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-h-m-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"gruner",
+"assyrtiko",
+"chenin",
+"chablis"
+]
+},
+{
+"id": "white:m-h-m-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-h-m-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-h-h-l",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Creamy",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"gruner",
+"assyrtiko",
+"chenin",
+"chablis"
+]
+},
+{
+"id": "white:m-h-h-m",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:m-h-h-h",
+"type": "white",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Creamy",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-l-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Crisp",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-l-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-l-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Crisp",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-m-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-m-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-m-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-h-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Creamy",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-h-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-l-h-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "low",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Creamy",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-m-l-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Crisp",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"viognier",
+"alsace_pinot_gris"
+]
+},
+{
+"id": "white:h-m-l-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-m-l-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Crisp",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-m-m-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"viognier",
+"alsace_pinot_gris"
+]
+},
+{
+"id": "white:h-m-m-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-m-m-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-m-h-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Creamy",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"viognier",
+"alsace_pinot_gris"
+]
+},
+{
+"id": "white:h-m-h-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-m-h-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Creamy",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-l-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Crisp & steely",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Crisp",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-l-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Crisp & steely",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Crisp",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-l-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Crisp & steely",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Crisp",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-m-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Smooth",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-m-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Smooth",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-m-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Smooth",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-h-l",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Rich & creamy",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Creamy",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-h-m",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Rich & creamy",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Creamy",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "white:h-h-h-h",
+"type": "white",
+"levels": {
+"body": "high",
+"acidity": "high",
+"texture": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Rich & creamy",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Creamy",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-l-l",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-l-m",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-l-h",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-m-l",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-m-m",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-m-h",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-h-l",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-h-m",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:l-h-h",
+"type": "rose",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:m-l-l",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:m-l-m",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:m-l-h",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:m-m-l",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [
+"tavel",
+"bandol_rose",
+"navarra_rosado",
+"cerasuolo"
+],
+"touched": []
+},
+{
+"id": "rose:m-m-m",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:m-m-h",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:m-h-l",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:m-h-m",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:m-h-h",
+"type": "rose",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-l-l",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-l-m",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-l-h",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-m-l",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-m-m",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-m-h",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-h-l",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-h-m",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "rose:h-h-h",
+"type": "rose",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-l-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Gentle",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-l-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-l-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Gentle",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-m-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-m-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-m-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-h-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Vigorous",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-h-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-l-h-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Vigorous",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-l-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Gentle",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-l-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-l-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Gentle",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-m-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-m-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-m-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-h-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Vigorous",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-h-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-m-h-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Vigorous",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:l-h-l-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Gentle",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:l-h-l-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:l-h-l-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Gentle",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:l-h-m-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:l-h-m-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:l-h-m-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:l-h-h-l",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Vigorous",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:l-h-h-m",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:l-h-h-h",
+"type": "sparkling",
+"levels": {
+"body": "low",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Vigorous",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"pet_nat"
+]
+},
+{
+"id": "sparkling:m-l-l-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Gentle",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-l-l-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-l-l-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Gentle",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-l-m-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-l-m-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-l-m-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-l-h-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Vigorous",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-l-h-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-l-h-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Vigorous",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:m-m-l-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Gentle",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-m-l-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-m-l-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Gentle",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-m-m-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-m-m-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-m-m-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-m-h-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Vigorous",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-m-h-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-m-h-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Vigorous",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"franciacorta",
+"cava_reserva"
+]
+},
+{
+"id": "sparkling:m-h-l-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Gentle",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:m-h-l-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:m-h-l-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Gentle",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:m-h-m-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:m-h-m-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:m-h-m-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:m-h-h-l",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Vigorous",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:m-h-h-m",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:m-h-h-h",
+"type": "sparkling",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Vigorous",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"cremant",
+"english_sparkling"
+]
+},
+{
+"id": "sparkling:h-l-l-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Gentle",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-l-l-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-l-l-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Gentle",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-l-m-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-l-m-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-l-m-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-l-h-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Vigorous",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-l-h-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-l-h-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "low",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Vigorous",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-l-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Gentle",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-l-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-l-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Gentle",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-m-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-m-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-m-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-h-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Vigorous",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-h-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-m-h-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Vigorous",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-l-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Soft & delicate",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Gentle",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-l-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Soft & delicate",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Gentle",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-l-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "low",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Soft & delicate",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Gentle",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-m-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Medium",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Lively",
+"Dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-m-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Medium",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Lively",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-m-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "mid",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Medium",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Lively",
+"Sweet"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-h-l",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Vigorous",
+"Bone dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Vigorous",
+"Dry"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-h-m",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Vigorous",
+"Off-dry"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Vigorous",
+"Off-dry"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "sparkling:h-h-h-h",
+"type": "sparkling",
+"levels": {
+"body": "high",
+"acidity": "high",
+"effervescence": "high",
+"sweetness": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Vigorous",
+"Sweet"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Vigorous",
+"Sweet"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-l-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mellow",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-l-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-l-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mellow",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-m-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Silky",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-m-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Light",
+"Silky",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-m-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Silky",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-h-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mouth-watering",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-h-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-l-h-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "low",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Silky",
+"Mouth-watering",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-l-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mellow",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-l-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-l-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mellow",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-m-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-m-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-m-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-h-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mouth-watering",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-h-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-m-h-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Mouth-watering",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-l-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mellow",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-l-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-l-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mellow",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-m-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-m-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-m-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-h-l",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mouth-watering",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-h-m",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:l-h-h-h",
+"type": "orange",
+"levels": {
+"body": "low",
+"tannins": "high",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Mouth-watering",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-l-l-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mellow",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-l-l-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-l-l-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mellow",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-l-m-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"ramato"
+]
+},
+{
+"id": "orange:m-l-m-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"ramato"
+]
+},
+{
+"id": "orange:m-l-m-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"ramato"
+]
+},
+{
+"id": "orange:m-l-h-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mouth-watering",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-l-h-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-l-h-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Mouth-watering",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-m-l-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mellow",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-m-l-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-m-l-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mellow",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-m-m-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"georgian_qvevri",
+"ribolla"
+]
+},
+{
+"id": "orange:m-m-m-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"georgian_qvevri",
+"ribolla"
+]
+},
+{
+"id": "orange:m-m-m-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"georgian_qvevri",
+"ribolla"
+]
+},
+{
+"id": "orange:m-m-h-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mouth-watering",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-m-h-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-m-h-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Mouth-watering",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-l-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mellow",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-l-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-l-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mellow",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-m-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-m-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-m-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-h-l",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mouth-watering",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-h-m",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:m-h-h-h",
+"type": "orange",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Mouth-watering",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-l-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mellow",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-l-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-l-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mellow",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-m-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-m-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-m-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-h-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mouth-watering",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-h-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-l-h-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "low",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Mouth-watering",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-l-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mellow",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-l-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-l-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mellow",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-m-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-m-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-m-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-h-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mouth-watering",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-h-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-m-h-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Mouth-watering",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-l-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Mellow",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mellow",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-l-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Mellow",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mellow",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-l-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Mellow",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mellow",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-m-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Medium",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Fresh",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-m-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Medium",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Fresh",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-m-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Medium",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Fresh",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-h-l",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Zingy",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mouth-watering",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-h-m",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Zingy",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mouth-watering",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "orange:h-h-h-h",
+"type": "orange",
+"levels": {
+"body": "high",
+"tannins": "high",
+"acidity": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Zingy",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Mouth-watering",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-l-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Dry",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-l-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-l-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Dry",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-m-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-m-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-m-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-h-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Mellow",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Sweet",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-h-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Mellow",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-l-h-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "low",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Mellow",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Mellow",
+"Sweet",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-m-l-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-m-l-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-m-l-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-m-m-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"moscato_asti"
+]
+},
+{
+"id": "dessert:l-m-m-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"moscato_asti"
+]
+},
+{
+"id": "dessert:l-m-m-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"moscato_asti"
+]
+},
+{
+"id": "dessert:l-m-h-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-m-h-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-m-h-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Fresh",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-l-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Dry",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-l-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-l-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Dry",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-m-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-m-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-m-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-h-l",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Zingy",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Sweet",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-h-m",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Zingy",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:l-h-h-h",
+"type": "dessert",
+"levels": {
+"body": "low",
+"acidity": "high",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Zingy",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Mouth-watering",
+"Sweet",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-l-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-l-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-l-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-m-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-m-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-m-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-h-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Mellow",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-h-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Mellow",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-l-h-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "low",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Mellow",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Mellow",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-l-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-l-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-l-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-m-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-m-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-m-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-h-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-h-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-m-h-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Fresh",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-h-l-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-h-l-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-h-l-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-h-m-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-h-m-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-h-m-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:m-h-h-l",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Zingy",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"auslese"
+]
+},
+{
+"id": "dessert:m-h-h-m",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Zingy",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"auslese"
+]
+},
+{
+"id": "dessert:m-h-h-h",
+"type": "dessert",
+"levels": {
+"body": "mid",
+"acidity": "high",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Zingy",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Mouth-watering",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"auslese"
+]
+},
+{
+"id": "dessert:h-l-l-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Dry",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-l-l-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-l-l-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Dry",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-l-m-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-l-m-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-l-m-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-l-h-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Mellow",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Sweet",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-l-h-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Mellow",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-l-h-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "low",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Mellow",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Mellow",
+"Sweet",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-m-l-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-m-l-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-m-l-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-m-m-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-m-m-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-m-m-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-m-h-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"sauternes"
+]
+},
+{
+"id": "dessert:h-m-h-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"sauternes"
+]
+},
+{
+"id": "dessert:h-m-h-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "mid",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Fresh",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"sauternes"
+]
+},
+{
+"id": "dessert:h-h-l-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Dry",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-h-l-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-h-l-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Dry",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-h-m-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-h-m-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-h-m-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "dessert:h-h-h-l",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Zingy",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Sweet",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"tokaji"
+]
+},
+{
+"id": "dessert:h-h-h-m",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Zingy",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"tokaji"
+]
+},
+{
+"id": "dessert:h-h-h-h",
+"type": "dessert",
+"levels": {
+"body": "high",
+"acidity": "high",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Zingy",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Mouth-watering",
+"Sweet",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"tokaji"
+]
+},
+{
+"id": "fortified:l-l-l-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Silky",
+"Dry",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-l-l-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Silky",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-l-l-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Silky",
+"Dry",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-l-m-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Silky",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-l-m-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Silky",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-l-m-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Silky",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-l-h-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Silky",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Silky",
+"Sweet",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-l-h-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Silky",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Light",
+"Silky",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-l-h-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "low",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Silky",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Silky",
+"Sweet",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-m-l-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-m-l-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-m-l-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-m-m-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-m-m-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-m-m-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-m-h-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Medium",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-m-h-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Medium",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-m-h-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Medium",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Gentle grip",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-h-l-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Dry",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-h-l-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-h-l-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Dry",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"fino"
+]
+},
+{
+"id": "fortified:l-h-m-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-h-m-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-h-m-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-h-h-l",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Light",
+"Grippy",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Sweet",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-h-h-m",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Light",
+"Grippy",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:l-h-h-h",
+"type": "fortified",
+"levels": {
+"body": "low",
+"tannins": "high",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Light",
+"Grippy",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Light",
+"Grippy",
+"Sweet",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-l-l-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-l-l-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-l-l-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-l-m-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-l-m-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-l-m-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-l-h-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Silky",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-l-h-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Silky",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-l-h-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "low",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Silky",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Silky",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-m-l-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-m-l-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-m-l-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-m-m-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-m-m-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-m-m-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-m-h-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Medium",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-m-h-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Medium",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-m-h-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Medium",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Gentle grip",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-h-l-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-h-l-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-h-l-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"amontillado"
+]
+},
+{
+"id": "fortified:m-h-m-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-h-m-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-h-m-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"madeira"
+]
+},
+{
+"id": "fortified:m-h-h-l",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Medium",
+"Grippy",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-h-h-m",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Medium",
+"Grippy",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:m-h-h-h",
+"type": "fortified",
+"levels": {
+"body": "mid",
+"tannins": "high",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Medium",
+"Grippy",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rounded",
+"Grippy",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-l-l-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Dry",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-l-l-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-l-l-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Dry",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-l-m-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-l-m-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-l-m-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-l-h-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Silky",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Sweet",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"tawny"
+]
+},
+{
+"id": "fortified:h-l-h-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Silky",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"tawny"
+]
+},
+{
+"id": "fortified:h-l-h-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "low",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Silky",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Silky",
+"Sweet",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"tawny"
+]
+},
+{
+"id": "fortified:h-m-l-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-m-l-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-m-l-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-m-m-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-m-m-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-m-m-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-m-h-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Medium",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Sweet",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"tawny"
+]
+},
+{
+"id": "fortified:h-m-h-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Medium",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"tawny"
+]
+},
+{
+"id": "fortified:h-m-h-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "mid",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Medium",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Gentle grip",
+"Sweet",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"tawny"
+]
+},
+{
+"id": "fortified:h-h-l-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "low",
+"texture": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Bone dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Dry",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-h-l-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "low",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Bone dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-h-l-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "low",
+"texture": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Bone dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Dry",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-h-m-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Off-dry",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Off-dry",
+"Crisp"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-h-m-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Off-dry",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Off-dry",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-h-m-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "mid",
+"texture": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Off-dry",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Off-dry",
+"Creamy"
+],
+"corner": false,
+"pinned": [],
+"touched": []
+},
+{
+"id": "fortified:h-h-h-l",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "high",
+"texture": "low"
+},
+"words": [
+"Full",
+"Grippy",
+"Sweet",
+"Crisp & steely"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Sweet",
+"Crisp"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"tawny"
+]
+},
+{
+"id": "fortified:h-h-h-m",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "high",
+"texture": "mid"
+},
+"words": [
+"Full",
+"Grippy",
+"Sweet",
+"Medium"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Sweet",
+"Smooth"
+],
+"corner": false,
+"pinned": [],
+"touched": [
+"tawny"
+]
+},
+{
+"id": "fortified:h-h-h-h",
+"type": "fortified",
+"levels": {
+"body": "high",
+"tannins": "high",
+"sweetness": "high",
+"texture": "high"
+},
+"words": [
+"Full",
+"Grippy",
+"Sweet",
+"Rich & creamy"
+],
+"everyday": [
+"Rich",
+"Grippy",
+"Sweet",
+"Creamy"
+],
+"corner": true,
+"pinned": [],
+"touched": [
+"tawny"
+]
+}
+]
+}
