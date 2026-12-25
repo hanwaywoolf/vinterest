@@ -423,7 +423,7 @@ test('with RevenueCat\'s secret key the app\'s word on the unlock is checked', a
 
 test('a reading named a little differently from the catalogue ("… Gin", "The …") is that gin, not a new one', async () => {
   const label = [{ op: 'label', image: IMAGE }], vars = { GIN_LABEL_BACKUP_MODEL: 'off' };
-  for (const name of ['Whitley Neill Rhubarb & Ginger Gin', 'whitley neill rhubarb and ginger', 'The Whitley Neill Rhubarb & Ginger Gin']) {
+  for (const name of ['Whitley Neill Rhubarb & Ginger Gin', 'whitley neill rhubarb and ginger', 'The Whitley Neill Rhubarb & Ginger Gin', 'Whitley Neill Distillery Rhubarb & Ginger Gin', 'Whitley Neill Co. Rhubarb and Ginger']) {
     const r = await run({ claude: { matchId: null, confidence: 92, gin: { ...HEDGEROW, name } }, vars }, label);
     expect(r.out[0].json).toMatchObject({ known: true, gin: { id: 'whitley-neill-rhubarb' } }); expect(r.tables.gin_shared).toEqual([]);
   }

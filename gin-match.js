@@ -20,8 +20,9 @@ const GinMatch = (() => {
   const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const STOP = new Set(['gin', 'the', 'dry', 'london', 'distilled', 'and', 'of', 'no', 'premium', 'original', 'cl', 'ml', '70cl', '50cl', '1l']);
   /* The same gin under two spellings ("Whitley Neill Rhubarb & Ginger" and "… Ginger Gin") folds to one key: the name
-     without "gin" and "the". The server's ginSame is the same rule. */
-  const sameKey = (name) => { const f = fold(name); return f.split(' ').filter((w) => w !== 'gin' && w !== 'the').join(' ') || f; };
+     without the words every gin could carry ("gin", "the", "distillery", "co"…). They are all gins (Carey, 25 Dec 2026). The server's ginSame is the same rule. */
+  const SAME_DROP = new Set(['gin', 'the', 'co', 'company', 'distillery', 'distilling', 'distillers', 'spirits']);
+  const sameKey = (name) => { const f = fold(name); return f.split(' ').filter((w) => !SAME_DROP.has(w)).join(' ') || f; };
   const toks = (s) => fold(s).split(' ').filter((t) => t && !STOP.has(t));
 
   /* The botanicals that set a gin apart, as words: its list without the backbone nearly every gin has. */
