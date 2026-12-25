@@ -111,6 +111,37 @@ happens over a week needs a table, which goes with counting readings per account
 With labels on Haiku and perhaps one in five read twice, shelves on a Sonnet and the rest on Haiku, a keen drinker's
 year is roughly US$0.80, against US$3.90 all on Sonnet 5.x and US$0.19 all on Haiku.
 
+## Counting and caps
+
+Every reading Claude does for a drinker is a row in `gin_reads` (migration 0036): who, the plan, the kind, the model
+that answered, whether the label's second look was used, and the confidence. No photo, gin or text is kept. The
+Worker (`ginMeter` in `_worker.js`) counts a calendar month's rows (UTC) before each reading and refuses past the plan
+with a 429 and `code: "cap_reached"`.
+
+| | Light: a label, a typed search, a new barcode | Heavy: a shelf, a bar menu |
+|---|---|---|
+| Free | 10 a month (`GIN_CAP_FREE_LIGHT`) | 3 a month (`GIN_CAP_FREE_HEAVY`) |
+| Unlocked | 150 a month (`GIN_CAP_LIGHT`) | 20 a month (`GIN_CAP_HEAVY`) |
+
+- **Never counted:** a barcode Ginterest already knows, a barcode nobody lists, the catalogue, bottle sketches.
+- **Who:** the account when signed in (the app sends its token), else the device's own random id, else a keyed hash of
+  the address. The free plan is also held to three times the cap per address, so clearing the app's storage doesn't
+  start a fresh month. "Delete everything" in the app lets go of the rows (`op: "forget"`).
+- **Plan:** the app says whether it is unlocked. With the secret `GIN_REVENUECAT_SECRET_KEY` (a RevenueCat v1 secret
+  key for the Ginterest project) the Worker checks that with RevenueCat: the account id when signed in, else the
+  app's RevenueCat id. Without it the app's word is taken, which is fine before launch: the unlocked caps still bound
+  what anyone can cost. Set the key before the apps go on sale. `GIN_REVENUECAT_ENTITLEMENT` if it isn't `unlock`.
+- **Failing open:** if the count can't be read, or the table isn't there, the reading goes ahead.
+- **Off:** `GIN_CAPS=off` keeps counting and stops refusing.
+- The unlock screen shows the numbers the Worker is using (`config` returns `caps`).
+
+How often the backup model is needed, by day:
+
+```sql
+select date_trunc('day', at) as day, count(*) as labels, count(*) filter (where by <> 'first') as second_looks
+from gin_reads where kind = 'label' group by 1 order by 1 desc;
+```
+
 ## The price
 
 The app shows the store's own price in the buyer's currency, so the price is set in App Store Connect and Play Console,
@@ -153,10 +184,9 @@ does.
 
 Three more things eat the margin:
 
-- **Free drinkers scan labels without limit.** The free plan caps the shelf at 8 and menus at 2, but label scans,
-  searches and barcodes are open. If one in twenty buys, each buyer also carries nineteen free drinkers' scans.
-- **The unlock and the limits live on the phone.** `/gin-api` reads for anyone, so the caps are honour-system. Before
-  real money: the Worker should count readings per account or device and refuse past the plan.
+- **Free drinkers** are held to 10 light and 3 heavy readings a month: about 15 to 25 cents a month at most.
+- **The limits are the Worker's now** ("Counting and caps" above), so the worst case is bounded: 150 light and 20
+  heavy readings a month is about US$1.50 a month on the current mix.
 - **The prompt grows with the shared catalogue.** Every reading is sent the list of known gins, so input tokens rise
   as the catalogue fills. At a few hundred gins it wants a lookup instead of a list.
 

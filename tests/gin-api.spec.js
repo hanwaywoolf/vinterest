@@ -15,8 +15,8 @@ const IMAGE = 'data:image/jpeg;base64,' + Buffer.from('not really a jpeg').toStr
 
 /* Runs requests against the Worker. Claude answers `claude` (an object to send as its JSON); the database is a small
    in-memory stand-in for the two tables; Open Food Facts answers `off`. */
-async function run({ claude, db = true, shared = [], barcodes = [], off = null, offSearch = null, users = null, auth = null, vars = {} }, bodies) {
-  const worker = await loadWorker(), realFetch = global.fetch, sent = [], tables = { gin_shared: [...shared], gin_barcodes: [...barcodes] };
+async function run({ claude, db = true, shared = [], barcodes = [], off = null, offSearch = null, users = null, auth = null, vars = {}, reads = [], ips = null, accounts = null, rc = null }, bodies) {
+  const worker = await loadWorker(), realFetch = global.fetch, sent = [], tables = { gin_shared: [...shared], gin_barcodes: [...barcodes], gin_reads: reads.map((r) => ({ ...r })) };
   global.fetch = async (url, init = {}) => {
     url = String(url);
     if (url.startsWith('https://api.anthropic.com')) { const q = JSON.parse(init.body); sent.push(q); const a = typeof claude === 'function' ? claude(q, sent.length) : claude; if (typeof a === 'string') return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: a }] }), { status: 200 });
@@ -25,6 +25,16 @@ async function run({ claude, db = true, shared = [], barcodes = [], off = null, 
     if (url.includes('openfoodfacts.org/cgi/search.pl')) return new Response(JSON.stringify({ products: offSearch || [] }), { status: 200 });
     if (url.startsWith('https://images.openfoodfacts.org/')) return new Response(new Uint8Array(900).fill(7), { status: 200, headers: { 'content-type': 'image/jpeg' } });
     if (url.startsWith('https://world.openfoodfacts.org')) return new Response(JSON.stringify(off ? { status: 1, product: off } : { status: 0 }), { status: 200 });
+    // Counting and caps: the readings table (a count comes back in content-range), sign-in, and RevenueCat.
+    const rd = /\/rest\/v1\/gin_reads(\?.*)?$/.exec(url);
+    if (rd) { const t = tables.gin_reads, q = new URLSearchParams(rd[1] || ''), eq = (k) => (q.get(k) || '').replace(/^eq\./, '');
+      if ((init.method || 'GET') === 'POST') { t.push({ at: new Date().toISOString(), ...JSON.parse(init.body) }); return new Response(null, { status: 201 }); }
+      const hit = t.filter((r) => (!q.get('who') || r.who === eq('who')) && (!q.get('ip') || r.ip === eq('ip')) && (!q.get('grp') || r.grp === eq('grp')) && (!q.get('at') || (r.at || new Date().toISOString()) >= q.get('at').replace(/^gte\./, '')));
+      if (init.method === 'PATCH') { hit.forEach((r) => Object.assign(r, JSON.parse(init.body))); return new Response(null, { status: 204 }); }
+      return new Response('[]', { status: 200, headers: { 'content-range': `0-0/${hit.length}` } }); }
+    if (url.endsWith('/auth/v1/user')) { const id = accounts && accounts[String((init.headers || {}).authorization || '').replace('Bearer ', '')]; return id ? new Response(JSON.stringify({ id, email: 'a@b.c' }), { status: 200 }) : new Response('{}', { status: 401 }); }
+    if (url.startsWith('https://api.revenuecat.com/v1/subscribers/')) { const id = decodeURIComponent(url.split('/subscribers/')[1]); sent.push({ rc: id }); if (rc === 'down') return new Response('{}', { status: 500 });
+      return new Response(JSON.stringify({ subscriber: { entitlements: rc && rc.includes(id) ? { unlock: { expires_date: null } } : {} } }), { status: 200 }); }
     const m = /\/rest\/v1\/(gin_shared|gin_barcodes)(\?.*)?$/.exec(url);
     if (m) { const t = tables[m[1]], q = new URLSearchParams(m[2] || '');
       if ((init.method || 'GET') === 'POST') { const row = JSON.parse(init.body), key = m[1] === 'gin_shared' ? 'id' : 'code'; if (!t.some((r) => r[key] === row[key])) t.push({ scans: 1, status: 'live', ...row }); return new Response(null, { status: 201 }); }
@@ -33,9 +43,9 @@ async function run({ claude, db = true, shared = [], barcodes = [], off = null, 
     throw new Error('unexpected fetch ' + url);
   };
   const ASSETS = { fetch: async (req) => { const p = path.join(ROOT, new URL(req.url).pathname); return fs.existsSync(p) ? new Response(fs.readFileSync(p, 'utf8')) : new Response('', { status: 404 }); } };
-  const env = { ANTHROPIC_API_KEY: 'k', ASSETS, ...vars, ...(users ? { AGENCY_USERS: JSON.stringify(users) } : {}), ...(db ? { SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 's' } : {}) }, out = [];
+  const env = { ANTHROPIC_API_KEY: 'k', ASSETS, ...(accounts ? { SUPABASE_PUBLISHABLE_KEY: 'p' } : {}), ...vars, ...(users ? { AGENCY_USERS: JSON.stringify(users) } : {}), ...(db ? { SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 's' } : {}) }, out = [];
   try {
-    for (const b of bodies) { const r = await worker.fetch(new Request('https://vinterest.pages.dev/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(b) }), env, { waitUntil() {} }); out.push({ status: r.status, json: await r.json() }); }
+    for (const b of bodies) { const r = await worker.fetch(new Request('https://vinterest.pages.dev/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.pages.dev', ...(ips ? { 'cf-connecting-ip': ips[out.length] || ips[0] } : {}), ...(auth ? { authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {}) }, body: JSON.stringify(b) }), env, { waitUntil() {} }); out.push({ status: r.status, json: await r.json() }); }
   } finally { global.fetch = realFetch; }
   return { out, sent, tables };
 }
@@ -223,9 +233,9 @@ test('a typed search is never shared by itself, but is once the drinker keeps it
 
 test('config: the stores\' RevenueCat keys and links come from variables, and nothing is on sale without them', async () => {
   const worker = await loadWorker(), ask = async (env) => (await worker.fetch(new Request('https://gintrest.com/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://gintrest.com' }, body: JSON.stringify({ op: 'config' }) }), { ANTHROPIC_API_KEY: 'k', ...env }, { waitUntil() {} })).json();
-  expect(await ask({})).toEqual({ billing: null, selling: false, stores: { ios: null, android: null } });
+  expect(await ask({})).toEqual({ billing: null, selling: false, stores: { ios: null, android: null }, caps: null });
   expect(await ask({ GIN_REVENUECAT_IOS_KEY: 'appl_x', GIN_APP_STORE_URL: 'https://apps.apple.com/app/id1', GIN_PLAY_URL: 'https://evil.example/x' }))
-    .toEqual({ billing: { ios: 'appl_x', android: null }, selling: true, stores: { ios: 'https://apps.apple.com/app/id1', android: null } });
+    .toEqual({ billing: { ios: 'appl_x', android: null }, selling: true, stores: { ios: 'https://apps.apple.com/app/id1', android: null }, caps: null });
   // The phone app's page has no Origin the Worker knows by name; Capacitor's are allowed.
   const r = await worker.fetch(new Request('https://gintrest.com/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'capacitor://localhost' }, body: JSON.stringify({ op: 'config' }) }), { ANTHROPIC_API_KEY: 'k' }, { waitUntil() {} });
   expect(r.status).toBe(200);
@@ -338,4 +348,86 @@ test('an answer that can\'t be read is asked again, then given to the backup mod
   // A shelf has no backup: one more try, then the error.
   r = await run({ claude: (q, n) => (n === 1 ? 'nope' : { items: [], unread: 0 }) }, [{ op: 'shelf', image: IMAGE }]);
   expect(r.out[0].status).toBe(200); expect(r.sent.length).toBe(2);
+});
+
+test('readings are counted and capped by plan: light and heavy apart, by account, device or address', async () => {
+  const good = { matchId: 'hendricks', confidence: 95, items: [] }, D = 'device-0123456789abcdef', label = { op: 'label', image: IMAGE, device: D }, shelf = { op: 'shelf', image: IMAGE, device: D };
+  const used = (who, grp, n, more = {}) => Array.from({ length: n }, () => ({ who, grp, kind: grp === 'heavy' ? 'shelf' : 'label', ip: 'other', ...more }));
+  // A reading is a row: who, the plan, the kind, the model, how sure. The answer says where the drinker stands.
+  let r = await run({ claude: good }, [label, shelf]);
+  expect(r.tables.gin_reads).toEqual([expect.objectContaining({ who: 'd:' + D, plan: 'free', kind: 'label', grp: 'light', model: 'claude-haiku-5-5', by: 'first', confidence: 95, known: true }), expect.objectContaining({ kind: 'shelf', grp: 'heavy', model: 'claude-sonnet-5-5' })]);
+  expect(r.out[0].json.usage).toMatchObject({ plan: 'free', group: 'light', used: 1, cap: 10 }); expect(r.out[0].json.usage.resets).toMatch(/^\d{4}-\d\d-01$/);
+  expect(r.out[1].json.usage).toMatchObject({ group: 'heavy', used: 1, cap: 3 });
+  expect(r.tables.gin_reads[0].ip).toMatch(/^[0-9a-f]{32}$/);
+  // The free plan's tenth light reading is its last; heavy ones are counted apart.
+  r = await run({ claude: good, reads: used('d:' + D, 'light', 10) }, [label, { op: 'search', query: 'hedgerow', device: D }, shelf]);
+  expect(r.out[0].status).toBe(429); expect(r.out[0].json).toMatchObject({ code: 'cap_reached', plan: 'free', group: 'light', cap: 10 }); expect(r.out[0].json.error).toMatch(/this month's 10 free scans.*150 a month/);
+  expect(r.out[1].status).toBe(429); expect(r.out[2].status).toBe(200);
+  expect(r.sent.length).toBe(1); // only the shelf reached Claude
+  // Last month's don't count.
+  r = await run({ claude: good, reads: used('d:' + D, 'light', 10, { at: '2020-01-05T00:00:00.000Z' }) }, [label]);
+  expect(r.out[0].status).toBe(200);
+  // Unlocked: 150 and 20, with its own words.
+  r = await run({ claude: good, reads: [...used('d:' + D, 'light', 149), ...used('d:' + D, 'heavy', 20)] }, [{ ...label, unlocked: true }, { ...shelf, unlocked: true }, { ...label, unlocked: true }]);
+  expect(r.out.map((o) => o.status)).toEqual([200, 429, 429]); expect(r.out[1].json.error).toMatch(/20 shelf and menu scans, a fair-use limit/); expect(r.tables.gin_reads.at(-1).plan).toBe('unlocked');
+  // Another device has its own month, but someone on the free plan is held to three times the cap per address.
+  r = await run({ claude: good, reads: used('d:' + D, 'light', 10) }, [{ ...label, device: 'device-ffffffffffffffff' }]);
+  expect(r.out[0].status).toBe(200);
+  const first = await run({ claude: good, ips: ['9.9.9.9'] }, [label]), ip = first.tables.gin_reads[0].ip;
+  r = await run({ claude: good, ips: ['9.9.9.9'], reads: used('d:someone-else-000000', 'light', 30, { ip }) }, [{ ...label, device: 'device-ffffffffffffffff' }, { ...label, device: 'device-ffffffffffffffff', unlocked: true }]);
+  expect(r.out.map((o) => o.status)).toEqual([429, 200]);
+  // Signed in, the account is who; no device id, the address is.
+  r = await run({ claude: good, accounts: { tok: '11111111-2222-3333-4444-555555555555' } }, [{ ...label, token: 'tok' }, { ...label, token: 'bad' }, { op: 'label', image: IMAGE }]);
+  expect(r.tables.gin_reads.map((x) => x.who.slice(0, 2))).toEqual(['u:', 'd:', 'i:']); expect(r.tables.gin_reads[0].who).toBe('u:11111111-2222-3333-4444-555555555555');
+  // The caps are variables; GIN_CAPS=off counts and never refuses; without the database nothing is counted or refused.
+  r = await run({ claude: good, vars: { GIN_CAP_FREE_LIGHT: '2' }, reads: used('d:' + D, 'light', 2) }, [label, { op: 'config' }]);
+  expect(r.out[0].status).toBe(429); expect(r.out[1].json.caps).toEqual({ free: { light: 2, heavy: 3 }, unlocked: { light: 150, heavy: 20 } });
+  r = await run({ claude: good, vars: { GIN_CAPS: 'off' }, reads: used('d:' + D, 'light', 99) }, [label, { op: 'config' }]);
+  expect(r.out[0].status).toBe(200); expect(r.out[0].json.usage).toBeUndefined(); expect(r.tables.gin_reads.length).toBe(100); expect(r.out[1].json.caps).toBe(null);
+  r = await run({ claude: good, db: false }, [label]);
+  expect(r.out[0].status).toBe(200);
+});
+
+test('what costs nothing is never counted, and "Delete everything" lets go of the counts', async () => {
+  const D = 'device-0123456789abcdef', full = Array.from({ length: 10 }, () => ({ who: 'd:' + D, grp: 'light', kind: 'label', ip: 'x' }));
+  // A barcode Ginterest knows, one nobody lists, the catalogue, a bottle sketch: answered at the cap, with no row.
+  let r = await run({ claude: { shape: 'classic', glass: '#ffffff', label: '#ffffff', cap: '#000000', ink: '#000000' }, reads: full, barcodes: [{ code: '5012345678900', gin_id: 'hendricks' }] },
+    [{ op: 'barcode', code: '5012345678900', device: D }, { op: 'barcode', code: '5099999999999', device: D }, { op: 'catalogue' }, { op: 'bottle', name: 'Hedgerow Dry', device: D }]);
+  expect(r.out.map((o) => o.status)).toEqual([200, 200, 200, 200]); expect(r.out[0].json.gin.id).toBe('hendricks'); expect(r.tables.gin_reads.length).toBe(10);
+  // A barcode that needs a reading is counted, and refused at the cap.
+  r = await run({ claude: { matchId: 'hendricks', confidence: 90 }, off: { product_name: 'Gin', brands: 'Hendricks' } }, [{ op: 'barcode', code: '5099999999999', device: D }]);
+  expect(r.tables.gin_reads).toEqual([expect.objectContaining({ kind: 'barcode', grp: 'light' })]);
+  r = await run({ claude: { matchId: 'hendricks', confidence: 90 }, off: { product_name: 'Gin', brands: 'Hendricks' }, reads: full }, [{ op: 'barcode', code: '5099999999999', device: D }]);
+  expect(r.out[0].status).toBe(429); expect(r.sent.length).toBe(0);
+  // Forget: the rows stop being theirs, and nobody else's are touched.
+  r = await run({ claude: {}, reads: [...full, { who: 'd:device-ffffffffffffffff', grp: 'light', kind: 'label' }] }, [{ op: 'forget', device: D }]);
+  expect(r.out[0].json).toEqual({ ok: true }); expect(r.tables.gin_reads.filter((x) => x.who === 'gone').length).toBe(10); expect(r.tables.gin_reads.at(-1).who).toBe('d:device-ffffffffffffffff');
+});
+
+test('with RevenueCat\'s secret key the app\'s word on the unlock is checked', async () => {
+  const D = 'device-0123456789abcdef', label = { op: 'label', image: IMAGE, device: D, unlocked: true }, good = { matchId: 'hendricks', confidence: 95 }, vars = { GIN_REVENUECAT_SECRET_KEY: 'sk' };
+  const plan = async (opts, body) => (await run({ claude: good, vars, ...opts }, [body])).tables.gin_reads[0].plan;
+  // Without the key the app is believed (and the unlocked caps still bound it).
+  expect((await run({ claude: good }, [label])).tables.gin_reads[0].plan).toBe('unlocked');
+  // With it: the app's RevenueCat id, or the account when signed in, must hold the entitlement.
+  expect(await plan({ rc: ['$RCAnonymousID:abc123'] }, { ...label, rc: '$RCAnonymousID:abc123' })).toBe('unlocked');
+  expect(await plan({ rc: [] }, { ...label, rc: '$RCAnonymousID:abc123' })).toBe('free');
+  expect(await plan({ rc: [] }, label)).toBe('free'); // says unlocked, names nobody
+  expect(await plan({ rc: ['11111111-2222-3333-4444-555555555555'], accounts: { tok: '11111111-2222-3333-4444-555555555555' } }, { ...label, token: 'tok', rc: 'someone-elses-id' })).toBe('unlocked');
+  // RevenueCat being down is not the drinker's problem.
+  expect(await plan({ rc: 'down' }, { ...label, rc: '$RCAnonymousID:zzz99999' })).toBe('unlocked');
+  // Someone who never said unlocked is never asked about.
+  const r = await run({ claude: good, vars, rc: [] }, [{ op: 'label', image: IMAGE, device: D }]);
+  expect(r.sent.some((x) => x.rc)).toBe(false); expect(r.tables.gin_reads[0].plan).toBe('free');
+});
+
+test('a reading named a little differently from the catalogue ("… Gin", "The …") is that gin, not a new one', async () => {
+  const label = [{ op: 'label', image: IMAGE }], vars = { GIN_LABEL_BACKUP_MODEL: 'off' };
+  for (const name of ['Whitley Neill Rhubarb & Ginger Gin', 'whitley neill rhubarb and ginger', 'The Whitley Neill Rhubarb & Ginger Gin', 'Whitley Neill Distillery Rhubarb & Ginger Gin', 'Whitley Neill Co. Rhubarb and Ginger']) {
+    const r = await run({ claude: { matchId: null, confidence: 92, gin: { ...HEDGEROW, name } }, vars }, label);
+    expect(r.out[0].json).toMatchObject({ known: true, gin: { id: 'whitley-neill-rhubarb' } }); expect(r.tables.gin_shared).toEqual([]);
+  }
+  // A different gin of the brand is still its own.
+  const r = await run({ claude: { matchId: null, confidence: 92, gin: { ...HEDGEROW, name: 'Whitley Neill Blood Orange Gin XYZ' } }, vars }, label);
+  expect(r.out[0].json.known).toBe(false);
 });

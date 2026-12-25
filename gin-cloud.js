@@ -5,6 +5,7 @@
 const GinCloud = (() => {
   const KEY = 'gin_shared_v1';
   let shared = GinDevice.json(KEY, null) || { gins: [], barcodes: {}, at: 0 };
+  const USAGE = 'gin_usage_v1', DEVICE = 'gin_device_id', usage = GinDevice.json(USAGE, null) || {};
   const subs = new Set(), SKETCH = 'gin_bottles_v2', sketches = GinDevice.json(SKETCH, null) || {};
 
   async function call(body) {
@@ -12,15 +13,26 @@ const GinCloud = (() => {
     try { r = await fetch(GinPlatform.api('/gin-api'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
     catch (e) { throw new Error("Couldn't reach Ginterest. Check your connection and try again."); }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) throw new Error((j && j.error) || `Ginterest couldn't answer just now (${r.status}).`);
+    if (!r.ok) throw Object.assign(new Error((j && j.error) || `Ginterest couldn't answer just now (${r.status}).`), { code: (j && j.code) || null, info: j || {} });
+    if (j && j.usage && j.usage.group) { usage[j.usage.group] = j.usage; GinDevice.set(USAGE, JSON.stringify(usage)); subs.forEach((f) => f()); }
     return j || {};
   }
+  /* Who is asking (docs/ginterest-store.md "Counting and caps"): the server counts a month's readings by account when
+     signed in, else by this device's own id, and caps them by plan. The device id is made once and says nothing else. */
+  const device = () => { let d = GinDevice.get(DEVICE); if (!/^[A-Za-z0-9-]{16,64}$/.test(d || '')) { d = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join('')); GinDevice.set(DEVICE, d); } return d; };
+  const me = async () => { const token = typeof GinAccount !== 'undefined' ? await GinAccount.token().catch(() => null) : null, rc = typeof GinBilling !== 'undefined' ? GinBilling.rcId() : null;
+    return { device: device(), ...(token ? { token } : {}), ...(typeof GinShelf !== 'undefined' && GinShelf.unlocked() ? { unlocked: true } : {}), ...(rc ? { rc } : {}) }; };
+  const read = async (body) => call({ ...body, ...(await me()) });
   /* A gin from the server, checked again before it is shown or kept (GinScan.clean is the same rule as the server's). */
   const fix = (g) => (g && g.id && !/^x-/.test(g.id) && GinCatalogue.shipped(g.id)) || GinScan.clean(g);
 
   return {
     /* What the server says about selling the unlock: the stores' public RevenueCat keys and the store links. */
     config: () => call({ op: 'config' }),
+    /* Where the drinker stands this month, as the server last said: {light, heavy}, each {plan, used, cap, resets} or undefined. */
+    usage: () => usage,
+    /* "Delete everything": the server's reading counts stop being theirs. */
+    async forget() { try { await read({ op: 'forget' }); } catch (e) {} Object.keys(usage).forEach((k) => delete usage[k]); GinDevice.remove(USAGE); },
     gins: () => shared.gins,
     /* The gin everyone's scans have tied to a barcode, or null. */
     knownBarcode: (code) => shared.barcodes[code] || null,
@@ -52,7 +64,7 @@ const GinCloud = (() => {
     },
     /* A reading of a new gin that wasn't shared by itself comes with a ticket; `read` is the gin exactly as the server
        read it, which is what `confirm` sends back with that ticket. */
-    async label(image) { const j = await call({ op: 'label', image }); if (j.shared) this.sync(true); return { ...j, gin: fix(j.gin), read: j.gin, via: 'label' }; },
+    async label(image) { const j = await read({ op: 'label', image }); if (j.shared) this.sync(true); return { ...j, gin: fix(j.gin), read: j.gin, via: 'label' }; },
     /* "Yes, that's the right gin": the drinker kept or rated a new gin a scan read, so it joins everyone's catalogue
        (docs/ginterest.md "The shared catalogue"). Quiet: a failure changes nothing for them. */
     async confirm(r) {
@@ -61,10 +73,10 @@ const GinCloud = (() => {
         const j = await call({ op: 'confirm', source: r.via, confidence: r.confidence, barcode: r.barcode || '', gin: r.read, ticket: r.ticket, ...(token ? { token } : {}) });
         if (j.shared) this.sync(true); return !!j.shared; } catch (e) { return false; }
     },
-    async shelf(image) { const j = await call({ op: 'shelf', image }); if ((j.items || []).some((it) => it.shared)) this.sync(true); return { items: (j.items || []).map((it) => ({ ...it, gin: fix(it.gin), read: it.gin, via: 'shelf' })), unread: j.unread || 0 }; },
-    async menu(image) { const j = await call({ op: 'menu', image }); return (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })); },
-    async search(query) { const j = await call({ op: 'search', query }); return { ...j, gin: fix(j.gin), read: j.gin, via: 'search' }; },
-    async barcode(code) { const j = await call({ op: 'barcode', code }); if (!j.gin) return null; if (j.shared) this.sync(true); const gin = fix(j.gin); if (j.image && !gin.image) gin.image = j.image; return { ...j, gin, read: j.gin, via: 'barcode', barcode: code }; },
+    async shelf(image) { const j = await read({ op: 'shelf', image }); if ((j.items || []).some((it) => it.shared)) this.sync(true); return { items: (j.items || []).map((it) => ({ ...it, gin: fix(it.gin), read: it.gin, via: 'shelf' })), unread: j.unread || 0 }; },
+    async menu(image) { const j = await read({ op: 'menu', image }); return (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })); },
+    async search(query) { const j = await read({ op: 'search', query }); return { ...j, gin: fix(j.gin), read: j.gin, via: 'search' }; },
+    async barcode(code) { const j = await read({ op: 'barcode', code }); if (!j.gin) return null; if (j.shared) this.sync(true); const gin = fix(j.gin); if (j.image && !gin.image) gin.image = j.image; return { ...j, gin, read: j.gin, via: 'barcode', barcode: code }; },
   };
 })();
 

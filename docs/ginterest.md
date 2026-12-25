@@ -17,7 +17,7 @@ The name people see and the name in code are the same: files `gin-*`, modules `G
   palate once they've rated enough, with "you lean" shown as pictures), Round out your shelf (a flavour the shelf is
   missing, kept to gins that still suit them) and Something completely different. What was Match lives here.
 - **GinDNA.** Scan a gin comes first. Until three gins are rated it asks for ratings, with stars on each unrated bottle
-  on the shelf. Then, as WineDNA does: how well we know you, your rules (three things to do next time), your portrait
+  on the shelf. Then, as WineDNA does: how well we know you, Your Ginsights (three things to do next time), your portrait
   (a sentence, a row per flavour that opens to the gins strongest in it, the chart, dry to sweet), what you love and
   what didn't work, your style, the botanicals in your favourites, and what to ask for at a bar. Then the shelf, on
   wooden shelves, with its flavour coverage, and the wishlist.
@@ -74,6 +74,30 @@ and adds the ticked ones in one tap; the free plan's limit still applies. An emp
 
 Data: `data/gin-catalogue.json` (45 gins), `data/gin-guide.json` (axes, styles, tonics with brands, botanicals with how
 they grow, the plan, shop links) and `data/gin-learn.json` (levels, courses, lessons, questions).
+
+## Your shelf, and ratings to a tenth
+
+`#/shelf` (`GinShelfScreen` in `gin-dnatab.jsx`) is the shelf bottle by bottle, opened from Home's shelf card and from
+the top of GinDNA: the bottles standing on shelves or as a list, newest first, top rated or A to Z. The view and order
+are remembered on the device.
+
+A rating runs from 1.0 to 5.0 in tenths (Carey, 25 Dec 2026: more room to tell gins apart). A tap on a star gives the
+whole number; the − and + beside the number move it a tenth, and the last star fills by the part (`GinStars`). It is
+shown as "4.2 ★". The palate already weighs a rating by how far it is from 2.5, so tenths count there too.
+
+## One gin, one entry
+
+A scan once kept "Whitley Neill Rhubarb & Ginger Gin" beside the catalogue's "Whitley Neill Rhubarb & Ginger", and
+Discover then offered the gin as its own 92% neighbour (Carey, 25 Dec 2026). Names are now compared without the words any gin could carry ("gin", "the", "distillery", "co", "spirits"…) (`GinMatch.sameKey`, the Worker's `ginSame`): the Worker matches a reading to the catalogue that way, the app's
+catalogue lists a gin once (`GinCatalogue.aliases`), what a drinker had under the other id moves to the gin kept
+(`adopt` in `gin-shelf.js`: bottle, rating, wish, barcodes), and a gin's neighbours never include the same name.
+
+## Vinterest in Ginterest
+
+Home says "Powered by Vinterest" under the logo: it comes in, stays about four seconds and goes, each time Home opens
+(`.powered` in `gin/gin.css`; still for people who ask for less motion). The Account screen has "Enjoy wine too?"
+(`GinVinterest`): a line about Vinterest, the promo code `GINTREST` (a month of Pro; a row in `promo_codes`, 500 uses;
+typed codes work on Android and the web, iPhone uses Apple's offer codes) and a link to `vinterest.app/get`.
 
 ## Editions
 
@@ -223,6 +247,7 @@ two juniper bubbles (`#4A5A9A`) above it, the larger acting as its dot. `python3
 - **Accuracy.** Flavour profiles, perfect serves and the tonic brand notes are editorial first drafts. A gin
   specialist reviews them: every recommendation depends on them.
 - **Payment.** The phone apps sell the unlock through the stores with RevenueCat (`docs/ginterest-store.md`: the store
-  setup, the price and what a drinker costs). Still to do: the Worker counting readings and refusing past the plan.
+  setup, the price, what a drinker costs, and the Worker's count of readings and monthly caps). Still to do: set
+  `GIN_REVENUECAT_SECRET_KEY` so the Worker checks the unlock with RevenueCat instead of taking the app's word.
 - **Shop links.** Replace the search links and tag in `data/gin-guide.json` `shops` with the affiliate links issued.
 - **The unlock** is still a stub: once payment exists it should be the server's to grant, not a synced flag.

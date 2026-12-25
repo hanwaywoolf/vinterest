@@ -9,7 +9,7 @@
    Screens use this module, never the plugin. */
 const GinBilling = (() => {
   const KEY = 'gin_billing_v1', ENTITLEMENT = 'unlock';
-  let cfg = GinDevice.json(KEY, null), ready = null, user = null;
+  let cfg = GinDevice.json(KEY, null), ready = null, user = null, rc = null;
   const subs = new Set(), tell = () => subs.forEach((f) => f());
   const sdk = () => (GinPlatform.native() ? ((window.VinterestNative || {}).Purchases || null) : null);
   const key = () => (cfg && cfg.billing && cfg.billing[GinPlatform.name()]) || null;
@@ -17,7 +17,7 @@ const GinBilling = (() => {
   const grant = (info) => { if (has(info) && !GinShelf.unlocked()) GinShelf.unlock(); return has(info); };
   const init = () => {
     if (ready) return ready;
-    ready = (async () => { const P = sdk(); if (!P || !key()) throw new Error('billing_off'); user = GinAccount.userId() || null; await P.configure({ apiKey: key(), appUserID: user || undefined }); })().catch((e) => { ready = null; throw e; });
+    ready = (async () => { const P = sdk(); if (!P || !key()) throw new Error('billing_off'); user = GinAccount.userId() || null; await P.configure({ apiKey: key(), appUserID: user || undefined }); try { rc = (await P.getAppUserID()).appUserID || null; } catch (e) {} })().catch((e) => { ready = null; throw e; });
     return ready;
   };
   const B = {
@@ -28,10 +28,14 @@ const GinBilling = (() => {
     /* True once the unlock is on sale anywhere: the web app then sends people to the stores instead of unlocking free. */
     selling: () => !!(cfg && cfg.selling),
     stores: () => (cfg && cfg.stores) || {},
+    /* RevenueCat's id for this install, which the server checks the unlock against (GinCloud's readings send it). */
+    rcId: () => rc,
+    /* A month's readings by plan ({free, unlocked}, each {light, heavy}), as the server caps them; the shipped numbers until it has said. */
+    caps: () => (cfg && cfg.caps) || GinShelf.PLAN.caps,
     /* Once, when the app opens: the keys, then RevenueCat, then a quiet check that brings back an unlock bought
        before (a reinstall, another phone on the same store account). */
     async start() {
-      try { const j = await GinCloud.config(); cfg = { billing: j.billing || null, selling: !!j.selling, stores: j.stores || {} }; GinDevice.set(KEY, JSON.stringify(cfg)); tell(); } catch (e) {}
+      try { const j = await GinCloud.config(); cfg = { billing: j.billing || null, selling: !!j.selling, stores: j.stores || {}, caps: j.caps || null }; GinDevice.set(KEY, JSON.stringify(cfg)); tell(); } catch (e) {}
       if (!B.available()) return;
       GinAccount.subscribe(() => { B.identify(); });
       try { await init(); await B.identify(); grant((await sdk().getCustomerInfo()).customerInfo); tell(); } catch (e) {}
@@ -40,7 +44,7 @@ const GinBilling = (() => {
     async identify() {
       if (!B.available()) return;
       try { await init(); const id = GinAccount.userId() || null;
-        if (id && user !== id) { const r = await sdk().logIn({ appUserID: id }); user = id; grant(r && r.customerInfo); }
+        if (id && user !== id) { const r = await sdk().logIn({ appUserID: id }); user = id; rc = id; grant(r && r.customerInfo); }
         else if (!id && user) { await sdk().logOut(); user = null; } } catch (e) {}
     },
     /* What's for sale, with the price in the person's own currency from the store: {pkg, price} or null. */

@@ -16,7 +16,7 @@ function GinDiscover({ go, ui, setUi }) {
   const ask = async () => {
     setAsking(true);
     try { const r = await GinScan.byName(q); if (r.confidence < 30) ui.toast("Couldn't find a gin by that name"); else { setUi({ found: { ...r, source: 'search' } }); go('found'); } }
-    catch (e) { ui.toast(e.message); }
+    catch (e) { ui.toast(e.message); if (e.code === 'cap_reached' && !GinShelf.unlocked()) go('unlock'); }
     setAsking(false);
   };
   return <div data-testid="gin-discover">

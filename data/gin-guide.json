@@ -426,7 +426,7 @@
   "price": "$6.99",
   "priceNote": "One payment. No subscription, no ads.",
   "freeShelf": 8,
-  "freeMenuScans": 2
+  "caps": { "free": { "light": 10, "heavy": 3 }, "unlocked": { "light": 150, "heavy": 20 } }
  },
  "shops": [
   {

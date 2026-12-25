@@ -8,7 +8,7 @@ function GinHome({ go, ui }) {
   const lv = GinLearn.level(), next = GinLearn.suggest(), reads = GinLearn.reads().slice(0, 2), gap = GinDNA.gap(shelf, pal);
   const gapPick = gap && GinMatch.complements(shelf, GinCatalogue.all(), pal, 12).find((c) => (c.gin.profile[gap.id] || 0) >= 7);
   return <div data-testid="gin-home">
-    <header className="top"><GinLogo height={30}/><button className={'icon-btn' + (GinAccount.signedIn() ? ' in' : '')} data-testid="gin-account-open" onClick={() => go('account')} aria-label={GinAccount.signedIn() ? 'Your account' : 'Sign in'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-4 4-5.5 7.5-5.5s6.300 1.500 7.500 5.500" strokeLinecap="round"/></svg></button></header>
+    <header className="top"><div className="brand"><GinLogo height={30}/><span className="powered" data-testid="gin-powered">Powered by <b>Vinterest</b></span></div><button className={'icon-btn' + (GinAccount.signedIn() ? ' in' : '')} data-testid="gin-account-open" onClick={() => go('account')} aria-label={GinAccount.signedIn() ? 'Your account' : 'Sign in'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-4 4-5.5 7.5-5.5s6.300 1.500 7.500 5.500" strokeLinecap="round"/></svg></button></header>
     <div className="hero intro">
       <div className="eyebrow">{shelf.length >= 5 ? 'Your shelf' : 'Welcome to Ginterest'}</div>
       <h1>Find the gin<br/><em>you'll actually love.</em></h1>
@@ -41,10 +41,11 @@ function GinHome({ go, ui }) {
       <div className="reads">{reads.map((r, i) => <button key={i} className="read" onClick={() => go('learn/c/' + r.course.id)}><span className="card-h">{r.why}</span><b>{r.lesson.title}</b><span className="muted small">{r.lesson.text.split('. ')[0]}.</span></button>)}</div>
     </GinSection>
 
-    <GinSection title="Your shelf" aside={<button className="link" onClick={() => go('dna')}>Open</button>}>
+    <GinSection title="Your shelf" aside={<button className="link" onClick={() => go('shelf')}>Open</button>}>
       {shelf.length ? <div className="card" data-testid="gin-home-shelf">
         <p className="big-line">{shelf.length} bottle{shelf.length > 1 ? 's' : ''} · {new Set(shelf.map((g) => g.style)).size} style{new Set(shelf.map((g) => g.style)).size > 1 ? 's' : ''}</p>
         {gap ? <p className="muted">You could be missing <b style={{ color: gap.color }}>{gap.label.toLowerCase()}</b>{gapPick ? <> · try <button className="link inline" onClick={() => go('gin/' + gapPick.gin.id)}>{gapPick.gin.name}</button></> : ''}.</p> : <p className="muted">Your shelf covers every flavour well.</p>}
+        <button className="btn ghost wide" data-testid="gin-home-open-shelf" onClick={() => go('shelf')}>See your shelf, bottle by bottle</button>
       </div> : <div className="card"><p className="muted">Nothing on your shelf yet. Scan the gins you have at home and Ginterest maps what you have and what you're missing.</p>
         <button className="btn primary" onClick={() => go('scan/label')}>Scan a gin</button></div>}
     </GinSection>
@@ -53,7 +54,7 @@ function GinHome({ go, ui }) {
 
 /* ---------- the one-time unlock ---------- */
 function GinUnlock({ back, ui }) {
-  const P = GinShelf.PLAN, [, bump] = React.useReducer((n) => n + 1, 0);
+  const P = GinShelf.PLAN, C = GinBilling.caps(), [, bump] = React.useReducer((n) => n + 1, 0);
   const [offer, setOffer] = React.useState(null), [busy, setBusy] = React.useState(false), [err, setErr] = React.useState('');
   const can = GinBilling.available(), selling = GinBilling.selling(), stores = GinBilling.stores();
   React.useEffect(() => { const a = GinBilling.subscribe(bump), b = GinShelf.subscribe(bump); return () => { a(); b(); }; }, []);
@@ -63,7 +64,7 @@ function GinUnlock({ back, ui }) {
   return <div data-testid="gin-unlock"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header>
     <div className="unlock"><div className="unlock-logo"><GinLogo height={34}/></div>
       {GinShelf.unlocked() ? <><h1>You're all set.</h1><p className="muted">Lifetime access is unlocked.</p></> : <><h1>Lifetime access{(can || !selling) && <><br/><em data-testid="gin-unlock-price">{price}</em></>}</h1><p className="muted">{P.priceNote}</p></>}
-      <ul className="feat"><li>Unlimited bottles on your shelf <span>(free: {P.freeShelf})</span></li><li>Unlimited bar-menu scans <span>(free: {P.freeMenuScans})</span></li><li>Label and barcode scanning</li><li>Palate matching and collection gaps</li><li>Botanical and style guide</li></ul>
+      <ul className="feat"><li>Unlimited bottles on your shelf <span>(free: {P.freeShelf})</span></li><li data-testid="gin-unlock-light">{C.unlocked.light} label scans and searches a month <span>(free: {C.free.light})</span></li><li data-testid="gin-unlock-heavy">{C.unlocked.heavy} shelf and bar-menu scans a month <span>(free: {C.free.heavy})</span></li><li>Barcodes and gins Ginterest knows never count</li><li>Palate matching and collection gaps</li><li>Botanical and style guide</li></ul>
       {!GinShelf.unlocked() && (can ? <>
           <button className="btn primary wide" data-testid="gin-unlock-go" disabled={busy || !offer} onClick={() => run(() => GinBilling.buy(offer))}>{busy ? 'One moment…' : offer ? `Unlock for ${price}` : 'Loading the price…'}</button>
           <button className="link center" data-testid="gin-unlock-restore" disabled={busy} onClick={() => run(() => GinBilling.restore())}>Restore purchase</button>
@@ -86,7 +87,7 @@ function GinAccountScreen({ go, back, ui }) {
   const send = async (e) => { e.preventDefault(); setBusy(true); setErr(''); const r = await GinAccount.requestCode(email); setBusy(false); if (r.ok) setStep('code'); else setErr(r.error); };
   const verify = async (e) => { e.preventDefault(); setBusy(true); setErr(''); const r = await GinAccount.verifyCode(email, code); setBusy(false); if (r.ok) { setCode(''); setStep('email'); ui.toast('Signed in. Your shelf is being saved to your account.'); } else setErr(r.error); };
   const out = async (force) => { setBusy(true); setErr(''); const r = await GinAccount.signOut({ force }); setBusy(false); if (r.ok) ui.toast('Signed out. Your shelf is safe in your account.'); else setErr(r.error); };
-  const wipe = async () => { if (!sure) { setSure(true); setTimeout(() => setSure(false), 5000); return; } setSure(false); if (GinAccount.signedIn()) await GinSync.deleteMine(); else GinShelf.reset(); ui.toast('Everything of yours was deleted'); };
+  const wipe = async () => { if (!sure) { setSure(true); setTimeout(() => setSure(false), 5000); return; } setSure(false); await GinCloud.forget(); if (GinAccount.signedIn()) await GinSync.deleteMine(); else GinShelf.reset(); ui.toast('Everything of yours was deleted'); };
   const st = GinSync.status(), n = Object.keys(GinShelf.items()).length;
   return <div data-testid="gin-account"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button><h1 className="page">Account</h1><span style={{ width: 40 }}/></header>
     {!GinAccount.available() ? <div className="card pad-card"><p className="muted">Sign-in isn't set up on this copy of Ginterest. Everything is kept on this device.</p></div>
@@ -113,8 +114,23 @@ function GinAccountScreen({ go, back, ui }) {
         <p className="muted small">If you use Vinterest, the same email signs you in to both.{n > 0 ? ` The ${n} thing${n > 1 ? 's' : ''} already on this device will be added to your account.` : ''}</p>
       </div>}
     <button className="card link-card" onClick={() => go('unlock')}><div className="card-h">Lifetime access <span aria-hidden="true">›</span></div><p className="muted">{GinShelf.unlocked() ? 'Unlocked.' : `One payment of ${GinShelf.PLAN.price}. No subscription.`}</p></button>
+    <GinVinterest ui={ui}/>
     {GinReview.signedIn() && <button className="card link-card" onClick={() => go('review')}><div className="card-h">Review shared gins <span aria-hidden="true">›</span></div><p className="muted">What people's scans have added for everyone.</p></button>}
     <div className="pad-x"><button className="link danger" data-testid="gin-reset" onClick={wipe}>{sure ? 'Tap again to delete your shelf, ratings and progress for good' : GinAccount.signedIn() ? 'Delete everything of mine, here and in my account' : 'Delete everything on this device'}</button></div>
+  </div>;
+}
+
+/* For the drinker who likes wine too (Carey, 25 Dec 2026): Vinterest, with a promo code for a month of its Pro. The
+   code is in Vinterest's promo_codes; it is typed in Vinterest's Pro sheet. */
+function GinVinterest({ ui }) {
+  const CODE = 'GINTREST', URL = 'https://vinterest.app/get';
+  const copy = async () => { try { await navigator.clipboard.writeText(CODE); ui.toast('Code copied'); } catch (e) { ui.toast('The code is ' + CODE); } };
+  return <div className="card pad-card vin-card" data-testid="gin-vinterest">
+    <div className="card-h">Enjoy wine too?</div>
+    <p className="big-line">Check out Vinterest.</p>
+    <p className="muted">It does for wine what Ginterest does for gin: scan a bottle or a wine list and it tells you what suits your taste.</p>
+    <p className="muted">Use the promo code <button className="code-chip" data-testid="gin-vinterest-code" onClick={copy} aria-label={'Copy the promo code ' + CODE}>{CODE}</button> for a month of Pro, free.</p>
+    <div className="hero-ctas"><a className="btn primary" data-testid="gin-vinterest-get" href={URL} target="_blank" rel="noopener">Get Vinterest</a></div>
   </div>;
 }
 
