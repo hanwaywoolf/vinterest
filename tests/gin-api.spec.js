@@ -431,3 +431,8 @@ test('a reading named a little differently from the catalogue ("â€¦ Gin", "The â
   const r = await run({ claude: { matchId: null, confidence: 92, gin: { ...HEDGEROW, name: 'Whitley Neill Blood Orange Gin XYZ' } }, vars }, label);
   expect(r.out[0].json.known).toBe(false);
 });
+
+test('a reading\'s botanicals are kept with a capital first letter', async () => {
+  const r = await run({ claude: { matchId: null, confidence: 93, gin: { ...HEDGEROW, botanicals: ['juniper', 'gunpowder tea', 'Sardinian citrus', ' '] } }, vars: { GIN_LABEL_BACKUP_MODEL: 'off' } }, [{ op: 'label', image: IMAGE }]);
+  expect(r.out[0].json.gin.botanicals).toEqual(['Juniper', 'Gunpowder tea', 'Sardinian citrus']); expect(r.tables.gin_shared[0].botanicals).toEqual(['Juniper', 'Gunpowder tea', 'Sardinian citrus']);
+});

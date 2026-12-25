@@ -676,3 +676,11 @@ test('picking another gin on Discover starts its neighbours from the closest, no
   const scores = (await page.getByTestId('gin-like').locator('.score').allTextContents()).map((t) => parseInt(t, 10));
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
 });
+
+test('botanicals start with a capital however a scan wrote them, for gins kept before and after', async ({ page }) => {
+  const old = { ...HEDGEROW, id: 'x-lower-case', name: 'Lower Case', custom: true, botanicals: ['juniper', 'gunpowder tea', 'Sardinian citrus'] };
+  await open(page, { state: { ...stateOf([old.id]), custom: [old] }, shared: { gins: [{ ...HEDGEROW, id: 'x-shared-lower', name: 'Shared Lower', botanicals: ['coriander seed', 'Lemon'] }], barcodes: {} } });
+  await expect.poll(() => page.evaluate(() => (GinCatalogue.get('x-shared-lower') || {}).botanicals)).toEqual(['Coriander seed', 'Lemon']);
+  expect(await page.evaluate(() => GinCatalogue.get('x-lower-case').botanicals)).toEqual(['Juniper', 'Gunpowder tea', 'Sardinian citrus']);
+  expect(await page.evaluate(() => GinScan.clean({ name: 'New One', botanicals: ['  angelica root', 'ORRIS', ''] }).botanicals)).toEqual(['Angelica root', 'ORRIS']);
+});
