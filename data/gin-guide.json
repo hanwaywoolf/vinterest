@@ -420,7 +420,18 @@
    "grows": "grain",
    "part": "seed",
    "how": "Barley and rye, malted and distilled into the base spirit."
-  }
+  },
+  {"id": "ginger", "name": "Ginger", "axis": "spice", "taste": "Warm, peppery heat with a lemony lift.", "why": "Gives a gin a glow on the finish; pairs with rhubarb and citrus.", "grows": "root", "part": "root", "how": "A knobbly rhizome that spreads just under tropical soil."},
+  {"id": "warm-spice", "name": "Clove, star anise & nutmeg", "axis": "spice", "taste": "Sweet, dark, mulled-wine warmth.", "why": "Used sparingly: a little makes a gin taste of winter.", "grows": "tree", "part": "bud, pod or seed", "how": "Tropical trees: clove is a flower bud, star anise a seed pod, nutmeg a seed."},
+  {"id": "fennel", "name": "Fennel, caraway & anise", "axis": "herbal", "taste": "Cool, sweet aniseed and rye-bread seediness.", "why": "Lengthens the finish and bridges juniper to citrus.", "grows": "herb", "part": "seed", "how": "Tall feathery herbs of the carrot family, grown for their seeds."},
+  {"id": "lemon-herbs", "name": "Lemon verbena, lemongrass & lime leaf", "axis": "citrus", "taste": "Bright, leafy citrus without the pith.", "why": "Citrus lift from a leaf, so it reads greener and fresher than peel.", "grows": "herb", "part": "leaf", "how": "Leaves and stalks that smell of lemon: verbena, lemon balm, lemongrass, makrut lime."},
+  {"id": "stone-fruit", "name": "Peach, apricot & tropical fruit", "axis": "fruit", "taste": "Juicy, fleshy, ripe.", "why": "Makes a gin taste sunny; common in modern flavoured gins.", "grows": "tree", "part": "fruit", "how": "Orchard and tropical trees: peach, apricot, cherry, mango, pineapple."},
+  {"id": "orchard", "name": "Apple, pear & quince", "axis": "fruit", "taste": "Clean, crisp, bright.", "why": "A quieter fruit that freshens a gin without sweetening it.", "grows": "tree", "part": "fruit", "how": "Cool-climate orchard trees."},
+  {"id": "rhubarb", "name": "Rhubarb", "axis": "fruit", "taste": "Tart, tangy, pink.", "why": "Sharpness that stands up to sugar; the classic partner to ginger.", "grows": "herb", "part": "stalk", "how": "A hardy garden plant grown for its sour pink stalks."},
+  {"id": "grape", "name": "Grape", "axis": "fruit", "taste": "Soft, winey, rounded.", "why": "As the base spirit or steeped in after, it gives body and a wine-like fruit.", "grows": "vine", "part": "fruit", "how": "The vine. Some gins are distilled from grapes; others are rested on them."},
+  {"id": "blossom", "name": "Hibiscus, violet & jasmine", "axis": "floral", "taste": "Perfumed, fragrant, sometimes powdery.", "why": "The showier flowers: colour as well as scent.", "grows": "flower", "part": "flower", "how": "Blossoms picked and dried: hibiscus, violet, jasmine, honeysuckle, orange blossom."},
+  {"id": "vanilla", "name": "Vanilla, honey & tonka", "axis": "spice", "taste": "Creamy, rounded, sweet-smelling.", "why": "Softens a gin and makes it feel richer without adding sugar.", "grows": "vine", "part": "pod, bean or nectar", "how": "Vanilla is the cured pod of an orchid vine; tonka a bean; honey from the hive."},
+  {"id": "nuts", "name": "Almond & nuts", "axis": "earthy", "taste": "Soft marzipan richness.", "why": "Almond is a classic London Dry botanical: it adds body more than flavour.", "grows": "tree", "part": "nut", "how": "Nut trees: almond above all, sometimes hazelnut or macadamia."}
  ],
  "plan": {
   "price": "$6.99",
