@@ -102,9 +102,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
               <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Travel Mode</div>
               <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{travel?`On — ${travel.country} (${travel.code})`:'Temporarily price in a different currency'}</div>
             </div>
-            <div onClick={()=>travel?disableTravel():setTravelEditing(e=>!e)} style={{width:46,height:27,borderRadius:14,background:travel?cr:T.line,position:'relative',cursor:'pointer',flexShrink:0,transition:'background .15s'}}>
-              <div style={{position:'absolute',top:2,left:travel?21:2,width:23,height:23,borderRadius:12,background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.25)',transition:'left .15s'}}/>
-            </div>
+            <OnOff on={!!travel} label="Travel Mode" testid="travel-switch" onFlip={()=>travel?disableTravel():setTravelEditing(e=>!e)}/>
           </div>
           {travel&&(
             <div style={{marginTop:10,paddingTop:10,borderTop:`1px solid ${T.line}`,fontSize:13,color:T.mid,fontFamily:C.P}}>
@@ -202,10 +200,7 @@ function DetailSwitch(){ const T=useTheme(), cr=T.lift(C.cr);
       <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Show all details</div>
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{on?'Every screen shows its full detail.':now}</div>
     </div>
-    <div role="switch" aria-checked={on} aria-label="Show all details" tabIndex={0} onClick={flip} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } }}
-      style={{width:46,height:28,borderRadius:14,background:on?cr:T.line,position:'relative',cursor:'pointer',flexShrink:0,transition:'background .15s'}}>
-      <div style={{position:'absolute',top:3,left:on?21:3,width:22,height:22,borderRadius:11,background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.2)',transition:'left .15s'}}/>
-    </div>
+    <OnOff on={on} label="Show all details" onFlip={flip}/>
   </div>;
 }
 
@@ -262,10 +257,7 @@ function NotifyControl(){ const T=useTheme(), cr=T.lift(C.cr);
       </div>
       {ps==='signin'?<span role="button" onClick={()=>window.dispatchEvent(new Event('vinterest:signin'))} style={{fontSize:14,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer'}}>Sign in</span>
       :ps==='blocked'?null
-      :<div role="switch" aria-checked={ps==='on'} aria-label="Push notifications" tabIndex={0} onClick={flipPush} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flipPush(); } }}
-        style={{width:46,height:28,borderRadius:14,background:ps==='on'?cr:T.line,position:'relative',cursor:'pointer',flexShrink:0,opacity:pbusy?0.6:1,transition:'background .15s'}}>
-        <div style={{position:'absolute',top:3,left:ps==='on'?21:3,width:22,height:22,borderRadius:11,background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.2)',transition:'left .15s'}}/>
-      </div>}
+      :<OnOff on={ps==='on'} label="Push notifications" busy={pbusy} onFlip={flipPush}/>}
     </div>}
     {pmsg&&<div role="status" data-testid="push-msg" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{pmsg}</div>}
     {Object.entries(Notices.TYPES).map(([id,t])=>{ const on=prefs[id]!==false; const flip=()=>Notices.setPref(id,!on);
@@ -274,10 +266,7 @@ function NotifyControl(){ const T=useTheme(), cr=T.lift(C.cr);
           <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{t.label}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{t.desc}</div>
         </div>
-        <div role="switch" aria-checked={on} aria-label={t.label} tabIndex={0} onClick={flip} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } }}
-          style={{width:46,height:28,borderRadius:14,background:on?cr:T.line,position:'relative',cursor:'pointer',flexShrink:0,transition:'background .15s'}}>
-          <div style={{position:'absolute',top:3,left:on?21:3,width:22,height:22,borderRadius:11,background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.2)',transition:'left .15s'}}/>
-        </div>
+        <OnOff on={on} label={t.label} onFlip={flip}/>
       </div>; })}
   </Card></div>;
 }

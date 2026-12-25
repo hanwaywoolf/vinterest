@@ -146,7 +146,7 @@ function VarietalScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
 
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
-      <div style={{background:T.dark?T.card:C.ink,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,flexShrink:0}}>
+      <div style={{background:T.dark?T.card:C.crDeep,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,flexShrink:0}}>
         <div onClick={back} style={{width:34,height:34,borderRadius:17,background:'rgba(255,255,255,0.1)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
           <Icon n="back" sz={16} col="#fff"/>
         </div>

@@ -27,6 +27,20 @@ const _SCORE_COL={good:C.green,neutral:C.amber,bad:'#B04A3A'};
 function RatingDot({n,size=36}){
   return <span data-testid="rating-dot" aria-label={`Rated ${n}`} style={{position:'relative',zIndex:41,width:size,height:size,borderRadius:size/2,background:ParkerScale.fill(n),color:'#FFFFFF',display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:`${Math.round(size*0.42)}px`,fontWeight:600,fontFamily:C.P,letterSpacing:'-0.02em',lineHeight:1}}>{n}</span>;
 }
+/* An on/off setting as two square cells, OFF and ON, the chosen one lit (Carey, 25 Dec 2026: the sliding
+   switches lost their shape under the square look and read as a pink block). It is still a switch to a
+   screen reader and the keyboard; a tap anywhere on it flips it. */
+function OnOff({on,onFlip,label,busy,testid}){
+  const T=typeof useTheme==='function'?useTheme():null, dark=!!(T&&T.dark);
+  const cr=T&&T.lift?T.lift(C.cr):C.cr, line=T?T.line:C.line, mid=T?T.mid:C.mid;
+  const cell=lit=>({padding:'9px 0',width:44,textAlign:'center',fontSize:'12px',fontWeight:500,letterSpacing:'0.14em',fontFamily:C.P,lineHeight:1,boxSizing:'border-box',transition:'background .15s, color .15s'});
+  return <div role="switch" aria-checked={!!on} aria-label={label} tabIndex={0} data-testid={testid} onClick={onFlip}
+    onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onFlip(); } }}
+    style={{display:'inline-flex',flexShrink:0,border:`1px solid ${on?cr:line}`,cursor:'pointer',opacity:busy?0.6:1,userSelect:'none'}}>
+    <span aria-hidden="true" style={{...cell(!on),color:on?mid:(T?T.ink:C.ink),background:on?'transparent':(dark?'rgba(255,255,255,0.10)':'rgba(26,20,22,0.07)'),opacity:on?0.55:1}}>OFF</span>
+    <span aria-hidden="true" style={{...cell(on),color:on?cr:mid,background:on?_alpha(cr,dark?0.22:0.10):'transparent',opacity:on?1:0.55,borderLeft:`1px solid ${on?cr:line}`}}>ON</span>
+  </div>;
+}
 function scoreCol(score){ return _SCORE_COL[ParkerScale.tone(score)]; }
 /* "Partner" beside a link that earns Vinterest a commission (Shops.link), so it's never hidden. */
 /* Said in words wherever shop links are (the Price tab, "House" Wines), since a tooltip never
@@ -260,6 +274,13 @@ function ProBadge({style:s}){
   );
 }
 
+/* The Pro sheet's colours: a solid dark sheet on the consumer app's dark looks (a white sheet there was
+   turned see-through by the Signature rules, over the page behind it), the light sheet everywhere else. */
+function _proPalette(){
+  const dark=typeof Signature!=='undefined'&&Signature.active&&!Signature.light;
+  return dark?{dark:true,white:'#151012',edge:'1px solid rgba(255,255,255,0.18)',ink:'#FFFFFF',ink2:'rgba(255,255,255,0.88)',mid:'rgba(255,255,255,0.68)',line:'rgba(255,255,255,0.22)',cr:'#F06A86',green:'#7FD3A6',greenBg:'rgba(127,211,166,0.16)'}
+    :{dark:false,white:C.white,edge:'none',ink:C.ink,ink2:C.ink2,mid:C.mid,line:C.line,cr:C.cr,green:C.green,greenBg:C.greenBg};
+}
 function ProGate({feature,onClose}){
   const FEAT={
     'wine-list':{icon:'📋',title:'Wine List Scanning',desc:'Snap any restaurant menu and get instant match scores for every bottle.',bullets:['Scan full wine lists in seconds','AI ranks every wine by your taste profile','Works at any restaurant worldwide']},
@@ -273,14 +294,14 @@ function ProGate({feature,onClose}){
     'upgrade':{icon:'🍷',title:'Vinterest Pro',desc:'Everything in Vinterest, with nothing held back.',bullets:['Wine list scanning, and more scans each week','Every grape and region you meet, with quizzes and articles','Your full Mastery map and every wine type in WineDNA']},
     'expert-quiz':{icon:'🎓',title:'Expert Quizzes',desc:'Advanced wine knowledge questions with bigger XP rewards.',bullets:['WSET-inspired question sets','200 XP per completed quiz','Unlock Expert badge on your profile']},
   };
-  const f=FEAT[feature]||FEAT['wine-list'];
+  const f=FEAT[feature]||FEAT['wine-list'], P=_proPalette();
   return(
     <div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.62)',zIndex:600,display:'flex',alignItems:'flex-end',backdropFilter:'blur(4px)'}}>
       {/* A floating card, rounded all round with a gap below, so its end is plain to see, kept clear of the notch; it
           scrolls inside when a small phone at large text can't fit it. */}
-      <div data-sheet="pro" onClick={e=>e.stopPropagation()} style={{background:C.white,borderRadius:22,width:'calc(100% - 20px)',margin:'0 10px calc(10px + env(safe-area-inset-bottom,0px))',maxHeight:'calc(100% - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',overflowY:'auto',boxSizing:'border-box',paddingBottom:12,boxShadow:'0 10px 40px rgba(0,0,0,0.25)',animation:'slideUp .3s cubic-bezier(.34,1.2,.64,1)'}}>
+      <div data-sheet="pro" onClick={e=>e.stopPropagation()} style={{background:P.white,border:P.edge,borderRadius:22,width:'calc(100% - 20px)',margin:'0 10px calc(10px + env(safe-area-inset-bottom,0px))',maxHeight:'calc(100% - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',overflowY:'auto',boxSizing:'border-box',paddingBottom:12,boxShadow:'0 10px 40px rgba(0,0,0,0.25)',animation:'slideUp .3s cubic-bezier(.34,1.2,.64,1)'}}>
         <div style={{display:'flex',justifyContent:'center',padding:'10px 0 0'}}>
-          <div style={{width:36,height:4,borderRadius:2,background:C.line}}/>
+          <div style={{width:36,height:4,borderRadius:2,background:P.line}}/>
         </div>
         <div style={{textAlign:'center',padding:'4px 0 2px'}}>
           <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 14px',borderRadius:20,background:'linear-gradient(135deg,#9B5E00,#C4870A)'}}>
@@ -290,30 +311,30 @@ function ProGate({feature,onClose}){
         <div style={{padding:'4px 22px 4px',display:'flex',flexDirection:'column',gap:9}}>
           <div style={{textAlign:'center'}}>
             <div style={{fontSize:30,lineHeight:1.1,marginBottom:4}}>{f.icon}</div>
-            <div style={{fontSize:22,fontWeight:800,color:C.ink,fontFamily:C.P,lineHeight:1.2,marginBottom:4}}>{f.title}</div>
-            <div style={{fontSize:16,color:C.mid,fontFamily:C.P,lineHeight:1.4}}>{f.desc}</div>
+            <div style={{fontSize:22,fontWeight:800,color:P.ink,fontFamily:C.P,lineHeight:1.2,marginBottom:4}}>{f.title}</div>
+            <div style={{fontSize:16,color:P.mid,fontFamily:C.P,lineHeight:1.4}}>{f.desc}</div>
           </div>
           <div style={{display:'flex',flexDirection:'column',gap:6}}>
             {f.bullets.map((b,i)=>(
               <div key={i} style={{display:'flex',alignItems:'center',gap:10}}>
-                <div style={{width:20,height:20,borderRadius:10,background:C.greenBg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                  <Icon n="check" sz={12} col={C.green}/>
+                <div style={{width:20,height:20,borderRadius:10,background:P.greenBg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <Icon n="check" sz={12} col={P.green}/>
                 </div>
-                <span style={{fontSize:16,color:C.ink2,fontFamily:C.P,lineHeight:1.35}}>{b}</span>
+                <span style={{fontSize:16,color:P.ink2,fontFamily:C.P,lineHeight:1.35}}>{b}</span>
               </div>
             ))}
           </div>
-          {typeof Billing!=='undefined'&&Billing.available()?<ProBuy onClose={onClose}/>:Account.signedIn()?<div style={{fontSize:14,color:C.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>You're signed in, so Pro goes on your account. It isn't on sale yet: we'll let you know when it is.</div>:
+          {typeof Billing!=='undefined'&&Billing.available()?<ProBuy onClose={onClose}/>:Account.signedIn()?<div style={{fontSize:14,color:P.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>You're signed in, so Pro goes on your account. It isn't on sale yet: we'll let you know when it is.</div>:
           <div onClick={()=>{Entitlement.startPro();onClose();}}
             style={{background:`linear-gradient(135deg,${C.cr},${C.crL})`,borderRadius:14,padding:'15px',textAlign:'center',cursor:'pointer',boxShadow:`0 6px 28px ${C.cr}45`,marginTop:2}}>
             <div style={{fontSize:18,fontWeight:700,color:'#fff',fontFamily:C.P}}>Upgrade to Pro</div>
             <div style={{fontSize:15,color:'rgba(255,255,255,0.68)',fontFamily:C.P,marginTop:2}}>£3.99/month · Cancel anytime</div>
           </div>}
           <div style={{display:'flex',justifyContent:'center',gap:18,paddingBottom:4}}>
-            <span onClick={onClose} style={{fontSize:16,color:C.mid,fontFamily:C.P,cursor:'pointer'}}>Maybe later</span>
+            <span onClick={onClose} style={{fontSize:16,color:P.mid,fontFamily:C.P,cursor:'pointer'}}>Maybe later</span>
             {/* A reviewer's or tester's code: Profile opens on the code field (sign-in first if need be). */}
             {typeof Account!=='undefined'&&Account.available()&&<span onClick={()=>{ Handoff.accountIntent.set('promo'); onClose(); window.location.hash='#account'; window.dispatchEvent(new Event('vinterest:promo')); }}
-              style={{fontSize:16,fontWeight:600,color:C.cr,fontFamily:C.P,cursor:'pointer'}}>Have a promo code?</span>}
+              style={{fontSize:16,fontWeight:600,color:P.cr,fontFamily:C.P,cursor:'pointer'}}>Have a promo code?</span>}
           </div>
         </div>
       </div>
@@ -356,9 +377,12 @@ function Btn({children,primary,full,small,style:s,onClick}){
   // In Teams' look a button is the Teams button (TeamBtn in team-screens.jsx): square, hollow, spaced capitals.
   if(T&&T.flat&&typeof TeamBtn==='function') return <TeamBtn primary={primary} small={small} onClick={onClick} style={{...(full?{display:'flex',width:'100%'}:{}),...s}}>{children}</TeamBtn>;
   // Signature (the dark stage): square, spaced capitals, never a filled block; the main one a brighter hairline.
-  if(dark&&typeof Signature!=='undefined'&&Signature.active) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:'transparent',color:'#fff',border:`1px solid ${primary?'rgba(255,255,255,0.85)':'rgba(255,255,255,0.32)'}`,fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
+  // A caller's own fill (a wine colour, a shadow) becomes the outline's colour: no button is a filled block.
+  const sg=typeof Signature!=='undefined'&&Signature.active, own=sg&&s&&typeof s.background==='string'&&/^#/.test(s.background)?s.background:null;
+  if(sg&&s){ const {background:_b,boxShadow:_s,color:_c,borderRadius:_r,border:_o,...rest}=s; s=rest; }
+  if(dark&&sg) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:own?_alpha(T.lift(own),0.14):'transparent',color:'#fff',border:`1px solid ${own?T.lift(own):primary?'rgba(255,255,255,0.85)':'rgba(255,255,255,0.32)'}`,fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
   // The same button on Paper white: crimson hairline and capitals for the main one, an ink hairline for the rest.
-  if(!dark&&typeof Signature!=='undefined'&&Signature.active) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:'transparent',color:primary?C.cr:C.ink,border:`1px solid ${primary?C.cr:'rgba(26,20,22,0.3)'}`,fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
+  if(!dark&&sg) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:own?_alpha(own,0.07):'transparent',color:primary?C.cr:C.ink,border:`1px solid ${own||(primary?C.cr:'rgba(26,20,22,0.3)')}`,fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
   return <div onClick={onClick} style={{padding:small?'8px 14px':'12px 20px',borderRadius:12,background:primary?C.cr:dark?T.soft:C.white,color:primary?inkOn(C.cr):dark?T.ink:C.ink,border:primary?'none':`1px solid ${dark?T.line:C.line}`,fontFamily:C.P,fontSize:small?13:15,fontWeight:600,textAlign:'center',width:full?'100%':'auto',boxShadow:primary?`0 4px 16px ${C.cr}40`:'none',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
 }
 

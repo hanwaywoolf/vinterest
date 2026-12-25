@@ -489,9 +489,9 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           const opts=[['all','All'],['progress','In progress'],['done','Mastered'],['locked','Locked']];
           return <div data-testid="grape-filters" style={{display:'flex',alignItems:'center',gap:6,marginTop:10,overflowX:'auto',scrollbarWidth:'none',margin:'10px -16px 0',padding:'0 16px'}}>
             {opts.map(([id,label])=>{ const on=id===grapeFilter, n=groups[id].length;
-              return <div key={id} role="button" aria-pressed={on} onClick={()=>pickGrapeView({filter:id})} style={{flex:'0 0 auto',padding:'5px 11px',borderRadius:999,background:on?(T.dark?_alpha(cr,0.25):cr):T.glass,border:`1px solid ${on?cr:T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:5,opacity:n?1:0.5}}>
-                <span style={{fontSize:13,fontWeight:600,color:on?'#fff':T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{label}</span>
-                <span style={{fontSize:12,fontWeight:700,color:on?'#fff':T.mid,fontFamily:C.P}}>{n}</span>
+              return <div key={id} role="button" aria-pressed={on} onClick={()=>pickGrapeView({filter:id})} style={{flex:'0 0 auto',padding:'5px 11px',borderRadius:999,background:on?_alpha(cr,T.dark?0.25:0.08):T.glass,border:`1px solid ${on?cr:T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:5,opacity:n?1:0.5}}>
+                <span style={{fontSize:13,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{label}</span>
+                <span style={{fontSize:12,fontWeight:700,color:on?T.ink:T.mid,fontFamily:C.P}}>{n}</span>
               </div>; })}
           </div>; })()}
         <div data-testid="grape-shelf" style={grapeGrid
@@ -535,9 +535,9 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         </div>
         <div style={{display:'flex',gap:6,overflowX:'auto',scrollbarWidth:'none',margin:'-2px -16px 0',padding:'0 16px'}} data-testid="skills-groups">
           {Guides.groups().map(gr=>{ const on=gr.id===skillGroup, left=Guides.inGroup(gr.id).filter(x=>!Guides.done(x.id)).length;
-            return <div key={gr.id} role="button" aria-pressed={on} onClick={()=>pickSkillGroup(gr.id)} style={{flex:'0 0 auto',padding:'6px 12px',borderRadius:999,background:on?(T.dark?_alpha(cr,0.25):cr):T.glass,border:`1px solid ${on?cr:T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:5}}>
-              <span style={{fontSize:13,fontWeight:600,color:on?'#fff':T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{gr.label}</span>
-              {left===0&&<span style={{fontSize:12,fontWeight:800,color:on?'#fff':T.green,fontFamily:C.P}}>✓</span>}
+            return <div key={gr.id} role="button" aria-pressed={on} onClick={()=>pickSkillGroup(gr.id)} style={{flex:'0 0 auto',padding:'6px 12px',borderRadius:999,background:on?_alpha(cr,T.dark?0.25:0.08):T.glass,border:`1px solid ${on?cr:T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:5}}>
+              <span style={{fontSize:13,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{gr.label}</span>
+              {left===0&&<span style={{fontSize:12,fontWeight:800,color:T.green,fontFamily:C.P}}>✓</span>}
             </div>; })}
         </div>
         <div style={{...list,marginTop:-4}}>
@@ -955,7 +955,7 @@ function MasteryRegionMap({views,nav,showPro,prog,onLeave}){ const T=useTheme(),
       <MasteryToggle label="Show regions as" testid="region-mode" options={[['map','Map'],['list','List']]} value={mode} onChange={setMode}/>
       <div style={{display:'flex',gap:6,overflowX:'auto',scrollbarWidth:'none',margin:'0 -2px'}}>
         {views.map(x=>{ const on=x.id===v.id; return(
-          <div key={x.id} role="button" aria-pressed={on} onClick={()=>{ setVid(x.id); setSel([]); Z.reset(); }} style={{flex:'0 0 auto',padding:'6px 11px',borderRadius:999,background:on?T.ink:T.glass,border:`1px solid ${on?T.ink:T.line}`,cursor:'pointer',fontSize:13,fontWeight:600,color:on?T.bg:T.ink2,fontFamily:C.P,whiteSpace:'nowrap'}}>
+          <div key={x.id} role="button" aria-pressed={on} onClick={()=>{ setVid(x.id); setSel([]); Z.reset(); }} style={{flex:'0 0 auto',padding:'6px 11px',borderRadius:999,background:on?(T.dark?'rgba(255,255,255,0.14)':'rgba(26,20,22,0.07)'):T.glass,border:`1px solid ${on?T.ink:T.line}`,cursor:'pointer',fontSize:13,fontWeight:600,color:on?T.ink:T.ink2,fontFamily:C.P,whiteSpace:'nowrap'}}>
             {x.label} <span style={{opacity:0.6}}>{x.open}/{x.pins.length}</span>
           </div>); })}
       </div>

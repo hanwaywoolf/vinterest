@@ -67,7 +67,7 @@ function LearnArticleScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
 
       <div style={{flex:1,overflowY:'auto'}}>
         {/* Hero */}
-        <div style={{background:T.dark?T.card:C.ink,padding:wide?_heroPad(size):'24px 20px 22px'}}>
+        <div style={{background:T.dark?T.card:C.crDeep,padding:wide?_heroPad(size):'24px 20px 22px'}}>
           <div style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 12px',borderRadius:20,background:'rgba(255,255,255,0.1)',marginBottom:12}}>
             <Icon n="book" sz={12} col="rgba(255,255,255,0.55)"/>
             <span style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.55)',fontFamily:C.P}}>Quick Read</span>
@@ -166,7 +166,7 @@ function GuideScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         {read&&passed&&<span style={{fontSize:15,fontWeight:700,color:T.green,fontFamily:C.P}}>✓ Done</span>}
       </div>
       <div style={{flex:1,overflowY:'auto'}}>
-        <div style={{background:T.dark?T.card:C.ink,padding:wide?_heroPad(size):'24px 20px 22px'}}>
+        <div style={{background:T.dark?T.card:C.crDeep,padding:wide?_heroPad(size):'24px 20px 22px'}}>
           <div style={{fontSize:26,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.2,marginBottom:10}}>{guide.title}</div>
           <div style={{fontSize:16,color:'rgba(255,255,255,0.55)',fontFamily:C.P,lineHeight:1.6}}>{guide.subtitle}</div>
         </div>
@@ -314,7 +314,7 @@ function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
 
       <div style={{flex:1,overflowY:'auto'}}>
         {/* Hero */}
-        <div style={{background:T.dark?T.card:C.ink,padding:wide?_heroPad(size):'24px 20px 22px'}}>
+        <div style={{background:T.dark?T.card:C.crDeep,padding:wide?_heroPad(size):'24px 20px 22px'}}>
           <div style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 12px',borderRadius:20,background:'rgba(255,255,255,0.1)',marginBottom:12}}>
             <Icon n={stub.iconName||'read'} sz={14} col="rgba(255,255,255,0.6)"/>
             <span style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.55)',fontFamily:C.P}}>Written for you</span>

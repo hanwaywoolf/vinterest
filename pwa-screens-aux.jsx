@@ -325,10 +325,11 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
     setUndo({w,index}); clearTimeout(undoTimer.current); undoTimer.current=setTimeout(()=>setUndo(null),5000);
   }
   function saveEdit(patch){ WineHistory.update(editing.name,editing.vintage,patch); setEditing(null); setVersion(v=>v+1); }
-  // A lit chip is its wine colour (lifted on the dark stage), or ink: white on dark, black on light.
-  const chip=(active,col)=>{ const c=col?T.lift(col):(T.dark?'#fff':C.ink);
+  // A lit chip is outlined in its wine colour (lifted on the dark stage), or ink, over a wash of it:
+  // never a filled block, in any look (Carey, 25 Dec 2026).
+  const chip=(active,col)=>{ const c=col?T.lift(col):(T.dark?'#FFFFFF':C.ink);
     return {flexShrink:0,display:'inline-flex',alignItems:'center',gap:6,padding:'7px 12px',borderRadius:20,cursor:'pointer',
-      border:`1.5px solid ${active?c:T.line}`,background:active?c:(T.dark?T.soft:C.white),color:active?(T.dark&&!col?'#0F0F0F':'#fff'):T.ink2,fontSize:14,fontWeight:600,fontFamily:C.P,whiteSpace:'nowrap'}; };
+      border:`1.5px solid ${active?c:T.line}`,background:active?_alpha(c,T.dark?0.2:0.08):(T.dark?T.soft:C.white),color:active?T.ink:T.ink2,fontSize:14,fontWeight:600,fontFamily:C.P,whiteSpace:'nowrap'}; };
   const sortLabel=(MyWines.SORTS.find(s=>s.id===sort)||{}).label;
 
   return(
@@ -701,8 +702,8 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
           ))}
         </div>
         <div style={{display:'flex',gap:6,overflowX:'auto'}}>
-          <div onClick={()=>setTypeFilter(null)} style={{flexShrink:0,padding:'6px 12px',borderRadius:20,border:`1.5px solid ${!typeFilter?T.ink:T.line}`,background:!typeFilter?T.ink:'transparent',cursor:'pointer'}}>
-            <span style={{fontSize:14,fontWeight:600,color:!typeFilter?T.bg:T.mid,fontFamily:C.P,textTransform:'capitalize'}}>All Types</span>
+          <div onClick={()=>setTypeFilter(null)} style={{flexShrink:0,padding:'6px 12px',borderRadius:20,border:`1.5px solid ${!typeFilter?T.ink:T.line}`,background:!typeFilter?(T.dark?'rgba(255,255,255,0.14)':'rgba(26,20,22,0.07)'):'transparent',cursor:'pointer'}}>
+            <span style={{fontSize:14,fontWeight:600,color:!typeFilter?T.ink:T.mid,fontFamily:C.P,textTransform:'capitalize'}}>All Types</span>
           </div>
           {types.map(t=>{
             const active=typeFilter===t;

@@ -122,3 +122,57 @@ test('the screens fit a small phone at the largest text', async ({ context, page
     expect(over, s + ' runs past the right edge').toBeLessThanOrEqual(0);
   }
 });
+
+// Carey, 25 Dec 2026: the full restyle in every look. Profile's on/off settings are two square cells,
+// the hello wears the look picked, and the Pro sheet is a solid sheet on the dark looks.
+test('on/off settings are two square cells that still work as switches, in every look', async ({ context, page }) => {
+  await user(context, page);
+  for (const look of ['signature', 'dark', 'light']) {
+    await page.goto(`${BASE}/#account`);
+    await page.evaluate((l) => Settings.setTheme(l), look);
+    const sw = page.getByRole('switch', { name: 'Show all details' });
+    await expect(sw).toContainText('OFF');
+    await expect(sw).toContainText('ON');
+    const before = await sw.getAttribute('aria-checked');
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-checked', before === 'true' ? 'false' : 'true');
+    await sw.focus(); await page.keyboard.press('Enter');
+    await expect(sw).toHaveAttribute('aria-checked', before);
+    // Square, and never a knob sliding in a filled track.
+    const shape = await sw.evaluate((e) => ({ r: getComputedStyle(e).borderRadius, kids: e.children.length, bg: getComputedStyle(e).backgroundColor }));
+    expect(shape, look).toMatchObject({ r: '0px', kids: 2, bg: 'rgba(0, 0, 0, 0)' });
+    await expect(page.getByRole('switch', { name: 'Travel Mode' })).toHaveAttribute('aria-checked', 'false');
+  }
+});
+
+test('the hello wears the look picked: their colours, plain black, or paper with ink', async ({ context, page }) => {
+  for (const [look, ink] of [['dark', 'rgb(255, 255, 255)'], ['light', 'rgb(15, 15, 15)']]) {
+    const p = await context.newPage();
+    await user(context, p, { extra: { vinterest_theme: look } });
+    await context.addInitScript(() => { window.VINTEREST_HELLO = 'real'; });
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto(`${BASE}/?hello=1#home`);
+    const hello = p.getByTestId('hello');
+    await expect(hello).toHaveAttribute('data-look', look);
+    await expect(hello.getByTestId('signature-stage')).toHaveCount(0);
+    expect(await p.getByTestId('hello-title').evaluate((e) => getComputedStyle(e).color), look).toBe(ink);
+    await p.getByTestId('hello-go').click();
+    await expect(hello).toHaveCount(0);
+    await p.close();
+  }
+});
+
+test('the Pro sheet is a solid sheet in every look, never see-through over the page', async ({ context, page }) => {
+  await user(context, page);
+  for (const look of ['signature', 'dark', 'light']) {
+    await page.goto(`${BASE}/#learn`);
+    await page.evaluate((l) => Settings.setTheme(l), look);
+    await page.getByTestId('learn-mastery-link').click();
+    const sheet = page.locator('[data-sheet="pro"]');
+    await expect(sheet).toContainText('Your Mastery');
+    const c = await sheet.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor }));
+    expect(c.bg, look).toBe(look === 'light' ? 'rgb(255, 255, 255)' : 'rgb(21, 16, 18)');
+    await page.getByText('Maybe later').click();
+    await expect(sheet).toHaveCount(0);
+  }
+});
