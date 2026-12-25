@@ -428,6 +428,7 @@
   "freeShelf": 8,
   "caps": { "free": { "light": 10, "heavy": 3 }, "unlocked": { "light": 150, "heavy": 20 } }
  },
+ "legal": { "operator": "", "email": "", "updated": "25 December 2026" },
  "shops": [
   {
    "id": "amazon",

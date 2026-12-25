@@ -115,7 +115,8 @@ shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0
     },
     /* Rounding out a shelf: bottles that add flavour the shelf doesn't cover yet, kept to ones that suit the palate
        (45 or more when there is one), each saying what it adds. */
-    complements(shelf, gins, pal, n = 6) {
+    /* `adding`: only gins that bring a flavour the shelf lacks (at least two points more than its strongest bottle). */
+    complements(shelf, gins, pal, n = 6, adding = false) {
       if (!shelf.length) return [];
       const owned = new Set(shelf.map((g) => g.id)), cover = M.coverage(shelf), styles = new Set(shelf.map((g) => g.style)), pv = pal ? vec(pal) : null;
       return gins.filter((g) => !owned.has(g.id)).map((g) => {
@@ -125,8 +126,8 @@ shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0
         const adds = gains.slice(0, 2).map((o) => axis(o.k).label.toLowerCase());
         let why = adds.length ? `Adds ${adds.join(' and ')} your shelf doesn't have yet` : 'A different take on flavours you already like';
         if (newStyle) why += ` · your first ${g.style}`;
-        return { gin: g, score: gain * 4 + (newStyle ? 6 : 0) + fit * 0.6 - Math.max(0, nearest - 85) * 0.8, fit, why };
-      }).filter((c) => !pv || c.fit >= 45).sort((a, b) => b.score - a.score).slice(0, n);
+        return { gin: g, score: gain * 4 + (newStyle ? 6 : 0) + fit * 0.6 - Math.max(0, nearest - 85) * 0.8, fit, why, gain };
+      }).filter((c) => (!pv || c.fit >= 45) && (!adding || c.gain >= 2)).sort((a, b) => b.score - a.score).slice(0, n);
     },
     /* The strongest bottle on the shelf for each axis, 0-10. */
     coverage(shelf) { return Object.fromEntries(KEYS.map((k) => [k, shelf.length ? Math.max(...shelf.map((g) => g.profile[k] || 0)) : 0])); },

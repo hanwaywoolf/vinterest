@@ -85,6 +85,33 @@ A rating runs from 1.0 to 5.0 in tenths (Carey, 25 Dec 2026: more room to tell g
 whole number; the − and + beside the number move it a tenth, and the last star fills by the part (`GinStars`). It is
 shown as "4.2 ★". The palate already weighs a rating by how far it is from 2.5, so tenths count there too.
 
+## Screens, as released
+
+Carey, 25 Dec 2026, after a review of every screen before the stores. Ginterest ships as a phone app only; the web
+build is for testing.
+
+- **Tabs:** Home, Discover, Scan, Shelf, Learn. The shelf is what a drinker owns, so it has the tab. GinDNA (their
+  taste) is a page that opens from Home and from the Shelf.
+- **Age:** the first thing on a device is "Are you of legal drinking age?" (`GinAgeGate`, `gin_age_ok`). Privacy and
+  Terms (`#/privacy`, `#/terms`, `gin-legal.jsx`) can be read before answering. Who runs Ginterest and how to reach
+  them are `legal` in `data/gin-guide.json`.
+- **Home:** someone new sees three steps, one Scan button and what is free. Someone with ratings sees their best match
+  first. Then: at a bar (the menu scan), GinDNA, three more for them, the shelf and its missing flavour, one line for
+  Learn. No list appears twice.
+- **Discover:** search and filters, then gins similar to one they own, "For you", "Round out your shelf" (only gins
+  that add a flavour the shelf lacks, and none already in "For you"), something different, and the catalogue as eight
+  rows that open to all.
+- **Percentages** say what they are: "match" is the gin against the drinker's taste, "similar" is one gin against
+  another.
+- **A gin's page:** the match and one line of why; add or buy; the bottle's level and "remove" straight after, if it
+  is theirs; the serve; the flavour; botanicals; their rating; "Similar gins"; where to buy.
+- **GinDNA:** taste only. An insight about a style needs two rated gins of it. The bars are the portrait (the radar
+  beside them said the same thing).
+- **Shelf:** scan one or scan the lot, the bottles as shelves or a list, the counts, a door to GinDNA, the flavours
+  the shelf covers, and the wishlist.
+- **Learn:** two views, Courses and Guide.
+- **Account:** scans used this month, lifetime access, Vinterest, About (privacy, terms, help, the version).
+
 ## One gin, one entry
 
 A scan once kept "Whitley Neill Rhubarb & Ginger Gin" beside the catalogue's "Whitley Neill Rhubarb & Ginger", and

@@ -8,6 +8,9 @@ function GinDiscover({ go, ui, setUi }) {
   const seeds = [...new Map([...loved, ...shelf].map((g) => [g.id, g])).values()].slice(0, 6);
   const seed = GinCatalogue.get(ui.seed) || seeds[0] || GinCatalogue.get('hendricks');
   const [asking, setAsking] = React.useState(false);
+  const forYou = pal ? GinMatch.forPalate(pal, GinCatalogue.all(), owned, 8) : [], listed = new Set(forYou.map((x) => x.gin.id));
+  const roundOut = GinMatch.complements(shelf, GinCatalogue.all(), pal, 12, true).filter((c) => !listed.has(c.gin.id)).slice(0, 5);
+  const [all, setAll] = React.useState(false);
   const flavour = ui.flavour, style = ui.style && ui.style !== 'All' ? ui.style : null, q = ui.query.trim();
   let list = GinMatch.search(q, GinCatalogue.all());
   if (flavour) list = list.filter((g) => (g.profile[flavour] || 0) >= 6).sort((a, b) => b.profile[flavour] - a.profile[flavour]);
@@ -36,7 +39,7 @@ function GinDiscover({ go, ui, setUi }) {
             stays where it was scrolled to, and when the shared catalogue arrives and closer gins join at the front the
             browser holds on to the tile it had snapped to, leaving the row part-way along. */}
         {(() => { const near = GinMatch.neighbours(seed, GinCatalogue.all(), owned, 8);
-          return <GinScroller key={seed.id + ':' + near.map((n) => n.gin.id).join(',')}>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller>; })()}
+          return <GinScroller key={seed.id + ':' + near.map((n) => n.gin.id).join(',')}>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} kind="similar" why={n.line} go={go}/>)}</GinScroller>; })()}
       </GinSection>
 
       <GinSection title="For you" testid="gin-foryou">
@@ -45,17 +48,20 @@ function GinDiscover({ go, ui, setUi }) {
           <p className="muted small">Adding a gin to your shelf isn't enough: the stars tell Ginterest what you like.</p>
           <button className="btn ghost" onClick={() => go('dna')}>Rate your gins</button></div>
         : <><p className="sec-lede">Ranked for your taste: you lean <GinLean pal={pal}/></p>
-          <div className="rows">{GinMatch.forPalate(pal, GinCatalogue.all(), owned, 8).map((p) => <GinRow key={p.gin.id} gin={p.gin} score={p.score} why={GinMatch.signature(p.gin).map((a) => a.label).join(' · ')} onClick={() => go('gin/' + p.gin.id)}/>)}</div></>}
+          <div className="rows">{forYou.map((p) => <GinRow key={p.gin.id} gin={p.gin} score={p.score} kind="match" why={GinMatch.signature(p.gin).map((a) => a.label).join(' · ')} onClick={() => go('gin/' + p.gin.id)}/>)}</div></>}
       </GinSection>
 
-      {shelf.length > 0 && <GinSection title="Round out your shelf" testid="gin-roundout" lede="Gins that bring a flavour your shelf is missing, picked to still suit your taste.">
-        <div className="rows">{GinMatch.complements(shelf, GinCatalogue.all(), pal, 5).map((c) => <GinRow key={c.gin.id} gin={c.gin} score={c.fit} why={c.why} onClick={() => go('gin/' + c.gin.id)}/>)}</div></GinSection>}
+      {/* Only gins that bring a flavour the shelf lacks, and none already listed above for their taste. */}
+      {roundOut.length > 0 && <GinSection title="Round out your shelf" testid="gin-roundout" lede="Each of these brings a flavour your shelf doesn't have yet, and still suits your taste.">
+        <div className="rows">{roundOut.map((c) => <GinRow key={c.gin.id} gin={c.gin} score={pal ? c.fit : undefined} kind="match" why={c.why} onClick={() => go('gin/' + c.gin.id)}/>)}</div></GinSection>}
 
       {pal && <GinSection title="Something completely different" testid="gin-different" lede="The furthest from what you usually like. Worth a try at a bar before buying a bottle.">
         <GinScroller>{GinMatch.different(pal, GinCatalogue.all(), owned, 6).map((d) => <GinTile key={d.gin.id} gin={d.gin} why={GinMatch.signature(d.gin).map((a) => a.label).join(' · ')} go={go}/>)}</GinScroller></GinSection>}
 
-      <GinSection title={<>All gins <small>{GinCatalogue.size()}</small></>} testid="gin-grid" lede={counts.shared ? `${counts.shipped} in the catalogue and ${counts.shared} added by people's scans.` : null}>
-        <div className="grid">{list.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</div></GinSection>
+      {/* The whole catalogue as a short list that opens: it was 75 large tiles under everything else. */}
+      <GinSection title={<>All gins <small>{GinCatalogue.size()}</small></>} testid="gin-grid" lede={counts.shared ? `${counts.shipped} in the catalogue and ${counts.shared} added by people's scans. Search or filter above to narrow it.` : null}>
+        <div className="rows">{(all ? list : list.slice(0, 8)).map((g) => <GinRow key={g.id} gin={g} onClick={() => go('gin/' + g.id)}/>)}</div>
+        {!all && list.length > 8 && <div className="pad-x"><button className="btn ghost wide" data-testid="gin-all" onClick={() => setAll(true)}>Show all {list.length} gins</button></div>}</GinSection>
     </>}
   </div>;
 }
@@ -69,6 +75,10 @@ function GinDetail({ id, go, back, ui, setUi }) {
   const fit = pal ? GinMatch.fit(pal, g) : null;
   const near = GinMatch.neighbours(g, GinCatalogue.all(), new Set(), 8);
   const tonic = GinGuide.tonics[g.serve.tonic] || GinGuide.tonics.Indian;
+  // Why it matches or doesn't, in a line: what this gin leads with, against what they rate highly.
+  const lead = GinMatch.signature(g).map((x) => x.label.toLowerCase()), likes = pal ? GinDNA.portrait(pal).slice(0, 2).map((x) => x.axis.label.toLowerCase()) : [];
+  const shared = lead.filter((l) => likes.includes(l));
+  const matchWhy = !pal ? '' : shared.length ? `It leads with ${lead.join(' and ')}, and ${shared.join(' and ')} ${shared.length > 1 ? 'are' : 'is'} what you rate highest.` : `It leads with ${lead.join(' and ')}; you usually go for ${likes.join(' and ')}.`;
   const q = encodeURIComponent(`${g.name} gin`);
   // Its story plays the first time it comes into their world: added here. Rating never starts it (Carey, 25 Dec 2026:
   // it played before the rating could be set to a tenth); "Play its story" is beside it.
@@ -81,16 +91,16 @@ function GinDetail({ id, go, back, ui, setUi }) {
     <div className="d-body">
       <div className="eyebrow">{g.distillery}{g.country ? ' · ' + g.country : ''}</div>
       <h1 className="d-name" data-testid="gin-name">{g.name}</h1>
-      <div className="meta"><button className="pill" onClick={() => go('learn/s/' + encodeURIComponent(g.style))}>{g.style}</button>{g.abv && <span className="pill">{g.abv}% ABV</span>}{fit != null && <span className="pill fit" data-testid="gin-fit">{fit}% palate match</span>}{g.shared && <span className="pill">Added by a scan</span>}{g.custom && <span className="pill">Only on this device</span>}</div>
+      <div className="meta"><button className="pill" onClick={() => go('learn/s/' + encodeURIComponent(g.style))}>{g.style}</button>{g.abv && <span className="pill">{g.abv}% ABV</span>}{g.shared && <span className="pill">Added by a scan</span>}{g.custom && <span className="pill">Only on this device</span>}</div>
+      {fit != null && <div className="match" data-testid="gin-fit"><b>{fit}<small>%</small></b><div><span className="match-h">match for your taste</span><span className="muted small">{matchWhy}</span></div></div>}
       {g.note && <p className="lede">{g.note}</p>}
       <div className="actions">
-        {mine ? <button className="btn ghost" onClick={() => go('dna')}>✓ On your shelf</button> : <button className="btn primary" data-testid="gin-add" onClick={add}>Add to my shelf</button>}
+        {mine ? <button className="btn ghost" onClick={() => go('shelf')}>✓ On your shelf</button> : <button className="btn primary" data-testid="gin-add" onClick={add}>Add to my shelf</button>}
         <button className="btn ghost" onClick={() => buyRef.current && buyRef.current.scrollIntoView({ behavior: 'smooth' })}>Buy</button></div>
+      {mine && <div className="card" data-testid="gin-mine"><div className="card-h">Your bottle: how much is left?</div>
+        <input type="range" min="0" max="100" aria-label="How much is left" defaultValue={Math.round(mine.fill * 100)} onChange={(e) => GinShelf.setFill(id, e.target.value / 100)}/>
+        <button className="link danger" onClick={() => { GinShelf.remove(id); ui.toast('Removed from your shelf'); }}>Remove from shelf</button></div>}
       <button className="link story-link" data-testid="gin-play-story" onClick={() => go('story/' + id)}>▶ Play its story: taste, origin and serve</button>
-
-      <div className="card rate"><div className="card-h">Your rating</div>
-        <GinStars big value={r.stars || 0} onRate={(n) => { GinShelf.rate(id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to unlock your GinDNA.` : 'Rated. Your GinDNA is updated.'); }}/>
-        <textarea data-testid="gin-note" placeholder="Tasting note: what stood out?" rows={2} defaultValue={r.note || ''} onBlur={(e) => { if (e.target.value !== (r.note || '')) { GinShelf.note(id, e.target.value); ui.toast('Note saved'); } }}/></div>
 
       <div className="card serve" data-testid="gin-serve"><div className="card-h">Perfect serve</div>
         <div className="serve-grid"><div><span>Garnish</span><b>{g.serve.garnish}</b></div><div><span>Mixer</span><b>{ginMixer(g.serve.tonic)}</b></div>
@@ -104,12 +114,12 @@ function GinDetail({ id, go, back, ui, setUi }) {
       <div className="card"><div className="card-h">Botanicals</div>
         <div className="tags">{(g.botanicals || []).map((b) => { const m = GinBotanicals.of(b); return m ? <button key={b} className="tag" style={{ '--c': GIN_AXES.find((a) => a.id === m.axis).color }} onClick={() => go('learn/b/' + m.id)}>{b}</button> : <span key={b} className="tag">{b}</span>; })}</div></div>
 
-      <GinSection title="Narrow neighbours" testid="gin-neighbours" aside={<button className="link" onClick={() => { setUi({ seed: id, query: '', flavour: null, style: 'All' }); go('discover'); }}>More</button>}>
-        <GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller></GinSection>
+      <div className="card rate"><div className="card-h">Your rating</div>
+        <GinStars big value={r.stars || 0} onRate={(n) => { GinShelf.rate(id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to unlock your GinDNA.` : 'Rated. Your GinDNA is updated.'); }}/>
+        <textarea data-testid="gin-note" placeholder="Tasting note: what stood out?" rows={2} defaultValue={r.note || ''} onBlur={(e) => { if (e.target.value !== (r.note || '')) { GinShelf.note(id, e.target.value); ui.toast('Note saved'); } }}/></div>
 
-      {mine && <div className="card"><div className="card-h">How much is left?</div>
-        <input type="range" min="0" max="100" aria-label="How much is left" defaultValue={Math.round(mine.fill * 100)} onChange={(e) => GinShelf.setFill(id, e.target.value / 100)}/>
-        <button className="link danger" onClick={() => { GinShelf.remove(id); ui.toast('Removed from your shelf'); }}>Remove from shelf</button></div>}
+      <GinSection title="Similar gins" testid="gin-neighbours" aside={<button className="link" onClick={() => { setUi({ seed: id, query: '', flavour: null, style: 'All' }); go('discover'); }}>More</button>}>
+        <GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} kind="similar" why={n.line} go={go}/>)}</GinScroller></GinSection>
 
       <div className="card buy" ref={buyRef} data-testid="gin-buy"><div className="card-h">Find &amp; buy</div>
         {GinGuide.shops.map((s) => <a key={s.id} className="buy-row" target="_blank" rel="noopener sponsored" href={s.url.replace('{q}', q).replace('{tag}', s.tag)}><span>{s.label}</span><span aria-hidden="true">→</span></a>)}

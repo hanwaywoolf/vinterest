@@ -31,7 +31,7 @@ const GinScan = (() => {
     return {
       // A shared gin keeps the id it was first given, so correcting its name (the review screen) moves no one's shelf.
       id: /^x-[a-z0-9-]{1,80}$/.test(o.id || '') ? o.id : 'x-' + (GinMatch.fold(name).replace(/ /g, '-').slice(0, 80) || 'gin'), name, short: name.toUpperCase().slice(0, 14), custom: true,
-      distillery: clip(o.distillery, 80), country: clip(o.country, 40),
+      distillery: clip(o.distillery, 80), country: clip(String(o.country == null ? '' : o.country).replace(/\s*\(.*$/, '').split(',')[0], 40).trim(),
       style: STYLES.includes(o.style) ? o.style : 'Contemporary', abv: num(o.abv, 0, 79, 0) || null,
       botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40).trim()).filter(Boolean).map((b) => b.charAt(0).toUpperCase() + b.slice(1)) : [],
       profile: Object.fromEntries(GIN_AXES.map((a) => [a.id, num(o.profile && o.profile[a.id], 0, 10, 0)])), sweet: num(o.sweet, 0, 10, 1), note: clip(o.note, 200),
