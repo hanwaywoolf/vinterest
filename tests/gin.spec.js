@@ -590,3 +590,51 @@ test('Home says "Powered by Vinterest" under the logo, and the profile points wi
   await expect(page.getByTestId('gin-vinterest-get')).toHaveAttribute('href', 'https://vinterest.app/get');
   expect(real(errors)).toEqual([]);
 });
+
+test('a rating goes to a tenth: a star for the whole number, then − and + a tenth at a time', async ({ page }) => {
+  const { errors } = await open(page, { state: stateOf(['hendricks']), at: 'gin/hendricks' });
+  const stars = page.getByTestId('gin-stars');
+  await expect(page.getByTestId('gin-stars-fine')).toHaveCount(0);
+  await stars.getByRole('radio', { name: '4 stars' }).click();
+  await expect(page.getByTestId('gin-stars-value')).toHaveText('4.0');
+  await page.getByRole('button', { name: 'A tenth higher' }).click(); await page.getByRole('button', { name: 'A tenth higher' }).click();
+  await expect(page.getByTestId('gin-stars-value')).toHaveText('4.2');
+  expect(await page.evaluate(() => GinShelf.rating('hendricks').stars)).toBe(4.2);
+  // Four full stars and a fifth filled by the part.
+  await expect(stars.locator('button.on')).toHaveCount(4); await expect(stars.locator('button.part')).toHaveCount(1);
+  expect(await stars.locator('button.part').evaluate((el) => el.style.getPropertyValue('--f'))).toBe('20%');
+  // It stops at 5.0 and 1.0, and is shown as a number wherever the rating is.
+  await stars.getByRole('radio', { name: '5 stars' }).click(); await expect(page.getByRole('button', { name: 'A tenth higher' })).toBeDisabled();
+  await page.getByRole('button', { name: 'A tenth lower' }).click(); await expect(page.getByTestId('gin-stars-value')).toHaveText('4.9');
+  await stars.getByRole('radio', { name: '1 star' }).click(); await expect(page.getByRole('button', { name: 'A tenth lower' })).toBeDisabled();
+  await page.evaluate(() => { GinShelf.rate('hendricks', 4.26); });
+  expect(await page.evaluate(() => GinShelf.rating('hendricks').stars)).toBe(4.3);
+  await page.goto('http://localhost:4173/gin/#/shelf'); await page.getByTestId('gin-shelf-list').click({ trial: true }).catch(() => {});
+  expect(real(errors)).toEqual([]);
+});
+
+test('Your shelf, bottle by bottle: from Home and the top of GinDNA, as shelves or a list, in three orders', async ({ page }) => {
+  const { errors } = await open(page, { state: stateOf(['hendricks', 'roku', 'tanqueray', 'gin-mare', 'plymouth'], { hendricks: 4.2, roku: 4.7, tanqueray: 2 }) });
+  await page.getByTestId('gin-home-open-shelf').click();
+  await expect(page.getByTestId('gin-shelf-screen')).toBeVisible(); await expect(page).toHaveURL(/#\/shelf$/);
+  await expect(page.getByTestId('gin-shelf-total')).toHaveText('5 bottles · 3 rated');
+  // Shelves of four: five bottles stand on two.
+  await expect(page.getByTestId('gin-shelf-level')).toHaveCount(2);
+  await expect(page.getByTestId('gin-shelf-boards')).toContainText('4.7 ★');
+  // The list, top rated first, then by name; the choice is kept.
+  await page.getByTestId('gin-shelf-list').click(); await page.getByTestId('gin-shelf-rated').click();
+  const names = () => page.getByTestId('gin-shelf-list').last().locator('.row-name').allTextContents().then((a) => a.map((t) => t.replace(/Shelf$/, '').trim()));
+  expect((await names()).slice(0, 3)).toEqual(['Roku', "Hendrick's", 'Tanqueray London Dry'].map((n) => expect.stringContaining(n.split(' ')[0])));
+  await expect(page.locator('[data-testid=gin-row]').first()).toContainText('4.7 ★'); await expect(page.locator('[data-testid=gin-row]').last()).toContainText('Not rated');
+  await page.getByTestId('gin-shelf-name').click();
+  const az = await names(); expect([...az].sort((a, b) => a.localeCompare(b))).toEqual(az);
+  await page.reload();
+  await expect(page.locator('[data-testid=gin-row]')).toHaveCount(5); await expect(page.getByTestId('gin-shelf-name')).toHaveClass(/on/);
+  // A bottle opens its gin; GinDNA has the same door at the top, and its three things to do are "Your Ginsights".
+  await page.locator('[data-testid=gin-row]').first().click(); await expect(page).toHaveURL(/#\/gin\//);
+  await page.goto('http://localhost:4173/gin/#/dna');
+  await expect(page.getByTestId('gin-open-shelf')).toHaveText('Your shelf · 5 bottles');
+  await expect(page.getByTestId('gin-rules')).toContainText('Your Ginsights');
+  await page.getByTestId('gin-open-shelf').click(); await expect(page.getByTestId('gin-shelf-screen')).toBeVisible();
+  expect(real(errors)).toEqual([]);
+});

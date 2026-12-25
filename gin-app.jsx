@@ -36,14 +36,15 @@ function GinApp() {
   const back = () => { if (history.length > 1) history.back(); else go(''); };
 
   let [root, a, b] = route.split('/');
-  // The first cut's tabs: Shelf is part of GinDNA now, Match part of Discover.
-  if (root === 'shelf') root = 'dna'; if (root === 'match') root = 'discover';
+  // The first cut's Match tab is part of Discover now.
+  if (root === 'match') root = 'discover';
   document.body.dataset.route = root || 'home';
-  const tab = { '': '', discover: 'discover', dna: 'dna', learn: 'learn', scan: 'scan' }[root];
+  const tab = { '': '', discover: 'discover', dna: 'dna', shelf: 'dna', learn: 'learn', scan: 'scan' }[root];
   let screen;
   if (root === 'gin') screen = <GinDetail key={a} id={decodeURIComponent(a || '')} go={go} back={back} ui={ui} setUi={setUi}/>;
   else if (root === 'discover') screen = <GinDiscover go={go} ui={ui} setUi={setUi}/>;
   else if (root === 'dna') screen = <GinDNATab go={go} ui={ui}/>;
+  else if (root === 'shelf') screen = <GinShelfScreen go={go} back={back}/>;
   else if (root === 'learn') screen = <GinLearnTab key={route} go={go} back={back} sub={a} arg={b}/>;
   else if (root === 'unlock') screen = <GinUnlock back={back} ui={ui}/>;
   else if (root === 'account') screen = <GinAccountScreen go={go} back={back} ui={ui}/>;

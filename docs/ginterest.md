@@ -17,7 +17,7 @@ The name people see and the name in code are the same: files `gin-*`, modules `G
   palate once they've rated enough, with "you lean" shown as pictures), Round out your shelf (a flavour the shelf is
   missing, kept to gins that still suit them) and Something completely different. What was Match lives here.
 - **GinDNA.** Scan a gin comes first. Until three gins are rated it asks for ratings, with stars on each unrated bottle
-  on the shelf. Then, as WineDNA does: how well we know you, your rules (three things to do next time), your portrait
+  on the shelf. Then, as WineDNA does: how well we know you, Your Ginsights (three things to do next time), your portrait
   (a sentence, a row per flavour that opens to the gins strongest in it, the chart, dry to sweet), what you love and
   what didn't work, your style, the botanicals in your favourites, and what to ask for at a bar. Then the shelf, on
   wooden shelves, with its flavour coverage, and the wishlist.
@@ -74,6 +74,16 @@ and adds the ticked ones in one tap; the free plan's limit still applies. An emp
 
 Data: `data/gin-catalogue.json` (45 gins), `data/gin-guide.json` (axes, styles, tonics with brands, botanicals with how
 they grow, the plan, shop links) and `data/gin-learn.json` (levels, courses, lessons, questions).
+
+## Your shelf, and ratings to a tenth
+
+`#/shelf` (`GinShelfScreen` in `gin-dnatab.jsx`) is the shelf bottle by bottle, opened from Home's shelf card and from
+the top of GinDNA: the bottles standing on shelves or as a list, newest first, top rated or A to Z. The view and order
+are remembered on the device.
+
+A rating runs from 1.0 to 5.0 in tenths (Carey, 25 Dec 2026: more room to tell gins apart). A tap on a star gives the
+whole number; the − and + beside the number move it a tenth, and the last star fills by the part (`GinStars`). It is
+shown as "4.2 ★". The palate already weighs a rating by how far it is from 2.5, so tenths count there too.
 
 ## Vinterest in Ginterest
 

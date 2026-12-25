@@ -41,10 +41,11 @@ function GinHome({ go, ui }) {
       <div className="reads">{reads.map((r, i) => <button key={i} className="read" onClick={() => go('learn/c/' + r.course.id)}><span className="card-h">{r.why}</span><b>{r.lesson.title}</b><span className="muted small">{r.lesson.text.split('. ')[0]}.</span></button>)}</div>
     </GinSection>
 
-    <GinSection title="Your shelf" aside={<button className="link" onClick={() => go('dna')}>Open</button>}>
+    <GinSection title="Your shelf" aside={<button className="link" onClick={() => go('shelf')}>Open</button>}>
       {shelf.length ? <div className="card" data-testid="gin-home-shelf">
         <p className="big-line">{shelf.length} bottle{shelf.length > 1 ? 's' : ''} · {new Set(shelf.map((g) => g.style)).size} style{new Set(shelf.map((g) => g.style)).size > 1 ? 's' : ''}</p>
         {gap ? <p className="muted">You could be missing <b style={{ color: gap.color }}>{gap.label.toLowerCase()}</b>{gapPick ? <> · try <button className="link inline" onClick={() => go('gin/' + gapPick.gin.id)}>{gapPick.gin.name}</button></> : ''}.</p> : <p className="muted">Your shelf covers every flavour well.</p>}
+        <button className="btn ghost wide" data-testid="gin-home-open-shelf" onClick={() => go('shelf')}>See your shelf, bottle by bottle</button>
       </div> : <div className="card"><p className="muted">Nothing on your shelf yet. Scan the gins you have at home and Ginterest maps what you have and what you're missing.</p>
         <button className="btn primary" onClick={() => go('scan/label')}>Scan a gin</button></div>}
     </GinSection>

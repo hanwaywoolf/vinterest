@@ -101,9 +101,24 @@ function GinRadar({ profile, compare, size = 220 }) {
   </svg>;
 }
 
+/* A rating in words: "4.2 ★". Ratings run from 1.0 to 5.0 in tenths (Carey, 25 Dec 2026: more room to tell gins apart). */
+const ginStars = (n) => `${(Math.round(Number(n) * 10) / 10).toFixed(1)} ★`;
+const ginTenth = (n) => Math.max(1, Math.min(5, Math.round(Number(n) * 10) / 10));
+
+/* Stars to rate with. A tap on a star gives that whole number; once rated, the − and + beside the number move it a
+   tenth at a time, and the last star fills by the part. */
 function GinStars({ value = 0, onRate, big, label = 'Your rating' }) {
-  return <div className={'stars' + (big ? ' big' : '')} role="radiogroup" aria-label={label} data-testid="gin-stars">
-    {[1, 2, 3, 4, 5].map((n) => <button key={n} role="radio" aria-checked={n === value} aria-label={`${n} star${n > 1 ? 's' : ''}`} className={n <= value ? 'on' : ''} onClick={() => onRate(n)}>★</button>)}
+  const v = Number(value) || 0;
+  return <div className={'rating' + (big ? ' big' : '')}>
+    <div className={'stars' + (big ? ' big' : '')} role="radiogroup" aria-label={label} data-testid="gin-stars">
+      {[1, 2, 3, 4, 5].map((n) => { const part = Math.max(0, Math.min(1, v - (n - 1)));
+        return <button key={n} role="radio" aria-checked={n === Math.round(v)} aria-label={`${n} star${n > 1 ? 's' : ''}`} className={part >= 1 ? 'on' : part > 0 ? 'part' : ''} style={part > 0 && part < 1 ? { '--f': Math.round(part * 100) + '%' } : null} onClick={() => onRate(n)}>★</button>; })}
+    </div>
+    {v > 0 && <div className="fine" data-testid="gin-stars-fine">
+      <button aria-label="A tenth lower" disabled={v <= 1} onClick={() => onRate(ginTenth(v - 0.1))}>−</button>
+      <output data-testid="gin-stars-value" aria-live="polite">{v.toFixed(1)}</output>
+      <button aria-label="A tenth higher" disabled={v >= 5} onClick={() => onRate(ginTenth(v + 0.1))}>+</button>
+    </div>}
   </div>;
 }
 
@@ -115,7 +130,7 @@ function GinTile({ gin, score, why, fill, go }) {
     <div className="tile-art" style={{ '--tint': GinMatch.tint(gin) }}><GinArt gin={gin} size={0.62} fill={fill != null ? fill : 1} photo={mine && mine.photo}/>
       {score != null && <GinScore v={score}/>}{mine && <span className="on-shelf" data-testid="gin-on-shelf">Shelf</span>}</div>
     <div className="tile-name">{gin.name}</div>
-    <div className="tile-sub">{why || `${gin.style} · ${gin.country}`}{r && r.stars ? ` · ${'★'.repeat(r.stars)}` : ''}</div>
+    <div className="tile-sub">{why || `${gin.style} · ${gin.country}`}{r && r.stars ? ` · ${ginStars(r.stars)}` : ''}</div>
   </button>;
 }
 

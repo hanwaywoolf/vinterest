@@ -115,7 +115,7 @@ function GinMenu({ go, ui, setUi }) {
   const ranked = items.map((it, i) => {
     const score = pal ? GinMatch.fit(pal, it.gin) : null, tags = [], r = GinShelf.rating(it.gin.id);
     const like = favs.filter((f) => f.id !== it.gin.id).map((f) => ({ f, s: GinMatch.similarity(f, it.gin) })).sort((a, b) => b.s - a.s)[0];
-    if (r && r.stars) tags.push(`You rated ${'★'.repeat(r.stars)}`);
+    if (r && r.stars) tags.push(`You rated ${ginStars(r.stars)}`);
     if (GinShelf.owned(it.gin.id)) tags.push('On your shelf at home');
     if (like && like.s >= 75) tags.push(`Like your ${like.f.name}`);
     return { ...it, i, score, tags };

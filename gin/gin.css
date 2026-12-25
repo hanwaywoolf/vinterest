@@ -631,3 +631,18 @@ body[data-route=story] #view { padding: 0; max-width: none; }
 .vin-card .muted { margin-bottom: 10px; }
 .vin-card a.btn { text-decoration: none; }
 .code-chip { font: 500 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: var(--lime); border: 1px dashed rgba(216,241,113,.5); padding: 5px 9px; background: rgba(216,241,113,.07); }
+
+/* Ratings to a tenth: the star that is part-way fills by that part, and − and + beside the number move it a tenth. */
+.rating { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.stars button.part { background: linear-gradient(90deg, var(--lime) var(--f), rgba(238,243,239,.18) var(--f)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fine { display: inline-flex; align-items: center; border: 1px solid var(--line); }
+.fine button { width: 34px; height: 34px; font-size: 18px; color: var(--ink); line-height: 1; }
+.fine button:disabled { opacity: .3; }
+.fine output { min-width: 40px; text-align: center; font-weight: 500; font-size: 15px; color: var(--lime); font-variant-numeric: tabular-nums; }
+.rating.big .fine button { width: 40px; height: 40px; }
+/* Your shelf, bottle by bottle. */
+.shelf-open { margin-top: 10px; }
+.shelf-level { margin-bottom: 18px; }
+.shelf-names { display: flex; justify-content: center; gap: 8px; margin: -6px 16px 0; padding: 0 6px; text-align: center; font-size: 10px; color: var(--lime); }
+.shelf-names span { flex: 0 1 60px; min-width: 0; }
+.shelf-names b { display: block; font-weight: 400; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

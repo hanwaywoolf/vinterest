@@ -78,7 +78,7 @@ const GinShelf = (() => {
         delete s.stamps[k]; s.gone[k] = r.at; return;
       }
       if (r.kind === 'shelf') s.shelf[id] = { addedAt: Number(d.addedAt) || r.at, fill: Math.max(0, Math.min(1, Number(d.fill != null ? d.fill : 1))), ...(typeof d.photo === 'string' && /^(data:image\/|https:)/.test(d.photo) ? { photo: d.photo } : {}) };
-      else if (r.kind === 'rating') s.ratings[id] = { ...(d.stars >= 1 && d.stars <= 5 ? { stars: Math.round(d.stars) } : {}), ...(d.note ? { note: String(d.note).slice(0, 600) } : {}), at: Number(d.at) || r.at };
+      else if (r.kind === 'rating') s.ratings[id] = { ...(d.stars >= 1 && d.stars <= 5 ? { stars: Math.round(d.stars * 10) / 10 } : {}), ...(d.note ? { note: String(d.note).slice(0, 600) } : {}), at: Number(d.at) || r.at };
       else if (r.kind === 'wish') s.wish[id] = Number(d.at) || r.at;
       else if (r.kind === 'custom') { const g = { ...GinScan.clean(d), id }; const i = s.custom.findIndex((c) => c.id === id); if (i >= 0) s.custom[i] = g; else s.custom.push(g); }
       else if (r.kind === 'barcode') { if (typeof d.id === 'string') s.barcodes[id] = d.id.slice(0, 90); }
@@ -112,7 +112,8 @@ const GinShelf = (() => {
     remove(id) { delete s.shelf[id]; drop('shelf', id); save(); },
     setFill(id, fill) { if (s.shelf[id]) { s.shelf[id].fill = Math.max(0, Math.min(1, fill)); touch('shelf', id); save(); } },
     toggleWish(id) { if (s.wish[id]) { delete s.wish[id]; drop('wish', id); } else { s.wish[id] = Date.now(); touch('wish', id); } save(); },
-    rate(id, stars) { s.ratings[id] = { ...(s.ratings[id] || {}), stars, at: Date.now() }; touch('rating', id); save(); },
+    /* A rating from 1.0 to 5.0, kept to a tenth. */
+    rate(id, stars) { stars = Math.max(1, Math.min(5, Math.round(Number(stars) * 10) / 10)) || 1; s.ratings[id] = { ...(s.ratings[id] || {}), stars, at: Date.now() }; touch('rating', id); save(); },
     note(id, note) { s.ratings[id] = { ...(s.ratings[id] || {}), note: String(note).slice(0, 600), at: Date.now() }; touch('rating', id); save(); },
 
     /* A gin the server read but didn't share (less sure of it), kept on this device so it can go on the shelf. A gin
