@@ -697,3 +697,24 @@ test('the story\'s map closes in on the town a scan read, and its land has no ba
   expect(widest).toBeLessThan(GIN_MAP_W / 6);
 });
 const GIN_MAP_W = 720;
+test('a scan\'s result: a rating can be saved without adding the gin to the shelf, and the buttons are one size', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { errors } = await open(page, { at: 'scan/label', api: { label: { gin: GIN('hendricks'), known: true, confidence: 95, shared: false } } });
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  const found = page.getByTestId('gin-found');
+  await expect(page.getByTestId('gin-found-name')).toHaveText("Hendrick's");
+  // Before a rating: add it, or just look. Both the same height.
+  await expect(page.getByTestId('gin-save-rating')).toHaveCount(0);
+  const heights = () => found.locator('.actions.col .btn').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+  expect(await heights()).toEqual([50, 50]);
+  // Rated: saving the rating is the first button, and says the number.
+  await found.getByRole('radio', { name: '4 stars' }).click(); await page.getByRole('button', { name: 'A tenth lower' }).click();
+  await expect(page.getByTestId('gin-save-rating')).toHaveText('Save my rating · 3.9 ★');
+  await expect(page.getByTestId('gin-keep')).toHaveText('Save it and add to my shelf'); await expect(page.getByTestId('gin-look')).toHaveCount(0);
+  expect(await heights()).toEqual([50, 50]);
+  await page.getByTestId('gin-save-rating').click();
+  // Kept as a rating only: on the gin's page, not on the shelf, no story in between.
+  await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's"); await expect(page.getByTestId('gin-stars-value')).toHaveText('3.9');
+  expect(await page.evaluate(() => ({ stars: GinShelf.rating('hendricks').stars, owned: GinShelf.owned('hendricks') }))).toEqual({ stars: 3.9, owned: false });
+  expect(real(errors)).toEqual([]);
+});
