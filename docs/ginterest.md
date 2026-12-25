@@ -85,6 +85,14 @@ A rating runs from 1.0 to 5.0 in tenths (Carey, 25 Dec 2026: more room to tell g
 whole number; the − and + beside the number move it a tenth, and the last star fills by the part (`GinStars`). It is
 shown as "4.2 ★". The palate already weighs a rating by how far it is from 2.5, so tenths count there too.
 
+## One gin, one entry
+
+A scan once kept "Whitley Neill Rhubarb & Ginger Gin" beside the catalogue's "Whitley Neill Rhubarb & Ginger", and
+Discover then offered the gin as its own 92% neighbour (Carey, 25 Dec 2026). Names are now compared without "gin" and
+"the" (`GinMatch.sameKey`, the Worker's `ginSame`): the Worker matches a reading to the catalogue that way, the app's
+catalogue lists a gin once (`GinCatalogue.aliases`), what a drinker had under the other id moves to the gin kept
+(`adopt` in `gin-shelf.js`: bottle, rating, wish, barcodes), and a gin's neighbours never include the same name.
+
 ## Vinterest in Ginterest
 
 Home says "Powered by Vinterest" under the logo: it comes in, stays about four seconds and goes, each time Home opens

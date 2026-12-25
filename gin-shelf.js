@@ -12,19 +12,25 @@
    can keep a signed-in drinker's devices in step: between two devices, the later change to an item wins. */
 const GinCatalogue = (() => {
   const SHIPPED = _loadJSON('data/gin-catalogue.json').gins, byId = new Map(SHIPPED.map((g) => [g.id, g]));
-  let all = SHIPPED, sharedIds = new Set();
+  let all = SHIPPED, sharedIds = new Set(), alias = {};
   return {
     all: () => all,
-    get: (id) => all.find((g) => g.id === id) || null,
+    get: (id) => all.find((g) => g.id === id) || (alias[id] && all.find((g) => g.id === alias[id])) || null,
+    /* Ids that are another spelling of a gin already here ({from: to}): GinShelf moves what the drinker has to the one kept. */
+    aliases: () => alias,
     shipped: (id) => byId.get(id) || null,
     size: () => all.length,
     counts: () => ({ shipped: SHIPPED.length, shared: sharedIds.size, mine: all.length - SHIPPED.length - sharedIds.size }),
     isShared: (id) => sharedIds.has(id),
     _rebuild(custom) {
-      const shared = GinCloud.gins().filter((g) => !byId.has(g.id)); sharedIds = new Set(shared.map((g) => g.id));
+      // One gin, one entry: a shared or scanned gin that is a shipped (or shared) one under another spelling, "… Ginger Gin"
+      // for "… Ginger", isn't listed twice. Its id points at the one kept.
+      const keys = new Map(SHIPPED.map((g) => [GinMatch.sameKey(g.name), g.id])); alias = {};
+      const fresh = (g) => { const k = GinMatch.sameKey(g.name), to = keys.get(k); if (to && to !== g.id) { alias[g.id] = to; return false; } keys.set(k, g.id); return true; };
+      const shared = GinCloud.gins().filter((g) => !byId.has(g.id)).filter(fresh); sharedIds = new Set(shared.map((g) => g.id));
       // A gin whose bottle wasn't read when it was added takes the sketch fetched for it since (GinCloud.sketch).
       const drawn = (g) => { const b = !(g.bottle && g.bottle.v === 2) && GinCloud.sketched(g.id); return b ? { ...g, bottle: b, drawn: true } : g; };
-      all = [...SHIPPED, ...shared.map((g) => drawn({ ...g, custom: false, shared: true })), ...custom.filter((g) => !sharedIds.has(g.id) && !byId.has(g.id)).map(drawn)];
+      all = [...SHIPPED, ...shared.map((g) => drawn({ ...g, custom: false, shared: true })), ...custom.filter((g) => !sharedIds.has(g.id) && !byId.has(g.id)).filter(fresh).map(drawn)];
       GinMatch.setCatalogue(all);
     },
   };
@@ -43,12 +49,26 @@ const GinShelf = (() => {
   };
   let s = load();
   const subs = new Set();
-  const changed = () => { GinCatalogue._rebuild(s.custom); subs.forEach((f) => f()); };
+  /* What the drinker has under an id that turned out to be another spelling of a gin already in the catalogue moves to
+     that gin: the bottle (the earlier date), the rating (the later one), the wish and the barcodes. True if anything moved. */
+  const adopt = () => {
+    let any = false;
+    Object.entries(GinCatalogue.aliases()).forEach(([from, to]) => {
+      if (s.shelf[from]) { const a = s.shelf[from], b = s.shelf[to]; s.shelf[to] = b ? { ...a, ...b, addedAt: Math.min(a.addedAt || Date.now(), b.addedAt || Date.now()) } : a; delete s.shelf[from]; drop('shelf', from); touch('shelf', to); any = true; }
+      if (s.ratings[from]) { const a = s.ratings[from], b = s.ratings[to]; if (!b || (a.at || 0) > (b.at || 0)) { s.ratings[to] = { ...(b || {}), ...a }; touch('rating', to); } delete s.ratings[from]; drop('rating', from); any = true; }
+      if (s.wish[from]) { if (!s.wish[to] && !s.shelf[to]) { s.wish[to] = s.wish[from]; touch('wish', to); } delete s.wish[from]; drop('wish', from); any = true; }
+      Object.entries(s.barcodes).forEach(([code, id]) => { if (id === from) { s.barcodes[code] = to; touch('barcode', code); any = true; } });
+      if (s.custom.some((g) => g.id === from)) { s.custom = s.custom.filter((g) => g.id !== from); drop('custom', from); any = true; }
+    });
+    return any;
+  };
+  const rebuild = () => { GinCatalogue._rebuild(s.custom); if (adopt()) { GinDevice.set(KEY, JSON.stringify(s)); GinCatalogue._rebuild(s.custom); } };
+  const changed = () => { rebuild(); subs.forEach((f) => f()); };
   const save = () => { GinDevice.set(KEY, JSON.stringify(s)); changed(); };
   /* An item changed now, or was removed now. */
   const touch = (kind, id) => { s.stamps[kind + ':' + id] = Date.now(); delete s.gone[kind + ':' + id]; };
   const drop = (kind, id) => { delete s.stamps[kind + ':' + id]; s.gone[kind + ':' + id] = Date.now(); };
-  GinCatalogue._rebuild(s.custom);
+  rebuild();
   GinCloud.subscribe(changed);
 
   /* Every item as sync sees it: key -> {kind, item, data, at}. An item from before stamps existed takes its own date. */

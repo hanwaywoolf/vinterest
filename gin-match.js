@@ -19,6 +19,9 @@ const GinMatch = (() => {
   /* Text folded for matching: lower case, no accents, '&' as 'and', punctuation dropped. */
   const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const STOP = new Set(['gin', 'the', 'dry', 'london', 'distilled', 'and', 'of', 'no', 'premium', 'original', 'cl', 'ml', '70cl', '50cl', '1l']);
+  /* The same gin under two spellings ("Whitley Neill Rhubarb & Ginger" and "… Ginger Gin") folds to one key: the name
+     without "gin" and "the". The server's ginSame is the same rule. */
+  const sameKey = (name) => { const f = fold(name); return f.split(' ').filter((w) => w !== 'gin' && w !== 'the').join(' ') || f; };
   const toks = (s) => fold(s).split(' ').filter((t) => t && !STOP.has(t));
 
   /* The botanicals that set a gin apart, as words: its list without the backbone nearly every gin has. */
@@ -96,9 +99,11 @@ shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0
       const pv = vec(pal);
       return gins.filter((g) => !exclude.has(g.id) && !g.custom).map((g) => ({ gin: g, score: M.fit(pal, g) })).sort((a, b) => a.score - b.score).slice(0, n);
     },
+    sameKey,
     /* Narrow neighbours: the gins closest to one. */
     neighbours(seed, gins, exclude = new Set(), n = 6) {
-      return gins.filter((g) => g.id !== seed.id && !exclude.has(g.id)).map((g) => ({ gin: g, score: M.similarity(seed, g), why: M.shared(seed, g), line: M.why(seed, g) }))
+      const key = sameKey(seed.name); // never the gin itself, under any id or spelling
+      return gins.filter((g) => g.id !== seed.id && !exclude.has(g.id) && sameKey(g.name) !== key).map((g) => ({ gin: g, score: M.similarity(seed, g), why: M.shared(seed, g), line: M.why(seed, g) }))
         .sort((a, b) => b.score - a.score).slice(0, n);
     },
     /* Gins ranked for a palate. */

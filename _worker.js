@@ -828,6 +828,8 @@ const GIN_STYLES = ["London Dry", "Contemporary", "Plymouth", "Old Tom", "Navy S
 const GIN_TONICS = ["Indian", "Light", "Mediterranean", "Elderflower", "Aromatic", "Half & half", "Soda", "Ginger ale", "None"];
 const GIN_AXES = ["juniper", "citrus", "floral", "herbal", "spice", "earthy", "fruit", "savoury"];
 const ginFold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+/* The same gin under two spellings ("… Ginger" and "… Ginger Gin") folds to one key: the name without "gin" and "the" (the app's GinMatch.sameKey). */
+const ginSame = (s) => { const f = ginFold(s); return f.split(" ").filter((w) => w !== "gin" && w !== "the").join(" ") || f; };
 const GIN_BOTTLE_SHAPES = ["classic", "tall", "apothecary", "squat", "shaker", "flask", "hex", "ripple", "jug"];
 const GIN_BOTTLE_SCHEMA = `{"shape":${GIN_BOTTLE_SHAPES.map((x) => `"${x}"`).join("|")},"finish":"clear"|"tinted"|"opaque","glass":"#rrggbb","liquid":"#rrggbb"|null,"tall":1-5,"wide":1-5,"neck":1-5,"shoulders":"sloped"|"round"|"square","label":"#rrggbb","labelShape":"rect"|"wide"|"tall"|"oval"|"round"|"diamond"|"band"|"shield"|"none","ink":"#rrggbb","accent":"#rrggbb"|null,"cap":"#rrggbb","stopper":"screw"|"cork"|"wax"}|null`;
 const GIN_SCHEMA = `{"name":string,"distillery":string,"country":string,"style":${GIN_STYLES.map((s) => `"${s}"`).join("|")},"abv":number,"botanicals":string[],"profile":{${GIN_AXES.map((a) => `"${a}":0-10`).join(",")}},"sweet":0-10,"note":string,"serve":{"garnish":string,"tonic":${GIN_TONICS.map((s) => `"${s}"`).join("|")},"glass":string,"ratio":string},"bottle":${GIN_BOTTLE_SCHEMA}}`;
@@ -996,8 +998,8 @@ async function handleGin(request, env) {
       let r = await q(cols + ",bottle,confirms"); if (!r.ok) r = await q(cols + ",bottle"); if (!r.ok) r = await q(cols);
       if (r.ok) shared = await r.json();
     }
-    const all = [...shipped, ...shared], byFold = new Map(all.map((g) => [ginFold(g.name), g]));
-    return { all, shared, byId: (id) => all.find((g) => g.id === id) || null, byName: (n) => byFold.get(ginFold(n)) || null, list: all.map((g) => `${g.id}=${g.name}`).join("; ") };
+    const all = [...shipped, ...shared], byFold = new Map([...all].reverse().map((g) => [ginSame(g.name), g]));
+    return { all, shared, byId: (id) => all.find((g) => g.id === id) || null, byName: (n) => byFold.get(ginSame(n)) || null, list: all.map((g) => `${g.id}=${g.name}`).join("; ") };
   };
   const image = () => {
     const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.image || ""));
