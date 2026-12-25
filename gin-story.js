@@ -30,7 +30,7 @@ const GinStory = (() => {
     /* Where it's from: {name, country, line, at: [lat, lng], exact}. The catalogue's own place, else the country's middle. */
     place(g) {
       const p = g.place, c = g.country && GinGuide.countries[g.country];
-      if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng)) return { name: p.name, country: g.country, line: p.line || '', at: [p.lat, p.lng], exact: true };
+      if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng)) return { name: p.name, country: g.country, line: p.line || (g.distillery ? `Made by ${g.distillery}.` : ''), at: [p.lat, p.lng], exact: true };
       if (c) return { name: g.country, country: '', line: g.distillery ? `Made by ${g.distillery}.` : '', at: c, exact: false };
       return null;
     },

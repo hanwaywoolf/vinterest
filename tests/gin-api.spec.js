@@ -431,3 +431,23 @@ test('a reading named a little differently from the catalogue ("â€¦ Gin", "The â
   const r = await run({ claude: { matchId: null, confidence: 92, gin: { ...HEDGEROW, name: 'Whitley Neill Blood Orange Gin XYZ' } }, vars }, label);
   expect(r.out[0].json.known).toBe(false);
 });
+
+test('a reading says where the gin is distilled: the town and its position are kept, checked, and filled in for a gin shared before', async () => {
+  const label = [{ op: 'label', image: IMAGE }], vars = { GIN_LABEL_BACKUP_MODEL: 'off' }, town = { name: 'Drumshanbo,  County Leitrim', lat: 54.0512, lng: -8.0389 };
+  // A new gin is shared with its place, rounded; the prompt asks for it.
+  let r = await run({ claude: { matchId: null, confidence: 93, gin: { ...HEDGEROW, place: town } }, vars }, label);
+  expect(r.out[0].json.gin.place).toEqual({ name: 'Drumshanbo, County Leitrim', lat: 54.05, lng: -8.04 }); expect(r.tables.gin_shared[0].place).toEqual({ name: 'Drumshanbo, County Leitrim', lat: 54.05, lng: -8.04 });
+  expect(r.sent[0].messages[0].content[1].text).toContain('"place":{"name":string,"lat":number,"lng":number}|null');
+  // A place that isn't one is no place: nothing invented, nothing at 0,0, nothing off the globe.
+  for (const place of [null, 'Ireland', { name: 'Somewhere' }, { name: 'X', lat: 0, lng: 0 }, { name: 'Nowhere', lat: 123, lng: 10 }, { name: '', lat: 54, lng: -8 }])
+    expect((await run({ claude: { matchId: null, confidence: 93, gin: { ...HEDGEROW, place } }, vars }, label)).out[0].json.gin.place).toBe(null);
+  // A gin shared before places were asked for takes the place a later reading gives; one that has a place keeps it.
+  const old = { ...HEDGEROW, id: 'x-hedgerow-dry', status: 'live', scans: 1 };
+  r = await run({ claude: { matchId: old.id, confidence: 93, gin: { ...HEDGEROW, place: town } }, shared: [old], vars }, label);
+  expect(r.out[0].json).toMatchObject({ known: true, gin: { place: { name: 'Drumshanbo, County Leitrim' } } }); expect(r.tables.gin_shared[0].place).toMatchObject({ lat: 54.05 });
+  r = await run({ claude: { matchId: old.id, confidence: 93, gin: { ...HEDGEROW, place: town } }, shared: [{ ...old, place: { name: 'Kept', lat: 1, lng: 2 } }], vars }, label);
+  expect(r.out[0].json.gin.place.name).toBe('Kept'); expect(r.tables.gin_shared[0].place.name).toBe('Kept');
+  // The shipped catalogue's gins are never touched.
+  r = await run({ claude: { matchId: 'hendricks', confidence: 95, gin: { ...HEDGEROW, place: town } }, vars }, label);
+  expect(r.tables.gin_shared).toEqual([]);
+});

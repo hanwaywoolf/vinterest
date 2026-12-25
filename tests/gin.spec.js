@@ -677,6 +677,26 @@ test('picking another gin on Discover starts its neighbours from the closest, no
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
 });
 
+test('the story\'s map closes in on the town a scan read, and its land has no bands across it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const gin = { ...HEDGEROW, country: 'Ireland', distillery: 'The Shed Distillery', place: { name: 'Drumshanbo, County Leitrim', lat: 54.05, lng: -8.04 } };
+  await open(page, { story: true, at: 'scan/label', api: { label: { gin, known: false, confidence: 60, shared: false } } });
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  const st = page.getByTestId('gin-story');
+  for (let i = 0; i < 8 && (await st.getAttribute('data-scene')) !== 'place'; i++) await st.click({ position: { x: 300, y: 500 } });
+  await expect(st).toHaveAttribute('data-scene', 'place');
+  await expect(st).toContainText('Drumshanbo, County Leitrim'); await expect(st).toContainText('Ireland'); await expect(st).toContainText('Made by The Shed Distillery.');
+  // The pin is on the town, in the west of Ireland, and the picture is closed in further than for a country alone.
+  const pin = await page.getByTestId('gin-story-pin').evaluate((el) => ({ x: Number(el.getAttribute('cx')), y: Number(el.getAttribute('cy')) }));
+  const want = await page.evaluate(() => GinStory.project(54.05, -8.04));
+  expect(pin.x).toBeCloseTo(want[0], 1); expect(pin.y).toBeCloseTo(want[1], 1);
+  expect(await page.locator('.st-zoom').evaluate((el) => el.style.getPropertyValue('--to'))).toContain('scale(9)');
+  // No ring of land runs the width of the map (a coast flattened or wrapped across the date line drew a bar).
+  const widest = await page.evaluate(() => Math.max(...GinStory.MAP.land.split('Z').filter(Boolean).map((ring) => { const pts = ring.replace(/^M/, '').split('L').map((p) => p.split(',').map(Number));
+    let flat = 0, run = 0; for (let i = 1; i < pts.length; i++) { if (pts[i][1] === pts[i - 1][1]) { run += Math.abs(pts[i][0] - pts[i - 1][0]); flat = Math.max(flat, run); } else run = 0; } return flat; })));
+  expect(widest).toBeLessThan(GIN_MAP_W / 6);
+});
+const GIN_MAP_W = 720;
 test('a scan\'s result: a rating can be saved without adding the gin to the shelf, and the buttons are one size', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { errors } = await open(page, { at: 'scan/label', api: { label: { gin: GIN('hendricks'), known: true, confidence: 95, shared: false } } });

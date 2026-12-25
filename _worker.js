@@ -833,8 +833,8 @@ const GIN_SAME_DROP = new Set(["gin", "the", "co", "company", "distillery", "dis
 const ginSame = (s) => { const f = ginFold(s); return f.split(" ").filter((w) => !GIN_SAME_DROP.has(w)).join(" ") || f; };
 const GIN_BOTTLE_SHAPES = ["classic", "tall", "apothecary", "squat", "shaker", "flask", "hex", "ripple", "jug"];
 const GIN_BOTTLE_SCHEMA = `{"shape":${GIN_BOTTLE_SHAPES.map((x) => `"${x}"`).join("|")},"finish":"clear"|"tinted"|"opaque","glass":"#rrggbb","liquid":"#rrggbb"|null,"tall":1-5,"wide":1-5,"neck":1-5,"shoulders":"sloped"|"round"|"square","label":"#rrggbb","labelShape":"rect"|"wide"|"tall"|"oval"|"round"|"diamond"|"band"|"shield"|"none","ink":"#rrggbb","accent":"#rrggbb"|null,"cap":"#rrggbb","stopper":"screw"|"cork"|"wax"}|null`;
-const GIN_SCHEMA = `{"name":string,"distillery":string,"country":string,"style":${GIN_STYLES.map((s) => `"${s}"`).join("|")},"abv":number,"botanicals":string[],"profile":{${GIN_AXES.map((a) => `"${a}":0-10`).join(",")}},"sweet":0-10,"note":string,"serve":{"garnish":string,"tonic":${GIN_TONICS.map((s) => `"${s}"`).join("|")},"glass":string,"ratio":string},"bottle":${GIN_BOTTLE_SCHEMA}}`;
-const GIN_BOTTLE_NOTE = "bottle: how this gin's own bottle looks, for a drawing people should recognise it by. Be specific to this bottle; don't fall back on an average one. shape is the closest of: classic (round shoulders, medium neck), tall (slim and tall), apothecary (short, wide, stubby neck, like a medicine bottle), squat (short and wide), shaker (like a cocktail shaker, with rings on the shoulder), flask (flat and rectangular), hex (faceted sides), ripple (textured or rippled glass), jug (a stoneware crock). Then its own proportions, each 1-5: tall (1 very short, 5 very tall), wide (1 slim, 5 broad), neck (1 almost none, 5 long). shoulders: sloped, round or square. finish: clear (see-through glass), tinted (coloured see-through glass) or opaque (painted, coated, frosted solid or ceramic: the colour you see is the bottle). glass is the bottle's colour as #rrggbb (for clear glass a very pale tint). liquid only when the gin itself is coloured (pink, amber, purple, blue) and shows through, else null. label is the label's main colour and labelShape its outline: rect, wide (wraps the whole body), tall, oval, round, diamond, band (a narrow strip), shield, or none when the name is printed straight on the glass (then ink is the print colour). ink is the lettering colour; accent a second colour on the label or neck (a stripe, border or foil), else null. cap is the closure's colour and stopper its kind: screw, cork (a stopper with a wide top) or wax.";
+const GIN_SCHEMA = `{"name":string,"distillery":string,"country":string,"style":${GIN_STYLES.map((s) => `"${s}"`).join("|")},"abv":number,"botanicals":string[],"profile":{${GIN_AXES.map((a) => `"${a}":0-10`).join(",")}},"sweet":0-10,"note":string,"serve":{"garnish":string,"tonic":${GIN_TONICS.map((s) => `"${s}"`).join("|")},"glass":string,"ratio":string},"place":{"name":string,"lat":number,"lng":number}|null,"bottle":${GIN_BOTTLE_SCHEMA}}`;
+const GIN_BOTTLE_NOTE = "place: the town or district where this gin is distilled (name, as locals write it, with its region: \"Drumshanbo, County Leitrim\") and that town's latitude and longitude to two decimals; null if you don't know where it is made. Never guess a position. bottle: how this gin's own bottle looks, for a drawing people should recognise it by. Be specific to this bottle; don't fall back on an average one. shape is the closest of: classic (round shoulders, medium neck), tall (slim and tall), apothecary (short, wide, stubby neck, like a medicine bottle), squat (short and wide), shaker (like a cocktail shaker, with rings on the shoulder), flask (flat and rectangular), hex (faceted sides), ripple (textured or rippled glass), jug (a stoneware crock). Then its own proportions, each 1-5: tall (1 very short, 5 very tall), wide (1 slim, 5 broad), neck (1 almost none, 5 long). shoulders: sloped, round or square. finish: clear (see-through glass), tinted (coloured see-through glass) or opaque (painted, coated, frosted solid or ceramic: the colour you see is the bottle). glass is the bottle's colour as #rrggbb (for clear glass a very pale tint). liquid only when the gin itself is coloured (pink, amber, purple, blue) and shows through, else null. label is the label's main colour and labelShape its outline: rect, wide (wraps the whole body), tall, oval, round, diamond, band (a narrow strip), shield, or none when the name is printed straight on the glass (then ink is the print colour). ink is the lettering colour; accent a second colour on the label or neck (a stripe, border or foil), else null. cap is the closure's colour and stopper its kind: screw, cork (a stopper with a wide top) or wax.";
 /* A bottle from Claude made safe to draw: a shape the app has and six-digit colours, or null. */
 function ginBottle(b) {
   if (!b || typeof b !== "object" || !GIN_BOTTLE_SHAPES.includes(b.shape)) return null;
@@ -857,6 +857,13 @@ function ginEditionOff(edition, name) {
   const have = new Set(words(name));
   return words(String(edition || "").slice(0, 80)).some((w) => !GIN_EDITION_PLAIN.has(w) && !have.has(w));
 }
+/* Where a gin is distilled, from Claude, made safe: a named town or district and a real position, or null. */
+function ginPlace(p) {
+  if (!p || typeof p !== "object") return null;
+  const name = String(p.name == null ? "" : p.name).replace(/\s+/g, " ").trim().slice(0, 60), lat = Number(p.lat), lng = Number(p.lng);
+  if (name.length < 2 || p.lat == null || p.lng == null || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) return null;
+  return { name, lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 };
+}
 function ginClean(o, fallback) {
   o = o && typeof o === "object" ? o : {};
   const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
@@ -869,7 +876,7 @@ function ginClean(o, fallback) {
     profile: Object.fromEntries(GIN_AXES.map((a) => [a, Math.round(num(o.profile && o.profile[a], 0, 10, 0) * 10) / 10])),
     sweet: Math.round(num(o.sweet, 0, 10, 1) * 10) / 10, note: clip(o.note, 200),
     serve: { garnish: clip(sv.garnish || "Lemon peel", 80), tonic: GIN_TONICS.includes(sv.tonic) ? sv.tonic : "Indian", glass: clip(sv.glass || "Copa", 30), ratio: clip(sv.ratio || "1 : 3", 40) },
-    bottle: ginBottle(o.bottle),
+    bottle: ginBottle(o.bottle), place: ginPlace(o.place),
   };
 }
 
@@ -996,7 +1003,7 @@ async function handleGin(request, env) {
     if (dbOn) {
       // `bottle` is migration 0033: until it is applied the column isn't there, and the shared gins are read without it.
       const cols = "id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,scans", q = (c) => db(env, `gin_shared?status=eq.live&select=${c}&order=updated_at.desc&limit=2000`);
-      let r = await q(cols + ",bottle,confirms"); if (!r.ok) r = await q(cols + ",bottle"); if (!r.ok) r = await q(cols);
+      let r = await q(cols + ",bottle,confirms,place"); if (!r.ok) r = await q(cols + ",bottle,confirms"); if (!r.ok) r = await q(cols + ",bottle"); if (!r.ok) r = await q(cols); // place is migration 0037
       if (r.ok) shared = await r.json();
     }
     const all = [...shipped, ...shared], byFold = new Map([...all].reverse().map((g) => [ginSame(g.name), g]));
@@ -1020,6 +1027,13 @@ async function handleGin(request, env) {
       return { gin: ginClean({ ...(o.gin || {}), name }), known: false, variant: true };
     }
     return gin ? { gin, known: true } : { gin: ginClean(o.gin), known: false };
+  };
+  // A shared gin read before places were asked for takes the place a later reading of it gives (never over one it has).
+  const placed = async (r, read) => {
+    const p = r.known && /^x-/.test(r.gin.id) && !r.gin.place && dbOn ? ginPlace(read && read.place) : null;
+    if (!p) return r;
+    try { await db(env, `gin_shared?id=eq.${encodeURIComponent(r.gin.id)}&place=is.null`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ place: p }) }); } catch (e) {}
+    return { ...r, gin: { ...r.gin, place: p } };
   };
   const strong = (g, c) => c >= GIN_SHARE_CONFIDENCE && g.name && !/unknown/i.test(g.name) && g.distillery && g.botanicals.length >= 2 && Math.max(...GIN_AXES.map((a) => g.profile[a])) >= 5;
   // Shares a new gin (or counts another scan of one already shared). True when it is in everyone's catalogue now.
@@ -1161,6 +1175,7 @@ async function handleGin(request, env) {
       const code = o.barcode ? String(o.barcode).replace(/\D/g, "") : null;
       const shared = !r.known && await share(k, r.gin, c, "label");
       if (code && (r.known || shared)) await tieBarcode(code, r.gin.id, c);
+      r = await placed(r, o.gin);
       const usage = await m.record("label", { model: by === "first" || by === "first_backup_failed" ? first : backup, by, confidence: c, known: r.known });
       return json(200, { ...r, confidence: c, barcode: code || null, shared, by, ...(usage ? { usage } : {}), ...(!r.known && !shared ? { ticket: await sign("label", c, r.gin, code) } : {}) });
     }
@@ -1181,8 +1196,9 @@ async function handleGin(request, env) {
       const o = await ginAsk(env, "gin_shelf", [img, { type: "text", text: await prompt("prompts/gin-shelf.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }]);
       const items = [], seen = new Set();
       for (const it of (Array.isArray(o.items) ? o.items : []).slice(0, 30)) {
-        const c = confidence(it.confidence), r = resolve(k, it);
+        const c = confidence(it.confidence); let r = resolve(k, it);
         if (c < 30 || seen.has(r.gin.id)) continue; seen.add(r.gin.id);
+        if (c >= 60) r = await placed(r, it.gin);
         const shared = !r.known && await share(k, r.gin, c, "shelf");
         items.push({ ...r, confidence: c, shared, ...(!r.known && !shared ? { ticket: await sign("shelf", c, r.gin) } : {}) });
       }
@@ -1227,7 +1243,7 @@ async function handleGin(request, env) {
       const m = await meter(); await m.check("search");
       const k = await known(), o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query, bottle: GIN_BOTTLE_NOTE }));
       // A typed search is never shared by itself, however sure: only once the drinker keeps what it found.
-      const r = resolve(k, o), c = confidence(o.confidence);
+      const r = await placed(resolve(k, o), o.gin), c = confidence(o.confidence);
       const usage = await m.record("search", { model: modelFor("gin_search", env, false), confidence: c, known: r.known });
       return json(200, { ...r, confidence: c, ...(usage ? { usage } : {}), ...(!r.known && c >= 30 ? { ticket: await sign("search", c, r.gin) } : {}) });
     }
@@ -1248,7 +1264,7 @@ async function handleGin(request, env) {
       // Only now does it cost anything: a barcode Ginterest knows, or one nobody lists, was answered above for free.
       const m = await meter(); await m.check("barcode");
       const o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query: name.replace(/["\u0000-\u001f]+/g, " "), bottle: GIN_BOTTLE_NOTE }));
-      const c = confidence(o.confidence), r = resolve(k, o);
+      const c = confidence(o.confidence), r = await placed(resolve(k, o), o.gin);
       const usage = await m.record("barcode", { model: modelFor("gin_search", env, false), confidence: c, known: r.known });
       if (c < 30) return json(200, { gin: null, ...(usage ? { usage } : {}) });
       const shared = !r.known && await share(k, r.gin, c, "barcode");
