@@ -548,3 +548,45 @@ test('on the web, once the apps are selling, the unlock points at the stores and
   await expect(page.getByRole('link', { name: 'App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/id1');
   await expect(page.getByRole('link', { name: 'Google Play' })).toHaveAttribute('href', /play\.google\.com/);
 });
+
+test('readings say who is asking, and a used-up month sends the free plan to the unlock', async ({ page }) => {
+  const cap = (b) => ({ __status: 429, error: "You've used this month's 10 free scans. Lifetime access gives you 150 a month, or they come back on 1 January.", code: 'cap_reached', plan: 'free', group: 'light', cap: 10 });
+  const errors = [], calls = [];
+  await page.addInitScript(() => { window.GIN_STORY = 'off'; });
+  await page.route('**/gin-api', async (route) => { const b = JSON.parse(route.request().postData()); calls.push(b);
+    if (b.op === 'catalogue') return route.fulfill({ json: { gins: [], barcodes: {} } });
+    if (b.op === 'config') return route.fulfill({ json: { billing: null, selling: false, stores: {}, caps: { free: { light: 10, heavy: 3 }, unlocked: { light: 150, heavy: 20 } } } });
+    return route.fulfill({ status: 429, json: cap(b) }); });
+  await page.goto('http://localhost:4173/gin/#/discover');
+  await page.getByTestId('gin-search').fill('some obscure gin'); await page.getByTestId('gin-search').press('Enter');
+  await page.getByTestId('gin-ask').click();
+  await expect(page.getByTestId('gin-unlock')).toBeVisible();
+  // The unlock screen says what a month holds on each plan, from the server's numbers.
+  await expect(page.getByTestId('gin-unlock-light')).toHaveText(/150 label scans and searches a month.*free: 10/);
+  await expect(page.getByTestId('gin-unlock-heavy')).toHaveText(/20 shelf and bar-menu scans a month.*free: 3/);
+  const sent = calls.find((c) => c.op === 'search');
+  expect(sent.device).toMatch(/^[A-Za-z0-9-]{16,64}$/); expect(sent.unlocked).toBeUndefined(); expect(sent.token).toBeUndefined();
+  // The same device id next time, and "unlocked" once it is.
+  await page.getByTestId('gin-unlock-go').click();
+  await page.goto('http://localhost:4173/gin/#/discover'); await page.reload();
+  await page.getByTestId('gin-search').fill('another gin'); await page.getByTestId('gin-search').press('Enter');
+  await page.getByTestId('gin-ask').click();
+  await expect.poll(() => calls.filter((c) => c.op === 'search').length).toBe(2);
+  const again = calls.filter((c) => c.op === 'search')[1];
+  expect(again.device).toBe(sent.device); expect(again.unlocked).toBe(true);
+});
+
+test('Home says "Powered by Vinterest" under the logo, and the profile points wine drinkers to it with the promo code', async ({ page }) => {
+  const { errors } = await open(page);
+  const powered = page.getByTestId('gin-powered');
+  await expect(powered).toHaveText('Powered by Vinterest');
+  // It comes in, stays and goes: an animation that ends, with its room kept so nothing moves.
+  const anim = await powered.evaluate((el) => { const s = getComputedStyle(el); return { name: s.animationName, count: s.animationIterationCount, fill: s.animationFillMode, h: el.getBoundingClientRect().height }; });
+  expect(anim.name).toBe('powered'); expect(anim.count).toBe('1'); expect(anim.fill).toBe('both'); expect(anim.h).toBeGreaterThan(5);
+  await page.getByTestId('gin-account-open').click();
+  const card = page.getByTestId('gin-vinterest');
+  await expect(card).toContainText('Enjoy wine too?'); await expect(card).toContainText('Check out Vinterest'); await expect(card).toContainText('a month of Pro, free');
+  await expect(page.getByTestId('gin-vinterest-code')).toHaveText('GINTREST');
+  await expect(page.getByTestId('gin-vinterest-get')).toHaveAttribute('href', 'https://vinterest.app/get');
+  expect(real(errors)).toEqual([]);
+});

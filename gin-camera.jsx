@@ -22,7 +22,8 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
 
   async function run(label, sub, job) {
     if (busyRef.current) return; busyRef.current = true; setBusy([label, sub]);
-    try { await job(); } catch (e) { ui.toast(e.message || "Couldn't read that. Try again."); setBusy(null); }
+    // This month's readings are used up (the server counts them): the free plan is shown what unlocking gives.
+    try { await job(); } catch (e) { ui.toast(e.message || "Couldn't read that. Try again."); setBusy(null); if (e.code === 'cap_reached' && !GinShelf.unlocked()) go('unlock'); }
     busyRef.current = false;
   }
   const image = (src, asMode) => run(asMode === 'menu' ? 'Reading the menu…' : asMode === 'shelf' ? 'Reading your shelf…' : 'Identifying…', asMode === 'menu' ? 'Finding every gin and ranking it for you' : asMode === 'shelf' ? 'Finding every gin whose label can be read' : 'Reading the label and matching botanicals', async () => {
@@ -30,9 +31,8 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
       const r = await GinScan.shelf(await GinScan.shrink(src, 1800));
       setUi({ shelfScan: r }); go('shelfscan');
     } else if (asMode === 'menu') {
-      if (!GinShelf.canScanMenu()) { go('unlock'); return; }
       const items = await GinScan.menu(await GinScan.shrink(src, 1800));
-      GinShelf.countMenuScan(); setUi({ menu: items, mood: [] }); go('menu');
+      setUi({ menu: items, mood: [] }); go('menu');
     } else {
       const r = await GinScan.label(await GinScan.shrink(src, 1300));
       if (r.barcode && (r.known || r.shared)) GinShelf.learnBarcode(r.barcode, r.gin.id);

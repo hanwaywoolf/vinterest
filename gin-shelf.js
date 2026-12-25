@@ -128,8 +128,6 @@ const GinShelf = (() => {
     learn: () => ({ q: s.learn.q, xp: Object.values(s.learn.q).reduce((n, r) => n + (r.xp || 0), 0) }),
     answered(qid, right, xp) { const had = s.learn.q[qid] || {}; s.learn.q[qid] = { first: had.first != null ? had.first : right, right: !!(had.right || right), at: Date.now(), xp: (had.xp || 0) + xp }; touch('learn', qid); save(); },
 
-    canScanMenu: () => s.unlocked || s.menuScans < PLAN.freeMenuScans,
-    countMenuScan() { s.menuScans++; touch('plan', 'plan'); save(); },
     unlocked: () => !!s.unlocked,
     /* Prototype: there is no payment yet, so this unlocks on the spot (docs/ginterest.md "Before launch"). */
     unlock() { s.unlocked = true; touch('plan', 'plan'); save(); },
