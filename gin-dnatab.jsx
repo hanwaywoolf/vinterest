@@ -4,7 +4,7 @@ function GinDNATab({ go, ui }) {
   const pal = GinShelf.palate(), shelf = GinShelf.gins(), k = GinDNA.knows(), wish = GinShelf.wishlist();
   const [open, setOpen] = React.useState(null);
   const unrated = shelf.filter((g) => !(GinShelf.rating(g.id) || {}).stars);
-  const rate = (g, n) => { GinShelf.rate(g.id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to go.` : 'Your GinDNA is ready.');  if (GinStory.due(g.id)) go('story/' + g.id); };
+  const rate = (g, n) => { GinShelf.rate(g.id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to go.` : 'Your GinDNA is ready.'); };
   return <div data-testid="gin-dna">
     <header className="top"><h1 className="page">GinDNA</h1></header>
     <div className="pad-x"><button className="btn primary wide" data-testid="gin-dna-scan" onClick={() => go('scan/label')}>Scan a gin</button></div>
@@ -22,7 +22,12 @@ function GinDNATab({ go, ui }) {
         <div className="level-row"><b className="level-name">{k.word}</b><span className="muted small">{k.n} rated</span></div><GinBar pct={k.pct}/>
         {k.n < GinDNA.KNOWS_AT && <p className="muted small">Rate {GinDNA.KNOWS_AT - k.n} more to sharpen it.</p>}</div>
 
-      <GinSection title="Your Ginsights" testid="gin-rules"><ol className="rules">{GinDNA.rules(pal).map((r) => <li key={r.k}>{r.text}</li>)}</ol></GinSection>
+      <GinSection title="Your Ginsights" testid="gin-rules" lede="What your ratings say to do next time you buy or order.">
+        <ol className="insights">{GinDNA.rules(pal).map((r, i) => { const axis = r.axis && GIN_AXES.find((a) => a.id === r.axis);
+          return <li key={r.k} className={'insight ' + r.k} data-testid="gin-insight" style={{ '--c': axis ? axis.color : r.k === 'avoid' ? 'var(--rose)' : r.k === 'sweet' ? 'var(--juniper)' : 'var(--lime)', '--i': i }} aria-label={r.text}>
+            <span className="insight-mark" aria-hidden="true">{axis ? <GinIcon id={axis.id} size={24}/> : r.k === 'style' ? '★' : r.k === 'sweet' ? '◍' : '!'}</span>
+            <span className="insight-body"><span className="insight-label">{r.label}</span><b className="insight-what">{r.what}</b><span className="insight-why">{r.why}</span></span>
+            <span className="insight-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span></li>; })}</ol></GinSection>
 
       <GinSection title="Your portrait" testid="gin-portrait" lede={GinDNA.sentence(pal)}>
         <div className="portrait">{GinDNA.portrait(pal).map((r) => <div key={r.axis.id} className={'trait' + (open === r.axis.id ? ' open' : '')}>

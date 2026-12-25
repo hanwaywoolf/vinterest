@@ -107,6 +107,10 @@ test('GinDNA comes first with Scan a gin, rates unrated bottles in place, then s
   await locked.getByRole('radiogroup', { name: 'Rate Tanqueray London Dry' }).getByRole('radio', { name: '1 star' }).click();
   await expect(page.getByTestId('gin-portrait')).toBeVisible();
   await expect(page.getByTestId('gin-rules').locator('li').first()).toBeVisible();
+  // Each Ginsight is a card: what to do, what about, and why, not a sentence in a numbered list.
+  const first = page.getByTestId('gin-insight').first();
+  await expect(first.locator('.insight-label')).toHaveText(/\S/); await expect(first.locator('.insight-what')).toHaveText(/\S/); await expect(first.locator('.insight-why')).toHaveText(/\S/);
+  expect(await page.getByTestId('gin-rules').locator('ol').evaluate((el) => getComputedStyle(el).listStyleType)).toBe('none');
   await page.getByTestId('gin-portrait').getByRole('button', { name: /Floral/ }).click();
   await expect(page.getByTestId('gin-portrait').getByTestId('gin-row').first()).toBeVisible();
   await expect(page.getByTestId('gin-shelf-count')).toHaveText('4');
@@ -367,7 +371,7 @@ test('the team\'s review screen: sign in, see what scans shared, hide one and pu
   expect(errors).toEqual([]);
 });
 
-test('a gin\'s story plays once: on a scan before the result, and on adding or rating; it tells taste, origin and serve', async ({ page }) => {
+test('a gin\'s story plays once: on a scan before the result, and on adding, never on rating; it tells taste, origin and serve', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // each scene is shown finished and waits for a tap
   const { errors } = await open(page, { story: true, at: 'scan/label', api: { label: { gin: GIN('hendricks'), known: true, confidence: 94 } }, state: stateOf(['roku', 'silent-pool', 'tanqueray'], { roku: 5, 'silent-pool': 5, tanqueray: 2 }) });
   await page.getByTestId('gin-file').setInputFiles(PHOTO);
@@ -399,11 +403,12 @@ test('a gin\'s story plays once: on a scan before the result, and on adding or r
   await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's");
   await page.getByTestId('gin-play-story').click(); await expect(st).toHaveAttribute('data-scene', 'bottle');
   await page.getByTestId('gin-story-skip').click(); await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's");
-  // Another gin, added from its own screen: its story plays; and one rated from its screen.
+  // Another gin, added from its own screen: its story plays. Rating one never starts a story: the drinker stays to set the tenth.
   await page.goto('http://localhost:4173/gin/#/gin/gin-mare'); await page.getByTestId('gin-add').click();
   await expect(page.getByTestId('gin-story-bottle')).toContainText('Gin Mare'); await page.getByTestId('gin-story-skip').click();
   await page.goto('http://localhost:4173/gin/#/gin/opihr'); await page.getByTestId('gin-stars').getByRole('radio', { name: '3 stars' }).click();
-  await expect(page.getByTestId('gin-story-bottle')).toContainText('Opihr');
+  await page.getByRole('button', { name: 'A tenth higher' }).click();
+  await expect(page.getByTestId('gin-stars-value')).toHaveText('3.1'); await expect(page.getByTestId('gin-name')).toHaveText(/Opihr/); await expect(page.getByTestId('gin-story')).toHaveCount(0);
   expect(real(errors)).toEqual([]);
 });
 
@@ -656,4 +661,18 @@ test('one gin, one entry: a scan kept under another spelling joins the catalogue
   // A shared gin that is a shipped one under another spelling isn't listed twice either.
   expect(await page.evaluate(() => GinMatch.sameKey('The Botanist Gin') === GinMatch.sameKey('The Botanist'))).toBe(true);
   expect(real(errors)).toEqual([]);
+});
+
+test('picking another gin on Discover starts its neighbours from the closest, not where the last row was scrolled to', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, { state: stateOf(['hendricks', 'tanqueray', 'gin-mare']), at: 'discover' });
+  const row = page.getByTestId('gin-like').locator('.scroller');
+  await row.evaluate((el) => { el.scrollLeft = 600; });
+  await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(200);
+  const other = page.getByTestId('gin-seeds').locator('.board-slot:not(.on)').first();
+  await other.click();
+  await expect.poll(() => page.getByTestId('gin-like').locator('.scroller').evaluate((el) => el.scrollLeft)).toBe(0);
+  // The first tile is the best match: the scores run downward.
+  const scores = (await page.getByTestId('gin-like').locator('.score').allTextContents()).map((t) => parseInt(t, 10));
+  expect(scores).toEqual([...scores].sort((a, b) => b - a));
 });

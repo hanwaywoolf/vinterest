@@ -29,10 +29,14 @@ function GinDiscover({ go, ui, setUi }) {
       {list.length ? <div className="grid">{list.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</div> : <p className="muted pad">No gins match that yet.</p>}
       {q.length > 2 && <button className="ask" data-testid="gin-ask" disabled={asking} onClick={ask}>{asking ? <><span className="spinner sm"/> Asking…</> : <><b>Can't see it?</b> Ask Ginterest to find “{q}”</>}</button>}
     </GinSection> : <>
-      <GinSection title="Like one you love" testid="gin-like" lede={seeds.length ? 'Pick a gin from your shelf: these are its closest neighbours in flavour.' : "These are the closest gins in flavour to Hendrick's. Add gins to your shelf to pick your own."}>
+      <GinSection title={seeds.length ? 'Similar to a gin you own' : "Similar to Hendrick's"} testid="gin-like" lede={seeds.length ? 'Tap a bottle from your shelf to see the gins that taste most like it.' : "The gins that taste most like Hendrick's. Add gins to your shelf to pick your own."}>
         {seeds.length > 0 && <GinShelfBoard gins={seeds} on={seed.id} onPick={(g) => setUi({ seed: g.id })} size={0.3} testid="gin-seeds"/>}
         <p className="seed-name" data-testid="gin-seed-name">Closest to <b>{seed.name}</b></p>
-        <GinScroller>{GinMatch.neighbours(seed, GinCatalogue.all(), owned, 8).map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller>
+        {/* A new row whenever the gin picked or its neighbours change, so it starts at the closest one. Otherwise the row
+            stays where it was scrolled to, and when the shared catalogue arrives and closer gins join at the front the
+            browser holds on to the tile it had snapped to, leaving the row part-way along. */}
+        {(() => { const near = GinMatch.neighbours(seed, GinCatalogue.all(), owned, 8);
+          return <GinScroller key={seed.id + ':' + near.map((n) => n.gin.id).join(',')}>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} why={n.line} go={go}/>)}</GinScroller>; })()}
       </GinSection>
 
       <GinSection title="For you" testid="gin-foryou">
@@ -66,7 +70,8 @@ function GinDetail({ id, go, back, ui, setUi }) {
   const near = GinMatch.neighbours(g, GinCatalogue.all(), new Set(), 8);
   const tonic = GinGuide.tonics[g.serve.tonic] || GinGuide.tonics.Indian;
   const q = encodeURIComponent(`${g.name} gin`);
-  // Its story plays the first time it comes into their world: added here, or rated here.
+  // Its story plays the first time it comes into their world: added here. Rating never starts it (Carey, 25 Dec 2026:
+  // it played before the rating could be set to a tenth); "Play its story" is beside it.
   const story = () => { if (GinStory.due(id)) go('story/' + id); };
   const add = () => { if (!GinShelf.canAdd()) return go('unlock'); GinShelf.add(id); ui.toast('Added to your shelf'); story(); };
   return <div className="detail" data-testid="gin-detail" style={{ '--tint': GinMatch.tint(g) }}>
@@ -84,7 +89,7 @@ function GinDetail({ id, go, back, ui, setUi }) {
       <button className="link story-link" data-testid="gin-play-story" onClick={() => go('story/' + id)}>▶ Play its story: taste, origin and serve</button>
 
       <div className="card rate"><div className="card-h">Your rating</div>
-        <GinStars big value={r.stars || 0} onRate={(n) => { GinShelf.rate(id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to unlock your GinDNA.` : 'Rated. Your GinDNA is updated.'); story(); }}/>
+        <GinStars big value={r.stars || 0} onRate={(n) => { GinShelf.rate(id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to unlock your GinDNA.` : 'Rated. Your GinDNA is updated.'); }}/>
         <textarea data-testid="gin-note" placeholder="Tasting note: what stood out?" rows={2} defaultValue={r.note || ''} onBlur={(e) => { if (e.target.value !== (r.note || '')) { GinShelf.note(id, e.target.value); ui.toast('Note saved'); } }}/></div>
 
       <div className="card serve" data-testid="gin-serve"><div className="card-h">Perfect serve</div>

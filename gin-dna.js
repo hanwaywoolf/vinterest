@@ -47,14 +47,17 @@ const GinDNA = (() => {
       const c = new Map(); D.loves().forEach((r) => new Set((r.gin.botanicals || []).map((b) => GinBotanicals.of(b)).filter(Boolean)).forEach((b) => c.set(b, (c.get(b) || 0) + 1)));
       return [...c.entries()].filter(([b]) => b.id !== 'juniper').sort((a, b) => b[1] - a[1]).slice(0, n).map(([b, k]) => ({ botanical: b, n: k }));
     },
-    /* Your rules: up to three things to do next time they buy or order, each from what they rated. */
+    /* Your Ginsights: up to three things to do next time they buy or order, each from what they rated. Each is a short
+       instruction (label), what it is about (what), why (why), and the flavour it is coloured and drawn by (axis), if any;
+       `text` is the whole of it in a sentence. */
     rules(pal) {
-      const out = [], st = D.styles(), loves = D.loves(), misses = D.misses(), bots = D.botanicals(1);
-      if (st[0] && st[0].avg >= 4) out.push({ k: 'style', text: `Reach for ${st[0].style}: you rate it ${st[0].avg} stars on average.` });
-      if (bots[0] && bots[0].n >= 2) out.push({ k: 'botanical', text: `Look for ${bots[0].botanical.name.toLowerCase()} on the label: it's in ${bots[0].n} of your favourites.` });
+      const out = [], st = D.styles(), loves = D.loves(), misses = D.misses(), bots = D.botanicals(1), one = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
+      if (st[0] && st[0].avg >= 4) out.push({ k: 'style', label: 'Reach for', what: st[0].style, why: `You rate it ${one(st[0].avg)} ★ on average`, text: `Reach for ${st[0].style}: you rate it ${st[0].avg} stars on average.` });
+      if (bots[0] && bots[0].n >= 2) out.push({ k: 'botanical', label: 'Look for', what: bots[0].botanical.name, axis: bots[0].botanical.axis, why: `On the label: it's in ${bots[0].n} of your favourites`, text: `Look for ${bots[0].botanical.name.toLowerCase()} on the label: it's in ${bots[0].n} of your favourites.` });
       if (misses.length) { const m = GIN_AXES.map((a) => ({ a, d: avg(misses.map((r) => r.gin.profile[a.id])) - avg(loves.map((r) => r.gin.profile[a.id])) })).sort((x, y) => y.d - x.d)[0];
-        if (m && m.d >= 1.5) out.push({ k: 'avoid', text: `Go easy on ${m.a.label.toLowerCase()}-heavy gins: your lowest ratings lean that way.` }); }
-      if (out.length < 3 && pal) out.push({ k: 'sweet', text: pal.sweet <= 2 ? 'Choose light tonic: you like it dry, and less sugar lets the gin lead.' : 'Indian tonic suits you: a touch of sweetness rounds out the gins you like.' });
+        if (m && m.d >= 1.5) out.push({ k: 'avoid', label: 'Go easy on', what: `${m.a.label}-heavy gins`, axis: m.a.id, why: 'Your lowest ratings lean that way', text: `Go easy on ${m.a.label.toLowerCase()}-heavy gins: your lowest ratings lean that way.` }); }
+      if (out.length < 3 && pal) out.push(pal.sweet <= 2 ? { k: 'sweet', label: 'Choose', what: 'Light tonic', why: 'You like it dry, and less sugar lets the gin lead', text: 'Choose light tonic: you like it dry, and less sugar lets the gin lead.' }
+        : { k: 'sweet', label: 'Pour', what: 'Indian tonic', why: 'A touch of sweetness rounds out the gins you like', text: 'Indian tonic suits you: a touch of sweetness rounds out the gins you like.' });
       return out.slice(0, 3);
     },
     /* What to ask for at a bar: their best palate match among well-known gins, with its serve. */

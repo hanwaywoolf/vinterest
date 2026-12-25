@@ -31,8 +31,8 @@ The name people see and the name in code are the same: files `gin-*`, modules `G
 ## The story
 
 A gin's story (Carey, 23 Dec 2026) plays the first time it comes into a drinker's world: after a label or barcode scan
-(before the result), on adding it to the shelf, or on rating it (from its own screen, a scan's result or GinDNA's
-list). It is Ginterest's version of Vinterest's reveal, about three things: how it tastes, where it's from and how to
+(before the result), or on adding it to the shelf. Rating never starts it (25 Dec 2026: it played before the rating
+could be set to a tenth). It is Ginterest's version of Vinterest's reveal, about three things: how it tastes, where it's from and how to
 serve it. Scenes, each only if its facts are there (`GinStory.scenes`, `gin-story.js`): the bottle; how it tastes (the
 flavours it leads with, the chart, dry to sweet); the botanicals you'll notice (the ones fewest gins have first, each
 with what it tastes of and how it grows); where it's from (a world map closing in on its pin, `data/gin-map.json` from
