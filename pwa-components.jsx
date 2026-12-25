@@ -33,7 +33,7 @@ function RatingDot({n,size=36}){
 function OnOff({on,onFlip,label,busy,testid}){
   const T=typeof useTheme==='function'?useTheme():null, dark=!!(T&&T.dark);
   const cr=T&&T.lift?T.lift(C.cr):C.cr, line=T?T.line:C.line, mid=T?T.mid:C.mid;
-  const cell=lit=>({padding:'9px 0',width:44,textAlign:'center',fontSize:'12px',fontWeight:500,letterSpacing:'0.14em',fontFamily:C.P,lineHeight:1,boxSizing:'border-box',transition:'background .15s, color .15s'});
+  const cell=lit=>({padding:'9px 0',width:46,textAlign:'center',fontSize:'13px',fontWeight:500,letterSpacing:'0.12em',fontFamily:C.P,lineHeight:1,boxSizing:'border-box',transition:'background .15s, color .15s'});
   return <div role="switch" aria-checked={!!on} aria-label={label} tabIndex={0} data-testid={testid} onClick={onFlip}
     onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onFlip(); } }}
     style={{display:'inline-flex',flexShrink:0,border:`1px solid ${on?cr:line}`,cursor:'pointer',opacity:busy?0.6:1,userSelect:'none'}}>
