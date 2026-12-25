@@ -107,6 +107,10 @@ test('GinDNA comes first with Scan a gin, rates unrated bottles in place, then s
   await locked.getByRole('radiogroup', { name: 'Rate Tanqueray London Dry' }).getByRole('radio', { name: '1 star' }).click();
   await expect(page.getByTestId('gin-portrait')).toBeVisible();
   await expect(page.getByTestId('gin-rules').locator('li').first()).toBeVisible();
+  // Each Ginsight is a card: what to do, what about, and why, not a sentence in a numbered list.
+  const first = page.getByTestId('gin-insight').first();
+  await expect(first.locator('.insight-label')).toHaveText(/\S/); await expect(first.locator('.insight-what')).toHaveText(/\S/); await expect(first.locator('.insight-why')).toHaveText(/\S/);
+  expect(await page.getByTestId('gin-rules').locator('ol').evaluate((el) => getComputedStyle(el).listStyleType)).toBe('none');
   await page.getByTestId('gin-portrait').getByRole('button', { name: /Floral/ }).click();
   await expect(page.getByTestId('gin-portrait').getByTestId('gin-row').first()).toBeVisible();
   await expect(page.getByTestId('gin-shelf-count')).toHaveText('4');
