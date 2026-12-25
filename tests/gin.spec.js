@@ -641,11 +641,14 @@ test('Your shelf, bottle by bottle: from Home and the top of GinDNA, as shelves 
 
 test('one gin, one entry: a scan kept under another spelling joins the catalogue\'s gin, and is never its own neighbour', async ({ page }) => {
   const twin = { ...HEDGEROW, id: 'x-whitley-neill-rhubarb-and-ginger-gin', name: 'Whitley Neill Rhubarb & Ginger Gin', custom: true, profile: { ...HEDGEROW.profile, fruit: 8 } };
-  const state = { ...stateOf([twin.id, 'hendricks'], { [twin.id]: 4.4 }), custom: [twin], barcodes: { '5011166057000': twin.id } };
+  const state = { ...stateOf([twin.id, 'hendricks'], { [twin.id]: 4.4, hendricks: 4, tanqueray: 2 }), custom: [twin], barcodes: { '5011166057000': twin.id } };
   const { errors } = await open(page, { state, at: 'discover' });
   // What they had under the scan's id is the catalogue gin's now: the bottle, the rating, the barcode. The copy is gone.
   const now = await page.evaluate(() => { const s = GinShelf.state(); return { shelf: Object.keys(s.shelf).sort(), stars: (s.ratings['whitley-neill-rhubarb'] || {}).stars, old: s.ratings['x-whitley-neill-rhubarb-and-ginger-gin'] || null, custom: s.custom.length, code: s.barcodes['5011166057000'], listed: GinCatalogue.all().filter((g) => /whitley neill rhubarb/i.test(g.name)).map((g) => g.id) }; });
   expect(now).toEqual({ shelf: ['hendricks', 'whitley-neill-rhubarb'], stars: 4.4, old: null, custom: 0, code: 'whitley-neill-rhubarb', listed: ['whitley-neill-rhubarb'] });
+  // "For you" doesn't offer them the gin they own (it had, at 89%, as the catalogue's copy of their scan).
+  await expect(page.getByTestId('gin-foryou').getByTestId('gin-row').first()).toBeVisible();
+  await expect(page.getByTestId('gin-foryou')).not.toContainText(/Whitley Neill Rhubarb/i);
   // Its neighbours never include itself, under any id or spelling.
   const near = await page.evaluate(() => { const seed = GinCatalogue.get('whitley-neill-rhubarb'), twin = { ...seed, id: 'x-other', name: 'The Whitley Neill Rhubarb and Ginger Gin' };
     return GinMatch.neighbours(seed, [...GinCatalogue.all(), twin], new Set(), 50).map((n) => n.gin.id); });
