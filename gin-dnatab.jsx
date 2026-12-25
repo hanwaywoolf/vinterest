@@ -4,7 +4,7 @@ function GinDNATab({ go, ui }) {
   const pal = GinShelf.palate(), shelf = GinShelf.gins(), k = GinDNA.knows(), wish = GinShelf.wishlist();
   const [open, setOpen] = React.useState(null);
   const unrated = shelf.filter((g) => !(GinShelf.rating(g.id) || {}).stars);
-  const rate = (g, n) => { GinShelf.rate(g.id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to go.` : 'Your GinDNA is ready.');  if (GinStory.due(g.id)) go('story/' + g.id); };
+  const rate = (g, n) => { GinShelf.rate(g.id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to go.` : 'Your GinDNA is ready.'); };
   return <div data-testid="gin-dna">
     <header className="top"><h1 className="page">GinDNA</h1></header>
     <div className="pad-x"><button className="btn primary wide" data-testid="gin-dna-scan" onClick={() => go('scan/label')}>Scan a gin</button></div>

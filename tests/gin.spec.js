@@ -367,7 +367,7 @@ test('the team\'s review screen: sign in, see what scans shared, hide one and pu
   expect(errors).toEqual([]);
 });
 
-test('a gin\'s story plays once: on a scan before the result, and on adding or rating; it tells taste, origin and serve', async ({ page }) => {
+test('a gin\'s story plays once: on a scan before the result, and on adding, never on rating; it tells taste, origin and serve', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // each scene is shown finished and waits for a tap
   const { errors } = await open(page, { story: true, at: 'scan/label', api: { label: { gin: GIN('hendricks'), known: true, confidence: 94 } }, state: stateOf(['roku', 'silent-pool', 'tanqueray'], { roku: 5, 'silent-pool': 5, tanqueray: 2 }) });
   await page.getByTestId('gin-file').setInputFiles(PHOTO);
@@ -399,11 +399,12 @@ test('a gin\'s story plays once: on a scan before the result, and on adding or r
   await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's");
   await page.getByTestId('gin-play-story').click(); await expect(st).toHaveAttribute('data-scene', 'bottle');
   await page.getByTestId('gin-story-skip').click(); await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's");
-  // Another gin, added from its own screen: its story plays; and one rated from its screen.
+  // Another gin, added from its own screen: its story plays. Rating one never starts a story: the drinker stays to set the tenth.
   await page.goto('http://localhost:4173/gin/#/gin/gin-mare'); await page.getByTestId('gin-add').click();
   await expect(page.getByTestId('gin-story-bottle')).toContainText('Gin Mare'); await page.getByTestId('gin-story-skip').click();
   await page.goto('http://localhost:4173/gin/#/gin/opihr'); await page.getByTestId('gin-stars').getByRole('radio', { name: '3 stars' }).click();
-  await expect(page.getByTestId('gin-story-bottle')).toContainText('Opihr');
+  await page.getByRole('button', { name: 'A tenth higher' }).click();
+  await expect(page.getByTestId('gin-stars-value')).toHaveText('3.1'); await expect(page.getByTestId('gin-name')).toHaveText(/Opihr/); await expect(page.getByTestId('gin-story')).toHaveCount(0);
   expect(real(errors)).toEqual([]);
 });
 
