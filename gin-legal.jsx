@@ -2,13 +2,17 @@
    the app does, in the order a drinker meets it; keep it true when the app changes. Who runs Ginterest and how to reach
    them come from data/gin-guide.json `legal`. */
 function GinAgeGate({ onYes, go }) {
-  const [no, setNo] = React.useState(false);
+  const [no, setNo] = React.useState(false), [where, setWhere] = React.useState(() => GinCountry.code() || GinCountry.guess());
+  const age = GinCountry.age(where), yes = () => { GinCountry.set(where); onYes(); };
   return <div className="age" data-testid="gin-age">
     <GinLogo height={34}/>
     {no ? <><h1>Come back when you are.</h1><p className="muted">Ginterest is about gin, and is only for people of legal drinking age.</p>
         <button className="link" onClick={() => setNo(false)}>I tapped the wrong one</button></>
-      : <><h1>Are you of legal<br/><em>drinking age?</em></h1><p className="muted">Ginterest is about gin. Tell us you're old enough to drink where you live.</p>
-        <div className="actions col"><button className="btn primary wide" data-testid="gin-age-yes" onClick={onYes}>Yes, I am</button><button className="btn ghost wide" data-testid="gin-age-no" onClick={() => setNo(true)}>No</button></div></>}
+      : <><h1>Where are you,<br/><em>and are you old enough?</em></h1>
+        <label className="muted small" htmlFor="gin-country">Your country. It sets the legal age and the shops Ginterest shows you.</label>
+        <select id="gin-country" data-testid="gin-country" value={where} onChange={(e) => setWhere(e.target.value)}>{GinCountry.markets().map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}<option value="OTHER">Somewhere else</option></select>
+        <p className="age-q" data-testid="gin-age-q">{age ? `Are you ${age} or over?` : 'Are you of legal drinking age where you live?'}</p>
+        <div className="actions col"><button className="btn primary wide" data-testid="gin-age-yes" onClick={yes}>Yes, I am</button><button className="btn ghost wide" data-testid="gin-age-no" onClick={() => setNo(true)}>No</button></div></>}
     <p className="muted small">Please drink responsibly. <button className="link inline" onClick={() => go('privacy')}>Privacy</button> · <button className="link inline" onClick={() => go('terms')}>Terms</button></p>
   </div>;
 }
@@ -28,7 +32,7 @@ function GinLegal({ kind, back }) {
       <p><b>Purchases.</b> Lifetime access is bought through Apple or Google. They handle your payment; we never see your card. A service called RevenueCat tells us that the purchase was made.</p>
       <p><b>Shop links.</b> Links to shops may earn us a commission. The shop sees that you came from Ginterest and handles your visit under its own policy.</p>
       <h2>What we don't do</h2>
-      <p>No advertising, no selling of your data, no tracking across other apps, and no location: the camera is used only when you scan.</p>
+      <p>No advertising, no selling of your data, no tracking across other apps. Your country is the one you choose when you start; we don't work it out from your location or your address. The camera is used only when you scan.</p>
       <h2>Deleting it</h2>
       <p>Account, then "Delete everything", removes your shelf, ratings, notes and progress from your device and your account, and unties your scan counts from you.</p>
       <h2>Questions</h2><p>{reach}</p></>

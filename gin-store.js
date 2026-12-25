@@ -44,3 +44,30 @@ function _ginFill(tpl, vars){ return tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => (k 
 /* The build compiles JSX to _h (scripts/build.mjs). The consumer app's _h scales inline font sizes by the reader's text
    size (pwa-textsize.js); Ginterest sizes its text in gin/gin.css, so here it is plain React.createElement. */
 function _h(){ return React.createElement.apply(React, arguments); }
+
+/* Where the drinker is (docs/ginterest.md "Country"): they say so at the age check, it is never looked up from their
+   address. It sets the legal age asked about and the shops a gin's page offers. `guess` is only what the picker starts
+   on, from the phone's own language and time zone. */
+const GinCountry = (() => {
+  const KEY = 'gin_country', subs = new Set();
+  const markets = () => (typeof GinGuide !== 'undefined' && GinGuide.markets) || [];
+  const C = {
+    markets, subscribe(f) { subs.add(f); return () => subs.delete(f); },
+    code: () => GinDevice.get(KEY) || null,
+    market: () => markets().find((m) => m.code === C.code()) || null,
+    set(code) { if (code) GinDevice.set(KEY, String(code).slice(0, 5)); else GinDevice.remove(KEY); subs.forEach((f) => f()); },
+    guess() {
+      let region = '', zone = '';
+      try { region = (new Intl.Locale(navigator.language).region || '').toUpperCase(); } catch (e) {}
+      try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      const byZone = /^Australia\//.test(zone) ? 'AU' : /^Pacific\/(Auckland|Chatham)/.test(zone) ? 'NZ' : zone === 'Europe/London' ? 'GB' : zone === 'Europe/Dublin' ? 'IE' : /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)/.test(zone) ? 'CA' : '';
+      const hit = [byZone, region].find((c) => c && markets().some((m) => m.code === c));
+      return hit || 'OTHER';
+    },
+    /* The age to ask about: the country's, or null for "legal drinking age where you live". */
+    age: (code) => { const m = markets().find((x) => x.code === code); return m ? m.age : null; },
+    /* The shops to offer for a gin: the country's, else a plain web search. */
+    shops() { const m = C.market(); return m && m.shops.length ? m.shops : GinGuide.shops; },
+  };
+  return C;
+})();

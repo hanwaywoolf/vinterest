@@ -71,7 +71,7 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
 
 /* What a scan or a search found: keep it on the shelf, rate it, or look at it. */
 function GinFound({ go, ui, setUi }) {
-  const r = ui.found, [stars, setStars] = React.useState(0);
+  const r = ui.found, [stars, setStars] = React.useState((ui.found && ui.found.stars) || 0); // a rating given at the end of the story comes with it
   if (!r) return <GinHome go={go} ui={ui}/>;
   const g = r.gin, near = GinMatch.neighbours(g, GinCatalogue.all(), new Set([g.id]), 6);
   const keep = (shelf, saving) => {

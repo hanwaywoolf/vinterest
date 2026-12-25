@@ -691,3 +691,25 @@ body[data-route=story] #view { padding: 0; max-width: none; }
 .usage .cov { grid-template-columns: 1fr 80px auto; }
 .usage .cov b { font-weight: 400; font-size: 12px; color: var(--mute); white-space: nowrap; }
 .about .buy-row { width: 100%; text-align: left; }
+
+/* The story: the drinker's chart laid over the gin's, the match said, and a rating asked for at the end. */
+.st-radar { position: relative; }
+.st-over { position: absolute; inset: 0; display: grid; place-items: center; }
+.st-match { text-align: center; margin: 2px 0 8px; }
+.st-match .legend { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; color: var(--mute); margin-bottom: 6px; }
+.st-match p { font-size: 16px; line-height: 1.4; }
+.st-match b { color: var(--lime); font-weight: 400; }
+.st-bottle.small { max-height: 190px; display: grid; place-items: center; margin-bottom: 8px; }
+.st-rate { display: flex; justify-content: center; margin: 14px 0 12px; }
+.st-rate .rating { justify-content: center; }
+
+select { width: 100%; height: 46px; padding: 0 12px; background: var(--card2); color: var(--ink); border: 1px solid var(--line2); border-radius: var(--r-md); font: 300 15px var(--sans); appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--mute) 50%), linear-gradient(135deg, var(--mute) 50%, transparent 50%); background-position: calc(100% - 18px) 20px, calc(100% - 12px) 20px; background-size: 6px 6px; background-repeat: no-repeat; }
+.age-q { font-size: 18px; margin-top: 6px; }
+.age label { margin-top: 4px; }
+
+/* Vinterest's own logo in "Powered by", and Ginterest's logo growing into the room once it has gone (Carey, 26 Dec 2026). */
+.powered { display: inline-flex; align-items: center; gap: 7px; }
+.powered img { height: 12px; width: auto; display: block; }
+.brand .gin-logo { transform-origin: left top; animation: logo-grow .7s cubic-bezier(.2,.7,.2,1) 5.05s both; }
+@keyframes logo-grow { from { transform: scale(1); } to { transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { .brand .gin-logo { animation: none; } }

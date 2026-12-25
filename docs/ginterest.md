@@ -112,6 +112,23 @@ build is for testing.
 - **Learn:** two views, Courses and Guide.
 - **Account:** scans used this month, lifetime access, Vinterest, About (privacy, terms, help, the version).
 
+## Country
+
+The drinker says where they are at the age check (Carey, 26 Dec 2026); it is never looked up from their address. The
+picker starts on a guess from the phone's language and time zone. `markets` in `data/gin-guide.json` gives each
+country its legal age ("Are you 21 or over?") and its shops; "Somewhere else" asks about the legal drinking age where
+they live and offers a web search. A gin's "Find & buy" opens each shop's own search for the gin, with no affiliate
+tag (a tag on a shop brings the commission line back). The country can be changed on the Account screen. The shop
+search addresses were written from memory and want a tap each before launch.
+
+## The story's last words
+
+Halfway through "How it tastes", someone with a GinDNA sees their own chart laid over the gin's and the match said
+("80% match. You both lean floral."). The glass drawn in the serve is the one recommended: anything on a stem (a
+copa, a wine glass, a coupe) is the bowl on a stem. The last scene asks for a rating, unless they've given one: after
+a scan it is carried to the result, otherwise it is saved at once. On a gin's page the rating sits straight after the
+buttons.
+
 ## One gin, one entry
 
 A scan once kept "Whitley Neill Rhubarb & Ginger Gin" beside the catalogue's "Whitley Neill Rhubarb & Ginger", and

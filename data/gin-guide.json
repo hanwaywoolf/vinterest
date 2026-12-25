@@ -429,25 +429,24 @@
   "caps": { "free": { "light": 10, "heavy": 3 }, "unlocked": { "light": 150, "heavy": 20 } }
  },
  "legal": { "operator": "Vinterest.app Limited, doing business as Ginterest", "email": "hello@vinterest.app", "updated": "25 December 2026" },
+ "markets": [
+  { "code": "AU", "name": "Australia", "age": 18, "shops": [
+    { "id": "danmurphys", "label": "Dan Murphy's", "url": "https://www.danmurphys.com.au/search?searchTerm={q}" },
+    { "id": "bws", "label": "BWS", "url": "https://bws.com.au/search?searchTerm={q}" } ] },
+  { "code": "GB", "name": "United Kingdom", "age": 18, "shops": [
+    { "id": "masterofmalt", "label": "Master of Malt", "url": "https://www.masterofmalt.com/search/?q={q}" },
+    { "id": "thewhisky", "label": "The Whisky Exchange", "url": "https://www.thewhiskyexchange.com/search?q={q}" },
+    { "id": "amazonuk", "label": "Amazon", "url": "https://www.amazon.co.uk/s?k={q}" } ] },
+  { "code": "US", "name": "United States", "age": 21, "shops": [
+    { "id": "totalwine", "label": "Total Wine", "url": "https://www.totalwine.com/search/all?text={q}" } ] },
+  { "code": "CA", "name": "Canada", "age": 19, "shops": [
+    { "id": "lcbo", "label": "LCBO", "url": "https://www.lcbo.com/en/catalogsearch/result/#q={q}" },
+    { "id": "saq", "label": "SAQ", "url": "https://www.saq.com/en/catalogsearch/result/?q={q}" } ] },
+  { "code": "NZ", "name": "New Zealand", "age": 18, "shops": [] },
+  { "code": "IE", "name": "Ireland", "age": 18, "shops": [] }
+ ],
  "shops": [
-  {
-   "id": "amazon",
-   "label": "Amazon",
-   "url": "https://www.amazon.com/s?k={q}&tag={tag}",
-   "tag": "ginterest-20"
-  },
-  {
-   "id": "masterofmalt",
-   "label": "Master of Malt",
-   "url": "https://www.masterofmalt.com/search/?q={q}",
-   "tag": ""
-  },
-  {
-   "id": "thewhisky",
-   "label": "The Whisky Exchange",
-   "url": "https://www.thewhiskyexchange.com/search?q={q}",
-   "tag": ""
-  }
+  { "id": "web", "label": "Search the web", "url": "https://www.google.com/search?q={q}+buy" }
  ],
  "grows": {
   "tree": "Trees",
