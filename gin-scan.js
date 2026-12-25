@@ -23,6 +23,8 @@ const GinScan = (() => {
 
   /* A gin from the server made safe to keep: every field typed and bounded, its id from its name (x-<name>). The
      server applies the same rule (ginClean in _worker.js); this is the device's own check. */
+  const place = (p) => { if (!p || typeof p !== 'object' || p.lat == null || p.lng == null) return null; const name = clip(p.name, 60), lat = Number(p.lat), lng = Number(p.lng);
+    return name.length >= 2 && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0) ? { name, lat, lng, ...(p.line ? { line: clip(p.line, 160) } : {}) } : null; };
   function clean(o, fallback) {
     o = o && typeof o === 'object' ? o : {};
     const name = clip(o.name || fallback || 'Unknown gin', 80), sv = o.serve && typeof o.serve === 'object' ? o.serve : {};
@@ -37,6 +39,8 @@ const GinScan = (() => {
       // Its own bottle as the server read it (shape and colours), or the plain one; `drawn` says which.
       bottle: bottle(o.bottle) || PLAIN, drawn: !!bottle(o.bottle),
       image: /^https:\/\//.test(o.image || '') ? o.image : null,
+      // Where it is distilled, as the server read it: a named town and a real position, or nothing.
+      ...(place(o.place) ? { place: place(o.place) } : {}),
     };
   }
 

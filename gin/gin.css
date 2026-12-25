@@ -658,3 +658,7 @@ body[data-route=story] #view { padding: 0; max-width: none; }
 .insight-n { position: absolute; right: 12px; top: 10px; font: 300 12px/1 var(--sans); letter-spacing: .1em; color: color-mix(in srgb, var(--c) 55%, transparent); }
 @keyframes insight { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .insight { animation: none; } }
+
+/* A column of actions: every button the same height, whatever its kind. */
+.actions.col .btn { flex: none; height: 50px; width: 100%; }
+.fine button { display: grid; place-items: center; padding: 0; }

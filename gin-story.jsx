@@ -68,7 +68,7 @@ function GinStoryBotanicals({ sc }) {
 
 /* The world's land with the gin's home pinned; the picture closes in on the pin. */
 function GinStoryPlace({ gin, sc }) {
-  const M = GinStory.MAP, [x, y] = GinStory.project(sc.place.at[0], sc.place.at[1]), k = sc.place.exact ? 6 : 3.2;
+  const M = GinStory.MAP, [x, y] = GinStory.project(sc.place.at[0], sc.place.at[1]), k = sc.place.exact ? 9 : 3.2; // a known town is closed in on; a country only is seen from further out
   // The picture is a taller window than the world's strip: it opens on the whole world across its middle, then closes
   // in until the pin is at its centre.
   const H = 400, y0 = (H - M.h) / 2, tx = Math.max(M.w - M.w * k, Math.min(0, M.w / 2 - x * k)), ty = H / 2 - y * k;

@@ -74,13 +74,15 @@ function GinFound({ go, ui, setUi }) {
   const r = ui.found, [stars, setStars] = React.useState(0);
   if (!r) return <GinHome go={go} ui={ui}/>;
   const g = r.gin, near = GinMatch.neighbours(g, GinCatalogue.all(), new Set([g.id]), 6);
-  const keep = (shelf) => {
+  const keep = (shelf, saving) => {
     let gin = g;
     if (!r.known) { gin = GinShelf.keep(g); GinCloud.confirm(r); } // keeping it says the reading was right: it joins everyone's catalogue
     if (r.barcode) GinShelf.learnBarcode(r.barcode, gin.id);
     if (shelf) { if (!GinShelf.canAdd()) return go('unlock'); GinShelf.add(gin.id, r.photo && !gin.image ? { photo: r.photo } : {}); ui.toast(`${gin.name} added to your shelf`); }
     if (stars) GinShelf.rate(gin.id, stars);
-    setUi({ found: null }); go((GinStory.due(gin.id) ? 'story/' : 'gin/') + gin.id, true); // a gin found by typing its name gets its story once it's kept
+    if (stars && !shelf) ui.toast(`Rated ${ginStars(stars)}. It counts toward your GinDNA.`);
+    // Saving a rating goes straight to the gin: no story in the way.
+    setUi({ found: null }); go((!saving && GinStory.due(gin.id) ? 'story/' : 'gin/') + gin.id, true); // a gin found by typing its name gets its story once it's kept
   };
   return <div data-testid="gin-found">
     <header className="top"><button className="icon-btn" onClick={() => go('scan/label', true)} aria-label="Scan again">←</button><span className="muted small">{r.confidence ? `${r.confidence}% sure` : ''}{r.source ? ' · via ' + r.source : ''}</span></header>
@@ -94,9 +96,13 @@ function GinFound({ go, ui, setUi }) {
       {!r.known && !r.shared && <p className="muted small">Ginterest wasn't sure enough to add this for everyone, so it stays on your device.</p>}
       <div className="card serve" data-testid="gin-found-serve"><div className="card-h">Serve it with</div><p className="serve-line"><b>{g.serve.garnish}</b> and <b>{ginMixer(g.serve.tonic)}</b></p></div>
       <div className="card rate"><div className="card-h">Tasted it? Rate it</div><GinStars big value={stars} onRate={setStars}/></div>
+      {/* Once it is rated, saving the rating is the first thing offered: they may have tasted it without owning it
+          (Carey, 25 Dec 2026). Both buttons keep the rating. */}
       <div className="actions col">
-        {GinShelf.owned(g.id) ? <button className="btn ghost wide" onClick={() => keep(false)}>Already on your shelf · open</button> : <button className="btn primary wide" data-testid="gin-keep" onClick={() => keep(true)}>Add to my shelf</button>}
-        <button className="btn ghost wide" data-testid="gin-look" onClick={() => keep(false)}>Just looking · see details</button>
+        {stars > 0 && <button className="btn primary wide" data-testid="gin-save-rating" onClick={() => keep(false, true)}>Save my rating · {ginStars(stars)}</button>}
+        {GinShelf.owned(g.id) ? (!stars && <button className="btn ghost wide" onClick={() => keep(false)}>Already on your shelf · open</button>)
+          : <button className={'btn wide ' + (stars ? 'ghost' : 'primary')} data-testid="gin-keep" onClick={() => keep(true)}>{stars ? 'Save it and add to my shelf' : 'Add to my shelf'}</button>}
+        {!stars && <button className="btn ghost wide" data-testid="gin-look" onClick={() => keep(false)}>Just looking · see details</button>}
         <button className="link" onClick={() => go('')}>Not right? Search instead</button></div>
       <GinSection title="If you like this, try"><GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} go={go}/>)}</GinScroller></GinSection>
     </div>
