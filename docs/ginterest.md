@@ -128,13 +128,49 @@ Halfway through "How it tastes", someone with a GinDNA sees their own chart laid
 copa, a wine glass, a coupe) is the bowl on a stem. The last scene asks for a rating, unless they've given one: after
 a scan it is carried to the result, otherwise it is saved at once. On a gin's page the rating sits straight after the
 buttons.
+## The ten flavours
+
+Every gin is placed on ten flavour directions, 0-10 each, plus sweetness (Carey asked for the structure to be settled
+"before we have a larger catalogue" and left the call to Claude, 26 Dec 2026). In chart order: **juniper** (piney,
+resinous; the conifers count here), **citrus**, **fruit** (crisp or juicy tree fruit: apple, pear, peach), **berry**
+(tangy or jammy: sloe, raspberry, cherry, rhubarb, grape), **floral**, **green** (cool and leafy: cucumber, mint,
+green tea, fennel), **herbal** (warm woody herbs: rosemary, thyme, basil, sage, bay), **savoury** (olive, seaweed),
+**earthy** (roots, nuts, malt) and **spice**. `GIN_AXES` in `_worker.js` and `axes` in `data/gin-guide.json` hold the
+same list in the same order.
+
+There were eight until then. Berry was split out of fruit because pink, sloe and flavoured gins are a large share of
+what people scan and a pear-and-elderflower gin is nothing like them; green was split out of herbal (and took cucumber
+from savoury) because Hendrick's and Gin Mare both read "herbal-savoury" and taste nothing alike. Nutty was considered
+and left out: almost no gin leads with it, so it would sit near zero on every chart and add noise to every match;
+almond stays a botanical under earthy.
+
+- **The shipped catalogue** was re-scored by hand on the ten (`data/gin-catalogue.json`); a gin specialist should still
+  read the numbers before launch.
+- **Old readings** (a shared gin, or one kept on a phone, with no `berry` or `green`) are moved over by one rule from
+  what the gin is made of: `ginTen` in `_worker.js`, `GinScan.ten` in the app. Berries turn fruit into berry, cool
+  leafy botanicals bring green out of herbal and savoury, conifers add to juniper. It is a stopgap: a shared gin takes
+  the next reading's own ten flavours (`placed` in `handleGin`), which is also how a catalogue is brought up to date.
+- **Readings** are told what each flavour means (`GIN_AXIS_NOTE`, sent with every scan, search and menu read), since
+  "fruit, not berries" is not something a model guesses.
+
+## The flavour wheel
+
+Learn's guide has one wheel (`GinWheel` in `gin-learnscreens.jsx`): the ten flavours as the inner ring and every
+botanical in the guide fanned out beside the flavour it gives. A flavour tapped comes forward and lists its botanicals
+and the gins that lead with it; a botanical tapped opens its card (what it is, how it tastes, why it's in gin, the gins
+that show it). Chips above it pick out a part of the plant (roots, seeds, peel, leaves, flowers, fruit). It took the
+place of a plain flavour wheel and a drawing of where botanicals grow, which Carey found "a good idea in theory" that
+"doesn't work in practice" (26 Dec 2026). Styles and tonics stay sections of their own: a style is how a gin is made
+and a tonic is not a botanical.
+
 ## Botanicals and the Gin Foundry wheel
 
-Checked against the Gin Foundry flavour wheel (Carey, 26 Dec 2026). Its eleven families sit on Ginterest's eight
+Checked against the Gin Foundry flavour wheel (Carey, 26 Dec 2026). Its eleven families sat on Ginterest's eight at the time (ten now, see above)
 flavour directions like this: Piney is juniper; Citrussy is citrus; Spiced is spice; Floral is floral; Herbal and
 Grassy are herbal; Fruity and Berries are fruit; Rooty and Nutty are earthy; Sweet is the dry-to-sweet scale. Savoury
-(olive, seaweed, brine) is Ginterest's own: the wheel has no family for it. What the eight don't separate: fresh green
-and mentholic from kitchen herbs, crisp orchard fruit from jammy berries, and nutty richness from rooty earth.
+(olive, seaweed, brine) is Ginterest's own: the wheel has no family for it. What the eight didn't separate: fresh green
+and mentholic from kitchen herbs, crisp orchard fruit from jammy berries, and nutty richness from rooty earth. The
+first two are flavours of their own now ("The ten flavours").
 
 The guide's botanicals went from 22 to 33 so a gin's botanicals link to something: ginger; clove, star anise and
 nutmeg; fennel, caraway and anise; lemon verbena, lemongrass and lime leaf; peach, apricot and tropical fruit; apple,
@@ -265,7 +301,7 @@ restores it. Nothing is deleted. Once signed in there, the Account screen links 
 and `review_set`, refused without the sign-in. Correcting a reading's details isn't built: hide a wrong one.
 
 Each gin there can be corrected (Carey, 23 Dec 2026): "Edit details" opens every field a scan read (name, distillery,
-country, style, ABV, botanicals, the sentence, the eight flavours and sweetness, the serve) and "Save for everyone"
+country, style, ABV, botanicals, the sentence, the ten flavours and sweetness, the serve) and "Save for everyone"
 sends them through the same cleaning a reading gets (`review_edit`). The gin keeps its id, so a corrected name moves
 no one's shelf or rating (`GinScan.clean` keeps a valid `x-` id it is given).
 

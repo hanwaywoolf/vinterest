@@ -27,9 +27,8 @@ function GinLearnTab({ go, back, sub, arg }) {
     <GinSection title="Reads for you" testid="gin-reads"><div className="reads">{GinLearn.reads().map((r, i) => <button key={i} className="read" onClick={() => go('learn/c/' + r.course.id)}><span className="card-h">{r.why}</span><b>{r.lesson.title}</b><span className="muted small">{r.lesson.text}</span></button>)}</div></GinSection>
     </>}
     {guide && <>
-    <GinSection title="The flavour wheel" testid="gin-wheel" lede="Tap a flavour to see the gins that lead with it."><GinWheel go={go}/></GinSection>
+    <GinSection title="The flavour wheel" testid="gin-wheel" lede="Every botanical sits beside the flavour it gives. Tap a flavour or a botanical."><GinWheel go={go}/></GinSection>
     <GinSection title="Styles" testid="gin-styles-picker"><GinStylePicker go={go}/></GinSection>
-    <GinSection title="Where botanicals grow" testid="gin-garden" lede="Tap a plant to see what it gives a gin."><GinGarden go={go}/></GinSection>
     <GinSection title="Tonic & mixers" testid="gin-tonics"><GinTonics go={go}/></GinSection>
     </>}
   </div>;
@@ -69,28 +68,49 @@ function GinQuiz({ id, go, back }) {
     </div></div>;
 }
 
-/* The flavour wheel: eight segments, each with its drawing; the one picked comes forward and its leading gins list below. */
+/* The flavour wheel (docs/ginterest.md "The flavour wheel"): the ten flavours as the inner ring, and every botanical in
+   the guide fanned out beside the flavour it gives. A tap on a flavour brings its slice forward and lists its
+   botanicals and the gins that lead with it; a tap on a botanical opens its card and the gins that show it. The chips
+   pick out a part of the plant (roots, seeds, peel…). It took the place of a separate wheel and a drawing of where
+   botanicals grow (Carey, 26 Dec 2026). */
+const GIN_BOT_SHORT = { juniper: 'Juniper', coriander: 'Coriander', angelica: 'Angelica', orris: 'Orris', liquorice: 'Liquorice', cassia: 'Cassia', cardamom: 'Cardamom', cubeb: 'Cubeb & pepper', 'citrus-peel': 'Citrus peel', yuzu: 'Yuzu', cucumber: 'Cucumber', rose: 'Rose', lavender: 'Lavender', chamomile: 'Elderflower', tea: 'Tea & sakura', herbs: 'Kitchen herbs', foraged: 'Heath herbs', conifer: 'Fir & bay', olive: 'Olive', seaweed: 'Seaweed', berries: 'Berries & sloe', malt: 'Malt wine', ginger: 'Ginger', 'warm-spice': 'Clove & anise', fennel: 'Fennel', 'lemon-herbs': 'Lemon herbs', 'stone-fruit': 'Stone fruit', orchard: 'Orchard fruit', rhubarb: 'Rhubarb', grape: 'Grape', blossom: 'Blossom', vanilla: 'Vanilla & honey', nuts: 'Almond', mint: 'Mint' };
+const GIN_PARTS = [['all', 'All', null], ['root', 'Roots', /root/], ['seed', 'Seeds', /seed|pod|bud|nut|bean/], ['peel', 'Peel', /peel/], ['leaf', 'Leaves', /leaf|stalk|bark/], ['flower', 'Flowers', /flower|petal/], ['fruit', 'Fruit', /fruit|berry/]];
 function GinWheel({ go }) {
-  const [on, setOn] = React.useState('juniper');
-  const S = 300, c = S / 2, R = 132, r = 62, n = GIN_AXES.length;
-  const arc = (i, out) => { const a0 = (i / n) * 2 * Math.PI - Math.PI / 2 - Math.PI / n, a1 = a0 + (2 * Math.PI) / n, Ro = R + out;
-    const p = (rad, a) => `${c + rad * Math.cos(a)} ${c + rad * Math.sin(a)}`;
-    return `M${p(r, a0)} L${p(Ro, a0)} A${Ro} ${Ro} 0 0 1 ${p(Ro, a1)} L${p(r, a1)} A${r} ${r} 0 0 0 ${p(r, a0)}Z`; };
-  const ax = GIN_AXES.find((a) => a.id === on);
+  const [on, setOn] = React.useState('juniper'), [bot, setBot] = React.useState(null), [part, setPart] = React.useState('all');
+  const S = 390, c = S / 2, r0 = 44, r1 = 96, r2 = 106;
+  const groups = GIN_AXES.map((ax) => ({ ax, bots: GinBotanicals.all().filter((b) => b.axis === ax.id) }));
+  // Ten equal slices, so every flavour's name fits and none looks more important; its botanicals share its arc.
+  const w = groups.map(() => 1), total = w.length;
+  const P = (r, t) => [c + r * Math.cos(t), c + r * Math.sin(t)];
+  const arc = (ra, rb, a, b) => { const [x1, y1] = P(ra, a), [x2, y2] = P(ra, b), [x3, y3] = P(rb, b), [x4, y4] = P(rb, a); return `M${x1} ${y1} A${ra} ${ra} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${rb} ${rb} 0 0 0 ${x4} ${y4}Z`; };
+  const ax = GIN_AXES.find((a) => a.id === on), picked = bot && GinBotanicals.get(bot), re = (GIN_PARTS.find((x) => x[0] === part) || [])[2];
+  const inPart = (b) => !re || re.test(b.part) || (part === 'root' && b.grows === 'root');
   const gins = GinCatalogue.all().filter((g) => !g.custom && (g.profile[on] || 0) >= 6).sort((a, b) => b.profile[on] - a.profile[on]).slice(0, 8);
-  return <div className="wheel">
-    <svg viewBox={`0 0 ${S} ${S}`} width="100%" style={{ maxWidth: 320 }} role="group" aria-label="Flavour wheel">
-      {GIN_AXES.map((a, i) => { const mid = (i / n) * 2 * Math.PI - Math.PI / 2, lx = c + ((R + r) / 2) * Math.cos(mid), ly = c + ((R + r) / 2) * Math.sin(mid), sel = a.id === on;
-        return <g key={a.id} role="button" tabIndex={0} aria-pressed={sel} aria-label={a.label} data-testid={'gin-wheel-' + a.id} className="wedge" onClick={() => setOn(a.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setOn(a.id); }}>
-          <path d={arc(i, sel ? 8 : 0)} fill={a.color} fillOpacity={sel ? 0.9 : 0.22} stroke="#0a0f0e" strokeWidth="2"/>
-          <g transform={`translate(${lx - 11} ${ly - 18})`}><GinIcon id={a.id} size={22} color={sel ? '#0a0f0e' : a.color}/></g>
-          <text x={lx} y={ly + 16} textAnchor="middle" fontSize="10" fill={sel ? '#0a0f0e' : a.color}>{a.label}</text></g>; })}
-      <circle cx={c} cy={c} r={r - 6} fill="#111816"/>
-      <text x={c} y={c - 2} textAnchor="middle" fontSize="15" fill={ax.color} className="wheel-centre">{ax.label}</text>
-      <text x={c} y={c + 16} textAnchor="middle" fontSize="9" fill="#8ea39a">{gins.length} gins lead with it</text>
+  const pick = (id) => { setOn(id); setBot(null); }, key = (f) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  let t = -Math.PI / 2 - (w[0] / total) * Math.PI;
+  return <div className="wheel" data-testid="gin-wheel-body">
+    <div className="chips" aria-label="Part of the plant">{GIN_PARTS.map(([id, label]) => <button key={id} className={'chip' + (part === id ? ' on' : '')} aria-pressed={part === id} data-testid={'gin-part-' + id} onClick={() => setPart(id)}>{label}</button>)}</div>
+    <svg viewBox={`0 0 ${S} ${S}`} width="100%" style={{ maxWidth: 430 }} role="group" aria-label="Flavour wheel">
+      {groups.map((g, gi) => { const span = (w[gi] / total) * 2 * Math.PI, a = t, b = t + span, mid = (a + b) / 2, sel = g.ax.id === on; t = b;
+        const [lx, ly] = P((r0 + r1) / 2 + (sel ? 4 : 0), mid); let rot = (mid * 180) / Math.PI + 90; if (rot > 90 && rot < 270) rot += 180;
+        return <g key={g.ax.id}>
+          <g role="button" tabIndex={0} aria-pressed={sel} aria-label={g.ax.label} data-testid={'gin-wheel-' + g.ax.id} className="wedge" onClick={() => pick(g.ax.id)} onKeyDown={key(() => pick(g.ax.id))}>
+            <path d={arc(r0 + 2, r1 + (sel ? 8 : 0), a + 0.012, b - 0.012)} fill={g.ax.color} fillOpacity={sel ? 1 : 0.3}/>
+            <text x={lx} y={ly} transform={`rotate(${rot} ${lx} ${ly})`} textAnchor="middle" dominantBaseline="middle" fontSize="8" fontWeight="500" letterSpacing=".05em" fill={sel ? '#0a0f0e' : g.ax.color}>{g.ax.label.toUpperCase()}</text></g>
+          {g.bots.map((bt, i) => { const ang = a + ((i + 0.5) / g.bots.length) * span, [x1, y1] = P(r2 + (sel ? 8 : 0), ang), [dx, dy] = P(r2 + 6 + (sel ? 8 : 0), ang), flip = Math.cos(ang) < 0, deg = (ang * 180) / Math.PI + (flip ? 180 : 0), me = bot === bt.id, dim = !inPart(bt);
+            return <g key={bt.id} role="button" tabIndex={0} aria-label={bt.name} aria-pressed={me} data-testid={'gin-wheel-bot-' + bt.id} className="wheel-bot" opacity={dim ? 0.22 : 1} onClick={() => { setOn(g.ax.id); setBot(bt.id); }} onKeyDown={key(() => { setOn(g.ax.id); setBot(bt.id); })}>
+              <circle cx={x1} cy={y1} r={me ? 3 : 1.9} fill={g.ax.color}/>
+              <text x={dx} y={dy} transform={`rotate(${deg} ${dx} ${dy})`} textAnchor={flip ? 'end' : 'start'} dominantBaseline="middle" fontSize={sel ? 9.8 : 9} fontWeight={me ? 500 : 300} fill={me || sel ? '#EEF3EF' : g.ax.color}>{GIN_BOT_SHORT[bt.id] || bt.name}</text></g>; })}
+        </g>; })}
+      <circle cx={c} cy={c} r={r0 - 3} fill="#0f1614" stroke="rgba(238,243,239,.14)"/>
+      <text x={c} y={c - 3} textAnchor="middle" fontSize="11" letterSpacing=".12em" fill={ax.color} className="wheel-centre">{ax.label.toUpperCase()}</text>
+      <text x={c} y={c + 11} textAnchor="middle" fontSize="7.4" letterSpacing=".1em" fill="#8ea39a">{gins.length} GINS LEAD</text>
     </svg>
-    <p className="muted small center-text">{ax.blurb}</p>
-    <div className="rows" data-testid="gin-wheel-gins">{gins.map((g) => <GinRow key={g.id} gin={g} why={`${ax.label} ${g.profile[on]}/10 · ${g.style}`} onClick={() => go('gin/' + g.id)}/>)}</div>
+    {picked ? <GinBotanicalCard b={picked} go={go}/> : <>
+      <div className="card wheel-panel" style={{ '--c': ax.color }} data-testid="gin-wheel-panel"><div className="wheel-panel-h" style={{ color: ax.color }}><GinIcon id={ax.id} size={14}/><span>{ax.label}</span></div>
+        <p className="big-line">{ax.blurb}</p>
+        <div className="tags">{groups.find((g) => g.ax.id === on).bots.map((b) => <button key={b.id} className="tag" style={{ '--c': ax.color }} onClick={() => setBot(b.id)}>{GIN_BOT_SHORT[b.id] || b.name}</button>)}</div></div>
+      <div className="rows" data-testid="gin-wheel-gins">{gins.map((g) => <GinRow key={g.id} gin={g} why={`${ax.label} ${g.profile[on]}/10 · ${g.style}`} onClick={() => go('gin/' + g.id)}/>)}</div></>}
   </div>;
 }
 
@@ -105,49 +125,6 @@ function GinStylePicker({ go, start }) {
   </div>;
 }
 
-/* Where botanicals grow: one drawing (trees, shrubs, a vine, herbs and flowers above the soil line, roots below it, the
-   sea to one side), each plant tappable. */
-const GIN_GARDEN = [
-  // [botanical id, x, y of the label, the drawing]
-  ['citrus-peel', 46, 36, <g><rect x="40" y="70" width="10" height="70" fill="#6b4a2e"/><circle cx="45" cy="58" r="34" fill="#2f5d3a"/><circle cx="30" cy="52" r="6" fill="#ffc857"/><circle cx="56" cy="44" r="6" fill="#ff9f43"/><circle cx="52" cy="70" r="6" fill="#ffc857"/><circle cx="34" cy="74" r="5" fill="#ff9f43"/></g>],
-  ['yuzu', 86, 74, <g><circle cx="20" cy="40" r="4.5" fill="#e9f26b"/></g>],
-  ['cassia', 30, 128, <g><path d="M41 100h8M41 112h8M41 124h8" stroke="#a87a4f" strokeWidth="2"/></g>],
-  ['olive', 108, 70, <g><rect x="104" y="100" width="8" height="40" fill="#7a6a55"/><ellipse cx="108" cy="92" rx="26" ry="18" fill="#8aa67a"/><ellipse cx="98" cy="92" rx="3" ry="4.5" fill="#3d4a2a"/><ellipse cx="116" cy="88" rx="3" ry="4.5" fill="#3d4a2a"/><ellipse cx="110" cy="100" rx="3" ry="4.5" fill="#3d4a2a"/></g>],
-  ['conifer', 160, 34, <g><path d="M160 42l-24 58h48z M160 62l-28 62h56z" fill="#24503a"/><rect x="156" y="124" width="8" height="16" fill="#6b4a2e"/></g>],
-  ['juniper', 214, 92, <g><path d="M188 140c2-22 10-34 26-38 16 4 24 16 26 38z" fill="#2e5a4b"/><path d="M196 124l-6-4M206 112l-4-6M222 112l4-6M232 124l6-4" stroke="#7fd6a2" strokeWidth="1.5"/><circle cx="204" cy="124" r="3.5" fill="#5866c9"/><circle cx="216" cy="116" r="3.5" fill="#5866c9"/><circle cx="226" cy="128" r="3.5" fill="#5866c9"/><circle cx="212" cy="132" r="3" fill="#3d4aa0"/></g>],
-  ['berries', 262, 98, <g><circle cx="262" cy="126" r="18" fill="#2f5d3a"/><circle cx="254" cy="120" r="3" fill="#6b1a3a"/><circle cx="268" cy="118" r="3" fill="#e8677f"/><circle cx="262" cy="132" r="3" fill="#6b1a3a"/><circle cx="272" cy="130" r="3" fill="#e8677f"/></g>],
-  ['cubeb', 296, 52, <g><path d="M296 60v80" stroke="#8a6a4a" strokeWidth="3"/><path d="M296 70c-10 6-10 14 0 20 10 6 10 14 0 20 -10 6-10 14 0 20" stroke="#4f8a55" strokeWidth="3" fill="none"/><circle cx="288" cy="78" r="2.5" fill="#3a2a1a"/><circle cx="305" cy="98" r="2.5" fill="#3a2a1a"/><circle cx="288" cy="118" r="2.5" fill="#3a2a1a"/></g>],
-  ['tea', 72, 150, <g><ellipse cx="80" cy="134" rx="14" ry="8" fill="#3f7a46"/><circle cx="74" cy="130" r="2" fill="#f4a6c6"/></g>],
-  ['coriander', 128, 128, <g><path d="M128 140v-14M128 126l-6-6M128 126l6-6M128 126v-7" stroke="#7fd6a2" strokeWidth="1.4"/><circle cx="122" cy="119" r="2.4" fill="#e6d8a8"/><circle cx="134" cy="119" r="2.4" fill="#e6d8a8"/><circle cx="128" cy="117" r="2.4" fill="#e6d8a8"/></g>],
-  ['cardamom', 146, 146, <g><path d="M140 140c4-6 10-6 14 0" stroke="#4f8a55" strokeWidth="3" fill="none"/><ellipse cx="146" cy="137" rx="3" ry="4.5" fill="#9fbf6a"/></g>],
-  ['herbs', 180, 120, <g><path d="M176 140v-14M180 140v-18M184 140v-12" stroke="#5f9a5a" strokeWidth="2"/><path d="M176 128l-4-2M180 124l4-2M184 130l4-2M180 132l-4-2" stroke="#7fd6a2" strokeWidth="2"/></g>],
-  ['foraged', 174, 154, <g><path d="M166 140c2-6 6-8 8-8s6 2 8 8" fill="#7a5a8a"/></g>],
-  ['rose', 236, 150, <g><path d="M236 140v-10" stroke="#4f8a55" strokeWidth="2"/><circle cx="236" cy="128" r="5" fill="#f4a6c6"/><circle cx="236" cy="128" r="2" fill="#d96a96"/></g>],
-  ['lavender', 252, 154, <g><path d="M250 140v-14M256 140v-12" stroke="#4f8a55" strokeWidth="1.5"/><path d="M250 126v-8M256 128v-8" stroke="#a78bfa" strokeWidth="3.5" strokeLinecap="round"/></g>],
-  ['chamomile', 220, 158, <g><circle cx="222" cy="136" r="4" fill="#fff"/><circle cx="222" cy="136" r="1.6" fill="#ffc857"/><circle cx="214" cy="138" r="3" fill="#fff"/><circle cx="214" cy="138" r="1.2" fill="#ffc857"/></g>],
-  ['cucumber', 270, 150, <g><path d="M258 140c6-4 20-4 26 0" stroke="#4f8a55" strokeWidth="2" fill="none"/><ellipse cx="276" cy="137" rx="9" ry="3" fill="#5c9a4a"/></g>],
-  ['malt', 16, 112, <g><path d="M12 140v-22M18 140v-26M24 140v-20" stroke="#c9a06e" strokeWidth="1.5"/><path d="M12 118l-2-6 2-4 2 4zM18 114l-2-6 2-4 2 4zM24 120l-2-6 2-4 2 4z" fill="#e0b870"/></g>],
-  ['angelica', 120, 196, <g><path d="M128 140c0 14-4 26-10 40M128 150l10 14M124 164l-8 8" stroke="#d9c7a0" strokeWidth="3" fill="none" strokeLinecap="round"/></g>],
-  ['orris', 246, 190, <g><path d="M236 150c6 0 10 4 16 4s10 4 14 2" stroke="#b8a37a" strokeWidth="6" fill="none" strokeLinecap="round"/><path d="M244 156l-3 12M258 158l2 10" stroke="#d9c7a0" strokeWidth="1.5"/></g>],
-  ['liquorice', 184, 206, <g><path d="M180 142c2 20-4 40 6 58M186 160c8 10 4 20 12 28" stroke="#8a6a4a" strokeWidth="2.5" fill="none" strokeLinecap="round"/></g>],
-  ['seaweed', 338, 130, <g><path d="M334 220c-6-20 6-30 0-50s6-28 2-40M346 220c4-16-6-26 0-42s-4-24 0-34" stroke="#6ec8d9" strokeWidth="4" fill="none" strokeLinecap="round"/></g>],
-];
-function GinGarden({ go }) {
-  const [on, setOn] = React.useState(null), b = on && GinBotanicals.get(on);
-  return <div className="garden">
-    <svg viewBox="0 0 360 236" width="100%" role="group" aria-label="Where botanicals grow">
-      <rect width="360" height="140" fill="#0f1a18"/><rect y="140" width="360" height="96" fill="#2a1d14"/>
-      <rect x="320" y="120" width="40" height="116" fill="#123a44"/><path d="M320 122c6-3 14-3 20 0s14 3 20 0" stroke="#6ec8d9" strokeWidth="1.5" fill="none"/>
-      <path d="M0 140h320" stroke="#5c3920" strokeWidth="2"/><text x="6" y="232" fontSize="8" fill="#8a6a4a" letterSpacing="1">UNDERGROUND</text><text x="326" y="232" fontSize="8" fill="#6ec8d9" letterSpacing="1">SEA</text>
-      {GIN_GARDEN.map(([id, lx, ly, draw]) => { const bot = GinBotanicals.get(id); if (!bot) return null; const sel = on === id;
-        return <g key={id} role="button" tabIndex={0} aria-label={bot.name} aria-pressed={sel} data-testid={'gin-garden-' + id} className={'plant' + (sel ? ' on' : '') + (on && !sel ? ' dim' : '')} onClick={() => setOn(sel ? null : id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setOn(sel ? null : id); }}>
-          {draw}<circle cx={lx} cy={ly} r="13" fill="transparent"/><circle cx={lx} cy={ly} r="3" className="pin"/></g>; })}
-    </svg>
-    <div className="garden-groups">{Object.entries(GinGuide.grows).map(([k, label]) => <div key={k} className="grow"><span className="card-h">{label}</span>
-      <div className="tags">{GinBotanicals.all().filter((x) => x.grows === k).map((x) => <button key={x.id} className={'tag' + (on === x.id ? ' on' : '')} style={{ '--c': GIN_AXES.find((a) => a.id === x.axis).color }} onClick={() => setOn(x.id)}>{x.name}</button>)}</div></div>)}</div>
-    {b && <GinBotanicalCard b={b} go={go}/>}
-  </div>;
-}
 function GinBotanicalCard({ b, go }) {
   const ax = GIN_AXES.find((a) => a.id === b.axis), gins = GinBotanicals.gins(b.id, GinCatalogue.all()).slice(0, 6);
   return <div className="card botanical" data-testid="gin-botanical-card">

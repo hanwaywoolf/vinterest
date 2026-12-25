@@ -1,54 +1,16 @@
 {
  "note": "Ginterest's reference text (docs/ginterest.md): the flavour axes every gin is placed on, the styles, mixers and botanicals the Learn tab teaches, and the plan and shop links. The shop links are search links with a placeholder tag until affiliate programmes issue real ones. Tonic brand notes are a first draft from the brands' own descriptions; check them before launch.",
  "axes": [
-  {
-   "id": "juniper",
-   "label": "Juniper",
-   "color": "#8c97ff",
-   "blurb": "Piney, resinous, the backbone of every gin."
-  },
-  {
-   "id": "citrus",
-   "label": "Citrus",
-   "color": "#ffc857",
-   "blurb": "Lemon, orange, grapefruit, lime and yuzu peel."
-  },
-  {
-   "id": "floral",
-   "label": "Floral",
-   "color": "#f4a6c6",
-   "blurb": "Rose, lavender, elderflower, chamomile, cherry blossom."
-  },
-  {
-   "id": "herbal",
-   "label": "Herbal",
-   "color": "#7fd6a2",
-   "blurb": "Green herbs, tea, heather, fir and garden leaves."
-  },
-  {
-   "id": "spice",
-   "label": "Spice",
-   "color": "#ff8a5b",
-   "blurb": "Cardamom, cubeb, cassia, pepper, ginger."
-  },
-  {
-   "id": "earthy",
-   "label": "Earthy",
-   "color": "#c9a06e",
-   "blurb": "Angelica and orris root, liquorice, malt, wood."
-  },
-  {
-   "id": "fruit",
-   "label": "Fruit",
-   "color": "#e8677f",
-   "blurb": "Berries, apple, pear, sloe, grape."
-  },
-  {
-   "id": "savoury",
-   "label": "Savoury",
-   "color": "#6ec8d9",
-   "blurb": "Olive, seaweed, cucumber, sea air, umami."
-  }
+  {"id": "juniper", "label": "Juniper", "color": "#8c97ff", "blurb": "Piney, resinous, the backbone of every gin: juniper, fir, spruce."},
+  {"id": "citrus", "label": "Citrus", "color": "#ffc857", "blurb": "Zesty and bright: lemon, orange, grapefruit, lime and yuzu peel."},
+  {"id": "fruit", "label": "Fruit", "color": "#ffab73", "blurb": "Crisp, juicy, clean: apple, pear, peach, apricot, tropical fruit."},
+  {"id": "berry", "label": "Berry", "color": "#e0558a", "blurb": "Tangy and jammy: sloe, raspberry, blackberry, cherry, rhubarb, grape."},
+  {"id": "floral", "label": "Floral", "color": "#d3a9f2", "blurb": "Perfumed and fragrant: rose, lavender, elderflower, violet."},
+  {"id": "green", "label": "Green", "color": "#8fe08a", "blurb": "Cool, leafy, fresh: cucumber, mint, green tea, fennel."},
+  {"id": "herbal", "label": "Herbal", "color": "#5fb894", "blurb": "Warm kitchen-garden herbs: rosemary, thyme, basil, sage, bay."},
+  {"id": "savoury", "label": "Savoury", "color": "#6ec8d9", "blurb": "Briny and mouth-filling: olive, seaweed, sea air."},
+  {"id": "earthy", "label": "Earthy", "color": "#c9a06e", "blurb": "Rooty, dry and rounded: angelica, orris, liquorice, almond, malt."},
+  {"id": "spice", "label": "Spice", "color": "#ff7a52", "blurb": "Warm and peppery: cardamom, cassia, ginger, clove, pepper."}
  ],
  "styles": {
   "London Dry": "A production rule, not a place: all flavour comes from botanicals redistilled together, with nothing added after except water. Expect juniper first, crisp and dry.",
@@ -304,7 +266,7 @@
   {
    "id": "cucumber",
    "name": "Cucumber",
-   "axis": "savoury",
+   "axis": "green",
    "taste": "Cool, green, watery freshness.",
    "why": "Made famous by Hendrick's; softens juniper.",
    "grows": "vine",
@@ -344,7 +306,7 @@
   {
    "id": "tea",
    "name": "Green tea & sakura",
-   "axis": "herbal",
+   "axis": "green",
    "taste": "Grassy, umami, delicately floral.",
    "why": "Defines Japanese and tea-led gins.",
    "grows": "shrub",
@@ -374,7 +336,7 @@
   {
    "id": "conifer",
    "name": "Fir, spruce & bay",
-   "axis": "herbal",
+   "axis": "juniper",
    "taste": "Forest floor, Christmas tree, eucalyptus.",
    "why": "Pushes the pine character further than juniper alone.",
    "grows": "tree",
@@ -404,7 +366,7 @@
   {
    "id": "berries",
    "name": "Berries & sloe",
-   "axis": "fruit",
+   "axis": "berry",
    "taste": "Jammy, tart, sometimes sweet.",
    "why": "Leads flavoured and pink gins.",
    "grows": "shrub",
@@ -423,15 +385,16 @@
   },
   {"id": "ginger", "name": "Ginger", "axis": "spice", "taste": "Warm, peppery heat with a lemony lift.", "why": "Gives a gin a glow on the finish; pairs with rhubarb and citrus.", "grows": "root", "part": "root", "how": "A knobbly rhizome that spreads just under tropical soil."},
   {"id": "warm-spice", "name": "Clove, star anise & nutmeg", "axis": "spice", "taste": "Sweet, dark, mulled-wine warmth.", "why": "Used sparingly: a little makes a gin taste of winter.", "grows": "tree", "part": "bud, pod or seed", "how": "Tropical trees: clove is a flower bud, star anise a seed pod, nutmeg a seed."},
-  {"id": "fennel", "name": "Fennel, caraway & anise", "axis": "herbal", "taste": "Cool, sweet aniseed and rye-bread seediness.", "why": "Lengthens the finish and bridges juniper to citrus.", "grows": "herb", "part": "seed", "how": "Tall feathery herbs of the carrot family, grown for their seeds."},
+  {"id": "fennel", "name": "Fennel, caraway & anise", "axis": "green", "taste": "Cool, sweet aniseed and rye-bread seediness.", "why": "Lengthens the finish and bridges juniper to citrus.", "grows": "herb", "part": "seed", "how": "Tall feathery herbs of the carrot family, grown for their seeds."},
   {"id": "lemon-herbs", "name": "Lemon verbena, lemongrass & lime leaf", "axis": "citrus", "taste": "Bright, leafy citrus without the pith.", "why": "Citrus lift from a leaf, so it reads greener and fresher than peel.", "grows": "herb", "part": "leaf", "how": "Leaves and stalks that smell of lemon: verbena, lemon balm, lemongrass, makrut lime."},
   {"id": "stone-fruit", "name": "Peach, apricot & tropical fruit", "axis": "fruit", "taste": "Juicy, fleshy, ripe.", "why": "Makes a gin taste sunny; common in modern flavoured gins.", "grows": "tree", "part": "fruit", "how": "Orchard and tropical trees: peach, apricot, cherry, mango, pineapple."},
   {"id": "orchard", "name": "Apple, pear & quince", "axis": "fruit", "taste": "Clean, crisp, bright.", "why": "A quieter fruit that freshens a gin without sweetening it.", "grows": "tree", "part": "fruit", "how": "Cool-climate orchard trees."},
-  {"id": "rhubarb", "name": "Rhubarb", "axis": "fruit", "taste": "Tart, tangy, pink.", "why": "Sharpness that stands up to sugar; the classic partner to ginger.", "grows": "herb", "part": "stalk", "how": "A hardy garden plant grown for its sour pink stalks."},
-  {"id": "grape", "name": "Grape", "axis": "fruit", "taste": "Soft, winey, rounded.", "why": "As the base spirit or steeped in after, it gives body and a wine-like fruit.", "grows": "vine", "part": "fruit", "how": "The vine. Some gins are distilled from grapes; others are rested on them."},
+  {"id": "rhubarb", "name": "Rhubarb", "axis": "berry", "taste": "Tart, tangy, pink.", "why": "Sharpness that stands up to sugar; the classic partner to ginger.", "grows": "herb", "part": "stalk", "how": "A hardy garden plant grown for its sour pink stalks."},
+  {"id": "grape", "name": "Grape", "axis": "berry", "taste": "Soft, winey, rounded.", "why": "As the base spirit or steeped in after, it gives body and a wine-like fruit.", "grows": "vine", "part": "fruit", "how": "The vine. Some gins are distilled from grapes; others are rested on them."},
   {"id": "blossom", "name": "Hibiscus, violet & jasmine", "axis": "floral", "taste": "Perfumed, fragrant, sometimes powdery.", "why": "The showier flowers: colour as well as scent.", "grows": "flower", "part": "flower", "how": "Blossoms picked and dried: hibiscus, violet, jasmine, honeysuckle, orange blossom."},
   {"id": "vanilla", "name": "Vanilla, honey & tonka", "axis": "spice", "taste": "Creamy, rounded, sweet-smelling.", "why": "Softens a gin and makes it feel richer without adding sugar.", "grows": "vine", "part": "pod, bean or nectar", "how": "Vanilla is the cured pod of an orchid vine; tonka a bean; honey from the hive."},
-  {"id": "nuts", "name": "Almond & nuts", "axis": "earthy", "taste": "Soft marzipan richness.", "why": "Almond is a classic London Dry botanical: it adds body more than flavour.", "grows": "tree", "part": "nut", "how": "Nut trees: almond above all, sometimes hazelnut or macadamia."}
+  {"id": "nuts", "name": "Almond & nuts", "axis": "earthy", "taste": "Soft marzipan richness.", "why": "Almond is a classic London Dry botanical: it adds body more than flavour.", "grows": "tree", "part": "nut", "how": "Nut trees: almond above all, sometimes hazelnut or macadamia."},
+  {"id": "mint", "name": "Mint", "axis": "green", "taste": "Cool, clean, mentholic.", "why": "A little lifts a gin and makes it feel colder than it is.", "grows": "herb", "part": "leaf", "how": "A spreading garden herb: spearmint, peppermint, apple mint."}
  ],
  "plan": {
   "price": "$6.99",

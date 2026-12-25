@@ -211,14 +211,22 @@ test('Learn: a quiz earns XP and a level, and studying shows the course\'s cards
   await expect(page.getByTestId('gin-course-page').locator('.lesson')).toHaveCount(5);
 });
 
-test('Learn\'s guides: the flavour wheel lists gins, styles pick, the garden opens a botanical, a tonic opens its brands', async ({ page }) => {
+test('Learn\'s guide: the flavour wheel lists gins and opens a botanical, styles pick, a tonic opens its brands', async ({ page }) => {
   await open(page, { at: 'learn/guide' });
   await page.getByTestId('gin-wheel-savoury').click();
   await expect(page.getByTestId('gin-wheel-gins')).toContainText('Gin Mare');
   await page.getByTestId('gin-styles-picker').getByRole('tab', { name: /Old Tom/ }).click();
   await expect(page.getByTestId('gin-styles-picker')).toContainText("Hayman's Old Tom");
-  await page.getByTestId('gin-garden-orris').locator('circle').first().click({ force: true }); // the plant's tap target, its pin
-  await expect(page.getByTestId('gin-botanical-card')).toContainText('Underground');
+  // The wheel: ten flavours, every botanical beside its own; one tapped opens its card, a part of the plant picks some out.
+  await expect(page.locator('[data-testid^=gin-wheel-bot-]')).toHaveCount(34);
+  expect(await page.locator('.wedge').count()).toBe(10);
+  await page.getByTestId('gin-wheel-berry').click(); await expect(page.getByTestId('gin-wheel-panel')).toContainText('Tangy and jammy'); await expect(page.getByTestId('gin-wheel-gins')).toContainText('Sloe');
+  await page.getByTestId('gin-wheel-green').click(); await expect(page.getByTestId('gin-wheel-gins')).toContainText("Hendrick's");
+  await page.getByTestId('gin-part-root').click();
+  expect(await page.getByTestId('gin-wheel-bot-orris').getAttribute('opacity')).toBe('1'); expect(await page.getByTestId('gin-wheel-bot-rose').getAttribute('opacity')).toBe('0.22');
+  await page.getByTestId('gin-wheel-bot-orris').click({ force: true });
+  await expect(page.getByTestId('gin-botanical-card')).toContainText('Underground'); await expect(page.getByTestId('gin-wheel-earthy')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('gin-garden')).toHaveCount(0);
   await page.getByTestId('gin-tonics').getByRole('button', { name: /^Mediterranean/ }).click();
   await expect(page.getByTestId('gin-tonic-body')).toContainText('Fever-Tree Mediterranean');
   await expect(page.getByTestId('gin-tonic-body')).toContainText('Gin Mare');
@@ -864,11 +872,28 @@ test('botanicals are named for what they are: the Gin Foundry wheel\'s are cover
   const of = (names) => page.evaluate((ns) => ns.map((n) => (GinBotanicals.of(n) || {}).id || null), names);
   // "Rose" is not in "rosemary", "fir" not in "kaffir", "grape" not "grapefruit", "pine" and "apple" not "pineapple".
   expect(await of(['Rosemary', 'Rose petal', 'Kaffir lime leaves', 'Douglas fir', 'Grapefruit peel', 'Grape', 'Pineapple', 'Pine needles', 'Peppermint', 'Pink peppercorn', 'Lemon verbena', 'Lemon peel', 'Green tea', 'Steamed rice']))
-    .toEqual(['herbs', 'rose', 'lemon-herbs', 'conifer', 'citrus-peel', 'grape', 'stone-fruit', 'conifer', 'foraged', 'cubeb', 'lemon-herbs', 'citrus-peel', 'tea', null]);
+    .toEqual(['herbs', 'rose', 'lemon-herbs', 'conifer', 'citrus-peel', 'grape', 'stone-fruit', 'conifer', 'mint', 'cubeb', 'lemon-herbs', 'citrus-peel', 'tea', null]);
   // The wheel's families each have a home.
   expect(await of(['Ginger', 'Star anise', 'Clove', 'Fennel', 'Caraway seeds', 'Bergamot', 'Peach', 'Apple', 'Rhubarb', 'Cherry', 'Hibiscus', 'Violet', 'Sage', 'Vanilla', 'Tonka beans', 'Almond', 'Nutmeg']))
     .toEqual(['ginger', 'warm-spice', 'warm-spice', 'fennel', 'fennel', 'citrus-peel', 'stone-fruit', 'orchard', 'rhubarb', 'stone-fruit', 'blossom', 'blossom', 'herbs', 'vanilla', 'vanilla', 'nuts', 'warm-spice']);
   // Every botanical in the guide has the facts a screen shows, on a flavour and a place the app knows.
   expect(await page.evaluate(() => GinGuide.botanicals.every((b) => b.name && b.taste && b.why && b.how && b.part && GinGuide.grows[b.grows] && GIN_AXES.some((a) => a.id === b.axis)))).toBe(true);
-  expect(await page.evaluate(() => GinGuide.botanicals.length)).toBe(33);
+  expect(await page.evaluate(() => GinGuide.botanicals.length)).toBe(34);
+});
+
+test('ten flavours: the chart has ten, a sloe gin and a cucumber gin stop looking alike, and a gin kept on the old eight is moved over', async ({ page }) => {
+  const old = { ...HEDGEROW, id: 'x-old-pink', name: 'Old Pink Gin', custom: true, botanicals: ['Juniper', 'Raspberry', 'Strawberry'], profile: { juniper: 3, citrus: 2, floral: 1, herbal: 1, spice: 1, earthy: 1, fruit: 9, savoury: 0 } };
+  await open(page, { state: { ...stateOf([old.id, 'hendricks']), custom: [old] }, at: 'gin/hendricks' });
+  expect(await page.evaluate(() => GIN_AXES.map((a) => a.id))).toEqual(['juniper', 'citrus', 'fruit', 'berry', 'floral', 'green', 'herbal', 'savoury', 'earthy', 'spice']);
+  // Every gin in the catalogue is on all ten, the kept one included (its raspberries are berry now).
+  expect(await page.evaluate(() => GinCatalogue.all().every((g) => GIN_AXES.every((a) => typeof g.profile[a.id] === 'number')))).toBe(true);
+  expect(await page.evaluate(() => { const p = GinCatalogue.get('x-old-pink').profile; return [p.berry, p.fruit, p.green]; })).toEqual([9, 2, 1]);
+  // Berry and fruit, green and herbal, are different things now.
+  const sim = (a, b) => page.evaluate(([x, y]) => GinMatch.similarity(GinCatalogue.get(x), GinCatalogue.get(y)), [a, b]);
+  expect(await sim('sipsmith-sloe', 'gordons-pink')).toBeGreaterThan(60);   // two berry gins (a sloe is half the strength, so not higher)
+  expect(await sim('sipsmith-sloe', 'silent-pool')).toBeLessThan(55);       // berry against pear and flowers
+  expect(await sim('hendricks', 'gin-mare')).toBeLessThan(60);              // cool cucumber against olive and rosemary
+  expect(await sim('gin-mare', 'st-george-terroir')).toBeGreaterThan(await sim('gin-mare', 'hendricks')); // warm herbs keep company
+  // The chart on a gin's page is ten-sided.
+  expect(await page.locator('.radar text').count()).toBeGreaterThanOrEqual(10);
 });

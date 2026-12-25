@@ -32,7 +32,9 @@ const GinCatalogue = (() => {
       // Botanicals start with a capital everywhere, as the shipped catalogue writes them: a scan kept before this was the
       // rule (on the device or shared) may have "juniper" (Carey, 25 Dec 2026).
       const cased = (g) => (Array.isArray(g.botanicals) && g.botanicals.some((b) => b && b.charAt(0) !== b.charAt(0).toUpperCase()) ? { ...g, botanicals: g.botanicals.map((b) => String(b).charAt(0).toUpperCase() + String(b).slice(1)) } : g);
-      const drawn = (g0) => { const g = cased(g0), b = !(g.bottle && g.bottle.v === 2) && GinCloud.sketched(g.id); return b ? { ...g, bottle: b, drawn: true } : g; };
+      // A gin kept before the ten flavours (no berry, no green in its profile) is moved to them by rule (GinScan.ten).
+      const tenned = (g) => (g.profile && g.profile.berry != null && g.profile.green != null ? g : { ...g, profile: Object.fromEntries(GIN_AXES.map((a) => [a.id, Number(GinScan.ten(g.profile, g)[a.id]) || 0])) });
+      const drawn = (g0) => { const g = tenned(cased(g0)), b = !(g.bottle && g.bottle.v === 2) && GinCloud.sketched(g.id); return b ? { ...g, bottle: b, drawn: true } : g; };
       all = [...SHIPPED, ...shared.map((g) => drawn({ ...g, custom: false, shared: true })), ...custom.filter((g) => !sharedIds.has(g.id) && !byId.has(g.id)).filter(fresh).map(drawn)];
       GinMatch.setCatalogue(all);
     },

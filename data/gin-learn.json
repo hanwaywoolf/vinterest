@@ -27,13 +27,13 @@
    ]
   },
   {
-   "id": "flavours", "title": "Flavour profiles", "blurb": "The eight directions a gin's flavour can lean.",
+   "id": "flavours", "title": "Flavour profiles", "blurb": "The ten directions a gin's flavour can lean.",
    "lessons": [
-    {"title": "Reading a gin", "text": "Ginterest places every gin on eight flavour directions: juniper, citrus, floral, herbal, spice, earthy, fruit and savoury, plus how sweet it is. Most gins lead with one or two."},
+    {"title": "Reading a gin", "text": "Ginterest places every gin on ten flavour directions: juniper, citrus, fruit, berry, floral, green, herbal, savoury, earthy and spice, plus how sweet it is. Most gins lead with one or two."},
     {"title": "Juniper-led", "text": "Pine, resin and a little pepper. Tanqueray, Sipsmith VJOP and No. 3 are about as juniper-forward as gin gets."},
     {"title": "Citrus-led", "text": "Lemon, orange, grapefruit and yuzu peel. Malfy Con Limone and Tanqueray No. TEN are bright and zesty."},
-    {"title": "Floral and herbal", "text": "Floral gins carry rose, lavender or chamomile (Hendrick's, Silent Pool). Herbal gins taste of garden and forest leaves (The Botanist, St. George Terroir)."},
-    {"title": "Spice, earth, fruit, savoury", "text": "Spice is cardamom, cubeb and pepper (Opihr). Earthy is roots and malt (Plymouth, genever). Fruit leads in sloe and pink gins. Savoury means olive, seaweed or cucumber (Gin Mare, Isle of Harris)."}
+    {"title": "Floral and herbal", "text": "Floral gins carry rose, lavender or chamomile (Hendrick's, Silent Pool). Herbal gins taste of warm kitchen herbs: rosemary, thyme, sage, bay (Gin Mare, St. George Terroir). Green gins are cool and leafy: cucumber, mint, green tea (Hendrick's, Roku)."},
+    {"title": "Spice, earth, fruit, savoury", "text": "Spice is cardamom, cubeb and pepper (Opihr). Earthy is roots and malt (Plymouth, genever). Berry leads in sloe and pink gins; fruit is the crisp kind, apple, pear and peach (Silent Pool, Caorunn). Savoury means olive or seaweed (Gin Mare, Isle of Harris)."}
    ],
    "questions": [
     {"id": "f1", "q": "Which gin leads with savoury olive and herbs?", "options": ["Gin Mare", "Malfy Con Limone", "Gordon's Premium Pink", "Hayman's Old Tom"], "why": "Gin Mare is distilled with Arbequina olives, basil, thyme and rosemary."},
@@ -43,7 +43,9 @@
     {"id": "f5", "q": "Which gin is the most spice-led?", "options": ["Opihr Oriental Spiced", "Malfy Con Limone", "Hendrick's", "Tanqueray No. TEN"], "why": "Opihr is built on cubeb, black pepper, cumin and cardamom."},
     {"id": "f6", "q": "Isle of Harris Gin gets its coastal, savoury note from what?", "options": ["Sugar kelp", "Olives", "Cucumber", "Smoked malt"], "why": "Hand-dived sugar kelp gives it a soft salinity."},
     {"id": "f7", "q": "Which gin is the classic citrus-forward London Dry?", "options": ["Tanqueray No. TEN", "Plymouth Gin", "Bols Genever", "Sipsmith Sloe Gin"], "why": "No. TEN is distilled with whole fresh grapefruit, orange and lime."},
-    {"id": "f8", "q": "A herbal gin tastes mostly of what?", "options": ["Leaves, herbs and forest", "Berries and jam", "Sweet vanilla", "Smoke and peat"], "why": "Herbal means green leaves, tea, heather, fir and garden herbs."}
+    {"id": "f8", "q": "A herbal gin tastes mostly of what?", "options": ["Warm garden herbs like rosemary and thyme", "Berries and jam", "Sweet vanilla", "Smoke and peat"], "why": "Herbal is the warm, woody herbs. The cool leafy ones, cucumber, mint and tea, are green."},
+    {"id": "f9", "q": "Sloe, raspberry and rhubarb push a gin toward which flavour?", "options": ["Berry", "Fruit", "Floral", "Savoury"], "why": "Berry is the tangy, jammy kind. Fruit is the crisp kind: apple, pear, peach."},
+    {"id": "f10", "q": "Cucumber, mint and green tea make a gin taste what?", "options": ["Green: cool and leafy", "Earthy and dry", "Warm and peppery", "Briny"], "why": "Green is the fresh, cooling side of gin, apart from the warm woody herbs."}
    ]
   },
   {

@@ -18,7 +18,9 @@ const GIN_ICON_PATHS = {
   herbal: <><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14z"/><path d="M5 19L14 10M9 15h3M11 13v-3" strokeLinecap="round"/></>,
   spice: <><path d="M12 3l1.6 5.2L19 7l-3.4 4.1L20 14l-5.4.4L12 20l-2.6-5.6L4 14l4.4-2.9L5 7l5.4 1.2z" strokeLinejoin="round"/><circle cx="12" cy="11.6" r="1.4"/></>,
   earthy: <><path d="M4 9h16" strokeLinecap="round"/><path d="M12 9c-2 4-1 7 0 11M12 13l-4 3M12 15l3.5 2.5M9 9l-2-4M15 9l2-4M12 9V4" strokeLinecap="round"/></>,
-  fruit: <><circle cx="8" cy="16" r="3.5"/><circle cx="16" cy="16" r="3.5"/><path d="M8 12.5C9 8 12 6 13 4M16 12.5C15 8 13 6 13 4M13 4c2-.5 4 .5 5 2" strokeLinecap="round"/></>,
+  fruit: <><path d="M12 8c-3.2-2-7 0-7 4.5 0 4 3 7.5 5.3 7.5.9 0 1.2-.5 1.7-.5s.8.5 1.7.5C16 20 19 16.5 19 12.5c0-4.5-3.8-6.5-7-4.5z" strokeLinejoin="round"/><path d="M12 8c0-2 1-3.5 2.5-4.5" strokeLinecap="round"/></>,
+  green: <><path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14z" strokeLinejoin="round"/><path d="M5 19L14 10" strokeLinecap="round"/><path d="M9.5 14.5H13M11.5 12.5V9.5" strokeLinecap="round"/></>,
+  berry: <><circle cx="8" cy="16" r="3.5"/><circle cx="16" cy="16" r="3.5"/><path d="M8 12.5C9 8 12 6 13 4M16 12.5C15 8 13 6 13 4M13 4c2-.5 4 .5 5 2" strokeLinecap="round"/></>,
   savoury: <><ellipse cx="12" cy="13" rx="5" ry="6.5" transform="rotate(25 12 13)"/><circle cx="13" cy="11" r="1.8"/><path d="M9 6C10 4 12 3 15 3" strokeLinecap="round"/></>,
   sweet: <><path d="M7 9h10l-1.5 10h-7z" strokeLinejoin="round"/><path d="M9 9c0-3 1.5-5 3-5s3 2 3 5" /></>,
 };

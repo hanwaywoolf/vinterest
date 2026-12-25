@@ -1,6 +1,6 @@
 /* Ginterest's matching (docs/ginterest.md "Matching"). No Claude call: it all runs on the device.
 
-   Every gin is a point in a 9-number flavour space, the eight GinGuide axes (juniper, citrus, floral, herbal, spice,
+   Every gin is a point in an 11-number flavour space, the ten GinGuide axes (juniper, citrus, fruit, berry, floral, green, herbal, savoury,
    earthy, fruit, savoury, 0-10) plus sweetness. A palate is matched to a gin by cosine similarity after subtracting the
    catalogue's average, so two juniper-led London Drys only look alike when they differ from a typical gin in the same
    direction. Two gins are compared on more than that (`similarity`): strength, telling botanicals and style too.
@@ -41,7 +41,7 @@ const GinMatch = (() => {
        (15%). So only a gin of the same style, with the same telling botanicals and the same profile, reaches the 90s. */
     similarity(a, b) {
       const va = vec(a), vb = vec(b), dir = (1 + cosine(centre(va), centre(vb))) / 2;
-      const dist = Math.sqrt(va.reduce((t, x, i) => t + (x - vb[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 12);
+      const dist = Math.sqrt(va.reduce((t, x, i) => t + (x - vb[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 13);
       const ta = telling(a), tb = telling(b), both = [...ta].filter((t) => tb.has(t)).length;
       // Botanicals: the share of the shorter list the other has too; neutral when one of them lists none that tell.
       const bots = ta.size && tb.size ? both / Math.min(ta.size, tb.size) : 0.5, style = a.style && a.style === b.style ? 1 : 0;
@@ -53,7 +53,7 @@ const GinMatch = (() => {
        they rate well, and its telling botanicals among those of gins they liked. */
     fit(pal, g) {
       const pv = vec(pal), gv = vec(g), dir = (1 + cosine(centre(pv), centre(gv))) / 2;
-      const dist = Math.sqrt(pv.reduce((t, x, i) => t + (x - gv[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 12);
+      const dist = Math.sqrt(pv.reduce((t, x, i) => t + (x - gv[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 13);
       const tg = telling(g), known = pal.bots && pal.bots.size, st = pal.styles && Object.keys(pal.styles).length ? (pal.styles[g.style] || 0) : 0.5;
       const bots = known && tg.size ? [...tg].filter((t) => pal.bots.has(t)).length / tg.size : 0.5;
       return Math.round(100 * (0.5 * dir + 0.3 * near + 0.2 * (0.5 * st + 0.5 * bots)));
@@ -175,7 +175,7 @@ const GinBotanicals = (() => {
     ['verbena', 'lemon-herbs'], ['lemongrass', 'lemon-herbs'], ['lemon grass', 'lemon-herbs'], ['lemon balm', 'lemon-herbs'], ['lemon myrtle', 'lemon-herbs'], ['kaffir', 'lemon-herbs'], ['makrut', 'lemon-herbs'], ['lime lea', 'lemon-herbs'],
     ['ginger', 'ginger'], ['clove', 'warm-spice'], ['star anise', 'warm-spice'], ['nutmeg', 'warm-spice'], ['~mace', 'warm-spice'], ['saffron', 'warm-spice'], ['cumin', 'warm-spice'],
     ['fennel', 'fennel'], ['caraway', 'fennel'], ['anise', 'fennel'], ['~dill', 'fennel'],
-    ['cassia', 'cassia'], ['cinnamon', 'cassia'], ['cardamom', 'cardamom'], ['mint', 'foraged'], ['cubeb', 'cubeb'], ['grains of paradise', 'cubeb'], ['pepper', 'cubeb'],
+    ['cassia', 'cassia'], ['cinnamon', 'cassia'], ['cardamom', 'cardamom'], ['mint', 'mint'], ['cubeb', 'cubeb'], ['grains of paradise', 'cubeb'], ['pepper', 'cubeb'],
     ['yuzu', 'yuzu'], ['kabosu', 'yuzu'], ['cucumber', 'cucumber'], ['rosehip', 'berries'], ['~rose', 'rose'], ['lavender', 'lavender'], ['chamomile', 'chamomile'], ['elderflower', 'chamomile'],
     ['hibiscus', 'blossom'], ['violet', 'blossom'], ['jasmine', 'blossom'], ['honeysuckle', 'blossom'], ['marigold', 'blossom'], ['blossom', 'blossom'], ['butterfly pea', 'blossom'],
     ['sakura', 'tea'], ['gyokuro', 'tea'], ['~tea', 'tea'], ['heather', 'foraged'], ['myrtle', 'foraged'], ['meadowsweet', 'foraged'],
