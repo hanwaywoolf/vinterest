@@ -103,8 +103,8 @@ function GinFound({ go, ui, setUi }) {
         {GinShelf.owned(g.id) ? (!stars && <button className="btn ghost wide" onClick={() => keep(false)}>Already on your shelf · open</button>)
           : <button className={'btn wide ' + (stars ? 'ghost' : 'primary')} data-testid="gin-keep" onClick={() => keep(true)}>{stars ? 'Save it and add to my shelf' : 'Add to my shelf'}</button>}
         {!stars && <button className="btn ghost wide" data-testid="gin-look" onClick={() => keep(false)}>Just looking · see details</button>}
-        <button className="link" onClick={() => go('')}>Not right? Search instead</button></div>
-      <GinSection title="If you like this, try"><GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} go={go}/>)}</GinScroller></GinSection>
+        <button className="link" data-testid="gin-not-right" onClick={() => { setUi({ found: null, query: '' }); go('discover'); }}>Not right? Search for it</button></div>
+      <GinSection title="Similar gins"><GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} kind="similar" go={go}/>)}</GinScroller></GinSection>
     </div>
   </div>;
 }
@@ -167,7 +167,7 @@ function GinShelfScan({ go, ui, setUi }) {
     let added = 0, full = false;
     for (const it of picked) { if (!GinShelf.canAdd()) { full = true; break; } const g = it.known ? it.gin : GinShelf.keep(it.gin); if (!it.known) GinCloud.confirm(it); GinShelf.add(g.id); added++; }
     setUi({ shelfScan: null });
-    if (full) { ui.toast(`Added ${added}. The free shelf is full.`); go('unlock', true); } else { ui.toast(`${added} gin${added === 1 ? '' : 's'} added to your shelf`); go('dna', true); }
+    if (full) { ui.toast(`Added ${added}. The free shelf is full.`); go('unlock', true); } else { ui.toast(`${added} gin${added === 1 ? '' : 's'} added to your shelf`); go('shelf', true); }
   };
   return <div data-testid="gin-shelfscan">
     <header className="top"><button className="icon-btn" onClick={() => go('scan/shelf', true)} aria-label="Scan again">←</button><h1 className="page">Your shelf</h1><span className="muted small">{r.items.length} read</span></header>

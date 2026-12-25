@@ -870,7 +870,7 @@ function ginClean(o, fallback) {
   const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
   const name = clip(o.name || fallback || "Unknown gin", 80), sv = o.serve && typeof o.serve === "object" ? o.serve : {};
   return {
-    id: "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin"), name, distillery: clip(o.distillery, 80), country: clip(o.country, 40),
+    id: "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin"), name, distillery: clip(o.distillery, 80), country: clip(String(o.country == null ? "" : o.country).replace(/\s*\(.*$/, "").split(",")[0], 40), // "Australia (Tasmania)" and "England, Great Britain" are the country alone
     style: GIN_STYLES.includes(o.style) ? o.style : "Contemporary", abv: num(o.abv, 0, 79, 0) || null,
     // Botanicals start with a capital, as the shipped catalogue writes them ("Gunpowder tea"), however the reading wrote them.
     botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40)).filter(Boolean).map((b) => b.charAt(0).toUpperCase() + b.slice(1)) : [],

@@ -122,23 +122,25 @@ function GinStars({ value = 0, onRate, big, label = 'Your rating' }) {
   </div>;
 }
 
-const GinScore = ({ v }) => <span className="score" style={{ '--s': v }}>{v}<small>%</small></span>;
+/* A percentage, and which one it is: "match" is how well a gin suits the drinker's taste, "similar" how close it is
+   to another gin. They looked the same and meant different things. */
+const GinScore = ({ v, kind }) => <span className={'score' + (kind ? ' kinded' : '')} style={{ '--s': v }}>{v}<small>%</small>{kind && <i>{kind}</i>}</span>;
 
-function GinTile({ gin, score, why, fill, go }) {
+function GinTile({ gin, score, kind, why, fill, go }) {
   const r = GinShelf.rating(gin.id), mine = GinShelf.bottle(gin.id);
   return <button className="tile" data-testid="gin-tile" onClick={() => go('gin/' + gin.id)}>
     <div className="tile-art" style={{ '--tint': GinMatch.tint(gin) }}><GinArt gin={gin} size={0.62} fill={fill != null ? fill : 1} photo={mine && mine.photo}/>
-      {score != null && <GinScore v={score}/>}{mine && <span className="on-shelf" data-testid="gin-on-shelf">Shelf</span>}</div>
+      {score != null && <GinScore v={score} kind={kind}/>}{mine && <span className="on-shelf" data-testid="gin-on-shelf">Shelf</span>}</div>
     <div className="tile-name">{gin.name}</div>
     <div className="tile-sub">{why || `${gin.style} · ${gin.country}`}{r && r.stars ? ` · ${ginStars(r.stars)}` : ''}</div>
   </button>;
 }
 
-function GinRow({ gin, score, why, onClick, children }) {
+function GinRow({ gin, score, kind, why, onClick, children }) {
   return <button className="row" data-testid="gin-row" onClick={onClick}>
     <div className="row-art"><GinArt gin={gin} size={0.3} fit/></div>
     <div className="row-body"><div className="row-name">{gin.name}{GinShelf.owned(gin.id) && <span className="on-shelf inline">Shelf</span>}</div><div className="row-sub">{why || `${gin.style} · ${gin.country}`}</div>{children}</div>
-    {score != null && <GinScore v={score}/>}
+    {score != null && <GinScore v={score} kind={kind}/>}
   </button>;
 }
 

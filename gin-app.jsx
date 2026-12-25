@@ -2,11 +2,13 @@
    Learn around a Scan button; a gin, the camera, a scan's result, a bar menu and the unlock open over them. The route is the page's
    hash (#/gin/hendricks), so the phone's back gesture and the in-app arrow both step back. Booted instead of the
    consumer app's shell (GIN_ALL in scripts/app-sources.mjs). */
-const GIN_TABS = [['', 'Home', 'home'], ['discover', 'Discover', 'discover'], ['scan', '', ''], ['dna', 'GinDNA', 'dna'], ['learn', 'Learn', 'learn']];
+// The shelf is the thing a drinker owns, so it has the tab; GinDNA (their taste) opens from Home and from the shelf.
+const GIN_TABS = [['', 'Home', 'home'], ['discover', 'Discover', 'discover'], ['scan', '', ''], ['shelf', 'Shelf', 'shelf'], ['learn', 'Learn', 'learn']];
 /* The tabs' icons, drawn to one size and weight. */
 const GIN_TAB_ICONS = {
   home: <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" strokeLinejoin="round"/>,
   discover: <><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" strokeLinecap="round"/></>,
+  shelf: <><path d="M3 20h18 M9.5 20v-6.5c0-1.2 0.5-2 1.3-2.6V7h2.4v3.9c0.8 0.6 1.3 1.4 1.3 2.6V20" strokeLinecap="round" strokeLinejoin="round"/><path d="M10.6 4.5h2.8" strokeLinecap="round"/></>,
   dna: <><path d="M12 3l7.8 5.7-3 9.2H7.2l-3-9.2z" strokeLinejoin="round"/><path d="M12 8l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" strokeLinejoin="round"/></>,
   learn: <><path d="M4 6c3-1.5 5.5-1.5 8 0v13c-2.5-1.5-5-1.5-8 0zM20 6c-3-1.5-5.5-1.5-8 0v13c2.5-1.5 5-1.5 8 0z" strokeLinejoin="round"/></>,
 };
@@ -14,6 +16,7 @@ const ginRoute = () => (location.hash || '').replace(/^#\/?/, '');
 
 function GinApp() {
   const [route, setRoute] = React.useState(ginRoute);
+  const [aged, setAged] = React.useState(() => window.GIN_AGE === 'off' || GinDevice.get('gin_age_ok') === '1');
   const [, bump] = React.useReducer((n) => n + 1, 0);
   const [toastText, setToast] = React.useState(''), toastTimer = React.useRef(null);
   const [state, setState] = React.useState({ query: '', style: 'All', flavour: null, seed: null, found: null, menu: null, shelfScan: null, mood: [] });
@@ -39,15 +42,16 @@ function GinApp() {
   // The first cut's Match tab is part of Discover now.
   if (root === 'match') root = 'discover';
   document.body.dataset.route = root || 'home';
-  const tab = { '': '', discover: 'discover', dna: 'dna', shelf: 'dna', learn: 'learn', scan: 'scan' }[root];
+  const tab = { '': '', discover: 'discover', dna: 'shelf', shelf: 'shelf', learn: 'learn', scan: 'scan' }[root];
   let screen;
   if (root === 'gin') screen = <GinDetail key={a} id={decodeURIComponent(a || '')} go={go} back={back} ui={ui} setUi={setUi}/>;
   else if (root === 'discover') screen = <GinDiscover go={go} ui={ui} setUi={setUi}/>;
-  else if (root === 'dna') screen = <GinDNATab go={go} ui={ui}/>;
-  else if (root === 'shelf') screen = <GinShelfScreen go={go} back={back}/>;
+  else if (root === 'dna') screen = <GinDNATab go={go} back={back} ui={ui}/>;
+  else if (root === 'shelf') screen = <GinShelfScreen go={go}/>;
   else if (root === 'learn') screen = <GinLearnTab key={route} go={go} back={back} sub={a} arg={b}/>;
   else if (root === 'unlock') screen = <GinUnlock back={back} ui={ui}/>;
   else if (root === 'account') screen = <GinAccountScreen go={go} back={back} ui={ui}/>;
+  else if (root === 'privacy' || root === 'terms') screen = <GinLegal kind={root} back={back}/>;
   else if (root === 'review') screen = <GinReviewScreen go={go} back={back} ui={ui}/>;
   else if (root === 'scan') screen = <GinCameraScreen key={a} mode={a} go={go} back={back} ui={ui} setUi={setUi}/>;
   else if (root === 'story') {
@@ -60,6 +64,9 @@ function GinApp() {
   else if (root === 'shelfscan') screen = <GinShelfScan go={go} ui={ui} setUi={setUi}/>;
   else screen = <GinHome go={go} ui={ui}/>;
 
+  // Ginterest is about alcohol: before anything else, the drinker says they are of legal drinking age (once per
+  // device). The privacy policy and terms can be read without it.
+  if (!aged && root !== 'privacy' && root !== 'terms') return <GinAgeGate onYes={() => { GinDevice.set('gin_age_ok', '1'); setAged(true); }} go={go}/>;
   return <>
     <div className="bubbles" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
     <main id="view" data-testid="gin-root" key={root + '/' + (a || '')}>{screen}</main>

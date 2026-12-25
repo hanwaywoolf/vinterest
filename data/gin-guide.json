@@ -424,10 +424,11 @@
  ],
  "plan": {
   "price": "$6.99",
-  "priceNote": "One payment. No subscription, no ads.",
+  "priceNote": "Launch price: $9.99 after. One payment, no subscription, no ads.",
   "freeShelf": 8,
   "caps": { "free": { "light": 10, "heavy": 3 }, "unlocked": { "light": 150, "heavy": 20 } }
  },
+ "legal": { "operator": "Vinterest.app Limited, doing business as Ginterest", "email": "hello@vinterest.app", "updated": "25 December 2026" },
  "shops": [
   {
    "id": "amazon",

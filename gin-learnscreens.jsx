@@ -7,8 +7,12 @@ function GinLearnTab({ go, back, sub, arg }) {
   if (sub === 'b' && GinBotanicals.get(arg)) return <div data-testid="gin-botanical"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header><div className="pad-x"><GinBotanicalCard b={GinBotanicals.get(arg)} go={go}/></div></div>;
   if (sub === 's') return <div data-testid="gin-style"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button><h1 className="page">Styles</h1></header><GinStylePicker go={go} start={decodeURIComponent(arg || '')}/></div>;
   const lv = GinLearn.level(), next = GinLearn.suggest();
+  const guide = sub === 'guide';
   return <div data-testid="gin-learn">
     <header className="top"><h1 className="page">Learn</h1></header>
+    {/* Two views: the courses and quizzes that earn a level, and the guide to look things up in. */}
+    <div className="seg" role="tablist" aria-label="Learn"><button role="tab" data-testid="gin-learn-courses" aria-selected={!guide} className={guide ? '' : 'on'} onClick={() => go('learn', true)}>Courses</button><button role="tab" data-testid="gin-learn-guide" aria-selected={guide} className={guide ? 'on' : ''} onClick={() => go('learn/guide', true)}>Guide</button></div>
+    {!guide && <>
     <div className="card level-card" data-testid="gin-level"><div className="level-row"><div><div className="card-h">Level {lv.at + 1} of {GinLearn.levels().length}</div><b className="level-name">{lv.name}</b></div>
       <div className="ring" style={{ '--p': GinLearn.overall() }} aria-label={`${GinLearn.overall()}% mastered`}><span>{GinLearn.overall()}%</span></div></div>
       <GinBar pct={lv.pct}/><p className="muted small">{lv.xp} XP{lv.next ? ` · ${lv.toNext} to ${lv.next}` : ' · the top level'}</p>
@@ -21,10 +25,13 @@ function GinLearnTab({ go, back, sub, arg }) {
         <div className="course-btns"><button className="btn ghost sm" onClick={() => go('learn/c/' + c.id)}>Study</button><button className="btn primary sm" onClick={() => go('learn/q/' + c.id)}>Quiz</button></div></div>)}</div></GinSection>
 
     <GinSection title="Reads for you" testid="gin-reads"><div className="reads">{GinLearn.reads().map((r, i) => <button key={i} className="read" onClick={() => go('learn/c/' + r.course.id)}><span className="card-h">{r.why}</span><b>{r.lesson.title}</b><span className="muted small">{r.lesson.text}</span></button>)}</div></GinSection>
+    </>}
+    {guide && <>
     <GinSection title="The flavour wheel" testid="gin-wheel" lede="Tap a flavour to see the gins that lead with it."><GinWheel go={go}/></GinSection>
     <GinSection title="Styles" testid="gin-styles-picker"><GinStylePicker go={go}/></GinSection>
     <GinSection title="Where botanicals grow" testid="gin-garden" lede="Tap a plant to see what it gives a gin."><GinGarden go={go}/></GinSection>
     <GinSection title="Tonic & mixers" testid="gin-tonics"><GinTonics go={go}/></GinSection>
+    </>}
   </div>;
 }
 

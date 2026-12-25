@@ -52,7 +52,9 @@ const GinDNA = (() => {
        `text` is the whole of it in a sentence. */
     rules(pal) {
       const out = [], st = D.styles(), loves = D.loves(), misses = D.misses(), bots = D.botanicals(1), one = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
-      if (st[0] && st[0].avg >= 4) out.push({ k: 'style', label: 'Reach for', what: st[0].style, why: `You rate it ${one(st[0].avg)} ★ on average`, text: `Reach for ${st[0].style}: you rate it ${st[0].avg} stars on average.` });
+      // A style counts once two gins of it are rated: one bottle isn't a pattern.
+      const best = st.find((x) => x.n >= 2 && x.avg >= 4);
+      if (best) out.push({ k: 'style', label: 'Reach for', what: best.style, why: `You rate it ${one(best.avg)} ★ across ${best.n} gins`, text: `Reach for ${best.style}: you rate it ${best.avg} stars on average.` });
       if (bots[0] && bots[0].n >= 2) out.push({ k: 'botanical', label: 'Look for', what: bots[0].botanical.name, axis: bots[0].botanical.axis, why: `On the label: it's in ${bots[0].n} of your favourites`, text: `Look for ${bots[0].botanical.name.toLowerCase()} on the label: it's in ${bots[0].n} of your favourites.` });
       if (misses.length) { const m = GIN_AXES.map((a) => ({ a, d: avg(misses.map((r) => r.gin.profile[a.id])) - avg(loves.map((r) => r.gin.profile[a.id])) })).sort((x, y) => y.d - x.d)[0];
         if (m && m.d >= 1.5) out.push({ k: 'avoid', label: 'Go easy on', what: `${m.a.label}-heavy gins`, axis: m.a.id, why: 'Your lowest ratings lean that way', text: `Go easy on ${m.a.label.toLowerCase()}-heavy gins: your lowest ratings lean that way.` }); }
