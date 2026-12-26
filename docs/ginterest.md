@@ -156,8 +156,9 @@ buttons.
 ginterest.app is Ginterest's website: one page, `gin/site/` (`index.html`, `site.css`, `site.js`), built to
 `dist/ginterest/` by `buildGinSite` in `scripts/build.mjs`, which draws the wordmark from `gin-logo.js`. It is part of
 the vinterest Pages project: the Worker serves it at the root of ginterest.app, and a branch's preview has it at
-`/ginterest/`. gintrest.com's root still opens the app, for testing, until the Cloudflare variable `GIN_SITE_HOST`
-names the site's domain.
+`/ginterest/`. gintrest.com's root is the website too (Carey, 27 Dec 2026; it opened the app until then), so the
+app for testing is at gintrest.com/gin/. The Cloudflare variable `GIN_SITE_HOST` names one of the two domains as the
+site's home, and the other's root then goes to it.
 
 It was rebuilt on 27 Dec 2026 (Carey: build it like Vinterest's site, but with the app's own, newer look, around
 what makes the app worth having). The first one was screenshots sliding up and down, a day out of date. Now **the

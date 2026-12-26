@@ -59,6 +59,14 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') phones.forEach(tour); });
     window.addEventListener('resize', function () { phones.forEach(size); });
   }
+  // The hero's numbers count up as the page opens. The page itself holds the real figures, so they are right for
+  // anyone whose browser doesn't run this, and for a reader who prefers no motion.
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still && window.requestAnimationFrame) [].forEach.call(document.querySelectorAll('[data-count]'), function (el, i) {
+    var to = Number(el.getAttribute('data-count')), t0 = 0, ms = 1100 + Math.min(900, to / 2), wait = 250 + i * 140, say = function (n) { el.textContent = Math.round(n).toLocaleString('en-GB'); };
+    say(0);
+    setTimeout(function () { requestAnimationFrame(function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / ms); say(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); else say(to); }); }, wait);
+  });
   // Sections rise in as they arrive.
   var rs = [].slice.call(document.querySelectorAll('.reveal'));
   if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { rs.forEach(function (e) { e.classList.add('in'); }); return; }

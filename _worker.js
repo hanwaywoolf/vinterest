@@ -298,16 +298,16 @@ export default {
     // vinterest.store is Vinterest Store: its root opens the app, and www goes to the bare domain.
     if (url.hostname === "www.vinterest.store") return Response.redirect(`https://vinterest.store${url.pathname}${url.search}`, 301);
     if (url.hostname === "vinterest.store" && (url.pathname === "/" || url.pathname === "/index.html")) return Response.redirect(`${url.origin}/store/${url.search}`, 302);
-    // gintrest.com and ginterest.app are Ginterest: the root opens the app, and www goes to the bare domain.
+    // gintrest.com and ginterest.app are Ginterest: the root is its website, and www goes to the bare domain.
     if (GIN_HOSTS.has(url.hostname.replace(/^www\./, ""))) {
       if (url.hostname.startsWith("www.")) return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
-      // ginterest.app's root is the website (dist/ginterest/, docs/ginterest.md "The website"); gintrest.com's still
-      // opens the app, for testing, until GIN_SITE_HOST names the site's domain and it goes there too.
+      // Their root is the website (dist/ginterest/, docs/ginterest.md "The website"), served in place; the app is at
+      // /gin/ on both. (gintrest.com's root opened the app until 27 Dec 2026, when Carey put the site there too.)
+      // GIN_SITE_HOST names one domain as the site's home, and the other's root then goes to it.
       if (url.pathname === "/" || url.pathname === "/index.html") {
         const host = url.hostname.replace(/^www\./, "");
-        if (host === "ginterest.app") return env.ASSETS.fetch(new Request(new URL("/ginterest/", url.origin), request));
-        if (env.GIN_SITE_HOST && env.GIN_SITE_HOST !== host) return Response.redirect(`https://${env.GIN_SITE_HOST}/`, 302);
-        return Response.redirect(`${url.origin}/gin/${url.search}`, 302);
+        if (env.GIN_SITE_HOST && env.GIN_SITE_HOST !== host && GIN_HOSTS.has(env.GIN_SITE_HOST)) return Response.redirect(`https://${env.GIN_SITE_HOST}/`, 302);
+        return env.ASSETS.fetch(new Request(new URL("/ginterest/", url.origin), request));
       }
     }
     if (url.pathname === "/seller" || url.pathname.startsWith("/seller/")) return Response.redirect(`${url.origin}/agency/${url.pathname.slice(8)}${url.search}`, 302);

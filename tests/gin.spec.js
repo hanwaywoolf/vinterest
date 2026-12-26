@@ -1006,7 +1006,12 @@ test('the website: the store\'s headline, the real app live in its phones, prici
   // The big number is one the app can stand behind: styles x ordered pairs of leading flavours x three sweetness levels.
   const guide = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-guide.json'), 'utf8')), n = guide.axes.length;
   expect(Object.keys(guide.styles).length * n * (n - 1) * 3).toBe(2160); expect(guide.botanicals.length).toBe(34);
-  await expect(page.locator('.proof')).toContainText('2,160'); await expect(page.locator('.proof')).toContainText('34');
+  // The hero's four numbers count up to the real figures, and "free to start" sits under the one payment.
+  await expect(page.locator('.proof b')).toHaveText(['2,160', '34', '4', '1'], { timeout: 8000 });
+  await expect(page.locator('.proof li').last()).toContainText('Free to start');
+  await page.reload(); expect(Number((await page.locator('.proof b').first().innerText()).replace(/,/g, ''))).toBeLessThan(2160); // counting, just after it opens
+  await expect(page.locator('.proof b').first()).toHaveText('2,160', { timeout: 8000 });
+  await expect(page.locator('#learn h2')).toContainText('34 botanicals');
   expect(await page.content()).not.toContain('{{logo}}'); await expect(page.locator('.logo svg')).toHaveCount(2);
   // Six phones, each the app's demo at one screen; the one on screen is running, the ones far below are not yet.
   await expect(page.locator('.phone.live')).toHaveCount(6);
