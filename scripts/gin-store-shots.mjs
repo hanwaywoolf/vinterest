@@ -166,6 +166,8 @@ ${phone('shelf', px, py + 34 * S.h / 661, -6, 1)}${phone('wheel', px + 2 * pw * 
     const file = path.join(OUT, `${c.id}-${W}x${H}.${c.type === 'png' ? 'png' : 'jpg'}`);
     await page.screenshot({ path: file, type: c.type, ...(c.type === 'jpeg' ? { quality: 92 } : {}) });
     console.log('Saved', path.relative(ROOT, file));
+    // The header in both forms: Vinterest's went up as a PNG, and App Store Connect has also asked for a JPEG.
+    if (c.id === 'header') await page.screenshot({ path: file.replace(/\.png$/, '.jpg'), type: 'jpeg', quality: 93 });
     await context.close();
   }
 }
