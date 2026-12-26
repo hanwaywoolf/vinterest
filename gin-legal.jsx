@@ -4,16 +4,23 @@
 function GinAgeGate({ onYes, go }) {
   const [no, setNo] = React.useState(false), [where, setWhere] = React.useState(() => GinCountry.code() || GinCountry.guess());
   const age = GinCountry.age(where), yes = () => { GinCountry.set(where); onYes(); };
+  const places = [...GinCountry.markets().map((m) => [m.code, m.name, GinCountry.age(m.code)]), ['OTHER', 'Somewhere else', null]];
+  // On a phone this is one column with a menu of countries. On a tablet (gin.css, 720px and up) it is a panel in the
+  // middle of the screen with the countries as tiles, beside a shelf of bottles when the tablet is on its side.
   return <div className="age" data-testid="gin-age">
+    <div className="age-art" aria-hidden="true"><GinShelfBoard gins={['gin-mare', 'tanqueray', 'sipsmith-sloe', 'bombay-sapphire', 'roku'].map(GinCatalogue.get).filter(Boolean)} size={0.62}/><p>Scan, rate and match your gin.</p></div>
+    <div className="age-panel">
     <GinLogo height={34}/>
     {no ? <><h1>Come back when you are.</h1><p className="muted">Ginterest is about gin, and is only for people of legal drinking age.</p>
         <button className="link" onClick={() => setNo(false)}>I tapped the wrong one</button></>
       : <><h1>Where are you,<br/><em>and are you old enough?</em></h1>
         <label className="muted small" htmlFor="gin-country">Your country. It sets the legal age and the shops Ginterest shows you.</label>
         <select id="gin-country" data-testid="gin-country" value={where} onChange={(e) => setWhere(e.target.value)}>{GinCountry.markets().map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}<option value="OTHER">Somewhere else</option></select>
+        <div className="age-places" role="radiogroup" aria-label="Your country">{places.map(([code, name, legal]) => <button key={code} role="radio" aria-checked={where === code} className={'age-place' + (where === code ? ' on' : '')} data-testid={'gin-country-' + code} onClick={() => setWhere(code)}><b>{name}</b><span>{legal ? legal + ' and over' : 'Your local age'}</span></button>)}</div>
         <p className="age-q" data-testid="gin-age-q">{age ? `Are you ${age} or over?` : 'Are you of legal drinking age where you live?'}</p>
         <div className="actions col"><button className="btn primary wide" data-testid="gin-age-yes" onClick={yes}>Yes, I am</button><button className="btn ghost wide" data-testid="gin-age-no" onClick={() => setNo(true)}>No</button></div></>}
     <p className="muted small">Please drink responsibly. <button className="link inline" onClick={() => go('privacy')}>Privacy</button> · <button className="link inline" onClick={() => go('terms')}>Terms</button></p>
+    </div>
   </div>;
 }
 

@@ -149,6 +149,10 @@ cards flow in two columns under a heading that spans both; a gin's page keeps th
 scroll on the right. The camera and the story stay full screen. Capacitor's iOS project is already universal with
 every orientation allowed on iPad; this has not been run on a real iPad.
 
+The age check follows suit (`GinAgeGate`, Carey: on an iPad it was "just a huge form field"): from 720px it is a panel
+in the middle with the countries as tiles, each showing its legal age, and Yes and No side by side; on its side the
+panel stands beside a shelf of bottles. A phone keeps the one column and the menu of countries.
+
 ## Finish before launch (26 Dec 2026)
 
 From Carey's test of the preview. The Shelf tab has two halves switched at its top, **Shelf | GinDNA**

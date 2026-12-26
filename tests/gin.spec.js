@@ -943,3 +943,25 @@ test('the website: one page with the wordmark, the app\'s screens in phones, and
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(errors).toEqual([]);
 });
+
+test('the age check on an iPad is a panel with the countries as tiles, beside a shelf of bottles when on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await open(page, { age: true });
+  const gate = page.getByTestId('gin-age'); await expect(gate).toBeVisible();
+  // Tiles, not a menu as wide as the screen; the panel is a sensible width and the art stands beside it.
+  await expect(page.getByTestId('gin-country')).toBeHidden(); await expect(page.locator('.age-place')).toHaveCount(7);
+  const panel = await page.locator('.age-panel').boundingBox(), art = await page.locator('.age-art').boundingBox();
+  expect(panel.width).toBeLessThanOrEqual(600); expect(art.x + art.width).toBeLessThanOrEqual(panel.x);
+  const yes = await page.getByTestId('gin-age-yes').boundingBox(), no = await page.getByTestId('gin-age-no').boundingBox();
+  expect(Math.abs(yes.y - no.y)).toBeLessThan(2); expect(Math.abs(yes.width - no.width)).toBeLessThan(2);
+  // A tile sets the country, the legal age asked and what is kept.
+  await page.getByTestId('gin-country-US').click(); await expect(page.getByTestId('gin-age-q')).toHaveText('Are you 21 or over?');
+  await expect(page.getByTestId('gin-country-US')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('gin-age-yes').click(); await expect(gate).toHaveCount(0);
+  expect(await page.evaluate(() => GinCountry.code())).toBe('US');
+  // Upright: the same panel in the middle, without the art. On a phone: the menu, and no tiles.
+  await page.evaluate(() => { localStorage.removeItem('gin_age_ok'); }); await page.setViewportSize({ width: 820, height: 1180 }); await page.reload();
+  await expect(page.locator('.age-panel')).toBeVisible(); await expect(page.locator('.age-art')).toBeHidden(); await expect(page.locator('.age-place').first()).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByTestId('gin-country')).toBeVisible(); await expect(page.locator('.age-place').first()).toBeHidden();
+});
