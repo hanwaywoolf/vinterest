@@ -1106,3 +1106,19 @@ test('an app built without the sign-in settings asks the server for them, so the
   await page.unroute('**/gin-api'); await page.route('**/gin-api', (r) => r.fulfill({ json: { billing: null, selling: false, stores: {}, gins: [], barcodes: {} } }));
   await page.reload(); await expect(page.getByTestId('gin-account')).toContainText("Sign-in isn't set up");
 });
+
+test('Another round gives new questions on the same screen, until the course is mastered', async ({ page }) => {
+  await open(page, { at: 'learn/q/flavours' });
+  const play = async () => { const asked = []; for (let i = 0; i < 5; i++) { asked.push(await page.getByTestId('gin-quiz-q').innerText());
+      const right = await page.evaluate((q) => GinLearn.course('flavours').questions.find((x) => x.q === q).options[0], asked[i]);
+      await page.getByTestId('gin-option').filter({ hasText: right }).first().click(); await page.getByTestId('gin-quiz-next').click(); } return asked; };
+  const first = await play();
+  await expect(page.getByTestId('gin-quiz-done')).toContainText('5 of 5 right');
+  await page.getByTestId('gin-quiz-again').click();
+  await expect(page.getByTestId('gin-quiz')).toBeVisible(); await expect(page.getByTestId('gin-quiz')).toContainText('1 of 5');
+  const second = await play();
+  for (const q of second) expect(first).not.toContain(q); // not the ones just answered right
+  // Ten questions, all right: nothing left to ask, so no Another round.
+  await expect(page.getByTestId('gin-quiz-done')).toContainText('5 of 5 right'); await expect(page.getByTestId('gin-quiz-again')).toHaveCount(0);
+  await expect(page.getByTestId('gin-quiz-mastered')).toBeVisible();
+});
