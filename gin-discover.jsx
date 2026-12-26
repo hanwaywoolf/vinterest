@@ -8,7 +8,9 @@ function GinDiscover({ go, ui, setUi }) {
   const seeds = [...new Map([...loved, ...shelf].map((g) => [g.id, g])).values()].slice(0, 6);
   const seed = GinCatalogue.get(ui.seed) || seeds[0] || GinCatalogue.get('hendricks');
   const [asking, setAsking] = React.useState(false);
-  const forYou = pal ? GinMatch.forPalate(pal, GinCatalogue.all(), owned, 8) : [], listed = new Set(forYou.map((x) => x.gin.id));
+  // For you: gins to try, so never one already rated (Home's rule too).
+  const tried = new Set([...owned, ...GinShelf.rated().map((r) => r.gin.id)]);
+  const forYou = pal ? GinMatch.forPalate(pal, GinCatalogue.all(), tried, 8) : [], listed = new Set(forYou.map((x) => x.gin.id));
   const roundOut = GinMatch.complements(shelf, GinCatalogue.all(), pal, 12, true).filter((c) => !listed.has(c.gin.id)).slice(0, 5);
   const [all, setAll] = React.useState(false);
   const flavour = ui.flavour, style = ui.style && ui.style !== 'All' ? ui.style : null, q = ui.query.trim();

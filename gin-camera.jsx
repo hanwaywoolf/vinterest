@@ -32,6 +32,7 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
       setUi({ shelfScan: r }); go('shelfscan');
     } else if (asMode === 'menu') {
       const items = await GinScan.menu(await GinScan.shrink(src, 1800));
+      GinDevice.set('gin_menu_at', String(Date.now())); // Home's "At a bar?" stays away while menus are being scanned (GinNext)
       setUi({ menu: items, mood: [] }); go('menu');
     } else {
       const r = await GinScan.label(await GinScan.shrink(src, 1300));

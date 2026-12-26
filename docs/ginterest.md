@@ -85,6 +85,24 @@ A rating runs from 1.0 to 5.0 in tenths (Carey, 25 Dec 2026: more room to tell g
 whole number; the − and + beside the number move it a tenth, and the last star fills by the part (`GinStars`). It is
 shown as "4.2 ★". The palate already weighs a rating by how far it is from 2.5, so tenths count there too.
 
+## Home: the next best thing to do
+
+Home leads with one thing, chosen for where the drinker is (`GinNext.pick` in `gin-home.jsx`; Carey, 26 Dec 2026). The
+first that applies: nothing scanned or rated, **scan your first gin**; too few stars for a GinDNA, **rate** the bottles
+on the shelf there and then (or scan one they've tried); the GinDNA just worked out and not yet opened, **meet it**; a
+GinDNA and no bottles, **scan your shelf**; bottles without stars, **rate them**; all that done, **the next course**;
+every course mastered, **a gin to try**. Opening GinDNA is what counts as having met it (`gin_dna_seen` on the device).
+
+It had led with "your best match" even when that was a gin already rated, and carried a Scan button the tab bar has.
+So: a gin already rated or kept is never suggested, on Home or in Discover's "For you"; the hero has a scan button only
+for someone new. Under the hero, once each and never what the hero is about: GinDNA (first, marked "Open", because it
+has no tab of its own), "At a bar?", gins to try, the shelf, Learn. "At a bar?" can be put away, and comes back only
+after 14 days in which no menu was scanned (`GinNext.barShown`).
+
+The shelf screen follows the same thinking: bottles first, no scan buttons (scanning has its tab), and how they are
+shown and ordered is behind one "Sort & view" button. Buttons that stand side by side share their row equally,
+whatever they say.
+
 ## Screens, as released
 
 Carey, 25 Dec 2026, after a review of every screen before the stores. Ginterest ships as a phone app only; the web

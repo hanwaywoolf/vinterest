@@ -1,64 +1,112 @@
-/* Ginterest's Home (docs/ginterest.md "Home"). Someone new sees what the app does in three steps and one thing to do.
-   Someone with ratings sees their best match first. Then: at a bar, their GinDNA (which opens the full page), a short
-   "For you", their shelf with the flavour it lacks, and one line for Learn. Each list appears once. */
+/* Ginterest's Home (docs/ginterest.md "Home"): the next best thing to do, for where this drinker is (Carey, 26 Dec 2026:
+   Home had led with their best match even when it was a gin they had already rated, and repeated the Scan button the
+   tab bar has). GinNext.pick names it, first that applies:
+     first   nothing scanned or rated yet: scan your first gin
+     rate    too few ratings for a GinDNA: rate the ones on the shelf, or scan one they've tried
+     dna     the GinDNA has just been worked out and not yet opened: meet it
+     shelf   a GinDNA but no bottles: one photo of the shelf
+     unrated bottles on the shelf without stars: rate them
+     learn   everything above done: the next course
+     next    every course mastered: a gin to try that they haven't rated or kept
+   Under it, once each and never what the hero is about: their GinDNA, a gin to try next, at a bar (which can be put
+   away), their shelf, and Learn. Nothing here suggests a gin they have already rated. */
+const GinNext = {
+  DNA_SEEN: 'gin_dna_seen', BAR_OFF: 'gin_bar_dismissed', MENU_AT: 'gin_menu_at', BAR_DAYS: 14,
+  pick({ rated, needed, shelf, unrated, dnaSeen, coursesLeft, hasNext }) {
+    if (!rated && !shelf) return 'first';
+    if (needed > 0) return 'rate';
+    if (!dnaSeen) return 'dna';
+    if (!shelf) return 'shelf';
+    if (unrated > 0) return 'unrated';
+    if (coursesLeft > 0) return 'learn';
+    return hasNext ? 'next' : 'learn';
+  },
+  /* "At a bar?" shows until it is put away; then it comes back only after 14 days in which no menu was scanned. */
+  barShown(now = Date.now()) {
+    const off = Number(GinDevice.get(this.BAR_OFF)) || 0, menu = Number(GinDevice.get(this.MENU_AT)) || 0, span = this.BAR_DAYS * 864e5;
+    return !off || (now - off > span && now - menu > span);
+  },
+};
 function GinHome({ go, ui }) {
-  const pal = GinShelf.palate(), shelf = GinShelf.gins(), owned = new Set(shelf.map((g) => g.id)), k = GinDNA.knows(), fresh = !shelf.length && !k.n;
-  const picks = pal ? GinMatch.forPalate(pal, GinCatalogue.all(), owned, 4) : [], top = picks[0];
-  const starters = ['tanqueray', 'hendricks', 'roku'].filter((id) => !owned.has(id)).map((id) => ({ gin: GinCatalogue.get(id) })).filter((x) => x.gin);
-  const lv = GinLearn.level(), next = GinLearn.suggest(), gap = GinDNA.gap(shelf, pal), caps = GinBilling.caps();
-  const gapPick = gap && GinMatch.complements(shelf, GinCatalogue.all(), pal, 12).find((c) => (c.gin.profile[gap.id] || 0) >= 7);
-  return <div data-testid="gin-home">
+  const [, bump] = React.useReducer((n) => n + 1, 0);
+  const pal = GinShelf.palate(), shelf = GinShelf.gins(), k = GinDNA.knows(), needed = GinDNA.needed();
+  const ratedIds = new Set(GinShelf.rated().map((r) => r.gin.id)), seen = new Set([...shelf.map((g) => g.id), ...ratedIds]);
+  const unrated = shelf.filter((g) => !ratedIds.has(g.id));
+  // Gins to try: never one already rated or already on the shelf.
+  const picks = pal ? GinMatch.forPalate(pal, GinCatalogue.all(), seen, 4) : [], top = picks[0];
+  const lv = GinLearn.level(), next = GinLearn.suggest(), coursesLeft = GinLearn.courses().filter((c) => GinLearn.mastery(c.id) < 100).length;
+  const gap = GinDNA.gap(shelf, pal), caps = GinBilling.caps();
+  const gapPick = gap && GinMatch.complements(shelf, GinCatalogue.all(), pal, 12).find((c) => (c.gin.profile[gap.id] || 0) >= 7 && !ratedIds.has(c.gin.id));
+  const what = GinNext.pick({ rated: k.n, needed, shelf: shelf.length, unrated: unrated.length, dnaSeen: !!GinDevice.get(GinNext.DNA_SEEN), coursesLeft, hasNext: !!top });
+  const rate = (g, n) => { GinShelf.rate(g.id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to go.` : 'Rated.'); bump(); };
+  const rateRows = (list) => <div className="rate-list" data-testid="gin-home-rate">{list.slice(0, 3).map((g) => <div key={g.id} className="rate-row"><GinArt gin={g} size={0.2}/><span>{g.name}</span><GinStars value={0} onRate={(n) => rate(g, n)} label={'Rate ' + g.name}/></div>)}</div>;
+  const dots = <div className="dots" aria-label={`${k.n} of ${GinDNA.MIN_RATED} rated`}>{Array.from({ length: GinDNA.MIN_RATED }, (_, i) => <i key={i} className={i < k.n ? 'on' : ''}/>)}</div>;
+  const Btn = ({ to, children, kind = 'primary', id }) => <button className={'btn ' + kind} data-testid={id} onClick={() => go(to)}>{children}</button>;
+  const hero = {
+    first: <><div className="eyebrow">Welcome to Ginterest</div><h1>Find the gin<br/><em>you'll actually love.</em></h1>
+      <GinShelfShow go={go}/>
+      <ol className="steps" data-testid="gin-steps">
+        <li><b>Scan a gin</b><span>Its label, its barcode, or your whole shelf in one photo.</span></li>
+        <li><b>Rate three</b><span>Stars for the ones you've tasted.</span></li>
+        <li><b>Get your matches</b><span>Every gin ranked for your taste, at home or from a bar's menu.</span></li></ol>
+      <div className="hero-ctas"><Btn to="scan/label">Scan a gin</Btn><Btn to="discover" kind="ghost">Browse gins</Btn></div>
+      <p className="muted small" data-testid="gin-free-line">Free to start: {caps.free.light} scans a month and {GinShelf.PLAN.freeShelf} bottles on your shelf.</p></>,
+    rate: <><div className="eyebrow">Next: your GinDNA</div><h1>Rate {needed} more gin{needed > 1 ? 's' : ''}<br/><em>to unlock your GinDNA.</em></h1>
+      <p className="muted">Your GinDNA is the flavours you love, worked out from your stars. It ranks every gin for you.</p>{dots}
+      {unrated.length ? rateRows(unrated) : <div className="hero-ctas"><Btn to="scan/label">Scan one you've tried</Btn><Btn to="discover" kind="ghost">Find one to rate</Btn></div>}</>,
+    dna: <><div className="eyebrow">New: your GinDNA is ready</div><h1>You lean<br/><em>{pal ? GinDNA.portrait(pal).slice(0, 2).map((r) => r.axis.label.toLowerCase()).join(' and ') : ''}.</em></h1>
+      <p className="muted">Worked out from the {k.n} gins you've rated: what to look for on a label, what to pour with it, and what to ask for at a bar.</p>
+      <div className="hero-ctas"><Btn to="dna" id="gin-hero-dna">See your GinDNA</Btn></div></>,
+    shelf: <><div className="eyebrow">Next: your shelf</div><h1>Put your bottles<br/><em>on your shelf.</em></h1>
+      <p className="muted">One photo of your gins with the labels facing you adds every one Ginterest can read, and shows which flavours you're missing.</p>
+      <div className="hero-ctas"><Btn to="scan/shelf" id="gin-hero-shelf">Scan my shelf</Btn></div></>,
+    unrated: <><div className="eyebrow">Next: {unrated.length} without stars</div><h1>Rate what's<br/><em>on your shelf.</em></h1>
+      <p className="muted">Each rating sharpens your GinDNA and every match after it.</p>{rateRows(unrated)}</>,
+    learn: <><div className="eyebrow">Next: level {lv.at + 1}, {lv.name}</div><h1>Learn why you like<br/><em>what you like.</em></h1>
+      <p className="muted">Up next: <b>{next.title}</b>. {next.blurb}</p><GinBar pct={lv.pct}/>
+      <div className="hero-ctas"><Btn to={'learn/q/' + next.id} id="gin-hero-quiz">Take the quiz</Btn><Btn to={'learn/c/' + next.id} kind="ghost">Study first</Btn></div></>,
+    next: top ? <><div className="eyebrow">One to try next</div><h1><em>{top.gin.name}</em></h1>
+      <p className="muted" data-testid="gin-hero-match">{top.score}% match for your taste · {GinMatch.signature(top.gin).map((a) => a.label.toLowerCase()).join(' and ')}. You haven't rated it yet.</p>
+      <div className="hero-ctas"><Btn to={'gin/' + top.gin.id} id="gin-hero-see">See it</Btn></div></> : null,
+  }[what];
+  const barOff = () => { GinDevice.set(GinNext.BAR_OFF, String(Date.now())); bump(); };
+  return <div data-testid="gin-home" data-next={what}>
     <header className="top"><div className="brand"><GinLogo height={30}/><span className="powered" data-testid="gin-powered">Powered by <img src="/gin/icons/vinterest.png" alt="Vinterest" height="12"/></span></div><button className={'icon-btn' + (GinAccount.signedIn() ? ' in' : '')} data-testid="gin-account-open" onClick={() => go('account')} aria-label={GinAccount.signedIn() ? 'Your account' : 'Sign in'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-4 4-5.5 7.5-5.5s6.300 1.500 7.500 5.500" strokeLinecap="round"/></svg></button></header>
     {/* Two columns on a tablet on its side (.cols in gin.css); on a phone the wrappers vanish. */}
     <div className="cols"><div className="col">
-    <div className="hero intro" data-testid="gin-hero">
-      {top ? <><div className="eyebrow">Your best match right now</div>
-          <h1><em>{top.gin.name}</em></h1>
-          <p className="muted" data-testid="gin-hero-match">{top.score}% match for your taste · {GinMatch.signature(top.gin).map((a) => a.label.toLowerCase()).join(' and ')}</p></>
-        : <><div className="eyebrow">{fresh ? 'Welcome to Ginterest' : 'Your shelf'}</div>
-          <h1>Find the gin<br/><em>you'll actually love.</em></h1></>}
-      <GinShelfShow go={go}/>
-      {fresh && <ol className="steps" data-testid="gin-steps">
-        <li><b>Scan a gin</b><span>Its label, its barcode, or your whole shelf in one photo.</span></li>
-        <li><b>Rate three</b><span>Stars for the ones you've tasted.</span></li>
-        <li><b>Get your matches</b><span>Every gin ranked for your taste, at home or from a bar's menu.</span></li></ol>}
-      <div className="hero-ctas">{top && <button className="btn primary" data-testid="gin-hero-see" onClick={() => go('gin/' + top.gin.id)}>See it</button>}
-        <button className={'btn ' + (top ? 'ghost' : 'primary')} onClick={() => go('scan/label')}>Scan a gin</button>
-        {!top && <button className="btn ghost" onClick={() => go(fresh || !GinDNA.needed() ? 'discover' : 'dna')}>{fresh ? 'Browse gins' : 'Rate your gins'}</button>}</div>
-      {fresh && <p className="muted small" data-testid="gin-free-line">Free to start: {caps.free.light} scans a month and {GinShelf.PLAN.freeShelf} bottles on your shelf.</p>}
-    </div>
+    <div className="hero intro" data-testid="gin-hero">{hero}</div>
 
-    <button className="card link-card bar-card" data-testid="gin-home-bar" onClick={() => go('scan/menu')}>
-      <div className="card-h">At a bar? <span aria-hidden="true">›</span></div>
-      <p className="big-line">Scan the gin list</p><p className="muted small">{pal ? 'Every gin on the menu, ranked for your taste.' : 'See every gin on the menu and what each tastes like.'}</p></button>
+    {/* GinDNA has no tab of its own: this is the way in, so it stands right under the hero. */}
+    {pal && what !== 'dna' && <button className="card link-card dna-door" data-testid="gin-home-dna" onClick={() => go('dna')}>
+      <div className="card-h">Your GinDNA <span aria-hidden="true">Open ›</span></div>
+      <p className="big-line">You lean <GinLean pal={pal}/></p>
+      <div className="mini-bars">{GinDNA.portrait(pal).slice(0, 4).map((r) => <div key={r.axis.id} className="mini"><GinIcon id={r.axis.id} size={16}/><span>{r.axis.label}</span><GinBar pct={r.v * 10} color={r.axis.color}/></div>)}</div>
+      <p className="muted small">From {k.n} rated gin{k.n > 1 ? 's' : ''}{k.n < GinDNA.KNOWS_AT ? `. Rate ${GinDNA.KNOWS_AT - k.n} more to sharpen it` : ''}.</p></button>}
+    {!pal && what !== 'rate' && <button className="card link-card dna-door" data-testid="gin-home-dna" onClick={() => go('dna')}>
+      <div className="card-h">Your GinDNA <span aria-hidden="true">Open ›</span></div>
+      <p className="big-line">Rate {needed} more gin{needed > 1 ? 's' : ''} to build your GinDNA</p>{dots}
+      <p className="muted small">Your GinDNA is the flavours you love, worked out from the gins you rate.</p></button>}
 
-    <button className="card link-card" data-testid="gin-home-dna" onClick={() => go('dna')}>
-      <div className="card-h">Your GinDNA <span aria-hidden="true">›</span></div>
-      {pal ? <><p className="big-line">You lean <GinLean pal={pal}/></p>
-        <div className="mini-bars">{GinDNA.portrait(pal).slice(0, 4).map((r) => <div key={r.axis.id} className="mini"><GinIcon id={r.axis.id} size={16}/><span>{r.axis.label}</span><GinBar pct={r.v * 10} color={r.axis.color}/></div>)}</div>
-        <p className="muted small">From {k.n} rated gin{k.n > 1 ? 's' : ''}{k.n < GinDNA.KNOWS_AT ? `. Rate ${GinDNA.KNOWS_AT - k.n} more to sharpen it` : ''}.</p></>
-      : <><p className="big-line">Rate {GinDNA.needed()} more gin{GinDNA.needed() > 1 ? 's' : ''} to build your GinDNA</p>
-        <div className="dots" aria-label={`${k.n} of ${GinDNA.MIN_RATED} rated`}>{Array.from({ length: GinDNA.MIN_RATED }, (_, i) => <i key={i} className={i < k.n ? 'on' : ''}/>)}</div>
-        <p className="muted small">Your GinDNA is the flavours you love, worked out from the gins you rate.</p></>}
-    </button>
-
+    {GinNext.barShown() && <div className="card bar-card" data-testid="gin-home-bar">
+      <div className="card-h">At a bar? <button className="x" data-testid="gin-home-bar-off" aria-label="Not now" onClick={barOff}>✕</button></div>
+      <button className="bar-go" onClick={() => go('scan/menu')}><span className="big-line">Scan the gin list</span><span className="muted small">{pal ? 'Every gin on the menu, ranked for your taste.' : 'See every gin on the menu and what each tastes like.'}</span></button></div>}
     </div><div className="col">
-    <GinSection title={pal ? 'For you' : 'Good ones to start with'} testid="gin-home-foryou" aside={<button className="link" onClick={() => go('discover')}>More</button>}>
-      <div className="rows tight pad-x">{(pal ? picks.slice(1) : starters).map((x) => <GinRow key={x.gin.id} gin={x.gin} score={x.score} kind={pal ? 'match' : undefined} why={pal ? GinMatch.signature(x.gin).map((a) => a.label).join(' · ') : undefined} onClick={() => go('gin/' + x.gin.id)}/>)}</div>
-    </GinSection>
 
-    <GinSection title="Your shelf" aside={<button className="link" onClick={() => go('shelf')}>Open</button>}>
-      {shelf.length ? <div className="card" data-testid="gin-home-shelf">
+    {pal && picks.length > 0 && <GinSection title="Gins to try" testid="gin-home-foryou" aside={<button className="link" onClick={() => go('discover')}>More</button>}>
+      <div className="rows tight pad-x">{(what === 'next' ? picks.slice(1) : picks.slice(0, 3)).map((x) => <GinRow key={x.gin.id} gin={x.gin} score={x.score} kind="match" why={GinMatch.signature(x.gin).map((a) => a.label).join(' · ')} onClick={() => go('gin/' + x.gin.id)}/>)}</div>
+    </GinSection>}
+
+    {shelf.length > 0 && <GinSection title="Your shelf" aside={<button className="link" onClick={() => go('shelf')}>Open</button>}>
+      <div className="card" data-testid="gin-home-shelf">
+        <GinShelfShow go={go}/>
         <p className="big-line">{shelf.length} bottle{shelf.length > 1 ? 's' : ''} · {new Set(shelf.map((g) => g.style)).size} style{new Set(shelf.map((g) => g.style)).size > 1 ? 's' : ''}</p>
-        {gap ? <p className="muted">You could be missing <b style={{ color: gap.color }}>{gap.label.toLowerCase()}</b>{gapPick ? <> · try <button className="link inline" onClick={() => go('gin/' + gapPick.gin.id)}>{gapPick.gin.name}</button></> : ''}.</p> : <p className="muted">Your shelf covers every flavour well.</p>}
-        <button className="btn ghost wide" data-testid="gin-home-open-shelf" onClick={() => go('shelf')}>See your shelf, bottle by bottle</button>
-      </div> : <div className="card"><p className="muted">Nothing on your shelf yet. One photo of your gins with the labels facing you adds every one Ginterest can read.</p>
-        <button className="btn ghost" onClick={() => go('scan/shelf')}>Scan my whole shelf</button></div>}
-    </GinSection>
+        {gap ? <p className="muted">You could be missing <b style={{ color: gap.color }}>{gap.label.toLowerCase()}</b>{gapPick ? <> · try <button className="link inline" onClick={() => go('gin/' + gapPick.gin.id)}>{gapPick.gin.name}</button></> : null}.</p> : <p className="muted">Your shelf covers every flavour well.</p>}
+        <button className="btn ghost wide" data-testid="gin-home-open-shelf" onClick={() => go('shelf')}>See your shelf</button>
+      </div></GinSection>}
 
-    <button className="card link-card learn-line" data-testid="gin-home-level" onClick={() => go('learn')}>
+    {what !== 'learn' && <button className="card link-card learn-line" data-testid="gin-home-level" onClick={() => go('learn')}>
       <div className="card-h">Learn <span aria-hidden="true">›</span></div>
-      <p className="muted"><b>{lv.name}</b> · level {lv.at + 1} · next: {next.title}</p></button>
+      <p className="muted"><b>{lv.name}</b> · level {lv.at + 1} · next: {next.title}</p></button>}
     </div></div>
   </div>;
 }

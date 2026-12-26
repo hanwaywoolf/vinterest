@@ -5,6 +5,8 @@ function GinDNATab({ go, back, ui }) {
   const [open, setOpen] = React.useState(null);
   const unrated = shelf.filter((g) => !(GinShelf.rating(g.id) || {}).stars);
   const rate = (g, n) => { GinShelf.rate(g.id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to go.` : 'Your GinDNA is ready.'); };
+  // Home introduces the GinDNA once (GinNext): opening it here is what counts as having met it.
+  React.useEffect(() => { if (pal) GinDevice.set(GinNext.DNA_SEEN, '1'); }, [!!pal]);
   return <div data-testid="gin-dna">
     <header className="top"><h1 className="page">Your GinDNA</h1></header>
     <GinShelfTabs on="dna" go={go}/>
@@ -74,6 +76,7 @@ function ginShelfName(g) { return g.custom || !g.short ? String(g.name || '').re
    order are remembered on the device. */
 function GinShelfScreen({ go }) {
   const KEY = 'gin_shelf_view', saved = GinDevice.json(KEY, null) || {};
+  const [tools, setTools] = React.useState(false);
   const [view, setView] = React.useState(saved.view === 'list' ? 'list' : 'shelf'), [sort, setSort] = React.useState(['recent', 'rated', 'name'].includes(saved.sort) ? saved.sort : 'recent');
   const [, bump] = React.useReducer((n) => n + 1, 0);
   React.useEffect(() => GinShelf.subscribe(bump), []);
@@ -88,10 +91,13 @@ function GinShelfScreen({ go }) {
         <h2>Start your home bar</h2><p className="muted">Take one photo of your gins with the labels facing you, and Ginterest adds every one it can read. Or scan them one at a time.</p>
         <div className="hero-ctas"><button className="btn primary" data-testid="gin-scan-shelf" onClick={() => go('scan/shelf')}>Scan my whole shelf</button><button className="btn ghost" onClick={() => go('scan/label')}>Scan one gin</button></div></div>
     : <><div className="cols"><div className="col">
-      <div className="pad-x shelf-add"><button className="btn primary" data-testid="gin-dna-scan" onClick={() => go('scan/label')}>Scan a gin</button><button className="btn ghost" data-testid="gin-scan-shelf" onClick={() => go('scan/shelf')}>Scan whole shelf</button></div>
-      {seg(view, setView, [['shelf', 'Bottles'], ['list', 'List']], 'How to show your shelf')}
-      {seg(sort, setSort, [['recent', 'Newest'], ['rated', 'Top rated'], ['name', 'A to Z']], 'Order')}
-      <p className="sec-lede pad-x" data-testid="gin-shelf-total">{shelf.length} bottle{shelf.length > 1 ? 's' : ''} · {shelf.filter(stars).length} of them rated</p>
+      {/* The bottles come first. How they are shown and ordered is behind one button (Carey, 26 Dec 2026: two scan
+          buttons and two rows of switches took the top third of the screen; scanning has its own tab). */}
+      <div className="shelf-bar pad-x"><p className="muted" data-testid="gin-shelf-total">{shelf.length} bottle{shelf.length > 1 ? 's' : ''} · {shelf.filter(stars).length} of them rated</p>
+        <button className={'btn ghost sm' + (tools ? ' on' : '')} data-testid="gin-shelf-tools" aria-expanded={tools} onClick={() => setTools(!tools)}>{tools ? 'Done' : 'Sort & view'}</button></div>
+      {tools && <div className="shelf-tools" data-testid="gin-shelf-tools-panel">
+        {seg(view, setView, [['shelf', 'Bottles'], ['list', 'List']], 'How to show your shelf')}
+        {seg(sort, setSort, [['recent', 'Newest'], ['rated', 'Top rated'], ['name', 'A to Z']], 'Order')}</div>}
       {view === 'shelf'
         ? <div data-testid="gin-shelf-boards">{Array.from({ length: Math.ceil(shelf.length / 4) }, (_, i) => shelf.slice(i * 4, i * 4 + 4)).map((row, i) => <div key={i} className="shelf-level">
             <GinShelfBoard gins={row} onPick={(g) => go('gin/' + g.id)} size={0.4} fills={Object.fromEntries(row.map((g) => [g.id, GinShelf.bottle(g.id).fill]))} testid="gin-shelf-row"/>
