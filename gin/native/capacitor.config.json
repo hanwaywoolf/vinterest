@@ -16,6 +16,7 @@
   "vinterestNative": {
     "_about": "Ginterest's phone app (docs/ginterest-store.md). scripts/native.mjs <ios|android> --gin writes this into gin-app/ (generated, never committed) and applies these to the native projects after every sync. `plugins` are the native plugins the app is built with.",
     "ios": {
+      "devices": "iphone",
       "infoPlist": {
         "NSCameraUsageDescription": "Ginterest uses the camera to read gin labels, barcodes, shelves and bar menus, so it can tell you about a gin and whether it's for you.",
         "ITSAppUsesNonExemptEncryption": false

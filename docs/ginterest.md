@@ -143,6 +143,13 @@ which the phone apps rely on.
 
 ## iPad
 
+**The first release is for iPhone only** (Carey, 26 Dec 2026). `devices: "iphone"` in `gin/native/capacitor.config.json`
+sets the Xcode project's device family (`patchDeviceFamily`), so the App Store lists it for iPhone and asks for no
+iPad screenshots; on an iPad it runs as the phone app in a phone-sized window. Apple lets an app gain iPad later but
+never lose it, so iPad is added (remove that line) only when its layout below has been designed properly, screen by
+screen, and checked in Safari on a real iPad. What follows is the first pass, which Carey found to be the phone
+layout in two columns and not an iPad design.
+
 Upright, an iPad shows the phone's single column, wider, with more tiles to a row (720px and up in `gin.css`). On its
 side (1000px and up, landscape), which is how it is mostly used, the tabs are a rail down the left edge and a screen
 has two columns; a gin's page keeps the bottle on the left while its details scroll on the right. The camera and the

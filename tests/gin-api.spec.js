@@ -493,3 +493,15 @@ test('config hands an app the public sign-in settings when the server has them, 
   expect(JSON.stringify(on)).not.toContain('sb_secret_never');
   expect((await ask({ SUPABASE_URL: 'https://p.supabase.co' })).supabase).toBeNull(); // both, or sign-in isn't offered
 });
+
+test('the iPhone app is for iPhone only until the iPad layout is ready: the Xcode project is set so, or the build stops', async () => {
+  const { patchDeviceFamily } = await import(pathToFileURL(path.join(ROOT, 'scripts/native-config.mjs')).href);
+  const conf = JSON.parse(fs.readFileSync(path.join(ROOT, 'gin/native/capacitor.config.json'), 'utf8'));
+  expect(conf.vinterestNative.ios.devices).toBe('iphone');
+  const pbx = '\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";\n\t\t\t\tOTHER = 1;\n\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";\n';
+  const done = patchDeviceFamily(pbx, 'iphone');
+  expect(done.match(/TARGETED_DEVICE_FAMILY = 1;/g)).toHaveLength(2); expect(done).not.toContain('"1,2"');
+  expect(patchDeviceFamily(done, 'iphone')).toBe(done);                 // again changes nothing
+  expect(patchDeviceFamily(pbx, undefined)).toBe(pbx);                  // not asked: iPhone and iPad, as the template has it
+  expect(() => patchDeviceFamily('nothing here', 'iphone')).toThrow();  // can't go up for both by accident
+});
