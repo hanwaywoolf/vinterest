@@ -215,24 +215,26 @@ function DnaRules({t,nav,onExplore,bare,given}){ const T=useTheme();
    against their choices, and "Shapes your match" where that trait is one of the match's signals
    (WineDNA.signals). Rows arrive one after another. Each opens WineDNA's own page for that trait
    (DnaTraitScreen). */
-const _DNA_SCALE={w:326,h:50,y:18,pad:8};
-/* Drawn in screen pixels at the width it's given (measured, ResizeObserver), so on an iPad the
-   line runs the full row while the dots, marker and step names stay their size: scaled as one
-   viewBox, the names grew to 28px and the marker to a coin across a landscape iPad. */
+const _DNA_SCALE={w:326,h:34,y:4,bar:8,gap:4};
+/* A trait's scale as a segmented meter (Carey, 26 Dec 2026: the dotted slider with a knob and five
+   cramped names read as an old form control): five square segments, one per named step
+   (WineDNA.STEPS), the steps below theirs lit softly, theirs at full strength, the rest a faint
+   track; a fine tick at exactly where the wines they choose sit; and only the two ends named under
+   it, since the step they're on is said in words beside the trait. Drawn in screen pixels at the
+   width it's given (measured, ResizeObserver), so on an iPad the meter runs the row while the tick
+   and the names stay their size. */
 function _DnaScale({axis,v,col,T,step}){
   const ref=React.useRef(null), [w,setW]=React.useState(_DNA_SCALE.w);
   React.useLayoutEffect(()=>{ const el=ref.current; if(!el) return; const m=()=>{ const cw=el.clientWidth; if(cw>0) setW(cw); }; m();
     if(typeof ResizeObserver==='undefined') return; const ro=new ResizeObserver(m); ro.observe(el); return ()=>ro.disconnect(); },[]);
-  const {h,y,pad}=_DNA_SCALE, x0=pad, x1=w-pad, X=t=>x0+(x1-x0)*t, steps=WineDNA.STEPS[axis]||['','','','',''];
-  const track=T.dark?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.1)', dim=T.dark?'rgba(255,255,255,0.2)':'rgba(0,0,0,0.14)', name=T.dark?'rgba(255,255,255,0.45)':'rgba(0,0,0,0.45)';
-  // Nine dots at i/8, larger at the five named stops, the step names under those (the same x).
-  const dots=[...Array(9)].map((_,i)=>({x:X(i/8),r:i%2?2.5:4,lit:i/8<=v}));
+  const {h,y,bar,gap}=_DNA_SCALE, steps=WineDNA.STEPS[axis]||['','','','',''], seg=(w-gap*4)/5, c=T.lift(col);
+  const track=T.dark?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.09)', name=T.dark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.55)';
+  const tx=Math.max(1,Math.min(w-1,w*v));
   return <div ref={ref} data-testid="dna-scale" style={{width:'100%'}}><svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true" style={{display:'block',overflow:'visible'}}>
-    <line x1={x0} y1={y} x2={x1} y2={y} stroke={track} strokeWidth="1.5"/>
-    <line x1={x0} y1={y} x2={X(v)} y2={y} stroke={col} strokeWidth="1.5" style={{filter:T.dark?`drop-shadow(0 0 5px ${col})`:'none'}}/>
-    {dots.map((d,i)=><circle key={i} cx={d.x} cy={y} r={d.r} fill={d.lit?_alpha(col,0.75):dim}/>)}
-    <circle cx={X(v)} cy={y} r="8" fill={col} stroke="#fff" strokeWidth="2" style={{filter:T.dark?`drop-shadow(0 0 8px ${col})`:'none'}}/>
-    {steps.map((label,i)=>{ const x=X(i/4), on=i===step; return <text key={i} x={x} y={h-6} textAnchor={i===0?'start':i===4?'end':'middle'} style={{fontSize:on?'12px':'10px',fontWeight:on?800:400,fill:on?(T.dark?'#fff':T.ink):name,fontFamily:C.P}}>{label}</text>; })}
+    {[0,1,2,3,4].map(i=><rect key={i} data-seg={i===step?'on':i<step?'under':'off'} x={i*(seg+gap)} y={y} width={seg} height={bar} fill={i===step?c:i<step?_alpha(c,0.38):track} style={{filter:i===step&&T.dark?`drop-shadow(0 0 6px ${_alpha(c,0.7)})`:'none'}}/>)}
+    <rect x={tx-1} y={y-4} width="2" height={bar+8} fill={T.ink}/>
+    <text x="0" y={h-2} textAnchor="start" style={{fontSize:'11px',fill:name,fontFamily:C.P,letterSpacing:'0.06em'}}>{steps[0]}</text>
+    <text x={w} y={h-2} textAnchor="end" style={{fontSize:'11px',fill:name,fontFamily:C.P,letterSpacing:'0.06em'}}>{steps[4]}</text>
   </svg></div>;
 }
 function DnaTasteTiles({t,nav}){ const T=useTheme();
@@ -241,7 +243,7 @@ function DnaTasteTiles({t,nav}){ const T=useTheme();
   // WineDNA's own trait page (the wines they choose), never the palate page (their Blind Calls).
   const open=id=>{ Handoff.dnaTrait.set({type:t.key,axis:id}); nav('dna-trait'); };
   const col=t.col, ink=T.dark?'rgba(255,255,255,0.88)':SKETCH_INK, signalFor=k=>(t.signals||[]).find(s=>s.axis===k);
-  return <div data-testid="dna-taste-tiles" style={{background:T.dark?'rgba(255,255,255,0.05)':'#FBF8F3',border:`1px solid ${T.line}`,borderRadius:16,padding:'2px 0'}}>
+  return <div data-testid="dna-taste-tiles">
     <style>{`@keyframes dnaRow{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.dna-row{animation:dnaRow .5s cubic-bezier(.2,.8,.3,1) both}
       @media (prefers-reduced-motion:reduce){.dna-row{animation:none}}`}</style>
     {axes.map((k,i)=>{
@@ -252,16 +254,17 @@ function DnaTasteTiles({t,nav}){ const T=useTheme();
       return <div key={k} role="button" tabIndex={0} data-trait={k} className="dna-row" style={{animationDelay:`${i*.18}s`}}
         onClick={()=>open(k)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(k); } }}
         aria-label={`${A.name}: ${label}. What this means.`}>
-        <div style={{padding:'10px 14px 10px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer',display:'flex',flexDirection:'column',gap:4}}>
+        <div style={{padding:i?'16px 0':'4px 0 16px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer',display:'flex',flexDirection:'column',gap:10}}>
           <div style={{display:'flex',alignItems:'center',gap:8}}>
             <svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true" style={{flexShrink:0,overflow:'visible'}}>
               <g transform="scale(0.46)">{SKETCH_TRAIT[k]?<SketchTraitIcon id={k} inkOnly wine={col} ink={ink}/>:<_DnaTraitSketch id={k} ink={ink}/>}</g>
             </svg>
-            <span style={{fontSize:12,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase',flex:1}}>{A.name}</span>
+            <span style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',flex:1}}>{A.name}</span>
+            <span data-testid="dna-step" style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.1,whiteSpace:'nowrap'}}>{label}</span>
             <Icon n="chevron" sz={13} col={T.mid}/>
           </div>
           <_DnaScale axis={k} v={v} col={col} T={T} step={step}/>
-          <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.45}}><b style={{color:T.ink}}>{label}.</b> {(m=>m.charAt(0).toUpperCase()+m.slice(1))(meaning.replace(/^[^:]+:\s*/,''))}{sg&&<> <span style={{color:T.green,fontWeight:700}}>{sg.text} Shapes your match.</span></>}</div>
+          <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45}}>{(m=>m.charAt(0).toUpperCase()+m.slice(1))(meaning.replace(/^[^:]+:\s*/,''))}{sg&&<> <span style={{color:T.green,fontWeight:700}}>{sg.text} Shapes your match.</span></>}</div>
         </div>
       </div>; })}
   </div>;
@@ -592,7 +595,7 @@ function WineDNAScreen({nav,back,showPro}){
   // we know them, the journey and history). An iPad, and anything that asks for 'all' (the tests,
   // the website's demos), shows every section at once, as before.
   const DNA_VIEWS=[['taste','Your taste'],['buy','What to buy'],['know','How we know']];
-  const VIEW_OF={portrait:'taste',flavours:'taste',words:'taste',written:'taste',rules:'buy',scripts:'buy',house:'buy',value:'buy',explore:'buy',moves:'know',knows:'know',journey:'know',history:'know'};
+  const VIEW_OF={portrait:'taste',flavours:'taste',words:'taste',written:'taste',rules:'buy',scripts:'taste',house:'buy',value:'buy',explore:'buy',moves:'know',knows:'know',journey:'know',history:'know'};
   const allViews=wide||(typeof window!=='undefined'&&window.VINTEREST_DNA_VIEW==='all');
   const [view,setViewState]=React.useState(()=>Device.dnaView());
   const setView=v=>{ Motion.tick('light'); Device.setDnaView(v); setViewState(v); };
@@ -976,14 +979,15 @@ function WineDNAScreen({nav,back,showPro}){
         </div>}
         <SH label="Your WineDNA"/>
         {/* ── Synthesis Card ── */}
-        <Card style={{padding:0,overflow:'hidden'}}>
+        {/* No card round the tab (Carey, 26 Dec 2026: the box crammed the scales in and wasted the screen's width). */}
+        <div data-testid="dna-body">
 
           {/* Type-distribution bar */}
           <div style={{height:5,display:'flex'}}>
             {typeStats.filter(ts=>ts.pct>0).map(ts=><div key={ts.key} style={{width:`${ts.pct}%`,background:ts.col}}/>)}
           </div>
 
-          <div style={{padding:'14px 16px 16px',display:'flex',flexDirection:'column',gap:12}}>
+          <div style={{padding:'14px 0 16px',display:'flex',flexDirection:'column',gap:12}}>
 
             {/* Type tabs — base four always shown (greyed out + toast if unscanned, matching Home); Orange/Dessert/Fortified only appear, on a second row, once scanned */}
             <div style={{position:'relative'}}>
@@ -1019,9 +1023,11 @@ function WineDNAScreen({nav,back,showPro}){
                 {Wrapped.ready()&&<div role="button" tabIndex={0} data-testid="dna-wrapped-link" onClick={()=>nav('wrapped')} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); nav('wrapped'); } }}
                   style={{fontSize:14,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:-4}}>Share your {Wrapped.year()} in wine →</div>}
                 {(thin=>thin&&<div data-testid="dna-thin" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:-6}}>{thin}</div>)(WineDNA.thin(t))}
-                {!allViews&&<div role="tablist" aria-label="WineDNA views" data-testid="dna-views" style={{display:'flex',borderBottom:`1px solid ${T.line}`,margin:'2px -16px 0',padding:'0 16px'}}>
-                  {DNA_VIEWS.map(([k,lab])=>{ const on=view===k; return <div key={k} role="tab" aria-selected={on} tabIndex={0} data-testid={'dna-view-'+k} onClick={()=>setView(k)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setView(k); } }}
-                    style={{flex:1,textAlign:'center',padding:'10px 2px 9px',cursor:'pointer',fontSize:'13px',fontWeight:500,letterSpacing:'0.03em',textTransform:'uppercase',fontFamily:C.P,color:on?T.ink:T.mid,borderBottom:`2px solid ${on?t.col:'transparent'}`,marginBottom:-1,whiteSpace:'nowrap'}}>{lab}</div>; })}
+                {/* The three views as one bordered control that stays at the top as the page scrolls (Carey, 26 Dec 2026:
+                    as plain words on a hairline they blended into the page and people didn't know they were there). */}
+                {!allViews&&<div role="tablist" aria-label="WineDNA views" data-testid="dna-views" style={{position:'sticky',top:0,zIndex:3,display:'flex',background:T.bg,border:`1px solid ${T.dark?'rgba(255,255,255,0.42)':'rgba(26,20,22,0.45)'}`,margin:'4px 0 2px'}}>
+                  {DNA_VIEWS.map(([k,lab],i)=>{ const on=view===k, c=T.lift(t.col); return <div key={k} role="tab" aria-selected={on} tabIndex={0} data-testid={'dna-view-'+k} onClick={()=>{ Motion.tick('light'); setView(k); }} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setView(k); } }}
+                    style={{flex:1,textAlign:'center',padding:'12px 2px 11px',cursor:'pointer',fontSize:'12px',fontWeight:on?600:500,letterSpacing:'0.06em',textTransform:'uppercase',fontFamily:C.P,color:T.ink,opacity:on?1:0.72,background:on?_alpha(c,T.dark?0.34:0.16):'transparent',boxShadow:on?`inset 0 -3px 0 ${c}`:'none',borderLeft:i?`1px solid ${T.dark?'rgba(255,255,255,0.25)':'rgba(26,20,22,0.25)'}`:'none',whiteSpace:'nowrap'}}>{lab}</div>; })}
                 </div>}
                 {/* Every section folds to one line under its header (CSH), remembered on the phone (Device.dnaCollapsed). */}
                 {inView('rules')&&(()=>{ const rules=WineDNA.rules(t,t.explore); return rules.length>0&&<>
@@ -1131,7 +1137,7 @@ function WineDNAScreen({nav,back,showPro}){
               </>
             )}
           </div>
-        </Card>
+        </div>
 
         {wide?<>{tablet}</>:<div data-rise="" key={allViews?'all':view} style={{display:'flex',flexDirection:'column',gap:12}}>{['written','house','value','explore','knows','journey','history'].filter(k=>inView(k)).map(k=><React.Fragment key={k}>{S[k]}</React.Fragment>)}</div>}
 

@@ -189,20 +189,23 @@ test('WineDNA is three views on a phone, each holding its own sections; a link t
   await expect(tabs.getByRole('tab')).toHaveText(['Your taste', 'What to buy', 'How we know']);
   await expect(page.getByTestId('dna-view-taste')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('[data-section="portrait"]')).toBeVisible();
+  await expect(page.locator('[data-section="scripts"]')).toBeVisible(); // the script sits under the portrait it's written from
   await expect(page.locator('[data-section="rules"]')).toHaveCount(0);
+  // The tabs are a bordered control that stays at the top as the page scrolls.
+  expect(await page.getByTestId('dna-views').evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
   await page.getByTestId('dna-view-buy').click();
   await expect(page.locator('[data-section="rules"]')).toBeVisible();
-  await expect(page.locator('[data-section="scripts"]')).toBeVisible();
+  await expect(page.locator('[data-section="scripts"]')).toHaveCount(0);
   await expect(page.locator('[data-section="portrait"]')).toHaveCount(0);
   await page.getByTestId('dna-view-know').click();
   await expect(page.locator('[data-section="history"]')).toBeVisible();
   await expect(page.locator('[data-section="rules"]')).toHaveCount(0);
-  // The view is remembered, and Home's link to the script lands on What to buy.
+  // The view is remembered, and Home's link to the script lands on Your taste.
   await page.reload();
   await expect(page.getByTestId('dna-view-know')).toHaveAttribute('aria-selected', 'true');
   await page.evaluate(() => { UserPrefs.openDNA('red', 'scripts'); });
   await page.goto(`${BASE}/#home`); await page.evaluate(() => { UserPrefs.openDNA('red', 'scripts'); location.hash = '#profile'; });
-  await expect(page.getByTestId('dna-view-buy')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('dna-view-taste')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('[data-section="scripts"]')).toBeVisible();
 });
 
