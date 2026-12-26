@@ -59,6 +59,13 @@ const GinMatch = (() => {
       return Math.round(100 * (0.5 * dir + 0.3 * near + 0.2 * (0.5 * st + 0.5 * bots)));
     },
     /* The axes that define a gin, strongest first. */
+    /* A drink that isn't a gin (a cocktail off a bar's menu): flavour only, which way it leans and how strongly,
+       since it has no style or botanicals of its own to count. The same scale as fit. */
+    fitDrink(pal, d) {
+      const pv = vec(pal), dv = vec(d), dir = (1 + cosine(centre(pv), centre(dv))) / 2;
+      const dist = Math.sqrt(pv.reduce((t, x, i) => t + (x - dv[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 13);
+      return Math.round(100 * (0.62 * dir + 0.38 * near));
+    },
     signature(g, n = 2) { const p = g.profile || {}; return [...GIN_AXES].sort((a, b) => (p[b.id] || 0) - (p[a.id] || 0)).slice(0, n); },
     tint(g) { return M.signature(g, 1)[0].color; },
     /* Why two gins are close: the axes both are strong on. */

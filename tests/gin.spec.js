@@ -1185,3 +1185,46 @@ test('Another round gives new questions on the same screen, until the course is 
   await expect(page.getByTestId('gin-quiz-done')).toContainText('5 of 5 right'); await expect(page.getByTestId('gin-quiz-again')).toHaveCount(0);
   await expect(page.getByTestId('gin-quiz-mastered')).toBeVisible();
 });
+
+test('a bar menu\'s gin cocktails are ranked on the drink in the glass, beside its gins', async ({ page }) => {
+  const items = [["Hendrick's", '$12', 'hendricks'], ['Tanqueray', '$10', 'tanqueray']].map(([raw, price, id]) => ({ raw, price, gin: GIN(id), known: true }));
+  const drink = (name, price, ingredients, profile, sweet, strength, note, extra = {}) => ({ name, price, ingredients, gin: null, ginId: null, profile: { juniper: 0, citrus: 0, fruit: 0, berry: 0, floral: 0, green: 0, herbal: 0, savoury: 0, earthy: 0, spice: 0, ...profile }, sweet, strength, note, ...extra });
+  const cocktails = [drink('Negroni', '$18', ['Gin', 'Campari', 'Sweet vermouth'], { juniper: 4, citrus: 4, herbal: 7, earthy: 7 }, 4, 'strong', 'Bitter orange and herbs.'),
+    drink('Garden Cooler', '$16', ["Hendrick's", 'Cucumber', 'Elderflower', 'Soda'], { green: 8, floral: 8, citrus: 4, juniper: 3 }, 3, 'light', 'Cool cucumber and elderflower.', { gin: "Hendrick's", ginId: 'hendricks' }),
+    drink('Bramble', '$17', ['Gin', 'Lemon', 'Crème de mûre'], { citrus: 6, berry: 8, juniper: 3 }, 6, 'medium', 'Lemon under blackberry.')];
+  // Someone who rates floral, green gins highest.
+  const { calls, errors } = await open(page, { at: 'scan/menu', api: { menu: { items, cocktails } }, state: stateOf(['hendricks', 'roku'], { hendricks: 5, roku: 4.8, 'the-botanist': 4.6, tanqueray: 1.5 }) });
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  await expect(page.getByTestId('gin-menu-count')).toHaveText('2 gins · 3 cocktails');
+  // Gins first, as before; cocktails are a tap away.
+  await expect(page.getByTestId('gin-best')).toBeVisible(); await expect(page.getByTestId('gin-menu-row')).toHaveCount(2);
+  await page.getByTestId('gin-menu-tab-cocktails').click();
+  await expect(page.getByTestId('gin-cocktail-row')).toHaveCount(3);
+  // The floral, green one leads for this drinker, though the Negroni was printed first; each says what it leans to.
+  const names = await page.getByTestId('gin-cocktail-row').locator('.row-name').allInnerTexts();
+  expect(names[0].toUpperCase()).toBe('GARDEN COOLER'); expect(names.map((n) => n.toUpperCase()).sort()).toEqual(['BRAMBLE', 'GARDEN COOLER', 'NEGRONI']);
+  const scores = (await page.getByTestId('gin-cocktail-row').locator('.score').allTextContents()).map((t) => parseInt(t, 10));
+  expect(scores[0]).toBeGreaterThan(scores[2] + 15); expect([...scores].sort((a, b) => b - a)).toEqual(scores);
+  await expect(page.getByTestId('gin-best-cocktail')).toContainText('Garden Cooler'); await expect(page.getByTestId('gin-best-cocktail')).toContainText("Made with Hendrick's");
+  await expect(page.getByTestId('gin-cocktail-row').first()).toContainText('Cucumber'); await expect(page.getByTestId('gin-cocktail-row').first()).toContainText('You rated its gin 5.0');
+  await expect(page.getByTestId('gin-cocktail-row').filter({ hasText: 'Negroni' })).toContainText('Strong');
+  // In the mood for berry tonight: the Bramble comes first.
+  await page.getByRole('button', { name: 'Berry' }).click();
+  expect((await page.getByTestId('gin-cocktail-row').locator('.row-name').first().innerText()).toUpperCase()).toBe('BRAMBLE');
+  // A cocktail's named gin opens that gin.
+  await page.getByRole('button', { name: 'Berry' }).click();
+  await page.getByTestId('gin-cocktail-row').first().getByRole('button', { name: "Open Hendrick's" }).click(); await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's");
+  expect(real(errors)).toEqual([]);
+});
+
+test('a cocktail list with no gins on it opens on its cocktails, and a menu with neither says so', async ({ page }) => {
+  const c = { name: 'Gimlet', price: '$15', ingredients: ['Gin', 'Lime cordial'], gin: null, ginId: null, profile: { juniper: 5, citrus: 8 }, sweet: 4, strength: 'strong', note: 'Sharp lime.' };
+  await open(page, { at: 'scan/menu', api: { menu: { items: [], cocktails: [c] } } });
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  await expect(page.getByTestId('gin-best-cocktail')).toContainText('Gimlet'); await expect(page.getByTestId('gin-menu-count')).toHaveText('1 cocktail');
+  await expect(page.getByTestId('gin-menu-tab-gins')).toHaveCount(0); // nothing to switch to
+  await expect(page.getByTestId('gin-cocktail-row').locator('.score')).toHaveCount(0); // no ratings yet: listed, not scored
+  await open(page, { at: 'scan/menu', api: { menu: { items: [], cocktails: [] } } });
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  await expect(page.getByTestId('gin-menu')).toContainText('No gins or gin cocktails found');
+});

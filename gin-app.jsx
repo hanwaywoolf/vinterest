@@ -19,7 +19,7 @@ function GinApp() {
   const [aged, setAged] = React.useState(() => window.GIN_AGE === 'off' || GinDevice.get('gin_age_ok') === '1');
   const [, bump] = React.useReducer((n) => n + 1, 0);
   const [toastText, setToast] = React.useState(''), toastTimer = React.useRef(null);
-  const [state, setState] = React.useState({ query: '', style: 'All', flavour: null, seed: null, found: null, menu: null, shelfScan: null, mood: [] });
+  const [state, setState] = React.useState({ query: '', style: 'All', flavour: null, seed: null, found: null, menu: null, cocktails: null, menuTab: null, shelfScan: null, mood: [] });
   const setUi = (patch) => setState((s) => ({ ...s, ...patch }));
   const toast = (t) => { setToast(t); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(''), 2600); };
   const ui = { ...state, toast };
@@ -43,7 +43,11 @@ function GinApp() {
   // and #/demo/menu opens a bar's list as the menu reader would have read it.
   if (GIN_DEMO && root === 'scan') { root = 'story'; a = 'empress-1908'; } // a bottle worth looking at, and a high match for the sample drinker
   React.useEffect(() => { if (GIN_DEMO && route === 'demo/menu') { const list = [['Silent Pool', '$15', 'silent-pool'], ["Hendrick's", '$12', 'hendricks'], ['Monkey 47', '$16', 'monkey-47'], ['Empress 1908', '$14', 'empress-1908'], ['Tanqueray', '$10', 'tanqueray'], ['Opihr', '$13', 'opihr'], ['Caorunn', '$13', 'caorunn']];
-    setUi({ menu: list.map(([raw, price, id]) => ({ raw, price, gin: GinCatalogue.get(id), known: true })), mood: [] }); go('menu', true); } }, [route]);
+    const drinks = [['Bramble', '$17', ['Gin', 'Lemon', 'Crème de mûre'], null, { citrus: 6, berry: 8, juniper: 3, floral: 1 }, 6, 'medium', 'Sharp lemon under a pour of blackberry.'], ['Southside', '$16', ['Hendrick\'s', 'Mint', 'Lime'], 'hendricks', { citrus: 6, green: 8, floral: 4, juniper: 3 }, 3, 'medium', 'Cool mint and lime, clean and bright.'],
+      ['Negroni', '$18', ['Gin', 'Campari', 'Sweet vermouth'], null, { juniper: 4, citrus: 4, herbal: 7, earthy: 7, spice: 3 }, 4, 'strong', 'Bitter orange and herbs, stirred and strong.'], ['French 75', '$19', ['Gin', 'Lemon', 'Champagne'], null, { citrus: 8, floral: 4, juniper: 3, fruit: 3 }, 3, 'light', 'Lemon and bubbles: light and dry.'],
+      ['Clover Club', '$17', ['Gin', 'Raspberry', 'Lemon', 'Egg white'], null, { berry: 7, citrus: 6, floral: 3, juniper: 3 }, 5, 'medium', 'Raspberry and lemon with a silky top.']];
+    setUi({ menu: list.map(([raw, price, id]) => ({ raw, price, gin: GinCatalogue.get(id), known: true })), menuTab: null, mood: [],
+      cocktails: drinks.map(([name, price, ingredients, ginId, profile, sweet, strength, note]) => ({ name, price, ingredients, ginId, gin: ginId ? GinCatalogue.get(ginId).name : null, profile, sweet, strength, note })) }); go('menu', true); } }, [route]);
   // The first cut's Match tab is part of Discover now.
   if (root === 'match') root = 'discover';
   document.body.dataset.route = root || 'home';

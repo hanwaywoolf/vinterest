@@ -76,7 +76,9 @@ const GinCloud = (() => {
         if (j.shared) this.sync(true); return !!j.shared; } catch (e) { return false; }
     },
     async shelf(image) { const j = await read({ op: 'shelf', image }); if ((j.items || []).some((it) => it.shared)) this.sync(true); return { items: (j.items || []).map((it) => ({ ...it, gin: fix(it.gin), read: it.gin, via: 'shelf' })), unread: j.unread || 0 }; },
-    async menu(image) { const j = await read({ op: 'menu', image }); return (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })); },
+    /* A bar's menu: {items: its gins, cocktails: its gin cocktails}. A cocktail is kept only with a name and a flavour to rank it by. */
+    async menu(image) { const j = await read({ op: 'menu', image });
+      return { items: (j.items || []).map((it) => ({ ...it, gin: fix(it.gin) })), cocktails: (Array.isArray(j.cocktails) ? j.cocktails : []).filter((c) => c && c.name && c.profile).slice(0, 20) }; },
     async search(query) { const j = await read({ op: 'search', query }); return { ...j, gin: fix(j.gin), read: j.gin, via: 'search' }; },
     async barcode(code) { const j = await read({ op: 'barcode', code }); if (!j.gin) return null; if (j.shared) this.sync(true); const gin = fix(j.gin); if (j.image && !gin.image) gin.image = j.image; return { ...j, gin, read: j.gin, via: 'barcode', barcode: code }; },
   };

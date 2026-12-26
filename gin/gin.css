@@ -909,3 +909,10 @@ p, .lede, .sec-lede, .muted { text-wrap: pretty; }
 .row .score { background: none; border: 0; padding: 0 2px 0 8px; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 26px; line-height: 1; min-width: 62px; text-align: right; letter-spacing: -.01em; }
 .row .score small { font-size: 12px; vertical-align: 10px; margin-left: 2px; opacity: .85; }
 .row .score i { font-size: 9.5px; letter-spacing: .16em; margin-top: 5px; opacity: .7; }
+
+/* Cocktails on a bar's menu (GinMenu): a glass for the kind of drink, in the colour of the flavour it leads with. */
+.cocktail-glass { width: 100%; height: auto; max-width: 96px; display: block; }
+.best-art .cocktail-glass { width: 96px; }
+.cocktail-row .row-art { display: grid; place-items: center; padding: 8px; }
+.cocktail-row .row-art .cocktail-glass { width: 38px; }
+.cocktail-row span.row-link { visibility: hidden; }

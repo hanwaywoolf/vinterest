@@ -46,6 +46,21 @@ scene finished and waits. Each gin's story plays by itself once (`gin_story_seen
 on the gin's screen plays it again. A shelf scan adds several gins at once, so it plays none; each plays when that gin
 is first rated. Tests turn it off (`window.GIN_STORY = 'off'`) unless they test it.
 
+## Cocktails on a bar's menu
+
+A menu scan reads two things (`prompts/gin-menu.txt`): the gins offered as a pour, and every cocktail made with gin
+(Carey, 27 Dec 2026: at a bar people shoot the cocktail list as often as the gin list; until then a cocktail was
+skipped unless it named its gin, and then only the gin was listed). A cocktail comes back with its name and price as
+printed, what is in it, the gin the menu names for it (matched to the catalogue when it is one), how strong it drinks,
+a line on its taste, and a profile on the ten flavours of **the drink in the glass**, not its gin: a Negroni is bitter
+and herbal, a Bramble berry and citrus. The Worker cleans each one (`ginCocktail`), at most twenty.
+
+The result screen (`GinMenu`) has two lists when the menu has both, Gins and Cocktails, each ranked for the drinker
+and each with its own "Order this". A cocktail is scored on flavour alone (`GinMatch.fitDrink`: which way it leans
+and how strongly), since it has no style or botanicals of its own; the mood chips re-rank both lists. It is one
+reading of one photo, so it costs what a menu scan cost before. The profile is the model's judgement of a mixed
+drink and has not been checked against real menus at any scale: watch it.
+
 ## Shelf scanning
 
 The camera's second mode (Bottle, Shelf, Barcode, Menu; Carey, 22 Dec 2026): one photo of a home shelf or back bar.
