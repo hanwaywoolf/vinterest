@@ -32,13 +32,13 @@ const SHOTS = [
   { id: 'match', title: 'Your next favourite gin is one <b>scan</b> away.', sub: 'Scan, rate and match your gin.', hash: 'gin/roku' },
   { id: 'story', title: 'See how it fits <b>your</b> taste.', sub: "Your flavours laid over the gin's, with a match out of 100.", story: 'flavour', gin: 'caorunn' },
   { id: 'menu', title: 'The best gin on any <b>bar menu</b>.', sub: 'One photo of the list. Your top match comes first.', menu: true },
-  { id: 'shelf', title: 'Your shelf, <b>bottle by bottle</b>.', sub: "Rate each to a tenth of a star and track what's left.", hash: 'shelf' },
+  { id: 'shelf', title: 'Your shelf, <b>bottle by bottle</b>.', sub: "What you own, what's running low and the flavour you're missing.", hash: 'shelf' },
   { id: 'dna', title: 'Your GinDNA, from <b>your</b> ratings.', sub: 'What to look for on a label, and what to pour with it.', hash: 'dna' },
   { id: 'serve', title: 'The perfect <b>serve</b>, every time.', sub: 'Garnish, mixer, glass and ratio for every gin.', story: 'serve', gin: 'hendricks' },
-  { id: 'wheel', title: 'Ten flavours. <b>One wheel</b>.', sub: 'Every botanical beside the flavour it gives.', hash: 'learn/guide', wheel: 'floral' },
+  { id: 'wheel', title: '34 botanicals. <b>One wheel</b>.', sub: 'Each one beside the one of ten flavours it gives.', hash: 'learn/guide', wheel: 'floral' },
   { id: 'discover', title: 'Find gins like the ones you <b>love</b>.', sub: 'Tap a bottle you own to see what tastes most like it.', hash: 'discover' },
   { id: 'learn', title: 'From curious to <b>Master Distiller</b>.', sub: 'Short courses and quizzes on flavours, styles and serves.', hash: 'learn/c/flavours' },
-  { id: 'home', title: 'Everything gin, in <b>one place</b>.', sub: 'Your best match, your shelf and your taste, the moment you open it.', hash: '' },
+  { id: 'home', title: 'Everything gin, in <b>one place</b>.', sub: 'It always knows the next thing worth doing: rate, scan or learn.', hash: '' },
 ];
 // The app as each device shows it (CSS pixels and scale), and the finished picture (CSS pixels at 3x or 2x).
 const DEVICES = [
@@ -62,7 +62,7 @@ async function capture(dev) {
   const context = await browser.newContext({ viewport: { width: dev.app.width, height: dev.app.height }, deviceScaleFactor: dev.app.scale, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
   await context.addInitScript((state) => {
     window.GIN_AGE = 'off';
-    if (!sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); localStorage.setItem('gin_state_v1', JSON.stringify(state)); localStorage.setItem('gin_country', 'GB'); }
+    if (!sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); localStorage.setItem('gin_state_v1', JSON.stringify(state)); localStorage.setItem('gin_country', 'GB'); localStorage.setItem('gin_dna_seen', '1'); }
   }, STATE);
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.fulfill({ contentType: 'text/plain', body: '' }));
   await context.route('**/gin-api', (route) => { const b = JSON.parse(route.request().postData() || '{}');
