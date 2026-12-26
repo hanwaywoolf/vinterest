@@ -1030,9 +1030,18 @@ test('the website: the store\'s headline, the real app live in its phones, prici
   await page.locator('#faq summary').first().click(); await expect(page.locator('#faq details').first()).toContainText('No. It tells you about gins');
   await expect(page.locator('#get')).toContainText('Coming soon to iPhone'); expect((await page.content()).toLowerCase()).not.toContain('ipad');
   await expect(page.locator('footer')).toContainText('Vinterest.app Limited'); await expect(page.locator('footer a[href="/gin/#/privacy"]')).toHaveCount(1);
+  // On a phone the page is one column and nothing spills sideways.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(errors).toEqual([]);
+});
+
+test('the website\'s phones show themselves off: one reads down its screen, the wheel turns, and a touch hands it over', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('http://localhost:4173/ginterest/');
   // The phones show themselves off while on screen: one reads down its screen, the wheel turns and opens a botanical.
   // (Jumping there at once: the page's own smooth scrolling can be cut short by the next step of a test.)
-  await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => document.querySelector('#match').scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(() => page.locator('#match iframe').evaluate((f) => f.contentWindow.scrollY), { timeout: 15000 }).toBeGreaterThan(120);
   await page.evaluate(() => document.querySelector('#learn').scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -1045,10 +1054,6 @@ test('the website: the store\'s headline, the real app live in its phones, prici
   await page.frameLocator('#shelf .phone.live iframe').getByTestId('gin-shelf-tools').dispatchEvent('pointerdown');
   const held = await page.locator('#shelf iframe').evaluate((f) => f.contentWindow.scrollY); await page.waitForTimeout(1200);
   expect(await page.locator('#shelf iframe').evaluate((f) => f.contentWindow.scrollY)).toBe(held);
-  // On a phone the page is one column and nothing spills sideways.
-  await page.setViewportSize({ width: 390, height: 844 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  expect(errors).toEqual([]);
 });
 
 test('the demo the website shows keeps to memory: it never touches a real shelf on the device, and never calls the server', async ({ page }) => {
