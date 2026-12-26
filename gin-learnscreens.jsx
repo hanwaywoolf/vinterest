@@ -60,9 +60,12 @@ function GinCourse({ id, go, back }) {
 
 function GinQuiz({ id, go, back }) {
   const c = GinLearn.course(id);
-  const [qs] = React.useState(() => GinLearn.round(id));
+  const [qs, setQs] = React.useState(() => GinLearn.round(id));
   const [i, setI] = React.useState(0), [pick, setPick] = React.useState(null), [res, setRes] = React.useState(null), [score, setScore] = React.useState({ right: 0, xp: 0 });
   const before = React.useRef(GinLearn.level());
+  // Another round: new questions on this same screen. (It used to ask to open the address it was already on, which
+  // does nothing, so the button looked dead.)
+  const again = () => { before.current = GinLearn.level(); setQs(GinLearn.round(id)); setI(0); setPick(null); setRes(null); setScore({ right: 0, xp: 0 }); };
   if (!c) return <div><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header><p className="pad muted">That quiz isn't here.</p></div>;
   if (!qs.length) return <div data-testid="gin-quiz"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header>
     <div className="pad-x"><h1 className="d-name">{c.title}</h1><p className="lede">You've answered every question right. Mastered.</p><button className="btn ghost" onClick={() => go('learn')}>Back to Learn</button></div></div>;
@@ -71,7 +74,8 @@ function GinQuiz({ id, go, back }) {
       <div className="pad-x center"><div className="eyebrow">{c.title}</div><h1 className="d-name">{score.right} of {qs.length} right</h1><p className="lede">+{score.xp} XP</p>
         {up && <div className="card level-up" data-testid="gin-level-up"><div className="card-h">New level</div><b className="level-name">{lv.name}</b></div>}
         <div className="card level-card wide-card"><div className="level-row"><b className="level-name">{lv.name}</b><span className="muted small">{lv.xp} XP</span></div><GinBar pct={lv.pct}/></div>
-        <div className="hero-ctas"><button className="btn primary" onClick={() => go('learn/q/' + id, true)}>Another round</button><button className="btn ghost" onClick={() => go('learn', true)}>Back to Learn</button></div></div></div>; }
+        <div className="hero-ctas">{GinLearn.round(id).length > 0 && <button className="btn primary" data-testid="gin-quiz-again" onClick={again}>Another round</button>}<button className={'btn ' + (GinLearn.round(id).length ? 'ghost' : 'primary')} onClick={() => go('learn', true)}>Back to Learn</button></div>
+        {!GinLearn.round(id).length && <p className="muted small" data-testid="gin-quiz-mastered">You've answered every question in this course right.</p>}</div></div>; }
   const q = qs[i];
   const choose = (k) => { if (res) return; setPick(k); const r = GinLearn.answer(q, k); setRes(r); setScore((s) => ({ right: s.right + (r.right ? 1 : 0), xp: s.xp + r.xp })); };
   return <div data-testid="gin-quiz"><header className="top"><button className="icon-btn" onClick={back} aria-label="Close">✕</button><span className="muted small">{c.title} · {i + 1} of {qs.length}</span></header>
