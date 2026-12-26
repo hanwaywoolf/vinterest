@@ -160,6 +160,41 @@ test('a hard-to-read label asks "Is this it?" before anything is saved', async (
   expect(names).toEqual(['Clos Test Priorat']);
 });
 
+// A user's bottle was saved as "Tony Bish Fat & Sassy Chardonnay (different vintage)": the label reader's
+// second guess is free text and a tap used it raw as the name (Carey, 26 Dec 2026).
+test('"Is this it?": the second guess is never used raw: a note about the vintage offers the year, not a new name', async ({ context, page }) => {
+  const FAT = { ...PRIORAT, name: 'Fat & Sassy Chardonnay', producer: 'Tony Bish', vintage: 2013, type: 'white', region: "Hawke's Bay", country: 'New Zealand', grapes: ['Chardonnay'], confidence: 'medium',
+    alternative: 'Tony Bish Fat & Sassy Chardonnay (different vintage)' };
+  await setup(context, page, { label: FAT });
+  await page.goto(`${BASE}/?demo=1#camera`);
+  const alt = await page.evaluate((w) => {
+    const a = (x) => ScanFlow.alternative({ ...w, alternative: x });
+    return { note: a('Tony Bish Fat & Sassy Chardonnay (different vintage)'), year: a('Fat & Sassy Chardonnay 2015'), same: a('Tony Bish Fat & Sassy Chardonnay'), none: a(''),
+      other: a('possibly Tony Bish Golden Egg Chardonnay 2014 (similar label)'), elsewhere: a('Kumeu River Estate Chardonnay'),
+      plain: [WineDNA.plainName('Fat & Sassy Chardonnay (different vintage)'), WineDNA.plainName('Dom Pérignon (Magnum)'), WineDNA.shownName({ name: 'Fat & Sassy Chardonnay (vintage unclear)', vintage: 2013 })],
+      sameWine: WineHistory.same({ name: 'Fat & Sassy Chardonnay (different vintage)', producer: 'Tony Bish', vintage: 2013 }, { name: 'Fat & Sassy Chardonnay', producer: 'Tony Bish', vintage: 2013 }) };
+  }, FAT);
+  expect(alt.note).toEqual({ kind: 'year', label: "It's a different year" });
+  expect(alt.year).toMatchObject({ kind: 'vintage', vintage: 2015, label: "It's the 2015", patch: { vintage: 2015 } });
+  expect(alt.same).toBeNull(); expect(alt.none).toBeNull();
+  expect(alt.other).toMatchObject({ kind: 'wine', name: 'Tony Bish Golden Egg Chardonnay', vintage: 2014, patch: { name: 'Tony Bish Golden Egg Chardonnay', producer: 'Tony Bish', vintage: 2014 } });
+  expect(alt.elsewhere).toMatchObject({ kind: 'wine', name: 'Kumeu River Estate Chardonnay', patch: { producer: '' } });
+  expect(alt.plain).toEqual(['Fat & Sassy Chardonnay', 'Dom Pérignon (Magnum)', 'Fat & Sassy Chardonnay']);
+  expect(alt.sameWine).toBe(true);
+  // On the screen: the button offers a different year, opens the sheet on the vintage, and the name is untouched.
+  await page.getByTestId('scan-file').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
+  const root = page.locator('#root');
+  await expect(root).toContainText('Is this the right wine?');
+  await expect(root).not.toContainText('(different vintage)');
+  await page.getByTestId('confirm-alt').getByText("It's a different year").click();
+  const year = page.getByLabel('Vintage');
+  await expect(year).toBeFocused();
+  await year.fill('2015');
+  await page.getByText('Save', { exact: true }).click();
+  const saved = (await history(page)).filter((w) => /Sassy/.test(w.name)).map((w) => [w.name, w.vintage]);
+  expect(saved).toEqual([['Fat & Sassy Chardonnay', 2015]]);
+});
+
 test('a rescan under a new name lands on the saved entry, and Save for later is a shelf check', async ({ context, page }) => {
   await setup(context, page, { label: { ...PRIORAT, name: 'Clos Test Priorat Garnacha' } });
   await page.goto(`${BASE}/?demo=1#home`);

@@ -125,6 +125,32 @@ const ScanFlow = {
     this.STABLE_FIELDS.forEach(k=>{ const v=existing[k]; if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)) kept[k]=v; });
     return {wine:{...wine,...kept,name:existing.name,vintage:existing.vintage},existing};
   },
+  /* The second guess on "Is this it?" (the label reader's `alternative`), made safe to act on. It is
+     free text, and once came back as "Tony Bish Fat & Sassy Chardonnay (different vintage)", which a
+     tap then saved as the wine's name. So it is read here, never used raw:
+     - a note in brackets, a lead-in ("possibly", "or") and a year are taken out of the name;
+     - if what's left is the same wine as the reading, it isn't another wine: with a year of its own
+       it offers that year ({kind:'vintage'}), with a note about the vintage it offers to change the
+       year ({kind:'year'}, which opens the edit sheet), otherwise nothing;
+     - only a different wine is {kind:'wine'}, with its name, its year when it gave one, and the
+       producer kept when the name still holds it. */
+  alternative(wine){
+    const raw=String(wine&&wine.alternative||'').trim(); if(!raw) return null;
+    const noted=/\b(vintage|year)\b/i.test(raw);
+    let name=raw.replace(/\([^)]*\)/g,' ').replace(/^\s*(?:or|possibly|perhaps|maybe|likely|could be|it could be)\b[\s:,]*/i,'');
+    const ym=name.match(/\b(19[5-9]\d|20[0-4]\d)\b/), year=ym?Number(ym[1]):null;
+    if(ym) name=name.replace(ym[0],' ');
+    name=name.replace(/\b(?:different|another|other|older|newer|earlier|later|unknown)\s+(?:vintage|year)\b/gi,' ').replace(/\s{2,}/g,' ').replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g,'').trim();
+    const sq=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+    const n=sq(name), w=sq(WineDNA.plainName(wine.name)), p=sq(wine.producer);
+    const same=!n||n===w||n===p+w||n===w+p||(w.length>=6&&(n===w||(p&&n.replace(p,'')===w.replace(p,''))));
+    if(same){
+      if(year&&String(year)!==String(wine.vintage||'')) return {kind:'vintage',vintage:year,label:`It's the ${year}`,patch:{vintage:year}};
+      return noted?{kind:'year',label:"It's a different year"}:null;
+    }
+    const keeps=p&&n.includes(p);
+    return {kind:'wine',name,vintage:year,label:`It's ${name}${year?' '+year:''}`,patch:{name,producer:keeps?wine.producer:'',...(year?{vintage:year}:{})}};
+  },
   /* Only a label Claude couldn't read clearly is worth a "Is this it?" check. */
   needsConfirm(wine,source){
     return source!=='list'&&!!wine&&(wine.confidence==='low'||wine.confidence==='medium');

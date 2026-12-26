@@ -69,8 +69,8 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
 
   const [shared,setShared]=React.useState(false);
   function shareWine(){
-    const title=wine?.name||(wine?.vintage?wine.name+' '+wine.vintage:'Wine on Vinterest');
-    const text=`${wine?.name||''}${wine?.vintage?' '+wine.vintage:''} · ${[wine?.region,wine?.country].filter(Boolean).join(', ')}`;
+    const title=(wine&&WineDNA.plainName(wine.name))||'Wine on Vinterest';
+    const text=`${wine?WineDNA.nameYear(wine):''} · ${[wine?.region,wine?.country].filter(Boolean).join(', ')}`;
     if(navigator.share){
       navigator.share({title,text,url:window.location.href}).catch(()=>{});
     } else {
@@ -114,7 +114,7 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
         {/* Name, vintage and place use the full width; the type pill carries the wine's colour. */}
         <div style={{marginBottom:14}}>
           <div>
-            <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15}}>{wine?.name||'Château Margaux'}</div>
+            <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15}}>{wine?WineDNA.shownName(wine):''}</div>
             <div style={{fontSize:16,color:T.mid,fontFamily:C.P,marginTop:3}}>{wine?<>{wine.vintage||'NV'}{(wine.region||wine.country)&&<> · {Regions.wineFlag(wine)&&<span role="img" aria-label={wine.country||'Country'} style={{fontSize:'17px',marginRight:5,verticalAlign:'-1px'}}>{Regions.wineFlag(wine)}</span>}{[wine.region!==wine.country?wine.region:null,wine.country].filter(Boolean).join(', ')}</>}</>:'2018 · Bordeaux, France'}</div>
             {(()=>{ const had=wine&&(WineHistory.find(wine)||wine).where_had; return had?<div data-where-had style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:2}}>Had at {had}</div>:null; })()}
             <div style={{display:'flex',gap:5,marginTop:8,flexWrap:'wrap',alignItems:'center'}}>{(()=>{ const t=WineDNA._t(wine?.type)||'red', col=_TYPE_COLORS[t]||C.cr; // the deep type colour as a fill; Pill picks the text that reads on it

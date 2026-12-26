@@ -177,10 +177,15 @@ const WineDNA = {
      name ("Viña Ardanza Reserva 2016"), and the year has its own place beside it. Only the wine's own
      vintage comes out, so a year that is part of a name stays. Stored names aren't changed: they key
      the wine in sync. */
-  shownName(w){ const n=String(w&&w.name||'').trim(), v=w&&w.vintage; if(!v||!/^\d{4}$/.test(String(v))) return n;
+  // A note in brackets is never part of a wine's name ("… Chardonnay (different vintage)", "(possibly)",
+  // "(vintage unclear)"): the label reader's second guess once carried one into a saved name. A real
+  // bracket (a cuvée, "(Magnum)") is kept.
+  NAME_NOTE:/\s*\((?=[^)]*\b(?:vintage|year|possibly|probably|likely|maybe|unsure|uncertain|unclear|unknown|not sure|alternative|or similar)\b)[^)]*\)/gi,
+  plainName(n){ const out=String(n||'').replace(this.NAME_NOTE,'').replace(/\s{2,}/g,' ').trim(); return out||String(n||'').trim(); },
+  shownName(w){ const n=this.plainName(w&&w.name), v=w&&w.vintage; if(!v||!/^\d{4}$/.test(String(v))) return n;
     const out=n.replace(new RegExp('(^|[\\s,(])'+v+'(?=[\\s,)]|$)'),'$1').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/[\s,]+$/,'').trim();
     return out||n; },
-  nameYear(w){ const n=String(w&&w.name||''), v=w&&w.vintage; return v&&!n.includes(String(v))?`${n} ${v}`:n; },
+  nameYear(w){ const n=this.plainName(w&&w.name), v=w&&w.vintage; return v&&!n.includes(String(v))?`${n} ${v}`:n; },
   _list(xs){ return xs.length<2?(xs[0]||''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1]; },
   TIPS:{
     body:{high:'Fuller wines come from warmer places and riper grapes: look at Barossa, Napa, Priorat or Châteauneuf-du-Pape.',
@@ -276,6 +281,8 @@ const WineDNA = {
      plum"), since Claude sometimes returns them all lower case. */
   capNotes(notes){ return (Array.isArray(notes)?notes:[]).map(n=>{ const t=String(n||'').trim(); return t?t.charAt(0).toUpperCase()+t.slice(1):t; }).filter(Boolean); },
   cleanWine(w){
+    // A fresh reading never keeps a bracketed note in its name (a saved wine's stored name is left as it is: it keys the wine in sync; shownName hides the note).
+    if(w&&w.confidence&&typeof w.name==='string'&&this.plainName(w.name)!==w.name) w={...w,name:this.plainName(w.name)};
     if(w&&Array.isArray(w.tasting_notes)&&w.tasting_notes.some(n=>typeof n==='string'&&/^\s*[a-z]/.test(n))) w={...w,tasting_notes:this.capNotes(w.tasting_notes)};
     if(!w||!Array.isArray(w.grapes)||!w.grapes.some(g=>/[,;/&+]|\b(or|and|blend|likely|probably|possibly|typically|usually|mostly)\b|\s[-–—]\s|:|\(|%/i.test(g||''))) return w;
     const c=this.cleanGrapes(w.grapes);

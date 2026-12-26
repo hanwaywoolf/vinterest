@@ -74,6 +74,9 @@ const WineHistory = {
   _t(w){ return (w.type||'').toLowerCase().replace('é','e'); },
   same(a,b){
     if(!a||!b) return false;
+    // A bracketed note the label reader left in a name ("… (different vintage)") is never part of it (WineDNA.plainName).
+    if(/\(/.test(a.name||'')) a={...a,name:WineDNA.plainName(a.name)};
+    if(/\(/.test(b.name||'')) b={...b,name:WineDNA.plainName(b.name)};
     const pa=this._tokens(a.producer), pb=this._tokens(b.producer);
     if(pa.size&&pb.size&&![...pa].some(t=>pb.has(t))){
       const sa=this._squash(a.producer), sb=this._squash(b.producer);

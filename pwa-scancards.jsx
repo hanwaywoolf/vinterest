@@ -303,7 +303,7 @@ function ScanCardsScreen({nav,back,showPro}){
     {!reveal&&<ScanHeader wine={wine} nav={navH} back={view==='deck'&&confirmed?deckBack:back} plain={!(confirmed&&view==='deck')}/>}
     {!confirmed
       ? <ConfirmGate wine={wine} onYes={confirm} onEdit={()=>setEditing(true)} nav={navH}
-          onAlt={()=>applyEdit({name:wine.alternative,producer:''})}/>
+          onAlt={alt=>{ if(alt.patch) applyEdit(alt.patch); else setEditing('vintage'); }}/>
       : view==='reveal'||view==='story-end'
         ? <ScanReveal key={view} backRef={stepRef} startAt={view==='story-end'?'end':undefined} wine={wine} match={match} gen={gen} existingRating={existingRating} nav={navH} showPro={showPro} curr={curr}
             onRated={()=>{ setIntent('tasted'); setRatingsVersion(v=>v+1); }}
@@ -320,7 +320,7 @@ function ScanCardsScreen({nav,back,showPro}){
             onRated={()=>{ setIntent('tasted'); setRatingsVersion(v=>v+1); }}
             onSaveForLater={()=>{ setIntent('checking'); setView('saved'); }}
             onDeck={()=>setView('deck')} onStory={source==='search'?()=>setView('reveal'):null}/>}
-    {editing&&<EditWineSheet wine={wine} onSave={applyEdit} onClose={()=>setEditing(false)}/>}
+    {editing&&<EditWineSheet wine={wine} focus={editing==='vintage'?'vintage':null} onSave={applyEdit} onClose={()=>setEditing(false)}/>}
     <ScanStyles/>
   </div></DeckTheme.Provider>;
 }
@@ -415,23 +415,23 @@ function ConfirmGate({wine,onYes,onAlt,onEdit,nav}){ const T=useTheme();
     </div>
     <Card style={{padding:16}}><WineIdentity wine={wine}/></Card>
     <Btn primary full onClick={onYes}>Yes, that's it</Btn>
-    {wine.alternative&&<Btn full onClick={onAlt}>It's {wine.alternative}</Btn>}
+    {(alt=>alt&&<div data-testid="confirm-alt"><Btn full onClick={()=>onAlt(alt)}>{alt.label}</Btn></div>)(ScanFlow.alternative(wine))}
     <Btn full onClick={onEdit}>Edit the details</Btn>
     <div onClick={()=>nav('camera')} style={{textAlign:'center',fontSize:15,fontWeight:600,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>Scan again</div>
   </div>;
 }
 
 /* ── correct a misread label ── */
-function EditWineSheet({wine,onSave,onClose}){
+function EditWineSheet({wine,focus,onSave,onClose}){
   const TYPES=['red','white','rosé','sparkling','orange','dessert','fortified'];
-  const [f,setF]=React.useState(()=>({name:wine.name||'',producer:wine.producer||'',vintage:wine.vintage&&wine.vintage!==0?String(wine.vintage):'',
+  const [f,setF]=React.useState(()=>({name:WineDNA.plainName(wine.name||''),producer:wine.producer||'',vintage:wine.vintage&&wine.vintage!==0?String(wine.vintage):'',
     type:(wine.type||'red').toLowerCase(),grapes:(wine.grapes||[]).join(', '),region:wine.region||'',country:wine.country||''}));
   const set=k=>e=>setF(x=>({...x,[k]:e.target.value}));
   const input={width:'100%',boxSizing:'border-box',padding:'10px 12px',borderRadius:10,border:`1.5px solid ${C.line}`,fontSize:16,fontFamily:C.P,color:C.ink,background:C.white};
   const lab={fontSize:13,fontWeight:700,color:C.mid,fontFamily:C.P,marginBottom:4};
   function save(){
     const v=f.vintage.trim(), y=/^\d{4}$/.test(v)?Number(v):null;
-    onSave({name:f.name.trim()||wine.name,producer:f.producer.trim(),vintage:y,type:f.type,
+    onSave({name:WineDNA.plainName(f.name.trim()||wine.name),producer:f.producer.trim(),vintage:y,type:f.type,
       grapes:f.grapes.split(',').map(g=>g.trim()).filter(Boolean),region:f.region.trim(),country:f.country.trim()});
   }
   return ReactDOM.createPortal(<div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.45)',zIndex:9000,display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
@@ -440,7 +440,7 @@ function EditWineSheet({wine,onSave,onClose}){
       <div><div style={lab}>Wine name</div><input style={input} aria-label="Wine name" value={f.name} onChange={set('name')}/></div>
       <div><div style={lab}>Producer</div><input style={input} aria-label="Producer" value={f.producer} onChange={set('producer')}/></div>
       <div style={{display:'flex',gap:10}}>
-        <div style={{flex:1}}><div style={lab}>Vintage</div><input style={input} inputMode="numeric" placeholder="NV" aria-label="Vintage" value={f.vintage} onChange={set('vintage')}/></div>
+        <div style={{flex:1}}><div style={lab}>Vintage</div><input style={input} inputMode="numeric" placeholder="NV" aria-label="Vintage" autoFocus={focus==='vintage'} value={f.vintage} onChange={set('vintage')}/></div>
         <div style={{flex:2}}><div style={lab}>Grapes</div><input style={input} placeholder="e.g. Grenache, Syrah" aria-label="Grapes" value={f.grapes} onChange={set('grapes')}/></div>
       </div>
       <div>
