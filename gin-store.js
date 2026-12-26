@@ -27,9 +27,20 @@ const GinPlatform = {
   statusBar() { if (!this.native()) return; const SB = (window.VinterestNative || {}).StatusBar; if (!SB) return; try { SB.setStyle({ style: 'DARK' }); } catch (e) {} try { SB.setBackgroundColor({ color: '#0a0f0e' }); } catch (e) {} },
 };
 
+/* The website's demo (docs/ginterest.md "The website"): the real app, opened with ?demo=… inside the phones on
+   ginterest.app. It keeps everything in memory, never touching what is saved on the device (the site and the app share
+   an address, so a demo that wrote to storage would write over a real shelf), and never calls the server. It starts
+   as a sample drinker: eight bottles, seven rated. `new` is someone who has just opened it. */
+const GIN_DEMO = (() => { try { return new URLSearchParams(window.location.search).get('demo') || null; } catch (e) { return null; } })();
+const GIN_DEMO_STATE = (() => {
+  const shelf = ['hendricks', 'roku', 'tanqueray', 'gin-mare', 'sipsmith-sloe', 'monkey-47', 'four-pillars-bloody-shiraz', 'the-botanist'];
+  const stars = { hendricks: 4.5, roku: 4.2, tanqueray: 2.5, 'gin-mare': 3.8, 'sipsmith-sloe': 4.8, 'monkey-47': 3.1, 'the-botanist': 4.4 };
+  return { shelf: Object.fromEntries(shelf.map((id, i) => [id, { addedAt: 1000 + i, fill: [1, 0.7, 0.4, 0.9, 0.6, 1, 0.8, 0.5][i] }])), ratings: Object.fromEntries(Object.entries(stars).map(([id, s]) => [id, { stars: s, at: 1 }])), unlocked: true };
+})();
 const GinDevice = (() => {
   let real = null; try { real = window.localStorage; real.getItem('gin_x'); } catch (e) { real = null; }
   const mem = new Map();
+  if (GIN_DEMO) { real = null; mem.set('gin_age_ok', '1'); mem.set('gin_country', 'GB'); if (GIN_DEMO !== 'new') { mem.set('gin_state_v1', JSON.stringify(GIN_DEMO_STATE)); mem.set('gin_dna_seen', '1'); } }
   return {
     get(k) { try { return real ? real.getItem(k) : (mem.has(k) ? mem.get(k) : null); } catch (e) { return null; } },
     set(k, v) { try { if (!real) { mem.set(k, String(v)); return true; } real.setItem(k, v); return true; } catch (e) { mem.set(k, String(v)); return false; } },

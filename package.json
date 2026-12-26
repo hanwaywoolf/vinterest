@@ -36,6 +36,7 @@
     "gin:logo": "python3 scripts/gin-logo.py",
     "store:shots": "node scripts/store-shots.mjs",
     "gin:store:shots": "node scripts/gin-store-shots.mjs",
+    "gin:site:shots": "node scripts/gin-site-shots.mjs",
     "store:preview": "node scripts/app-preview.mjs",
     "tts:check": "node scripts/tts-check.mjs",
     "team:dishes": "node scripts/team-dishes.mjs",
