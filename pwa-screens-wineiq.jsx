@@ -790,37 +790,32 @@ function WineDNAScreen({nav,back,showPro}){
         {t.value&&!collapsed.value&&<DnaValueCard t={t} tLabel={tLabel} openWine={openWine}/>}
     </>,
     explore:<>
-        {t.explore.picks.length>0&&<CSH label="Explore" cKey="explore" collapsed={collapsed} toggle={toggle} summary={`${t.explore.picks.length} styles picked from your ${tLabel} DNA. Top pick: ${t.explore.picks[0].style.name} (${t.explore.picks[0].style.country}).${t.explore.explored.length?` You've explored ${t.explore.explored.length} so far.`:''}`}/>}
+        {t.explore.picks.length>0&&<CSH label="Explore Next" cKey="explore" collapsed={collapsed} toggle={toggle} summary={`${t.explore.picks.length} styles picked from your ${tLabel} DNA. Top pick: ${t.explore.picks[0].style.name} (${t.explore.picks[0].style.country}).${t.explore.explored.length?` You've explored ${t.explore.explored.length} so far.`:''}`}/>}
         {/* ── Explore Next: styles to try, ranked from this type's WineDNA (ExploreNext, pwa-content-engine.js) ── */}
         {t.explore.picks.length>0&&!collapsed.explore&&(
-          <Card style={{padding:14}}>
-            <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,marginBottom:4}}>Explore Next</div>
-            {more?<div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginBottom:12,lineHeight:1.5}}>Styles that share your {tLabel} DNA but take you somewhere new. Tap one to learn what it's like and how to find it.</div>:<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginBottom:10}}>Styles to try next, picked from your {tLabel}.</div>}
-            {/* A shelf to swipe, a card a style (Carey, 26 Dec 2026: three stacked paragraphs said the same sentence three
-                times): its flag and name, what it shares with their wines and what it adds, the reason in three lines. */}
-            <div data-testid="explore-shelf" onTouchStart={e=>e.stopPropagation()} onTouchEnd={e=>e.stopPropagation()} className="dna-shelf"
-              style={{display:'flex',gap:10,overflowX:'auto',scrollSnapType:'x mandatory',margin:'0 -14px',padding:'0 14px 4px',WebkitOverflowScrolling:'touch',scrollbarWidth:'none'}}>
-              {t.explore.picks.map((p,i)=>(
-                <div key={p.style.id} data-testid="explore-pick"
+          <div data-testid="explore-card">
+            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginBottom:6,lineHeight:1.5}}>{more?`Styles that share your ${tLabel} DNA but take you somewhere new. Tap one to learn what it's like and how to find it.`:`Styles to try next, picked from your ${tLabel}.`}</div>
+            {/* A row a style, led by its flag (Carey, 26 Dec 2026: the boxed cards on a shelf hid all but one): what it
+                shares with their wines in green, what's new in the type's colour, then the reason. Three show at first. */}
+            <div data-testid="explore-shelf">
+              <ShowMore items={t.explore.picks} limit={3} noun="styles" render={(p,i)=>(
+                <div key={p.style.id} data-testid="explore-pick" role="button" tabIndex={0}
                   onClick={()=>{ExploreNext.markOpened(p.style.id);Handoff.styleExplore.set({id:p.style.id,typeKey:t.key,label:t.label});nav('style-explore');}}
-                  style={{flex:t.explore.picks.length>1?'0 0 82%':'1 1 auto',minWidth:0,scrollSnapAlign:'start',scrollMarginLeft:14,display:'flex',flexDirection:'column',gap:8,padding:'12px 12px',borderRadius:12,background:i===0?`${t.col}14`:T.soft,border:`1px solid ${i===0?t.col+'55':T.line}`,cursor:'pointer',boxSizing:'border-box'}}>
-                  <div style={{display:'flex',alignItems:'center',gap:8}}>
-                    <Flag country={p.style.country} size={22}/>
-                    <div style={{flex:1,minWidth:0}}>
-                      <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.2}}>{p.style.name}</div>
-                      <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{p.style.country}{i===0?' · top pick':''}</div>
-                    </div>
+                  style={{display:'flex',gap:14,padding:i?'14px 0':'6px 0 14px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer',minWidth:0}}>
+                  <div style={{flex:'0 0 44px',display:'flex',flexDirection:'column',alignItems:'center',gap:4,paddingTop:2}}>
+                    <Flag country={p.style.country} size={32}/>
+                    <span style={{fontSize:'12px',fontWeight:500,color:T.mid,fontFamily:C.P}}>{i+1}</span>
                   </div>
-                  <div style={{display:'flex',flexDirection:'column',gap:5}}>
-                    {p.shares&&<div style={{display:'flex',gap:7,alignItems:'baseline'}}><span style={{fontSize:12,fontWeight:600,letterSpacing:'0.08em',textTransform:'uppercase',color:T.green,fontFamily:C.P,flex:'0 0 52px'}}>Shares</span><span style={{fontSize:14,color:T.ink,fontFamily:C.P,lineHeight:1.35}}>{p.shares}</span></div>}
-                    <div style={{display:'flex',gap:7,alignItems:'baseline'}}><span style={{fontSize:12,fontWeight:600,letterSpacing:'0.08em',textTransform:'uppercase',color:t.col,fontFamily:C.P,flex:'0 0 52px'}}>New</span><span style={{fontSize:14,color:T.ink,fontFamily:C.P,lineHeight:1.35}}>{p.style.adds}</span></div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:12,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:i===0?T.lift(t.col):T.mid,fontFamily:C.P}}>{i===0?'Top pick · ':''}{p.style.country}</div>
+                    <div style={{fontSize:i===0?20:17,fontWeight:i===0?300:500,color:T.ink,fontFamily:C.P,lineHeight:1.2,marginTop:2}}>{p.style.name}</div>
+                    {p.shares&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4,marginTop:5}}><span style={{color:T.green,fontWeight:500}}>Like yours:</span> {p.shares}</div>}
+                    <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4,marginTop:2}}><span style={{color:T.lift(t.col),fontWeight:500}}>New:</span> {p.style.adds}</div>
+                    {more&&i===0&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:6,display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{p.why}</div>}
                   </div>
-                  {more&&<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{p.why}</div>}
-                  <div style={{fontSize:13,fontWeight:600,color:t.col,fontFamily:C.P,marginTop:'auto'}}>Learn about it & find a bottle →</div>
-                </div>
-              ))}
+                  <Icon n="chevron" sz={13} col={T.mid} style={{marginTop:8,flexShrink:0}}/>
+                </div>)}/>
             </div>
-            {t.explore.picks.length>1&&<div aria-hidden="true" style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:6}}>Swipe for {t.explore.picks.length-1} more</div>}
             {t.explore.explored.length>0&&(
               <div style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${T.line}`}}>
                 <div style={{...sub,marginBottom:6}}>Already explored</div>
@@ -833,7 +828,7 @@ function WineDNAScreen({nav,back,showPro}){
                 ))}
               </div>
             )}
-          </Card>
+          </div>
         )}
     </>,
     journey:<>
@@ -982,32 +977,29 @@ function WineDNAScreen({nav,back,showPro}){
         {/* No card round the tab (Carey, 26 Dec 2026: the box crammed the scales in and wasted the screen's width). */}
         <div data-testid="dna-body">
 
-          {/* Type-distribution bar */}
-          <div style={{height:5,display:'flex'}}>
-            {typeStats.filter(ts=>ts.pct>0).map(ts=><div key={ts.key} style={{width:`${ts.pct}%`,background:ts.col}}/>)}
-          </div>
-
           <div style={{padding:'14px 0 16px',display:'flex',flexDirection:'column',gap:12}}>
 
-            {/* Type tabs — base four always shown (greyed out + toast if unscanned, matching Home); Orange/Dessert/Fortified only appear, on a second row, once scanned */}
-            <div style={{position:'relative'}}>
-              {[visibleIdxs.filter(i=>i<4),visibleIdxs.filter(i=>i>=4)].filter(row=>row.length).map((row,ri)=>(
-                <div key={ri} style={{display:'flex',gap:5,marginTop:ri?5:0}}>
-                  {row.map(i=>{
-                    const tp={..._TYPES[i],col:T.lift(_TYPES[i].col)};
-                    return(
-                      <div key={i} onClick={()=>pickType(i)} style={{flex:1,textAlign:'center',padding:'7px 4px',borderRadius:10,background:i===typeIdx?tp.col+'18':T.soft,border:`1.5px solid ${i===typeIdx?tp.col+'55':'transparent'}`,cursor:'pointer',opacity:typeStats[i].wines.length?1:0.45}}>
-                        <div style={{width:7,height:7,borderRadius:4,background:tp.col,margin:'0 auto 3px'}}/>
-                        <div style={{fontSize:13,fontWeight:i===typeIdx?700:500,color:i===typeIdx?T.ink:T.mid,fontFamily:C.P}}>{tp.tab}</div>
-                        <div style={{fontSize:12,color:i===typeIdx?T.ink:T.mid,fontFamily:C.P,opacity:0.75}}>{typeStats[i].pct}%</div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
+            {/* The types as one picker (Carey, 26 Dec 2026: a fifth type at 1% took a whole second row to itself):
+                a bar split by share, each part in its type's colour, then one row of the types they can open: the base
+                four always (dimmed until scanned), Orange, Dessert and Fortified once scanned. Up to four share the
+                width; from five the row scrolls sideways, the chosen one kept in view. A share under 1% says "<1%". */}
+            <div data-testid="dna-types">
+              <div aria-hidden="true" style={{height:6,display:'flex',gap:2}}>
+                {typeStats.filter(ts=>ts.wines.length>0).map(ts=><div key={ts.key} style={{flex:`${Math.max(ts.wines.length,0.0001)} 0 3px`,background:T.lift(ts.col),opacity:ts.key===t.key?1:0.4}}/>)}
+              </div>
+              <div role="tablist" aria-label="Wine types" className="dna-shelf" style={{display:'flex',overflowX:visibleIdxs.length>4?'auto':'visible',scrollbarWidth:'none',WebkitOverflowScrolling:'touch',borderBottom:`1px solid ${T.line}`,margin:visibleIdxs.length>4?'10px -16px 0':'10px 0 0',padding:visibleIdxs.length>4?'0 16px':0}}>
+                {visibleIdxs.map(i=>{ const tp=_TYPES[i], c=T.lift(tp.col), on=i===typeIdx, has=typeStats[i].wines.length>0, pct=typeStats[i].pct;
+                  return <div key={i} role="tab" aria-selected={on} tabIndex={0} data-testid={'dna-type-'+tp.key} ref={on?(el=>{ if(el&&visibleIdxs.length>4&&el.scrollIntoView){ try{ el.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} } }):undefined}
+                    onClick={()=>pickType(i)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pickType(i); } }}
+                    style={{flex:visibleIdxs.length>4?'0 0 auto':'1 1 0',minWidth:visibleIdxs.length>4?58:0,padding:visibleIdxs.length>4?'2px 16px 9px 2px':'2px 4px 9px',cursor:'pointer',opacity:has?1:0.45,boxShadow:on?`inset 0 -3px 0 ${c}`:'none',boxSizing:'border-box'}}>
+                    <div style={{fontSize:'22px',fontWeight:on?300:200,color:on?T.ink:T.mid,fontFamily:C.P,lineHeight:1.05,letterSpacing:'-0.02em'}}>{has&&pct<1?'<1':pct}<span style={{fontSize:'12px',fontWeight:400,marginLeft:1}}>%</span></div>
+                    <div style={{display:'flex',alignItems:'center',gap:5,marginTop:3}}>
+                      <span aria-hidden="true" style={{width:7,height:7,borderRadius:4,background:c,flexShrink:0}}/>
+                      <span style={{fontSize:'12px',fontWeight:on?600:500,letterSpacing:'0.06em',textTransform:'uppercase',color:on?T.ink:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{tp.tab}</span>
+                    </div>
+                  </div>; })}
+              </div>
             </div>
-
-            <div style={{height:1,background:T.line}}/>
 
             {t.wines.length===0?(
               <div style={{textAlign:'center',padding:'8px 0'}}>

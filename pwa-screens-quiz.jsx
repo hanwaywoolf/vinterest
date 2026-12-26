@@ -493,8 +493,8 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
               </div>; })}
           </div>; })()}
         <div data-testid="grape-shelf" style={grapeGrid
-          ?{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(96px, 1fr))',gap:8,marginTop:10}
-          :{display:'flex',gap:8,marginTop:10,overflowX:'auto',scrollSnapType:'x mandatory',scrollbarWidth:'none',padding:'2px 2px 6px',margin:'10px -2px 0'}}>
+          ?{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(96px, 1fr))',gap:'14px 12px',marginTop:12}
+          :{display:'flex',gap:12,overflowX:'auto',scrollSnapType:'x mandatory',scrollbarWidth:'none',padding:'0 16px 6px',margin:'12px -16px 0',scrollPaddingLeft:16}}>
         {(()=>{ const done=g=>{ const st=grapePillStatus(g); return !!(st&&st.done); };
           const list=grapeFilter==='progress'?unlockedGrapes.filter(g=>!done(g)):grapeFilter==='done'?unlockedGrapes.filter(done):grapeFilter==='locked'?lockedGrapes
             :[...unlockedGrapes].sort((a,b)=>{ const pa=grapePillStatus(a), pb=grapePillStatus(b), sa=pa?(pa.done?2:1):0, sb=pb?(pb.done?2:1):0; return sb-sa; }).concat(lockedGrapes);
@@ -506,21 +506,23 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           const ink=T.dark?'rgba(255,255,255,0.88)':SKETCH_INK;
           const bank=!locked&&grapeQuizBank(g), prog=bank&&QuizMastery.progress('grape:'+g,bank);
           return(
-            <div key={g} role="button" aria-label={locked?`${g}, locked`:`${g} quiz`} onClick={()=>handleGrapeTap(g)} style={{flex:grapeGrid?undefined:'0 0 96px',scrollSnapAlign:'start',padding:'10px 8px 9px',borderRadius:14,background:T.glass,border:`1px solid ${locked?T.line:_alpha(col,0.45)}`,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',gap:5,opacity:locked?0.75:1}}>
-              <svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true" style={{overflow:'visible'}}>
-                <g style={{transform:'scale(13)'}}><SketchBerry seed={g} skin={grapeSkin(g)} state={state} ink={ink} wash={T.dark?T.lift(SKETCH_WASH[grapeSkin(g)]||SKETCH_WASH.red):undefined}/></g>
+            <div key={g} role="button" data-testid="grape-tile" aria-label={locked?`${g}, locked`:`${g} quiz`} onClick={()=>handleGrapeTap(g)} style={{flex:grapeGrid?undefined:'0 0 104px',minWidth:0,scrollSnapAlign:'start',padding:'12px 0 4px',borderTop:`2px solid ${locked?T.line:col}`,cursor:'pointer',display:'flex',flexDirection:'column',gap:6,opacity:locked?0.6:1,boxSizing:'border-box'}}>
+              <svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true" style={{overflow:'visible'}}>
+                <g style={{transform:'scale(17)'}}><SketchBerry seed={g} skin={grapeSkin(g)} state={state} ink={ink} wash={T.dark?T.lift(SKETCH_WASH[grapeSkin(g)]||SKETCH_WASH.red):undefined}/></g>
               </svg>
-              <span style={{fontSize:13,fontWeight:700,color:locked?T.mid:T.ink,fontFamily:C.P,textAlign:'center',lineHeight:1.2,minHeight:31,display:'flex',alignItems:'center'}}>{g}</span>
-              {loading?<div style={{width:13,height:13,borderRadius:7,border:`2px solid ${col}33`,borderTopColor:col,animation:'storySpin .8s linear infinite'}}/>
-                :locked?<span style={{display:'inline-flex',alignItems:'center',gap:3,fontSize:11,fontWeight:700,color:T.mid,fontFamily:C.P}}><Icon n="lock" sz={10} col={T.mid}/>{isPro?'Open':'Pro'}</span>
-                :status&&status.done?<span style={{fontSize:13,fontWeight:800,color:T.green,fontFamily:C.P}}>✓</span>
-                :<div aria-hidden="true" style={{width:'100%',height:4,borderRadius:2,background:T.soft,overflow:'hidden'}}><div style={{height:'100%',width:`${prog&&prog.total?Math.round(100*prog.correct/prog.total):0}%`,background:col,borderRadius:2}}/></div>}
+              <span style={{fontSize:14,fontWeight:500,color:locked?T.mid:T.ink,fontFamily:C.P,lineHeight:1.2,minHeight:34}}>{g}</span>
+              {(()=>{ const capS={fontSize:12,fontWeight:600,letterSpacing:'0.1em',textTransform:'uppercase',fontFamily:C.P}, pct=prog&&prog.total?Math.round(100*prog.correct/prog.total):0;
+                return loading?<div style={{width:13,height:13,borderRadius:7,border:`2px solid ${col}33`,borderTopColor:col,animation:'storySpin .8s linear infinite'}}/>
+                :locked?<span style={{...capS,display:'inline-flex',alignItems:'center',gap:4,color:T.mid}}><Icon n="lock" sz={10} col={T.mid}/>{isPro?'Open':'Pro'}</span>
+                :status&&status.done?<span style={{...capS,color:T.green,letterSpacing:'0.06em'}}>✓ Mastered</span>
+                :pct>0?<div style={{display:'flex',alignItems:'center',gap:6}}><span style={{fontSize:13,color:T.ink,fontFamily:C.P}}>{pct}%</span><div aria-hidden="true" style={{flex:1,height:3,background:T.line}}><div style={{height:'100%',width:`${pct}%`,background:col}}/></div></div>
+                :<span style={{...capS,color:col}}>Start</span>; })()}
             </div>
           );
         })}
-          <div role="button" onClick={()=>isPro?nav('mastery-map'):showPro('mastery-map')} style={{flex:grapeGrid?undefined:'0 0 96px',gridColumn:grapeGrid?'1 / -1':undefined,scrollSnapAlign:'start',padding:'10px 8px',borderRadius:14,background:T.glass,border:`1px dashed ${T.line}`,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4}}>
-            <span style={{fontSize:14,fontWeight:700,color:T.ink,fontFamily:C.P}}>All {GRAPE_ALLOWLIST.length} →</span>
-            <span style={{fontSize:11,color:T.mid,fontFamily:C.P,textAlign:'center'}}>Your grapes in Mastery</span>
+          <div role="button" onClick={()=>isPro?nav('mastery-map'):showPro('mastery-map')} data-testid="grape-all" style={{flex:grapeGrid?undefined:'0 0 104px',gridColumn:grapeGrid?'1 / -1':undefined,scrollSnapAlign:'start',padding:'12px 0 4px',borderTop:`2px dashed ${T.line}`,cursor:'pointer',display:'flex',flexDirection:'column',justifyContent:'center',gap:4,boxSizing:'border-box'}}>
+            <span style={{fontSize:'30px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1}}>{GRAPE_ALLOWLIST.length}</span>
+            <span style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.3}}>All your grapes, in Mastery →</span>
           </div>
         </div>
         {grapeLoading&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8}}>Preparing your {grapeLoading} quiz… the first time takes a few seconds.</div>}

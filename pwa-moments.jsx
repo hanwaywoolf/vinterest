@@ -64,8 +64,9 @@ function MomentCard({m,more,onAct,onClose}){
         <div style={{fontSize:13,fontWeight:600,color:'#E7C66B',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>{m.kicker}{more?` · ${more} more`:''}</div>
         <div style={{fontSize:16,fontWeight:700,color:'#fff',fontFamily:C.P}}>{m.title}</div>
         {m.body&&<div style={{fontSize:14,color:'rgba(255,255,255,0.7)',fontFamily:C.P,lineHeight:1.45}}>{m.body}</div>}
-        {m.action&&<div role="button" onClick={()=>onAct(m.action)} style={{alignSelf:'flex-start',marginTop:6,padding:'7px 13px',borderRadius:999,background:'#fff',cursor:'pointer'}}>
-          <span style={{fontSize:14,fontWeight:700,color:C.ink,fontFamily:C.P}}>{m.action.label} →</span>
+        {m.action&&<div role="button" onClick={()=>onAct(m.action)} data-testid="moment-action" style={{alignSelf:'flex-start',marginTop:6,padding:'8px 14px',border:'1px solid rgba(255,255,255,0.75)',background:'transparent',cursor:'pointer'}}>
+          {/* An outline with white words: the card is always dark, and a white fill was hollowed by the look's restyle, leaving ink on ink. */}
+          <span style={{fontSize:13,fontWeight:600,letterSpacing:'0.08em',textTransform:'uppercase',color:'#fff',fontFamily:C.P}}>{m.action.label} →</span>
         </div>}
       </div>
       <div role="button" aria-label="Dismiss" onClick={onClose} style={{width:28,height:28,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0,marginTop:-4,marginRight:-4}}>

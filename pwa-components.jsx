@@ -467,7 +467,8 @@ function ReadRow({stub,wine,because,locked,onOpen,first,col}){ const T=useTheme(
     <div style={{position:'relative',width:48,height:46,flexShrink:0}}>
       {wine&&wine.rating>0?<RatingDot n={wine.rating} size={44}/>
         :<div aria-hidden="true" style={{width:44,height:44,borderRadius:22,border:`1.5px solid ${_alpha(cr,0.6)}`,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box'}}><Icon n={stub.iconName||'read'} sz={18} col={cr}/></div>}
-      {flag&&<span aria-hidden="true" className="vflag" style={{position:'absolute',right:-2,bottom:-3,fontSize:'17px',lineHeight:1}}>{flag}</span>}
+      {/* The flag sits in front of the circle, at its lower right, never tucked under it. */}
+      {flag&&<span aria-hidden="true" className="vflag" style={{position:'absolute',right:-4,bottom:-4,zIndex:42,fontSize:'18px',lineHeight:1,filter:'drop-shadow(0 0 2px rgba(0,0,0,0.55))'}}>{flag}</span>}
     </div>
     <div style={{flex:1,minWidth:0}}>
       <div style={{fontSize:13,fontWeight:500,color:cr,fontFamily:C.P,lineHeight:1.3}}>{because}</div>

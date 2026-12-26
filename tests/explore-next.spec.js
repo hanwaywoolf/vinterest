@@ -66,7 +66,7 @@ test('opening a suggestion teaches the style, prices bottles around the usual sp
   const root = page.locator('#root');
   await expect(root).toContainText('Explore Next');
   const first = await page.evaluate(() => ExploreNext.suggest('red', WineHistory.getAll(), 'Reds').picks[0].style);
-  await root.getByText(/Learn about it & find a bottle/).first().click();
+  await page.getByTestId('explore-pick').first().click(); // a row a style: the top pick first
 
   for (const heading of ["Why it's next for you", 'What it tastes like', 'Why it tastes that way', 'How to spot it', 'What to ask for']) {
     await expect(root).toContainText(heading);
