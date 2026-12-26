@@ -75,6 +75,9 @@ secrets.
 
 Public keys, so ordinary variables. They reach the app through `/gin-api`, so changing them needs no app update.
 
+Carey set `GIN_REVENUECAT_IOS_KEY` and `GIN_REVENUECAT_SECRET_KEY` on 26 Dec 2026, from the RevenueCat project
+"Ginterest - Apple". Cloudflare applies a new variable only at the next deployment, so one was made for them.
+
 ### The stores' screenshots
 
 `npm run gin:store:shots` (after `npm run build`) makes ten captioned pictures for each of the iPhone 6.9", iPhone
