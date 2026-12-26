@@ -27,6 +27,17 @@ const GinNext = {
     return !off || (now - off > span && now - menu > span);
   },
 };
+/* A flavour chart with no words, for a card: ten spokes, and the drinker's shape on them (or none yet). */
+function GinMiniRadar({ profile, size = 84 }) {
+  const n = GIN_AXES.length, c = size / 2, R = c - 4, at = (i, v) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [c + Math.cos(a) * R * v / 10, c + Math.sin(a) * R * v / 10]; };
+  const ring = (v) => GIN_AXES.map((x, i) => at(i, v).join(',')).join(' ');
+  return <svg className="mini-radar" viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true">
+    {[10, 6.6, 3.3].map((v) => <polygon key={v} points={ring(v)} fill="none" stroke="rgba(238,243,239,.16)"/>)}
+    {GIN_AXES.map((x, i) => { const [x1, y1] = at(i, 10); return <line key={x.id} x1={c} y1={c} x2={x1} y2={y1} stroke="rgba(238,243,239,.08)"/>; })}
+    {profile && <polygon points={GIN_AXES.map((x, i) => at(i, Math.max(1, profile[x.id] || 0)).join(',')).join(' ')} fill="rgba(216,241,113,.2)" stroke="#d8f171" strokeWidth="1.4" strokeLinejoin="round"/>}
+    {profile && GIN_AXES.map((x, i) => { const [px, py] = at(i, Math.max(1, profile[x.id] || 0)); return <circle key={x.id} cx={px} cy={py} r="2" fill={x.color}/>; })}
+  </svg>;
+}
 function GinHome({ go, ui }) {
   const [, bump] = React.useReducer((n) => n + 1, 0);
   const pal = GinShelf.palate(), shelf = GinShelf.gins(), k = GinDNA.knows(), needed = GinDNA.needed();
@@ -76,16 +87,15 @@ function GinHome({ go, ui }) {
     <div className="cols"><div className="col">
     <div className="hero intro" data-testid="gin-hero">{hero}</div>
 
-    {/* GinDNA has no tab of its own: this is the way in, so it stands right under the hero. */}
-    {pal && what !== 'dna' && <button className="card link-card dna-door" data-testid="gin-home-dna" onClick={() => go('dna')}>
-      <div className="card-h">Your GinDNA <span aria-hidden="true">Open ›</span></div>
-      <p className="big-line">You lean <GinLean pal={pal}/></p>
-      <div className="mini-bars">{GinDNA.portrait(pal).slice(0, 4).map((r) => <div key={r.axis.id} className="mini"><GinIcon id={r.axis.id} size={16}/><span>{r.axis.label}</span><GinBar pct={r.v * 10} color={r.axis.color}/></div>)}</div>
-      <p className="muted small">From {k.n} rated gin{k.n > 1 ? 's' : ''}{k.n < GinDNA.KNOWS_AT ? `. Rate ${GinDNA.KNOWS_AT - k.n} more to sharpen it` : ''}.</p></button>}
-    {!pal && what !== 'rate' && <button className="card link-card dna-door" data-testid="gin-home-dna" onClick={() => go('dna')}>
-      <div className="card-h">Your GinDNA <span aria-hidden="true">Open ›</span></div>
-      <p className="big-line">Rate {needed} more gin{needed > 1 ? 's' : ''} to build your GinDNA</p>{dots}
-      <p className="muted small">Your GinDNA is the flavours you love, worked out from the gins you rate.</p></button>}
+    {/* GinDNA has no tab of its own: this is the way in, so it stands right under the hero. Their flavours drawn
+        small beside the words; before there are enough stars, the empty chart waiting to be filled. */}
+    {what !== 'dna' && !(what === 'rate' && !pal) && <button className={'card link-card dna-door' + (pal ? '' : ' locked')} data-testid="gin-home-dna" onClick={() => go('dna')}>
+      <GinMiniRadar profile={pal ? pal.profile : null}/>
+      <div className="door-body"><div className="door-h"><span>Your GinDNA</span><span className="door-go" aria-hidden="true">Open ›</span></div>
+        {pal ? <><p className="door-line">You lean <GinLean pal={pal}/></p>
+            <p className="door-sub">From {k.n} rated gin{k.n > 1 ? 's' : ''}{k.n < GinDNA.KNOWS_AT ? ` · ${GinDNA.KNOWS_AT - k.n} more sharpen${GinDNA.KNOWS_AT - k.n > 1 ? '' : 's'} it` : ''}</p></>
+          : <><p className="door-line">Rate {needed} more gin{needed > 1 ? 's' : ''} to build it</p>{dots}
+            <p className="door-sub">The flavours you love, worked out from your stars</p></>}</div></button>}
 
     {GinNext.barShown() && <div className="card bar-card" data-testid="gin-home-bar">
       <div className="card-h">At a bar? <button className="x" data-testid="gin-home-bar-off" aria-label="Not now" onClick={barOff}>✕</button></div>
@@ -104,9 +114,11 @@ function GinHome({ go, ui }) {
         <button className="btn ghost wide" data-testid="gin-home-open-shelf" onClick={() => go('shelf')}>See your shelf</button>
       </div></GinSection>}
 
-    {what !== 'learn' && <button className="card link-card learn-line" data-testid="gin-home-level" onClick={() => go('learn')}>
-      <div className="card-h">Learn <span aria-hidden="true">›</span></div>
-      <p className="muted"><b>{lv.name}</b> · level {lv.at + 1} · next: {next.title}</p></button>}
+    {what !== 'learn' && <button className="card link-card learn-door" data-testid="gin-home-level" onClick={() => go('learn')}>
+      <div className="ring" style={{ '--p': lv.pct }} aria-hidden="true"><span>{lv.at + 1}</span></div>
+      <div className="door-body"><div className="door-h"><span>Learn</span><span className="door-go" aria-hidden="true">Open ›</span></div>
+        <p className="door-line">Level {lv.at + 1} · {lv.name}</p>
+        <p className="door-sub">Up next: {next.title}</p></div></button>}
     </div></div>
   </div>;
 }
