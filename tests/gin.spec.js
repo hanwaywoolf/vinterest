@@ -1026,7 +1026,7 @@ test('the website: the store\'s headline, the real app live in its phones, prici
   await expect(page.frameLocator('#bar .phone.live iframe').getByTestId('gin-best')).toBeVisible();
   // Every picture is there (it shows until the app has drawn, and for a browser that won't run it).
   for (const img of await page.locator('img').all()) { await img.scrollIntoViewIfNeeded(); await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true); }
-  await expect(page.locator('#price')).toContainText('$6.99'); await expect(page.locator('#faq details')).toHaveCount(7);
+  await expect(page.locator('#price')).toContainText('$6.99'); await expect(page.locator('#faq details')).toHaveCount(8); await expect(page.locator('#faq')).toContainText("Can I use a photo I've already taken?");
   await page.locator('#faq summary').first().click(); await expect(page.locator('#faq details').first()).toContainText('No. It tells you about gins');
   await expect(page.locator('#get')).toContainText('Coming soon to iPhone'); expect((await page.content()).toLowerCase()).not.toContain('ipad');
   await expect(page.locator('footer')).toContainText('Vinterest.app Limited'); await expect(page.locator('footer a[href="/gin/#/privacy"]')).toHaveCount(1);
