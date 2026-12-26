@@ -93,6 +93,11 @@ on the shelf there and then (or scan one they've tried); the GinDNA just worked 
 GinDNA and no bottles, **scan your shelf**; bottles without stars, **rate them**; all that done, **the next course**;
 every course mastered, **a gin to try**. Opening GinDNA is what counts as having met it (`gin_dna_seen` on the device).
 
+Rating from Home is one bottle at a time (`GinHomeRater`): the bottle drawn large, the same control as a gin's page
+(a star for the whole number, then − and + a tenth), and nothing saved until "Save"; "Haven't tasted it" moves on.
+The first version was three small rows of bare stars, which Carey found gave no way to say 4.2 and bottles too small
+to recognise.
+
 It had led with "your best match" even when that was a gin already rated, and carried a Scan button the tab bar has.
 So: a gin already rated or kept is never suggested, on Home or in Discover's "For you"; the hero has a scan button only
 for someone new. Under the hero, once each and never what the hero is about: GinDNA (first, marked "Open", because it

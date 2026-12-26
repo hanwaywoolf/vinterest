@@ -27,15 +27,40 @@ const GinNext = {
     return !off || (now - off > span && now - menu > span);
   },
 };
+/* Rating from Home, one bottle at a time (Carey, 26 Dec 2026: three small rows of bare stars gave no way to say 4.2, and
+   the bottles were too small to recognise). The bottle is drawn large; a star gives the whole number and − and + move
+   it a tenth, as on a gin's own page; nothing is saved until "Save". "Haven't tasted it" moves on without a rating. */
+function GinHomeRater({ gins, go, ui, onDone }) {
+  const [skipped, setSkipped] = React.useState([]), [stars, setStars] = React.useState(0);
+  const left = gins.filter((g) => !skipped.includes(g.id)), g = left[0];
+  if (!g) return <div data-testid="gin-home-rate"><p className="muted">Nothing left here that you've tasted.</p>
+    <div className="hero-ctas"><button className="btn primary" onClick={() => go('scan/label')}>Scan one you've tried</button><button className="btn ghost" onClick={() => go('discover')}>Find one to rate</button></div></div>;
+  const save = () => { GinShelf.rate(g.id, stars); setStars(0); const need = GinDNA.needed(); ui.toast(need ? `Saved. ${need} more to go.` : 'Saved.'); onDone(); };
+  return <div className="home-rater" data-testid="gin-home-rate" data-gin={g.id}>
+    <button className="rater-art" aria-label={'Open ' + g.name} onClick={() => go('gin/' + g.id)}><GinArt gin={g} size={0.62}/></button>
+    <div className="rater-body">
+      <div className="rater-count">{gins.length > 1 ? `${gins.length - left.length + 1} of ${gins.length}` : 'One to rate'}</div>
+      <b className="rater-name" data-testid="gin-home-rate-name">{g.name}</b>
+      <span className="muted small">{[g.style, g.country].filter(Boolean).join(' · ')}</span>
+      <GinStars big value={stars} onRate={setStars} label={'Rate ' + g.name}/>
+      {!stars && <span className="muted small">Tap a star, then fine-tune to a tenth.</span>}
+    </div>
+    <div className="hero-ctas rater-ctas"><button className="btn primary" data-testid="gin-home-rate-save" disabled={!stars} onClick={save}>{stars ? `Save ${ginStars(stars)}` : 'Save rating'}</button>
+      <button className="btn ghost" data-testid="gin-home-rate-skip" onClick={() => { setStars(0); setSkipped([...skipped, g.id]); }}>Haven't tasted it</button></div>
+  </div>;
+}
+
 /* A flavour chart with no words, for a card: ten spokes, and the drinker's shape on them (or none yet). */
 function GinMiniRadar({ profile, size = 84 }) {
   const n = GIN_AXES.length, c = size / 2, R = c - 4, at = (i, v) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [c + Math.cos(a) * R * v / 10, c + Math.sin(a) * R * v / 10]; };
   const ring = (v) => GIN_AXES.map((x, i) => at(i, v).join(',')).join(' ');
+  // Drawn against the drinker's own strongest flavour, so the shape fills the chart and reads at this size.
+  const top = profile ? Math.max(1, ...GIN_AXES.map((x) => profile[x.id] || 0)) : 10, val = (x) => Math.max(1.2, ((profile[x.id] || 0) / top) * 10);
   return <svg className="mini-radar" viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true">
     {[10, 6.6, 3.3].map((v) => <polygon key={v} points={ring(v)} fill="none" stroke="rgba(238,243,239,.16)"/>)}
     {GIN_AXES.map((x, i) => { const [x1, y1] = at(i, 10); return <line key={x.id} x1={c} y1={c} x2={x1} y2={y1} stroke="rgba(238,243,239,.08)"/>; })}
-    {profile && <polygon points={GIN_AXES.map((x, i) => at(i, Math.max(1, profile[x.id] || 0)).join(',')).join(' ')} fill="rgba(216,241,113,.2)" stroke="#d8f171" strokeWidth="1.4" strokeLinejoin="round"/>}
-    {profile && GIN_AXES.map((x, i) => { const [px, py] = at(i, Math.max(1, profile[x.id] || 0)); return <circle key={x.id} cx={px} cy={py} r="2" fill={x.color}/>; })}
+    {profile && <polygon points={GIN_AXES.map((x, i) => at(i, val(x)).join(',')).join(' ')} fill="rgba(216,241,113,.2)" stroke="#d8f171" strokeWidth="1.4" strokeLinejoin="round"/>}
+    {profile && GIN_AXES.map((x, i) => { const [px, py] = at(i, val(x)); return <circle key={x.id} cx={px} cy={py} r="2" fill={x.color}/>; })}
   </svg>;
 }
 function GinHome({ go, ui }) {
@@ -49,8 +74,6 @@ function GinHome({ go, ui }) {
   const gap = GinDNA.gap(shelf, pal), caps = GinBilling.caps();
   const gapPick = gap && GinMatch.complements(shelf, GinCatalogue.all(), pal, 12).find((c) => (c.gin.profile[gap.id] || 0) >= 7 && !ratedIds.has(c.gin.id));
   const what = GinNext.pick({ rated: k.n, needed, shelf: shelf.length, unrated: unrated.length, dnaSeen: !!GinDevice.get(GinNext.DNA_SEEN), coursesLeft, hasNext: !!top });
-  const rate = (g, n) => { GinShelf.rate(g.id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to go.` : 'Rated.'); bump(); };
-  const rateRows = (list) => <div className="rate-list" data-testid="gin-home-rate">{list.slice(0, 3).map((g) => <div key={g.id} className="rate-row"><GinArt gin={g} size={0.2}/><span>{g.name}</span><GinStars value={0} onRate={(n) => rate(g, n)} label={'Rate ' + g.name}/></div>)}</div>;
   const dots = <div className="dots" aria-label={`${k.n} of ${GinDNA.MIN_RATED} rated`}>{Array.from({ length: GinDNA.MIN_RATED }, (_, i) => <i key={i} className={i < k.n ? 'on' : ''}/>)}</div>;
   const Btn = ({ to, children, kind = 'primary', id }) => <button className={'btn ' + kind} data-testid={id} onClick={() => go(to)}>{children}</button>;
   const hero = {
@@ -64,7 +87,7 @@ function GinHome({ go, ui }) {
       <p className="muted small" data-testid="gin-free-line">Free to start: {caps.free.light} scans a month and {GinShelf.PLAN.freeShelf} bottles on your shelf.</p></>,
     rate: <><div className="eyebrow">Next: your GinDNA</div><h1>Rate {needed} more gin{needed > 1 ? 's' : ''}<br/><em>to unlock your GinDNA.</em></h1>
       <p className="muted">Your GinDNA is the flavours you love, worked out from your stars. It ranks every gin for you.</p>{dots}
-      {unrated.length ? rateRows(unrated) : <div className="hero-ctas"><Btn to="scan/label">Scan one you've tried</Btn><Btn to="discover" kind="ghost">Find one to rate</Btn></div>}</>,
+      {unrated.length ? <GinHomeRater gins={unrated} go={go} ui={ui} onDone={bump}/> : <div className="hero-ctas"><Btn to="scan/label">Scan one you've tried</Btn><Btn to="discover" kind="ghost">Find one to rate</Btn></div>}</>,
     dna: <><div className="eyebrow">New: your GinDNA is ready</div><h1>You lean<br/><em>{pal ? GinDNA.portrait(pal).slice(0, 2).map((r) => r.axis.label.toLowerCase()).join(' and ') : ''}.</em></h1>
       <p className="muted">Worked out from the {k.n} gins you've rated: what to look for on a label, what to pour with it, and what to ask for at a bar.</p>
       <div className="hero-ctas"><Btn to="dna" id="gin-hero-dna">See your GinDNA</Btn></div></>,
@@ -72,7 +95,7 @@ function GinHome({ go, ui }) {
       <p className="muted">One photo of your gins with the labels facing you adds every one Ginterest can read, and shows which flavours you're missing.</p>
       <div className="hero-ctas"><Btn to="scan/shelf" id="gin-hero-shelf">Scan my shelf</Btn></div></>,
     unrated: <><div className="eyebrow">Next: {unrated.length} without stars</div><h1>Rate what's<br/><em>on your shelf.</em></h1>
-      <p className="muted">Each rating sharpens your GinDNA and every match after it.</p>{rateRows(unrated)}</>,
+      <p className="muted">Each rating sharpens your GinDNA and every match after it.</p><GinHomeRater gins={unrated} go={go} ui={ui} onDone={bump}/></>,
     learn: <><div className="eyebrow">Next: level {lv.at + 1}, {lv.name}</div><h1>Learn why you like<br/><em>what you like.</em></h1>
       <p className="muted">Up next: <b>{next.title}</b>. {next.blurb}</p><GinBar pct={lv.pct}/>
       <div className="hero-ctas"><Btn to={'learn/q/' + next.id} id="gin-hero-quiz">Take the quiz</Btn><Btn to={'learn/c/' + next.id} kind="ghost">Study first</Btn></div></>,

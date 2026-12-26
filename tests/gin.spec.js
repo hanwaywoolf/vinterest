@@ -810,10 +810,25 @@ test('Home is the next best thing to do, for where the drinker is, and never a g
   await expect(page.getByTestId('gin-home').getByRole('button', { name: 'Scan a gin' })).toHaveCount(1);
   // Bottles but too few stars: rate them, right there, and each star counts down.
   expect(await at(stateOf(['hendricks', 'tanqueray', 'roku']))).toBe('rate');
-  await expect(page.getByTestId('gin-hero')).toContainText('Rate 3 more gins'); await expect(page.getByTestId('gin-home-rate').locator('.rate-row')).toHaveCount(3);
+  await expect(page.getByTestId('gin-hero')).toContainText('Rate 3 more gins');
   await expect(page.getByTestId('gin-hero').getByRole('button', { name: /scan/i })).toHaveCount(0); // the tab bar has it
-  await page.getByTestId('gin-home-rate').getByRole('radio', { name: '4 stars' }).first().click();
-  await expect(page.getByTestId('gin-hero')).toContainText('Rate 2 more gins');
+  // One bottle at a time, large enough to recognise, with the whole rating control: a star, then tenths. Nothing is
+  // saved until Save.
+  const rater = page.getByTestId('gin-home-rate'), first = await rater.getAttribute('data-gin');
+  expect((await rater.locator('.rater-art svg').boundingBox()).height).toBeGreaterThan(140);
+  await expect(page.getByTestId('gin-home-rate-save')).toBeDisabled();
+  await rater.getByRole('radio', { name: '4 stars' }).click(); await rater.getByRole('button', { name: 'A tenth higher' }).click(); await rater.getByRole('button', { name: 'A tenth higher' }).click();
+  await expect(rater.getByTestId('gin-stars-value')).toHaveText('4.2'); await expect(page.getByTestId('gin-home-rate-save')).toHaveText('Save 4.2 ★');
+  expect(await page.evaluate((id) => GinShelf.rating(id), first)).toBeFalsy();
+  await page.getByTestId('gin-home-rate-save').click();
+  expect(await page.evaluate((id) => GinShelf.rating(id).stars, first)).toBe(4.2);
+  await expect(page.getByTestId('gin-hero')).toContainText('Rate 2 more gins'); expect(await rater.getAttribute('data-gin')).not.toBe(first);
+  await expect(rater.getByTestId('gin-stars-value')).toHaveCount(0); // the next bottle starts unrated
+  // One they haven't tasted is passed over, not rated; with none left there is somewhere else to go.
+  const second = await rater.getAttribute('data-gin');
+  await page.getByTestId('gin-home-rate-skip').click(); expect(await rater.getAttribute('data-gin')).not.toBe(second);
+  expect(await page.evaluate((id) => GinShelf.rating(id), second)).toBeFalsy();
+  await page.getByTestId('gin-home-rate-skip').click(); await expect(rater).toContainText("Nothing left here that you've tasted"); await expect(rater.getByRole('button', { name: "Scan one you've tried" })).toBeVisible();
   // Enough stars and the GinDNA not yet opened: meet it. Opening it is what moves Home on.
   const rated = { hendricks: 5, tanqueray: 2, 'malfy-limone': 4, roku: 5 };
   expect(await at(stateOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku'], rated))).toBe('dna');
@@ -824,7 +839,7 @@ test('Home is the next best thing to do, for where the drinker is, and never a g
   // A GinDNA and no bottles: one photo of the shelf. Bottles without stars: rate those.
   expect(await at(stateOf([], rated), true)).toBe('shelf'); await page.getByTestId('gin-hero-shelf').click(); await expect(page.getByTestId('gin-mode-shelf')).toHaveAttribute('aria-selected', 'true');
   expect(await at(stateOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku', 'plymouth'], rated), true)).toBe('unrated');
-  await expect(page.getByTestId('gin-home-rate').locator('.rate-row')).toHaveCount(1); await expect(page.getByTestId('gin-home-rate')).toContainText('Plymouth');
+  await expect(page.getByTestId('gin-home-rate-name')).toContainText('Plymouth'); await expect(page.getByTestId('gin-home-rate')).toContainText('One to rate');
   // Everything done: learn. GinDNA is right under the hero, since it has no tab of its own.
   expect(await at(stateOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku'], rated), true)).toBe('learn');
   await expect(page.getByTestId('gin-hero')).toContainText('Up next'); await expect(page.getByTestId('gin-home-level')).toHaveCount(0); // Learn isn't said twice
