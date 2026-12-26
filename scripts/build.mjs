@@ -244,6 +244,18 @@ async function buildRetail(version, vendor) {
   return js;
 }
 
+// Ginterest's website (dist/ginterest/, docs/ginterest.md "The website"): one static page, served at the root of
+// ginterest.app by the Worker. The wordmark is drawn from gin-logo.js, the same outlines the app uses.
+function buildGinSite() {
+  const src = path.join(ROOT, 'gin/site'), dir = path.join(OUT, 'ginterest');
+  fs.cpSync(src, dir, { recursive: true });
+  const L = JSON.parse(read('gin-logo.js').match(/const GIN_LOGO = (\{[\s\S]*?\});/)[1]);
+  const logo = `<svg role="img" aria-label="Ginterest" viewBox="${L.viewBox}"><path fill="currentColor" fill-rule="evenodd" d="${L.letters}"/>${L.bubbles.map((b) => `<circle cx="${b.cx}" cy="${b.cy}" r="${b.r}" fill="${L.juniper}" opacity="${b.o}"/>`).join('')}</svg>`;
+  const html = read('gin/site/index.html');
+  if (!html.includes('{{logo}}')) throw new Error('gin/site/index.html: no {{logo}}');
+  fs.writeFileSync(path.join(dir, 'index.html'), html.split('{{logo}}').join(logo));
+}
+
 // Ginterest (dist/gin/, docs/ginterest.md): from GIN_ALL, sharing the vendor bundle and fonts, with its own stylesheet and icon.
 async function buildGin(version, vendor) {
   const dir = path.join(OUT, 'gin');
@@ -294,6 +306,7 @@ async function build() {
   const seller = await buildSeller(version, vendor);
   const retail = await buildRetail(version, vendor);
   const gin = await buildGin(version, vendor);
+  buildGinSite();
 
   // A branch's Cloudflare preview also carries the Vinterest Agency website at /agency-site/, so it can be looked at
   // before (or without) its own Pages project's preview: never on main, where the site has its own address.
