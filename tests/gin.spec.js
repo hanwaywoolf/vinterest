@@ -998,7 +998,8 @@ test('iPad: upright keeps the tabs along the bottom; on its side they are a rail
 });
 
 test('the website: the store\'s headline, the real app live in its phones, pricing, questions, and iPhone first', async ({ page }) => {
-  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => errors.push(r.url()));
+  // A phone that scrolls out of range is unloaded, which cuts short whatever its app was still fetching: that is not a failure.
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED|cancel/i.test((r.failure() || {}).errorText || '')) errors.push(r.url()); });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('http://localhost:4173/ginterest/');
   await expect(page.locator('h1')).toContainText('Your next favourite gin is one scan away');
