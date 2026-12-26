@@ -506,3 +506,23 @@ test('the iPhone app is for iPhone only until the iPad layout is ready: the Xcod
   expect(patchDeviceFamily(pbx, undefined)).toBe(pbx);                  // not asked: iPhone and iPad, as the template has it
   expect(() => patchDeviceFamily('nothing here', 'iphone')).toThrow();  // can't go up for both by accident
 });
+
+test('menu: gin cocktails come back cleaned, with the gin they name matched to the catalogue', async () => {
+  const claude = { items: [{ raw: 'Hendricks', price: '$12', matchId: 'hendricks', gin: { name: "Hendrick's" } }],
+    cocktails: [{ name: '  Garden   Cooler ', price: '$16', ingredients: ["Hendrick's", 'Cucumber', 'Elderflower', 'Soda', 5, '', 'a', 'b', 'c', 'd', 'e'], gin: "Hendrick's", matchId: 'hendricks', profile: { green: 8, floral: 12, citrus: 'x', berry: -3 }, sweet: 3, strength: 'light', note: 'Cool cucumber.' },
+      { name: 'Negroni', ingredients: 'not a list', gin: 'House gin', matchId: 'nope', profile: null, sweet: 99, strength: 'huge', note: 'x'.repeat(400) },
+      { price: '$9' }, 'junk', null] };
+  const { out, sent } = await run({ claude }, [{ op: 'menu', image: IMAGE }]);
+  const j = out[0].json;
+  expect(j.items).toHaveLength(1); expect(j.cocktails).toHaveLength(2); // the nameless and the junk are dropped
+  expect(j.cocktails[0]).toMatchObject({ name: 'Garden Cooler', price: '$16', gin: "Hendrick's", ginId: 'hendricks', sweet: 3, strength: 'light', note: 'Cool cucumber.' });
+  expect(j.cocktails[0].ingredients).toHaveLength(7); expect(j.cocktails[0].ingredients[0]).toBe("Hendrick's"); // at most eight read, blanks dropped
+  expect(j.cocktails[0].profile).toMatchObject({ green: 8, floral: 10, citrus: 0, berry: 0, juniper: 0 }); expect(Object.keys(j.cocktails[0].profile)).toHaveLength(10);
+  expect(j.cocktails[1]).toMatchObject({ name: 'Negroni', price: null, ingredients: [], gin: 'House gin', ginId: null, sweet: 10, strength: 'medium' }); expect(j.cocktails[1].note.length).toBe(160);
+  // The reader is told a cocktail's flavour is the drink's, not its gin's.
+  const text = sent[0].messages[0].content[1].text;
+  expect(text).toContain('every cocktail made with gin'); expect(text).toContain('DRINK IN THE GLASS'); expect(text).toContain('"cocktails"');
+  // A menu read with no cocktails on it is as before.
+  const plain = await run({ claude: { items: claude.items } }, [{ op: 'menu', image: IMAGE }]);
+  expect(plain.out[0].json.cocktails).toEqual([]); expect(plain.out[0].json.items).toHaveLength(1);
+});

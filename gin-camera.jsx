@@ -26,14 +26,14 @@ function GinCameraScreen({ mode, go, back, ui, setUi }) {
     try { await job(); } catch (e) { ui.toast(e.message || "Couldn't read that. Try again."); setBusy(null); if (e.code === 'cap_reached' && !GinShelf.unlocked()) go('unlock'); }
     busyRef.current = false;
   }
-  const image = (src, asMode) => run(asMode === 'menu' ? 'Reading the menu…' : asMode === 'shelf' ? 'Reading your shelf…' : 'Identifying…', asMode === 'menu' ? 'Finding every gin and ranking it for you' : asMode === 'shelf' ? 'Finding every gin whose label can be read' : 'Reading the label and matching botanicals', async () => {
+  const image = (src, asMode) => run(asMode === 'menu' ? 'Reading the menu…' : asMode === 'shelf' ? 'Reading your shelf…' : 'Identifying…', asMode === 'menu' ? 'Finding every gin and gin cocktail, and ranking them for you' : asMode === 'shelf' ? 'Finding every gin whose label can be read' : 'Reading the label and matching botanicals', async () => {
     if (asMode === 'shelf') {
       const r = await GinScan.shelf(await GinScan.shrink(src, 1800));
       setUi({ shelfScan: r }); go('shelfscan');
     } else if (asMode === 'menu') {
-      const items = await GinScan.menu(await GinScan.shrink(src, 1800));
+      const read = await GinScan.menu(await GinScan.shrink(src, 1800)), items = read.items;
       GinDevice.set('gin_menu_at', String(Date.now())); // Home's "At a bar?" stays away while menus are being scanned (GinNext)
-      setUi({ menu: items, mood: [] }); go('menu');
+      setUi({ menu: items, cocktails: read.cocktails, menuTab: null, mood: [] }); go('menu');
     } else {
       const r = await GinScan.label(await GinScan.shrink(src, 1300));
       if (r.barcode && (r.known || r.shared)) GinShelf.learnBarcode(r.barcode, r.gin.id);
@@ -110,10 +110,17 @@ function GinFound({ go, ui, setUi }) {
   </div>;
 }
 
-/* A bar's gin list, ranked: against the palate, or against what they're in the mood for tonight. "Order this" is the
-   best one not already on their shelf at home. */
+/* A bar's menu, ranked: its gins and its gin cocktails, against the palate or against what they're in the mood for
+   tonight. "Order this" is the best gin not already on their shelf at home, or the best cocktail. A cocktail is ranked
+   on the drink in the glass (GinMatch.fitDrink), not on its gin (Carey, 27 Dec 2026: at a bar people scan the cocktail
+   list as often as the gin list). */
+function GinCocktailGlass({ strength, color }) {
+  // Short and strong in a coupe, long and light in a highball, the rest in a rocks glass.
+  const d = strength === 'strong' ? <><path d="M10 12h28c0 9-6 15-14 15s-14-6-14-15z"/><path d="M24 27v13M16 40h16"/></> : strength === 'light' ? <><path d="M15 8h18l-2 32H17z"/><path d="M16 18h16"/></> : <><path d="M12 16h24l-2.5 24h-19z"/><path d="M13.5 26h21"/></>;
+  return <svg className="cocktail-glass" viewBox="0 0 48 48" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+}
 function GinMenu({ go, ui, setUi }) {
-  const items = ui.menu;
+  const items = ui.menu, drinks = ui.cocktails || [];
   if (!items) return <GinHome go={go} ui={ui}/>;
   const mood = new Set(ui.mood || []);
   let pal = GinShelf.palate();
@@ -127,23 +134,39 @@ function GinMenu({ go, ui, setUi }) {
     if (like && like.s >= 75) tags.push(`Like your ${like.f.name}`);
     return { ...it, i, score, tags };
   }).sort((a, b) => (b.score || 0) - (a.score || 0));
-  if (!ranked.length) return <div data-testid="gin-menu"><header className="top"><button className="icon-btn" onClick={() => go('scan/menu', true)} aria-label="Scan again">←</button><h1 className="page">Bar menu</h1></header><p className="pad muted">No gins found on that menu. Try a closer, flatter photo of the gin section.</p></div>;
+  const mixed = drinks.map((c, i) => { const g = c.ginId ? GinCatalogue.get(c.ginId) : null, r = g && GinShelf.rating(g.id), tags = [];
+    if (r && r.stars) tags.push(`You rated its gin ${ginStars(r.stars)}`);
+    return { ...c, i, g, tags, score: pal ? GinMatch.fitDrink(pal, c) : null, lead: GinMatch.signature(c) };
+  }).sort((a, b) => (b.score || 0) - (a.score || 0));
+  if (!ranked.length && !mixed.length) return <div data-testid="gin-menu"><header className="top"><button className="icon-btn" onClick={() => go('scan/menu', true)} aria-label="Scan again">←</button><h1 className="page">Bar menu</h1></header><p className="pad muted">No gins or gin cocktails found on that menu. Try a closer, flatter photo.</p></div>;
+  const tab = (ui.menuTab === 'cocktails' && mixed.length) || !ranked.length ? 'cocktails' : 'gins';
   const best = ranked.find((r) => !GinShelf.owned(r.gin.id)) || ranked[0];
-  const topOwned = ranked[0] !== best && GinShelf.owned(ranked[0].gin.id) && (ranked[0].score || 0) > (best.score || 0) ? ranked[0] : null;
+  const topOwned = best && ranked[0] !== best && GinShelf.owned(ranked[0].gin.id) && (ranked[0].score || 0) > (best.score || 0) ? ranked[0] : null;
+  const top = mixed[0], leads = (c) => c.lead.map((a) => a.label.toLowerCase()).join(' and ');
   const save = (i) => { const g = GinShelf.keep(items[i].gin); const next = items.slice(); next[i] = { ...items[i], gin: g, known: true }; setUi({ menu: next }); ui.toast(`Saved ${g.name}`); };
   const toggle = (k) => { const next = new Set(mood); if (next.has(k)) next.delete(k); else next.add(k); setUi({ mood: [...next] }); };
+  const count = [ranked.length && `${ranked.length} gin${ranked.length > 1 ? 's' : ''}`, mixed.length && `${mixed.length} cocktail${mixed.length > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
   return <div data-testid="gin-menu">
-    <header className="top"><button className="icon-btn" onClick={() => go('scan/menu', true)} aria-label="Scan again">←</button><h1 className="page">Tonight</h1><span className="muted small">{ranked.length} gins found</span></header>
-    <div className="best" data-testid="gin-best" style={{ '--tint': GinMatch.tint(best.gin) }}>
+    <header className="top"><button className="icon-btn" onClick={() => go('scan/menu', true)} aria-label="Scan again">←</button><h1 className="page">Tonight</h1><span className="muted small" data-testid="gin-menu-count">{count}</span></header>
+    {ranked.length > 0 && mixed.length > 0 && <div className="seg" role="tablist" aria-label="Gins or cocktails">{[['gins', `Gins · ${ranked.length}`], ['cocktails', `Cocktails · ${mixed.length}`]].map(([id, text]) =>
+      <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} data-testid={'gin-menu-tab-' + id} onClick={() => setUi({ menuTab: id })}>{text}</button>)}</div>}
+    {tab === 'gins' ? <div className="best" data-testid="gin-best" style={{ '--tint': GinMatch.tint(best.gin) }}>
       <div className="best-art"><GinArt gin={best.gin} size={0.55}/></div>
       <div><div className="eyebrow">Order this</div><h2>{best.gin.name}</h2>
         <p>{[best.score != null && `${best.score}% match`, best.price].filter(Boolean).join(' · ')}</p>
         <p className="small">Ask for <b>{best.gin.serve.garnish.toLowerCase()}</b> and <b>{ginMixer(best.gin.serve.tonic)}</b>.</p>
         {topOwned && <p className="small">Your top match, {topOwned.gin.name}, is already on your shelf, so try something new.</p>}
         {best.known && <button className="btn ghost sm" onClick={() => go('gin/' + best.gin.id)}>Details</button>}</div></div>
+    : <div className="best" data-testid="gin-best-cocktail" style={{ '--tint': top.lead[0].color }}>
+      <div className="best-art"><GinCocktailGlass strength={top.strength} color={top.lead[0].color}/></div>
+      <div><div className="eyebrow">Order this</div><h2>{top.name}</h2>
+        <p>{[top.score != null && `${top.score}% match`, top.price].filter(Boolean).join(' · ')}</p>
+        <p className="small">{top.note || `Leads with ${leads(top)}.`}</p>
+        {top.gin && <p className="small">Made with <b>{top.gin}</b>.</p>}
+        {top.g && <button className="btn ghost sm" onClick={() => go('gin/' + top.g.id)}>About its gin</button>}</div></div>}
     <div className="card"><div className="card-h">{pal && !mood.size ? 'Ranked for your palate. Fancy something different tonight?' : 'What are you in the mood for?'}</div>
       <div className="chips wrap">{[...GIN_AXES.map((a) => [a.id, a.label]), ['sweet', 'Sweeter']].map(([k, l]) => <button key={k} className={'chip' + (mood.has(k) ? ' on' : '')} aria-pressed={mood.has(k)} onClick={() => toggle(k)}>{l}</button>)}</div></div>
-    <div className="rows">{ranked.map((r) => <div key={r.i} className={'row menu-row' + (r === best ? ' top' : '')} data-testid="gin-menu-row">
+    {tab === 'gins' ? <div className="rows">{ranked.map((r) => <div key={r.i} className={'row menu-row' + (r === best ? ' top' : '')} data-testid="gin-menu-row">
       <div className="row-art"><GinArt gin={r.gin} size={0.3} fit/></div>
       <div className="row-body"><div className="row-name">{r.gin.name}</div><div className="row-sub">{r.raw !== r.gin.name ? r.raw : r.gin.style}{r.price ? ' · ' + r.price : ''}</div>
         {r.tags.length > 0 && <div className="row-tags">{r.tags.map((t) => <span key={t}>{t}</span>)}</div>}
@@ -151,6 +174,15 @@ function GinMenu({ go, ui, setUi }) {
       {r.score != null && <GinScore v={r.score}/>}
       {r.known ? <button className="row-link" onClick={() => go('gin/' + r.gin.id)} aria-label={'Open ' + r.gin.name}>›</button> : <button className="row-link" onClick={() => save(r.i)} aria-label={'Save ' + r.gin.name}>＋</button>}
     </div>)}</div>
+    : <div className="rows">{mixed.map((c) => <div key={c.i} className={'row menu-row cocktail-row' + (c === top ? ' top' : '')} data-testid="gin-cocktail-row">
+      <div className="row-art"><GinCocktailGlass strength={c.strength} color={c.lead[0].color}/></div>
+      <div className="row-body"><div className="row-name">{c.name}</div>
+        <div className="row-sub">{[c.lead.map((a) => a.label).join(' · '), c.strength === 'strong' ? 'Strong' : c.strength === 'light' ? 'Long and light' : null, c.price].filter(Boolean).join(' · ')}</div>
+        {c.tags.length > 0 && <div className="row-tags">{c.tags.map((t) => <span key={t}>{t}</span>)}</div>}
+        <div className="row-serve">{c.ingredients.length ? c.ingredients.join(' · ') : c.note}</div></div>
+      {c.score != null && <GinScore v={c.score}/>}
+      {c.g ? <button className="row-link" onClick={() => go('gin/' + c.g.id)} aria-label={'Open ' + c.g.name}>›</button> : <span className="row-link" aria-hidden="true"/>}
+    </div>)}</div>}
     {!pal && <p className="muted small pad">Rate a few gins and this list ranks itself to your palate.</p>}
   </div>;
 }

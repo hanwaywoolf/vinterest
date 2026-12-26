@@ -106,7 +106,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   gin_label: 4096,         // handleGin label — a photo of a gin bottle or label -> the gin, its flavour profile and perfect serve (prompts/gin-label.txt)
   gin_shelf: 12288,        // handleGin shelf — a photo of several bottles -> each gin whose label can be read (prompts/gin-shelf.txt)
   gin_bottle: 900,         // handleGin bottle — how a named gin's bottle looks, for the app to draw (prompts/gin-bottle.txt)
-  gin_menu: 8192,          // handleGin menu — a photo of a bar's drinks menu -> every gin on it, with prices as printed (prompts/gin-menu.txt)
+  gin_menu: 12288,          // handleGin menu — a photo of a bar's drinks menu -> every gin on it and every gin cocktail, with prices as printed (prompts/gin-menu.txt)
   gin_search: 3072,        // handleGin search and barcode — a gin typed by name, or named by a barcode's product -> the real gin it means (prompts/gin-search.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
@@ -892,6 +892,22 @@ function ginPlace(p) {
   if (name.length < 2 || p.lat == null || p.lng == null || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) return null;
   return { name, lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 };
 }
+/* A gin cocktail read from a bar's menu (prompts/gin-menu.txt): its name and price as printed, what is in it, the gin
+   the menu names for it (matched to the catalogue when it is one), and how the drink in the glass tastes on the ten
+   flavours, so the app can rank it for a drinker as it ranks a gin. Null when it has no name. */
+function ginCocktail(o, k) {
+  o = o && typeof o === "object" ? o : {};
+  const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+  const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
+  const name = clip(o.name || o.raw, 80); if (!name) return null;
+  const p = o.profile && typeof o.profile === "object" ? o.profile : {};
+  let gin = o.matchId ? k.byId(String(o.matchId)) : null; if (!gin && o.gin) gin = k.byName(clip(o.gin, 80));
+  return { name, price: o.price ? clip(o.price, 20) : null,
+    ingredients: (Array.isArray(o.ingredients) ? o.ingredients : []).slice(0, 8).map((x) => clip(x, 40)).filter(Boolean),
+    gin: gin ? gin.name : clip(o.gin, 80) || null, ginId: gin ? gin.id : null,
+    profile: Object.fromEntries(GIN_AXES.map((a) => [a, Math.round(num(p[a], 0, 10, 0) * 10) / 10])), sweet: Math.round(num(o.sweet, 0, 10, 3) * 10) / 10,
+    strength: ["light", "medium", "strong"].includes(o.strength) ? o.strength : "medium", note: clip(o.note, 160) };
+}
 function ginClean(o, fallback) {
   o = o && typeof o === "object" ? o : {};
   const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
@@ -1224,8 +1240,9 @@ async function handleGin(request, env) {
         const raw = String(it.raw || (it.gin && it.gin.name) || "").slice(0, 120), r = resolve(k, { matchId: it.matchId, gin: it.gin || { name: raw } });
         return { raw, price: it.price ? String(it.price).slice(0, 20) : null, ...r };
       });
+      const cocktails = (Array.isArray(o.cocktails) ? o.cocktails : []).slice(0, 20).map((c) => ginCocktail(c, k)).filter(Boolean);
       const usage = await m.record("menu", { model: modelFor("gin_menu", env, false) });
-      return json(200, { items, ...(usage ? { usage } : {}) });
+      return json(200, { items, cocktails, ...(usage ? { usage } : {}) });
     }
     // Several bottles in one photo (a home shelf, a back bar): each gin whose label can be read, with its own confidence.
     // One read confidently and completely is shared like a single label's; nothing is tied to a barcode from here.
