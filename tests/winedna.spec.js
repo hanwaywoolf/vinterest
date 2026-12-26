@@ -189,7 +189,7 @@ test('rating controls use the Parker scale', async ({ page }) => {
   await page.locator('#root').getByText('Top Reds').scrollIntoViewIfNeeded();
   await page.locator('#root').getByText(/^#1$/).click();
   const root = page.locator('#root');
-  await root.getByText('tap to edit').click();
+  await page.getByTestId('wine-hero-rating').click(); // the hero's rating: a tap changes it
   await expect(root).toContainText('100-point scale: 96+ Extraordinary');
   for (const n of ['70', '85', '95']) await expect(root.getByText(n, { exact: true }).first()).toBeVisible();
 });

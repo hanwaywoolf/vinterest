@@ -487,7 +487,7 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         </div>
 
         {head('What it tastes like')}
-        <div style={card}>{para(info.profile+'.')}</div>
+        <div style={{...card,gap:12}}><FlavourSketches text={info.profile}/>{para(info.profile+'.')}</div>
 
         {head('Where it comes from')}
         <div style={card}>
@@ -531,15 +531,56 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
         {head('From vine to glass')}
         <div style={{...card,gap:12}}>
-          {rows.map(([l,t])=><div key={l}>
-            <div style={{fontSize:13,fontWeight:700,color:T.ink,fontFamily:C.P}}>{l}</div>
-            <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{t}.</div>
-          </div>)}
+          <FactRows rows={rows}/>
         </div>
         <div style={{height:12}}/>
       </div>
     </div>
   );
+}
+
+/* Facts as pictures where they are one (Carey, 26 Dec 2026: the grape and region pages were good facts set
+   as paragraphs). FactRows: a label and its line beside a small icon. AgeingLadder: ageing rules that
+   name tiers with a time each ("Crianza: 2yr … Reserva: 3yr …") as bars on one scale, the rule's own
+   words under each. FlavourSketches: the flavours a profile names, each with its family's pen sketch. */
+const _FACT_ICONS={'Climate':'globe','In the winery':'wine','With food':'fork','Ageing':'bookmark','Often compared with':'compass','In blends':'grape',
+  "How it's classified":'star','Ageing rules':'bookmark','Producers to know':'trophy'};
+function FactRows({rows}){ const T=useTheme(), cr=T.lift(C.cr);
+  return <>{rows.map(([l,t])=><div key={l} data-testid="fact-row" style={{display:'flex',gap:12,alignItems:'flex-start'}}>
+    <div aria-hidden="true" style={{width:32,height:32,borderRadius:16,border:`1px solid ${_alpha(cr,0.45)}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginTop:1}}><Icon n={_FACT_ICONS[l]||'book'} sz={15} col={cr}/></div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>{l}</div>
+      <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:2}}>{String(t).replace(/\.+$/,'')}.</div>
+    </div>
+  </div>)}</>;
+}
+function _ageTiers(text){
+  const out=[]; String(text||'').split(/\.\s+|;\s+/).forEach(part=>{ const m=/^\s*([A-Z][A-Za-zÀ-ÿ' ]{2,28}):\s*(?:min\.?\s*)?(\d+(?:\.\d+)?)\s*(yr|yrs|years?|months?|mo)\b(.*)$/.exec(part);
+    if(m) out.push({name:m[1].trim(),years:/^mo/i.test(m[3])?parseFloat(m[2])/12:parseFloat(m[2]),said:(m[2]+(/^mo/i.test(m[3])?' months':(m[2]==='1'?' year':' years'))),rest:m[4].replace(/^[\s,]+|\.+$/g,'')}); });
+  return out.length>=2?out:null;
+}
+function AgeingLadder({text}){ const T=useTheme(), cr=T.lift(C.cr), tiers=_ageTiers(text);
+  if(!tiers) return null; const max=Math.max(...tiers.map(t=>t.years));
+  return <div data-testid="ageing-ladder" style={{display:'flex',flexDirection:'column',gap:10}}>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>Ageing rules</div>
+    {tiers.map(t=><div key={t.name}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8}}>
+        <span style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P}}>{t.name}</span>
+        <span style={{fontSize:14,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{t.said}</span>
+      </div>
+      <div style={{height:6,background:T.soft,marginTop:5}}><div data-grow="" style={{height:'100%',width:`${Math.max(8,t.years/max*100)}%`,background:cr}}/></div>
+      {t.rest&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:4}}>{t.rest.charAt(0).toUpperCase()+t.rest.slice(1)}.</div>}
+    </div>)}
+  </div>;
+}
+function FlavourSketches({text}){ const T=useTheme();
+  const seen={}, notes=String(text||'').split(/,|\band\b|;|\bwith\b/).map(x=>x.trim().replace(/\.$/,'')).filter(x=>x&&x.split(' ').length<=3)
+    .filter(x=>{ const f=sketchNoteFamily(x); if(f==='glass'||seen[f]) return false; seen[f]=1; return true; }).slice(0,5);
+  if(notes.length<2) return null;
+  return <div data-testid="flavour-sketches" aria-hidden="true" style={{display:'flex',flexWrap:'wrap',gap:8}}>
+    {notes.map(n=><span key={n} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'5px 10px 5px 6px',border:`1px solid ${T.line}`,fontSize:13,color:T.ink,fontFamily:C.P}}>
+      <svg viewBox="-18 -18 36 36" width="24" height="24" style={{flexShrink:0}}><SketchNoteIcon note={n} ink={T.dark?'#fff':C.ink}/></svg>{n.charAt(0).toUpperCase()+n.slice(1)}</span>)}
+  </div>;
 }
 
 /* ── A region's own page ──
@@ -626,10 +667,8 @@ function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
   const factsCard=<div>
     {head('At a glance')}
     <div style={{...card,gap:12,marginTop:8}}>
-      {facts.map(([l,t])=><div key={l}>
-        <div style={{fontSize:13,fontWeight:700,color:T.ink,fontFamily:C.P}}>{l}</div>
-        <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{String(t).replace(/\.+$/,'')}.</div>
-      </div>)}
+      <FactRows rows={facts.filter(f=>!(f[0]==='Ageing rules'&&_ageTiers(f[1])))}/>
+      <AgeingLadder text={info.agingRules}/>
     </div>
   </div>;
   return(
