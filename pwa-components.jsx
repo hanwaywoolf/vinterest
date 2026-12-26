@@ -415,3 +415,66 @@ class ScreenErrorBoundary extends React.Component{
 }
 
 Object.assign(window,{C,Icon,BottomNav,SideNav,Pill,Prog,Card,Btn,ScreenErrorBoundary,WineHistory,ProBadge,ProGate,calcMatchScore,Regional,FindOnline,CURRENCY_LIST,lookupCountryCurrency,fetchRetailEstimate,retailPriceCacheKey,PRICE_SEARCH_FROM_USD});
+
+/* The path's pieces (Carey, 26 Dec 2026, direction C: one way of saying "what next" and "what we found"
+   on Home, Learn and WineDNA, in place of boxes of small rows).
+   PathStep: one numbered step on a line running down the page: a node (filled for the first), a small
+   capitals label in the step's colour, the title, one line of why, and a button on the first only.
+   Kinds: rate, quiz, read, scan, reach, skip, try, more, goal. */
+function PathStep({n,kind,label,title,why,meta,first,last,cta,onOpen,testid,mark,extra}){ const T=useTheme();
+  const col={rate:T.lift(C.cr),scan:T.lift(C.cr),try:T.lift(C.cr),quiz:T.ink,read:T.dark?T.lift(C.amber):'#8A5500',reach:T.green,goal:T.green,skip:T.tone.bad,more:T.mid}[kind]||T.lift(C.cr);
+  const tap=!!onOpen;
+  return <div role={tap?'button':undefined} tabIndex={tap?0:undefined} data-testid={testid||'path-step'} data-kind={kind} {...(extra||{})}
+    onClick={onOpen} onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }):undefined}
+    style={{display:'flex',gap:14,position:'relative',paddingBottom:last?0:20,cursor:tap?'pointer':'default'}}>
+    {!last&&<div aria-hidden="true" style={{position:'absolute',left:14,top:30,bottom:0,width:1.5,background:T.line}}/>}
+    <div aria-hidden="true" style={{width:30,height:30,borderRadius:15,border:`1.5px ${kind==='rate'?'dashed':'solid'} ${col}`,background:first?col:T.bg,color:first?inkOn(col):col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',fontWeight:500,fontFamily:C.P,flexShrink:0,position:'relative',boxSizing:'border-box'}}>{mark||n}</div>
+    <div style={{flex:1,minWidth:0,paddingTop:(label||meta)?2:4}}>
+      {(label||meta)&&<div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline'}}>
+        <span style={{fontSize:12,fontWeight:600,color:col,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{label}</span>
+        {meta&&<span style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{meta}</span>}
+      </div>}
+      <div style={{fontSize:first?20:16,fontWeight:first?300:500,color:T.ink,fontFamily:C.P,lineHeight:1.22,marginTop:(label||meta)?2:0}}>{title}</div>
+      {why&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:2,display:'-webkit-box',WebkitLineClamp:first?3:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{why}</div>}
+      {first&&cta&&<div style={{marginTop:10}}><Btn primary small>{cta}</Btn></div>}
+    </div>
+  </div>;
+}
+/* Finding: one thing the app worked out, as a large light figure beside a sentence, its evidence and
+   (optionally) the bottles behind it. A hairline above each but the first. */
+function Finding({fig,col,title,body,foot,onOpen,testid,first,wide}){ const T=useTheme();
+  const tap=!!onOpen;
+  return <div data-testid={testid||'finding'} role={tap?'button':undefined} tabIndex={tap?0:undefined} onClick={onOpen}
+    onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }):undefined}
+    style={{borderTop:first?'none':`1px solid ${T.line}`,padding:first?'0 0 14px':'14px 0',display:'flex',gap:12,cursor:tap?'pointer':'default'}}>
+    <div style={{flex:`0 0 ${wide||70}px`,fontSize:String(fig).length>4?'30px':'42px',fontWeight:200,lineHeight:0.95,letterSpacing:'-0.03em',fontFamily:C.P,color:col||T.ink,paddingTop:String(fig).length>4?5:0}}>{fig}</div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22}}>{title}</div>
+      {body&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:3}}>{body}</div>}
+      {foot&&<div style={{display:'flex',gap:6,alignItems:'center',marginTop:9,minWidth:0}}>{foot}</div>}
+    </div>
+  </div>;
+}
+/* ReadRow: a Written for you piece, led by why it's theirs. The art is their own bottle's rating
+   circle with its place's flag (the cover with a flag and a read time said nothing about them); then
+   the reason, the title, one line of what it covers, and the read time. */
+function ReadRow({stub,wine,because,locked,onOpen,first,col}){ const T=useTheme(), cr=col?T.lift(col):T.lift(C.cr);
+  const place=stub.slots&&(stub.slots.region||stub.slots.regionB), flag=place&&typeof Regions!=='undefined'?Regions.nameFlag(place):(wine&&typeof Regions!=='undefined'?Regions.wineFlag(wine):null);
+  const tap=!!onOpen;
+  return <div role={tap?'button':undefined} tabIndex={tap?0:undefined} data-testid="shelf-row" onClick={onOpen}
+    onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }):undefined}
+    style={{display:'flex',gap:14,padding:first?'2px 0 13px':'13px 0',borderTop:first?'none':`1px solid ${T.line}`,cursor:tap?'pointer':'default',minWidth:0}}>
+    <div style={{position:'relative',width:48,height:46,flexShrink:0}}>
+      {wine&&wine.rating>0?<RatingDot n={wine.rating} size={44}/>
+        :<div aria-hidden="true" style={{width:44,height:44,borderRadius:22,border:`1.5px solid ${_alpha(cr,0.6)}`,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box'}}><Icon n={stub.iconName||'read'} sz={18} col={cr}/></div>}
+      {flag&&<span aria-hidden="true" className="vflag" style={{position:'absolute',right:-2,bottom:-3,fontSize:'17px',lineHeight:1}}>{flag}</span>}
+    </div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:13,fontWeight:500,color:cr,fontFamily:C.P,lineHeight:1.3}}>{because}</div>
+      <div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22,marginTop:2}}>{stub.title}</div>
+      {stub.series&&<div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase',marginTop:3}}>{stub.series} series</div>}
+      {stub.subtitle&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:3,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{stub.subtitle}</div>}
+    </div>
+    <div style={{flexShrink:0,paddingTop:1}}>{locked?<ProBadge/>:<span style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{stub.readTime}</span>}</div>
+  </div>;
+}

@@ -887,6 +887,8 @@ const ContentEngine = {
     const r=s.region&&(Regions.resolve({region:s.region})||s.region), region=r&&typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions&&KNOWLEDGE.regions[r]?r:null;
     return {bottles,grape,region};
   },
+  /* The bottle of theirs a piece is written from (the one `because` names), for its rating circle. */
+  becauseWine(stub,wines){ return this._related((stub&&stub.slots)||{},wines||WineHistory.getAll())[0]||null; },
   because(stub,wines){
     const s=(stub&&stub.slots)||{};
     const w=this._related(s,wines||WineHistory.getAll())[0];

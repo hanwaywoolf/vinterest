@@ -69,7 +69,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   // What each section is, said on the first visits only (Device.learnIntro): after that it's known, and it cost a screen of scroll.
   const [learnIntro]=React.useState(()=>Device.learnIntro());
   // On an iPad the lists (pieces, basics, regions, guides) run two to a row, and the page keeps to 1100px.
-  const wide=useWide(), list=wide?{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,alignItems:'stretch'}:{display:'flex',flexDirection:'column',gap:8};
+  const wide=useWide(), list=wide?{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',columnGap:28,rowGap:0,alignItems:'stretch'}:{display:'flex',flexDirection:'column',gap:0};
   const [xpData,setXpData]=React.useState(()=>XPSystem.get());
   const [isPro,setIsPro]=React.useState(()=>Entitlement.isPro());
   // Re-read, never assume: the event also fires when the Worker changes whether everyone is Pro, and a purchase or promo changes the account.
@@ -94,7 +94,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
     setGenStubs(updated);
   },[article1Done]);
 
-  const zoneLabel={fontSize:15,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginBottom:2};
+  const zoneLabel={fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:2};
   const unreadShelf=(genStubs||[]).filter(s=>!LearnProgress.articleDone(s.id)&&!ContentEngine.stubLocked(s));
   const nextOnRamp=ON_RAMP.find(a=>!onRampDone(a.id));
   const nextBest=nextOnRamp&&!(UserPrefs.skipsOnRamp()&&unreadShelf.length)
@@ -241,16 +241,20 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             </div>
           </div>
         </div>
-        <div style={{marginBottom:12}}>
-          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:5,minWidth:0}}>
-            <Icon n={XPSystem.iconFor(level)} sz={15} col={T.lift(level.color)} style={{flexShrink:0}}/>
-            <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{level.name}</span>
-            <span style={{fontSize:14,fontWeight:500,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>· {xpData.total} XP</span>
+        {/* Where they stand, as on Home: the level they're on, the one ahead, and what's left between. */}
+        <div data-testid="learn-level" style={{marginBottom:12}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}>
+            <span style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{level.name}</span>
+            {nextLvl&&<span style={{fontSize:12,fontWeight:600,color:T.green,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',whiteSpace:'nowrap'}}>{nextLvl.name}</span>}
           </div>
-          <div style={{height:7,borderRadius:4,background:T.soft,overflow:'hidden'}}>
-            <div style={{height:'100%',borderRadius:4,background:T.lift(level.color),width:`${Math.round(prog*100)}%`,transition:'width .6s ease'}}/>
+          <div style={{position:'relative',height:4,background:T.line,marginTop:8}}>
+            <div data-grow="" style={{position:'absolute',left:0,top:0,bottom:0,background:T.ink,width:`${Math.round(prog*100)}%`}}/>
+            {nextLvl&&<div aria-hidden="true" style={{position:'absolute',right:0,top:-4,width:12,height:12,borderRadius:6,border:`1.5px solid ${T.green}`,background:T.bg,boxSizing:'border-box'}}/>}
           </div>
-          {nextLvl&&<div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginTop:4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{nextLvl.min - xpData.total} XP to {nextLvl.name}</div>}
+          <div style={{display:'flex',justifyContent:'space-between',gap:10,fontSize:13,color:T.mid,fontFamily:C.P,marginTop:8}}>
+            <span>{xpData.total.toLocaleString()} XP</span>
+            {nextLvl&&<span style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{(nextLvl.min - xpData.total).toLocaleString()} XP to {nextLvl.name}</span>}
+          </div>
         </div>
       </div>
 
@@ -271,28 +275,15 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           const alsoRegion=quizRegions.find(r=>!(alsoRefresh&&alsoRefresh.region===r));
           if(!nextBest&&!alsoRefresh&&!alsoRegion) return null;
           const why=nextBest&&(nextBest.kind==='shelf'?ContentEngine.because(nextBest.stub,wines):`Start here: ${ON_RAMP.length} short reads that make every label make sense`);
-          const row=(key,icon,iconCol,title,sub,cta,go,extra)=>(
-            <div key={key} role="button" onClick={go} {...(extra||{})} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',background:T.glass,border:`1px solid ${T.line}`,borderRadius:14,cursor:'pointer'}}>
-              <Icon n={icon} sz={17} col={iconCol}/>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{title}</div>
-                <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{sub}</div>
-              </div>
-              <span style={{fontSize:14,fontWeight:700,color:cr,fontFamily:C.P,whiteSpace:'nowrap'}}>{cta}</span>
-            </div>);
+          // The same path as Home's: numbered steps, the first one large with its button.
+          const steps=[
+            nextBest&&{key:'next',kind:'read',label:nextBest.kind==='onramp'?'Read · Beginner':'Read · Written for you',title:nextBest.title,why,meta:nextBest.kind==='onramp'?nextBest.readTime:(nextBest.stub.readTime||''),cta:'Read now',go:nextBest.action},
+            alsoRefresh&&{key:'refresh',kind:'quiz',label:'Time for a refresher',title:<>{alsoRefresh.region&&<Flag region={alsoRefresh.region} size={15} style={{marginRight:6}}/>}{alsoRefresh.label}</>,why:`${alsoRefresh.fading} of ${alsoRefresh.total} answers fading. A quick round brings them back.`,meta:'5 questions',cta:'Refresh now',go:()=>_openLearn(alsoRefresh.learn,nav,showPro),extra:{'data-refresh':'1'},testid:'refreshers'},
+            alsoRegion&&{key:'region',kind:'quiz',label:'Quiz',title:<><Flag region={alsoRegion} size={15} style={{marginRight:6}}/>{alsoRegion} quiz</>,why:(()=>{ const p=RegionQuizBank.get(alsoRegion)&&RegionQuizBank.progress(alsoRegion); return p&&p.correct>0?`${p.correct} of ${p.total} answered`:'From the bottles you\'ve scanned'; })(),meta:regionLoading===alsoRegion?'…':'5 questions',cta:'Quiz now',go:()=>handleRegionTap(alsoRegion)},
+          ].filter(Boolean);
           return <div data-testid="up-next">
-            <div style={zoneLabel}>Up next</div>
-            <div style={{display:'flex',flexDirection:'column',gap:8,marginTop:4}}>
-              {nextBest&&<div role="button" onClick={nextBest.action} className="qz-rise" style={{position:'relative',background:T.dark?_alpha(cr,0.14):C.crDeep,border:T.dark?`1px solid ${_alpha(cr,0.4)}`:'none',borderRadius:16,padding:'14px 16px 14px 18px',cursor:'pointer',overflow:'hidden'}}>
-                <div style={{position:'absolute',left:0,top:0,bottom:0,width:4,background:T.dark?cr:'rgba(255,255,255,0.55)'}}/>
-                <div style={{fontSize:18,fontWeight:800,color:T.dark?T.ink:'#fff',fontFamily:C.P,lineHeight:1.25}}>{nextBest.title}</div>
-                <div style={{fontSize:13,color:T.dark?T.mid:'rgba(255,255,255,0.72)',fontFamily:C.P,marginTop:3}}>{nextBest.kind==='onramp'?`${nextBest.readTime} read · Beginner`:`Written for you · ${nextBest.stub.readTime||'a few minutes'}`}</div>
-                {why&&<div style={{fontSize:14,color:T.dark?T.ink2:'rgba(255,255,255,0.88)',fontFamily:C.P,marginTop:6,lineHeight:1.4}}>{why}</div>}
-                <div style={{display:'flex',justifyContent:'flex-end',marginTop:6}}><span style={{fontSize:15,fontWeight:700,color:T.dark?cr:'#fff',fontFamily:C.P}}>Read →</span></div>
-              </div>}
-              {alsoRefresh&&row('refresh','bolt',T.amber,<>{alsoRefresh.region&&<Flag region={alsoRefresh.region} size={14} style={{marginRight:5}}/>}{alsoRefresh.label}</>,`Time for a refresher · ${alsoRefresh.fading} of ${alsoRefresh.total} answers fading`,'Refresh →',()=>_openLearn(alsoRefresh.learn,nav,showPro),{'data-testid':'refreshers'})}
-              {alsoRegion&&row('region','map',cr,<><Flag region={alsoRegion} size={14} style={{marginRight:5}}/>{alsoRegion} quiz</>,(()=>{ const p=RegionQuizBank.get(alsoRegion)&&RegionQuizBank.progress(alsoRegion); return p&&p.correct>0?`${p.correct} of ${p.total} answered`:'5 questions a round'; })(),regionLoading===alsoRegion?'…':'Quiz →',()=>handleRegionTap(alsoRegion))}
-            </div>
+            <div style={{...zoneLabel,marginBottom:12}}>Up next</div>
+            {steps.map((x,i)=><PathStep key={x.key} n={i+1} kind={x.kind} label={x.label} title={x.title} why={x.why} meta={x.meta} first={i===0} last={i===steps.length-1} cta={x.cta} onOpen={x.go} testid={x.testid||'learn-step'} extra={x.extra}/>)}
           </div>;
         })()}
 
@@ -343,11 +334,10 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             )}
             {/* On a phone the unread pieces are a shelf to swipe, a cover each (Carey, 26 Dec 2026: three stacked text
                 rows and a Show more read as a list of chores); an iPad keeps the rows, two across. */}
-            {wide?<ShowMore items={unread} limit={3} render={card} noun="to read"/>
-              :unread.length>0&&<div data-testid="written-shelf" className="lh-shelf" style={{gridColumn:'1 / -1',display:'flex',gap:10,overflowX:'auto',scrollSnapType:'x mandatory',margin:'0 -16px',padding:'0 16px 4px',scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
-                {unread.map((stub,i)=><ShelfCover key={stub.id||i} stub={stub} n={unread.length} locked={ContentEngine.stubLocked(stub)} because={ContentEngine.because(stub,wines)}
-                  onOpen={()=>{ if(ContentEngine.stubLocked(stub)){ showPro('regions'); return; } Handoff.genArticle.set(stub);nav('gen-article');}}/>)}
-              </div>}
+            {unread.length>0&&<div data-testid="written-shelf" style={{gridColumn:'1 / -1',display:wide?'grid':'block',gridTemplateColumns:wide?'minmax(0,1fr) minmax(0,1fr)':undefined,columnGap:28}}>
+              <ShowMore items={unread} limit={wide?4:3} noun="to read" render={(stub,i)=><ReadRow key={stub.id||i} stub={stub} first={wide?i<2:i===0} wine={ContentEngine.becauseWine(stub,wines)} because={ContentEngine.because(stub,wines)} locked={ContentEngine.stubLocked(stub)}
+                onOpen={()=>{ if(ContentEngine.stubLocked(stub)){ showPro('regions'); return; } Handoff.genArticle.set(stub);nav('gen-article');}}/>}/>
+            </div>}
             {libraryCount>0&&(
               <div role="button" data-testid="library-toggle" onClick={()=>setLibraryOpen(o=>!o)} style={{background:T.glass,borderRadius:14,padding:'10px 14px',display:'flex',alignItems:'center',gap:8,cursor:'pointer',border:`1px dashed ${T.line}`,gridColumn:'1 / -1'}}>
                 <Icon n="book" sz={15} col={T.mid}/>
@@ -375,12 +365,12 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         })()}
 
         <div ref={secRefs.basics} style={{...zoneLabel,scrollMarginTop:56}}>Wine Basics</div>
-        <div style={{...list,marginTop:-6}}>
+        <div style={{...list,marginTop:6}}>
           <ShowMore items={topicsToShow} limit={4} noun="topics" render={topic=>{
             const p=topicProgress(topic.id);
             return(
             <div key={topic.id} onClick={()=>startQuiz({mode:'practice',topicId:topic.id})}
-              style={{background:T.glass,borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer',border:`1px solid ${T.line}`}}>
+              style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`}}>
               <div style={{width:42,height:42,borderRadius:12,background:_alpha(T.lift(topic.color),0.15),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${topic.color}25`}}>
                 <Icon n={topic.iconName||'book'} sz={20} col={T.lift(topic.color)}/>
               </div>
@@ -404,7 +394,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           {doneTopics.length>0&&<CompletedToggle count={doneTopics.length} expanded={topicsExpanded} onToggle={()=>setTopicsExpanded(e=>!e)}/>}
           {topicsExpanded&&doneTopics.map(topic=>(
             <div key={topic.id} onClick={()=>startQuiz({mode:'practice',topicId:topic.id})}
-              style={{background:T.glass,borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer',border:`1px solid ${T.line}`,opacity:0.7}}>
+              style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`,opacity:0.7}}>
               <div style={{width:42,height:42,borderRadius:12,background:_alpha(T.lift(topic.color),0.15),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${topic.color}25`}}>
                 <Icon n={topic.iconName||'book'} sz={20} col={T.lift(topic.color)}/>
               </div>
@@ -431,7 +421,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
                 </div>
               )}
               <ShowMore items={[...quizRegions.map(r=>({r})),...proRegions.map(r=>({r,pro:true}))]} limit={3} noun="regions" render={({r:region,pro})=>pro?(
-                <div key={region} onClick={()=>showPro('regions')} style={{background:T.glass,borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer',border:`1px solid ${T.line}`}}>
+                <div key={region} onClick={()=>showPro('regions')} style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`}}>
                   <RegionFlag region={region} locked/>
                   <div style={{flex:1}}>
                     <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{region}</div>
@@ -447,7 +437,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
                 const sub=p&&p.correct>0?`${p.correct} of ${p.total} answered`:'5 questions a round';
                 const fading=refreshers.find(r=>r.region===region);
                 return(
-                  <div key={region} onClick={()=>handleRegionTap(region)} style={{background:T.glass,borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer',border:`1px solid ${T.line}`}}>
+                  <div key={region} onClick={()=>handleRegionTap(region)} style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`}}>
                     <RegionFlag region={region}/>
                     <div style={{flex:1}}>
                       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{region} quiz</div>
@@ -463,7 +453,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
               })()}/>
               {doneRegions.length>0&&<CompletedToggle count={doneRegions.length} expanded={regionsExpanded} onToggle={()=>setRegionsExpanded(e=>!e)}/>}
               {regionsExpanded&&doneRegions.map(region=>(
-                <div key={region} onClick={()=>handleRegionTap(region)} style={{background:T.glass,borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer',border:`1px solid ${T.line}`,opacity:0.7}}>
+                <div key={region} onClick={()=>handleRegionTap(region)} style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`,opacity:0.7}}>
                   <RegionFlag region={region}/>
                   <div style={{flex:1}}>
                     <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{region} quiz</div>
@@ -554,7 +544,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             // Four steps: reading it, then its three questions.
             const steps=1+p.total, got=(read?1:0)+p.correct;
             return(
-              <div key={g.id} onClick={()=>openGuide(g.id)} role="button" style={{background:T.glass,borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer',border:`1px solid ${T.line}`,opacity:done?0.75:1}}>
+              <div key={g.id} onClick={()=>openGuide(g.id)} role="button" style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`,opacity:done?0.75:1}}>
                 <div style={{width:42,height:42,borderRadius:12,background:T.crSoft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${_alpha(cr,0.4)}`}}><Icon n={g.iconName||'book'} sz={20} col={cr}/></div>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:2}}>{Guides.group(g.group).label} · {g.readTime}</div>
@@ -607,24 +597,6 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
 /* One "Written for you" piece on the Learn shelf. Also the welcome slides' preview
    (flow-welcome.jsx), with no onOpen: not tappable, no chevron. */
-/* A Written for you piece as a cover on Learn's shelf: a band in crimson with its place's flag (or its
-   icon), what kind of piece and how long, the title, and the reason it's theirs. */
-function ShelfCover({stub,n,locked,because,onOpen}){ const T=useTheme(), cr=T.lift(C.cr);
-  const place=stub.slots&&(stub.slots.region||stub.slots.regionB), flag=place&&typeof Regions!=='undefined'?Regions.nameFlag(place):null;
-  return <div role="button" tabIndex={0} data-testid="shelf-cover" onClick={onOpen} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }}
-    style={{flex:n>1?'0 0 78%':'1 1 auto',minWidth:0,scrollSnapAlign:'start',scrollMarginLeft:16,display:'flex',flexDirection:'column',background:T.glass,border:`1px solid ${T.line}`,borderRadius:14,overflow:'hidden',cursor:'pointer',boxSizing:'border-box'}}>
-    <div aria-hidden="true" style={{height:64,display:'flex',alignItems:'flex-end',justifyContent:'space-between',padding:'0 14px 10px',background:`linear-gradient(120deg, ${_alpha(cr,T.dark?0.42:0.16)}, ${_alpha(cr,T.dark?0.08:0.04)})`,borderBottom:`1px solid ${T.line}`}}>
-      {flag?<span className="vflag" style={{fontSize:'30px',lineHeight:1}}>{flag}</span>:<Icon n={stub.iconName||'read'} sz={26} col={cr}/>}
-      {locked?<ProBadge/>:<span style={{fontSize:12,fontWeight:600,color:T.ink,fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase'}}>{stub.readTime}</span>}
-    </div>
-    <div style={{padding:'12px 14px 14px',display:'flex',flexDirection:'column',gap:4,flex:1}}>
-      <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>{stub.series?`${stub.series} series`:'Written for you'}</div>
-      <div style={{fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{stub.title}</div>
-      <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{stub.subtitle}</div>
-      <div style={{fontSize:13,fontWeight:600,color:cr,fontFamily:C.P,marginTop:'auto',paddingTop:6}}>{because}</div>
-    </div>
-  </div>;
-}
 function ShelfCard({stub,done,locked,because,onOpen}){ const T=useTheme(), cr=T.lift(C.cr);
   return(
   <div onClick={onOpen}

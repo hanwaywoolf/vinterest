@@ -221,5 +221,5 @@ test('the welcome screen restores a backup file: a returning user goes straight 
   await expect.poll(() => fresh.evaluate(() => location.hash)).toBe('#home');
   expect(await fresh.evaluate(snapshot)).toEqual(before);
   // Home's XP badge shows the restored XP, not the 0 the app started onboarding with.
-  await expect(fresh.locator('#root')).toContainText(`${before.xp} XP`);
+  await expect(fresh.getByTestId('home-xp')).toHaveText(`${Number(before.xp).toLocaleString('en-US')} XP`);
 });

@@ -292,30 +292,11 @@ function HomeScreen({nav, showPro, isTablet}){
         {/* The path (direction C): everything worth doing next as steps towards their next level. */}
         {path.steps.length>0&&<div data-testid="home-path">
           <div style={{...cap,margin:'2px 2px 12px'}}>Up next</div>
-          {path.steps.map((st,i)=>{ const first=i===0, col=T.lift({rate:C.cr,quiz:T.dark?'#FFFFFF':C.ink,read:'#B8860B',scan:C.cr}[st.kind]||C.cr), lab={rate:'Rate',quiz:'Quiz',read:'Read',scan:'Scan'}[st.kind];
-            return <div key={st.key} role="button" tabIndex={0} data-testid="path-step" data-kind={st.kind} onClick={()=>openStep(st)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openStep(st); } }}
-              style={{display:'flex',gap:14,position:'relative',paddingBottom:20,cursor:'pointer'}}>
-              <div aria-hidden="true" style={{position:'absolute',left:14,top:30,bottom:0,width:1.5,background:T.line}}/>
-              <div aria-hidden="true" style={{width:30,height:30,borderRadius:15,border:`1.5px ${st.kind==='rate'?'dashed':'solid'} ${col}`,background:first?col:T.bg,color:first?inkOn(col):col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',fontWeight:500,fontFamily:C.P,flexShrink:0,position:'relative'}}>{i+1}</div>
-              <div style={{flex:1,minWidth:0,paddingTop:2}}>
-                <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline'}}>
-                  <span style={{...cap,color:col}}>{lab}</span>
-                  {st.meta&&<span style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{st.meta}</span>}
-                </div>
-                <div style={{fontSize:first?20:16,fontWeight:first?300:500,color:T.ink,fontFamily:C.P,lineHeight:1.22,marginTop:2}}>{st.title}</div>
-                {st.why&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:2,...clamp2}}>{st.why}</div>}
-                {first&&<div style={{marginTop:10}}><Btn primary small>{lab} now</Btn></div>}
-              </div>
-            </div>; })}
+          {path.steps.map((st,i)=><PathStep key={st.key} n={i+1} kind={st.kind} label={{rate:'Rate',quiz:'Quiz',read:'Read',scan:'Scan'}[st.kind]} title={st.title} why={st.why} meta={st.meta}
+            first={i===0} cta={`${({rate:'Rate',quiz:'Quiz',read:'Read',scan:'Scan'}[st.kind])} now`} onOpen={()=>openStep(st)}/>)}
           {/* Where the path leads: their next level. */}
-          <div data-testid="path-goal" role="button" tabIndex={0} onClick={()=>nav('learn')} style={{display:'flex',gap:14,cursor:'pointer'}}>
-            <div aria-hidden="true" style={{width:30,height:30,borderRadius:15,border:`1.5px solid ${T.green}`,color:T.green,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'13px',flexShrink:0}}>★</div>
-            <div style={{flex:1,minWidth:0,paddingTop:2}}>
-              <span style={{...cap,color:T.green}}>{nx?'Next level':'Top level'}</span>
-              <div style={{fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22,marginTop:2}}>{nx?nx.name:lv.name}</div>
-              <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2}}>{nx?`${(nx.min-xpData.total).toLocaleString()} XP to go. Every rating, quiz and read counts.`:'You\'ve reached the top. Keep your answers fresh.'}</div>
-            </div>
-          </div>
+          <PathStep kind="goal" mark="★" last testid="path-goal" label={nx?'Next level':'Top level'} title={nx?nx.name:lv.name} onOpen={()=>nav('learn')}
+            why={nx?`${(nx.min-xpData.total).toLocaleString()} XP to go. Every rating, quiz and read counts.`:'You\'ve reached the top. Keep your answers fresh.'}/>
         </div>}
   </>;
   const done=<>
