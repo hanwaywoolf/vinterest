@@ -28,7 +28,6 @@ function GinHome({ go, ui }) {
       {fresh && <p className="muted small" data-testid="gin-free-line">Free to start: {caps.free.light} scans a month and {GinShelf.PLAN.freeShelf} bottles on your shelf.</p>}
     </div>
 
-    <GinInstall/>
     <button className="card link-card bar-card" data-testid="gin-home-bar" onClick={() => go('scan/menu')}>
       <div className="card-h">At a bar? <span aria-hidden="true">›</span></div>
       <p className="big-line">Scan the gin list</p><p className="muted small">{pal ? 'Every gin on the menu, ranked for your taste.' : 'See every gin on the menu and what each tastes like.'}</p></button>

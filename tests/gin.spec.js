@@ -264,11 +264,14 @@ test('it installs to a home screen: a manifest with icons, an Install offer, and
   expect(manifest.icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable')).toBe(true);
   await open(page);
   await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/gin/manifest.webmanifest');
-  // Chrome's offer shows the Install button, which opens Chrome's own sheet.
+  // It never offers to install itself: it is a phone app from the stores, and the web page is for looking at changes.
   await expect(page.getByTestId('gin-install')).toHaveCount(0);
-  await page.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.__prompted = true; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); });
-  await page.getByTestId('gin-install-go').click();
-  expect(await page.evaluate(() => window.__prompted)).toBe(true);
+  const turnedAway = await page.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
+  expect(turnedAway).toBe(true); await expect(page.getByTestId('gin-install')).toHaveCount(0);
+  // Nor inside the iPhone app, where Safari's engine once made it say "tap Share, then Add to Home Screen".
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }); });
+  await page.reload(); await page.waitForSelector('[data-testid=gin-root]', { state: 'attached' });
+  await expect(page.getByTestId('gin-install')).toHaveCount(0); await expect(page.getByText('Add to Home Screen')).toHaveCount(0); await expect(page.getByText('home screen')).toHaveCount(0);
   // Back on screen with a newer build out, the page reloads onto it.
   let served = 0;
   await page.route('**/gin/version.json', (route) => { served++; return route.fulfill({ json: { v: 'newer-build' } }); });

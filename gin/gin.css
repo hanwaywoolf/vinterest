@@ -481,11 +481,6 @@ b, strong { font-weight: 500; }
 .sec > .board + .seed-name { padding-top: 4px; }
 .sec-h { padding-bottom: 14px; }
 .hero-ctas { margin-top: 4px; }
-/* Add to Home screen (GinInstall). */
-.install { margin: 0 16px 12px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid rgba(216,241,113,.35); background: rgba(216,241,113,.06); }
-.install p { flex: 1; font-size: 13.5px; }
-.install .btn { flex: none; }
-.install .x { color: var(--mute); padding: 6px; }
 
 /* A row's thumbnail is the whole bottle, cap to base, never a cropped piece of it (Carey, 22 Dec 2026). */
 .row-art { width: 56px; height: 104px; padding: 7px 5px; place-items: center; }
@@ -801,7 +796,7 @@ p, .lede, .sec-lede, .muted { text-wrap: pretty; }
   #view .pad-x, #view .top, #view .chips, #view .sec-h, #view .sec-lede, #view .scroller, #view .grid, #view .rows, #view .sec .tags, #view .stats, #view .coverage, #view .sec > p,
   #view .seed-row, #view .seed-name, #view .axes, #view .styles, #view .tonics, #view .split, #view .reads, #view .courses, #view .lessons, #view .wheel, #view .picker, #view .portrait,
   #view .sec > .sweet, #view .sec > .center, #view .reviews, #view .shelf-names, #view .found, #view .empty { padding-left: 0; padding-right: 0; }
-  #view .hero, #view .search, #view .seg, #view .card, #view .sec .card, #view .best, #view .ask, #view .board, #view .link-card, #view .level-card, #view .rules, #view .install,
+  #view .hero, #view .search, #view .seg, #view .card, #view .sec .card, #view .best, #view .ask, #view .board, #view .link-card, #view .level-card, #view .rules,
   #view .pad-card, #view .insights, #view .shelf-level { margin-left: 0; margin-right: 0; }
   #view .link-card, #view .ask { width: 100%; box-sizing: border-box; }
   #view .scroller, #view .picker { scroll-padding-inline: 0; }

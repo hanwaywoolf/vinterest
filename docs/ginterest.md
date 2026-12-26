@@ -314,9 +314,11 @@ moved to Cloudflare first (add it as a site in Cloudflare, then change the names
 ## On the home screen
 
 Ginterest installs like an app (Carey, 22 Dec 2026). `gin/manifest.webmanifest` (name, `/gin/` as its start and scope,
-standalone, the icons in `gin/icons/`, drawn from `gin/icon.svg` by `npm run gin:icons`) makes Chrome offer to install
-it; Home shows an Install bar (`GinInstall` in `gin-ui.jsx`) that opens Chrome's own sheet, or on an iPhone says to use
-Share, then Add to Home Screen. It is always the latest version: the Worker never lets the page be cached, so opening
+standalone, the icons in `gin/icons/`, drawn from `gin/icon.svg` by `npm run gin:icons`) lets a preview be added to a
+home screen by hand for testing. The app never offers it: Ginterest is a phone app from the stores and the web page is
+only for looking at changes (Carey, 26 Dec 2026). There was an Install bar on Home until then; inside the iPhone app,
+which runs on Safari's engine, it would have told people from the App Store to "tap Share, then Add to Home Screen",
+so it was removed and Chrome's own offer is turned away (`gin/index.html`). It is always the latest version: the Worker never lets the page be cached, so opening
 the app loads what is live, and an app left open checks `version.json` each time it comes back on screen and reloads
 when a newer build is out (not while a scan is being read). There is no service worker, so it needs a connection.
 

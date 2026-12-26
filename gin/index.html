@@ -19,8 +19,9 @@
 <link rel="stylesheet" href="/fonts/fonts.css"/>
 <link rel="stylesheet" href="gin.css"/>
 <script>
-/* Chrome's offer to install can fire before the app's script has loaded: kept here for GinInstall (gin-ui.jsx). */
-window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__ginInstall = e; window.dispatchEvent(new Event('gin:installable')); });
+/* Ginterest is a phone app from the stores; the web page is for looking at changes (Carey, 26 Dec 2026). So it never
+   offers to install itself: Chrome's own offer is turned away, and the app shows no install bar. */
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); });
 </script>
 </head>
 <body>
