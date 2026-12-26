@@ -17,7 +17,7 @@ function GinDNATab({ go, back, ui }) {
       <div className="dots">{Array.from({ length: GinDNA.MIN_RATED }, (_, i) => <i key={i} className={i < k.n ? 'on' : ''}/>)}</div>
       {unrated.length > 0 ? <div className="rate-list">{unrated.slice(0, 6).map((g) => <div key={g.id} className="rate-row"><GinArt gin={g} size={0.2}/><span>{g.name}</span><GinStars value={0} onRate={(n) => rate(g, n)} label={'Rate ' + g.name}/></div>)}</div>
         : <p className="muted small">Scan a gin you've tasted, or find one in Discover, and give it stars.</p>}
-    </div> : <>
+    </div> : <><div className="cols"><div className="col">
       <div className="card" data-testid="gin-dna-knows"><div className="card-h">How well we know you</div>
         <div className="level-row"><b className="level-name">{k.word}</b><span className="muted small">{k.n} rated</span></div><GinBar pct={k.pct}/>
         <p className="muted small">Worked out from the {k.n} gins you've rated.{k.n < GinDNA.KNOWS_AT ? ` Rate ${GinDNA.KNOWS_AT - k.n} more and it gets sharper.` : ''}</p></div>
@@ -41,6 +41,7 @@ function GinDNATab({ go, back, ui }) {
         <div className="sweet"><span>Dry</span><GinBar pct={pal.sweet * 10}/><span>Sweet</span></div>
       </GinSection>
 
+      </div><div className="col">
       <div className="split pad-x">
         <div className="card"><div className="card-h">What you love</div>{GinDNA.loves().length ? GinDNA.loves().slice(0, 4).map((x) => <button key={x.gin.id} className="mini-gin" onClick={() => go('gin/' + x.gin.id)}>{ginStars(x.stars)} · {x.gin.name}</button>) : <p className="muted small">Nothing rated four stars yet.</p>}</div>
         <div className="card"><div className="card-h">What didn't work</div>{GinDNA.misses().length ? GinDNA.misses().slice(0, 4).map((x) => <button key={x.gin.id} className="mini-gin" onClick={() => go('gin/' + x.gin.id)}>{ginStars(x.stars)} · {x.gin.name}</button>) : <p className="muted small">Nothing rated two stars or fewer.</p>}</div>
@@ -52,7 +53,7 @@ function GinDNATab({ go, back, ui }) {
 
       {GinDNA.order(pal) && <div className="card serve" data-testid="gin-order"><div className="card-h">At the bar</div><p className="big-line">{GinDNA.order(pal).text}</p>
         <button className="btn ghost sm" onClick={() => go('scan/menu')}>Scan a bar's menu</button></div>}
-    </>}
+    </div></div></>}
 
   </div>;
 }
@@ -86,7 +87,7 @@ function GinShelfScreen({ go }) {
     {!shelf.length ? <div className="empty" data-testid="gin-shelf"><GinShelfBoard gins={['tanqueray', 'hendricks', 'roku'].map(GinCatalogue.get)} size={0.5} fills={{ tanqueray: 0.5, hendricks: 0.5, roku: 0.5 }}/>
         <h2>Start your home bar</h2><p className="muted">Take one photo of your gins with the labels facing you, and Ginterest adds every one it can read. Or scan them one at a time.</p>
         <div className="hero-ctas"><button className="btn primary" data-testid="gin-scan-shelf" onClick={() => go('scan/shelf')}>Scan my whole shelf</button><button className="btn ghost" onClick={() => go('scan/label')}>Scan one gin</button></div></div>
-    : <>
+    : <><div className="cols"><div className="col">
       <div className="pad-x shelf-add"><button className="btn primary" data-testid="gin-dna-scan" onClick={() => go('scan/label')}>Scan a gin</button><button className="btn ghost" data-testid="gin-scan-shelf" onClick={() => go('scan/shelf')}>Scan whole shelf</button></div>
       {seg(view, setView, [['shelf', 'Bottles'], ['list', 'List']], 'How to show your shelf')}
       {seg(sort, setSort, [['recent', 'Newest'], ['rated', 'Top rated'], ['name', 'A to Z']], 'Order')}
@@ -96,12 +97,13 @@ function GinShelfScreen({ go }) {
             <GinShelfBoard gins={row} onPick={(g) => go('gin/' + g.id)} size={0.4} fills={Object.fromEntries(row.map((g) => [g.id, GinShelf.bottle(g.id).fill]))} testid="gin-shelf-row"/>
             <div className="shelf-names" aria-hidden="true">{row.map((g) => <span key={g.id}><b>{ginShelfName(g)}</b>{stars(g) ? ginStars(stars(g)) : ''}</span>)}</div></div>)}</div>
         : <div className="rows pad-x" data-testid="gin-shelf-list">{shelf.map((g) => <GinRow key={g.id} gin={g} why={`${g.style} · ${g.country} · ${stars(g) ? ginStars(stars(g)) : 'Not rated'}`} onClick={() => go('gin/' + g.id)}/>)}</div>}
+      </div><div className="col">
       <div className="stats"><div><b data-testid="gin-shelf-count">{shelf.length}</b><span>bottles</span></div><div><b>{new Set(shelf.map((g) => g.style)).size}<small>/{Object.keys(GinGuide.styles).length}</small></b><span>styles</span></div>
         <div><b>{GinShelf.rated().length}</b><span>rated in all</span></div></div>
       <div className="card" data-testid="gin-coverage"><div className="card-h">Flavours on your shelf</div><div className="coverage">{GIN_AXES.map((a) => <div className="cov" key={a.id}><span><GinIcon id={a.id} size={14}/>{a.label}</span><GinBar pct={GinMatch.coverage(shelf)[a.id] * 10} color={a.color}/></div>)}</div>
         <p className="muted small">The strongest bottle you own on each flavour. Short bars are what you could be missing.</p>
         <button className="btn ghost sm" onClick={() => go('discover')}>Find gins to round it out</button></div>
-    </>}
+    </div></div></>}
     {GinShelf.wishlist().length > 0 && <GinSection title="Wishlist" testid="gin-wishlist"><GinScroller>{GinShelf.wishlist().map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</GinScroller></GinSection>}
   </div>;
 }

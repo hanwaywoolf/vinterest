@@ -104,7 +104,7 @@ function GinRadar({ profile, compare, size = 220 }) {
 }
 
 /* A rating in words: "4.2 ★". Ratings run from 1.0 to 5.0 in tenths (Carey, 25 Dec 2026: more room to tell gins apart). */
-const ginStars = (n) => `${(Math.round(Number(n) * 10) / 10).toFixed(1)} ★`;
+const ginStars = (n) => `${(Math.round(Number(n) * 10) / 10).toFixed(1)}\u00a0★`; // the star never wraps away from its number
 const ginTenth = (n) => Math.max(1, Math.min(5, Math.round(Number(n) * 10) / 10));
 
 /* Stars to rate with. A tap on a star gives that whole number; once rated, the − and + beside the number move it a

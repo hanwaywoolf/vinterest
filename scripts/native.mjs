@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { patchInfoPlist, patchManifest, patchAppGradle, patchIconBackground, entitlementsPlist, patchPbxproj, ENTITLEMENTS_PATH, ginStartPage } from './native-config.mjs';
+import { patchInfoPlist, patchManifest, patchAppGradle, patchIconBackground, entitlementsPlist, patchPbxproj, patchDeviceFamily, ENTITLEMENTS_PATH, ginStartPage } from './native-config.mjs';
 import { ANDROID_DENSITIES, ANDROID_ICON_BACKGROUND } from './app-icons.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -104,6 +104,8 @@ function ginApp(platform) {
   if (platform === 'ios') {
     const file = path.join(APP, 'ios/App/App/Info.plist');
     fs.writeFileSync(file, patchInfoPlist(fs.readFileSync(file, 'utf8'), native.ios && native.ios.infoPlist));
+    const pbx = path.join(APP, 'ios/App/App.xcodeproj/project.pbxproj');
+    fs.writeFileSync(pbx, patchDeviceFamily(fs.readFileSync(pbx, 'utf8'), native.ios && native.ios.devices));
     const xc = path.join(APP, 'ios/App/App/Assets.xcassets');
     fs.copyFileSync(path.join(art, 'AppIcon-1024.png'), path.join(xc, 'AppIcon.appiconset/AppIcon-512@2x.png'));
     for (const f of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) fs.copyFileSync(path.join(art, 'splash-2732.png'), path.join(xc, 'Splash.imageset', f));

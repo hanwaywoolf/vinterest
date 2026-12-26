@@ -14,7 +14,10 @@
    row-level security keeps every row to its owner. A failed sync keeps its changes and tries again. */
 const GinAccount = (() => {
   const SESSION = 'gin_session', EARLY_S = 60, subs = new Set();
-  const config = () => { const c = (typeof __SUPABASE__ !== 'undefined' && __SUPABASE__) || (typeof window !== 'undefined' && window.GIN_SUPABASE) || null; return c && c.url && c.key ? c : null; };
+  // The settings a build wasn't given (the phone apps are built on GitHub, which may not hold them) are asked of the
+  // server once and kept on the device (A.load, as Vinterest's Account.loadRemoteConfig does).
+  const REMOTE = 'gin_supabase';
+  const config = () => { const c = (typeof __SUPABASE__ !== 'undefined' && __SUPABASE__) || (typeof window !== 'undefined' && window.GIN_SUPABASE) || GinDevice.json(REMOTE, null) || null; return c && c.url && c.key ? c : null; };
   const session = () => GinDevice.json(SESSION, null);
   const emit = () => subs.forEach((f) => f());
   const clean = (e) => String(e || '').trim().toLowerCase();
@@ -30,6 +33,12 @@ const GinAccount = (() => {
   const A = {
     config,
     available: () => !!config(),
+    /* Asks the server for the sign-in settings when this build has none. Resolves to whether sign-in is offered. */
+    async load() {
+      if (config()) return true;
+      try { const j = await GinCloud.config(), c = j && j.supabase; if (c && /^https:\/\//.test(c.url || '') && c.key) { GinDevice.set(REMOTE, JSON.stringify({ url: String(c.url).replace(/\/+$/, ''), key: String(c.key) })); emit(); } } catch (e) {}
+      return !!config();
+    },
     subscribe(f) { subs.add(f); return () => subs.delete(f); },
     signedIn: () => { const s = session(); return !!(s && s.refresh_token); },
     email: () => { const s = session(); return (s && s.user && s.user.email) || null; },

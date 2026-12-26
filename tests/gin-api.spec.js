@@ -238,9 +238,9 @@ test('a typed search is never shared by itself, but is once the drinker keeps it
 
 test('config: the stores\' RevenueCat keys and links come from variables, and nothing is on sale without them', async () => {
   const worker = await loadWorker(), ask = async (env) => (await worker.fetch(new Request('https://gintrest.com/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://gintrest.com' }, body: JSON.stringify({ op: 'config' }) }), { ANTHROPIC_API_KEY: 'k', ...env }, { waitUntil() {} })).json();
-  expect(await ask({})).toEqual({ billing: null, selling: false, stores: { ios: null, android: null }, caps: null });
+  expect(await ask({})).toEqual({ billing: null, selling: false, stores: { ios: null, android: null }, caps: null, supabase: null });
   expect(await ask({ GIN_REVENUECAT_IOS_KEY: 'appl_x', GIN_APP_STORE_URL: 'https://apps.apple.com/app/id1', GIN_PLAY_URL: 'https://evil.example/x' }))
-    .toEqual({ billing: { ios: 'appl_x', android: null }, selling: true, stores: { ios: 'https://apps.apple.com/app/id1', android: null }, caps: null });
+    .toEqual({ billing: { ios: 'appl_x', android: null }, selling: true, stores: { ios: 'https://apps.apple.com/app/id1', android: null }, caps: null, supabase: null });
   // The phone app's page has no Origin the Worker knows by name; Capacitor's are allowed.
   const r = await worker.fetch(new Request('https://gintrest.com/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'capacitor://localhost' }, body: JSON.stringify({ op: 'config' }) }), { ANTHROPIC_API_KEY: 'k' }, { waitUntil() {} });
   expect(r.status).toBe(200);
@@ -484,4 +484,24 @@ test('ten flavours: a reading on the old eight is moved to them by what the gin 
   expect(k.out[0].json.gins[0].profile).toMatchObject({ berry: 8, fruit: 2 }); expect(k.out[0].json.gins[0]._eight).toBeUndefined();
   expect(k.out[1].json).toMatchObject({ known: true, gin: { profile: ten } }); expect(k.tables.gin_shared[0].profile).toEqual(ten);
   expect(k.out[2].json.gins[0].profile).toEqual(ten);
+});
+
+test('config hands an app the public sign-in settings when the server has them, and never the secret one', async () => {
+  const worker = await loadWorker(), ask = async (env) => (await worker.fetch(new Request('https://gintrest.com/gin-api', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://gintrest.com' }, body: JSON.stringify({ op: 'config' }) }), { ASSETS: { fetch: async () => new Response('') }, ...env }, { waitUntil() {} })).json();
+  const on = await ask({ SUPABASE_URL: 'https://p.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_x', SUPABASE_SECRET_KEY: 'sb_secret_never' });
+  expect(on.supabase).toEqual({ url: 'https://p.supabase.co', key: 'sb_publishable_x' });
+  expect(JSON.stringify(on)).not.toContain('sb_secret_never');
+  expect((await ask({ SUPABASE_URL: 'https://p.supabase.co' })).supabase).toBeNull(); // both, or sign-in isn't offered
+});
+
+test('the iPhone app is for iPhone only until the iPad layout is ready: the Xcode project is set so, or the build stops', async () => {
+  const { patchDeviceFamily } = await import(pathToFileURL(path.join(ROOT, 'scripts/native-config.mjs')).href);
+  const conf = JSON.parse(fs.readFileSync(path.join(ROOT, 'gin/native/capacitor.config.json'), 'utf8'));
+  expect(conf.vinterestNative.ios.devices).toBe('iphone');
+  const pbx = '\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";\n\t\t\t\tOTHER = 1;\n\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";\n';
+  const done = patchDeviceFamily(pbx, 'iphone');
+  expect(done.match(/TARGETED_DEVICE_FAMILY = 1;/g)).toHaveLength(2); expect(done).not.toContain('"1,2"');
+  expect(patchDeviceFamily(done, 'iphone')).toBe(done);                 // again changes nothing
+  expect(patchDeviceFamily(pbx, undefined)).toBe(pbx);                  // not asked: iPhone and iPad, as the template has it
+  expect(() => patchDeviceFamily('nothing here', 'iphone')).toThrow();  // can't go up for both by accident
 });

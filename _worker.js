@@ -1183,7 +1183,9 @@ async function handleGin(request, env) {
     if (b.op === "config") {
       const ios = env.GIN_REVENUECAT_IOS_KEY || null, android = env.GIN_REVENUECAT_ANDROID_KEY || null, ok = (u) => (/^https:\/\/(apps\.apple\.com|play\.google\.com)\//.test(u || "") ? u : null);
       const caps = dbOn && env.GIN_CAPS !== "off" ? { free: { light: ginCap(env, "free", "light"), heavy: ginCap(env, "free", "heavy") }, unlocked: { light: ginCap(env, "unlocked", "light"), heavy: ginCap(env, "unlocked", "heavy") } } : null;
-      return json(200, { billing: ios || android ? { ios, android } : null, selling: !!(ios || android), stores: { ios: ok(env.GIN_APP_STORE_URL), android: ok(env.GIN_PLAY_URL) }, caps });
+      // The public sign-in settings too, for an app build that wasn't given them (GinAccount.load).
+      const supabase = env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY ? { url: env.SUPABASE_URL, key: env.SUPABASE_PUBLISHABLE_KEY } : null;
+      return json(200, { billing: ios || android ? { ios, android } : null, selling: !!(ios || android), stores: { ios: ok(env.GIN_APP_STORE_URL), android: ok(env.GIN_PLAY_URL) }, caps, supabase });
     }
     if (b.op === "catalogue") {
       const k = await known();

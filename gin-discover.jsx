@@ -31,7 +31,7 @@ function GinDiscover({ go, ui, setUi }) {
     {filtering ? <GinSection title={<>Results <small>{list.length}</small></>} testid="gin-grid">
       {list.length ? <div className="grid">{list.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</div> : <p className="muted pad">No gins match that yet.</p>}
       {q.length > 2 && <button className="ask" data-testid="gin-ask" disabled={asking} onClick={ask}>{asking ? <><span className="spinner sm"/> Asking…</> : <><b>Can't see it?</b> Ask Ginterest to find “{q}”</>}</button>}
-    </GinSection> : <>
+    </GinSection> : <><div className="cols"><div className="col">
       <GinSection title={seeds.length ? 'Similar to a gin you own' : "Similar to Hendrick's"} testid="gin-like" lede={seeds.length ? 'Tap a bottle from your shelf to see the gins that taste most like it.' : "The gins that taste most like Hendrick's. Add gins to your shelf to pick your own."}>
         {seeds.length > 0 && <GinShelfBoard gins={seeds} on={seed.id} onPick={(g) => setUi({ seed: g.id })} size={0.3} testid="gin-seeds"/>}
         <p className="seed-name" data-testid="gin-seed-name">Closest to <b>{seed.name}</b></p>
@@ -51,6 +51,7 @@ function GinDiscover({ go, ui, setUi }) {
           <div className="rows">{forYou.map((p) => <GinRow key={p.gin.id} gin={p.gin} score={p.score} kind="match" why={GinMatch.signature(p.gin).map((a) => a.label).join(' · ')} onClick={() => go('gin/' + p.gin.id)}/>)}</div></>}
       </GinSection>
 
+      </div><div className="col">
       {/* Only gins that bring a flavour the shelf lacks, and none already listed above for their taste. */}
       {roundOut.length > 0 && <GinSection title="Round out your shelf" testid="gin-roundout" lede="Each of these brings a flavour your shelf doesn't have yet, and still suits your taste.">
         <div className="rows">{roundOut.map((c) => <GinRow key={c.gin.id} gin={c.gin} score={pal ? c.fit : undefined} kind="match" why={c.why} onClick={() => go('gin/' + c.gin.id)}/>)}</div></GinSection>}
@@ -62,7 +63,7 @@ function GinDiscover({ go, ui, setUi }) {
       <GinSection title={<>All gins <small>{GinCatalogue.size()}</small></>} testid="gin-grid" lede={counts.shared ? `${counts.shipped} in the catalogue and ${counts.shared} added by people's scans. Search or filter above to narrow it.` : null}>
         <div className="rows">{(all ? list : list.slice(0, 8)).map((g) => <GinRow key={g.id} gin={g} onClick={() => go('gin/' + g.id)}/>)}</div>
         {!all && list.length > 8 && <div className="pad-x"><button className="btn ghost wide" data-testid="gin-all" onClick={() => setAll(true)}>Show all {list.length} gins</button></div>}</GinSection>
-    </>}
+    </div></div></>}
   </div>;
 }
 

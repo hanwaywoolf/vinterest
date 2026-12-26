@@ -9,6 +9,8 @@ function GinHome({ go, ui }) {
   const gapPick = gap && GinMatch.complements(shelf, GinCatalogue.all(), pal, 12).find((c) => (c.gin.profile[gap.id] || 0) >= 7);
   return <div data-testid="gin-home">
     <header className="top"><div className="brand"><GinLogo height={30}/><span className="powered" data-testid="gin-powered">Powered by <img src="/gin/icons/vinterest.png" alt="Vinterest" height="12"/></span></div><button className={'icon-btn' + (GinAccount.signedIn() ? ' in' : '')} data-testid="gin-account-open" onClick={() => go('account')} aria-label={GinAccount.signedIn() ? 'Your account' : 'Sign in'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-4 4-5.5 7.5-5.5s6.300 1.500 7.500 5.500" strokeLinecap="round"/></svg></button></header>
+    {/* Two columns on a tablet on its side (.cols in gin.css); on a phone the wrappers vanish. */}
+    <div className="cols"><div className="col">
     <div className="hero intro" data-testid="gin-hero">
       {top ? <><div className="eyebrow">Your best match right now</div>
           <h1><em>{top.gin.name}</em></h1>
@@ -41,6 +43,7 @@ function GinHome({ go, ui }) {
         <p className="muted small">Your GinDNA is the flavours you love, worked out from the gins you rate.</p></>}
     </button>
 
+    </div><div className="col">
     <GinSection title={pal ? 'For you' : 'Good ones to start with'} testid="gin-home-foryou" aside={<button className="link" onClick={() => go('discover')}>More</button>}>
       <div className="rows tight pad-x">{(pal ? picks.slice(1) : starters).map((x) => <GinRow key={x.gin.id} gin={x.gin} score={x.score} kind={pal ? 'match' : undefined} why={pal ? GinMatch.signature(x.gin).map((a) => a.label).join(' · ') : undefined} onClick={() => go('gin/' + x.gin.id)}/>)}</div>
     </GinSection>
@@ -57,6 +60,7 @@ function GinHome({ go, ui }) {
     <button className="card link-card learn-line" data-testid="gin-home-level" onClick={() => go('learn')}>
       <div className="card-h">Learn <span aria-hidden="true">›</span></div>
       <p className="muted"><b>{lv.name}</b> · level {lv.at + 1} · next: {next.title}</p></button>
+    </div></div>
   </div>;
 }
 
@@ -98,6 +102,7 @@ function GinAccountScreen({ go, back, ui }) {
   const wipe = async () => { if (!sure) { setSure(true); setTimeout(() => setSure(false), 5000); return; } setSure(false); await GinCloud.forget(); if (GinAccount.signedIn()) await GinSync.deleteMine(); else GinShelf.reset(); ui.toast('Everything of yours was deleted'); };
   const st = GinSync.status(), n = Object.keys(GinShelf.items()).length;
   return <div data-testid="gin-account"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button><h1 className="page">Account</h1><span style={{ width: 40 }}/></header>
+    <div className="cols"><div className="col">
     {!GinAccount.available() ? <div className="card pad-card"><p className="muted">Sign-in isn't set up on this copy of Ginterest. Everything is kept on this device.</p></div>
     : GinAccount.signedIn() ? <div className="card pad-card" data-testid="gin-account-in">
         <div className="card-h">Signed in</div><p className="big-line">{GinAccount.email()}</p>
@@ -108,7 +113,7 @@ function GinAccountScreen({ go, back, ui }) {
       </div>
     : <div className="card pad-card" data-testid="gin-account-out">
         <div className="card-h">Keep your shelf safe</div>
-        <p className="big-line">Sign in and your shelf, ratings and progress are saved, and follow you to a new phone.</p>
+        <p className="big-line">Sign in and your shelf, ratings and progress are saved, and follow you to a new device.</p>
         {step === 'email' ? <form onSubmit={send} className="form">
             <label className="muted small" htmlFor="gin-email">Your email. We'll send a 6-digit code: no password.</label>
             <input id="gin-email" data-testid="gin-email" type="email" inputMode="email" autoComplete="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)}/>
@@ -123,6 +128,7 @@ function GinAccountScreen({ go, back, ui }) {
       </div>}
     <button className="card link-card" onClick={() => go('unlock')}><div className="card-h">Lifetime access <span aria-hidden="true">›</span></div><p className="muted">{GinShelf.unlocked() ? 'Unlocked.' : `One payment of ${GinShelf.PLAN.price}. No subscription.`}</p></button>
     <GinUsageCard/>
+    </div><div className="col">
     <GinVinterest ui={ui}/>
     <div className="card pad-card" data-testid="gin-country-card"><div className="card-h">Your country</div>
       <select data-testid="gin-country-change" aria-label="Your country" value={GinCountry.code() || 'OTHER'} onChange={(e) => { GinCountry.set(e.target.value); bump(); ui.toast('Country changed'); }}>{GinCountry.markets().map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}<option value="OTHER">Somewhere else</option></select>
@@ -134,6 +140,7 @@ function GinAccountScreen({ go, back, ui }) {
       <p className="muted small" data-testid="gin-version">Ginterest {typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : ''} · Please drink responsibly.</p></div>
     {GinReview.signedIn() && <button className="card link-card" onClick={() => go('review')}><div className="card-h">Review shared gins <span aria-hidden="true">›</span></div><p className="muted">What people's scans have added for everyone.</p></button>}
     <div className="pad-x"><button className="link danger" data-testid="gin-reset" onClick={wipe}>{sure ? 'Tap again to delete your shelf, ratings and progress for good' : GinAccount.signedIn() ? 'Delete everything of mine, here and in my account' : 'Delete everything on this device'}</button></div>
+    </div></div>
   </div>;
 }
 
@@ -166,7 +173,7 @@ function GinVinterest({ ui }) {
 /* A nudge to sign in, shown once there is something worth keeping. */
 function GinSaveNudge({ go }) {
   if (!GinAccount.available() || GinAccount.signedIn() || !GinShelf.any()) return null;
-  return <button className="card link-card nudge" data-testid="gin-save-nudge" onClick={() => go('account')}><div className="card-h">Only on this phone <span aria-hidden="true">›</span></div><p className="muted">Sign in to save your shelf and ratings to your account.</p></button>;
+  return <button className="card link-card nudge" data-testid="gin-save-nudge" onClick={() => go('account')}><div className="card-h">Only on this device <span aria-hidden="true">›</span></div><p className="muted">Sign in to save your shelf and ratings to your account.</p></button>;
 }
 
 /* Reviewing shared gins (docs/ginterest.md "Reviewing shared gins"): for the team, at #/review. Every gin that scans
