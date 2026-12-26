@@ -906,3 +906,40 @@ test('ten flavours: the chart has ten, a sloe gin and a cucumber gin stop lookin
   // The chart on a gin's page is ten-sided.
   expect(await page.locator('.radar text').count()).toBeGreaterThanOrEqual(10);
 });
+
+test('iPad: upright keeps the tabs along the bottom; on its side they are a rail down the left and a screen has two columns', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  const { errors } = await open(page, { state: stateOf(['hendricks', 'roku', 'tanqueray', 'gin-mare'], { hendricks: 4.5, roku: 4, tanqueray: 2 }) });
+  let box = await page.locator('#tabs').boundingBox();
+  expect(box.width).toBeGreaterThan(box.height); expect(box.y).toBeGreaterThan(1000);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#view > div')).columnCount)).toBe('auto');
+  await page.setViewportSize({ width: 1180, height: 820 });
+  box = await page.locator('#tabs').boundingBox();
+  expect(box.height).toBeGreaterThan(box.width); expect(box.x).toBeLessThan(40); expect(box.x + box.width).toBeLessThan(110);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#view > div')).columnCount)).toBe('2');
+  // Nothing on the screen sits under the rail, and nothing spills past the right edge.
+  expect(await page.evaluate(() => document.querySelector('#view').getBoundingClientRect().left)).toBeGreaterThanOrEqual(100);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1180);
+  // A gin's page: the bottle on the left, what there is to know on the right.
+  await page.evaluate(() => { location.hash = '#/gin/hendricks'; }); await expect(page.getByTestId('gin-detail')).toBeVisible();
+  const art = await page.locator('.d-hero').boundingBox(), body = await page.locator('.d-body').boundingBox();
+  expect(art.x + art.width).toBeLessThanOrEqual(body.x + 1); expect(body.x + body.width).toBeLessThanOrEqual(1180);
+  expect(real(errors)).toEqual([]);
+});
+
+test('the website: one page with the wordmark, the app\'s screens in phones, and the stores as coming soon', async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => errors.push(r.url()));
+  await page.goto('http://localhost:4173/ginterest/');
+  await expect(page.locator('h1')).toContainText('Find the gin');
+  expect(await page.content()).not.toContain('{{logo}}');
+  await expect(page.locator('.logo svg')).toHaveCount(2);
+  await expect(page.locator('.phone')).toHaveCount(5); await expect(page.locator('.phone.demo')).toHaveCount(3);
+  // Every picture is there and has loaded.
+  for (const img of await page.locator('img').all()) { await img.scrollIntoViewIfNeeded(); await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true); }
+  await expect(page.locator('#download')).toContainText('Coming soon');
+  await expect(page.locator('footer')).toContainText('Vinterest.app Limited'); await expect(page.locator('footer a[href="/gin/#/privacy"]')).toHaveCount(1);
+  // On a phone the page is one column and nothing spills sideways.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(errors).toEqual([]);
+});

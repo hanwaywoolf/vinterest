@@ -301,7 +301,14 @@ export default {
     // gintrest.com and ginterest.app are Ginterest: the root opens the app, and www goes to the bare domain.
     if (GIN_HOSTS.has(url.hostname.replace(/^www\./, ""))) {
       if (url.hostname.startsWith("www.")) return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
-      if (url.pathname === "/" || url.pathname === "/index.html") return Response.redirect(`${url.origin}/gin/${url.search}`, 302);
+      // ginterest.app's root is the website (dist/ginterest/, docs/ginterest.md "The website"); gintrest.com's still
+      // opens the app, for testing, until GIN_SITE_HOST names the site's domain and it goes there too.
+      if (url.pathname === "/" || url.pathname === "/index.html") {
+        const host = url.hostname.replace(/^www\./, "");
+        if (host === "ginterest.app") return env.ASSETS.fetch(new Request(new URL("/ginterest/", url.origin), request));
+        if (env.GIN_SITE_HOST && env.GIN_SITE_HOST !== host) return Response.redirect(`https://${env.GIN_SITE_HOST}/`, 302);
+        return Response.redirect(`${url.origin}/gin/${url.search}`, 302);
+      }
     }
     if (url.pathname === "/seller" || url.pathname.startsWith("/seller/")) return Response.redirect(`${url.origin}/agency/${url.pathname.slice(8)}${url.search}`, 302);
     if (url.pathname === "/me") {

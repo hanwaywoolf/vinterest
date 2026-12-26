@@ -110,11 +110,15 @@ test('/claude refuses Ginterest\'s purposes: they run only inside /gin-api', asy
   expect(r.status).toBe(400);
 });
 
-test('gintrest.com and ginterest.app open Ginterest: the root goes to /gin/, www to the bare domain, and the API takes their origin', async () => {
-  const worker = await loadWorker(), env = { ASSETS: { fetch: async () => new Response('ok') }, ANTHROPIC_API_KEY: 'k' };
+test('gintrest.com and ginterest.app are Ginterest: ginterest.app\'s root is the website, gintrest.com\'s the app, www goes to the bare domain, and the API takes their origin', async () => {
+  const asked = [], worker = await loadWorker(), env = { ASSETS: { fetch: async (r) => { asked.push(new URL(r.url).pathname); return new Response('ok'); } }, ANTHROPIC_API_KEY: 'k' };
   for (const host of ['gintrest.com', 'ginterest.app']) {
     const root = await worker.fetch(new Request(`https://${host}/`), env, { waitUntil() {} });
-    expect(root.status).toBe(302); expect(root.headers.get('location')).toBe(`https://${host}/gin/`);
+    if (host === 'ginterest.app') { expect(root.status).toBe(200); expect(asked.pop()).toBe('/ginterest/'); } // the website, served in place
+    else { expect(root.status).toBe(302); expect(root.headers.get('location')).toBe(`https://${host}/gin/`); }
+    // Once GIN_SITE_HOST names the website's domain, the other domain's root goes there; the app's own path doesn't.
+    const sited = await worker.fetch(new Request(`https://${host}/`), { ...env, GIN_SITE_HOST: 'ginterest.app' }, { waitUntil() {} });
+    if (host === 'gintrest.com') { expect(sited.status).toBe(302); expect(sited.headers.get('location')).toBe('https://ginterest.app/'); } else expect(sited.status).toBe(200);
     const www = await worker.fetch(new Request(`https://www.${host}/gin/?a=1`), env, { waitUntil() {} });
     expect(www.status).toBe(301); expect(www.headers.get('location')).toBe(`https://${host}/gin/?a=1`);
     const api = await worker.fetch(new Request(`https://${host}/gin-api`, { method: 'POST', headers: { origin: `https://${host}`, 'content-type': 'application/json' }, body: JSON.stringify({ op: 'nope' }) }), env, { waitUntil() {} });

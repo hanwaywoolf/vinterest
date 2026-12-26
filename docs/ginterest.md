@@ -128,6 +128,27 @@ Halfway through "How it tastes", someone with a GinDNA sees their own chart laid
 copa, a wine glass, a coupe) is the bowl on a stem. The last scene asks for a rating, unless they've given one: after
 a scan it is carried to the result, otherwise it is saved at once. On a gin's page the rating sits straight after the
 buttons.
+## The website
+
+ginterest.app is Ginterest's website (Carey, 26 Dec 2026): one page, `gin/site/` (`index.html`, `site.css`, the app's
+own screens in `shots/`), built to `dist/ginterest/` by `buildGinSite` in `scripts/build.mjs`, which draws the
+wordmark from `gin-logo.js`. It is part of the vinterest Pages project, so it needs no project of its own: the Worker
+serves it at the root of ginterest.app, and a branch's preview has it at `/ginterest/`. The phones' screens are real
+screenshots; three of them scroll slowly while on screen (`.phone.demo`). The store badges are placeholders that say
+"Coming soon": when the apps are live, make each a link to its store page.
+
+gintrest.com's root still opens the app, for testing. Set the Cloudflare variable `GIN_SITE_HOST` to `ginterest.app`
+once that domain is live and gintrest.com's root goes to the website too; `/gin/` and `/gin-api` stay where they are,
+which the phone apps rely on.
+
+## iPad
+
+Upright, an iPad shows the phone's single column, wider, with more tiles to a row (720px and up in `gin.css`). On its
+side (1000px and up, landscape), which is how it is mostly used, the tabs are a rail down the left edge and a screen's
+cards flow in two columns under a heading that spans both; a gin's page keeps the bottle on the left while its details
+scroll on the right. The camera and the story stay full screen. Capacitor's iOS project is already universal with
+every orientation allowed on iPad; this has not been run on a real iPad.
+
 ## Finish before launch (26 Dec 2026)
 
 From Carey's test of the preview. The Shelf tab has two halves switched at its top, **Shelf | GinDNA**
