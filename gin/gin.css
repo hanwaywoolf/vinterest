@@ -776,27 +776,51 @@ p, .lede, .sec-lede, .muted { text-wrap: pretty; }
   .lessons, .courses, .reads { grid-template-columns: 1fr 1fr; }
   .stats b { font-size: 34px; }
 }
+/* Two columns (Carey's iPad, 26 Dec 2026). A screen that has them wraps its blocks in .cols > .col; on a phone and an
+   upright tablet the wrappers vanish. They are real columns, each holding its own blocks, so nothing on one side moves
+   when the other changes height. (A first try let the browser flow one list of blocks into two columns: Safari drew
+   headings twice, and the right side jumped whenever the left grew.) */
+.cols, .col { display: contents; }
+/* The flavour's panel and the chips are as wide as the wheel's column, whatever they say. */
+.wheel-panel, .wheel > .card { justify-self: stretch; width: 100%; box-sizing: border-box; }
+.wheel .chips { padding-left: 0; padding-right: 0; }
 @media (min-width: 1000px) and (orientation: landscape) {
-  body:not([data-route=scan]):not([data-route=story]) #view { max-width: 1240px; margin: 0; margin-left: calc(104px + var(--safe-l, 0px)); margin-right: auto; padding: calc(var(--safe-t) + 14px) 20px 40px; width: calc(100% - 104px); }
-  #tabs { left: calc(16px + var(--safe-l, 0px)); right: auto; top: 0; bottom: 0; margin: auto 0; transform: none; width: 76px; height: fit-content; padding: 14px 0; grid-template-columns: 1fr; grid-auto-rows: auto; gap: 18px; justify-items: center; }
-  #tabs .tab-scan { order: -1; margin: 0 0 6px; transform: none; width: 56px; height: 56px; }
-  .tab { font-size: 10px; }
-  /* A screen: its heading and switches span the width, its cards fall into two columns. */
-  #view > div { column-count: 2; column-gap: 20px; }
-  #view > div > * { break-inside: avoid; }
-  #view > div > .top, #view > div > .seg, #view > div > .pad-x.shelf-add, #view > div > .chips, #view > div > .search, #view > div > h1, #view > div > .empty { column-span: all; }
-  #view > div > .sec { margin-top: 0; margin-bottom: 22px; }
-  #view > div > .card, #view > div > .hero { margin-left: 0; margin-right: 0; }
+  :root { --rail: 92px; --gut: 28px; }
+  body:not([data-route=scan]):not([data-route=story]) #view { max-width: none; width: auto; margin: 0 0 0 calc(var(--rail) + var(--safe-l)); padding: calc(var(--safe-t) + 18px) var(--gut) 48px; }
+  /* The tabs: a rail down the left edge, clear of the status bar, its buttons grouped in the middle. */
+  #tabs { left: var(--safe-l); right: auto; top: 0; bottom: 0; margin: 0; transform: none; width: var(--rail); height: auto; padding: calc(var(--safe-t) + 24px) 0 calc(var(--safe-b) + 24px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; border-width: 0 1px 0 0; box-shadow: none; }
+  #tabs .tab-scan { order: -1; margin: 0 0 14px; transform: none; width: 56px; height: 56px; flex: none; }
+  #tabs .tab { font-size: 10px; flex: none; width: 100%; }
+  #toast { left: calc(50% + var(--rail) / 2); }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gut); align-items: start; }
+  .col { min-width: 0; }
+  /* One set of edges: every block is as wide as its column, and the page's own padding is the only gutter. The phone
+     gives each kind of block its own side margin (16 or 20px); here they are all taken off, by name, wherever they are. */
+  #view .pad-x, #view .top, #view .chips, #view .sec-h, #view .sec-lede, #view .scroller, #view .grid, #view .rows, #view .sec .tags, #view .stats, #view .coverage, #view .sec > p,
+  #view .seed-row, #view .seed-name, #view .axes, #view .styles, #view .tonics, #view .split, #view .reads, #view .courses, #view .lessons, #view .wheel, #view .picker, #view .portrait,
+  #view .sec > .sweet, #view .sec > .center, #view .reviews, #view .shelf-names, #view .found, #view .empty { padding-left: 0; padding-right: 0; }
+  #view .hero, #view .search, #view .seg, #view .card, #view .sec .card, #view .best, #view .ask, #view .board, #view .link-card, #view .level-card, #view .rules, #view .install,
+  #view .pad-card, #view .insights, #view .shelf-level { margin-left: 0; margin-right: 0; }
+  #view .link-card, #view .ask { width: 100%; box-sizing: border-box; }
+  #view .scroller, #view .picker { scroll-padding-inline: 0; }
+  #view .col > .card, #view .col > .hero { width: 100%; box-sizing: border-box; }
+  /* One rhythm down a column: the same air between its blocks, whatever they are. */
+  .cols { margin-top: 10px; }
+  .col { display: flex; flex-direction: column; gap: 22px; }
+  #view .col > * { margin-top: 0; margin-bottom: 0; }
+  #view .col > .stats { padding-bottom: 0; }
+  #view .col .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .lessons, .courses, .reads { grid-template-columns: 1fr; }
-  /* Screens that read better as one wide column. */
-  #view > [data-testid=gin-course-page], #view > [data-testid=gin-quiz], #view > [data-testid=gin-legal], #view > [data-testid=gin-unlock] { column-count: 1; max-width: 760px; margin: 0 auto; }
+  .wheel > svg { max-width: 480px !important; }
+  /* Screens with one thing to read stay one column, in the middle. */
+  #view > [data-testid=gin-course-page], #view > [data-testid=gin-quiz], #view > .legal, #view > [data-testid=gin-unlock], #view > [data-testid=gin-found], #view > [data-testid=gin-menu] { max-width: 760px; margin: 0 auto; }
   /* A gin's page: the bottle stays on the left while its details scroll on the right. */
-  #view > .detail { column-count: 1; display: grid; grid-template-columns: minmax(300px, 40%) 1fr; gap: 0 28px; align-items: start; }
-  #view > .detail > .top.float { grid-column: 1 / -1; position: relative; top: 0; }
-  #view > .detail > .d-hero { position: sticky; top: 20px; grid-column: 1; min-height: 76vh; display: grid; place-items: center; }
-  #view > .detail > .d-body { grid-column: 2; column-count: 1; padding-top: 8px; min-width: 0; }
-  #view > .detail > .d-hero { min-width: 0; }
-  #toast { left: calc(50% + 52px); }
+  #view > .detail { display: grid; grid-template-columns: minmax(300px, 40%) minmax(0, 1fr); gap: 0 var(--gut); align-items: start; }
+  #view > .detail > .top.float { grid-column: 1 / -1; position: relative; top: 0; padding-left: 0; padding-right: 0; }
+  #view > .detail > .d-hero { position: sticky; top: calc(var(--safe-t) + 20px); grid-column: 1; min-height: 72vh; display: grid; place-items: center; min-width: 0; }
+  #view > .detail > .d-body { grid-column: 2; padding: 8px 0 0; min-width: 0; }
 }
 
 /* The age check on a tablet (Carey, 26 Dec 2026: on an iPad it was "just a huge form field"). A phone keeps the one
@@ -826,3 +850,7 @@ p, .lede, .sec-lede, .muted { text-wrap: pretty; }
   .age-art p { font: 300 22px/1.3 var(--serif); text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
   .age-panel { width: min(48%, 560px); }
 }
+
+/* Small things from the tablet audit, good on every screen. */
+.hero-ctas + p { margin-top: 12px; }
+.rows + .sec-lede, .rows + p.sec-lede { margin-top: 16px; }

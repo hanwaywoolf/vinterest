@@ -144,10 +144,24 @@ which the phone apps rely on.
 ## iPad
 
 Upright, an iPad shows the phone's single column, wider, with more tiles to a row (720px and up in `gin.css`). On its
-side (1000px and up, landscape), which is how it is mostly used, the tabs are a rail down the left edge and a screen's
-cards flow in two columns under a heading that spans both; a gin's page keeps the bottle on the left while its details
-scroll on the right. The camera and the story stay full screen. Capacitor's iOS project is already universal with
-every orientation allowed on iPad; this has not been run on a real iPad.
+side (1000px and up, landscape), which is how it is mostly used, the tabs are a rail down the left edge and a screen
+has two columns; a gin's page keeps the bottle on the left while its details scroll on the right. The camera and the
+story stay full screen.
+
+The two columns are real ones. A screen wraps its blocks in `.cols > .col` (Home, Discover, Shelf, GinDNA, Learn, the
+Guide, Account); on a phone and an upright tablet the wrappers are `display: contents` and vanish. The first try let
+the browser flow one list of blocks into two columns (`column-count`), and on Carey's iPad (26 Dec 2026) Safari drew
+headings twice, boxes had different widths and the right side jumped whenever the left changed height. In the wide
+layout every block's phone-sized side margin is taken off by name, so all boxes share their column's edges, and a
+column's blocks are spaced by one gap.
+
+**Test it in Safari on an iPad before making a build.** The layout is the same code on the web: open a branch's
+Cloudflare preview (`/gin/`) in Safari on the iPad and turn it. A TestFlight build takes most of an hour and shows
+nothing the preview doesn't, bar the safe areas and the store. The tests measure the edges (`tabletFaults` in
+`tests/gin.spec.js`: every box on its column's edges, no heading twice, nothing under the rail, the right column still
+when the left changes), in Chromium; they would not have caught Safari drawing a heading twice, which is why the
+preview on a real iPad comes first. The rail is a flex column with fixed gaps for the same reason: Safari stretched
+the earlier grid from top to bottom where Chromium did not.
 
 The age check follows suit (`GinAgeGate`, Carey: on an iPad it was "just a huge form field"): from 720px it is a panel
 in the middle with the countries as tiles, each showing its legal age, and Yes and No side by side; on its side the
@@ -300,6 +314,11 @@ the app loads what is live, and an app left open checks `version.json` each time
 when a newer build is out (not while a scan is being read). There is no service worker, so it needs a connection.
 
 ## Accounts and sync
+
+The phone apps are built on GitHub, which may not hold the sign-in settings, so a build made without them asks the
+server once (`GinAccount.load`: `/gin-api`'s `config` answer carries the public project URL and publishable key) and
+keeps them on the device. The first TestFlight build (26 Dec 2026) said "Sign-in isn't set up on this copy" for want
+of this.
 
 Sign-in is optional (Carey, 22 Dec 2026): nothing needs an account. `GinAccount` (`gin-account.js`) signs in the way
 Vinterest does, with a 6-digit code Supabase emails, in the same Supabase project, so one email is one account across

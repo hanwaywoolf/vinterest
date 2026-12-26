@@ -12,7 +12,7 @@ function GinLearnTab({ go, back, sub, arg }) {
     <header className="top"><h1 className="page">Learn</h1></header>
     {/* Two views: the courses and quizzes that earn a level, and the guide to look things up in. */}
     <div className="seg" role="tablist" aria-label="Learn"><button role="tab" data-testid="gin-learn-courses" aria-selected={!guide} className={guide ? '' : 'on'} onClick={() => go('learn', true)}>Courses</button><button role="tab" data-testid="gin-learn-guide" aria-selected={guide} className={guide ? 'on' : ''} onClick={() => go('learn/guide', true)}>Guide</button></div>
-    {!guide && <>
+    {!guide && <><div className="cols"><div className="col">
     <div className="card level-card" data-testid="gin-level"><div className="level-row"><div><div className="card-h">Level {lv.at + 1} of {GinLearn.levels().length}</div><b className="level-name">{lv.name}</b></div>
       <div className="ring" style={{ '--p': GinLearn.overall() }} aria-label={`${GinLearn.overall()}% mastered`}><span>{GinLearn.overall()}%</span></div></div>
       <GinBar pct={lv.pct}/><p className="muted small">{lv.xp} XP{lv.next ? ` · ${lv.toNext} to ${lv.next}` : ' · the top level'}</p>
@@ -24,13 +24,15 @@ function GinLearnTab({ go, back, sub, arg }) {
         <GinBar pct={GinLearn.mastery(c.id)}/><span className="muted small">{GinLearn.mastery(c.id)}% · {c.questions.length} questions</span>
         <div className="course-btns"><button className="btn ghost sm" onClick={() => go('learn/c/' + c.id)}>Study</button><button className="btn primary sm" onClick={() => go('learn/q/' + c.id)}>Quiz</button></div></div>)}</div></GinSection>
 
+    </div><div className="col">
     <GinSection title="Reads for you" testid="gin-reads"><div className="reads">{GinLearn.reads().map((r, i) => <button key={i} className="read" onClick={() => go('learn/c/' + r.course.id)}><span className="card-h">{r.why}</span><b>{r.lesson.title}</b><span className="muted small">{r.lesson.text}</span></button>)}</div></GinSection>
-    </>}
-    {guide && <>
+    </div></div></>}
+    {guide && <><div className="cols"><div className="col">
     <GinSection title="The flavour wheel" testid="gin-wheel" lede="Every botanical sits beside the flavour it gives. Tap a flavour or a botanical."><GinWheel go={go}/></GinSection>
+    </div><div className="col">
     <GinSection title="Styles" testid="gin-styles-picker"><GinStylePicker go={go}/></GinSection>
     <GinSection title="Tonic & mixers" testid="gin-tonics"><GinTonics go={go}/></GinSection>
-    </>}
+    </div></div></>}
   </div>;
 }
 
@@ -132,7 +134,7 @@ function GinStylePicker({ go, start }) {
   const names = Object.keys(GinGuide.styles), [on, setOn] = React.useState(names.includes(start) ? start : names[0]);
   const gins = GinCatalogue.all().filter((g) => g.style === on);
   return <div className="style-picker">
-    <div className="picker" role="tablist" aria-label="Gin styles">{names.map((s) => <button key={s} role="tab" aria-selected={s === on} className={'pick' + (s === on ? ' on' : '')} onClick={() => setOn(s)}><b>{s}</b><span>{GinCatalogue.all().filter((g) => g.style === s).length} gins</span></button>)}</div>
+    <div className="picker" role="tablist" aria-label="Gin styles">{names.map((s) => <button key={s} role="tab" aria-selected={s === on} className={'pick' + (s === on ? ' on' : '')} onClick={() => setOn(s)}><b>{s}</b><span>{((n) => `${n} gin${n === 1 ? '' : 's'}`)(GinCatalogue.all().filter((g) => g.style === s).length)}</span></button>)}</div>
     <div className="card"><div className="card-h">{on}</div><p>{GinGuide.styles[on]}</p></div>
     <GinScroller>{gins.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</GinScroller>
   </div>;

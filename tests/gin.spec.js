@@ -912,13 +912,13 @@ test('iPad: upright keeps the tabs along the bottom; on its side they are a rail
   const { errors } = await open(page, { state: stateOf(['hendricks', 'roku', 'tanqueray', 'gin-mare'], { hendricks: 4.5, roku: 4, tanqueray: 2 }) });
   let box = await page.locator('#tabs').boundingBox();
   expect(box.width).toBeGreaterThan(box.height); expect(box.y).toBeGreaterThan(1000);
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#view > div')).columnCount)).toBe('auto');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.col')).display)).toBe('contents'); // one column: the wrappers vanish
   await page.setViewportSize({ width: 1180, height: 820 });
   box = await page.locator('#tabs').boundingBox();
   expect(box.height).toBeGreaterThan(box.width); expect(box.x).toBeLessThan(40); expect(box.x + box.width).toBeLessThan(110);
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#view > div')).columnCount)).toBe('2');
+  expect(await page.locator('.cols > .col').count()).toBe(2); expect(await page.evaluate(() => getComputedStyle(document.querySelector('.cols')).display)).toBe('grid');
   // Nothing on the screen sits under the rail, and nothing spills past the right edge.
-  expect(await page.evaluate(() => document.querySelector('#view').getBoundingClientRect().left)).toBeGreaterThanOrEqual(100);
+  expect(await page.evaluate(() => document.querySelector('#view').getBoundingClientRect().left)).toBeGreaterThanOrEqual(await page.locator('#tabs').evaluate((e) => e.getBoundingClientRect().right));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1180);
   // A gin's page: the bottle on the left, what there is to know on the right.
   await page.evaluate(() => { location.hash = '#/gin/hendricks'; }); await expect(page.getByTestId('gin-detail')).toBeVisible();
@@ -974,4 +974,65 @@ test('the story\'s match line agrees with its number: a high match is never call
   const line = await page.getByTestId('gin-story-match').innerText(), score = Number(line.match(/(\d+)% match/)[1]);
   expect(score).toBeGreaterThanOrEqual(65);
   expect(line).not.toContain("isn't where your ratings point");
+});
+
+/* The tablet on its side, measured (Carey's iPad, 26 Dec 2026: boxes of different widths, headings drawn twice, the right
+   side jumping when the left changed). Every box a person sees sits on its column's edges, to the pixel. */
+const TABLET_BLOCKS = '.card, .hero, .seg, .search, .stats, .gin-row, .row, .course, .read, .lesson, .insight, .trait, .scroller, .sec-h, .tonic';
+async function tabletFaults(page) {
+  return page.evaluate((SEL) => {
+    const out = [], view = document.getElementById('view'), vr = view.getBoundingClientRect(), cs = getComputedStyle(view), L0 = vr.left + parseFloat(cs.paddingLeft), R0 = vr.right - parseFloat(cs.paddingRight);
+    const name = (e) => (e.dataset.testid || e.className) + ' "' + e.textContent.trim().slice(0, 20) + '"';
+    if (document.documentElement.scrollWidth > innerWidth + 1) out.push('the page spills sideways');
+    const tabs = document.getElementById('tabs').getBoundingClientRect(); if (L0 < tabs.right + 8) out.push('content under the rail');
+    [...view.querySelectorAll(SEL)].filter((e) => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; for (let a = e.parentElement; a && a !== view; a = a.parentElement) if (a.matches('.card, .hero, .scroller, .course, .read, .lesson, .insight, .seg, .tonic, .split, .picker')) return false; return true; })
+      .forEach((e) => { const r = e.getBoundingClientRect(), box = e.closest('.d-body') || e.closest('.col'), one = e.closest('[data-testid=gin-course-page], .unlock'); let L = L0, R = R0;
+        if (box) { const b = box.getBoundingClientRect(); L = b.left; R = b.right; } if (one) { const b = one.getBoundingClientRect(), c = getComputedStyle(one); L = b.left + parseFloat(c.paddingLeft); R = b.right - parseFloat(c.paddingRight); }
+        if (Math.abs(r.left - L) > 1) out.push(name(e) + ' starts ' + Math.round(r.left - L) + 'px off its column');
+        if (Math.abs(R - r.right) > 1) out.push(name(e) + ' ends ' + Math.round(R - r.right) + 'px off its column'); });
+    const seen = {}; view.querySelectorAll('h1, h2').forEach((e) => { if (e.getBoundingClientRect().width > 1) { const t = e.textContent.trim(); seen[t] = (seen[t] || 0) + 1; } });
+    Object.entries(seen).forEach(([t, n]) => { if (n > 1) out.push('the heading "' + t + '" is there ' + n + ' times'); });
+    return out;
+  }, TABLET_BLOCKS);
+}
+for (const [w, h] of [[1180, 820], [1024, 768], [1366, 1024]]) test(`iPad on its side (${w} x ${h}): every screen's boxes sit on their column's edges, no heading twice, nothing under the rail`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h });
+  const { errors } = await open(page, { state: stateOf(['hendricks', 'roku', 'tanqueray', 'gin-mare', 'sipsmith-sloe', 'the-botanist'], { hendricks: 4.5, roku: 4.2, tanqueray: 2.5, 'gin-mare': 3.8, 'sipsmith-sloe': 4.8, 'the-botanist': 4.4 }) });
+  for (const at of ['', 'discover', 'gin/hendricks', 'shelf', 'dna', 'learn', 'learn/guide', 'learn/c/flavours', 'account', 'unlock']) {
+    await page.evaluate((x) => { location.hash = '#/' + x; }, at); await page.waitForTimeout(250);
+    expect(await tabletFaults(page), 'on /' + at).toEqual([]);
+  }
+  // The rail is clear of the status bar's height and its buttons are grouped, not spread from top to bottom.
+  const tabs = await page.locator('#tabs .tab').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+  expect(tabs[tabs.length - 1] - tabs[0]).toBeLessThan(320);
+  expect(real(errors)).toEqual([]);
+});
+
+test('iPad on its side: the right column stays where it is when the left one changes height', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await open(page, { at: 'learn/guide' });
+  const top = () => page.getByTestId('gin-styles-picker').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  await page.waitForTimeout(600); // the screen's own arrival (a short rise) is over
+  const before = await top();
+  // Spice has six botanicals to Juniper's two, so its panel is taller; a botanical's card is taller again.
+  await page.getByTestId('gin-wheel-spice').click(); expect(await top()).toBe(before);
+  await page.getByTestId('gin-wheel-bot-ginger').click({ force: true }); await expect(page.getByTestId('gin-botanical-card')).toBeVisible(); expect(await top()).toBe(before);
+  // The flavour's panel is as wide as its column whatever it says.
+  await page.getByTestId('gin-wheel-juniper').click(); const a = await page.getByTestId('gin-wheel-panel').boundingBox();
+  await page.getByTestId('gin-wheel-spice').click(); const b = await page.getByTestId('gin-wheel-panel').boundingBox();
+  expect(Math.abs(a.width - b.width)).toBeLessThan(1); expect(Math.abs(a.x - b.x)).toBeLessThan(1);
+});
+
+test('an app built without the sign-in settings asks the server for them, so the phone apps can sign in', async ({ page }) => {
+  // No window.GIN_SUPABASE and nothing built in: the config answer carries them.
+  const { calls } = await open(page, { at: 'account', api: { config: { billing: null, selling: false, stores: {}, supabase: { url: 'https://db.test/', key: 'pk' } } } });
+  await expect(page.getByTestId('gin-account-out')).toBeVisible(); await expect(page.getByTestId('gin-email')).toBeVisible();
+  expect(calls.some((c) => c.op === 'config')).toBe(true);
+  expect(await page.evaluate(() => GinAccount.config())).toEqual({ url: 'https://db.test', key: 'pk' });
+  // Kept on the device: there at once the next time, before the server answers.
+  await page.reload(); await expect(page.getByTestId('gin-email')).toBeVisible();
+  // A server with none to give leaves sign-in off, and says so.
+  await page.evaluate(() => localStorage.clear());
+  await page.unroute('**/gin-api'); await page.route('**/gin-api', (r) => r.fulfill({ json: { billing: null, selling: false, stores: {}, gins: [], barcodes: {} } }));
+  await page.reload(); await expect(page.getByTestId('gin-account')).toContainText("Sign-in isn't set up");
 });
