@@ -43,6 +43,10 @@ function _h(type,props){
     const st=Signature.restyle(props.style);
     if(st!==props.style){ props={...props,style:st}; arguments[1]=props; }
   }
+  // Motion (pwa-motion.js): anything with an onClick gives under the finger, in the consumer app.
+  if(typeof type==='string'&&props&&props.onClick&&typeof Signature!=='undefined'&&Signature.active&&typeof Motion!=='undefined'&&Motion.taps(props)){
+    props={...props,'data-tap':'1'}; arguments[1]=props;
+  }
   if(typeof type==='string'&&props&&props.style&&typeof props.style.fontSize==='number'){
     arguments[1]={...props,style:{...props.style,fontSize:TextSize.px(props.style.fontSize)}};
   }

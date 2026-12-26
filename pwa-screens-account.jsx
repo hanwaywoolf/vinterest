@@ -80,7 +80,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
         <span style={{fontSize:20,fontWeight:700,color:T.ink,fontFamily:C.P,flex:1}}>Profile</span>
       </div>
 
-      <div style={{flex:1,overflowY:'auto',padding:'14px 20px',display:'flex',flexDirection:'column',gap:12}}>
+      <div data-rise="" style={{flex:1,overflowY:'auto',padding:'14px 20px',display:'flex',flexDirection:'column',gap:12}}>
 
         <AccountCard showPro={showPro}/>
 

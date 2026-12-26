@@ -393,7 +393,7 @@ function HomeScreen({nav, showPro, isTablet}){
       <div style={{flex:1,minHeight:0,position:'relative',display:'flex',flexDirection:'column'}}>
       <div aria-hidden="true" data-home-fade style={{position:'absolute',top:0,left:0,right:0,height:18,background:T.dark?`linear-gradient(${T.bg},${T.fade0})`:`linear-gradient(${C.white},${C.white}00)`,pointerEvents:'none',zIndex:1}}/>
       <div style={{flex:1,overflowY:'auto',overscrollBehavior:'none',WebkitOverflowScrolling:'touch'}}>
-      <div style={{padding:'10px 20px 8px',display:'flex',flexDirection:'column',gap:12}}>
+      <div data-rise="" style={{padding:'10px 20px 8px',display:'flex',flexDirection:'column',gap:12}}>
 
         {wide&&allWines.length>=3?<WideColumns gap={16}>{cell(doNext)}{cell(done)}</WideColumns>:<>{doNext}{done}</>}
 

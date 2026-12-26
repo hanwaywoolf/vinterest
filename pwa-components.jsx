@@ -25,7 +25,7 @@ const _SCORE_COL={good:C.green,neutral:C.amber,bad:'#B04A3A'};
 /* A rating as a filled circle with its figure in white (ParkerScale.fill), on Home and My Wines. It sits
    above the Signature stage (z-index 40), whose lightening would turn the deep greens grey. */
 function RatingDot({n,size=36}){
-  return <span data-testid="rating-dot" aria-label={`Rated ${n}`} style={{position:'relative',zIndex:41,width:size,height:size,borderRadius:size/2,background:ParkerScale.fill(n),color:'#FFFFFF',display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:`${Math.round(size*0.42)}px`,fontWeight:600,fontFamily:C.P,letterSpacing:'-0.02em',lineHeight:1}}>{n}</span>;
+  return <span data-testid="rating-dot" data-pop="" aria-label={`Rated ${n}`} style={{position:'relative',zIndex:41,width:size,height:size,borderRadius:size/2,background:ParkerScale.fill(n),color:'#FFFFFF',display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:`${Math.round(size*0.42)}px`,fontWeight:600,fontFamily:C.P,letterSpacing:'-0.02em',lineHeight:1}}>{n}</span>;
 }
 /* An on/off setting as two square cells, OFF and ON, the chosen one lit (Carey, 25 Dec 2026: the sliding
    switches lost their shape under the square look and read as a pink block). It is still a switch to a
@@ -34,12 +34,21 @@ function OnOff({on,onFlip,label,busy,testid}){
   const T=typeof useTheme==='function'?useTheme():null, dark=!!(T&&T.dark);
   const cr=T&&T.lift?T.lift(C.cr):C.cr, line=T?T.line:C.line, mid=T?T.mid:C.mid;
   const cell=lit=>({padding:'9px 0',width:46,textAlign:'center',fontSize:'13px',fontWeight:500,letterSpacing:'0.12em',fontFamily:C.P,lineHeight:1,boxSizing:'border-box',transition:'background .15s, color .15s'});
-  return <div role="switch" aria-checked={!!on} aria-label={label} tabIndex={0} data-testid={testid} onClick={onFlip}
+  return <div role="switch" aria-checked={!!on} aria-label={label} tabIndex={0} data-testid={testid} onClick={()=>{ Motion.tick('light'); onFlip(); }}
     onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onFlip(); } }}
     style={{display:'inline-flex',flexShrink:0,border:`1px solid ${on?cr:line}`,cursor:'pointer',opacity:busy?0.6:1,userSelect:'none'}}>
     <span aria-hidden="true" style={{...cell(!on),color:on?mid:(T?T.ink:C.ink),background:on?'transparent':(dark?'rgba(255,255,255,0.10)':'rgba(26,20,22,0.07)'),opacity:on?0.55:1}}>OFF</span>
     <span aria-hidden="true" style={{...cell(on),color:on?cr:mid,background:on?_alpha(cr,dark?0.22:0.10):'transparent',opacity:on?1:0.55,borderLeft:`1px solid ${on?cr:line}`}}>ON</span>
   </div>;
+}
+/* A figure that counts up to its value as it arrives (Motion, pwa-motion.js); still when motion is off. */
+function CountUp({to,ms=650,format}){
+  const n=Number(to)||0, f=format||(v=>String(Math.round(v)));
+  const [v,setV]=React.useState(()=>Motion.on()?0:n);
+  React.useEffect(()=>{ if(!Motion.on()){ setV(n); return; }
+    let raf, t0=null; const step=t=>{ if(t0==null) t0=t; const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3); setV(n*e); if(k<1) raf=requestAnimationFrame(step); };
+    raf=requestAnimationFrame(step); return ()=>cancelAnimationFrame(raf); },[n]);
+  return <span aria-label={f(n)}>{f(v)}</span>;
 }
 function scoreCol(score){ return _SCORE_COL[ParkerScale.tone(score)]; }
 /* "Partner" beside a link that earns Vinterest a commission (Shops.link), so it's never hidden. */
@@ -148,29 +157,29 @@ function BottomNav({active, nav, showPro, dark}){
     <div style={{flexShrink:0,position:'relative',zIndex:50,overflow:'visible'}}>
       <div style={{display:'flex',background:bg,borderTop:`1px solid ${line}`,zIndex:100,overflow:'visible'}}>
         {/* Home */}
-        <div onClick={()=>nav('home')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
+        <div onClick={()=>{ Motion.tick('light'); nav('home'); }} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="home" sz={22} col={homeActive?on:off}/>
           <span style={{...lab,whiteSpace:'nowrap',fontWeight:homeActive?600:400,color:homeActive?on:off,fontFamily:C.P}}>Home</span>
         </div>
         {/* My Wines */}
-        <div onClick={()=>nav('mywines')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
+        <div onClick={()=>{ Motion.tick('light'); nav('mywines'); }} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="wine" sz={22} col={cellarActive?on:off}/>
           <span style={{...lab,whiteSpace:'nowrap',fontWeight:cellarActive?600:400,color:cellarActive?on:off,fontFamily:C.P}}>My Wines</span>
         </div>
         {/* Scan FAB: raised and larger than the other tabs, on every stage */}
-        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',paddingBottom:'max(env(safe-area-inset-bottom,9px),9px)'}} onClick={()=>nav('camera')}>
+        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',paddingBottom:'max(env(safe-area-inset-bottom,9px),9px)'}} onClick={()=>{ Motion.tick('light'); nav('camera'); }}>
           <div style={{width:54,height:54,borderRadius:27,background:C.cr,display:'flex',alignItems:'center',justifyContent:'center',marginTop:-20,boxShadow:`0 4px 22px ${C.cr}60`,border:`3px solid ${bg}`}}>
             <Icon n="camera" sz={22} col="#fff"/>
           </div>
           <span style={{...lab,whiteSpace:'nowrap',fontWeight:600,color:on,fontFamily:C.P,marginTop:3}}>Scan</span>
         </div>
         {/* Learn */}
-        <div onClick={()=>nav('learn')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
+        <div onClick={()=>{ Motion.tick('light'); nav('learn'); }} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="book" sz={22} col={learnActive?on:off}/>
           <span style={{...lab,whiteSpace:'nowrap',fontWeight:learnActive?600:400,color:learnActive?on:off,fontFamily:C.P}}>Learn</span>
         </div>
         {/* WineDNA */}
-        <div onClick={()=>nav('profile')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
+        <div onClick={()=>{ Motion.tick('light'); nav('profile'); }} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="brain" sz={22} col={profileActive?on:off}/>
           <span style={{...lab,whiteSpace:'nowrap',fontWeight:profileActive?600:400,color:profileActive?on:off,fontFamily:C.P}}>WineDNA</span>
         </div>
@@ -359,7 +368,7 @@ function Pill({children,active,sm,style:s}){
 }
 function Prog({val=0.5,col,h=4,style:s}){
   const T=typeof useTheme==='function'?useTheme():null;
-  return <div style={{height:h,borderRadius:h,background:T&&T.dark?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.07)',overflow:'hidden',...s}}><div style={{height:'100%',width:`${Math.min(1,val)*100}%`,borderRadius:h,background:col||C.cr}}/></div>;
+  return <div style={{height:h,borderRadius:h,background:T&&T.dark?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.07)',overflow:'hidden',...s}}><div style={{height:'100%',width:`${Math.min(1,val)*100}%`,borderRadius:h,background:col||C.cr}} data-grow=""/></div>;
 }
 function Card({children,style:s,onClick}){
   // On a dark stage (DeckTheme, pwa-scancards.jsx: the scan story, its deck, the scan result and

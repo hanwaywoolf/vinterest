@@ -258,6 +258,59 @@ test.describe('Worker', () => {
     expect((await (await run()).json()).sent).toEqual([]);
   });
 
+  // Re-engagement (Carey, 26 Dec 2026). 20 Oct 2026 is a Tuesday.
+  const scanned = (name, daysAgo, now, data = { scan_intent: 'checking' }, rating = null) => wine({ name, vintage: 2019, data, row: { last_scanned: new Date(now - daysAgo * DAY).toISOString(), rating } });
+  test('Thursday to Saturday with no scan that day: snap the label and catch up on Sunday, once a weekend', async () => {
+    const f = fakes(); globalThis.fetch = f.fetch; const THU = NOW + 2 * DAY;
+    await ready(f, (t) => t.wines.push(scanned('A', 3, THU, {}, 90), scanned('B', 4, THU, {}, 88), scanned('C', 5, THU, {}, 85)));
+    expect((await (await run({ now: NOW })).json()).sent).toEqual([]); // Tuesday: nothing
+    const out = await (await run({ now: THU })).json();
+    expect(out.sent).toEqual([{ user: U1, kind: 'weekend' }]);
+    expect(f.apns.at(-1).body.aps.alert).toEqual({ title: 'Opening something tonight?', body: 'Just snap the label. No need to rate it now: catch up on Sunday.' });
+    expect(f.apns.at(-1).body.link).toEqual({ screen: 'camera' });
+    expect((await (await run({ now: THU + DAY })).json()).sent).toEqual([]); // Friday: said already this weekend
+    // Someone who scanned today isn't asked, nor someone with fewer than three wines.
+    const g = fakes(); globalThis.fetch = g.fetch;
+    await ready(g, (t) => t.wines.push(scanned('A', 0.1, THU, {}, 90), scanned('B', 4, THU, {}, 88), scanned('C', 5, THU, {}, 85)));
+    expect((await (await run({ now: THU })).json()).sent).toEqual([]);
+  });
+
+  test('Sunday: the unrated bottles scanned since Thursday, in one push that opens My Wines', async () => {
+    const f = fakes(); globalThis.fetch = f.fetch; const SUN = NOW + 5 * DAY;
+    await ready(f, (t) => t.wines.push(scanned('Fri', 2, SUN), scanned('Sat', 1, SUN), scanned('Old', 9, SUN), scanned('Rated', 1, SUN, {}, 91)));
+    const out = await (await run({ now: SUN })).json();
+    expect(out.sent).toEqual([{ user: U1, kind: 'catchup' }]);
+    expect(f.apns.at(-1).body.aps.alert.title).toBe('2 bottles from this weekend to rate');
+    expect(f.apns.at(-1).body.link).toEqual({ screen: 'mywines' });
+  });
+
+  test('a week away: five questions on their region; a month away: their taste; an unread piece comes first; New content off stops both', async () => {
+    const f = fakes(); globalThis.fetch = f.fetch;
+    const rioja = (n, d, r) => wine({ name: n, vintage: 2018, data: { region: 'Rioja', rating: r }, row: { last_scanned: new Date(NOW - d * DAY).toISOString(), rating: r } });
+    await ready(f, (t) => t.wines.push(rioja('A', 8, 90), rioja('B', 9, 86), rioja('C', 10, 82)));
+    let out = await (await run()).json();
+    expect(out.sent).toEqual([{ user: U1, kind: 'quiz' }]);
+    expect(f.apns.at(-1).body.aps.alert).toEqual({ title: 'How well do you know Rioja?', body: '3 of your bottles come from there. Five questions, two minutes.' });
+    expect(f.apns.at(-1).body.link).toEqual({ screen: 'learn' });
+    // A month on (the earlier pushes long past): their taste.
+    f.t.push_sent.length = 0; f.t.wines.forEach((w) => { w.last_scanned = new Date(NOW - 31 * DAY).toISOString(); });
+    out = await (await run()).json();
+    expect(out.sent).toEqual([{ user: U1, kind: 'taste' }]);
+    expect(f.apns.at(-1).body.aps.alert.body).toBe('3 wines rated, averaging 86. See what they say about what to buy next.');
+    expect(f.apns.at(-1).body.link).toEqual({ screen: 'profile' });
+    // An unread Written for you piece is said before any of the gap nudges, and never one they've read.
+    f.t.push_sent.length = 0;
+    f.t.user_docs.push({ user_id: U1, doc_key: 'progress', data: { values: { vinterest_gen_stubs: JSON.stringify([{ id: 'a1', title: 'Read already' }, { id: 'a2', title: 'The Rules Behind Rioja' }]), vinterest_gen_article_a1_done: '1' }, times: {} } });
+    out = await (await run()).json();
+    expect(out.sent).toEqual([{ user: U1, kind: 'article' }]);
+    expect(f.apns.at(-1).body.aps.alert).toEqual({ title: 'Written for you', body: 'The Rules Behind Rioja: a three-minute read from your own bottles.' });
+    expect(f.t.push_sent.at(-1)).toMatchObject({ kind: 'article', key: 'a2' });
+    // New content switched off on Profile: no piece, no quiz (the reminders still go).
+    f.t.push_sent.length = 0; f.t.wines.forEach((w) => { w.last_scanned = new Date(NOW - 8 * DAY).toISOString(); });
+    f.t.user_docs.push({ user_id: U1, doc_key: 'settings', data: { values: { vinterest_notify: JSON.stringify({ content: false }) }, times: {} } });
+    expect((await (await run()).json()).sent).toEqual([]);
+  });
+
   test('at most one a day and three a week; a long gap since the last scan is said once a month', async () => {
     const f = fakes(); globalThis.fetch = f.fetch;
     await ready(f, (t) => t.wines.push(wine({ name: 'Barolo', vintage: 2016 })));

@@ -393,7 +393,7 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
             {groups.map(gr=>(
               <div key={gr.label||'all'}>
                 {gr.label&&<div style={{position:'sticky',top:0,zIndex:2,background:T.bg,padding:'14px 16px 6px',fontSize:13,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.06em',textTransform:'uppercase'}}>{gr.label}</div>}
-                <div style={{background:T.dark?'transparent':C.white,borderTop:`1px solid ${T.line}`}}>
+                <div data-rise="" style={{background:T.dark?'transparent':C.white,borderTop:`1px solid ${T.line}`}}>
                   {gr.wines.map(w=><WineRow key={w.name+'|'+w.vintage} w={w} open={openRow===w} setOpen={setOpenRow}
                     onOpen={open} onScore={score} onEdit={setEditing} onDelete={del}/>)}
                 </div>

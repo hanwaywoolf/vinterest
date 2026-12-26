@@ -1499,7 +1499,21 @@ function localHour(tz, now) {
 }
 const _day = 24 * 3600 * 1000;
 /* What this user should hear today, or null. Reads what the server already holds. */
-async function pushPlan(env, userId, now) {
+function localDay(tz, now) { // 0 Sunday … 6 Saturday, where they are
+  try { return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: tz || "Europe/London" }).format(new Date(now))); }
+  catch (e) { return new Date(now).getUTCDay(); }
+}
+/* Re-engagement (Carey, 26 Dec 2026), each from what the server already holds and each said once for
+   its key, inside the one-a-day, three-a-week limit:
+   - catchup: Sunday, the unrated bottles scanned since Thursday ("3 bottles from this weekend to rate");
+   - rate: a bottle they were drinking, a day on (as before);
+   - article: an unread Written for you piece on their shelf (New content);
+   - weekend: Thursday, Friday or Saturday with no scan that day, once a weekend: just snap the label,
+     catch up on Sunday;
+   - then the gap since their last scan, the longest first: taste at 30 days (their WineDNA in a
+     line), lapse at 14, quiz at 7 (five questions on the region they have most of; New content). */
+const PUSH_QUIZ_DAYS = 7, PUSH_TASTE_DAYS = 30, PUSH_WEEKEND_MIN_WINES = 3, PUSH_CATCHUP_DAYS = 4;
+async function pushPlan(env, userId, now, tz) {
   const uid = encodeURIComponent(userId);
   const get = async (path) => { const r = await db(env, path); return r.ok ? r.json() : []; };
   const sent = await get(`push_sent?user_id=eq.${uid}&sent_at=gte.${new Date(now - 30 * _day).toISOString()}&select=kind,key,sent_at`);
@@ -1517,9 +1531,19 @@ async function pushPlan(env, userId, now) {
   }
   const docs = await get(`user_docs?user_id=eq.${uid}&doc_key=eq.settings&select=data`);
   let prefs = {}; try { const raw = docs[0] && docs[0].data && docs[0].data.values && docs[0].data.values.vinterest_notify; prefs = typeof raw === "string" ? JSON.parse(raw) : (raw || {}); } catch (e2) {}
-  if (prefs && prefs.reminder === false) return null;
+  const remind = !(prefs && prefs.reminder === false), content = !(prefs && prefs.content === false);
+  if (!remind && !content) return null;
   const wines = await get(`wines?user_id=eq.${uid}&deleted_at=is.null&select=wine_key,data,rating,last_scanned&limit=1000`);
   const at = (w) => Date.parse(w.last_scanned || (w.data && w.data.scanned_at) || 0) || 0;
+  const rated = (w) => w.rating > 0 || (w.data && w.data.rating > 0);
+  const day = localDay(tz, now), week = new Date(now - ((day + 6) % 7) * _day).toISOString().slice(0, 10); // the week's Monday
+  const once = (kind, key) => !sent.some((x) => x.kind === kind && (key == null || x.key === key));
+  if (remind && day === 0 && once("catchup", week)) {
+    const recent = wines.filter((w) => !rated(w) && now - at(w) <= PUSH_CATCHUP_DAYS * _day);
+    if (recent.length) return { kind: "catchup", keys: [week], title: recent.length === 1 ? "One bottle from this weekend to rate" : `${recent.length} bottles from this weekend to rate`,
+      body: "A minute now and your next match is sharper.", link: { screen: "mywines" } };
+  }
+  if (!remind) return content ? pushContent(env, uid, wines, sent, now, at, rated, get) : null;
   const waiting = wines.filter((w) => {
     const d = w.data || {};
     return !(w.rating > 0 || d.rating > 0) && (d.scan_intent === "tasting" || d.scan_intent === "tasted" || d.bought === true)
@@ -1532,11 +1556,44 @@ async function pushPlan(env, userId, now) {
       ? { kind: "rate", keys: [waiting[0].wine_key], title: `Rate the ${name}`, body: "Every rating sharpens your matches.", link: { wine: { name: d.name, vintage: d.vintage } } }
       : { kind: "rate", keys: waiting.map((w) => w.wine_key), title: `${waiting.length} bottles waiting for your rating`, body: "Every rating sharpens your matches.", link: { screen: "mywines" } };
   }
-  const last = Math.max(0, ...wines.map(at));
-  if (last && now - last >= PUSH_LAPSE_DAYS * _day && !sent.some((s) => s.kind === "lapse")) {
-    const days = Math.floor((now - last) / _day);
-    return { kind: "lapse", keys: [new Date(now).toISOString().slice(0, 10)], title: `${days} days since your last scan`, body: "The next bottle you open is a match waiting to be checked.", link: { screen: "camera" } };
+  if (content) { const a = await pushArticle(uid, sent, get); if (a) return a; }
+  const last = Math.max(0, ...wines.map(at)), gap = last ? now - last : 0;
+  if ([4, 5, 6].includes(day) && wines.length >= PUSH_WEEKEND_MIN_WINES && gap >= 18 * 3600 * 1000 && gap < PUSH_QUIZ_DAYS * _day && once("weekend", week)) {
+    return { kind: "weekend", keys: [week], title: "Opening something tonight?", body: "Just snap the label. No need to rate it now: catch up on Sunday.", link: { screen: "camera" } };
   }
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (gap >= PUSH_TASTE_DAYS * _day && once("taste")) {
+    const r = wines.filter(rated), avg = r.length ? Math.round(r.reduce((n, w) => n + (w.rating || w.data.rating), 0) / r.length) : 0;
+    if (r.length >= 3) return { kind: "taste", keys: [today], title: "Your taste, in one screen", body: `${r.length} wines rated, averaging ${avg}. See what they say about what to buy next.`, link: { screen: "profile" } };
+  }
+  if (gap >= PUSH_LAPSE_DAYS * _day && once("lapse")) {
+    const days = Math.floor(gap / _day);
+    return { kind: "lapse", keys: [today], title: `${days} days since your last scan`, body: "The next bottle you open is a match waiting to be checked.", link: { screen: "camera" } };
+  }
+  if (content && gap >= PUSH_QUIZ_DAYS * _day && gap < PUSH_LAPSE_DAYS * _day && once("quiz")) { const q = pushQuiz(wines, today); if (q) return q; }
+  return null;
+}
+/* An unread Written for you piece, from the progress they sync (the shelf's stubs and the read marks). */
+async function pushArticle(uid, sent, get) {
+  const docs = await get(`user_docs?user_id=eq.${uid}&doc_key=eq.progress&select=data`);
+  const vals = (docs[0] && docs[0].data && docs[0].data.values) || {};
+  let stubs = []; try { stubs = JSON.parse(vals.vinterest_gen_stubs || "[]") || []; } catch (e) {}
+  const s = stubs.find((x) => x && x.id && x.title && !vals[`vinterest_gen_article_${x.id}_done`] && !sent.some((p) => p.kind === "article" && p.key === String(x.id)));
+  if (!s || sent.some((p) => p.kind === "article")) return null; // one piece a month at most
+  return { kind: "article", keys: [String(s.id)], title: "Written for you", body: `${String(s.title).slice(0, 90)}: a three-minute read from your own bottles.`, link: { screen: "learn" } };
+}
+/* Five questions on the region most of their bottles come from. */
+function pushQuiz(wines, today) {
+  const n = {}; for (const w of wines) { const r = w.data && w.data.region; if (r) n[r] = (n[r] || 0) + 1; }
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  if (!top || top[1] < 2) return null;
+  return { kind: "quiz", keys: [today], title: `How well do you know ${top[0]}?`, body: `${top[1]} of your bottles come from there. Five questions, two minutes.`, link: { screen: "learn" } };
+}
+/* Reminders off, New content on: only the pieces and the quiz. */
+async function pushContent(env, uid, wines, sent, now, at, rated, get) {
+  const a = await pushArticle(uid, sent, get); if (a) return a;
+  const last = Math.max(0, ...wines.map(at)), gap = last ? now - last : 0;
+  if (gap >= PUSH_QUIZ_DAYS * _day && !sent.some((p) => p.kind === "quiz")) return pushQuiz(wines, new Date(now).toISOString().slice(0, 10));
   return null;
 }
 /* Everyone whose local time is in the evening window gets at most one. dry: say what would go, send nothing. */
@@ -1551,7 +1608,7 @@ async function runPushJob(env, { now = Date.now(), dry = false, hour = PUSH_HOUR
   const users = all.slice(offset, offset + batch);
   const out = { users: all.length, sent: [], skipped: 0, errors: [], more: all.length > offset + batch, next: offset + batch };
   for (const u of users) {
-    const plan = await pushPlan(env, u, now);
+    const plan = await pushPlan(env, u, now, tzOf.get(u));
     if (!plan) { out.skipped++; continue; }
     if (dry) { out.sent.push({ user: u, kind: plan.kind, title: plan.title }); continue; }
     const o = await pushToUser(env, u, plan);

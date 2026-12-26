@@ -142,6 +142,9 @@ const Device = {
   forceMobile(){ return Store.get(this.FORCE_MOBILE_KEY)==='1'; },
   dnaCollapsed(){ return Store.getJSON(this.DNA_COLLAPSE_KEY,null); },
   setDnaCollapsed(v){ Store.setJSON(this.DNA_COLLAPSE_KEY,v); },
+  // Which of WineDNA's three views this phone last had open (taste, buy, know).
+  dnaView(){ const v=Store.get('vinterest_dna_view'); return v==='buy'||v==='know'?v:'taste'; },
+  setDnaView(v){ Store.set('vinterest_dna_view',v); },
   /* Each grape's score when Mastery's grape cluster was last seen on this phone, so the berries
      grow from there to today's size. */
   GRAPES_SEEN_KEY:'vinterest_grape_cluster_seen',

@@ -1052,6 +1052,7 @@ function RatingPanel({wine,existingRating,nav,showPro,curr,onRated,onSaveForLate
   const tc=_typeCol(wine);
   function commit(){
     if(!score||!wine) return;
+    Motion.tick('good');
     if(existingRating>0){ const e=WineHistory.find(wine); WineHistory.rate(e?e.name:wine.name,e?e.vintage:wine.vintage,score); }
     else WineHistory.add(wine,score);
     try{ if(window.XPSystem&&!existingRating) XPSystem.awardAndToast([{type:'rate'}]); }catch(e){}

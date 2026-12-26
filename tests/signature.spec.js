@@ -176,3 +176,49 @@ test('the Pro sheet is a solid sheet in every look, never see-through over the p
     await expect(sheet).toHaveCount(0);
   }
 });
+
+// Carey, 26 Dec 2026: the daily screens move, and WineDNA is three views on a phone.
+test('WineDNA is three views on a phone, each holding its own sections; a link to a section opens its view', async ({ context, page }) => {
+  await stubNetwork(context, { dnaView: 'real' });
+  await makeDeterministic(page);
+  const many = Array.from({ length: 9 }, (_, i) => wine('W' + i, 96 - i * 3, { price_paid: 15 + i * 4, buy_again: i < 2 }));
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP', vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(many), vinterest_dna_welcome_seen: '1' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/#profile`);
+  const tabs = page.getByTestId('dna-views');
+  await expect(tabs.getByRole('tab')).toHaveText(['Your taste', 'What to buy', 'How we know']);
+  await expect(page.getByTestId('dna-view-taste')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[data-section="portrait"]')).toBeVisible();
+  await expect(page.locator('[data-section="rules"]')).toHaveCount(0);
+  await page.getByTestId('dna-view-buy').click();
+  await expect(page.locator('[data-section="rules"]')).toBeVisible();
+  await expect(page.locator('[data-section="scripts"]')).toBeVisible();
+  await expect(page.locator('[data-section="portrait"]')).toHaveCount(0);
+  await page.getByTestId('dna-view-know').click();
+  await expect(page.locator('[data-section="history"]')).toBeVisible();
+  await expect(page.locator('[data-section="rules"]')).toHaveCount(0);
+  // The view is remembered, and Home's link to the script lands on What to buy.
+  await page.reload();
+  await expect(page.getByTestId('dna-view-know')).toHaveAttribute('aria-selected', 'true');
+  await page.evaluate(() => { UserPrefs.openDNA('red', 'scripts'); });
+  await page.goto(`${BASE}/#home`); await page.evaluate(() => { UserPrefs.openDNA('red', 'scripts'); location.hash = '#profile'; });
+  await expect(page.getByTestId('dna-view-buy')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[data-section="scripts"]')).toBeVisible();
+});
+
+test('motion: tappable things give under the finger, lists rise in, and it is all off for reduced motion', async ({ context, page }) => {
+  await stubNetwork(context, { motion: 'real' });
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP', vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(WINES), vinterest_dna_welcome_seen: '1' });
+  await page.goto(`${BASE}/#home`);
+  await expect(page.locator('#root')).toContainText('Recently scanned');
+  const m = await page.evaluate(() => ({ on: Motion.on(), css: Motion.css().length > 100, taps: document.querySelectorAll('[data-tap="1"]').length, rise: document.querySelectorAll('[data-rise]').length,
+    sheet: Motion.taps({ onClick() {}, 'data-sheet': 'pro' }), layer: Motion.taps({ onClick() {}, style: { position: 'absolute', inset: 0 } }), row: Motion.taps({ onClick() {}, style: { padding: 4 } }) }));
+  expect(m).toMatchObject({ on: true, css: true, sheet: false, layer: false, row: true });
+  expect(m.taps).toBeGreaterThan(5); expect(m.rise).toBeGreaterThan(0);
+  // Nothing is left transformed or faded once it has played.
+  await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-rise] > *')].filter((e) => { const c = getComputedStyle(e); return c.opacity !== '1' || (c.transform !== 'none' && c.transform !== 'matrix(1, 0, 0, 1, 0, 0)'); }).length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await page.evaluate(() => ({ on: Motion.on(), css: Motion.css() }))).toEqual({ on: false, css: '' });
+});

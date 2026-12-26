@@ -191,7 +191,7 @@ function App(){
     <div style={{width:'100%',maxWidth:isTablet?'100%':430,height:'100%',margin:'0 auto',background:(screen==='camera')?'#0A0A0A':C.bg,display:'flex',flexDirection:'column',position:'relative',overflow:'hidden',boxSizing:'border-box',paddingTop:(screen==='onboarding'||screen==='camera')?0:'env(safe-area-inset-top)'}}>
       {/* The strip behind the phone's status bar, in brand crimson as the web app's bar is (see the effect above). */}
       <div ref={stripRef} aria-hidden="true" data-testid="status-strip" style={{position:'absolute',top:0,left:0,right:0,height:(screen==='onboarding'||screen==='camera')?0:'env(safe-area-inset-top)',background:C.cr,pointerEvents:'none'}}/>
-      <DeckTheme.Provider value={theme}><div key={dataGen} style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minHeight:0}}>
+      <DeckTheme.Provider value={theme}><div key={dataGen+'|'+screen} className={screen==='onboarding'||screen==='camera'?undefined:'v-tab'} style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minHeight:0}}>
         {screen==='onboarding' && <NewUserFlow onComplete={()=>{Settings.setOnboarded();nav('home');}}/>}
         {screen==='home'      && <HomeScreen {...ctx}/>}
         {screen==='notices'   && <NoticesScreen {...ctx}/>}
@@ -328,6 +328,7 @@ function App(){
 @keyframes scrLift{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .scr-lift{animation:scrLift ${(0.26/(typeof quizSpeed==='function'?quizSpeed():1)).toFixed(3)}s cubic-bezier(.2,.8,.3,1) both}
 @media (prefers-reduced-motion:reduce){.scr-lift{animation:none}}`}</style>
+      <style>{Motion.css()}</style>
     </div>
   );
 }

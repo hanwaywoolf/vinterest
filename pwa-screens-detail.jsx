@@ -65,7 +65,7 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
   const match=React.useMemo(()=>wine?TasteMatch.assess(wine,WineHistory.getAll()):null,[wine]);
 
   const [isFav,setIsFav]=React.useState(()=>Favorites.has(wine));
-  function toggleFav(){ setIsFav(Favorites.toggle(wine)); }
+  function toggleFav(){ Motion.tick('light'); setIsFav(Favorites.toggle(wine)); }
 
   const [shared,setShared]=React.useState(false);
   function shareWine(){

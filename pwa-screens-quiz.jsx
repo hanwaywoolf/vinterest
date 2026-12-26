@@ -261,7 +261,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   {id:'skills',label:'Skills',count:guideQueue.filter(g=>!Guides.isRead(g.id)).length},
   {id:'progress',label:'Mastery'},
 ].filter(Boolean)}/>
-<div style={{padding:wide?'14px max(16px, calc((100% - 1100px) / 2))':'14px 16px',display:'flex',flexDirection:'column',gap:14}}>
+<div data-rise="" style={{padding:wide?'14px max(16px, calc((100% - 1100px) / 2))':'14px 16px',display:'flex',flexDirection:'column',gap:14}}>
         {/* Up next: the one thing to tap, with the reason it's for them (the shelf's because line, or
             that the beginner series starts here); under it the refresher and the next region quiz. */}
         {(()=>{
@@ -1275,7 +1275,7 @@ function MasteryMapScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <div onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}><Icon n="back" sz={16} col={T.ink}/></div>
         <span style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>Your Mastery</span>
       </div>
-      <div ref={listRef} style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
+      <div ref={listRef} data-rise="" style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
         <div style={T.dark?{background:_alpha(cr,0.16),border:`1px solid ${_alpha(cr,0.4)}`,boxShadow:`0 0 36px ${_alpha(cr,0.18)}`,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}:{background:C.crDeep,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}}>
           <div style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.72)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Your wine knowledge</div>
           <div style={{fontSize:32,fontWeight:800,color:'#fff',fontFamily:C.P}}>{m.overall}% <span style={{fontSize:16,fontWeight:600,color:'rgba(255,255,255,0.72)'}}>{m.level}</span>
@@ -1529,6 +1529,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
       if(evs.length){ const a=XPSystem.award(evs); gained+=a.filter(x=>!x.levelUp).reduce((s,x)=>s+x.amount,0); XPSystem.toast(a,{quiet:true}); }
       if(dr.passed) passedRef.current.push(dr.passed);
     }
+    Motion.tick(correct?'good':'bad');
     const rec=quizSet&&!q.deep?QuizMastery.recordAnswer(quizSet.id,q.base||q.q,correct):false;
     if(rec){
       const a=XPSystem.award([{type:rec==='refreshed'?'question_refreshed':'question_learned'}]);

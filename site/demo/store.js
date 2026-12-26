@@ -10,6 +10,10 @@
    branching into the Rhône. Nothing here is written to the visitor's device, and no screen can
    reach it. This file must sit straight after pwa-store.js in scripts/site.mjs's list. */
 
+// The demos scroll WineDNA from its top to its foot, so they show every section on one page (the
+// app's phone layout splits it into three views) and play their own motion, never the app's.
+if (typeof window !== 'undefined') { window.VINTEREST_DNA_VIEW = 'all'; window.VINTEREST_MOTION = 'off'; }
+
 const DemoPersona = (() => {
   const sample = _loadJSON('data/onboarding-sample.json');
   // A label scan reads the tasting notes too; the sample generator doesn't keep them, so the bottle the scan story opens on gets the notes
