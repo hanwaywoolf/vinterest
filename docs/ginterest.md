@@ -174,6 +174,12 @@ nothing calls the server (`GinCloud.call`), and it starts as a sample drinker wi
 (`?demo=new` is someone who has just opened it). There is no camera in a picture of a phone, so Scan plays a gin's
 story, and `#/demo/menu` opens a bar's list as read.
 
+Each phone shows itself off while most of it is on screen and nobody is touching it (`TOURS` in `site.js`; Carey:
+"we're only showing the top of good content"): `data-tour="scroll"` reads slowly down the screen and back, and
+`data-tour="wheel"` turns the flavour wheel slice by slice and then opens a botanical. A touch or a scroll inside a
+phone hands it to the visitor for good. The hero's scan is Empress 1908, a bottle worth looking at and the sample
+drinker's best match.
+
 ## iPad
 
 **The first release is for iPhone only** (Carey, 26 Dec 2026). `devices: "iphone"` in `gin/native/capacitor.config.json`

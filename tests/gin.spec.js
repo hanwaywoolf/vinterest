@@ -1020,6 +1020,20 @@ test('the website: the store\'s headline, the real app live in its phones, prici
   await page.locator('#faq summary').first().click(); await expect(page.locator('#faq details').first()).toContainText('No. It tells you about gins');
   await expect(page.locator('#get')).toContainText('Coming soon to iPhone'); expect((await page.content()).toLowerCase()).not.toContain('ipad');
   await expect(page.locator('footer')).toContainText('Vinterest.app Limited'); await expect(page.locator('footer a[href="/gin/#/privacy"]')).toHaveCount(1);
+  // The phones show themselves off while on screen: one reads down its screen, the wheel turns and opens a botanical.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => document.querySelector('#match').scrollIntoView({ block: 'center' }));
+  await expect.poll(() => page.locator('#match iframe').evaluate((f) => f.contentWindow.scrollY), { timeout: 15000 }).toBeGreaterThan(120);
+  await page.evaluate(() => document.querySelector('#learn').scrollIntoView({ block: 'center' }));
+  const turned = () => page.locator('#learn iframe').evaluate((f) => { const w = f.contentDocument.querySelector('.wedge[aria-pressed=true]'); return w ? w.getAttribute('aria-label') : null; });
+  await expect.poll(turned, { timeout: 15000 }).toBe('Floral'); await expect.poll(turned, { timeout: 15000 }).toBe('Berry');
+  await expect(page.frameLocator('#learn .phone.live iframe').getByTestId('gin-botanical-card')).toBeVisible({ timeout: 20000 });
+  // A touch inside a phone hands it over: it stops moving by itself.
+  await page.evaluate(() => document.querySelector('#shelf').scrollIntoView({ block: 'center' }));
+  await expect.poll(() => page.locator('#shelf iframe').evaluate((f) => f.contentWindow.scrollY), { timeout: 15000 }).toBeGreaterThan(40);
+  await page.frameLocator('#shelf .phone.live iframe').getByTestId('gin-shelf-tools').dispatchEvent('pointerdown');
+  const held = await page.locator('#shelf iframe').evaluate((f) => f.contentWindow.scrollY); await page.waitForTimeout(1200);
+  expect(await page.locator('#shelf iframe').evaluate((f) => f.contentWindow.scrollY)).toBe(held);
   // On a phone the page is one column and nothing spills sideways.
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

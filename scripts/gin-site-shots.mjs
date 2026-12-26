@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), OUT = path.join(ROOT, 'gin/site/shots'), PORT = 4185;
-const SHOTS = [['story', '#/story/caorunn', 'flavour'], ['gin', '#/gin/roku'], ['menu', '#/demo/menu'], ['shelf', '#/shelf'], ['dna', '#/dna'], ['wheel', '#/learn/guide']];
+const SHOTS = [['story', '#/story/empress-1908', 'flavour'], ['gin', '#/gin/roku'], ['menu', '#/demo/menu'], ['shelf', '#/shelf'], ['dna', '#/dna'], ['wheel', '#/learn/guide']];
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const server = spawn(process.execPath, [path.join(ROOT, 'scripts/serve.mjs'), 'dist', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 800));

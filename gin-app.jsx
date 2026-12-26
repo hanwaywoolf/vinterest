@@ -41,7 +41,7 @@ function GinApp() {
   let [root, a, b] = route.split('/');
   // The website's demo: there is no camera in a picture of a phone, so Scan plays what a scan gives (a gin's story),
   // and #/demo/menu opens a bar's list as the menu reader would have read it.
-  if (GIN_DEMO && root === 'scan') { root = 'story'; a = 'caorunn'; }
+  if (GIN_DEMO && root === 'scan') { root = 'story'; a = 'empress-1908'; } // a bottle worth looking at, and a high match for the sample drinker
   React.useEffect(() => { if (GIN_DEMO && route === 'demo/menu') { const list = [['Silent Pool', '$15', 'silent-pool'], ["Hendrick's", '$12', 'hendricks'], ['Monkey 47', '$16', 'monkey-47'], ['Empress 1908', '$14', 'empress-1908'], ['Tanqueray', '$10', 'tanqueray'], ['Opihr', '$13', 'opihr'], ['Caorunn', '$13', 'caorunn']];
     setUi({ menu: list.map(([raw, price, id]) => ({ raw, price, gin: GinCatalogue.get(id), known: true })), mood: [] }); go('menu', true); } }, [route]);
   // The first cut's Match tab is part of Discover now.

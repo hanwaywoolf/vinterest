@@ -34,7 +34,7 @@ const GinPlatform = {
 const GIN_DEMO = (() => { try { return new URLSearchParams(window.location.search).get('demo') || null; } catch (e) { return null; } })();
 const GIN_DEMO_STATE = (() => {
   const shelf = ['hendricks', 'roku', 'tanqueray', 'gin-mare', 'sipsmith-sloe', 'monkey-47', 'four-pillars-bloody-shiraz', 'the-botanist'];
-  const stars = { hendricks: 4.5, roku: 4.2, tanqueray: 2.5, 'gin-mare': 3.8, 'sipsmith-sloe': 4.8, 'monkey-47': 3.1, 'the-botanist': 4.4 };
+  const stars = { hendricks: 5, roku: 4.7, tanqueray: 1.8, 'gin-mare': 2.6, 'sipsmith-sloe': 2.2, 'monkey-47': 3.0, 'the-botanist': 4.6 }; // floral and green, so a striking bottle is a high match
   return { shelf: Object.fromEntries(shelf.map((id, i) => [id, { addedAt: 1000 + i, fill: [1, 0.7, 0.4, 0.9, 0.6, 1, 0.8, 0.5][i] }])), ratings: Object.fromEntries(Object.entries(stars).map(([id, s]) => [id, { stars: s, at: 1 }])), unlocked: true };
 })();
 const GinDevice = (() => {
