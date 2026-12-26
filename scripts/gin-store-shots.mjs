@@ -117,9 +117,65 @@ p{text-wrap:balance;font-size:${dev.sub}px;line-height:1.4;color:rgba(238,243,23
   await context.close();
 }
 
+// Apple's two wide pictures (the product page header, 3840 x 1646 PNG, and the search result picture, 3840 x 2560
+// JPEG), as scripts/store-shots.mjs makes Vinterest's. A phone shows only the middle of each, so everything that has to
+// be read (the wordmark, the headline, its line and three phones) is drawn inside Apple's safe area in the centre; the
+// wider picture a tablet or a computer shows is filled out with fainter phones either side, which can be cropped away
+// with nothing lost. GIN_STORE_SAFE=1 outlines the safe area. Also Google Play's feature graphic, 1024 x 500.
+const CREATIVE = [
+  // The header's safe area is small in what a phone shows, so its words are drawn larger within it.
+  { id: 'header', w: 3840, h: 1646, safe: { w: 1646, h: 661 }, type: 'png', text: 1.2 },
+  { id: 'search', w: 3840, h: 2560, safe: { w: 2168, h: 1030 }, type: 'jpeg' },
+  { id: 'play-feature', w: 1024, h: 500, safe: { w: 960, h: 430 }, type: 'png', bare: true },
+];
+async function creative(shots) {
+  const L = JSON.parse(fs.readFileSync(path.join(ROOT, 'gin-logo.js'), 'utf8').match(/const GIN_LOGO = (\{[\s\S]*?\});/)[1]);
+  const logo = `<svg class="logo" viewBox="${L.viewBox}"><path fill="#F2EFEA" fill-rule="evenodd" d="${L.letters}"/>${L.bubbles.map((b) => `<circle cx="${b.cx}" cy="${b.cy}" r="${b.r}" fill="${L.juniper}" opacity="${b.o}"/>`).join('')}</svg>`;
+  const img = (id) => 'data:image/png;base64,' + shots[id].toString('base64');
+  for (const c of CREATIVE) {
+    const { w: W, h: H } = c, S = c.safe, sx = (W - S.w) / 2, sy = (H - S.h) / 2, u = (S.h / 661) * (c.text || 1);
+    const pw = Math.round(S.w * (c.bare ? 0.15 : c.text ? 0.158 : 0.168)), ph = Math.round(pw * 852 / 393), px = sx + S.w * (c.bare || c.text ? 0.53 : 0.49), py = sy + S.h * 0.06;
+    const phone = (id, x, y, rot, z, cls = '') => `<div class="ph ${cls}" style="left:${Math.round(x)}px;top:${Math.round(y)}px;transform:rotate(${rot}deg);z-index:${z}"><img src="${img(id)}"></div>`;
+    // Outside the safe area: fainter phones, there for the wide picture only.
+    const far = c.bare ? '' : [['home', sx - pw * 2.5, -4], ['discover', sx - pw * 1.3, 3], ['learn', sx + S.w + pw * 0.3, -3], ['dna', sx + S.w + pw * 1.5, 4]].map(([id, x, r]) => phone(id, x, py + 30 * S.h / 661, r, 0, 'far')).join('');
+    const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/fonts/fonts.css"><style>
+html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;font-family:Poppins,sans-serif;color:#EEF3EF;background:#0a0f0e}
+.stage{position:absolute;inset:0;background:radial-gradient(ellipse 34% 70% at 42% 30%,rgba(216,241,113,.24),transparent 70%),radial-gradient(ellipse 34% 70% at 62% 70%,rgba(140,151,255,.20),transparent 70%),#0a0f0e}
+.art{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to bottom,#000 ${Math.round((sy + S.h) / H * 100)}%,transparent ${Math.min(100, Math.round((sy + S.h) / H * 100) + 14)}%);mask-image:linear-gradient(to bottom,#000 ${Math.round((sy + S.h) / H * 100)}%,transparent ${Math.min(100, Math.round((sy + S.h) / H * 100) + 14)}%)}
+.copy{position:absolute;left:${Math.round(sx + S.w * 0.02)}px;top:${sy}px;height:${S.h}px;width:${Math.round(S.w * (c.text ? 0.49 : 0.43))}px;display:flex;flex-direction:column;justify-content:center}
+.logo{height:${Math.round(46 * u)}px;width:auto;align-self:flex-start;margin-bottom:${Math.round(44 * u)}px}
+.kick{font-size:${Math.round(17 * u)}px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#d8f171;margin:0 0 ${Math.round(16 * u)}px}
+h1{font-size:${Math.round(62 * u)}px;line-height:1.08;font-weight:300;text-transform:uppercase;letter-spacing:.01em;margin:0 0 ${Math.round(24 * u)}px;text-wrap:balance}
+h1 b{color:#d8f171;font-weight:500}
+p{font-size:${Math.round(25 * u)}px;line-height:1.38;font-weight:300;color:rgba(238,243,239,.78);margin:0;text-wrap:balance}
+.ph{position:absolute;width:${pw}px;height:${ph}px;border-radius:${Math.round(pw * 0.12)}px;overflow:hidden;border:${Math.max(1, Math.round(2 * u))}px solid rgba(238,243,239,.22);
+  box-shadow:0 ${Math.round(30 * u)}px ${Math.round(70 * u)}px rgba(0,0,0,.75),0 0 ${Math.round(60 * u)}px rgba(216,241,113,.14);background:#0a0f0e}
+.ph img{display:block;width:100%;height:100%}
+.ph.far{opacity:.3;filter:saturate(.7)}
+${process.env.GIN_STORE_SAFE ? `.safe{position:absolute;left:${sx}px;top:${sy}px;width:${S.w}px;height:${S.h}px;outline:${Math.round(4 * u)}px dashed #0f0;z-index:9}` : ''}
+</style></head><body><div class="stage"></div><div class="art">${far}
+<div class="copy">${logo}<div class="kick">Scan, rate and match your gin</div><h1>Your next favourite gin is one <b>scan</b> away.</h1><p>What it tastes like, how to serve it, and how well it suits you.</p></div>
+${phone('shelf', px, py + 34 * S.h / 661, -6, 1)}${phone('wheel', px + 2 * pw * 0.86, py + 34 * S.h / 661, 6, 1)}${phone('match', px + pw * 0.86, py, 0, 2)}
+</div><div class="safe"></div></body></html>`;
+    fs.writeFileSync(path.join(ROOT, 'dist/_gin-store-shot.html'), html);
+    await page.goto(`http://localhost:${PORT}/_gin-store-shot.html`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+    const file = path.join(OUT, `${c.id}-${W}x${H}.${c.type === 'png' ? 'png' : 'jpg'}`);
+    await page.screenshot({ path: file, type: c.type, ...(c.type === 'jpeg' ? { quality: 92 } : {}) });
+    console.log('Saved', path.relative(ROOT, file));
+    await context.close();
+  }
+}
+
 try {
   const raw = {}; // one capture per app size, shared by the pictures made from it
-  for (const dev of DEVICES) { const k = `${dev.app.width}x${dev.app.height}`; raw[k] = raw[k] || await capture(dev); await compose(dev, raw[k]); }
+  // GIN_STORE_ONLY=creative makes the wide pictures alone.
+  const only = process.env.GIN_STORE_ONLY === 'creative';
+  for (const dev of only ? DEVICES.slice(0, 1) : DEVICES) { const k = `${dev.app.width}x${dev.app.height}`; raw[k] = raw[k] || await capture(dev); if (!only) await compose(dev, raw[k]); }
+  await creative(raw['393x852']);
 } finally {
   fs.rmSync(path.join(ROOT, 'dist/_gin-store-shot.html'), { force: true });
   await browser.close();

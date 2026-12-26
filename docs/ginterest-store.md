@@ -82,6 +82,11 @@ Public keys, so ordinary variables. They reach the app through `/gin-api`, so ch
 and ratings, each screen under a headline on the app's dark stage. `scripts/gin-store-shots.mjs` holds the headlines
 (`SHOTS`); the first one's line is the store subtitle. They are written to `gin-store-shots/`, which is not committed.
 
+The same run makes Apple's two wide pictures, the product page header (3840 x 1646) and the search result picture
+(3840 x 2560), and Google Play's feature graphic (1024 x 500). A phone shows only the middle of the wide ones, so the
+wordmark, the headline and three phones sit inside Apple's safe area, with fainter phones either side for wider
+screens. `GIN_STORE_SAFE=1` outlines the safe area; `GIN_STORE_ONLY=creative` makes these three alone.
+
 ### 5. Test a purchase
 
 - iPhone: a sandbox Apple ID on the TestFlight build. Buy, delete the app, reinstall, Restore purchase.
