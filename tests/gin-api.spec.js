@@ -269,9 +269,9 @@ test('each function reads on its own model: its variable, else GIN_MODEL, else t
   const ops = [{ op: 'label', image: IMAGE }, { op: 'shelf', image: IMAGE }, { op: 'menu', image: IMAGE }, { op: 'search', q: 'hedgerow' }, { op: 'bottle', name: 'Hedgerow Dry' }];
   const claude = { matchId: 'hendricks', confidence: 95, items: [] }; // an answer every function can take
   const models = async (vars) => (await run({ claude, vars }, ops)).sent.map((q) => q.model);
-  // With no variable: the built-in mix, the quick model everywhere but the shelf.
+  // With no variable: the built-in mix, the quick model everywhere but the shelf and the menu.
   const builtIn = await models({});
-  expect(builtIn.slice(0, 2)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5']); expect(builtIn.length).toBeGreaterThanOrEqual(4); expect(builtIn.slice(2).every((m) => m === 'claude-haiku-5-5')).toBe(true);
+  expect(builtIn.slice(0, 3)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5']); expect(builtIn.length).toBeGreaterThanOrEqual(4); expect(builtIn.slice(3).every((m) => m === 'claude-haiku-5-5')).toBe(true); // a label quick, a shelf and a menu on the stronger one
   expect(new Set(await models({ GIN_MODEL: 'claude-haiku-5-5' }))).toEqual(new Set(['claude-haiku-5-5']));
   const mixed = await models({ GIN_MODEL: 'claude-haiku-5-5', GIN_SHELF_MODEL: 'claude-sonnet-5-5', CLAUDE_MODEL: 'claude-opus-5-5' });
   expect(mixed[0]).toBe('claude-haiku-5-5'); expect(mixed[1]).toBe('claude-sonnet-5-5'); expect(mixed.slice(2).every((m) => m === 'claude-haiku-5-5')).toBe(true);
@@ -510,7 +510,7 @@ test('the iPhone app is for iPhone only until the iPad layout is ready: the Xcod
 test('menu: gin cocktails come back cleaned, with the gin they name matched to the catalogue', async () => {
   const claude = { items: [{ raw: 'Hendricks', price: '$12', matchId: 'hendricks', gin: { name: "Hendrick's" } }],
     cocktails: [{ name: '  Garden   Cooler ', price: '$16', ingredients: ["Hendrick's", 'Cucumber', 'Elderflower', 'Soda', 5, '', 'a', 'b', 'c', 'd', 'e'], gin: "Hendrick's", matchId: 'hendricks', profile: { green: 8, floral: 12, citrus: 'x', berry: -3 }, sweet: 3, strength: 'light', note: 'Cool cucumber.' },
-      { name: 'Negroni', ingredients: 'not a list', gin: 'House gin', matchId: 'nope', profile: null, sweet: 99, strength: 'huge', note: 'x'.repeat(400) },
+      { name: 'Negroni', ingredients: 'not a list', gin: 'Sipsmith-ish', matchId: 'nope', profile: { herbal: 7 }, sweet: 99, strength: 'huge', note: 'x'.repeat(400) },
       { price: '$9' }, 'junk', null] };
   const { out, sent } = await run({ claude }, [{ op: 'menu', image: IMAGE }]);
   const j = out[0].json;
@@ -518,11 +518,29 @@ test('menu: gin cocktails come back cleaned, with the gin they name matched to t
   expect(j.cocktails[0]).toMatchObject({ name: 'Garden Cooler', price: '$16', gin: "Hendrick's", ginId: 'hendricks', sweet: 3, strength: 'light', note: 'Cool cucumber.' });
   expect(j.cocktails[0].ingredients).toHaveLength(7); expect(j.cocktails[0].ingredients[0]).toBe("Hendrick's"); // at most eight read, blanks dropped
   expect(j.cocktails[0].profile).toMatchObject({ green: 8, floral: 10, citrus: 0, berry: 0, juniper: 0 }); expect(Object.keys(j.cocktails[0].profile)).toHaveLength(10);
-  expect(j.cocktails[1]).toMatchObject({ name: 'Negroni', price: null, ingredients: [], gin: 'House gin', ginId: null, sweet: 10, strength: 'medium' }); expect(j.cocktails[1].note.length).toBe(160);
+  expect(j.cocktails[1]).toMatchObject({ name: 'Negroni', price: null, ingredients: [], gin: 'Sipsmith-ish', ginId: null, sweet: 10, strength: 'medium' }); expect(j.cocktails[1].note.length).toBe(160);
   // The reader is told a cocktail's flavour is the drink's, not its gin's.
   const text = sent[0].messages[0].content[1].text;
   expect(text).toContain('every cocktail made with gin'); expect(text).toContain('DRINK IN THE GLASS'); expect(text).toContain('"cocktails"');
   // A menu read with no cocktails on it is as before.
   const plain = await run({ claude: { items: claude.items } }, [{ op: 'menu', image: IMAGE }]);
   expect(plain.out[0].json.cocktails).toEqual([]); expect(plain.out[0].json.items).toHaveLength(1);
+});
+
+test('menu: a drink that turns out not to be a gin one is left out, and "gin" alone names no gin', async () => {
+  const P = { citrus: 6, juniper: 3 };
+  const claude = { items: [], cocktails: [
+    { name: 'Espresso Martini', profile: { juniper: 0 }, sweet: 0, note: 'Vodka-based; no gin.' },   // listed only to say so
+    { name: 'Mystery', profile: {}, note: 'Unknown.' },                                              // nothing to rank it by
+    { name: 'Margarita', profile: P, note: 'Tequila-based sour.' },
+    { name: 'French 75', gin: 'gin', profile: P, note: 'Lemon and champagne with a gin backbone.' },
+    { name: 'Southside', gin: 'House gin', profile: P, note: 'Mint and lime.' },
+    { name: 'Saturn', gin: 'Roku', profile: P, note: 'Passion fruit and almond.' }] };
+  const { out, sent } = await run({ claude }, [{ op: 'menu', image: IMAGE }]);
+  const c = out[0].json.cocktails;
+  expect(c.map((x) => x.name)).toEqual(['French 75', 'Southside', 'Saturn']);
+  expect(c[0].gin).toBeNull(); expect(c[1].gin).toBeNull(); expect(c[2]).toMatchObject({ gin: 'Roku', ginId: 'roku' });
+  // The reader is told to read the whole menu, and that the gin list may come after the cocktails; a menu is read by the stronger model.
+  expect(sent[0].messages[0].content[1].text).toContain('Read the WHOLE menu'); expect(sent[0].messages[0].content[1].text).toContain('Do not skip this because the menu also has cocktails');
+  expect(sent[0].model).toBe('claude-sonnet-5-5');
 });
