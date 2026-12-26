@@ -25,6 +25,23 @@ const GinScan = (() => {
      server applies the same rule (ginClean in _worker.js); this is the device's own check. */
   const place = (p) => { if (!p || typeof p !== 'object' || p.lat == null || p.lng == null) return null; const name = clip(p.name, 60), lat = Number(p.lat), lng = Number(p.lng);
     return name.length >= 2 && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0) ? { name, lat, lng, ...(p.line ? { line: clip(p.line, 160) } : {}) } : null; };
+  /* A profile on the eight directions of before (no berry, no green), moved to the ten from what the gin is made of. The
+     server has the same rule (ginTen in _worker.js); it is a stopgap until the gin is read again. */
+  function ten(profile, g) {
+    const p = { ...(profile || {}) };
+    if (p.berry != null && p.green != null) return p;
+    const text = [g && g.name, g && g.style, ...((g && g.botanicals) || [])].join(' ').toLowerCase(), has = (re) => re.test(text), n = (k) => Number(p[k]) || 0;
+    const berryish = has(/berr|sloe|rhubarb|cherry|grape|shiraz|pinot|currant|bramble|pink|ros[eé] gin/), tree = has(/apple|pear|quince|peach|apricot|mango|pineapple|melon|plum|passion/);
+    const fruit = n('fruit');
+    p.berry = berryish ? (tree ? Math.max(0, fruit - 1) : fruit) : 0;
+    p.fruit = berryish ? (tree ? Math.max(1, fruit - 1) : Math.min(2, fruit)) : fruit;
+    const cool = has(/cucumber|mint|\btea\b|sencha|gyokuro|fennel|shiso|bamboo|lemon balm|meadowsweet|\bdill\b|celery/), woody = has(/rosemary|thyme|\bsage\b|\bbay\b|basil|oregano|heather|myrtle/);
+    p.green = cool ? Math.max(4, Math.min(8, n('herbal'))) : 1;
+    if (cool && !woody) p.herbal = Math.max(2, n('herbal') - 3);
+    if (has(/cucumber/)) p.savoury = Math.max(1, n('savoury') - 3);
+    if (has(/\bfir\b|spruce|\bpine\b|hinoki/)) p.juniper = Math.min(10, n('juniper') + 1);
+    return p;
+  }
   function clean(o, fallback) {
     o = o && typeof o === 'object' ? o : {};
     const name = clip(o.name || fallback || 'Unknown gin', 80), sv = o.serve && typeof o.serve === 'object' ? o.serve : {};
@@ -34,7 +51,7 @@ const GinScan = (() => {
       distillery: clip(o.distillery, 80), country: clip(String(o.country == null ? '' : o.country).replace(/\s*\(.*$/, '').split(',')[0], 40).trim(),
       style: STYLES.includes(o.style) ? o.style : 'Contemporary', abv: num(o.abv, 0, 79, 0) || null,
       botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40).trim()).filter(Boolean).map((b) => b.charAt(0).toUpperCase() + b.slice(1)) : [],
-      profile: Object.fromEntries(GIN_AXES.map((a) => [a.id, num(o.profile && o.profile[a.id], 0, 10, 0)])), sweet: num(o.sweet, 0, 10, 1), note: clip(o.note, 200),
+      profile: ((pp) => Object.fromEntries(GIN_AXES.map((a) => [a.id, num(pp[a.id], 0, 10, 0)])))(ten(o.profile, { name, style: o.style, botanicals: o.botanicals })), sweet: num(o.sweet, 0, 10, 1), note: clip(o.note, 200),
       serve: { garnish: clip(sv.garnish || 'Lemon peel', 80), tonic: TONICS.includes(sv.tonic) ? sv.tonic : 'Indian', glass: clip(sv.glass || 'Copa', 30), ratio: clip(sv.ratio || '1 : 3', 40) },
       // Its own bottle as the server read it (shape and colours), or the plain one; `drawn` says which.
       bottle: bottle(o.bottle) || PLAIN, drawn: !!bottle(o.bottle),
@@ -45,7 +62,7 @@ const GinScan = (() => {
   }
 
   const S = {
-    clean, bottle,
+    clean, bottle, ten,
     label: (image) => GinCloud.label(image),
     menu: (image) => GinCloud.menu(image),
     /* Several bottles in one photo: {items: [{gin, known, confidence, shared}], unread}. */

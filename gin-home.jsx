@@ -8,7 +8,7 @@ function GinHome({ go, ui }) {
   const lv = GinLearn.level(), next = GinLearn.suggest(), gap = GinDNA.gap(shelf, pal), caps = GinBilling.caps();
   const gapPick = gap && GinMatch.complements(shelf, GinCatalogue.all(), pal, 12).find((c) => (c.gin.profile[gap.id] || 0) >= 7);
   return <div data-testid="gin-home">
-    <header className="top"><div className="brand"><GinLogo height={30}/><span className="powered" data-testid="gin-powered">Powered by <b>Vinterest</b></span></div><button className={'icon-btn' + (GinAccount.signedIn() ? ' in' : '')} data-testid="gin-account-open" onClick={() => go('account')} aria-label={GinAccount.signedIn() ? 'Your account' : 'Sign in'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-4 4-5.5 7.5-5.5s6.300 1.500 7.500 5.500" strokeLinecap="round"/></svg></button></header>
+    <header className="top"><div className="brand"><GinLogo height={30}/><span className="powered" data-testid="gin-powered">Powered by <img src="/gin/icons/vinterest.png" alt="Vinterest" height="12"/></span></div><button className={'icon-btn' + (GinAccount.signedIn() ? ' in' : '')} data-testid="gin-account-open" onClick={() => go('account')} aria-label={GinAccount.signedIn() ? 'Your account' : 'Sign in'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-4 4-5.5 7.5-5.5s6.300 1.500 7.500 5.500" strokeLinecap="round"/></svg></button></header>
     <div className="hero intro" data-testid="gin-hero">
       {top ? <><div className="eyebrow">Your best match right now</div>
           <h1><em>{top.gin.name}</em></h1>
@@ -124,6 +124,9 @@ function GinAccountScreen({ go, back, ui }) {
     <button className="card link-card" onClick={() => go('unlock')}><div className="card-h">Lifetime access <span aria-hidden="true">›</span></div><p className="muted">{GinShelf.unlocked() ? 'Unlocked.' : `One payment of ${GinShelf.PLAN.price}. No subscription.`}</p></button>
     <GinUsageCard/>
     <GinVinterest ui={ui}/>
+    <div className="card pad-card" data-testid="gin-country-card"><div className="card-h">Your country</div>
+      <select data-testid="gin-country-change" aria-label="Your country" value={GinCountry.code() || 'OTHER'} onChange={(e) => { GinCountry.set(e.target.value); bump(); ui.toast('Country changed'); }}>{GinCountry.markets().map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}<option value="OTHER">Somewhere else</option></select>
+      <p className="muted small">It sets the shops a gin's page offers. You chose it; Ginterest doesn't look it up.</p></div>
     <div className="card pad-card about" data-testid="gin-about"><div className="card-h">About</div>
       <button className="buy-row" data-testid="gin-open-privacy" onClick={() => go('privacy')}><span>Privacy</span><span aria-hidden="true">→</span></button>
       <button className="buy-row" data-testid="gin-open-terms" onClick={() => go('terms')}><span>Terms</span><span aria-hidden="true">→</span></button>

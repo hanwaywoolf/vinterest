@@ -1,5 +1,5 @@
 {
- "note": "Ginterest's gin catalogue (docs/ginterest.md). Flavour profiles are 0-10 editorial estimates from published botanical lists and common tasting notes, written for the first cut; a gin specialist reviews them before launch. ABV is the most common UK/EU figure. `bottle` drives the generated bottle art (gin-bottle.js); set `image` to use a real product shot. `place` is where it is distilled (a name, coordinates for the story's map, and a line about it): first drafts to be checked.",
+ "note": "Ginterest's gin catalogue (docs/ginterest.md). Flavour profiles are 0-10 editorial estimates on ten directions (juniper, citrus, fruit, berry, floral, green, herbal, savoury, earthy, spice; re-scored 26 Dec 2026 when berry and green were split out) from published botanical lists and common tasting notes, written for the first cut; a gin specialist reviews them before launch. ABV is the most common UK/EU figure. `bottle` drives the generated bottle art (gin-bottle.js); set `image` to use a real product shot. `place` is where it is distilled (a name, coordinates for the story's map, and a line about it): first drafts to be checked.",
  "gins": [
   {
    "id": "hendricks",
@@ -24,16 +24,7 @@
     "Rose petal",
     "Cucumber"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 4,
-    "floral": 8,
-    "herbal": 5,
-    "spice": 2,
-    "earthy": 3,
-    "fruit": 3,
-    "savoury": 4
-   },
+   "profile": {"juniper": 5, "citrus": 4, "fruit": 2, "berry": 1, "floral": 8, "green": 7, "herbal": 3, "savoury": 1, "earthy": 3, "spice": 2},
    "sweet": 3,
    "note": "Rose and cucumber over soft juniper. The gentlest way into gin.",
    "serve": {
@@ -70,16 +61,7 @@
     "Angelica",
     "Liquorice"
    ],
-   "profile": {
-    "juniper": 9,
-    "citrus": 3,
-    "floral": 1,
-    "herbal": 3,
-    "spice": 3,
-    "earthy": 5,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 9, "citrus": 3, "fruit": 1, "berry": 0, "floral": 1, "green": 1, "herbal": 3, "savoury": 1, "earthy": 5, "spice": 3},
    "sweet": 1,
    "note": "Four botanicals, big piney juniper, bone dry. The benchmark.",
    "serve": {
@@ -120,16 +102,7 @@
     "Fresh lime",
     "Chamomile"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 9,
-    "floral": 4,
-    "herbal": 2,
-    "spice": 2,
-    "earthy": 3,
-    "fruit": 2,
-    "savoury": 1
-   },
+   "profile": {"juniper": 6, "citrus": 9, "fruit": 2, "berry": 0, "floral": 4, "green": 1, "herbal": 2, "savoury": 1, "earthy": 3, "spice": 2},
    "sweet": 2,
    "note": "Distilled with whole fresh citrus. Bright, zesty, a Martini classic.",
    "serve": {
@@ -172,16 +145,7 @@
     "Almond",
     "Liquorice"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 6,
-    "floral": 3,
-    "herbal": 3,
-    "spice": 5,
-    "earthy": 4,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 6, "citrus": 6, "fruit": 1, "berry": 0, "floral": 3, "green": 1, "herbal": 3, "savoury": 1, "earthy": 4, "spice": 5},
    "sweet": 2,
    "note": "Vapour-infused, so it's lighter and more aromatic than most London Drys.",
    "serve": {
@@ -223,16 +187,7 @@
     "Almond",
     "Orris root"
    ],
-   "profile": {
-    "juniper": 8,
-    "citrus": 7,
-    "floral": 1,
-    "herbal": 2,
-    "spice": 3,
-    "earthy": 4,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 8, "citrus": 7, "fruit": 1, "berry": 0, "floral": 1, "green": 1, "herbal": 2, "savoury": 1, "earthy": 4, "spice": 3},
    "sweet": 1,
    "note": "Still made in London. Juniper and Seville orange, classic and punchy.",
    "serve": {
@@ -272,16 +227,7 @@
     "Orange peel",
     "Lemon peel"
    ],
-   "profile": {
-    "juniper": 8,
-    "citrus": 4,
-    "floral": 1,
-    "herbal": 2,
-    "spice": 2,
-    "earthy": 3,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 8, "citrus": 4, "fruit": 1, "berry": 0, "floral": 1, "green": 1, "herbal": 2, "savoury": 1, "earthy": 3, "spice": 2},
    "sweet": 1,
    "note": "Britain's everyday G&T. Juniper-forward, simple and dry.",
    "serve": {
@@ -324,16 +270,7 @@
     "Seville orange",
     "Lemon peel"
    ],
-   "profile": {
-    "juniper": 7,
-    "citrus": 6,
-    "floral": 2,
-    "herbal": 3,
-    "spice": 3,
-    "earthy": 4,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 7, "citrus": 6, "fruit": 1, "berry": 0, "floral": 2, "green": 1, "herbal": 3, "savoury": 1, "earthy": 4, "spice": 3},
    "sweet": 1,
    "note": "Copper-pot London Dry with a soft, honeyed lemon finish.",
    "serve": {
@@ -373,16 +310,7 @@
     "Angelica",
     "Orris root"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 5,
-    "floral": 2,
-    "herbal": 3,
-    "spice": 4,
-    "earthy": 6,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 6, "citrus": 5, "fruit": 1, "berry": 0, "floral": 2, "green": 1, "herbal": 3, "savoury": 1, "earthy": 6, "spice": 4},
    "sweet": 2,
    "note": "Earthier and softer than London Dry. A bartender favourite for Martinis.",
    "serve": {
@@ -427,16 +355,7 @@
     "Coriander",
     "Orris root"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 4,
-    "floral": 6,
-    "herbal": 9,
-    "spice": 2,
-    "earthy": 4,
-    "fruit": 1,
-    "savoury": 3
-   },
+   "profile": {"juniper": 5, "citrus": 4, "fruit": 1, "berry": 0, "floral": 6, "green": 7, "herbal": 7, "savoury": 2, "earthy": 4, "spice": 2},
    "sweet": 1,
    "note": "22 Islay foraged botanicals. Herbal, meadowy and complex.",
    "serve": {
@@ -480,16 +399,7 @@
     "Bitter orange",
     "+ 37 more"
    ],
-   "profile": {
-    "juniper": 7,
-    "citrus": 6,
-    "floral": 5,
-    "herbal": 7,
-    "spice": 6,
-    "earthy": 5,
-    "fruit": 5,
-    "savoury": 2
-   },
+   "profile": {"juniper": 7, "citrus": 6, "fruit": 2, "berry": 5, "floral": 5, "green": 3, "herbal": 6, "savoury": 2, "earthy": 5, "spice": 6},
    "sweet": 1,
    "note": "Forty-seven botanicals from the Black Forest. Dense, layered, piney-fruity.",
    "serve": {
@@ -534,16 +444,7 @@
     "Cinnamon",
     "Orange peel"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 7,
-    "floral": 7,
-    "herbal": 6,
-    "spice": 3,
-    "earthy": 3,
-    "fruit": 1,
-    "savoury": 2
-   },
+   "profile": {"juniper": 5, "citrus": 7, "fruit": 1, "berry": 0, "floral": 7, "green": 6, "herbal": 3, "savoury": 2, "earthy": 3, "spice": 3},
    "sweet": 2,
    "note": "Six Japanese botanicals: cherry blossom, tea, yuzu, sansho. Delicate and layered.",
    "serve": {
@@ -587,16 +488,7 @@
     "Lemon peel",
     "Orange peel"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 9,
-    "floral": 3,
-    "herbal": 3,
-    "spice": 4,
-    "earthy": 2,
-    "fruit": 4,
-    "savoury": 1
-   },
+   "profile": {"juniper": 5, "citrus": 9, "fruit": 4, "berry": 0, "floral": 3, "green": 2, "herbal": 2, "savoury": 1, "earthy": 2, "spice": 4},
    "sweet": 2,
    "note": "Coffey-still spirit with four Japanese citrus fruits. Juicy and peppery.",
    "serve": {
@@ -639,16 +531,7 @@
     "Orris root",
     "Lemon"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 7,
-    "floral": 4,
-    "herbal": 7,
-    "spice": 5,
-    "earthy": 5,
-    "fruit": 1,
-    "savoury": 3
-   },
+   "profile": {"juniper": 5, "citrus": 7, "fruit": 1, "berry": 0, "floral": 4, "green": 6, "herbal": 5, "savoury": 3, "earthy": 5, "spice": 5},
    "sweet": 1,
    "note": "Rice-spirit base with hinoki wood and gyokuro. Woody, citrus, umami.",
    "serve": {
@@ -691,16 +574,7 @@
     "Bitter orange",
     "Lemon"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 5,
-    "floral": 2,
-    "herbal": 9,
-    "spice": 3,
-    "earthy": 3,
-    "fruit": 1,
-    "savoury": 9
-   },
+   "profile": {"juniper": 5, "citrus": 5, "fruit": 1, "berry": 0, "floral": 2, "green": 2, "herbal": 9, "savoury": 9, "earthy": 3, "spice": 3},
    "sweet": 1,
    "note": "Olive, basil and rosemary. Savoury Mediterranean gin for herb lovers.",
    "serve": {
@@ -741,16 +615,7 @@
     "Liquorice",
     "Orris root"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 10,
-    "floral": 2,
-    "herbal": 2,
-    "spice": 1,
-    "earthy": 2,
-    "fruit": 2,
-    "savoury": 1
-   },
+   "profile": {"juniper": 4, "citrus": 10, "fruit": 2, "berry": 0, "floral": 2, "green": 1, "herbal": 2, "savoury": 1, "earthy": 2, "spice": 1},
    "sweet": 3,
    "note": "Italian coastal lemon first, juniper second. Sunshine in a glass.",
    "serve": {
@@ -793,16 +658,7 @@
     "Cassia",
     "Almond"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 4,
-    "floral": 3,
-    "herbal": 2,
-    "spice": 3,
-    "earthy": 3,
-    "fruit": 8,
-    "savoury": 1
-   },
+   "profile": {"juniper": 4, "citrus": 4, "fruit": 2, "berry": 8, "floral": 3, "green": 1, "herbal": 2, "savoury": 1, "earthy": 3, "spice": 3},
    "sweet": 4,
    "note": "Blueberry and blackberry with bitter orange. Soft and fruity.",
    "serve": {
@@ -842,16 +698,7 @@
     "Sarsaparilla",
     "Orange peel"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 4,
-    "floral": 6,
-    "herbal": 4,
-    "spice": 6,
-    "earthy": 5,
-    "fruit": 2,
-    "savoury": 1
-   },
+   "profile": {"juniper": 4, "citrus": 4, "fruit": 1, "berry": 1, "floral": 6, "green": 2, "herbal": 3, "savoury": 1, "earthy": 5, "spice": 6},
    "sweet": 2,
    "note": "Rye-based New Western gin. Lavender and cardamom over a creamy body.",
    "serve": {
@@ -894,16 +741,7 @@
     "Orris root",
     "Nutmeg"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 5,
-    "floral": 2,
-    "herbal": 2,
-    "spice": 5,
-    "earthy": 4,
-    "fruit": 2,
-    "savoury": 1
-   },
+   "profile": {"juniper": 6, "citrus": 5, "fruit": 2, "berry": 0, "floral": 2, "green": 1, "herbal": 2, "savoury": 1, "earthy": 4, "spice": 5},
    "sweet": 7,
    "note": "A Victorian-style sweetened gin. Rounder and richer; built for a Tom Collins.",
    "serve": {
@@ -943,16 +781,7 @@
     "Angelica",
     "Malted barley"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 4,
-    "floral": 2,
-    "herbal": 2,
-    "spice": 6,
-    "earthy": 7,
-    "fruit": 2,
-    "savoury": 2
-   },
+   "profile": {"juniper": 4, "citrus": 4, "fruit": 2, "berry": 0, "floral": 2, "green": 1, "herbal": 2, "savoury": 2, "earthy": 7, "spice": 6},
    "sweet": 5,
    "note": "Barrel-aged and malty, closer to genever. Sip it or stir a Martinez.",
    "serve": {
@@ -998,16 +827,7 @@
     "Angelica",
     "Liquorice"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 5,
-    "floral": 5,
-    "herbal": 3,
-    "spice": 3,
-    "earthy": 3,
-    "fruit": 3,
-    "savoury": 1
-   },
+   "profile": {"juniper": 5, "citrus": 5, "fruit": 3, "berry": 0, "floral": 5, "green": 2, "herbal": 3, "savoury": 1, "earthy": 3, "spice": 3},
    "sweet": 2,
    "note": "Smooth London Dry with Asian florals: lotus, dragon eye, poppy.",
    "serve": {
@@ -1051,16 +871,7 @@
     "Angelica",
     "Cassia"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 4,
-    "floral": 5,
-    "herbal": 6,
-    "spice": 2,
-    "earthy": 4,
-    "fruit": 5,
-    "savoury": 1
-   },
+   "profile": {"juniper": 5, "citrus": 4, "fruit": 4, "berry": 4, "floral": 5, "green": 3, "herbal": 5, "savoury": 1, "earthy": 4, "spice": 2},
    "sweet": 2,
    "note": "Five Celtic botanicals. Crisp apple and heather.",
    "serve": {
@@ -1102,16 +913,7 @@
     "Bitter orange peel",
     "Liquorice"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 4,
-    "floral": 2,
-    "herbal": 4,
-    "spice": 3,
-    "earthy": 4,
-    "fruit": 1,
-    "savoury": 8
-   },
+   "profile": {"juniper": 6, "citrus": 4, "fruit": 1, "berry": 0, "floral": 2, "green": 2, "herbal": 3, "savoury": 8, "earthy": 4, "spice": 3},
    "sweet": 1,
    "note": "Hand-dived sugar kelp gives a soft, coastal salinity.",
    "serve": {
@@ -1153,16 +955,7 @@
     "Cubeb",
     "Orange peel"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 5,
-    "floral": 7,
-    "herbal": 4,
-    "spice": 2,
-    "earthy": 3,
-    "fruit": 4,
-    "savoury": 1
-   },
+   "profile": {"juniper": 5, "citrus": 5, "fruit": 4, "berry": 0, "floral": 7, "green": 2, "herbal": 3, "savoury": 1, "earthy": 3, "spice": 2},
    "sweet": 3,
    "note": "Surrey gin with chamomile, honey and kaffir lime. Floral and soft.",
    "serve": {
@@ -1202,16 +995,7 @@
     "Fennel seed",
     "Orange peel"
    ],
-   "profile": {
-    "juniper": 7,
-    "citrus": 2,
-    "floral": 1,
-    "herbal": 9,
-    "spice": 3,
-    "earthy": 7,
-    "fruit": 1,
-    "savoury": 4
-   },
+   "profile": {"juniper": 9, "citrus": 2, "fruit": 1, "berry": 0, "floral": 1, "green": 2, "herbal": 9, "savoury": 3, "earthy": 7, "spice": 3},
    "sweet": 1,
    "note": "A walk through a Californian forest: fir, bay, sage. Wild and resinous.",
    "serve": {
@@ -1254,16 +1038,7 @@
     "Lavender",
     "Angelica"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 8,
-    "floral": 3,
-    "herbal": 4,
-    "spice": 6,
-    "earthy": 3,
-    "fruit": 3,
-    "savoury": 1
-   },
+   "profile": {"juniper": 5, "citrus": 8, "fruit": 3, "berry": 0, "floral": 3, "green": 1, "herbal": 4, "savoury": 1, "earthy": 3, "spice": 6},
    "sweet": 2,
    "note": "Whole oranges and native Australian spice. Bright, warm finish.",
    "serve": {
@@ -1301,16 +1076,7 @@
     "Cinnamon",
     "Lemon myrtle"
    ],
-   "profile": {
-    "juniper": 3,
-    "citrus": 4,
-    "floral": 2,
-    "herbal": 2,
-    "spice": 4,
-    "earthy": 2,
-    "fruit": 9,
-    "savoury": 1
-   },
+   "profile": {"juniper": 3, "citrus": 4, "fruit": 2, "berry": 9, "floral": 2, "green": 1, "herbal": 2, "savoury": 1, "earthy": 2, "spice": 4},
    "sweet": 6,
    "note": "Rare Dry steeped with Yarra Valley Shiraz grapes. Jammy and spiced.",
    "serve": {
@@ -1350,16 +1116,7 @@
     "Coriander",
     "Cardamom"
    ],
-   "profile": {
-    "juniper": 10,
-    "citrus": 6,
-    "floral": 1,
-    "herbal": 2,
-    "spice": 4,
-    "earthy": 4,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 10, "citrus": 6, "fruit": 1, "berry": 0, "floral": 1, "green": 1, "herbal": 2, "savoury": 1, "earthy": 4, "spice": 4},
    "sweet": 1,
    "note": "Six botanicals, three of them juniper-led. The juniper lover's Martini gin.",
    "serve": {
@@ -1401,16 +1158,7 @@
     "Angelica",
     "Cassia"
    ],
-   "profile": {
-    "juniper": 7,
-    "citrus": 7,
-    "floral": 4,
-    "herbal": 2,
-    "spice": 3,
-    "earthy": 3,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 7, "citrus": 7, "fruit": 1, "berry": 0, "floral": 4, "green": 1, "herbal": 2, "savoury": 1, "earthy": 3, "spice": 3},
    "sweet": 1,
    "note": "Built by bartenders for mixing. Grapefruit and jasmine lift.",
    "serve": {
@@ -1453,16 +1201,7 @@
     "Seville orange",
     "Lemon peel"
    ],
-   "profile": {
-    "juniper": 10,
-    "citrus": 4,
-    "floral": 1,
-    "herbal": 3,
-    "spice": 4,
-    "earthy": 5,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 10, "citrus": 4, "fruit": 1, "berry": 0, "floral": 1, "green": 1, "herbal": 3, "savoury": 1, "earthy": 5, "spice": 4},
    "sweet": 1,
    "note": "Very Junipery Over Proof. Juniper turned up to eleven.",
    "serve": {
@@ -1502,16 +1241,7 @@
     "Angelica",
     "Orris root"
    ],
-   "profile": {
-    "juniper": 7,
-    "citrus": 5,
-    "floral": 2,
-    "herbal": 3,
-    "spice": 5,
-    "earthy": 6,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 7, "citrus": 5, "fruit": 1, "berry": 0, "floral": 2, "green": 1, "herbal": 3, "savoury": 1, "earthy": 6, "spice": 5},
    "sweet": 2,
    "note": "Plymouth's earthy style at full Navy proof. The classic Gimlet gin.",
    "serve": {
@@ -1546,16 +1276,7 @@
     "Wild sloe berries",
     "London Dry gin base"
    ],
-   "profile": {
-    "juniper": 3,
-    "citrus": 2,
-    "floral": 1,
-    "herbal": 1,
-    "spice": 3,
-    "earthy": 2,
-    "fruit": 9,
-    "savoury": 1
-   },
+   "profile": {"juniper": 3, "citrus": 2, "fruit": 2, "berry": 9, "floral": 1, "green": 1, "herbal": 1, "savoury": 1, "earthy": 2, "spice": 3},
    "sweet": 7,
    "note": "Tart sloes, marzipan and plum. Winter in a glass.",
    "serve": {
@@ -1594,16 +1315,7 @@
     "Juniper",
     "Coriander"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 9,
-    "floral": 1,
-    "herbal": 4,
-    "spice": 4,
-    "earthy": 2,
-    "fruit": 2,
-    "savoury": 1
-   },
+   "profile": {"juniper": 5, "citrus": 9, "fruit": 2, "berry": 0, "floral": 1, "green": 1, "herbal": 4, "savoury": 1, "earthy": 2, "spice": 4},
    "sweet": 3,
    "note": "Rangpur lime, a mandarin–lime hybrid, with bay and ginger.",
    "serve": {
@@ -1642,16 +1354,7 @@
     "Angelica",
     "Liquorice"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 9,
-    "floral": 4,
-    "herbal": 1,
-    "spice": 2,
-    "earthy": 2,
-    "fruit": 4,
-    "savoury": 1
-   },
+   "profile": {"juniper": 4, "citrus": 9, "fruit": 4, "berry": 0, "floral": 4, "green": 1, "herbal": 1, "savoury": 1, "earthy": 2, "spice": 2},
    "sweet": 5,
    "note": "Bittersweet Seville orange. Marmalade-bright.",
    "serve": {
@@ -1693,16 +1396,7 @@
     "Cinnamon",
     "Ginger root"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 5,
-    "floral": 6,
-    "herbal": 3,
-    "spice": 4,
-    "earthy": 3,
-    "fruit": 2,
-    "savoury": 1
-   },
+   "profile": {"juniper": 4, "citrus": 5, "fruit": 2, "berry": 0, "floral": 6, "green": 3, "herbal": 2, "savoury": 1, "earthy": 3, "spice": 4},
    "sweet": 2,
    "note": "Indigo from butterfly pea flower. Add tonic and it turns pink.",
    "serve": {
@@ -1748,16 +1442,7 @@
     "Caraway",
     "Angelica"
    ],
-   "profile": {
-    "juniper": 5,
-    "citrus": 7,
-    "floral": 3,
-    "herbal": 5,
-    "spice": 5,
-    "earthy": 3,
-    "fruit": 1,
-    "savoury": 2
-   },
+   "profile": {"juniper": 5, "citrus": 7, "fruit": 1, "berry": 0, "floral": 3, "green": 5, "herbal": 3, "savoury": 2, "earthy": 3, "spice": 5},
    "sweet": 1,
    "note": "Slow-dried gunpowder tea and Asian citrus. Crisp and grassy.",
    "serve": {
@@ -1800,16 +1485,7 @@
     "Orange",
     "Juniper"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 5,
-    "floral": 1,
-    "herbal": 2,
-    "spice": 10,
-    "earthy": 4,
-    "fruit": 2,
-    "savoury": 2
-   },
+   "profile": {"juniper": 4, "citrus": 5, "fruit": 2, "berry": 0, "floral": 1, "green": 1, "herbal": 2, "savoury": 2, "earthy": 4, "spice": 10},
    "sweet": 2,
    "note": "Spice Route gin: cubeb, cumin and black pepper. Warm and exotic.",
    "serve": {
@@ -1849,16 +1525,7 @@
     "Cloves",
     "Cardamom"
    ],
-   "profile": {
-    "juniper": 7,
-    "citrus": 5,
-    "floral": 1,
-    "herbal": 2,
-    "spice": 7,
-    "earthy": 4,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 7, "citrus": 5, "fruit": 1, "berry": 0, "floral": 1, "green": 1, "herbal": 2, "savoury": 1, "earthy": 4, "spice": 7},
    "sweet": 2,
    "note": "Cold-compounded, so it's oily and spiced. Superb in a Negroni.",
    "serve": {
@@ -1901,16 +1568,7 @@
     "Angelica",
     "Juniper"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 7,
-    "floral": 5,
-    "herbal": 5,
-    "spice": 4,
-    "earthy": 3,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 6, "citrus": 7, "fruit": 1, "berry": 0, "floral": 5, "green": 1, "herbal": 5, "savoury": 1, "earthy": 3, "spice": 4},
    "sweet": 1,
    "note": "Unfiltered and oily, it clouds when chilled. Lavender and grapefruit.",
    "serve": {
@@ -1951,16 +1609,7 @@
     "Cubeb",
     "Liquorice"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 8,
-    "floral": 3,
-    "herbal": 2,
-    "spice": 3,
-    "earthy": 3,
-    "fruit": 1,
-    "savoury": 2
-   },
+   "profile": {"juniper": 6, "citrus": 8, "fruit": 1, "berry": 0, "floral": 3, "green": 1, "herbal": 2, "savoury": 2, "earthy": 3, "spice": 3},
    "sweet": 1,
    "note": "Coastal Devon gin built around red grapefruit. Fresh and zesty.",
    "serve": {
@@ -2000,16 +1649,7 @@
     "Liquorice",
     "Ginger"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 2,
-    "floral": 1,
-    "herbal": 3,
-    "spice": 4,
-    "earthy": 7,
-    "fruit": 1,
-    "savoury": 4
-   },
+   "profile": {"juniper": 4, "citrus": 2, "fruit": 1, "berry": 0, "floral": 1, "green": 1, "herbal": 3, "savoury": 4, "earthy": 7, "spice": 4},
    "sweet": 2,
    "note": "Malty, bready, gently spiced. Gin's ancestor, best sipped cold.",
    "serve": {
@@ -2050,16 +1690,7 @@
     "Cassia",
     "Vanilla"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 5,
-    "floral": 5,
-    "herbal": 3,
-    "spice": 4,
-    "earthy": 3,
-    "fruit": 4,
-    "savoury": 1
-   },
+   "profile": {"juniper": 6, "citrus": 5, "fruit": 1, "berry": 4, "floral": 5, "green": 3, "herbal": 2, "savoury": 1, "earthy": 3, "spice": 4},
    "sweet": 2,
    "note": "Swedish London Dry with lingonberry and meadowsweet. Soft and rounded.",
    "serve": {
@@ -2096,16 +1727,7 @@
     "Coriander",
     "Angelica"
    ],
-   "profile": {
-    "juniper": 6,
-    "citrus": 8,
-    "floral": 1,
-    "herbal": 3,
-    "spice": 2,
-    "earthy": 3,
-    "fruit": 1,
-    "savoury": 1
-   },
+   "profile": {"juniper": 6, "citrus": 8, "fruit": 1, "berry": 0, "floral": 1, "green": 1, "herbal": 3, "savoury": 1, "earthy": 3, "spice": 2},
    "sweet": 1,
    "note": "Organic citrus-forward American dry. Clean and zippy.",
    "serve": {
@@ -2143,16 +1765,7 @@
     "Juniper",
     "Coriander"
    ],
-   "profile": {
-    "juniper": 3,
-    "citrus": 2,
-    "floral": 1,
-    "herbal": 1,
-    "spice": 1,
-    "earthy": 1,
-    "fruit": 9,
-    "savoury": 0
-   },
+   "profile": {"juniper": 3, "citrus": 2, "fruit": 2, "berry": 9, "floral": 1, "green": 1, "herbal": 1, "savoury": 0, "earthy": 1, "spice": 1},
    "sweet": 7,
    "note": "Raspberry and strawberry, sweet and easy. Pink gin at its simplest.",
    "serve": {
@@ -2195,16 +1808,7 @@
     "Cubeb",
     "Cassia"
    ],
-   "profile": {
-    "juniper": 4,
-    "citrus": 4,
-    "floral": 2,
-    "herbal": 2,
-    "spice": 3,
-    "earthy": 3,
-    "fruit": 9,
-    "savoury": 1
-   },
+   "profile": {"juniper": 4, "citrus": 4, "fruit": 2, "berry": 9, "floral": 2, "green": 1, "herbal": 2, "savoury": 1, "earthy": 3, "spice": 3},
    "sweet": 4,
    "note": "Bombay's botanicals with fresh-harvested blackberry and raspberry.",
    "serve": {
@@ -2244,16 +1848,7 @@
     "Baobab",
     "Coriander"
    ],
-   "profile": {
-    "juniper": 3,
-    "citrus": 3,
-    "floral": 1,
-    "herbal": 2,
-    "spice": 5,
-    "earthy": 2,
-    "fruit": 7,
-    "savoury": 1
-   },
+   "profile": {"juniper": 3, "citrus": 3, "fruit": 2, "berry": 7, "floral": 1, "green": 1, "herbal": 2, "savoury": 1, "earthy": 2, "spice": 5},
    "sweet": 5,
    "note": "Tart rhubarb and warming ginger. Crowd-pleasing and sweet.",
    "serve": {

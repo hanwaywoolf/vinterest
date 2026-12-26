@@ -192,7 +192,8 @@ test('review_edit corrects a shared gin for everyone and keeps its id; review_re
   const { out, tables } = await run({ claude: { known: true, bottle }, shared, users, auth: 'carey:pw' }, [{ op: 'review_edit', id: 'x-hedgerow-dry', gin }, { op: 'review_redraw', id: 'x-hedgerow-dry' }, { op: 'review_edit', id: 'x-hedgerow-dry', gin: { name: '' } }, { op: 'catalogue' }]);
   expect(out[0].json).toMatchObject({ ok: true, id: 'x-hedgerow-dry', name: 'Hedgerow Dry Gin', country: 'Wales' });
   expect(tables.gin_shared[0]).toMatchObject({ id: 'x-hedgerow-dry', name: 'Hedgerow Dry Gin', abv: 43, style: 'Contemporary' });
-  expect(tables.gin_shared[0].profile.fruit).toBe(10); // cleaned like any reading
+  // Cleaned like any reading: capped at 10, and (sent on the old eight flavours, with blackberry in it) its fruit is berry.
+  expect(tables.gin_shared[0].profile.berry).toBe(10); expect(tables.gin_shared[0].profile.fruit).toBe(2);
   expect(out[1].json.bottle).toMatchObject({ v: 2, shape: 'tall' }); expect(tables.gin_shared[0].bottle.shape).toBe('tall');
   expect(out[2].status).toBe(400);
   expect(out[3].json.gins[0]).toMatchObject({ id: 'x-hedgerow-dry', name: 'Hedgerow Dry Gin' });
@@ -455,4 +456,28 @@ test('a reading says where the gin is distilled: the town and its position are k
   // The shipped catalogue's gins are never touched.
   r = await run({ claude: { matchId: 'hendricks', confidence: 95, gin: { ...HEDGEROW, place: town } }, vars }, label);
   expect(r.tables.gin_shared).toEqual([]);
+});
+
+test('ten flavours: a reading on the old eight is moved to them by what the gin is made of, and a shared gin takes a new reading\'s', async () => {
+  const label = [{ op: 'label', image: IMAGE }], vars = { GIN_LABEL_BACKUP_MODEL: 'off' };
+  const eight = (p) => ({ juniper: 5, citrus: 3, floral: 2, herbal: 6, spice: 2, earthy: 3, fruit: 8, savoury: 5, ...p });
+  const read = async (gin) => (await run({ claude: { matchId: null, confidence: 93, gin }, vars }, label)).out[0].json.gin.profile;
+  // Berries: the fruit is berry. Tree fruit stays fruit. Both: shared between them.
+  expect(await read({ ...HEDGEROW, name: 'Sloe Thing', botanicals: ['Juniper', 'Sloe berries'], profile: eight() })).toMatchObject({ berry: 8, fruit: 2 });
+  expect(await read({ ...HEDGEROW, name: 'Orchard Thing', botanicals: ['Juniper', 'Apple', 'Pear'], profile: eight() })).toMatchObject({ berry: 0, fruit: 8 });
+  expect(await read({ ...HEDGEROW, name: 'Hedge Thing', botanicals: ['Juniper', 'Apple', 'Blackberry'], profile: eight() })).toMatchObject({ berry: 7, fruit: 7 });
+  // Cucumber and mint are green, taken out of herbal and savoury; rosemary keeps herbal; fir adds to juniper.
+  expect(await read({ ...HEDGEROW, name: 'Cool Thing', botanicals: ['Juniper', 'Cucumber', 'Mint'], profile: eight() })).toMatchObject({ green: 6, herbal: 3, savoury: 2 });
+  expect(await read({ ...HEDGEROW, name: 'Woody Thing', botanicals: ['Juniper', 'Rosemary', 'Douglas fir'], profile: eight() })).toMatchObject({ green: 1, herbal: 6, juniper: 6 });
+  // A reading on all ten is taken as it is, and the prompt says what each flavour is.
+  const ten = { juniper: 4, citrus: 3, fruit: 1, berry: 9, floral: 2, green: 1, herbal: 1, savoury: 0, earthy: 2, spice: 3 };
+  const r = await run({ claude: { matchId: null, confidence: 93, gin: { ...HEDGEROW, profile: ten } }, vars }, label);
+  expect(r.out[0].json.gin.profile).toEqual(ten);
+  expect(r.sent[0].messages[0].content[1].text).toContain('berry is tangy or jammy'); expect(r.sent[0].messages[0].content[1].text).toContain('"berry":0-10');
+  // A gin shared on the old eight is served on the ten by rule, and takes the next reading's own ten.
+  const old = { ...HEDGEROW, id: 'x-hedgerow-dry', status: 'live', scans: 1, profile: eight() };
+  const k = await run({ claude: { matchId: old.id, confidence: 93, gin: { ...HEDGEROW, profile: ten } }, shared: [old], vars }, [{ op: 'catalogue' }, ...label, { op: 'catalogue' }]);
+  expect(k.out[0].json.gins[0].profile).toMatchObject({ berry: 8, fruit: 2 }); expect(k.out[0].json.gins[0]._eight).toBeUndefined();
+  expect(k.out[1].json).toMatchObject({ known: true, gin: { profile: ten } }); expect(k.tables.gin_shared[0].profile).toEqual(ten);
+  expect(k.out[2].json.gins[0].profile).toEqual(ten);
 });

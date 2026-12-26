@@ -102,6 +102,11 @@ function GinDetail({ id, go, back, ui, setUi }) {
         <button className="link danger" onClick={() => { GinShelf.remove(id); ui.toast('Removed from your shelf'); }}>Remove from shelf</button></div>}
       <button className="link story-link" data-testid="gin-play-story" onClick={() => go('story/' + id)}>▶ Play its story: taste, origin and serve</button>
 
+      {/* The rating is what Ginterest learns from: it comes before the reading matter, not after it. */}
+      <div className="card rate"><div className="card-h">Your rating</div>
+        <GinStars big value={r.stars || 0} onRate={(n) => { GinShelf.rate(id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to unlock your GinDNA.` : 'Rated. Your GinDNA is updated.'); }}/>
+        <textarea data-testid="gin-note" placeholder="Tasting note: what stood out?" rows={2} defaultValue={r.note || ''} onBlur={(e) => { if (e.target.value !== (r.note || '')) { GinShelf.note(id, e.target.value); ui.toast('Note saved'); } }}/></div>
+
       <div className="card serve" data-testid="gin-serve"><div className="card-h">Perfect serve</div>
         <div className="serve-grid"><div><span>Garnish</span><b>{g.serve.garnish}</b></div><div><span>Mixer</span><b>{ginMixer(g.serve.tonic)}</b></div>
           <div><span>Glass</span><b>{g.serve.glass}</b></div><div><span>Ratio</span><b>{g.serve.ratio}</b></div></div>
@@ -114,16 +119,12 @@ function GinDetail({ id, go, back, ui, setUi }) {
       <div className="card"><div className="card-h">Botanicals</div>
         <div className="tags">{(g.botanicals || []).map((b) => { const m = GinBotanicals.of(b); return m ? <button key={b} className="tag" style={{ '--c': GIN_AXES.find((a) => a.id === m.axis).color }} onClick={() => go('learn/b/' + m.id)}>{b}</button> : <span key={b} className="tag">{b}</span>; })}</div></div>
 
-      <div className="card rate"><div className="card-h">Your rating</div>
-        <GinStars big value={r.stars || 0} onRate={(n) => { GinShelf.rate(id, n); const need = GinDNA.needed(); ui.toast(need ? `Rated. ${need} more to unlock your GinDNA.` : 'Rated. Your GinDNA is updated.'); }}/>
-        <textarea data-testid="gin-note" placeholder="Tasting note: what stood out?" rows={2} defaultValue={r.note || ''} onBlur={(e) => { if (e.target.value !== (r.note || '')) { GinShelf.note(id, e.target.value); ui.toast('Note saved'); } }}/></div>
-
       <GinSection title="Similar gins" testid="gin-neighbours" aside={<button className="link" onClick={() => { setUi({ seed: id, query: '', flavour: null, style: 'All' }); go('discover'); }}>More</button>}>
         <GinScroller>{near.map((n) => <GinTile key={n.gin.id} gin={n.gin} score={n.score} kind="similar" why={n.line} go={go}/>)}</GinScroller></GinSection>
 
       <div className="card buy" ref={buyRef} data-testid="gin-buy"><div className="card-h">Find &amp; buy</div>
-        {GinGuide.shops.map((s) => <a key={s.id} className="buy-row" target="_blank" rel="noopener sponsored" href={s.url.replace('{q}', q).replace('{tag}', s.tag)}><span>{s.label}</span><span aria-hidden="true">→</span></a>)}
-        <p className="muted small">Ginterest may earn a commission on purchases. Prices and stock are set by the retailer.</p></div>
+        {GinCountry.shops().map((s) => <a key={s.id} className="buy-row" data-testid="gin-shop" target="_blank" rel={'noopener' + (s.tag ? ' sponsored' : '')} href={s.url.replace('{q}', q).replace('{tag}', s.tag || '')}><span>{s.label}</span><span aria-hidden="true">→</span></a>)}
+        <p className="muted small">{GinCountry.market() ? `Shops in ${GinCountry.market().name}: each opens its own search for this gin.` : 'Opens a search for this gin.'} {GinCountry.shops().some((s) => s.tag) ? 'Ginterest may earn a commission on purchases. ' : ''}Prices and stock are the shop's. <button className="link inline" onClick={() => go('account')}>Change country</button></p></div>
     </div>
   </div>;
 }

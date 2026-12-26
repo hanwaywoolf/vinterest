@@ -35,7 +35,9 @@ const GinStory = (() => {
       return null;
     },
     garnish(g) { const t = (g.serve && g.serve.garnish) || '', hit = GARNISH.find(([re]) => re.test(t)); return hit ? { kind: hit[1], color: hit[2] } : { kind: 'twist', color: '#ffe066' }; },
-    glass(g) { const t = ((g.serve && g.serve.glass) || '').toLowerCase(); return /copa|balloon/.test(t) ? 'copa' : /highball|collins/.test(t) ? 'tall' : 'short'; },
+    /* The glass drawn is the one recommended: anything on a stem (a copa, a balloon, a wine glass, a coupe) is the bowl on a
+       stem, a highball or Collins is the tall one, and a rocks or tumbler is the short one. */
+    glass(g) { const t = ((g.serve && g.serve.glass) || '').toLowerCase(); return /copa|balloon|wine|goblet|stem|coupe|martini|nick|flute|gin glass/.test(t) ? 'copa' : /highball|collins|tall|long/.test(t) ? 'tall' : 'short'; },
     /* How it will suit them: the palate match and the favourite it is most like, or how many ratings until there is one. */
     you(g) {
       const pal = GinShelf.palate();
@@ -51,7 +53,10 @@ const GinStory = (() => {
       const out = [], top = GinMatch.signature(g, 3).filter((a) => (g.profile[a.id] || 0) > 0);
       const add = (k, facts, text, picture = 1800) => out.push({ k, ...facts, ms: Math.max(3800, picture + words(text) * 330) });
       add('bottle', {}, `${g.name} ${g.distillery} ${g.style}`, 2200);
-      if (top.length) add('flavour', { top, sweet: g.sweet <= 2 ? 'Dry' : g.sweet <= 4.5 ? 'Off-dry' : 'Sweet' }, `${g.note || ''} leads with ${top.map((a) => a.label).join(' ')}`, 2600);
+      // Halfway through, the drinker's own chart is laid over the gin's and the match is said (Carey, 26 Dec 2026):
+      // the scene stays longer when there is one to show.
+      const mine = S.you(g), pal = GinShelf.palate();
+      if (top.length) add('flavour', { top, sweet: g.sweet <= 2 ? 'Dry' : g.sweet <= 4.5 ? 'Off-dry' : 'Sweet', you: pal ? mine : null, pal: pal ? pal.profile : null }, `${g.note || ''} leads with ${top.map((a) => a.label).join(' ')}`, pal ? 5200 : 2600);
       const bots = [...new Map((g.botanicals || []).map((b) => [GinBotanicals.of(b), b]).filter(([m]) => m).map(([m, b]) => [m.id, { name: b, b: m }])).values()]
         // What sets this gin apart first: the botanicals fewest gins in the catalogue have (cucumber before lemon peel),
         // with the backbone nearly every gin shares (juniper, coriander, the roots) last.
@@ -64,6 +69,8 @@ const GinStory = (() => {
       // has still seen it (Carey, 23 Dec 2026). With no palate yet it shows where the match will be, clearly not a
       // score, and how many gins to rate first.
       out.splice(1, 0, { k: 'you', you: S.you(g), ms: 5200 });
+      // The last thing asked is the thing Ginterest most needs: a rating, if they've tasted it and haven't said yet.
+      if (!(GinShelf.rating(g.id) || {}).stars) out.push({ k: 'rate', ms: 60000 });
       return out;
     },
   };

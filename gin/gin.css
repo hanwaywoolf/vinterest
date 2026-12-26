@@ -397,9 +397,7 @@ b, strong { font-weight: 500; }
 .course b { display: block; font-weight: 400; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; }
 .course-btns { display: flex; gap: 8px; }
 .lessons { display: grid; gap: 8px; padding: 0 16px 8px; }
-.lesson { margin: 0; position: relative; padding-left: 48px; }
-.lesson .n { position: absolute; left: 16px; top: 16px; width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--line2); font-size: 12px; }
-.lesson b { display: block; font-weight: 400; margin-bottom: 4px; }
+.lesson { margin: 0; }
 .quiz-progress { margin: 2px 0 18px; display: flex; }
 .quiz-q { font: 300 22px/1.3 var(--sans); text-transform: none; margin-bottom: 16px; }
 .options { display: grid; gap: 8px; }
@@ -691,3 +689,70 @@ body[data-route=story] #view { padding: 0; max-width: none; }
 .usage .cov { grid-template-columns: 1fr 80px auto; }
 .usage .cov b { font-weight: 400; font-size: 12px; color: var(--mute); white-space: nowrap; }
 .about .buy-row { width: 100%; text-align: left; }
+
+/* The story: the drinker's chart laid over the gin's, the match said, and a rating asked for at the end. */
+.st-radar { position: relative; }
+.st-over { position: absolute; inset: 0; display: grid; place-items: center; }
+.st-match { text-align: center; margin: 2px 0 8px; }
+.st-match .legend { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; color: var(--mute); margin-bottom: 6px; }
+.st-match p { font-size: 16px; line-height: 1.4; }
+.st-match b { color: var(--lime); font-weight: 400; }
+.st-bottle.small { max-height: 190px; display: grid; place-items: center; margin-bottom: 8px; }
+.st-rate { display: flex; justify-content: center; margin: 14px 0 12px; }
+.st-rate .rating { justify-content: center; }
+
+select { width: 100%; height: 46px; padding: 0 12px; background: var(--card2); color: var(--ink); border: 1px solid var(--line2); border-radius: var(--r-md); font: 300 15px var(--sans); appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--mute) 50%), linear-gradient(135deg, var(--mute) 50%, transparent 50%); background-position: calc(100% - 18px) 20px, calc(100% - 12px) 20px; background-size: 6px 6px; background-repeat: no-repeat; }
+.age-q { font-size: 18px; margin-top: 6px; }
+.age label { margin-top: 4px; }
+
+/* Vinterest's own logo in "Powered by", and Ginterest's logo growing into the room once it has gone (Carey, 26 Dec 2026). */
+.powered { display: inline-flex; align-items: center; gap: 7px; }
+.powered img { height: 12px; width: auto; display: block; }
+.brand .gin-logo { transform-origin: left top; animation: logo-grow .7s cubic-bezier(.2,.7,.2,1) 5.05s both; }
+@keyframes logo-grow { from { transform: scale(1); } to { transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { .brand .gin-logo { animation: none; } }
+
+/* The flavour wheel with its botanicals (docs/ginterest.md "The flavour wheel"). */
+.wheel > svg { display: block; margin: 0 auto; }
+.wheel .chips { display: flex; gap: 8px; justify-content: flex-start; overflow-x: auto; padding: 0 16px 2px; margin: 0; scrollbar-width: none; }
+.wheel .chips .chip { flex: none; }
+.wheel-panel .tags { margin: 0; padding: 0; }
+.wheel-bot, .wedge { cursor: pointer; }
+.wheel-bot text { transition: fill .2s; }
+.wheel-panel { border-left: 3px solid var(--c); background: linear-gradient(100deg, color-mix(in srgb, var(--c) 12%, var(--card)), var(--card) 60%); }
+.wheel-panel .big-line { font-size: 15px; margin-bottom: 8px; }
+.wheel .chips { align-self: stretch; width: 100%; max-width: 100%; box-sizing: border-box; }
+.wheel-panel { align-self: stretch; }
+.wheel-panel-h { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 11px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; }
+.wheel-panel-h svg { flex: none; }
+
+/* Finish (Carey, 26 Dec 2026). Lines of words break between words and share the space evenly, so a title never leaves
+   one word, or part of one, on a line of its own. */
+h1, h2, h3, .d-name, .big-line, .b-name, .card-h, .btn, .insight-what { text-wrap: balance; }
+p, .lede, .sec-lede, .muted { text-wrap: pretty; }
+/* The small line under a card's bars or rows stands clear of them. */
+.card > .cov + p, .card > .bar + p, .card > .rows + p, .card > .tags + p, .card > .level-row + .bar { margin-top: 14px; }
+.card > .bar + p.small, .card > .cov + p.small { margin-top: 14px; }
+.usage .cov + .cov { margin-top: 10px; }
+.card > .coverage + p { margin-top: 16px; }
+.cov span { display: flex; align-items: center; gap: 7px; }
+.cov span svg { flex: none; }
+/* Names under the shelf's bottles: whole words, two lines at most. */
+.shelf-names b { overflow-wrap: break-word; word-break: normal; hyphens: none; text-wrap: balance; font-size: 9.5px; letter-spacing: .02em; }
+.shelf-names span { flex: 0 1 64px; }
+/* The match on a gin's page: the number with its sign small and raised beside it. */
+.match > b { display: flex; align-items: flex-start; font: 300 44px/1 var(--serif); letter-spacing: -.01em; }
+.match > b small { font-size: 15px; line-height: 1; margin: 6px 0 0 3px; font-weight: 400; opacity: .85; }
+/* A lesson (GinLesson). */
+.lesson { display: flex; gap: 14px; padding: 16px; align-items: flex-start; }
+.lesson-mark { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line2); font-size: 12px; letter-spacing: .08em; color: var(--mute); }
+.lesson.flavoured { border-left: 3px solid var(--c); background: linear-gradient(100deg, color-mix(in srgb, var(--c) 10%, var(--card)), var(--card) 55%); }
+.lesson.flavoured .lesson-mark { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.lesson-body { min-width: 0; flex: 1; }
+.lesson b { display: block; font-weight: 400; font-size: 16px; margin-bottom: 2px; }
+.lesson.flavoured b { color: var(--c); text-transform: uppercase; letter-spacing: .08em; font-size: 14px; }
+.lesson-tags { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 8px; }
+.lesson p { margin: 6px 0 0; }
+.lesson-gins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.lesson-gin { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 4px; border: 1px solid var(--line2); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.lesson-gin svg { height: 26px; width: auto; flex: none; }

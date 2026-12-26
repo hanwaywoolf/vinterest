@@ -1,6 +1,6 @@
 /* Ginterest's matching (docs/ginterest.md "Matching"). No Claude call: it all runs on the device.
 
-   Every gin is a point in a 9-number flavour space, the eight GinGuide axes (juniper, citrus, floral, herbal, spice,
+   Every gin is a point in an 11-number flavour space, the ten GinGuide axes (juniper, citrus, fruit, berry, floral, green, herbal, savoury,
    earthy, fruit, savoury, 0-10) plus sweetness. A palate is matched to a gin by cosine similarity after subtracting the
    catalogue's average, so two juniper-led London Drys only look alike when they differ from a typical gin in the same
    direction. Two gins are compared on more than that (`similarity`): strength, telling botanicals and style too.
@@ -41,7 +41,7 @@ const GinMatch = (() => {
        (15%). So only a gin of the same style, with the same telling botanicals and the same profile, reaches the 90s. */
     similarity(a, b) {
       const va = vec(a), vb = vec(b), dir = (1 + cosine(centre(va), centre(vb))) / 2;
-      const dist = Math.sqrt(va.reduce((t, x, i) => t + (x - vb[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 12);
+      const dist = Math.sqrt(va.reduce((t, x, i) => t + (x - vb[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 13);
       const ta = telling(a), tb = telling(b), both = [...ta].filter((t) => tb.has(t)).length;
       // Botanicals: the share of the shorter list the other has too; neutral when one of them lists none that tell.
       const bots = ta.size && tb.size ? both / Math.min(ta.size, tb.size) : 0.5, style = a.style && a.style === b.style ? 1 : 0;
@@ -53,7 +53,7 @@ const GinMatch = (() => {
        they rate well, and its telling botanicals among those of gins they liked. */
     fit(pal, g) {
       const pv = vec(pal), gv = vec(g), dir = (1 + cosine(centre(pv), centre(gv))) / 2;
-      const dist = Math.sqrt(pv.reduce((t, x, i) => t + (x - gv[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 12);
+      const dist = Math.sqrt(pv.reduce((t, x, i) => t + (x - gv[i]) ** 2, 0)), near = Math.max(0, 1 - dist / 13);
       const tg = telling(g), known = pal.bots && pal.bots.size, st = pal.styles && Object.keys(pal.styles).length ? (pal.styles[g.style] || 0) : 0.5;
       const bots = known && tg.size ? [...tg].filter((t) => pal.bots.has(t)).length / tg.size : 0.5;
       return Math.round(100 * (0.5 * dir + 0.3 * near + 0.2 * (0.5 * st + 0.5 * bots)));
@@ -167,18 +167,31 @@ shared(a, b) { return GIN_AXES.map((x) => ({ x, s: Math.min(a.profile[x.id] || 0
 /* Which botanical in the guide a gin's listed botanical is ("Seville orange peel" is citrus peel), for linking a gin's
    botanicals to the Learn tab. Null for one the guide doesn't cover. */
 const GinBotanicals = (() => {
-  const RULES = [['juniper', 'juniper'], ['coriander', 'coriander'], ['angelica', 'angelica'], ['orris', 'orris'], ['liquorice', 'liquorice'],
-    ['cassia', 'cassia'], ['cinnamon', 'cassia'], ['cardamom', 'cardamom'], ['cubeb', 'cubeb'], ['grains of paradise', 'cubeb'], ['pepper', 'cubeb'],
-    ['yuzu', 'yuzu'], ['kabosu', 'yuzu'], ['cucumber', 'cucumber'], ['rose', 'rose'], ['lavender', 'lavender'], ['chamomile', 'chamomile'], ['elderflower', 'chamomile'],
-    ['tea', 'tea'], ['sakura', 'tea'], ['gyokuro', 'tea'], ['rosemary', 'herbs'], ['thyme', 'herbs'], ['basil', 'herbs'], ['heather', 'foraged'], ['myrtle', 'foraged'],
-    ['meadowsweet', 'foraged'], ['mint', 'foraged'], ['fir', 'conifer'], ['spruce', 'conifer'], ['bay', 'conifer'], ['hinoki', 'conifer'], ['olive', 'olive'],
-    ['kelp', 'seaweed'], ['seaweed', 'seaweed'], ['sloe', 'berries'], ['berr', 'berries'], ['raspberry', 'berries'], ['strawberry', 'berries'], ['malt', 'malt'],
-    ['lemon', 'citrus-peel'], ['orange', 'citrus-peel'], ['grapefruit', 'citrus-peel'], ['lime', 'citrus-peel'], ['citrus', 'citrus-peel'], ['pomelo', 'citrus-peel']];
+  // The first rule that fits names the botanical. A key starting with '~' must be a whole word ("rose" is not in
+  // "rosemary", "fir" not in "kaffir"); the rest match anywhere ("berr" is in "elderberries"). The longer, more exact
+  // names come first. Checked against the Gin Foundry flavour wheel's botanicals (Carey, 26 Dec 2026).
+  const RULES = [['juniper', 'juniper'], ['coriander', 'coriander'], ['angelica', 'angelica'], ['orris', 'orris'], ['liquorice', 'liquorice'], ['licorice', 'liquorice'],
+    ['rosemary', 'herbs'], ['thyme', 'herbs'], ['basil', 'herbs'], ['~sage', 'herbs'], ['parsley', 'herbs'], ['oregano', 'herbs'],
+    ['verbena', 'lemon-herbs'], ['lemongrass', 'lemon-herbs'], ['lemon grass', 'lemon-herbs'], ['lemon balm', 'lemon-herbs'], ['lemon myrtle', 'lemon-herbs'], ['kaffir', 'lemon-herbs'], ['makrut', 'lemon-herbs'], ['lime lea', 'lemon-herbs'],
+    ['ginger', 'ginger'], ['clove', 'warm-spice'], ['star anise', 'warm-spice'], ['nutmeg', 'warm-spice'], ['~mace', 'warm-spice'], ['saffron', 'warm-spice'], ['cumin', 'warm-spice'],
+    ['fennel', 'fennel'], ['caraway', 'fennel'], ['anise', 'fennel'], ['~dill', 'fennel'],
+    ['cassia', 'cassia'], ['cinnamon', 'cassia'], ['cardamom', 'cardamom'], ['mint', 'mint'], ['cubeb', 'cubeb'], ['grains of paradise', 'cubeb'], ['pepper', 'cubeb'],
+    ['yuzu', 'yuzu'], ['kabosu', 'yuzu'], ['cucumber', 'cucumber'], ['rosehip', 'berries'], ['~rose', 'rose'], ['lavender', 'lavender'], ['chamomile', 'chamomile'], ['elderflower', 'chamomile'],
+    ['hibiscus', 'blossom'], ['violet', 'blossom'], ['jasmine', 'blossom'], ['honeysuckle', 'blossom'], ['marigold', 'blossom'], ['blossom', 'blossom'], ['butterfly pea', 'blossom'],
+    ['sakura', 'tea'], ['gyokuro', 'tea'], ['~tea', 'tea'], ['heather', 'foraged'], ['myrtle', 'foraged'], ['meadowsweet', 'foraged'],
+    ['~fir', 'conifer'], ['spruce', 'conifer'], ['~pine', 'conifer'], ['~bay', 'conifer'], ['hinoki', 'conifer'], ['frankincense', 'conifer'], ['olive', 'olive'],
+    ['kelp', 'seaweed'], ['seaweed', 'seaweed'], ['samphire', 'seaweed'], ['rhubarb', 'rhubarb'], ['sloe', 'berries'], ['berr', 'berries'], ['strawberry', 'berries'], ['blackcurrant', 'berries'],
+    ['peach', 'stone-fruit'], ['apricot', 'stone-fruit'], ['cherry', 'stone-fruit'], ['mango', 'stone-fruit'], ['pineapple', 'stone-fruit'], ['passion', 'stone-fruit'], ['melon', 'stone-fruit'], ['plum', 'stone-fruit'],
+    ['apple', 'orchard'], ['~pear', 'orchard'], ['quince', 'orchard'], ['grape', 'grape'], ['shiraz', 'grape'], ['pinot', 'grape'],
+    ['vanilla', 'vanilla'], ['honey', 'vanilla'], ['tonka', 'vanilla'], ['almond', 'nuts'], ['hazelnut', 'nuts'], ['macadamia', 'nuts'], ['pistachio', 'nuts'], ['malt', 'malt'],
+    ['bergamot', 'citrus-peel'], ['lemon', 'citrus-peel'], ['orange', 'citrus-peel'], ['~lime', 'citrus-peel'], ['citrus', 'citrus-peel'], ['pomelo', 'citrus-peel'], ['mandarin', 'citrus-peel'], ['tangerine', 'citrus-peel']];
+  // "grapefruit" is citrus, not grape; "pineapple" is fruit, not pine or apple: said before the general rules are tried.
+  const FIRST = [['grapefruit', 'citrus-peel'], ['pineapple', 'stone-fruit'], ['orange blossom', 'blossom'], ['honeysuckle', 'blossom']];
   const byId = Object.fromEntries(GinGuide.botanicals.map((b) => [b.id, b]));
   return {
     all: () => GinGuide.botanicals,
     get: (id) => byId[id] || null,
-    of(name) { const n = String(name).toLowerCase(), hit = RULES.find(([k]) => n.includes(k)); return hit ? byId[hit[1]] : null; },
+    of(name) { const n = String(name).toLowerCase(), fits = ([k]) => (k[0] === '~' ? new RegExp('\\b' + k.slice(1) + 's?\\b').test(n) : n.includes(k)), hit = FIRST.find(fits) || RULES.find(fits); return hit ? byId[hit[1]] : null; },
     /* Catalogue gins that list it, strongest on its axis first. */
     gins(id, gins) { const b = byId[id]; return b ? gins.filter((g) => (g.botanicals || []).some((n) => GinBotanicals.of(n) === b)).sort((x, y) => (y.profile[b.axis] || 0) - (x.profile[b.axis] || 0)) : []; },
   };

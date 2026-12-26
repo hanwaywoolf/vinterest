@@ -3,10 +3,11 @@
    it, where it's from (the map closing in on its pin), how to serve it (the glass drawn with its garnish), and how it
    should suit this drinker. A tap moves on, a tap on the left third goes back, the pause button holds it, Skip ends
    it. With reduced motion each scene is shown finished and waits for a tap. Every picture is drawn here. */
-function GinStoryScreen({ gin, onDone, doneLabel = 'Done' }) {
+function GinStoryScreen({ gin, onDone, onRate, doneLabel = 'Done' }) {
   const scenes = React.useMemo(() => GinStory.scenes(gin), [gin.id]);
   const still = React.useMemo(() => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), []);
   const [i, setI] = React.useState(0), [paused, setPaused] = React.useState(false);
+  const [stars, setStars] = React.useState(0), rate = (n) => { setStars(n); if (onRate) onRate(n); };
   const last = i >= scenes.length - 1, sc = scenes[Math.min(i, scenes.length - 1)];
   React.useEffect(() => { GinStory.markSeen(gin.id); }, [gin.id]);
   React.useEffect(() => {
@@ -31,8 +32,9 @@ function GinStoryScreen({ gin, onDone, doneLabel = 'Done' }) {
       {sc.k === 'place' && <GinStoryPlace gin={gin} sc={sc}/>}
       {sc.k === 'serve' && <GinStoryServe gin={gin} sc={sc}/>}
       {sc.k === 'you' && <GinStoryYou gin={gin} sc={sc}/>}
+      {sc.k === 'rate' && <GinStoryRate gin={gin} stars={stars} onRate={rate}/>}
     </div>
-    <div className="story-foot">{last ? <button className="btn primary wide" data-testid="gin-story-done" onClick={onDone}>{doneLabel}</button> : <span className="muted small">Tap to go on</span>}</div>
+    <div className="story-foot">{last ? <button className={'btn wide ' + (sc.k === 'rate' && !stars ? 'ghost' : 'primary')} data-testid="gin-story-done" onClick={onDone}>{sc.k === 'rate' ? (stars ? `Save my rating · ${ginStars(stars)}` : "I haven't tasted it yet") : doneLabel}</button> : <span className="muted small">Tap to go on</span>}</div>
   </div>;
 }
 const ginD = (s) => ({ animationDelay: s + 's' });
@@ -47,13 +49,30 @@ function GinStoryBottle({ gin }) {
 }
 
 function GinStoryFlavour({ gin, sc }) {
+  const y = sc.you, both = y && y.shared && y.shared.length ? y.shared.map((a) => a.label.toLowerCase()) : null;
   return <>
     <div className="eyebrow st-in">How it tastes</div>
     <h1 className="st-title st-in" style={ginD(0.2)}>Leads with <span className="lean">{sc.top.slice(0, 2).map((a, n) => <React.Fragment key={a.id}>{n > 0 && <span className="and">and</span>}<span className="lean-item" style={{ color: a.color }}><GinIcon id={a.id} size={26}/>{a.label}</span></React.Fragment>)}</span></h1>
-    <div className="st-radar st-zoomin" data-testid="gin-story-chart"><GinRadar profile={gin.profile} size={340}/></div>
+    {/* The gin's chart first; then, for someone with a GinDNA, theirs is laid over it and the two are compared. */}
+    <div className="st-radar st-zoomin" data-testid="gin-story-chart"><GinRadar profile={gin.profile} size={340}/>
+      {sc.pal && <div className="st-over st-in" style={ginD(2.6)} data-testid="gin-story-mine"><GinRadar profile={gin.profile} compare={sc.pal} size={340}/></div>}</div>
     <div className="st-mini">{sc.top.map((a, n) => <span key={a.id} className="st-in" style={{ ...ginD(1.6 + n * 0.2), color: a.color }}><GinIcon id={a.id} size={14}/>{a.label} <b>{gin.profile[a.id]}</b></span>)}</div>
-    {gin.note && <p className="st-line st-in" style={ginD(2.2)}>{gin.note}</p>}
+    {y && y.score != null && <div className="st-match st-in" style={ginD(3.1)} data-testid="gin-story-match">
+      <span className="legend"><i className="l-main"/>this gin <i className="l-cmp"/>your GinDNA</span>
+      <p><b>{y.score}% match.</b> {both ? `You both lean ${both.join(' and ')}.` : `It leads with ${sc.top.slice(0, 2).map((a) => a.label.toLowerCase()).join(' and ')}, which isn't where your ratings point.`}</p></div>}
+    {gin.note && !y && <p className="st-line st-in" style={ginD(2.2)}>{gin.note}</p>}
     <div className="meta st-in" style={ginD(2.5)}><span className="pill">{sc.sweet}</span></div>
+  </>;
+}
+
+/* The last scene: the rating. It is what Ginterest learns from, so it is asked for here and not left further down a page. */
+function GinStoryRate({ gin, stars, onRate }) {
+  return <>
+    <div className="st-bottle small st-in"><GinArt gin={gin} size={0.5} fit/></div>
+    <div className="eyebrow st-in" style={ginD(0.2)}>Tasted it?</div>
+    <h1 className="st-title st-in" style={ginD(0.4)}>Rate it</h1>
+    <div className="st-rate st-in" style={ginD(0.7)} data-testid="gin-story-stars"><GinStars big value={stars} onRate={onRate} label={'Rate ' + gin.name}/></div>
+    <p className="st-line st-in" style={ginD(1)}>{GinDNA.needed() ? `Your ratings are what Ginterest learns from: ${GinDNA.needed()} more and it can tell you what you like.` : 'Every rating sharpens your GinDNA and your matches.'}</p>
   </>;
 }
 

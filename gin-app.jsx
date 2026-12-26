@@ -57,7 +57,10 @@ function GinApp() {
   else if (root === 'story') {
     // A gin's story (gin-story.jsx): after a scan it leads on to what was found; otherwise back to the gin.
     const scanned = a === 'found' && state.found, g = scanned ? state.found.gin : GinCatalogue.get(decodeURIComponent(a || ''));
-    screen = g ? <GinStoryScreen key={g.id} gin={g} doneLabel={scanned ? 'Rate it or add it' : 'Done'} onDone={() => go(scanned ? 'found' : 'gin/' + g.id, true)}/> : <GinHome go={go} ui={ui}/>;
+    // A rating given at the end of the story: after a scan it is carried to the result (where it is saved with the
+    // gin, on the shelf or not); otherwise it is the gin's rating at once.
+    const onRate = (n) => { if (scanned) setUi({ found: { ...state.found, stars: n } }); else GinShelf.rate(g.id, n); };
+    screen = g ? <GinStoryScreen key={g.id} gin={g} onRate={onRate} doneLabel={scanned ? 'Add it or see more' : 'Done'} onDone={() => go(scanned ? 'found' : 'gin/' + g.id, true)}/> : <GinHome go={go} ui={ui}/>;
   }
   else if (root === 'found') screen = <GinFound go={go} ui={ui} setUi={setUi}/>;
   else if (root === 'menu') screen = <GinMenu go={go} ui={ui} setUi={setUi}/>;
