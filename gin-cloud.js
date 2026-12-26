@@ -9,6 +9,8 @@ const GinCloud = (() => {
   const subs = new Set(), SKETCH = 'gin_bottles_v2', sketches = GinDevice.json(SKETCH, null) || {};
 
   async function call(body) {
+    // The website's demo never calls the server: nothing shared, nothing sold, nothing counted.
+    if (GIN_DEMO) return body.op === 'catalogue' ? { gins: [], barcodes: {} } : body.op === 'config' ? { billing: null, selling: false, stores: {} } : {};
     let r;
     try { r = await fetch(GinPlatform.api('/gin-api'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
     catch (e) { throw new Error("Couldn't reach Ginterest. Check your connection and try again."); }

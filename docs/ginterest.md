@@ -153,16 +153,37 @@ a scan it is carried to the result, otherwise it is saved at once. On a gin's pa
 buttons.
 ## The website
 
-ginterest.app is Ginterest's website (Carey, 26 Dec 2026): one page, `gin/site/` (`index.html`, `site.css`, the app's
-own screens in `shots/`), built to `dist/ginterest/` by `buildGinSite` in `scripts/build.mjs`, which draws the
-wordmark from `gin-logo.js`. It is part of the vinterest Pages project, so it needs no project of its own: the Worker
-serves it at the root of ginterest.app, and a branch's preview has it at `/ginterest/`. The phones' screens are real
-screenshots; three of them scroll slowly while on screen (`.phone.demo`). The store badges are placeholders that say
-"Coming soon": when the apps are live, make each a link to its store page.
+ginterest.app is Ginterest's website: one page, `gin/site/` (`index.html`, `site.css`, `site.js`), built to
+`dist/ginterest/` by `buildGinSite` in `scripts/build.mjs`, which draws the wordmark from `gin-logo.js`. It is part of
+the vinterest Pages project: the Worker serves it at the root of ginterest.app, and a branch's preview has it at
+`/ginterest/`. gintrest.com's root is the website too (Carey, 27 Dec 2026; it opened the app until then), so the
+app for testing is at gintrest.com/gin/. The Cloudflare variable `GIN_SITE_HOST` names one of the two domains as the
+site's home, and the other's root then goes to it.
 
-gintrest.com's root still opens the app, for testing. Set the Cloudflare variable `GIN_SITE_HOST` to `ginterest.app`
-once that domain is live and gintrest.com's root goes to the website too; `/gin/` and `/gin-api` stay where they are,
-which the phone apps rely on.
+It was rebuilt on 27 Dec 2026 (Carey: build it like Vinterest's site, but with the app's own, newer look, around
+what makes the app worth having). The first one was screenshots sliding up and down, a day out of date. Now **the
+phones are the app itself**: each `.phone.live` gets a frame holding `/gin/?demo=1#/…` when it nears the screen
+(`site.js`) and loses it when it is far off, so a long scroll holds two or three copies at most. The picture under a
+phone (`gin/site/shots/`, made by `npm run gin:site:shots` from the same demo) shows until the app has drawn. The
+order is the app's value: the store's headline over a scan's story playing, six things it does, then the match, the
+bar menu, the shelf, GinDNA and the wheel each live, how the match works, pricing, questions, and the store (iPhone
+first; no iPad claimed).
+
+**The demo** (`GIN_DEMO` in `gin-store.js`) is the real app with three differences: everything is kept in memory
+(the site and the app share an address, so a demo that wrote to storage would write over a visitor's real shelf),
+nothing calls the server (`GinCloud.call`), and it starts as a sample drinker with eight bottles, seven rated
+(`?demo=new` is someone who has just opened it). There is no camera in a picture of a phone, so Scan plays a gin's
+story, and `#/demo/menu` opens a bar's list as read.
+
+Each phone shows itself off while most of it is on screen and nobody is touching it (`TOURS` in `site.js`; Carey:
+"we're only showing the top of good content"): `data-tour="scroll"` reads slowly down the screen and back, and
+`data-tour="wheel"` turns the flavour wheel slice by slice and then opens a botanical. A touch or a scroll inside a
+phone hands it to the visitor for good. The hero's scan is Empress 1908, a bottle worth looking at and the sample
+drinker's best match.
+
+The hero's big number is 2,160 kinds of gin told apart: eight styles x ninety ordered pairs of leading flavours (ten
+flavours, which leads and which follows) x three levels of sweetness. It is the count from the ten-flavour work (1,344
+on the old eight), and a test recomputes it from `data/gin-guide.json` so the page can't drift from the app.
 
 ## iPad
 

@@ -997,21 +997,84 @@ test('iPad: upright keeps the tabs along the bottom; on its side they are a rail
   expect(real(errors)).toEqual([]);
 });
 
-test('the website: one page with the wordmark, the app\'s screens in phones, and the stores as coming soon', async ({ page }) => {
-  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => errors.push(r.url()));
+test('the website: the store\'s headline, the real app live in its phones, pricing, questions, and iPhone first', async ({ page }) => {
+  // A phone that scrolls out of range is unloaded, which cuts short whatever its app was still fetching: that is not a failure.
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED|cancel/i.test((r.failure() || {}).errorText || '')) errors.push(r.url()); });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('http://localhost:4173/ginterest/');
-  await expect(page.locator('h1')).toContainText('Find the gin');
-  expect(await page.content()).not.toContain('{{logo}}');
-  await expect(page.locator('.logo svg')).toHaveCount(2);
-  await expect(page.locator('.phone')).toHaveCount(5); await expect(page.locator('.phone.demo')).toHaveCount(3);
-  // Every picture is there and has loaded.
+  await expect(page.locator('h1')).toContainText('Your next favourite gin is one scan away');
+  // The big number is one the app can stand behind: styles x ordered pairs of leading flavours x three sweetness levels.
+  const guide = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-guide.json'), 'utf8')), n = guide.axes.length;
+  expect(Object.keys(guide.styles).length * n * (n - 1) * 3).toBe(2160); expect(guide.botanicals.length).toBe(34);
+  // The hero's four numbers count up to the real figures, and "free to start" sits under the one payment.
+  await expect(page.locator('.proof b')).toHaveText(['2,160', '34', '4', '1'], { timeout: 8000 });
+  await expect(page.locator('.proof li').last()).toContainText('Free to start');
+  await page.reload(); expect(Number((await page.locator('.proof b').first().innerText()).replace(/,/g, ''))).toBeLessThan(2160); // counting, just after it opens
+  await expect(page.locator('.proof b').first()).toHaveText('2,160', { timeout: 8000 });
+  await expect(page.locator('#learn h2')).toContainText('34 botanicals');
+  expect(await page.content()).not.toContain('{{logo}}'); await expect(page.locator('.logo svg')).toHaveCount(2);
+  // Six phones, each the app's demo at one screen; the one on screen is running, the ones far below are not yet.
+  await expect(page.locator('.phone.live')).toHaveCount(6);
+  expect(await page.locator('.phone.live').evaluateAll((ps) => ps.map((p) => p.dataset.src))).toEqual(['/gin/?demo=1#/scan/label', '/gin/?demo=1#/gin/roku', '/gin/?demo=1#/demo/menu', '/gin/?demo=1#/shelf', '/gin/?demo=1#/dna', '/gin/?demo=1#/learn/guide']);
+  const hero = page.locator('.hero .phone.live'); await expect(hero.locator('iframe')).toHaveCount(1); await expect(hero).toHaveClass(/on/);
+  await expect(page.frameLocator('.hero .phone.live iframe').getByTestId('gin-story')).toBeVisible(); // "Scan" plays what a scan gives
+  await expect(page.locator('#learn .phone.live iframe')).toHaveCount(0);
+  await page.locator('#shelf').scrollIntoViewIfNeeded();
+  await expect(page.frameLocator('#shelf .phone.live iframe').getByTestId('gin-shelf-screen')).toBeVisible();
+  await expect(page.frameLocator('#shelf .phone.live iframe').getByTestId('gin-shelf-total')).toHaveText('8 bottles · 7 of them rated');
+  await page.locator('#bar').scrollIntoViewIfNeeded();
+  await expect(page.frameLocator('#bar .phone.live iframe').getByTestId('gin-best')).toBeVisible();
+  // Every picture is there (it shows until the app has drawn, and for a browser that won't run it).
   for (const img of await page.locator('img').all()) { await img.scrollIntoViewIfNeeded(); await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true); }
-  await expect(page.locator('#download')).toContainText('Coming soon');
+  await expect(page.locator('#price')).toContainText('$6.99'); await expect(page.locator('#faq details')).toHaveCount(7);
+  await page.locator('#faq summary').first().click(); await expect(page.locator('#faq details').first()).toContainText('No. It tells you about gins');
+  await expect(page.locator('#get')).toContainText('Coming soon to iPhone'); expect((await page.content()).toLowerCase()).not.toContain('ipad');
   await expect(page.locator('footer')).toContainText('Vinterest.app Limited'); await expect(page.locator('footer a[href="/gin/#/privacy"]')).toHaveCount(1);
   // On a phone the page is one column and nothing spills sideways.
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(errors).toEqual([]);
+});
+
+test('the website\'s phones show themselves off: one reads down its screen, the wheel turns, and a touch hands it over', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('http://localhost:4173/ginterest/');
+  // The phones show themselves off while on screen: one reads down its screen, the wheel turns and opens a botanical.
+  // (Jumping there at once: the page's own smooth scrolling can be cut short by the next step of a test.)
+  await page.evaluate(() => document.querySelector('#match').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(() => page.locator('#match iframe').evaluate((f) => f.contentWindow.scrollY), { timeout: 15000 }).toBeGreaterThan(120);
+  await page.evaluate(() => document.querySelector('#learn').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const turned = () => page.locator('#learn iframe').evaluate((f) => { const w = f.contentDocument.querySelector('.wedge[aria-pressed=true]'); return w ? w.getAttribute('aria-label') : null; });
+  await expect.poll(turned, { timeout: 15000 }).toBe('Floral'); await expect.poll(turned, { timeout: 15000 }).toBe('Berry');
+  await expect(page.frameLocator('#learn .phone.live iframe').getByTestId('gin-botanical-card')).toBeVisible({ timeout: 20000 });
+  // A touch inside a phone hands it over: it stops moving by itself.
+  await page.evaluate(() => document.querySelector('#shelf').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(() => page.locator('#shelf iframe').evaluate((f) => f.contentWindow.scrollY), { timeout: 15000 }).toBeGreaterThan(40);
+  await page.frameLocator('#shelf .phone.live iframe').getByTestId('gin-shelf-tools').dispatchEvent('pointerdown');
+  const held = await page.locator('#shelf iframe').evaluate((f) => f.contentWindow.scrollY); await page.waitForTimeout(1200);
+  expect(await page.locator('#shelf iframe').evaluate((f) => f.contentWindow.scrollY)).toBe(held);
+});
+
+test('the demo the website shows keeps to memory: it never touches a real shelf on the device, and never calls the server', async ({ page }) => {
+  const mine = stateOf(['plymouth'], { plymouth: 4.1 });
+  const { calls } = await open(page, { state: mine, at: 'shelf' });
+  await expect(page.getByTestId('gin-shelf-total')).toHaveText('1 bottle · 1 of them rated');
+  const before = calls.length, kept = await page.evaluate(() => localStorage.getItem('gin_state_v1'));
+  await page.goto('http://localhost:4173/gin/?demo=1#/shelf'); await page.waitForSelector('[data-testid=gin-shelf-screen]');
+  await expect(page.getByTestId('gin-shelf-total')).toHaveText('8 bottles · 7 of them rated');   // the sample drinker, not this device's
+  await expect(page.getByTestId('gin-age')).toHaveCount(0);
+  // Changing things in the demo changes nothing kept on the device.
+  await page.evaluate(() => { GinShelf.rate('monkey-47', 5); GinShelf.add('opihr'); GinDevice.set('gin_bar_dismissed', '1'); });
+  expect(await page.evaluate(() => localStorage.getItem('gin_state_v1'))).toBe(kept); expect(await page.evaluate(() => localStorage.getItem('gin_bar_dismissed'))).toBeNull();
+  // Scan plays a gin's story; a bar's list opens ranked; none of it asks the server anything.
+  await page.evaluate(() => { location.hash = '#/scan/label'; }); await expect(page.getByTestId('gin-story')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#/demo/menu'; }); await expect(page.getByTestId('gin-best')).toBeVisible(); await expect(page.getByTestId('gin-menu-row')).toHaveCount(7);
+  expect(calls.length).toBe(before);
+  // Someone new, for the site to show a first visit.
+  await page.goto('http://localhost:4173/gin/?demo=new'); await page.waitForSelector('[data-testid=gin-home]'); expect(await page.getByTestId('gin-home').getAttribute('data-next')).toBe('first');
+  // And the app itself is as it was.
+  await page.goto('http://localhost:4173/gin/#/shelf'); await page.reload(); await expect(page.getByTestId('gin-shelf-total')).toHaveText('1 bottle · 1 of them rated');
 });
 
 test('the age check on an iPad is a panel with the countries as tiles, beside a shelf of bottles when on its side', async ({ page }) => {
