@@ -66,6 +66,8 @@ function CompletedMark({onReset}){ const T=useTheme(), cr=T.lift(C.cr);
 }
 
 function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
+  // What each section is, said on the first visits only (Device.learnIntro): after that it's known, and it cost a screen of scroll.
+  const [learnIntro]=React.useState(()=>Device.learnIntro());
   // On an iPad the lists (pieces, basics, regions, guides) run two to a row, and the page keeps to 1100px.
   const wide=useWide(), list=wide?{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,alignItems:'stretch'}:{display:'flex',flexDirection:'column',gap:8};
   const [xpData,setXpData]=React.useState(()=>XPSystem.get());
@@ -332,14 +334,20 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           return(
           <div ref={secRefs.shelf} style={{scrollMarginTop:56}}>
             <div style={zoneLabel}>Written for you</div>
-            <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:4}}>Every piece here is written from your WineDNA: the bottles you've scanned, how you rated them and what you paid. Nobody else gets the same article.</div>
+            {learnIntro&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:4}}>Every piece here is written from your WineDNA: the bottles you've scanned, how you rated them and what you paid. Nobody else gets the same article.</div>}
             <div style={{...list,marginTop:8}}>
             {!unread.length&&(
               <div style={{padding:'18px 16px',textAlign:'center',background:T.glass,borderRadius:14,border:`1px dashed ${T.line}`,gridColumn:'1 / -1'}}>
                 <span style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>{read.length?"You've read everything written for you so far. Scan or rate another bottle and more arrives.":"Nothing on your shelf yet. Scan a bottle and we'll have something for you by morning."}</span>
               </div>
             )}
-            <ShowMore items={unread} limit={3} render={card} noun="to read"/>
+            {/* On a phone the unread pieces are a shelf to swipe, a cover each (Carey, 26 Dec 2026: three stacked text
+                rows and a Show more read as a list of chores); an iPad keeps the rows, two across. */}
+            {wide?<ShowMore items={unread} limit={3} render={card} noun="to read"/>
+              :unread.length>0&&<div data-testid="written-shelf" className="lh-shelf" style={{gridColumn:'1 / -1',display:'flex',gap:10,overflowX:'auto',scrollSnapType:'x mandatory',margin:'0 -16px',padding:'0 16px 4px',scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
+                {unread.map((stub,i)=><ShelfCover key={stub.id||i} stub={stub} n={unread.length} locked={ContentEngine.stubLocked(stub)} because={ContentEngine.because(stub,wines)}
+                  onOpen={()=>{ if(ContentEngine.stubLocked(stub)){ showPro('regions'); return; } Handoff.genArticle.set(stub);nav('gen-article');}}/>)}
+              </div>}
             {libraryCount>0&&(
               <div role="button" data-testid="library-toggle" onClick={()=>setLibraryOpen(o=>!o)} style={{background:T.glass,borderRadius:14,padding:'10px 14px',display:'flex',alignItems:'center',gap:8,cursor:'pointer',border:`1px dashed ${T.line}`,gridColumn:'1 / -1'}}>
                 <Icon n="book" sz={15} col={T.mid}/>
@@ -419,7 +427,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
               {(quizRegions.length>0||doneRegions.length>0||proRegions.length>0)&&(
                 <div ref={secRefs.regions} style={{marginTop:14,scrollMarginTop:56,gridColumn:'1 / -1'}}>
                   <div style={zoneLabel}>Region quizzes</div>
-                  <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>One for each region you've scanned: its grapes, climate, rules and how to read its labels.</div>
+                  {learnIntro&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>One for each region you've scanned: its grapes, climate, rules and how to read its labels.</div>}
                 </div>
               )}
               <ShowMore items={[...quizRegions.map(r=>({r})),...proRegions.map(r=>({r,pro:true}))]} limit={3} noun="regions" render={({r:region,pro})=>pro?(
@@ -475,7 +483,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             <span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{grapeGrid?'Shelf':'Grid'}</span>
           </div>
         </div>
-        <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>Tap a grape for its quiz: what it tastes like, where it grows and how to spot it on a label.</div>
+        {learnIntro&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>Tap a grape for its quiz: what it tastes like, where it grows and how to spot it on a label.</div>}
         <div style={{fontSize:13,fontWeight:600,color:T.ink2,fontFamily:C.P,marginTop:4}}>{unlockedGrapes.length} of {GRAPE_ALLOWLIST.length} unlocked · {isPro?'locked ones unlock as you tap'
           :unlockedGrapes.length>=FREE_GRAPE_CAP?`your ${FREE_GRAPE_CAP} free grapes are open${GrapeUnlocks.held().length?`, ${GrapeUnlocks.held().length} more waiting for Pro`:''}; Pro opens the rest`
           :`scan or rate a wine to open another (${FREE_GRAPE_CAP-unlockedGrapes.length} of ${FREE_GRAPE_CAP} free left)`}</div>
@@ -531,7 +539,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         {/* Wine Skills: fixed guides for tasting, ordering, buying, pairing and hosting (Guides, pwa-guides.js) */}
         <div ref={secRefs.skills} style={{scrollMarginTop:56}}>
           <div style={zoneLabel}>Wine Skills</div>
-          <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>Short guides for the moments that matter: tasting, ordering out, buying, pairing and hosting. Each ends with three quick questions.</div>
+          {learnIntro&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>Short guides for the moments that matter: tasting, ordering out, buying, pairing and hosting. Each ends with three quick questions.</div>}
         </div>
         <div style={{display:'flex',gap:6,overflowX:'auto',scrollbarWidth:'none',margin:'-2px -16px 0',padding:'0 16px'}} data-testid="skills-groups">
           {Guides.groups().map(gr=>{ const on=gr.id===skillGroup, left=Guides.inGroup(gr.id).filter(x=>!Guides.done(x.id)).length;
@@ -592,13 +600,31 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         <div style={{height:16}}/>
       </div>
 </div>
-<style>{`@keyframes storySpin{to{transform:rotate(360deg)}}`+quizCss()}</style>
+<style>{`@keyframes storySpin{to{transform:rotate(360deg)}} .lh-shelf::-webkit-scrollbar{display:none}`+quizCss()}</style>
     </div>
   );
 }
 
 /* One "Written for you" piece on the Learn shelf. Also the welcome slides' preview
    (flow-welcome.jsx), with no onOpen: not tappable, no chevron. */
+/* A Written for you piece as a cover on Learn's shelf: a band in crimson with its place's flag (or its
+   icon), what kind of piece and how long, the title, and the reason it's theirs. */
+function ShelfCover({stub,n,locked,because,onOpen}){ const T=useTheme(), cr=T.lift(C.cr);
+  const place=stub.slots&&(stub.slots.region||stub.slots.regionB), flag=place&&typeof Regions!=='undefined'?Regions.nameFlag(place):null;
+  return <div role="button" tabIndex={0} data-testid="shelf-cover" onClick={onOpen} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }}
+    style={{flex:n>1?'0 0 78%':'1 1 auto',minWidth:0,scrollSnapAlign:'start',scrollMarginLeft:16,display:'flex',flexDirection:'column',background:T.glass,border:`1px solid ${T.line}`,borderRadius:14,overflow:'hidden',cursor:'pointer',boxSizing:'border-box'}}>
+    <div aria-hidden="true" style={{height:64,display:'flex',alignItems:'flex-end',justifyContent:'space-between',padding:'0 14px 10px',background:`linear-gradient(120deg, ${_alpha(cr,T.dark?0.42:0.16)}, ${_alpha(cr,T.dark?0.08:0.04)})`,borderBottom:`1px solid ${T.line}`}}>
+      {flag?<span className="vflag" style={{fontSize:'30px',lineHeight:1}}>{flag}</span>:<Icon n={stub.iconName||'read'} sz={26} col={cr}/>}
+      {locked?<ProBadge/>:<span style={{fontSize:12,fontWeight:600,color:T.ink,fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase'}}>{stub.readTime}</span>}
+    </div>
+    <div style={{padding:'12px 14px 14px',display:'flex',flexDirection:'column',gap:4,flex:1}}>
+      <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>{stub.series?`${stub.series} series`:'Written for you'}</div>
+      <div style={{fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{stub.title}</div>
+      <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{stub.subtitle}</div>
+      <div style={{fontSize:13,fontWeight:600,color:cr,fontFamily:C.P,marginTop:'auto',paddingTop:6}}>{because}</div>
+    </div>
+  </div>;
+}
 function ShelfCard({stub,done,locked,because,onOpen}){ const T=useTheme(), cr=T.lift(C.cr);
   return(
   <div onClick={onOpen}

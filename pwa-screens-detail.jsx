@@ -294,55 +294,39 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
 
   return(
     <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:16}}>
-      {/* Your Match + Your Rating — slider style with entrance animation */}
+      {/* The hero: their rating and the match, large, side by side (Carey, 26 Dec 2026: two thin sliders were
+          the weakest opening in the app for its most opened screen). A tap on the rating changes it. */}
       {(()=>{
-        const dotStyle=(pct,col,delay='0s')=>({
-          position:'absolute',
-          left:`${sliderAnimated?pct:0}%`,
-          top:'-6px',
-          width:20,height:20,
-          background:col,
-          borderRadius:10,
-          transform:'translateX(-50%)',
-          border:`3px solid ${T.soft}`,
-          boxShadow:`0 2px 8px ${col}55`,
-          transition:`left 0.75s cubic-bezier(0.34,1.1,0.64,1) ${delay}`,
-        });
+        const R=84, sw=3, r=(R-sw)/2, circ=2*Math.PI*r, mCol=matchPct!=null?(matchConfig.col||T.green):T.line;
+        const cap={fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'};
+        const word={fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.2};
+        const sub={fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35};
         return(
-          <Card style={{padding:'14px 16px',display:'flex',flexDirection:'column',gap:16}}>
-            {/* Match row */}
-            <div>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:8}}>
-                <div style={{display:'flex',alignItems:'baseline',gap:5}}>
-                  <span style={{fontSize:10,fontWeight:700,color:T.green,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase',opacity:0.55}}>Your Match</span>
-                  {matchConfig.descriptor&&<span style={{fontSize:12,fontWeight:600,color:matchConfig.col,fontFamily:C.P,opacity:0.8}}>· {matchConfig.descriptor}</span>}
-                </div>
-                <span style={{fontSize:17,fontWeight:800,color:T.green,fontFamily:C.P,letterSpacing:'-0.02em'}}>{matchPct!=null?`${matchPct}%`:'—'}</span>
+          <Card style={{padding:0,display:'flex'}}>
+            <div role="button" tabIndex={0} data-testid="wine-hero-rating" onClick={()=>{setShowRatingUI(true);setSaved(false);}} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setShowRatingUI(true); setSaved(false); } }}
+              style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',gap:8,padding:'16px 10px 14px',cursor:'pointer'}}>
+              {userRating>0?<RatingDot n={userRating} size={R}/>
+                :<div aria-hidden="true" style={{width:R,height:R,borderRadius:R/2,border:`1.5px dashed ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,color:T.mid,fontSize:'26px',fontFamily:C.P,fontWeight:300}}>+</div>}
+              <div style={{minWidth:0}}>
+                <div style={cap}>Your rating</div>
+                <div style={word}>{userRating>0?(scoreLabel||'Rated'):'Rate it'}</div>
+                <div style={sub}>{userRating>0?'Tap to change':'Tap to rate'}</div>
               </div>
-              {matchPct!=null&&<div style={{width:'100%',height:8,background:`linear-gradient(to right,${T.soft},${T.green}50,${T.green})`,borderRadius:4,position:'relative',border:`1px solid ${T.green}25`}}>
-                <div style={dotStyle(matchPct,T.green)}/>
-              </div>}
             </div>
-            {/* Rating row */}
-            <div onClick={()=>{setShowRatingUI(true);setSaved(false);}} style={{cursor:'pointer'}}>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:8}}>
-                <div style={{display:'flex',alignItems:'baseline',gap:5}}>
-                  <span style={{fontSize:10,fontWeight:700,color:T.amber,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase',opacity:0.55}}>Your Rating</span>
-                  {userRating>0&&scoreLabel&&<span style={{fontSize:12,fontWeight:600,color:T.amber,fontFamily:C.P,opacity:0.65}}>· {scoreLabel}</span>}
-                </div>
-                {userRating>0?(
-                  <div style={{display:'flex',alignItems:'baseline',gap:1}}>
-                    <span style={{fontSize:17,fontWeight:800,color:T.amber,fontFamily:C.P,letterSpacing:'-0.02em'}}>{userRating}</span>
-                    <span style={{fontSize:10,fontWeight:700,color:T.amber,fontFamily:C.P,opacity:0.6,marginLeft:2}}>pts</span>
-                  </div>
-                ):(
-                  <span style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,opacity:0.5}}>tap to rate</span>
-                )}
+            <div aria-hidden="true" style={{width:1,background:T.line,margin:'12px 0'}}/>
+            <div data-testid="wine-hero-match" style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',gap:8,padding:'16px 10px 14px'}}>
+              <div style={{position:'relative',width:R,height:R,flexShrink:0}}>
+                <svg width={R} height={R} viewBox={`0 0 ${R} ${R}`} style={{transform:'rotate(-90deg)'}} aria-hidden="true">
+                  <circle cx={R/2} cy={R/2} r={r} fill="none" stroke={T.line} strokeWidth={sw}/>
+                  {matchPct!=null&&<circle cx={R/2} cy={R/2} r={r} fill="none" stroke={mCol} strokeWidth={sw} strokeLinecap="butt" strokeDasharray={circ} strokeDashoffset={sliderAnimated?circ*(1-matchPct/100):circ} style={{transition:'stroke-dashoffset .9s cubic-bezier(.2,.8,.3,1)'}}/>}
+                </svg>
+                <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'24px',fontWeight:300,color:T.ink,fontFamily:C.P,letterSpacing:'-0.03em'}}>{matchPct!=null?<>{matchPct}<span style={{fontSize:'12px',marginLeft:1}}>%</span></>:'—'}</div>
               </div>
-              <div style={{width:'100%',height:8,background:userRating>0?`linear-gradient(to right,${T.soft},${T.amber}50,${T.amber})`:`linear-gradient(to right,${T.soft},${T.line})`,borderRadius:4,position:'relative',border:`1px solid ${T.amber}25`}}>
-                {userRating>0&&<div style={dotStyle(userRating,T.amber,'0.12s')}/>}
+              <div style={{minWidth:0}}>
+                <div style={cap}>Your match</div>
+                <div style={word}>{matchPct!=null?(/^from /.test(matchConfig.descriptor||'')?'Predicted':(matchConfig.descriptor||'Match')):'Too early'}</div>
+                <div style={sub}>{matchPct!=null?'From your other wines':'Rate a few more'}</div>
               </div>
-              {userRating>0&&<div style={{fontSize:10,color:T.mid,fontFamily:C.P,marginTop:5,opacity:0.4,textAlign:'center'}}>tap to edit</div>}
             </div>
           </Card>
         );

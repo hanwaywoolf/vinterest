@@ -298,6 +298,7 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
 }
 
 function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the appearance picked on Profile
+  const [swipeTip]=React.useState(()=>Device.winesTip());
   // Opened from a type's "See all" (WineDNA, Home): start on that type, sorted by score.
   const [entry]=React.useState(()=>Handoff.myWinesView.take());
   const [type,setType]=React.useState(entry.type||'all');
@@ -399,7 +400,7 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
                 </div>
               </div>
             ))}
-            {list.length>3&&!filtered&&<div style={{textAlign:'center',fontSize:13,color:T.mid,fontFamily:C.P,padding:'14px 0'}}>Swipe a wine left to edit or delete it.</div>}
+            {swipeTip&&list.length>3&&!filtered&&<div style={{textAlign:'center',fontSize:13,color:T.mid,fontFamily:C.P,padding:'14px 0'}}>Swipe a wine left to edit or delete it.</div>}
           </div>
         )}
       </div>

@@ -165,6 +165,11 @@ const Device = {
   setLearnSkills(id){ Store.set(this.LEARN_SKILLS_KEY,id); },
   /* How Learn's grapes were last shown on this phone: {filter: 'all'|'progress'|'done'|'locked', grid: bool}. */
   LEARN_GRAPES_KEY:'vinterest_learn_grapes_v1',
+  // Learn's section explanations and My Wines' swipe tip show on the first few visits only (this phone).
+  INTRO_VISITS:3,
+  _visits(key){ const n=(parseInt(Store.get(key),10)||0)+1; Store.set(key,String(n)); return n<=this.INTRO_VISITS; },
+  learnIntro(){ return this._visits('vinterest_learn_visits'); },
+  winesTip(){ return this._visits('vinterest_mywines_visits'); },
   learnGrapes(){ const v=Store.getJSON(this.LEARN_GRAPES_KEY,{}); return v&&typeof v==='object'?v:{}; },
   setLearnGrapes(patch){ Store.setJSON(this.LEARN_GRAPES_KEY,{...this.learnGrapes(),...patch}); },
 };

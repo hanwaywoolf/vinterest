@@ -20,12 +20,11 @@ test('sections are short, basics follow the wine types, read pieces go to the li
   // Every section is one tap away.
   for (const chip of ['For you', 'Basics', 'Grapes', 'Skills', 'Mastery']) await expect(root.getByRole('button', { name: new RegExp('^' + chip) })).toBeVisible();
 
-  // Four unread: three shown, then "Show 1 more to read". Two read: in the closed library.
+  // Four unread, a shelf to swipe with a cover each. Two read: in the closed library.
+  await expect(page.getByTestId('written-shelf').getByTestId('shelf-cover')).toHaveCount(4);
   await expect(root).toContainText('Piece number 3');
-  await expect(root).not.toContainText('Piece number 6');
-  await expect(root).not.toContainText('Piece number 1');
-  await root.getByText('Show 1 more to read').click();
   await expect(root).toContainText('Piece number 6');
+  await expect(root).not.toContainText('Piece number 1');
   await root.getByText('Your library · 2 read').click();
   await expect(root).toContainText('Piece number 1');
 
