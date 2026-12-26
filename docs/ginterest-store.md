@@ -75,6 +75,13 @@ secrets.
 
 Public keys, so ordinary variables. They reach the app through `/gin-api`, so changing them needs no app update.
 
+### The stores' screenshots
+
+`npm run gin:store:shots` (after `npm run build`) makes ten captioned pictures for each of the iPhone 6.9", iPhone
+6.3" and iPad 13" slots, the way `npm run store:shots` does for Vinterest: the real app with a sample drinker's shelf
+and ratings, each screen under a headline on the app's dark stage. `scripts/gin-store-shots.mjs` holds the headlines
+(`SHOTS`); the first one's line is the store subtitle. They are written to `gin-store-shots/`, which is not committed.
+
 ### 5. Test a purchase
 
 - iPhone: a sandbox Apple ID on the TestFlight build. Buy, delete the app, reinstall, Restore purchase.

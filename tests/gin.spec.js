@@ -965,3 +965,13 @@ test('the age check on an iPad is a panel with the countries as tiles, beside a 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByTestId('gin-country')).toBeVisible(); await expect(page.locator('.age-place').first()).toBeHidden();
 });
+
+test('the story\'s match line agrees with its number: a high match is never called off your taste', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, { story: true, at: 'story/caorunn', state: stateOf(['hendricks', 'roku', 'sipsmith-sloe', 'the-botanist', 'tanqueray'], { hendricks: 4.5, roku: 4.2, 'sipsmith-sloe': 4.8, 'the-botanist': 4.4, tanqueray: 2.5 }) });
+  const st = page.getByTestId('gin-story');
+  for (let i = 0; i < 6 && (await st.getAttribute('data-scene')) !== 'flavour'; i++) await st.click({ position: { x: 300, y: 500 } });
+  const line = await page.getByTestId('gin-story-match').innerText(), score = Number(line.match(/(\d+)% match/)[1]);
+  expect(score).toBeGreaterThanOrEqual(65);
+  expect(line).not.toContain("isn't where your ratings point");
+});

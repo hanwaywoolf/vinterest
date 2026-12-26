@@ -1,0 +1,127 @@
+// Ginterest's App Store and Google Play screenshots, made the way Vinterest's are (scripts/store-shots.mjs): the
+// real app, with a sample drinker's shelf and ratings, each screen set under a headline on the app's own dark
+// stage with a lime glow. Ten pictures for each of: iphone-6.9 (1320 x 2868), iphone-6.3 (1206 x 2622, the slot
+// App Store Connect asks for first) and ipad (2064 x 2752, the 13" iPad). JPEG, because Apple refuses a
+// screenshot with an alpha channel. Run after `npm run build`: `npm run gin:store:shots`. Writes gin-store-shots/
+// (or GIN_STORE_SHOTS_OUT). Nothing calls Claude: the bar menu's reading is stubbed below.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { chromium } from '@playwright/test';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const CATALOGUE = require(path.join(ROOT, 'data/gin-catalogue.json')).gins;
+const OUT = process.env.GIN_STORE_SHOTS_OUT || path.join(ROOT, 'gin-store-shots');
+const PORT = 4184;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+// The sample drinker: eight bottles, seven rated, leaning floral and green.
+const SHELF = ['hendricks', 'roku', 'tanqueray', 'gin-mare', 'sipsmith-sloe', 'monkey-47', 'four-pillars-bloody-shiraz', 'the-botanist'];
+const RATED = { hendricks: 4.5, roku: 4.2, tanqueray: 2.5, 'gin-mare': 3.8, 'sipsmith-sloe': 4.8, 'monkey-47': 3, 'the-botanist': 4.4 };
+const STATE = { shelf: Object.fromEntries(SHELF.map((id, i) => [id, { addedAt: 1000 + i, fill: [1, 0.7, 0.4, 0.9, 0.6, 1, 0.8, 0.5][i] }])), ratings: Object.fromEntries(Object.entries(RATED).map(([id, stars]) => [id, { stars, at: 1 }])), unlocked: true };
+// A bar's gin list as the menu reader returns it.
+const MENU = { items: [['Silent Pool', '$15', 'silent-pool'], ["Hendrick's", '$12', 'hendricks'], ['Monkey 47', '$16', 'monkey-47'], ['Empress 1908', '$14', 'empress-1908'], ['Tanqueray', '$10', 'tanqueray'], ['Opihr', '$13', 'opihr'], ['Caorunn', '$13', 'caorunn']]
+  .map(([raw, price, id]) => ({ raw, price, gin: CATALOGUE.find((g) => g.id === id), known: true })) };
+
+// Each screenshot: its headline (the <b> words in lime), the line under it, and how to get there. The first one's
+// line is the store subtitle (docs/store-listing.md does the same for Vinterest).
+const SHOTS = [
+  { id: 'match', title: 'Your next favourite gin is one <b>scan</b> away.', sub: 'Scan, rate and match your gin.', hash: 'gin/roku' },
+  { id: 'story', title: 'See how it fits <b>your</b> taste.', sub: "Your flavours laid over the gin's, with a match out of 100.", story: 'flavour', gin: 'caorunn' },
+  { id: 'menu', title: 'The best gin on any <b>bar menu</b>.', sub: 'One photo of the list. Your top match comes first.', menu: true },
+  { id: 'shelf', title: 'Your shelf, <b>bottle by bottle</b>.', sub: "Rate each to a tenth of a star and track what's left.", hash: 'shelf' },
+  { id: 'dna', title: 'Your GinDNA, from <b>your</b> ratings.', sub: 'What to look for on a label, and what to pour with it.', hash: 'dna' },
+  { id: 'serve', title: 'The perfect <b>serve</b>, every time.', sub: 'Garnish, mixer, glass and ratio for every gin.', story: 'serve', gin: 'hendricks' },
+  { id: 'wheel', title: 'Ten flavours. <b>One wheel</b>.', sub: 'Every botanical beside the flavour it gives.', hash: 'learn/guide', wheel: 'floral' },
+  { id: 'discover', title: 'Find gins like the ones you <b>love</b>.', sub: 'Tap a bottle you own to see what tastes most like it.', hash: 'discover' },
+  { id: 'learn', title: 'From curious to <b>Master Distiller</b>.', sub: 'Short courses and quizzes on flavours, styles and serves.', hash: 'learn/c/flavours' },
+  { id: 'home', title: 'Everything gin, in <b>one place</b>.', sub: 'Your best match, your shelf and your taste, the moment you open it.', hash: '' },
+];
+// The app as each device shows it (CSS pixels and scale), and the finished picture (CSS pixels at 3x or 2x).
+const DEVICES = [
+  { name: 'iphone-6.9', app: { width: 393, height: 852, scale: 3 }, out: { width: 440, height: 956, scale: 3 }, frame: { top: 214, width: 352, radius: 44 }, h1: 31, sub: 15.5 },
+  { name: 'iphone-6.3', app: { width: 393, height: 852, scale: 3 }, out: { width: 402, height: 874, scale: 3 }, frame: { top: 196, width: 322, radius: 40 }, h1: 28, sub: 14.2 },
+  // The iPad's screen is drawn a third larger than life (774 CSS pixels across, still the tablet layout), so its words
+  // can be read in the store's small pictures.
+  { name: 'ipad', app: { width: 774, height: 1032, scale: 8 / 3 }, out: { width: 1032, height: 1376, scale: 2 }, frame: { top: 236, width: 820, radius: 36 }, h1: 50, sub: 22 },
+];
+
+fs.mkdirSync(OUT, { recursive: true });
+const server = spawn(process.execPath, [path.join(ROOT, 'scripts/serve.mjs'), 'dist', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
+await wait(800);
+// PW_CHROMIUM names a Chromium to use when the one this Playwright wants isn't installed.
+const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+const QUIET = '.bubbles{display:none !important} *{caret-color:transparent !important}';
+
+// Raw screens of the app, keyed by shot id.
+async function capture(dev) {
+  // Reduced motion holds the story still on each scene and keeps bottles from bobbing mid-picture.
+  const context = await browser.newContext({ viewport: { width: dev.app.width, height: dev.app.height }, deviceScaleFactor: dev.app.scale, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
+  await context.addInitScript((state) => {
+    window.GIN_AGE = 'off';
+    if (!sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); localStorage.setItem('gin_state_v1', JSON.stringify(state)); localStorage.setItem('gin_country', 'GB'); }
+  }, STATE);
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.fulfill({ contentType: 'text/plain', body: '' }));
+  await context.route('**/gin-api', (route) => { const b = JSON.parse(route.request().postData() || '{}');
+    const json = b.op === 'catalogue' ? { gins: [], barcodes: {} } : b.op === 'config' ? { billing: null, selling: false, stores: {} } : b.op === 'menu' ? MENU : {};
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(json) }); });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => console.warn(`${dev.name} page error:`, e.message));
+  const shots = {}, go = async (h) => { await page.evaluate((x) => { window.location.hash = '#/' + x; }, h); await wait(1100); };
+  await page.goto(`http://localhost:${PORT}/gin/`);
+  await page.waitForFunction(() => typeof GinCatalogue !== 'undefined' && document.querySelector('[data-testid=gin-root]'));
+  await page.addStyleTag({ content: QUIET });
+  await page.evaluate(() => document.fonts.ready);
+  for (const s of SHOTS) {
+    if (s.menu) { await go('scan/menu'); await page.getByTestId('gin-file').setInputFiles({ name: 'menu.png', mimeType: 'image/png', buffer: PNG }); await page.getByTestId('gin-best').waitFor({ timeout: 15000 }); await wait(700); }
+    else if (s.story) { await go('story/' + s.gin); const st = page.getByTestId('gin-story');
+      for (let i = 0; i < 10 && (await st.getAttribute('data-scene')) !== s.story; i++) { const r = await st.boundingBox(); await page.mouse.click(r.x + r.width * 0.8, r.y + r.height * 0.5); await wait(350); }
+      if ((await st.getAttribute('data-scene')) !== s.story) console.warn(`${dev.name}: the story has no ${s.story} scene`);
+      await wait(1400); }
+    else { await go(s.hash); if (s.wheel) { await page.evaluate(() => { document.querySelector('[data-testid=gin-wheel]').scrollIntoView(); window.scrollBy(0, -22); }); await page.getByTestId('gin-wheel-' + s.wheel).click(); await wait(500); } else await page.evaluate(() => window.scrollTo(0, 0)); await wait(300); }
+    shots[s.id] = await page.screenshot({ type: 'png' });
+  }
+  await context.close();
+  return shots;
+}
+
+// One finished picture: the headline over the app's screen, on the dark stage.
+async function compose(dev, shots) {
+  const context = await browser.newContext({ viewport: { width: dev.out.width, height: dev.out.height }, deviceScaleFactor: dev.out.scale });
+  const page = await context.newPage();
+  const f = dev.frame, ratio = dev.app.height / dev.app.width;
+  for (const [i, s] of SHOTS.entries()) {
+    const img = 'data:image/png;base64,' + shots[s.id].toString('base64');
+    const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/fonts/fonts.css"><style>
+html,body{margin:0;width:${dev.out.width}px;height:${dev.out.height}px;overflow:hidden;font-family:Poppins,sans-serif;color:#EEF3EF}
+.stage{position:absolute;inset:0;background:radial-gradient(ellipse 85% 40% at 50% 0%,rgba(216,241,113,.30),transparent 72%),radial-gradient(ellipse 70% 40% at 50% 104%,rgba(140,151,255,.22),transparent 70%),#0a0f0e}
+.copy{position:absolute;left:0;right:0;top:0;height:${f.top}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 ${Math.round(dev.out.width * 0.07)}px}
+h1{text-wrap:balance;font-size:${dev.h1}px;line-height:1.12;font-weight:300;text-transform:uppercase;letter-spacing:.02em;margin:0 0 ${Math.round(dev.h1 * 0.36)}px}
+h1 b{color:#d8f171;font-weight:500}
+p{text-wrap:balance;font-size:${dev.sub}px;line-height:1.4;color:rgba(238,243,239,.76);margin:0;font-weight:300;max-width:${Math.round(dev.out.width * 0.82)}px}
+.shot{position:absolute;left:50%;top:${f.top}px;width:${f.width}px;height:${Math.round(f.width * ratio)}px;transform:translateX(-50%);border-radius:${f.radius}px;overflow:hidden;
+  border:1px solid rgba(238,243,239,.2);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px rgba(216,241,113,.14)}
+.shot img{display:block;width:100%;height:100%}
+</style></head><body><div class="stage"></div><div class="copy"><h1>${s.title}</h1><p>${s.sub}</p></div><div class="shot"><img src="${img}"></div></body></html>`;
+    fs.writeFileSync(path.join(ROOT, 'dist/_gin-store-shot.html'), html);
+    await page.goto(`http://localhost:${PORT}/_gin-store-shot.html`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => document.querySelector('.shot img').complete);
+    const file = path.join(OUT, `${dev.name}-${String(i + 1).padStart(2, '0')}-${s.id}.jpg`);
+    await page.screenshot({ path: file, type: 'jpeg', quality: 92 });
+    console.log('Saved', path.relative(ROOT, file));
+  }
+  await context.close();
+}
+
+try {
+  const raw = {}; // one capture per app size, shared by the pictures made from it
+  for (const dev of DEVICES) { const k = `${dev.app.width}x${dev.app.height}`; raw[k] = raw[k] || await capture(dev); await compose(dev, raw[k]); }
+} finally {
+  fs.rmSync(path.join(ROOT, 'dist/_gin-store-shot.html'), { force: true });
+  await browser.close();
+  server.kill();
+}

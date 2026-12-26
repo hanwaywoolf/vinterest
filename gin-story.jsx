@@ -59,7 +59,7 @@ function GinStoryFlavour({ gin, sc }) {
     <div className="st-mini">{sc.top.map((a, n) => <span key={a.id} className="st-in" style={{ ...ginD(1.6 + n * 0.2), color: a.color }}><GinIcon id={a.id} size={14}/>{a.label} <b>{gin.profile[a.id]}</b></span>)}</div>
     {y && y.score != null && <div className="st-match st-in" style={ginD(3.1)} data-testid="gin-story-match">
       <span className="legend"><i className="l-main"/>this gin <i className="l-cmp"/>your GinDNA</span>
-      <p><b>{y.score}% match.</b> {both ? `You both lean ${both.join(' and ')}.` : `It leads with ${sc.top.slice(0, 2).map((a) => a.label.toLowerCase()).join(' and ')}, which isn't where your ratings point.`}</p></div>}
+      <p><b>{y.score}% match.</b> {both ? `You both lean ${both.join(' and ')}.` : `It leads with ${sc.top.slice(0, 2).map((a) => a.label.toLowerCase()).join(' and ')}${y.score >= 65 ? ', close to the gins you rate highest.' : y.score >= 45 ? ', a step away from what you usually rate highest.' : ", which isn't where your ratings point."}`}</p></div>}
     {gin.note && !y && <p className="st-line st-in" style={ginD(2.2)}>{gin.note}</p>}
     <div className="meta st-in" style={ginD(2.5)}><span className="pill">{sc.sweet}</span></div>
   </>;
