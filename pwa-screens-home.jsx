@@ -151,37 +151,19 @@ function VinnyAnswers({turns,onClose,onLink,style}){ const P=_vinnyPaper(), W=a=
 
 /* Bottles waiting on the user: shelf checks to confirm ("Did you buy it?") and wines they've
    drunk or bought but not scored. Each score sharpens WineDNA and every match. */
-function WaitingOnYou({nav}){ const T=useTheme();
+/* A bottle they checked while shopping: did they buy it? Asked here in one card, since the answer
+   decides whether it joins the path as a bottle to rate (the rest of what's waiting is the path's). */
+function WaitingOnYou({onChange}){ const T=useTheme();
   const [v,setV]=React.useState(0);
-  const {toScore,toAsk}=React.useMemo(()=>WineHistory.pending(),[v]);
-  if(!toScore.length&&!toAsk.length) return null;
-  const ask=toAsk[0];
-  const open=w=>{
-    Handoff.openWine({demo:false,source:'history',view:'rate',wine:w});
-    nav('identified');
-  };
-  return <Card style={{padding:0,overflow:'hidden'}}>
-    <div style={{padding:'12px 14px 8px'}}>
-      <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Waiting on you</div>
-      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:1}}>Every rating sharpens your matches.</div>
+  const ask=React.useMemo(()=>WineHistory.pending().toAsk[0],[v]);
+  if(!ask) return null;
+  const say=yes=>{ WineHistory.setBought(ask.name,ask.vintage,yes); setV(x=>x+1); onChange&&onChange(); };
+  return <Card style={{padding:'12px 14px'}}>
+    <div data-testid="home-ask" style={{fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.45}}>Did you buy the <b>{ask.name}</b>{ask.vintage?` ${ask.vintage}`:''}?</div>
+    <div style={{display:'flex',gap:8,marginTop:8}}>
+      <Btn small primary onClick={()=>say(true)}>Yes, I bought it</Btn>
+      <Btn small onClick={()=>say(false)}>No</Btn>
     </div>
-    {ask&&<div style={{padding:'10px 14px 12px',borderTop:`1px solid ${T.line}`}}>
-      <div style={{fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.45}}>Did you buy the <b>{ask.name}</b>{ask.vintage?` ${ask.vintage}`:''}?</div>
-      <div style={{display:'flex',gap:8,marginTop:8}}>
-        <Btn small primary onClick={()=>{ WineHistory.setBought(ask.name,ask.vintage,true); setV(x=>x+1); }}>Yes, I bought it</Btn>
-        <Btn small onClick={()=>{ WineHistory.setBought(ask.name,ask.vintage,false); setV(x=>x+1); }}>No</Btn>
-      </div>
-    </div>}
-    {toScore.slice(0,3).map(w=>(
-      <div key={w.name+'|'+w.vintage} onClick={()=>open(w)} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
-        <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{WineDNA.shownName(w)}</div>
-          <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{w.bought&&w.scan_intent==='checking'?'Bought':'Tasted'}, not rated yet</div>
-        </div>
-        <span style={{fontSize:13,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,flexShrink:0}}>Rate it →</span>
-      </div>
-    ))}
-    {toScore.length>3&&<div onClick={()=>nav('mywines')} style={{padding:'8px 14px 12px',borderTop:`1px solid ${T.line}`,fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>{toScore.length-3} more in My Wines →</div>}
   </Card>;
 }
 
@@ -248,9 +230,11 @@ function HomeScreen({nav, showPro, isTablet}){
     .slice(0,7)
   ,[sig]);
   // The redesign (Carey, 26 Dec 2026): Home opens on their last bottle, then their own numbers.
-  const last=recentWines[0]||null;
-  const lastMatch=React.useMemo(()=>last?TasteMatch.assess(last,allWines):null,[sig]);
-  const glance=React.useMemo(()=>WineDNA.glance(allWines),[sig]);
+  const [asked,setAsked]=React.useState(0);
+  const path=React.useMemo(()=>LearnNext.path(WineHistory.getAll()),[sig,xpData.total,asked]);
+  const openStep=st=>{ Motion.tick('light');
+    if(st.wine){ Handoff.openWine({demo:false,source:'history',view:'rate',wine:st.wine}); return nav('identified'); }
+    _openLearn(st.item,nav,showPro); };
 
   /* WineDNA at a glance: the types they drink most, and an Explore Next pick for the main one. */
   const dna=React.useMemo(()=>{
@@ -292,40 +276,6 @@ function HomeScreen({nav, showPro, isTablet}){
   </div>;
 
   const cap={fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'};
-  /* The hero: the last bottle they scanned, large, in its own colour: its rating (or its match and
-     Rate it), and one line on how the match did. */
-  const hero=last&&(()=>{ const col=T.lift(colFor(last)), rated=last.rating>0, m=lastMatch, pct=m&&m.pct!=null?m.pct:null;
-    const R=76, sw=3, r=(R-sw)/2, circ=2*Math.PI*r;
-    const line=rated?(m&&m.expected!=null?TasteMatch.ratedLine(m,last.rating):`${ParkerScale.label(last.rating)}. Every rating sharpens your matches.`)
-      :pct!=null?`${m.label}. Likely about ${Math.round(m.expected)} from you.`:'Rate it and your next match gets sharper.';
-    return <div role="button" tabIndex={0} data-testid="home-hero" onClick={()=>openWine(last)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openWine(last); } }}
-      style={{position:'relative',overflow:'hidden',border:`1px solid ${_alpha(col,T.dark?0.55:0.35)}`,background:`radial-gradient(120% 90% at 100% 0%, ${_alpha(col,T.dark?0.34:0.12)}, transparent 62%) ${T.glass}`,padding:'18px 18px 16px',cursor:'pointer',display:'flex',flexDirection:'column',gap:12}}>
-      <div style={cap}>Your last bottle{WineDNA.ago(last.last_scanned||last.scanned_at)?` · ${WineDNA.ago(last.last_scanned||last.scanned_at)}`:''}</div>
-      <div style={{display:'flex',alignItems:'center',gap:14}}>
-        <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:26,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.12,letterSpacing:'-0.02em',display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{WineDNA.shownName(last)}</div>
-          <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:6,lineHeight:1.35}}><Flag wine={last} size={14} style={{marginRight:6}}/>{MyWines.subline(last)}</div>
-        </div>
-        {rated?<RatingDot n={last.rating} size={R}/>
-          :pct!=null?<div data-testid="home-hero-match" style={{position:'relative',width:R,height:R,flexShrink:0}}>
-              <svg width={R} height={R} viewBox={`0 0 ${R} ${R}`} style={{transform:'rotate(-90deg)'}} aria-hidden="true"><circle cx={R/2} cy={R/2} r={r} fill="none" stroke={T.line} strokeWidth={sw}/><circle cx={R/2} cy={R/2} r={r} fill="none" stroke={col} strokeWidth={sw} strokeDasharray={circ} strokeDashoffset={circ*(1-pct/100)}/></svg>
-              <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:C.P,color:T.ink}}><span style={{fontSize:'23px',fontWeight:300,lineHeight:1}}>{pct}%</span><span style={{fontSize:'9px',letterSpacing:'0.14em',marginTop:3,color:T.mid}}>MATCH</span></div>
-            </div>:null}
-      </div>
-      <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.45,borderTop:`1px solid ${T.line}`,paddingTop:11,display:'flex',alignItems:'center',gap:10}}>
-        <span style={{flex:1,minWidth:0}}>{line}</span>
-        {!rated&&<span style={{fontSize:13,color:col,fontFamily:C.P,flexShrink:0,fontWeight:600}}>Rate it →</span>}
-      </div>
-    </div>; })();
-  /* Their own numbers, in one strip. */
-  const stats=glance.bottles>0&&(()=>{ const cells=[[glance.bottles,glance.bottles===1?'Bottle':'Bottles'],glance.avg!=null?[glance.avg,'Average rating']:[glance.rated,'Rated'],[glance.countries,glance.countries===1?'Country':'Countries'],
-      glance.accuracy!=null?[glance.accuracy,'Matches within 5','%']:null].filter(Boolean);
-    return <div role="button" tabIndex={0} data-testid="home-stats" onClick={()=>{ if(dna.types[0]) UserPrefs.openDNA(dna.types[0].key); nav('profile'); }} style={{display:'flex',cursor:'pointer',borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`}}>
-      {cells.map(([n,l,unit],i)=><div key={l} style={{flex:1,minWidth:0,padding:'12px 4px 11px',textAlign:'center',borderLeft:i?`1px solid ${T.line}`:'none'}}>
-        <div style={{fontSize:'28px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.03em'}}><CountUp to={n}/>{unit&&<span style={{fontSize:'14px'}}>{unit}</span>}</div>
-        <div style={{...cap,fontSize:'10.5px',letterSpacing:'0.1em',marginTop:6,lineHeight:1.3}}>{l}</div>
-      </div>)}
-    </div>; })();
   const shelfHead=(title,link,onLink)=><div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',margin:'6px 2px 8px'}}>
     <span style={cap}>{title}</span>
     {link&&<span onClick={onLink} role="button" style={{fontSize:14,fontWeight:600,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer'}}>{link}</span>}
@@ -336,40 +286,44 @@ function HomeScreen({nav, showPro, isTablet}){
   const doNext=<>
         <UpdateOffer/>
         <WrappedOffer nav={nav} wines={allWines}/>
-        <WaitingOnYou nav={nav}/>
         {Sync.offerBackup(allWines)&&<BackupOffer nav={nav} count={allWines.length}/>}
 
-        {/* Up next: one clear thing to do, two more under it */}
-        {next.primary&&<div>
-          <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,margin:'4px 2px 8px'}}>Up next</div>
-          <div role="button" onClick={()=>_openLearn(next.primary,nav,showPro)} style={T.dark?{background:_alpha(glow,0.16),border:`1px solid ${_alpha(glow,0.4)}`,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer',boxShadow:`0 0 36px ${_alpha(glow,0.18)}`}:{background:C.crDeep,borderRadius:16,padding:16,display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
-            <div style={{width:46,height:46,borderRadius:12,background:T.dark?_alpha(glow,0.28):'rgba(255,255,255,0.14)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={next.primary.icon||'book'} sz={21} col={T.dark?glow:'#fff'}/></div>
-            <div style={{flex:1,minWidth:0}}>
-              {next.primary.progress&&<div style={{fontSize:12,fontWeight:600,color:T.dark?'rgba(255,255,255,0.5)':'rgba(255,255,255,0.72)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>{next.primary.progress}</div>}
-              <div style={{fontSize:17,fontWeight:700,color:'#fff',fontFamily:C.P,lineHeight:1.3}}>{next.primary.title}</div>
-              <div style={{fontSize:14,color:T.dark?'rgba(255,255,255,0.6)':'rgba(255,255,255,0.78)',fontFamily:C.P,lineHeight:1.4,marginTop:3}}>{next.primary.why}</div>
+        <WaitingOnYou onChange={()=>setAsked(x=>x+1)}/>
+        {/* The path (direction C): everything worth doing next as steps towards their next level. */}
+        {path.steps.length>0&&<div data-testid="home-path">
+          <div style={{...cap,margin:'2px 2px 12px'}}>Up next</div>
+          {path.steps.map((st,i)=>{ const first=i===0, col=T.lift({rate:C.cr,quiz:T.dark?'#FFFFFF':C.ink,read:'#B8860B',scan:C.cr}[st.kind]||C.cr), lab={rate:'Rate',quiz:'Quiz',read:'Read',scan:'Scan'}[st.kind];
+            return <div key={st.key} role="button" tabIndex={0} data-testid="path-step" data-kind={st.kind} onClick={()=>openStep(st)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openStep(st); } }}
+              style={{display:'flex',gap:14,position:'relative',paddingBottom:20,cursor:'pointer'}}>
+              <div aria-hidden="true" style={{position:'absolute',left:14,top:30,bottom:0,width:1.5,background:T.line}}/>
+              <div aria-hidden="true" style={{width:30,height:30,borderRadius:15,border:`1.5px ${st.kind==='rate'?'dashed':'solid'} ${col}`,background:first?col:T.bg,color:first?inkOn(col):col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',fontWeight:500,fontFamily:C.P,flexShrink:0,position:'relative'}}>{i+1}</div>
+              <div style={{flex:1,minWidth:0,paddingTop:2}}>
+                <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline'}}>
+                  <span style={{...cap,color:col}}>{lab}</span>
+                  {st.meta&&<span style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{st.meta}</span>}
+                </div>
+                <div style={{fontSize:first?20:16,fontWeight:first?300:500,color:T.ink,fontFamily:C.P,lineHeight:1.22,marginTop:2}}>{st.title}</div>
+                {st.why&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:2,...clamp2}}>{st.why}</div>}
+                {first&&<div style={{marginTop:10}}><Btn primary small>{lab} now</Btn></div>}
+              </div>
+            </div>; })}
+          {/* Where the path leads: their next level. */}
+          <div data-testid="path-goal" role="button" tabIndex={0} onClick={()=>nav('learn')} style={{display:'flex',gap:14,cursor:'pointer'}}>
+            <div aria-hidden="true" style={{width:30,height:30,borderRadius:15,border:`1.5px solid ${T.green}`,color:T.green,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'13px',flexShrink:0}}>★</div>
+            <div style={{flex:1,minWidth:0,paddingTop:2}}>
+              <span style={{...cap,color:T.green}}>{nx?'Next level':'Top level'}</span>
+              <div style={{fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22,marginTop:2}}>{nx?nx.name:lv.name}</div>
+              <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2}}>{nx?`${(nx.min-xpData.total).toLocaleString()} XP to go. Every rating, quiz and read counts.`:'You\'ve reached the top. Keep your answers fresh.'}</div>
             </div>
-            <Icon n="chevron" sz={14} col="rgba(255,255,255,0.55)"/>
-          </div>
-          {next.more.length>0&&<Card style={{padding:0,overflow:'hidden',marginTop:8}}>
-            {next.more.map((m,i)=><div key={m.key} style={i===0?{marginTop:-1}:null}>{row(m.key,m.icon||'book',C.cr,m.title,m.why,()=>_openLearn(m,nav,showPro))}</div>)}
-          </Card>}
-        </div>}
-
-        {/* Written for you: the next unread pieces, a cover each */}
-        {shelf.length>0&&<div>
-          {shelfHead('Written for you','All →',()=>nav('learn'))}
-          <div className="home-shelf" data-testid="home-written" style={shelfRow}>
-            {shelf.map(st=><ShelfCover key={st.id} stub={st} n={shelf.length} because={ContentEngine.because(st,allWines)} locked={ContentEngine.stubLocked(st)} onOpen={()=>_openLearn({kind:'article',stub:st},nav,showPro)}/>)}
           </div>
         </div>}
   </>;
   const done=<>
         {/* Recently scanned: the bottles before the last one, a card each */}
-        {recentWines.length>1&&<div>
+        {recentWines.length>0&&<div>
           {shelfHead('Recently scanned','All →',()=>nav('mywines'))}
           <div className="home-shelf" data-testid="home-recent" style={shelfRow}>
-            {recentWines.slice(1).map((w,i)=>{ const col=T.lift(colFor(w)); return <div key={i} role="button" tabIndex={0} data-testid="home-bottle" onClick={()=>openWine(w)}
+            {recentWines.map((w,i)=>{ const col=T.lift(colFor(w)); return <div key={i} role="button" tabIndex={0} data-testid="home-bottle" onClick={()=>openWine(w)}
               style={{flex:'0 0 132px',scrollSnapAlign:'start',scrollMarginLeft:20,border:`1px solid ${T.line}`,borderTop:`2px solid ${col}`,background:T.glass,padding:'12px 12px 12px',display:'flex',flexDirection:'column',gap:8,cursor:'pointer',boxSizing:'border-box',minHeight:150}}>
               {w.rating>0?<RatingDot n={w.rating} size={44}/>
                 :<div style={{width:44,height:44,borderRadius:22,border:`1.5px dashed ${_alpha(col,0.7)}`,display:'flex',alignItems:'center',justifyContent:'center',color:col,fontSize:'20px',fontFamily:C.P,fontWeight:300,flexShrink:0}}>+</div>}
@@ -405,22 +359,6 @@ function HomeScreen({nav, showPro, isTablet}){
           {row('script','message',C.cr,`Your ${(WineDNA.NOUNS[t0.key]||['wine'])[0]} sommelier script`,'What to say when you order',()=>{ UserPrefs.openDNA(t0.key,'scripts'); nav('profile'); })}
         </Card>; })()}
 
-        {/* Your knowledge: level and XP, and the Mastery teaser (the full map is Pro) */}
-        <Card style={{padding:0,overflow:'hidden'}}>
-          <div onClick={()=>nav('learn')} role="button" style={{padding:14,cursor:'pointer',display:'flex',flexDirection:'column',gap:8}}>
-          <div style={{display:'flex',alignItems:'center',gap:8}}>
-            <span style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,flex:1}}>{lv.badge} {lv.name}</span>
-            <span data-testid="home-xp" onClick={e=>{ e.stopPropagation(); try{ window.dispatchEvent(new Event('vinterest:xp-overlay')); }catch(err){} }} style={{fontSize:13,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>{xpData.total} XP{nx?` · ${nx.min-xpData.total} to ${nx.name}`:''}</span>
-          </div>
-          <Prog val={pg} h={5} col={T.lift(C.cr)}/>
-          {knowledge&&<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.45}}>
-            Wine knowledge {knowledge.overall}%{knowledge.strongest?<> · strongest in <b>{knowledge.strongest.label}</b></>:null}{knowledge.gap?<> · biggest gap <b>{knowledge.gap.label}</b></>:null}
-          </div>}
-          </div>
-          {/* Mastery is Pro: said on its own row, so the card above never opens a paywall by surprise. */}
-          {knowledge&&row('mastery','trophy',C.cr,'Your Mastery map','Every wine type, region, grape and skill, as a shape',()=>isPro?nav('mastery-map'):showPro('mastery-map'),
-            isPro?<Icon n="chevron" sz={13} col={T.mid}/>:<ProBadge/>)}
-        </Card>
   </>;
   const cell=x=><div style={{display:'flex',flexDirection:'column',gap:12,minWidth:0}}>{x}</div>;
   return(
@@ -465,8 +403,32 @@ function HomeScreen({nav, showPro, isTablet}){
       <div style={{flex:1,overflowY:'auto',overscrollBehavior:'none',WebkitOverflowScrolling:'touch'}}>
       <div data-rise="" style={{padding:'10px 20px 8px',display:'flex',flexDirection:'column',gap:12}}>
 
-        {hero}
-        {stats}
+        {/* It opens on a sentence: what's waiting, said plainly (LearnNext.path). */}
+        {allWines.length>0&&<div data-testid="home-headline">
+          <h2 style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em'}}>{path.headline}</h2>
+          {path.steps.length>0&&nx&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8,lineHeight:1.4}}>{LearnNext._num(path.steps.length)} step{path.steps.length===1?'':'s'} below, on the way to {nx.name}.</div>}
+        </div>}
+        {/* Where they stand: level, XP to the next and their Mastery, in one card. */}
+        {allWines.length>0&&<Card style={{padding:14}}>
+          <div onClick={()=>nav('learn')} role="button" data-testid="home-level" style={{cursor:'pointer'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}>
+              <span style={cap}>{lv.name}</span>
+              {nx&&<span style={{...cap,color:T.green}}>{nx.name}</span>}
+            </div>
+            <div style={{position:'relative',height:4,background:T.line,marginTop:8}}>
+              <div data-grow="" style={{position:'absolute',left:0,top:0,bottom:0,width:`${Math.round(pg*100)}%`,background:T.ink}}/>
+              <div aria-hidden="true" style={{position:'absolute',right:0,top:-4,width:12,height:12,borderRadius:6,border:`1.5px solid ${T.green}`,background:T.bg,boxSizing:'border-box'}}/>
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',gap:10,fontSize:13,color:T.mid,fontFamily:C.P,marginTop:8}}>
+              <span data-testid="home-xp" onClick={e=>{ e.stopPropagation(); try{ window.dispatchEvent(new Event('vinterest:xp-overlay')); }catch(err){} }} style={{cursor:'pointer'}}><CountUp to={xpData.total} format={v=>Math.round(v).toLocaleString()}/> XP</span>
+              <span>{nx?`${(nx.min-xpData.total).toLocaleString()} to go`:''}{knowledge?`${nx?' · ':''}Wine knowledge ${knowledge.overall}%`:''}</span>
+            </div>
+          </div>
+          {knowledge&&<div role="button" data-testid="home-mastery" onClick={()=>isPro?nav('mastery-map'):showPro('mastery-map')} style={{display:'flex',alignItems:'center',gap:8,marginTop:12,paddingTop:11,borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+            <span style={{flex:1,minWidth:0,fontSize:14,color:T.ink,fontFamily:C.P}}>Your Mastery map{knowledge.gap?<span style={{color:T.mid}}> · biggest gap {knowledge.gap.label}</span>:null}</span>
+            {isPro?<Icon n="chevron" sz={13} col={T.mid}/>:<ProBadge/>}
+          </div>}
+        </Card>}
         {wide&&allWines.length>=3?<WideColumns gap={16}>{cell(doNext)}{cell(done)}</WideColumns>:<>{doNext}{done}</>}
 
         <div style={{height:8}}/>

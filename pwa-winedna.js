@@ -414,7 +414,10 @@ const WineDNA = {
     const price=lv.money&&B.price&&B.price.length>=2?`${lv.money.split(':')[0]}: ${B.price[0].name.toLowerCase()} averages ${B.price[0].avg}, ${B.price[B.price.length-1].name.toLowerCase()} ${B.price[B.price.length-1].avg}.`:lv.money;
     const age=lv.age?`${lv.age.split(':')[0]}${B.age&&B.age.length>=2?`: ${B.age[0].name.toLowerCase()} averages ${B.age[0].avg}, ${B.age[B.age.length-1].name.toLowerCase()} ${B.age[B.age.length-1].avg}.`:'.'}`:null;
     const where=say('Where',B.where,hi=>`You rate the ${L} you have at ${hi.name} highest`);
-    return {usual:lv.usual,n:lv.n,named,price,age,where};
+    // Each lift or drag as a finding, said in a few words (WineDNA's How we know reads as findings).
+    let up=0, down=0;
+    named.forEach(x=>{ x.title=x.lift>0?(up++===0?`${x.name} lifts you most`:`${x.name} lifts your ${L}`):(down++===0?`${x.name} holds you back`:`${x.name} drags too`); });
+    return {usual:lv.usual,n:lv.n,named,price,age,where,priceBands:(B.price||[]).map(b=>({name:b.name,avg:b.avg}))};
   },
 
   /* What's thin: the one line saying what would sharpen this tab most, or null once it's strong.

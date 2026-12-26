@@ -92,7 +92,37 @@ const LearnNext = {
     const g=Guides.queue()[0];
     if(g) out.push({kind:'guide',key:'guide:'+g.id,guide:g.id,icon:g.iconName||'book',title:g.title,why:`Wine Skills · ${Guides.group(g.group).label}`,progress:`${g.readTime} read`});
     if(onRamp&&this._seasoned(wines)) out.push(onRamp);
-    return {primary:out[0]||null,more:out.slice(1,3),unread};
+    return {primary:out[0]||null,more:out.slice(1,3),unread,all:out};
+  },
+  /* Home as one path (Carey, 26 Dec 2026, direction C of three mockups: Up next, Written for you and
+     progress were three sections saying one thing). Everything worth doing next, in order, as steps
+     towards their next level: the bottles waiting for a rating (WineHistory.pending, two at most),
+     then what home() already ranks (the refresher, the gap, the next piece, the guide), then more
+     unread pieces, PATH_MAX (7) in all. `headline` says the first of it in a sentence. Each step:
+     {kind: rate|quiz|read|scan, key, title, why, meta, item | wine}. No XP is promised per step:
+     what a step earns depends on the answers given. */
+  PATH_MAX:7, PATH_RATE:2,
+  _num(n){ return ['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][n]||String(n); },
+  path(wines){
+    wines=wines||WineHistory.getAll();
+    const h=this.home(wines), steps=[], seen={};
+    const add=x=>{ if(x&&!seen[x.key]&&steps.length<this.PATH_MAX){ seen[x.key]=1; steps.push(x); } };
+    let pend={toScore:[],toAsk:[]}; if(wines.length){ try{ pend=WineHistory.pending(); }catch(e){} }
+    const waiting=pend.toScore.map(w=>[w,false]); // a shelf check not yet answered is Home's own question
+    waiting.slice(0,this.PATH_RATE).forEach(([w,ask])=>{
+      let why=ask?'Saved for later. Did you open it?':'Waiting for your rating.';
+      try{ const m=TasteMatch.assess(w,wines); if(!ask&&m&&m.expected!=null) why=`Your other ${(WineDNA.NOUNS[TasteMatch._typeKey(w)]||['wine','wines'])[1]} say about ${Math.round(m.expected)}.`; }catch(e){}
+      add({kind:'rate',key:'rate:'+w.name+'|'+w.vintage,title:WineDNA.nameYear(w),why,meta:WineDNA.ago(w.last_scanned||w.scanned_at),wine:w});
+    });
+    const KIND={article:'read',onramp:'read',guide:'read',scan:'scan',match:'rate'};
+    const step=it=>({kind:KIND[it.kind]||'quiz',key:it.key,title:it.title,why:it.why,meta:it.kind==='article'&&it.stub?it.stub.readTime:(KIND[it.kind]==='read'?(it.progress||''):(KIND[it.kind]?'':'5 questions')),item:it});
+    h.all.forEach(it=>add(step(it)));
+    h.unread.slice(0,3).forEach(st=>add(step({kind:'article',key:'article:'+st.id,stub:st,title:st.title,why:ContentEngine.because(st,wines)})));
+    const fade=steps.find(x=>/^refresh:/.test(x.key)), n=waiting.length;
+    const rate=n?`${this._num(Math.min(n,10))} bottle${n===1?'':'s'} to rate`:'';
+    const slip=fade?`${fade.key.slice(8)} is slipping`:'';
+    const headline=rate&&slip?`${rate}, and ${slip}.`:rate?`${rate}.`:slip?`${slip}.`:steps[0]?({read:'Something to read, written for you.',quiz:'A quick quiz is next.',rate:'A few ratings unlock your match.',scan:'It starts with one bottle.'}[steps[0].kind]):'You\'re all caught up.';
+    return {headline,steps,waiting:n};
   },
   /* Rated at least TasteMatch.MIN_SCORED wines of one type: their match is live, so they're not a beginner here. */
   _seasoned(wines){

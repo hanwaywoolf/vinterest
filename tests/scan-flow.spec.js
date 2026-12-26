@@ -252,12 +252,11 @@ test('Home asks about old shelf checks and lists unrated bottles', async ({ cont
   }, [old, PRIORAT]);
   await page.reload();
   const root = page.locator('#root');
-  await expect(root).toContainText('Waiting on you');
   await expect(root).toContainText('Did you buy the Clos Test Priorat');
   await root.getByText('Yes, I bought it').click();
   await expect(root).not.toContainText('Did you buy the');
   expect((await history(page)).find((w) => w.name === 'Clos Test Priorat').bought).toBe(true);
-  await root.getByText('Tasted Test').click();
+  await root.getByTestId('path-step').filter({ hasText: 'Tasted Test' }).click();
   await expect(root).toContainText('How was it?');
 });
 

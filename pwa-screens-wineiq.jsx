@@ -317,30 +317,38 @@ function DnaFlavourPills({t}){ const T=useTheme();
    listed: Your rules picks from the same list, and the written summary says it in sentences. */
 function DnaMoves({t}){ const T=useTheme();
   const P=WineDNA.patterns(t); if(!P||(!P.named.length&&!P.price&&!P.age&&!P.where)) return null;
-  const L=t.label.toLowerCase(), col=t.col;
-  const head=x=><div style={{fontSize:12,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase'}}>{x}</div>;
-  const row=x=>{ const good=x.lift>0, ex=(x.examples||[]).slice(0,1).map(w=>`${w.name} (${w.rating})`).join('');
-    return <div key={x.kind+x.name} style={{display:'flex',alignItems:'center',gap:10}}>
-      <span style={{width:40,textAlign:'right',fontSize:17,fontWeight:800,color:good?T.green:T.tone.bad,fontFamily:C.P,flexShrink:0}}>{good?'+':'−'}{Math.abs(Math.round(x.lift))||1}</span>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{display:'flex',alignItems:'center',gap:6,fontSize:14,fontWeight:700,color:T.ink,fontFamily:C.P}}>{x.kind==='Region'&&<Flag region={x.name} size={14}/>}<span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{x.name}</span></div>
-        <div style={{fontSize:12,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{WineDNA.noun(t.key,x.count)}, average rating {x.avg}{x.also?` · the same bottles as ${x.also}`:ex?` · ${good?'best':'lowest'}: ${ex}`:''}</div>
-      </div>
-    </div>; };
-  const line=(label,text)=>text&&<div style={{display:'flex',flexDirection:'column',gap:4}}>{head(label)}<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{text}</div></div>;
-  return <div data-testid="dna-moves" style={{background:T.glass,border:`1px solid ${T.line}`,borderRadius:16,padding:14,display:'flex',flexDirection:'column',gap:14}}>
-    {/* The average first and large: every + and − below is measured against it. */}
-    <div style={{display:'flex',alignItems:'center',gap:14,padding:'10px 12px',borderRadius:12,background:_alpha(col,T.dark?0.14:0.08)}}>
-      <span data-testid="dna-avg" style={{fontSize:34,fontWeight:800,color:T.ink,fontFamily:C.P,lineHeight:1}}><CountUp to={P.usual}/></span>
-      <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.45}}><b style={{color:T.ink}}>Your average rating for {L}</b>, from {WineDNA.noun(t.key,P.n)}. Every + and − below is points above or below it.</div>
+  const L=t.label.toLowerCase(), one=(WineDNA.NOUNS[t.key]||['wine'])[0];
+  // Findings, each a big figure beside a sentence (Carey, 26 Dec 2026, direction C: the boxes of small
+  // rows read as low fidelity): the lift or drag in points, what it is, the evidence, and the bottles.
+  const big={flex:'0 0 70px',fontSize:'42px',fontWeight:200,lineHeight:0.95,letterSpacing:'-0.03em',fontFamily:C.P};
+  const finding=(key,fig,col,title,body,foot)=><div key={key} data-testid="dna-finding" style={{borderTop:`1px solid ${T.line}`,padding:'14px 0',display:'flex',gap:12}}>
+    <div style={{...big,color:col}}>{fig}</div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22}}>{title}</div>
+      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:3}}>{body}</div>
+      {foot&&<div style={{display:'flex',gap:6,alignItems:'center',marginTop:9,minWidth:0}}>{foot}</div>}
     </div>
-    {P.named.length>0&&<div style={{display:'flex',flexDirection:'column',gap:9}}>
-      {head('Grapes, regions and producers')}
-      {P.named.map(row)}
-    </div>}
-    {line('Price',P.price)}
-    {line('Age',P.age)}
-    {line('Where you had it',P.where)}
+  </div>;
+  const row=x=>{ const good=x.lift>0, ex=(x.examples||[]).filter(w=>w.rating>0).slice(0,3);
+    return finding(x.kind+x.name,`${good?'+':'−'}${Math.abs(Math.round(x.lift))||1}`,good?T.green:T.tone.bad,
+      <span style={{display:'inline-flex',alignItems:'center',gap:6}}>{x.kind==='Region'&&<Flag region={x.name} size={15}/>}{x.title}</span>,
+      `${WineDNA.noun(t.key,x.count)}, average rating ${x.avg}${x.also?` · the same bottles as ${x.also}`:''}`,
+      ex.length>0&&<>{ex.map((w,i)=><RatingDot key={i} n={w.rating} size={30}/>)}<span style={{fontSize:13,color:T.mid,fontFamily:C.P,marginLeft:4,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{ex.map(w=>w.name).join(', ')}</span></>); };
+  const bands=P.priceBands||[], lo=bands.length?Math.min(...bands.map(b=>b.avg)):0, hi=bands.length?Math.max(...bands.map(b=>b.avg)):0;
+  const said=txt=>{ const i=String(txt).indexOf(':'); return i>0?[txt.slice(0,i),txt.slice(i+1).trim().replace(/^./,c=>c.toUpperCase())]:[txt,'']; };
+  return <div data-testid="dna-moves" style={{display:'flex',flexDirection:'column'}}>
+    <div style={{display:'flex',alignItems:'baseline',gap:12,paddingBottom:14}}>
+      <span data-testid="dna-avg" style={{fontSize:'68px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:0.9,letterSpacing:'-0.04em'}}><CountUp to={P.usual}/></span>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.2}}>Your average rating for {L}.</div>
+        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>From {WineDNA.noun(t.key,P.n)}. Every + and − below is points above or below it.</div>
+      </div>
+    </div>
+    {P.named.map(row)}
+    {P.price&&finding('price',hi||'£',T.ink,said(P.price)[0],said(P.price)[1]||`From the ${L} you have a price for.`,
+      bands.length>1&&<div aria-hidden="true" style={{flex:1,display:'flex',gap:3,alignItems:'flex-end',height:28}}>{bands.map((b,i)=><div key={i} style={{flex:1,height:`${hi>lo?30+70*(b.avg-lo)/(hi-lo):100}%`,background:b.avg===hi?T.ink:T.line}}/>)}</div>)}
+    {P.age&&finding('age','◷',T.mid,said(P.age)[0],said(P.age)[1]||`From the vintages of your rated ${L}.`)}
+    {P.where&&finding('where','⌂',T.mid,said(P.where)[0],said(P.where)[1]||`From where you said you had each ${one}.`)}
   </div>;
 }
 /* How Well We Know You as a target (TasteMatch.calibration): a dot per scored wine, as far from
