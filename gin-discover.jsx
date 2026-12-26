@@ -8,7 +8,9 @@ function GinDiscover({ go, ui, setUi }) {
   const seeds = [...new Map([...loved, ...shelf].map((g) => [g.id, g])).values()].slice(0, 6);
   const seed = GinCatalogue.get(ui.seed) || seeds[0] || GinCatalogue.get('hendricks');
   const [asking, setAsking] = React.useState(false);
-  const forYou = pal ? GinMatch.forPalate(pal, GinCatalogue.all(), owned, 8) : [], listed = new Set(forYou.map((x) => x.gin.id));
+  // For you: gins to try, so never one already rated (Home's rule too).
+  const tried = new Set([...owned, ...GinShelf.rated().map((r) => r.gin.id)]);
+  const forYou = pal ? GinMatch.forPalate(pal, GinCatalogue.all(), tried, 8) : [], listed = new Set(forYou.map((x) => x.gin.id));
   const roundOut = GinMatch.complements(shelf, GinCatalogue.all(), pal, 12, true).filter((c) => !listed.has(c.gin.id)).slice(0, 5);
   const [all, setAll] = React.useState(false);
   const flavour = ui.flavour, style = ui.style && ui.style !== 'All' ? ui.style : null, q = ui.query.trim();
@@ -32,7 +34,7 @@ function GinDiscover({ go, ui, setUi }) {
       {list.length ? <div className="grid">{list.map((g) => <GinTile key={g.id} gin={g} go={go}/>)}</div> : <p className="muted pad">No gins match that yet.</p>}
       {q.length > 2 && <button className="ask" data-testid="gin-ask" disabled={asking} onClick={ask}>{asking ? <><span className="spinner sm"/> Asking…</> : <><b>Can't see it?</b> Ask Ginterest to find “{q}”</>}</button>}
     </GinSection> : <><div className="cols"><div className="col">
-      <GinSection title={seeds.length ? 'Similar to a gin you own' : "Similar to Hendrick's"} testid="gin-like" lede={seeds.length ? 'Tap a bottle from your shelf to see the gins that taste most like it.' : "The gins that taste most like Hendrick's. Add gins to your shelf to pick your own."}>
+      <GinSection title={seeds.length ? 'Similar to a gin you own' : "An example: similar to Hendrick's"} testid="gin-like" lede={seeds.length ? 'Tap a bottle from your shelf to see the gins that taste most like it.' : "Our CEO's favourite gin is Hendrick's. Here's an example of what you can expect when you scan your first gin: the gins that taste most like it."}>
         {seeds.length > 0 && <GinShelfBoard gins={seeds} on={seed.id} onPick={(g) => setUi({ seed: g.id })} size={0.3} testid="gin-seeds"/>}
         <p className="seed-name" data-testid="gin-seed-name">Closest to <b>{seed.name}</b></p>
         {/* A new row whenever the gin picked or its neighbours change, so it starts at the closest one. Otherwise the row

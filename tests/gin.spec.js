@@ -45,6 +45,7 @@ test('Home opens with the logo, the shelf of five, and a card for each tab, with
   await expect(page.getByTestId('gin-hero-bottles')).toHaveAttribute('data-moves', 'yes');
   await expect(page.getByTestId('gin-home-dna')).toContainText('Rate 3 more gins');
   await expect(page.getByTestId('gin-home-level')).toContainText('Curious');
+  await page.evaluate(() => { location.hash = '#/discover'; }); await page.waitForSelector('[data-testid=gin-row]');
   // A row's thumbnail shows the whole bottle inside its box, never a cropped piece, and centred (a short bottle has no empty space above it).
   const thumbs = await page.evaluate(() => [...document.querySelectorAll('[data-testid=gin-row] .row-art')].map((box) => { const b = box.getBoundingClientRect(), s = box.querySelector('svg').getBoundingClientRect(); return s.top >= b.top - 0.5 && s.bottom <= b.bottom + 0.5 && s.left >= b.left - 0.5 && s.right <= b.right + 0.5 && s.height > 55 && Math.abs((s.top + s.bottom) / 2 - (b.top + b.bottom) / 2) < 1.5; }));
   expect(thumbs.length).toBeGreaterThan(0); expect(thumbs.every(Boolean)).toBe(true);
@@ -649,7 +650,7 @@ test('a rating goes to a tenth: a star for the whole number, then − and + a te
   await stars.getByRole('radio', { name: '1 star' }).click(); await expect(page.getByRole('button', { name: 'A tenth lower' })).toBeDisabled();
   await page.evaluate(() => { GinShelf.rate('hendricks', 4.26); });
   expect(await page.evaluate(() => GinShelf.rating('hendricks').stars)).toBe(4.3);
-  await page.goto('http://localhost:4173/gin/#/shelf'); await page.getByTestId('gin-shelf-list').click({ trial: true }).catch(() => {});
+  await page.goto('http://localhost:4173/gin/#/shelf'); await expect(page.getByTestId('gin-shelf-screen')).toBeVisible();
   expect(real(errors)).toEqual([]);
 });
 
@@ -662,6 +663,10 @@ test('Your shelf has its own tab: from Home too, as shelves or a list, in three 
   await expect(page.getByTestId('gin-shelf-row')).toHaveCount(2);
   await expect(page.getByTestId('gin-shelf-boards')).toContainText('4.7 ★');
   // The list, top rated first, then by name; the choice is kept.
+  // The bottles come first: no scan buttons here (scanning has its tab), and how they are shown is behind one button.
+  await expect(page.getByTestId('gin-shelf-screen').getByRole('button', { name: /scan/i })).toHaveCount(0);
+  await expect(page.getByTestId('gin-shelf-tools-panel')).toHaveCount(0);
+  await page.getByTestId('gin-shelf-tools').click(); await expect(page.getByTestId('gin-shelf-tools')).toHaveText('Done');
   await page.getByTestId('gin-shelf-list').click(); await page.getByTestId('gin-shelf-rated').click();
   const names = () => page.getByTestId('gin-shelf-list').last().locator('.row-name').allTextContents().then((a) => a.map((t) => t.replace(/Shelf$/, '').trim()));
   expect((await names()).slice(0, 3)).toEqual(['Roku', "Hendrick's", 'Tanqueray London Dry'].map((n) => expect.stringContaining(n.split(' ')[0])));
@@ -669,7 +674,7 @@ test('Your shelf has its own tab: from Home too, as shelves or a list, in three 
   await page.getByTestId('gin-shelf-name').click();
   const az = await names(); expect([...az].sort((a, b) => a.localeCompare(b))).toEqual(az);
   await page.reload();
-  await expect(page.locator('[data-testid=gin-row]')).toHaveCount(5); await expect(page.getByTestId('gin-shelf-name')).toHaveClass(/on/);
+  await expect(page.locator('[data-testid=gin-row]')).toHaveCount(5); await page.getByTestId('gin-shelf-tools').click(); await expect(page.getByTestId('gin-shelf-name')).toHaveClass(/on/); await page.getByTestId('gin-shelf-tools').click();
   // A bottle opens its gin; GinDNA has the same door at the top, and its three things to do are "Your Ginsights".
   await page.locator('[data-testid=gin-row]').first().click(); await expect(page).toHaveURL(/#\/gin\//);
   // The Shelf tab is always a tap away, and GinDNA (with "Your Ginsights") opens from it.
@@ -795,28 +800,75 @@ test('before anything else, the drinker says they are of legal drinking age, onc
   expect(real(errors)).toEqual([]);
 });
 
-test('Home: someone new gets three steps and one thing to do; someone with ratings gets their best match, and each list once', async ({ page }) => {
+test('Home is the next best thing to do, for where the drinker is, and never a gin they have already rated', async ({ page }) => {
+  const at = async (state, seen) => { await page.evaluate(([s, d]) => { localStorage.clear(); if (s) localStorage.setItem('gin_state_v1', JSON.stringify(s)); if (d) localStorage.setItem('gin_dna_seen', '1'); }, [state, seen]); await page.goto('http://localhost:4173/gin/'); await page.reload(); await page.waitForSelector('[data-testid=gin-home]'); return page.getByTestId('gin-home').getAttribute('data-next'); };
   let { errors } = await open(page);
+  // Someone new: three steps and one thing to do, said once (the tab bar's own scan button aside).
+  expect(await page.getByTestId('gin-home').getAttribute('data-next')).toBe('first');
   await expect(page.getByTestId('gin-steps').locator('li')).toHaveCount(3);
   await expect(page.getByTestId('gin-free-line')).toHaveText(/Free to start: 10 scans a month and 8 bottles/);
-  await expect(page.getByTestId('gin-hero').getByRole('button', { name: 'Scan a gin' })).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Scan a gin' })).toHaveCount(1); // not repeated down the page
-  await expect(page.getByTestId('gin-home-bar')).toContainText('Scan the gin list');
-  await page.getByTestId('gin-home-bar').click(); await expect(page.getByTestId('gin-mode-menu')).toHaveAttribute('aria-selected', 'true');
-  // With ratings: the best match leads, and no gin is listed twice.
-  await page.evaluate((s) => localStorage.setItem('gin_state_v1', JSON.stringify(s)), stateOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku'], { hendricks: 5, tanqueray: 2, 'malfy-limone': 4, roku: 5 }));
+  await expect(page.getByTestId('gin-home').getByRole('button', { name: 'Scan a gin' })).toHaveCount(1);
+  // Bottles but too few stars: rate them, right there, and each star counts down.
+  expect(await at(stateOf(['hendricks', 'tanqueray', 'roku']))).toBe('rate');
+  await expect(page.getByTestId('gin-hero')).toContainText('Rate 3 more gins'); await expect(page.getByTestId('gin-home-rate').locator('.rate-row')).toHaveCount(3);
+  await expect(page.getByTestId('gin-hero').getByRole('button', { name: /scan/i })).toHaveCount(0); // the tab bar has it
+  await page.getByTestId('gin-home-rate').getByRole('radio', { name: '4 stars' }).first().click();
+  await expect(page.getByTestId('gin-hero')).toContainText('Rate 2 more gins');
+  // Enough stars and the GinDNA not yet opened: meet it. Opening it is what moves Home on.
+  const rated = { hendricks: 5, tanqueray: 2, 'malfy-limone': 4, roku: 5 };
+  expect(await at(stateOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku'], rated))).toBe('dna');
+  await expect(page.getByTestId('gin-hero')).toContainText('your GinDNA is ready'); await expect(page.getByTestId('gin-home-dna')).toHaveCount(0); // not twice
+  await page.getByTestId('gin-hero-dna').click(); await expect(page.getByTestId('gin-rules')).toBeVisible();
   await page.goto('http://localhost:4173/gin/'); await page.reload();
-  await expect(page.getByTestId('gin-steps')).toHaveCount(0);
-  await expect(page.getByTestId('gin-hero')).toContainText('Your best match right now'); await expect(page.getByTestId('gin-hero-match')).toHaveText(/\d+% match for your taste/);
-  const best = await page.getByTestId('gin-hero').locator('h1').innerText();
-  const listed = await page.getByTestId('gin-home-foryou').locator('.row-name').allInnerTexts();
-  expect(listed.length).toBe(3); expect(new Set(listed).size).toBe(3); expect(listed.map((n) => n.toUpperCase())).not.toContain(best.toUpperCase());
-  await expect(page.getByTestId('gin-home-foryou').locator('.score i').first()).toHaveText('match');
-  await expect(page.getByTestId('gin-home-level')).toContainText('next:');
-  await page.getByTestId('gin-hero-see').click(); await expect(page.getByTestId('gin-detail')).toBeVisible();
+  expect(await page.getByTestId('gin-home').getAttribute('data-next')).toBe('learn');
+  // A GinDNA and no bottles: one photo of the shelf. Bottles without stars: rate those.
+  expect(await at(stateOf([], rated), true)).toBe('shelf'); await page.getByTestId('gin-hero-shelf').click(); await expect(page.getByTestId('gin-mode-shelf')).toHaveAttribute('aria-selected', 'true');
+  expect(await at(stateOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku', 'plymouth'], rated), true)).toBe('unrated');
+  await expect(page.getByTestId('gin-home-rate').locator('.rate-row')).toHaveCount(1); await expect(page.getByTestId('gin-home-rate')).toContainText('Plymouth');
+  // Everything done: learn. GinDNA is right under the hero, since it has no tab of its own.
+  expect(await at(stateOf(['hendricks', 'tanqueray', 'malfy-limone', 'roku'], rated), true)).toBe('learn');
+  await expect(page.getByTestId('gin-hero')).toContainText('Up next'); await expect(page.getByTestId('gin-home-level')).toHaveCount(0); // Learn isn't said twice
+  const order = await page.evaluate(() => [...document.querySelectorAll('[data-testid=gin-hero], [data-testid=gin-home-dna], [data-testid=gin-home-bar], [data-testid=gin-home-foryou]')].map((e) => e.dataset.testid));
+  expect(order.slice(0, 2)).toEqual(['gin-hero', 'gin-home-dna']); await expect(page.getByTestId('gin-home-dna')).toContainText('Open');
+  // Gins to try are never ones already rated or kept, here or in Discover's "For you".
+  const tried = ['HENDRICK\'S', 'TANQUERAY LONDON DRY', 'MALFY CON LIMONE', 'ROKU'];
+  const listed = (await page.getByTestId('gin-home-foryou').locator('.row-name').allInnerTexts()).map((n) => n.toUpperCase());
+  expect(listed.length).toBe(3); expect(new Set(listed).size).toBe(3); for (const t of tried) expect(listed).not.toContain(t);
+  // A gin rated but not kept on the shelf is still not offered again.
+  expect(await at(stateOf(['hendricks', 'tanqueray'], { ...rated, caorunn: 4.5, brockmans: 4 }), true)).toBe('learn');
+  const again = (await page.getByTestId('gin-home-foryou').locator('.row-name').allInnerTexts()).map((n) => n.toUpperCase());
+  expect(again).not.toContain('CAORUNN'); expect(again).not.toContain('BROCKMANS');
+  await page.evaluate(() => { location.hash = '#/discover'; }); await page.waitForSelector('[data-testid=gin-foryou]');
+  const fy = (await page.getByTestId('gin-foryou').locator('.row-name').allInnerTexts()).map((n) => n.toUpperCase());
+  expect(fy.length).toBeGreaterThan(3); expect(fy).not.toContain('CAORUNN'); expect(fy).not.toContain('BROCKMANS'); expect(fy).not.toContain('ROKU');
+  // Every course mastered: then, and only then, a gin to try leads, and it is one they haven't rated.
+  expect(await page.evaluate(() => GinNext.pick({ rated: 5, needed: 0, shelf: 4, unrated: 0, dnaSeen: true, coursesLeft: 0, hasNext: true }))).toBe('next');
   // The tabs: the shelf has one, GinDNA doesn't.
   expect(await page.locator('#tabs .tab').allInnerTexts()).toEqual(['HOME', 'DISCOVER', 'SHELF', 'LEARN'].map((t) => expect.stringMatching(new RegExp(t, 'i'))));
   expect(real(errors)).toEqual([]);
+});
+
+test('"At a bar?" can be put away, and comes back only after 14 days without a menu scanned', async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId('gin-home-bar')).toContainText('Scan the gin list');
+  await page.getByTestId('gin-home-bar').locator('.bar-go').click(); await expect(page.getByTestId('gin-mode-menu')).toHaveAttribute('aria-selected', 'true');
+  await page.goBack(); await page.getByTestId('gin-home-bar-off').click(); await expect(page.getByTestId('gin-home-bar')).toHaveCount(0);
+  await page.reload(); await expect(page.getByTestId('gin-home')).toBeVisible(); await expect(page.getByTestId('gin-home-bar')).toHaveCount(0);
+  const day = 864e5, shown = (off, menu) => page.evaluate(([o, m]) => { const now = Date.now(); localStorage.setItem('gin_bar_dismissed', String(now - o)); if (m == null) localStorage.removeItem('gin_menu_at'); else localStorage.setItem('gin_menu_at', String(now - m)); return GinNext.barShown(now); }, [off, menu]);
+  expect(await shown(13 * day, null)).toBe(false);          // still put away
+  expect(await shown(15 * day, null)).toBe(true);           // back after 14 days with no menu scanned
+  expect(await shown(15 * day, 2 * day)).toBe(false);       // a menu two days ago: they know it's there
+  expect(await shown(40 * day, 15 * day)).toBe(true);
+});
+
+test('buttons that stand side by side are the same size, whatever they say', async ({ page }) => {
+  await open(page);
+  const same = async (sel) => { const w = await page.locator(sel).evaluateAll((els) => els.map((e) => [Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)])); expect(w.length).toBeGreaterThan(1); expect(new Set(w.map(String)).size, sel + ' ' + JSON.stringify(w)).toBe(1); };
+  await same('[data-testid=gin-hero] .hero-ctas .btn');                                   // "Scan a gin" and "Browse gins"
+  await page.evaluate(() => { location.hash = '#/learn'; }); await page.waitForSelector('.course-btns');
+  await same('.course-btns >> nth=0 >> .btn');                                            // "Study" and "Quiz"
+  await page.evaluate(() => { location.hash = '#/gin/roku'; }); await page.waitForSelector('[data-testid=gin-detail] .actions');
+  await same('[data-testid=gin-detail] .actions .btn');
 });
 
 test('Discover says which percentage is which, lists a gin once, and keeps the whole catalogue short until asked', async ({ page }) => {
