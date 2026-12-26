@@ -342,7 +342,7 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
             <Icon n="back" sz={16} col={T.ink}/>
           </div>
           <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:19,fontWeight:700,color:T.ink,fontFamily:C.P}}>My Wines</div>
+            <div style={{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.3px'}}>My Wines</div>
             <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35}}>{MyWines.summary(list)}</div>
           </div>
           <div style={{position:'relative',flexShrink:0}}>
