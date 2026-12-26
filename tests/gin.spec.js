@@ -209,6 +209,12 @@ test('Learn: a quiz earns XP and a level, and studying shows the course\'s cards
   expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('gin_state_v1')).learn.q).reduce((n, r) => n + r.xp, 0))).toBe(50);
   await page.goto('http://localhost:4173/gin/#/learn/c/botanicals');
   await expect(page.getByTestId('gin-course-page').locator('.lesson')).toHaveCount(5);
+  // A lesson names its gins, to tap. The flavours course has one lesson for each of the ten, in its colour.
+  await expect(page.getByTestId('gin-course-page').locator('.lesson-gin').first()).toBeVisible();
+  await page.goto('http://localhost:4173/gin/#/learn/c/flavours');
+  await expect(page.locator('.lesson')).toHaveCount(11); await expect(page.locator('.lesson.flavoured')).toHaveCount(10);
+  for (const f of ['Juniper', 'Citrus', 'Fruit', 'Berry', 'Floral', 'Green', 'Herbal', 'Savoury', 'Earthy', 'Spice']) await expect(page.locator('.lesson.flavoured b', { hasText: new RegExp('^' + f + '$') })).toHaveCount(1);
+  await page.locator('.lesson.flavoured', { has: page.locator('b', { hasText: /^Berry$/ }) }).locator('.lesson-gin').first().click(); await expect(page).toHaveURL(/#\/gin\/sipsmith-sloe/);
 });
 
 test('Learn\'s guide: the flavour wheel lists gins and opens a botanical, styles pick, a tonic opens its brands', async ({ page }) => {
@@ -648,7 +654,7 @@ test('Your shelf has its own tab: from Home too, as shelves or a list, in three 
   const { errors } = await open(page, { state: stateOf(['hendricks', 'roku', 'tanqueray', 'gin-mare', 'plymouth'], { hendricks: 4.2, roku: 4.7, tanqueray: 2 }) });
   await page.getByTestId('gin-home-open-shelf').click();
   await expect(page.getByTestId('gin-shelf-screen')).toBeVisible(); await expect(page).toHaveURL(/#\/shelf$/);
-  await expect(page.getByTestId('gin-shelf-total')).toHaveText('5 bottles · 3 rated');
+  await expect(page.getByTestId('gin-shelf-total')).toHaveText('5 bottles · 3 of them rated');
   // Shelves of four: five bottles stand on two.
   await expect(page.getByTestId('gin-shelf-row')).toHaveCount(2);
   await expect(page.getByTestId('gin-shelf-boards')).toContainText('4.7 ★');
@@ -666,7 +672,10 @@ test('Your shelf has its own tab: from Home too, as shelves or a list, in three 
   // The Shelf tab is always a tap away, and GinDNA (with "Your Ginsights") opens from it.
   await page.getByTestId('gin-tab-shelf').click(); await expect(page.getByTestId('gin-shelf-screen')).toBeVisible();
   await expect(page.getByTestId('gin-tab-shelf')).toHaveAttribute('aria-current', 'page');
+  // Shelf and GinDNA are the tab's two halves, switched at the top of both.
+  await expect(page.getByTestId('gin-shelf-tabs').getByRole('tab', { selected: true })).toHaveText('Shelf');
   await page.getByTestId('gin-shelf-dna').click();
+  await expect(page.getByTestId('gin-shelf-tabs').getByRole('tab', { selected: true })).toHaveText('GinDNA');
   await expect(page.getByTestId('gin-rules')).toContainText('Your Ginsights'); await expect(page.getByTestId('gin-tab-shelf')).toHaveAttribute('aria-current', 'page');
   expect(real(errors)).toEqual([]);
 });

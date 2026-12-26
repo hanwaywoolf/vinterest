@@ -34,12 +34,25 @@ function GinLearnTab({ go, back, sub, arg }) {
   </div>;
 }
 
+/* One lesson of a course: its number or, when it is about a flavour, that flavour's drawing and colour; what it says;
+   and the gins it names, to tap (Carey, 26 Dec 2026: "these need to look better than just a numbered list"). The gins
+   are a lesson's own `gins`, or the catalogue gins its words name. */
+function GinLesson({ l, n, go }) {
+  const ax = l.axis && GIN_AXES.find((a) => a.id === l.axis);
+  const named = l.gins ? l.gins.map(GinCatalogue.get).filter(Boolean)
+    : GinCatalogue.all().filter((g) => !g.custom && (l.text.includes(g.name) || (g.name.length > 9 && l.text.includes(g.name.replace(/ (London Dry|Gin|Dry Gin)$/, ''))))).slice(0, 4);
+  return <div className={'card lesson' + (ax ? ' flavoured' : '')} style={ax ? { '--c': ax.color } : undefined} data-testid="gin-lesson">
+    <span className="lesson-mark" aria-hidden="true">{ax ? <GinIcon id={ax.id} size={22} color={ax.color}/> : String(n).padStart(2, '0')}</span>
+    <div className="lesson-body"><b>{l.title}</b>{l.tags && <span className="lesson-tags">{l.tags}</span>}<p>{l.text}</p>
+      {named.length > 0 && <div className="lesson-gins">{named.map((g) => <button key={g.id} className="lesson-gin" onClick={() => go('gin/' + g.id)}><GinArt gin={g} size={0.13}/><span>{g.short || g.name}</span></button>)}</div>}</div>
+  </div>;
+}
 function GinCourse({ id, go, back }) {
   const c = GinLearn.course(id);
   if (!c) return <div><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header><p className="pad muted">That course isn't here.</p></div>;
   return <div data-testid="gin-course-page"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header>
     <div className="pad-x"><div className="eyebrow">Study · {GinLearn.mastery(id)}% mastered</div><h1 className="d-name">{c.title}</h1><p className="lede">{c.blurb}</p></div>
-    <div className="lessons">{c.lessons.map((l, i) => <div key={i} className="card lesson"><span className="n">{i + 1}</span><b>{l.title}</b><p>{l.text}</p></div>)}</div>
+    <div className="lessons">{c.lessons.map((l, i) => <GinLesson key={i} l={l} n={i + 1} go={go}/>)}</div>
     <div className="pad-x"><button className="btn primary wide" onClick={() => go('learn/q/' + id)}>Take the quiz</button></div></div>;
 }
 

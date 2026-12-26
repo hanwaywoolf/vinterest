@@ -128,6 +128,16 @@ Halfway through "How it tastes", someone with a GinDNA sees their own chart laid
 copa, a wine glass, a coupe) is the bowl on a stem. The last scene asks for a rating, unless they've given one: after
 a scan it is carried to the result, otherwise it is saved at once. On a gin's page the rating sits straight after the
 buttons.
+## Finish before launch (26 Dec 2026)
+
+From Carey's test of the preview. The Shelf tab has two halves switched at its top, **Shelf | GinDNA**
+(`GinShelfTabs`), the way Learn has Courses | Guide: GinDNA had been a card far down the shelf and was "almost
+impossible to see". A lesson (`GinLesson`) is a card with its number or, for a flavour, that flavour's drawing and
+colour, and the gins it names to tap; the flavours course has one lesson for each of the ten. Words wrap between
+words and balance (`text-wrap` in `gin.css`), and the name under a shelf bottle is the gin's short name or its name
+without "Gin", never a 14-letter cut (`ginShelfName`). The shelf's count says "6 of them rated" beside "rated in all",
+which also counts gins rated but not kept.
+
 ## The ten flavours
 
 Every gin is placed on ten flavour directions, 0-10 each, plus sweetness (Carey asked for the structure to be settled

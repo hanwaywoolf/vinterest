@@ -29,11 +29,17 @@
   {
    "id": "flavours", "title": "Flavour profiles", "blurb": "The ten directions a gin's flavour can lean.",
    "lessons": [
-    {"title": "Reading a gin", "text": "Ginterest places every gin on ten flavour directions: juniper, citrus, fruit, berry, floral, green, herbal, savoury, earthy and spice, plus how sweet it is. Most gins lead with one or two."},
-    {"title": "Juniper-led", "text": "Pine, resin and a little pepper. Tanqueray, Sipsmith VJOP and No. 3 are about as juniper-forward as gin gets."},
-    {"title": "Citrus-led", "text": "Lemon, orange, grapefruit and yuzu peel. Malfy Con Limone and Tanqueray No. TEN are bright and zesty."},
-    {"title": "Floral and herbal", "text": "Floral gins carry rose, lavender or chamomile (Hendrick's, Silent Pool). Herbal gins taste of warm kitchen herbs: rosemary, thyme, sage, bay (Gin Mare, St. George Terroir). Green gins are cool and leafy: cucumber, mint, green tea (Hendrick's, Roku)."},
-    {"title": "Spice, earth, fruit, savoury", "text": "Spice is cardamom, cubeb and pepper (Opihr). Earthy is roots and malt (Plymouth, genever). Berry leads in sloe and pink gins; fruit is the crisp kind, apple, pear and peach (Silent Pool, Caorunn). Savoury means olive or seaweed (Gin Mare, Isle of Harris)."}
+    {"title": "Reading a gin", "text": "Ginterest places every gin on ten flavour directions, plus how sweet it is. Most gins lead with one or two, and the shape they make on the chart is what gets matched to your taste."},
+    {"title": "Juniper", "axis": "juniper", "tags": "Pine · resin · fir", "text": "The one every gin must have. Pine, resin and a little pepper, with fir and spruce pulling the same way.", "gins": ["no3", "sipsmith-vjop", "tanqueray"]},
+    {"title": "Citrus", "axis": "citrus", "tags": "Lemon · orange · grapefruit · yuzu", "text": "Peel, mostly: bright, zesty and clean. The easiest flavour to spot and the most common partner to juniper.", "gins": ["malfy-limone", "tanqueray-ten", "nikka-coffey"]},
+    {"title": "Fruit", "axis": "fruit", "tags": "Apple · pear · peach · mango", "text": "The crisp, juicy kind that grows on trees. Softer and cleaner than berry, and usually a supporting note.", "gins": ["silent-pool", "caorunn", "nikka-coffey"]},
+    {"title": "Berry", "axis": "berry", "tags": "Sloe · raspberry · rhubarb · grape", "text": "Tangy and jammy. It leads in sloe, pink and most flavoured gins, which are often sweeter and lower in strength.", "gins": ["sipsmith-sloe", "bombay-bramble", "four-pillars-bloody-shiraz"]},
+    {"title": "Floral", "axis": "floral", "tags": "Rose · lavender · elderflower", "text": "Perfumed and fragrant. A little lifts a gin; a lot makes it the whole point.", "gins": ["hendricks", "silent-pool", "roku"]},
+    {"title": "Green", "axis": "green", "tags": "Cucumber · mint · green tea", "text": "Cool, leafy and fresh: the flavours that make a gin feel colder than it is.", "gins": ["hendricks", "the-botanist", "roku"]},
+    {"title": "Herbal", "axis": "herbal", "tags": "Rosemary · thyme · basil · bay", "text": "The warm, woody herbs of a kitchen garden. Savoury-leaning, and very good with food.", "gins": ["gin-mare", "st-george-terroir", "the-botanist"]},
+    {"title": "Savoury", "axis": "savoury", "tags": "Olive · seaweed · sea air", "text": "Briny and mouth-filling. Rare, and what makes a coastal gin taste of the coast.", "gins": ["gin-mare", "isle-of-harris"]},
+    {"title": "Earthy", "axis": "earthy", "tags": "Angelica · orris · liquorice · malt", "text": "Roots, nuts and grain. Dry and rounded: the flavour that gives a gin weight and holds the others together.", "gins": ["plymouth", "ransom-old-tom", "bols-genever"]},
+    {"title": "Spice", "axis": "spice", "tags": "Cardamom · cassia · ginger · pepper", "text": "Warm or peppery, and felt most on the finish.", "gins": ["opihr", "bathtub", "aviation"]}
    ],
    "questions": [
     {"id": "f1", "q": "Which gin leads with savoury olive and herbs?", "options": ["Gin Mare", "Malfy Con Limone", "Gordon's Premium Pink", "Hayman's Old Tom"], "why": "Gin Mare is distilled with Arbequina olives, basil, thyme and rosemary."},
