@@ -23,7 +23,8 @@
     scroll: function (w, alive) {
       var dir = 1, wait = 0, last = 0;
       (function step(t) { if (!alive()) return; var d = w.document, max = d.documentElement.scrollHeight - w.innerHeight;
-        if (max > 40 && t - last < 400) { if (wait > 0) wait -= (t - last); else { var y = w.scrollY + dir * (t - last) * 0.055; if (y >= max) { y = max; dir = -3; wait = 1800; } else if (y <= 0) { y = 0; dir = 1; wait = 2200; } w.scrollTo(0, y); } }
+        var dt = last ? Math.min(t - last, 60) : 0; // a slow frame moves it one frame's worth, never a jump
+        if (max > 40 && dt) { if (wait > 0) wait -= dt; else { var y = w.scrollY + dir * dt * 0.055; if (y >= max) { y = max; dir = -3; wait = 1800; } else if (y <= 0) { y = 0; dir = 1; wait = 2200; } w.scrollTo(0, y); } }
         last = t; w.requestAnimationFrame(step); })(0);
     },
     wheel: function (w, alive) {
@@ -40,7 +41,9 @@
   };
   function tour(p) {
     var name = p.getAttribute('data-tour'), f = p._f; if (!name || !f || p._touring || p._touched) return;
-    var w; try { w = f.contentWindow; if (!w.document.querySelector('[data-testid=gin-root]')) return; } catch (e) { return; }
+    // On a slow phone the app may not have drawn yet: look again shortly, for a while.
+    var w; try { w = f.contentWindow; if (!w.document.querySelector('[data-testid=gin-root]')) { p._tries = (p._tries || 0) + 1; if (p._tries < 40) setTimeout(function () { tour(p); }, 500); return; } } catch (e) { return; }
+    p._tries = 0;
     p._touring = true;
     w.document.addEventListener('pointerdown', function () { p._touched = true; }, { once: true, capture: true });
     w.document.addEventListener('wheel', function () { p._touched = true; }, { once: true, capture: true, passive: true });
