@@ -886,3 +886,15 @@ p, .lede, .sec-lede, .muted { text-wrap: pretty; }
 .dna-door .dots { margin: 8px 0 2px; }
 .learn-door .ring { width: 56px; height: 56px; margin: 0 14px; }
 .learn-door .ring span { width: 46px; height: 46px; font-size: 16px; }
+
+/* Rating from Home, one bottle at a time (GinHomeRater). */
+.home-rater { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 6px 18px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.rater-art { display: grid; place-items: center; min-height: 190px; background: radial-gradient(70% 60% at 50% 55%, rgba(216,241,113,.10), transparent 70%); }
+.rater-art svg { max-height: 190px; width: auto; filter: drop-shadow(0 12px 16px rgba(0,0,0,.55)); }
+.rater-body { display: grid; gap: 6px; min-width: 0; justify-items: start; }
+.rater-count { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--lime); }
+.rater-name { font-weight: 400; font-size: 18px; line-height: 1.25; text-wrap: balance; }
+.rater-body .rating { margin-top: 8px; display: grid; gap: 10px; }
+.rater-body .stars.big button { font-size: 32px; }
+.rater-ctas { grid-column: 1 / -1; margin-top: 12px; }
+.rater-ctas .btn:disabled { opacity: .45; }
