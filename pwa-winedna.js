@@ -177,6 +177,20 @@ const WineDNA = {
      name ("Viña Ardanza Reserva 2016"), and the year has its own place beside it. Only the wine's own
      vintage comes out, so a year that is part of a name stays. Stored names aren't changed: they key
      the wine in sync. */
+  /* Home's strip of their own numbers: bottles, how many rated and their average, the countries
+     they've drunk from, and (once TasteMatch.calibration is ready for the type they have most of)
+     how often the match landed within 5 points of the rating they gave. */
+  glance(allWines){
+    const ws=allWines||[], rated=ws.filter(w=>w.rating>0);
+    const countries=new Set(ws.map(w=>w.country).filter(Boolean)).size;
+    const counts={}; rated.forEach(w=>{ const t=this._t(w.type); if(t) counts[t]=(counts[t]||0)+1; });
+    const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+    let accuracy=null; try{ const c=top&&typeof TasteMatch!=='undefined'?TasteMatch.calibration(top[0],ws):null; if(c&&c.ready) accuracy=Math.round(c.near/c.n*100); }catch(e){}
+    return {bottles:ws.length,rated:rated.length,avg:rated.length?Math.round(this._mean(rated.map(w=>w.rating))):null,countries,accuracy};
+  },
+  // How long ago, in a few words, for Home's last bottle.
+  ago(when,now){ const t=Date.parse(when||''); if(!t) return ''; const d=Math.floor(((now||Date.now())-t)/86400000);
+    return d<=0?'today':d===1?'yesterday':d<7?`${d} days ago`:d<14?'last week':d<60?`${Math.floor(d/7)} weeks ago`:`${Math.floor(d/30)} months ago`; },
   // A note in brackets is never part of a wine's name ("… Chardonnay (different vintage)", "(possibly)",
   // "(vintage unclear)"): the label reader's second guess once carried one into a saved name. A real
   // bracket (a cuvée, "(Magnum)") is kept.

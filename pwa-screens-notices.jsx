@@ -10,7 +10,7 @@ function NoticeBell({nav,dark}){
   return <div role="button" aria-label={`Notifications${n?`, ${n} unread`:''}`} data-testid="notice-bell" onClick={()=>nav('notices')}
     style={{position:'absolute',top:'calc(env(safe-area-inset-top) + 13px)',right:14,zIndex:200,width:38,height:38,borderRadius:19,background:dark?'rgba(255,255,255,0.08)':C.crSoft,border:`1px solid ${dark?'rgba(255,255,255,0.16)':C.crDim}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',pointerEvents:'auto'}}>
     <Icon n="bell" sz={18} col={col}/>
-    {n>0&&<span data-testid="notice-count" style={{position:'absolute',top:-4,right:-4,minWidth:18,height:18,padding:'0 5px',borderRadius:9,background:dark?'#E05A74':C.cr,color:'#fff',fontSize:'11px',fontWeight:700,fontFamily:C.P,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',border:`2px solid ${dark?'#0E0E10':C.white}`}}>{n>9?'9+':n}</span>}
+    {n>0&&<span data-testid="notice-count" style={{position:'absolute',top:-4,right:-4,width:n>9?24:18,height:n>9?24:18,padding:0,borderRadius:n>9?12:9,background:dark?'#E05A74':C.cr,color:'#fff',fontSize:'11px',fontWeight:700,fontFamily:C.P,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',border:`2px solid ${dark?'#0E0E10':C.white}`}}>{n>9?'9+':n}</span>}
   </div>;
 }
 

@@ -194,3 +194,45 @@ test('What\'s new shows once after an update, opens what it\'s about, and never 
   });
   expect(out).toEqual({ again: true, future: false, fresh: 0, synced: false });
 });
+
+// The redesign (Carey, 26 Dec 2026): Home opens on the last bottle, then their own numbers, then shelves.
+test('Home opens on their last bottle and their numbers; bottles and pieces are shelves to swipe', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await stubNetwork(context);
+  const now = Date.parse('2026-06-15T12:00:00Z');
+  const w = (name, rating, daysAgo, extra = {}) => ({ name, vintage: 2018, type: 'Red', region: 'Rioja', country: 'Spain', producer: 'Bodega ' + name, grapes: ['Tempranillo'], body: 0.6, tannins: 0.55, acidity: 0.55,
+    sweetness: 0.05, rating, scan_intent: 'tasted', scanned_at: new Date(now - daysAgo * 86400000).toISOString(), last_scanned: new Date(now - daysAgo * 86400000).toISOString(), ...extra });
+  const wines = [w('Alto', 95, 1), w('Brisa', 91, 3), w('Cumbre', 88, 5), w('Duna', 84, 8, { country: 'France', region: 'Rhône Valley' })];
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP', vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1' });
+  await page.goto(`${BASE}/#home`);
+  const hero = page.getByTestId('home-hero');
+  await expect(hero).toContainText('Your last bottle');
+  await expect(hero).toContainText('Alto');
+  await expect(hero.getByTestId('rating-dot')).toHaveText('95');
+  await expect(hero).toContainText('You rated it 95');
+  // Their numbers: bottles, average rating, countries.
+  const stats = page.getByTestId('home-stats');
+  await expect(stats).toContainText('4'); await expect(stats).toContainText('Bottles');
+  await expect(stats).toContainText('90'); await expect(stats).toContainText('Average rating');
+  await expect(stats).toContainText('2'); await expect(stats).toContainText('Countries');
+  // The bottles before it, a card each, never the hero's bottle again.
+  const cards = page.getByTestId('home-recent').getByTestId('home-bottle');
+  await expect(cards).toHaveCount(3);
+  await expect(page.getByTestId('home-recent')).not.toContainText('Alto');
+  // The taste panel names their taste and draws its scales.
+  await expect(page.getByTestId('home-taste')).toContainText('Your WineDNA');
+  await expect(page.getByTestId('home-taste')).toContainText(/body/i);
+  // A card opens its bottle; the hero opens the last one.
+  await cards.first().click();
+  await expect(root(page)).toContainText('Brisa');
+  await page.goBack();
+  await page.getByTestId('home-hero').click();
+  await expect(root(page)).toContainText('Alto');
+  // An unrated last bottle: the hero offers to rate it.
+  await page.evaluate((w) => { const all = JSON.parse(localStorage.getItem('vinterest_wines')); all.unshift(w); localStorage.setItem('vinterest_wines', JSON.stringify(all)); },
+    w('Nueva', 0, 0, { scan_intent: 'tasting' }));
+  await page.goto(`${BASE}/#mywines`); await page.goto(`${BASE}/#home`);
+  await expect(page.getByTestId('home-hero')).toContainText('Nueva');
+  await expect(page.getByTestId('home-hero')).toContainText('Rate it →');
+  await expect(page.getByTestId('home-hero-match')).toContainText('%');
+});

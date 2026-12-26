@@ -245,8 +245,12 @@ function HomeScreen({nav, showPro, isTablet}){
 
   const recentWines=React.useMemo(()=>[...allWines]
     .sort((a,b)=>new Date(b.last_scanned||b.scanned_at||0)-new Date(a.last_scanned||a.scanned_at||0))
-    .slice(0,3)
+    .slice(0,7)
   ,[sig]);
+  // The redesign (Carey, 26 Dec 2026): Home opens on their last bottle, then their own numbers.
+  const last=recentWines[0]||null;
+  const lastMatch=React.useMemo(()=>last?TasteMatch.assess(last,allWines):null,[sig]);
+  const glance=React.useMemo(()=>WineDNA.glance(allWines),[sig]);
 
   /* WineDNA at a glance: the types they drink most, and an Explore Next pick for the main one. */
   const dna=React.useMemo(()=>{
@@ -255,7 +259,7 @@ function HomeScreen({nav, showPro, isTablet}){
       const label=ContentEngine._typeLabel(k), p=WineDNA.profile(k,allWines,label);
       const best=p.favourites.regions[0]||null;
       const tab=((typeof _TYPES!=='undefined'&&_TYPES.find(x=>x.key===k))||{}).tab||label;
-      return {key:k,label,tab,col:(typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[k])||C.cr,
+      return {key:k,label,tab,prof:p,personality:p.scored.length?p.personality:null,best,col:(typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[k])||C.cr,
         line:p.scored.length?`${p.personality}${best?` · best from ${best.name}`:''}`:`${WineDNA.noun(k,p.wines.length)} scanned, none rated yet`};
     });
     let pick=null;
@@ -287,6 +291,47 @@ function HomeScreen({nav, showPro, isTablet}){
     {right||<Icon n="chevron" sz={13} col={T.mid}/>}
   </div>;
 
+  const cap={fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'};
+  /* The hero: the last bottle they scanned, large, in its own colour: its rating (or its match and
+     Rate it), and one line on how the match did. */
+  const hero=last&&(()=>{ const col=T.lift(colFor(last)), rated=last.rating>0, m=lastMatch, pct=m&&m.pct!=null?m.pct:null;
+    const R=76, sw=3, r=(R-sw)/2, circ=2*Math.PI*r;
+    const line=rated?(m&&m.expected!=null?TasteMatch.ratedLine(m,last.rating):`${ParkerScale.label(last.rating)}. Every rating sharpens your matches.`)
+      :pct!=null?`${m.label}. Likely about ${Math.round(m.expected)} from you.`:'Rate it and your next match gets sharper.';
+    return <div role="button" tabIndex={0} data-testid="home-hero" onClick={()=>openWine(last)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openWine(last); } }}
+      style={{position:'relative',overflow:'hidden',border:`1px solid ${_alpha(col,T.dark?0.55:0.35)}`,background:`radial-gradient(120% 90% at 100% 0%, ${_alpha(col,T.dark?0.34:0.12)}, transparent 62%) ${T.glass}`,padding:'18px 18px 16px',cursor:'pointer',display:'flex',flexDirection:'column',gap:12}}>
+      <div style={cap}>Your last bottle{WineDNA.ago(last.last_scanned||last.scanned_at)?` · ${WineDNA.ago(last.last_scanned||last.scanned_at)}`:''}</div>
+      <div style={{display:'flex',alignItems:'center',gap:14}}>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:26,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.12,letterSpacing:'-0.02em',display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{WineDNA.shownName(last)}</div>
+          <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:6,lineHeight:1.35}}><Flag wine={last} size={14} style={{marginRight:6}}/>{MyWines.subline(last)}</div>
+        </div>
+        {rated?<RatingDot n={last.rating} size={R}/>
+          :pct!=null?<div data-testid="home-hero-match" style={{position:'relative',width:R,height:R,flexShrink:0}}>
+              <svg width={R} height={R} viewBox={`0 0 ${R} ${R}`} style={{transform:'rotate(-90deg)'}} aria-hidden="true"><circle cx={R/2} cy={R/2} r={r} fill="none" stroke={T.line} strokeWidth={sw}/><circle cx={R/2} cy={R/2} r={r} fill="none" stroke={col} strokeWidth={sw} strokeDasharray={circ} strokeDashoffset={circ*(1-pct/100)}/></svg>
+              <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:C.P,color:T.ink}}><span style={{fontSize:'23px',fontWeight:300,lineHeight:1}}>{pct}%</span><span style={{fontSize:'9px',letterSpacing:'0.14em',marginTop:3,color:T.mid}}>MATCH</span></div>
+            </div>:null}
+      </div>
+      <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.45,borderTop:`1px solid ${T.line}`,paddingTop:11,display:'flex',alignItems:'center',gap:10}}>
+        <span style={{flex:1,minWidth:0}}>{line}</span>
+        {!rated&&<span style={{fontSize:13,color:col,fontFamily:C.P,flexShrink:0,fontWeight:600}}>Rate it →</span>}
+      </div>
+    </div>; })();
+  /* Their own numbers, in one strip. */
+  const stats=glance.bottles>0&&(()=>{ const cells=[[glance.bottles,glance.bottles===1?'Bottle':'Bottles'],glance.avg!=null?[glance.avg,'Average rating']:[glance.rated,'Rated'],[glance.countries,glance.countries===1?'Country':'Countries'],
+      glance.accuracy!=null?[glance.accuracy,'Matches within 5','%']:null].filter(Boolean);
+    return <div role="button" tabIndex={0} data-testid="home-stats" onClick={()=>{ if(dna.types[0]) UserPrefs.openDNA(dna.types[0].key); nav('profile'); }} style={{display:'flex',cursor:'pointer',borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`}}>
+      {cells.map(([n,l,unit],i)=><div key={l} style={{flex:1,minWidth:0,padding:'12px 4px 11px',textAlign:'center',borderLeft:i?`1px solid ${T.line}`:'none'}}>
+        <div style={{fontSize:'28px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.03em'}}><CountUp to={n}/>{unit&&<span style={{fontSize:'14px'}}>{unit}</span>}</div>
+        <div style={{...cap,fontSize:'10.5px',letterSpacing:'0.1em',marginTop:6,lineHeight:1.3}}>{l}</div>
+      </div>)}
+    </div>; })();
+  const shelfHead=(title,link,onLink)=><div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',margin:'6px 2px 8px'}}>
+    <span style={cap}>{title}</span>
+    {link&&<span onClick={onLink} role="button" style={{fontSize:14,fontWeight:600,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer'}}>{link}</span>}
+  </div>;
+  const shelfRow={display:'flex',gap:10,overflowX:'auto',scrollSnapType:'x mandatory',margin:'0 -20px',padding:'0 20px 4px',scrollbarWidth:'none',WebkitOverflowScrolling:'touch'};
+
   /* Home in two halves: what to do next, and what they've done. Side by side on an iPad. */
   const doNext=<>
         <UpdateOffer/>
@@ -311,29 +356,54 @@ function HomeScreen({nav, showPro, isTablet}){
           </Card>}
         </div>}
 
-        {/* Written for you: the next unread pieces */}
-        {shelf.length>0&&<Card style={{padding:0,overflow:'hidden'}}>
-          {head('Written for you','All →',()=>nav('learn'))}
-          {shelf.map(st=>row(st.id,st.iconName||'read',C.cr,st.title,ContentEngine.because(st,allWines),()=>_openLearn({kind:'article',stub:st},nav,showPro)))}
-        </Card>}
+        {/* Written for you: the next unread pieces, a cover each */}
+        {shelf.length>0&&<div>
+          {shelfHead('Written for you','All →',()=>nav('learn'))}
+          <div className="home-shelf" data-testid="home-written" style={shelfRow}>
+            {shelf.map(st=><ShelfCover key={st.id} stub={st} n={shelf.length} because={ContentEngine.because(st,allWines)} locked={ContentEngine.stubLocked(st)} onOpen={()=>_openLearn({kind:'article',stub:st},nav,showPro)}/>)}
+          </div>
+        </div>}
   </>;
   const done=<>
-        {/* Recently scanned */}
-        {recentWines.length>0&&<Card style={{padding:0,overflow:'hidden'}}>
-          {head('Recently scanned','All →',()=>nav('mywines'))}
-          {recentWines.map((w,i)=>row('r'+i,'wine',colFor(w),WineDNA.shownName(w),<><Flag wine={w} size={13} style={{marginRight:5}}/>{MyWines.subline(w)}</>,()=>openWine(w),
-            w.rating>0?<RatingDot n={w.rating} size={36}/>
-              :<span style={{fontSize:13,color:T.lift(C.cr),fontFamily:C.P,flexShrink:0,fontWeight:600}}>Rate it →</span>))}
-        </Card>}
+        {/* Recently scanned: the bottles before the last one, a card each */}
+        {recentWines.length>1&&<div>
+          {shelfHead('Recently scanned','All →',()=>nav('mywines'))}
+          <div className="home-shelf" data-testid="home-recent" style={shelfRow}>
+            {recentWines.slice(1).map((w,i)=>{ const col=T.lift(colFor(w)); return <div key={i} role="button" tabIndex={0} data-testid="home-bottle" onClick={()=>openWine(w)}
+              style={{flex:'0 0 132px',scrollSnapAlign:'start',scrollMarginLeft:20,border:`1px solid ${T.line}`,borderTop:`2px solid ${col}`,background:T.glass,padding:'12px 12px 12px',display:'flex',flexDirection:'column',gap:8,cursor:'pointer',boxSizing:'border-box',minHeight:150}}>
+              {w.rating>0?<RatingDot n={w.rating} size={44}/>
+                :<div style={{width:44,height:44,borderRadius:22,border:`1.5px dashed ${_alpha(col,0.7)}`,display:'flex',alignItems:'center',justifyContent:'center',color:col,fontSize:'20px',fontFamily:C.P,fontWeight:300,flexShrink:0}}>+</div>}
+              <div style={{fontSize:14,fontWeight:600,color:T.ink,fontFamily:C.P,lineHeight:1.25,display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{WineDNA.shownName(w)}</div>
+              <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:'auto',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{w.rating>0?<><Flag wine={w} size={12} style={{marginRight:4}}/>{[WineDNA.region(w)||w.region,w.vintage].filter(Boolean).join(' · ')}</>:<span style={{color:col,fontWeight:600}}>Rate it →</span>}</div>
+            </div>; })}
+          </div>
+        </div>}
 
-        {/* WineDNA at a glance */}
-        {dna.types.length>0&&<Card style={{padding:0,overflow:'hidden'}}>
-          {head('Your WineDNA','Open →',()=>{ UserPrefs.openDNA(dna.types[0].key); nav('profile'); })}
-          {dna.types.map(t=>row(t.key,'dot',t.col,t.tab,t.line,()=>{ UserPrefs.openDNA(t.key); nav('profile'); }))}
+        {/* Your taste: the type they drink most as a headline and three scales, then the ways in */}
+        {dna.types.length>0&&(()=>{ const t0=dna.types[0], p=t0.prof, col=T.lift(t0.col);
+          const axes=(p.axes||[]).filter(k=>(!p.showAxis||p.showAxis(k))&&p.avg&&p.avg[k]!=null).slice(0,3);
+          return <Card style={{padding:0,overflow:'hidden'}}>
+          <div role="button" tabIndex={0} data-testid="home-taste" onClick={()=>{ UserPrefs.openDNA(t0.key); nav('profile'); }} style={{padding:'14px 14px 12px',cursor:'pointer',background:`radial-gradient(110% 100% at 0% 0%, ${_alpha(col,T.dark?0.22:0.08)}, transparent 65%)`}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
+              <span style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Your WineDNA</span>
+              <span style={{fontSize:15,fontWeight:600,color:T.lift(C.cr),fontFamily:C.P}}>Open →</span>
+            </div>
+            <div style={{...cap,marginTop:10,display:'flex',alignItems:'center',gap:6}}><span style={{width:8,height:8,borderRadius:4,background:col}}/>{t0.tab}{t0.best?` · best from ${t0.best.name}`:''}</div>
+            <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em',marginTop:4}}>{t0.personality||t0.line}</div>
+            {axes.length>0&&<div style={{display:'flex',flexDirection:'column',gap:8,marginTop:12}}>
+              {axes.map(k=>{ const v=Math.max(0,Math.min(1,p.avg[k])), step=WineDNA.stepAt(v), word=(WineDNA.STEPS[k]||[])[step]||WineDNA.everyday(k,v);
+                return <div key={k} style={{display:'flex',alignItems:'center',gap:10}}>
+                  <span style={{...cap,flex:'0 0 70px'}}>{k}</span>
+                  <div aria-hidden="true" style={{flex:1,height:2,background:T.line,position:'relative'}}><div data-grow="" style={{position:'absolute',left:0,top:0,bottom:0,width:`${v*100}%`,background:col}}/><span style={{position:'absolute',left:`${v*100}%`,top:-4,width:10,height:10,borderRadius:5,marginLeft:-5,background:col}}/></div>
+                  <span style={{fontSize:13,color:T.ink,fontFamily:C.P,flex:'0 0 96px',textAlign:'right'}}>{word}</span>
+                </div>; })}
+            </div>}
+          </div>
+          {dna.types.slice(1).map(t=>row(t.key,'dot',t.col,t.tab,t.line,()=>{ UserPrefs.openDNA(t.key); nav('profile'); }))}
           {dna.pick&&row('explore','compass',C.cr,`Try next: ${dna.pick.style.name}`,`Explore Next · ${dna.pick.style.country}`,()=>{
             ExploreNext.markOpened(dna.pick.style.id); Handoff.styleExplore.set({id:dna.pick.style.id,typeKey:dna.pick.typeKey,label:dna.pick.typeLabel}); nav('style-explore'); })}
-          {row('script','message',C.cr,`Your ${(WineDNA.NOUNS[dna.types[0].key]||['wine'])[0]} sommelier script`,'What to say when you order',()=>{ UserPrefs.openDNA(dna.types[0].key,'scripts'); nav('profile'); })}
-        </Card>}
+          {row('script','message',C.cr,`Your ${(WineDNA.NOUNS[t0.key]||['wine'])[0]} sommelier script`,'What to say when you order',()=>{ UserPrefs.openDNA(t0.key,'scripts'); nav('profile'); })}
+        </Card>; })()}
 
         {/* Your knowledge: level and XP, and the Mastery teaser (the full map is Pro) */}
         <Card style={{padding:0,overflow:'hidden'}}>
@@ -395,13 +465,15 @@ function HomeScreen({nav, showPro, isTablet}){
       <div style={{flex:1,overflowY:'auto',overscrollBehavior:'none',WebkitOverflowScrolling:'touch'}}>
       <div data-rise="" style={{padding:'10px 20px 8px',display:'flex',flexDirection:'column',gap:12}}>
 
+        {hero}
+        {stats}
         {wide&&allWines.length>=3?<WideColumns gap={16}>{cell(doNext)}{cell(done)}</WideColumns>:<>{doNext}{done}</>}
 
         <div style={{height:8}}/>
       </div>
       </div>
       </div>
-      <style>{`@keyframes homeCaret{50%{opacity:0}}`}</style>
+      <style>{`@keyframes homeCaret{50%{opacity:0}} .home-shelf::-webkit-scrollbar{display:none}`}</style>
     </div>
   );
 }
