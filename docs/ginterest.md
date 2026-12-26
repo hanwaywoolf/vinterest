@@ -180,6 +180,10 @@ Each phone shows itself off while most of it is on screen and nobody is touching
 phone hands it to the visitor for good. The hero's scan is Empress 1908, a bottle worth looking at and the sample
 drinker's best match.
 
+The hero's big number is 2,160 kinds of gin told apart: eight styles x ninety ordered pairs of leading flavours (ten
+flavours, which leads and which follows) x three levels of sweetness. It is the count from the ten-flavour work (1,344
+on the old eight), and a test recomputes it from `data/gin-guide.json` so the page can't drift from the app.
+
 ## iPad
 
 **The first release is for iPhone only** (Carey, 26 Dec 2026). `devices: "iphone"` in `gin/native/capacitor.config.json`

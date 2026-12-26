@@ -1003,6 +1003,10 @@ test('the website: the store\'s headline, the real app live in its phones, prici
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('http://localhost:4173/ginterest/');
   await expect(page.locator('h1')).toContainText('Your next favourite gin is one scan away');
+  // The big number is one the app can stand behind: styles x ordered pairs of leading flavours x three sweetness levels.
+  const guide = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gin-guide.json'), 'utf8')), n = guide.axes.length;
+  expect(Object.keys(guide.styles).length * n * (n - 1) * 3).toBe(2160); expect(guide.botanicals.length).toBe(34);
+  await expect(page.locator('.proof')).toContainText('2,160'); await expect(page.locator('.proof')).toContainText('34');
   expect(await page.content()).not.toContain('{{logo}}'); await expect(page.locator('.logo svg')).toHaveCount(2);
   // Six phones, each the app's demo at one screen; the one on screen is running, the ones far below are not yet.
   await expect(page.locator('.phone.live')).toHaveCount(6);
