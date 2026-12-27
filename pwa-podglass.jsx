@@ -25,7 +25,7 @@ function PodGlassCard({nav,wines}){ const T=useTheme(), cr=T.lift(C.cr);
   const c=PodGlass.card(wines); if(!c) return null;
   const o=c.outline, sm=c.sample, job=PodGlass.recording();
   const go=auto=>{ PodGlass.autostart=auto&&o?o.period:null; nav('podglass'); };
-  const cta=sm?'Listen':c.need==='signin'?'Sign in to record it':job?'Recording…':c.recorded?'Listen':'Record my PodGlass';
+  const cta=sm?'Listen':c.need==='signin'?'Sign in to record it':job?'Recording…':c.recorded?'Listen':'Generate my PodGlass';
   const lines=sm?sm.summary:o.lines;
   return <div data-testid="podglass-card" style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,padding:'14px 0'}}>
     <style>{_POD_CSS}</style>
@@ -159,7 +159,7 @@ function PodGlassScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
                 <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:12}}>Your episodes are saved to your account, so you can listen again on any phone. Sign in to record this one.</div>
                 <Btn primary onClick={()=>{ Handoff.accountIntent.set('backup'); nav('account'); }}><span data-testid="podglass-signin">Sign in</span></Btn></div>
               :o?<div>
-                <Btn primary onClick={record}><span data-testid="podglass-record">Record my PodGlass</span></Btn>
+                <Btn primary onClick={record}><span data-testid="podglass-record">Generate my PodGlass</span></Btn>
                 <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:10}}>{o.minutes} to listen to. Recording it takes about a minute. This week's is here until Monday, then the next one takes its place.</div>
               </div>:null}
             {err&&<div data-testid="podglass-error" style={{marginTop:12}}>
