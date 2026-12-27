@@ -182,6 +182,8 @@ function GinAccountScreen({ go, back, ui }) {
   const verify = async (e) => { e.preventDefault(); setBusy(true); setErr(''); const r = await GinAccount.verifyCode(email, code); setBusy(false); if (r.ok) { setCode(''); setStep('email'); ui.toast('Signed in. Your shelf is being saved to your account.'); } else setErr(r.error); };
   const out = async (force) => { setBusy(true); setErr(''); const r = await GinAccount.signOut({ force }); setBusy(false); if (r.ok) ui.toast('Signed out. Your shelf is safe in your account.'); else setErr(r.error); };
   const wipe = async () => { if (!sure) { setSure(true); setTimeout(() => setSure(false), 5000); return; } setSure(false); await GinCloud.forget(); if (GinAccount.signedIn()) await GinSync.deleteMine(); else GinShelf.reset(); ui.toast('Everything of yours was deleted'); };
+  const [closing, setClosing] = React.useState(false), [closeErr, setCloseErr] = React.useState('');
+  const close = async () => { setBusy(true); setCloseErr(''); const r = await GinAccount.deleteAccount(); setBusy(false); if (r.ok) { setClosing(false); ui.toast('Your account was deleted'); } else setCloseErr(r.error); };
   const st = GinSync.status(), n = Object.keys(GinShelf.items()).length;
   return <div data-testid="gin-account"><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button><h1 className="page">Account</h1><span style={{ width: 40 }}/></header>
     <div className="cols"><div className="col">
@@ -221,7 +223,16 @@ function GinAccountScreen({ go, back, ui }) {
       {GinGuide.legal && GinGuide.legal.email && <a className="buy-row" data-testid="gin-support" href={'mailto:' + GinGuide.legal.email}><span>Help and feedback</span><span aria-hidden="true">→</span></a>}
       <p className="muted small" data-testid="gin-version">Ginterest {typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : ''} · Please drink responsibly.</p></div>
     {GinReview.signedIn() && <button className="card link-card" onClick={() => go('review')}><div className="card-h">Review shared gins <span aria-hidden="true">›</span></div><p className="muted">What people's scans have added for everyone.</p></button>}
-    <div className="pad-x"><button className="link danger" data-testid="gin-reset" onClick={wipe}>{sure ? 'Tap again to delete your shelf, ratings and progress for good' : GinAccount.signedIn() ? 'Delete everything of mine, here and in my account' : 'Delete everything on this device'}</button></div>
+    {GinAccount.signedIn() && (closing ? <div className="card pad-card delete-account" role="dialog" aria-label="Delete your account" data-testid="gin-delete-panel">
+        <div className="card-h">Delete your account?</div>
+        <p>This deletes the account for {GinAccount.email()} and everything saved to it: your shelf, ratings, notes, wishlist and progress, here and on every device. It can't be undone.</p>
+        <p><b>Vinterest uses the same account.</b> If you use it with this email, your wines there are deleted too.</p>
+        {GinShelf.unlocked() && <p>Lifetime access belongs to your store account. Tap Restore purchase to get it back.</p>}
+        {closeErr && <p className="err" role="alert" data-testid="gin-delete-error">{closeErr}</p>}
+        <button className="btn wide danger" data-testid="gin-delete-confirm" disabled={busy} onClick={close}>{busy ? 'Deleting…' : 'Delete my account'}</button>
+        <button className="btn ghost wide" data-testid="gin-delete-cancel" disabled={busy} onClick={() => { setClosing(false); setCloseErr(''); }}>Keep my account</button></div>
+      : <div className="pad-x"><button className="link danger" data-testid="gin-delete-account" onClick={() => setClosing(true)}>Delete my account</button></div>)}
+    <div className="pad-x"><button className="link danger" data-testid="gin-reset" onClick={wipe}>{sure ? 'Tap again to delete your shelf, ratings and progress for good' : GinAccount.signedIn() ? 'Delete my gins and progress, but keep my account' : 'Delete everything on this device'}</button></div>
     </div></div>
   </div>;
 }

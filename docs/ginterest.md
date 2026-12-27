@@ -414,6 +414,12 @@ on their device only (`gin_state_v1`): clearing the browser's data or changing p
 
 ## Reviewing shared gins
 
+**Deleting the account** (Account, "Delete my account"; Apple's review asks to see it, 27 Dec 2026) calls the Worker's
+`/account/delete`, which Vinterest uses too. One email is one account across both apps, so it deletes both, and the
+panel says so. It also takes their email off gins they confirmed and unties their scan counts. "Delete my gins and
+progress, but keep my account" is the lighter choice. **App review** can't read an emailed code, so a code that fails is
+tried at `/reviewer/login` (docs/app-review.md), live only while `REVIEWER_EMAIL` and `REVIEWER_CODE` are set.
+
 For the team, at `/gin/#/review` (`GinReviewScreen`; Carey, 23 Dec 2026): sign in with an Agency username and password
 (`AGENCY_USERS`, the same sign-ins as Agency and Store; kept on the device as `gin_admin_v1`). It lists every gin that
 scans have added for everyone, newest first, with what was read (distillery, style, the flavours it leads with, serve,

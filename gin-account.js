@@ -28,6 +28,10 @@ const GinAccount = (() => {
     let j = null; try { j = await r.json(); } catch (e) {}
     return { ok: r.ok, status: r.status, body: j };
   }
+  async function reviewer(email, code) {
+    try { const r = await fetch(GinPlatform.api('/reviewer/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, code }) });
+      const j = r.ok ? await r.json() : null; return j && j.access_token ? { ok: true, status: 200, body: j } : null; } catch (e) { return null; }
+  }
   const keep = (j) => { GinDevice.set(SESSION, JSON.stringify({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: { id: j.user && j.user.id, email: j.user && j.user.email } })); emit(); };
 
   const A = {
@@ -57,7 +61,10 @@ const GinAccount = (() => {
     async verifyCode(email, code) {
       email = clean(email); code = String(code || '').replace(/\D/g, '');
       if (code.length < 6) return { ok: false, error: 'Enter the 6-digit code from the email.' };
-      const r = await auth('verify', { type: 'email', email, token: code });
+      let r = await auth('verify', { type: 'email', email, token: code });
+      // Not the emailed code: it may be the app-review account's fixed one (docs/app-review.md), which the server
+      // takes only while that account is switched on. Any other answer leaves the failure as it was.
+      if (r.status !== 0 && !(r.ok && r.body && r.body.access_token)) r = (await reviewer(email, code)) || r;
       if (!r.ok || !r.body || !r.body.access_token) return { ok: false, error: r.status === 0 ? "We couldn't reach the sign-in service. Check your connection and try again." : "That code didn't work. It may have expired: check it, or send a new one." };
       keep(r.body);
       GinSync.run();
@@ -81,6 +88,19 @@ const GinAccount = (() => {
       if (!synced && !force && GinSync.pending()) return { ok: false, error: "Some changes haven't reached your account yet. Connect and try again, or sign out anyway and lose them." };
       if (s.access_token) await auth('logout', {}, s.access_token);
       GinDevice.remove(SESSION); GinSync.forget(); GinShelf.clearDevice();
+      emit();
+      return { ok: true };
+    },
+    /* Deletes the account for good (the Worker's /account/delete, which Vinterest uses too: one email is one account
+       across both), then everything of theirs on this device. Apple requires this inside the app. Nothing is removed
+       here unless the server says the account is gone. {ok} or {ok:false, error}. */
+    async deleteAccount() {
+      const token = await A.token(); if (!token) return { ok: false, error: 'Your sign-in has expired. Sign in again, then delete your account.' };
+      let r; try { r = await fetch(GinPlatform.api('/account/delete'), { method: 'POST', headers: { authorization: 'Bearer ' + token } }); }
+      catch (e) { return { ok: false, error: "We couldn't reach your account. Nothing was deleted. Check your connection and try again." }; }
+      let j = null; try { j = await r.json(); } catch (e) {}
+      if (!r.ok || !j || !j.deleted) return { ok: false, error: (j && j.error) || "Your account couldn't be deleted just now. Nothing was removed. Try again in a minute." };
+      GinDevice.remove(SESSION); GinSync.forget(); GinShelf.clearDevice(); await GinCloud.forget();
       emit();
       return { ok: true };
     },

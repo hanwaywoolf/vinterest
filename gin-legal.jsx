@@ -41,7 +41,7 @@ function GinLegal({ kind, back }) {
       <h2>What we don't do</h2>
       <p>No advertising, no selling of your data, no tracking across other apps. Your country is the one you choose when you start; we don't work it out from your location or your address. The camera is used only when you scan.</p>
       <h2>Deleting it</h2>
-      <p>Account, then "Delete everything", removes your shelf, ratings, notes and progress from your device and your account, and unties your scan counts from you.</p>
+      <p>Account, then "Delete my account", deletes your account, your email and everything saved with it, on your device and on our servers, and unties your scan counts and any gin you confirmed from you. Vinterest uses the same account, so anything saved there with that email is deleted too. If you never signed in, "Delete everything on this device" removes it all from your phone.</p>
       <h2>Questions</h2><p>{reach}</p></>
     : <>
       <p className="muted small">Last updated {L.updated}. Ginterest is run by {who}.</p>

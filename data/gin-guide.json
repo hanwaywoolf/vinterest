@@ -402,7 +402,7 @@
   "freeShelf": 8,
   "caps": { "free": { "light": 10, "heavy": 3 }, "unlocked": { "light": 150, "heavy": 20 } }
  },
- "legal": { "operator": "Vinterest.app Limited, doing business as Ginterest", "email": "hello@vinterest.app", "updated": "25 December 2026" },
+ "legal": { "operator": "Vinterest.app Limited, doing business as Ginterest", "email": "hello@vinterest.app", "updated": "27 December 2026" },
  "markets": [
   { "code": "AU", "name": "Australia", "age": 18, "shops": [
     { "id": "danmurphys", "label": "Dan Murphy's", "url": "https://www.danmurphys.com.au/search?searchTerm={q}" },
