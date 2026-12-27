@@ -1632,9 +1632,10 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
       startQuiz(config);
     }
     const card=(done,headline,sub)=>(
-      <div style={{background:done?T.greenBg:T.soft,borderRadius:12,padding:'12px 14px',border:`1px solid ${done?T.green+'40':T.line}`}}>
-        <div style={{fontSize:15,fontWeight:700,color:done?T.green:T.ink,fontFamily:C.P}}>{headline}</div>
-        {sub&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:2,lineHeight:1.4}}>{sub}</div>}
+      // On the page between hairlines (27 Dec 2026), a rule of green down its edge when the set is done.
+      <div data-testid="quiz-standing" style={{padding:'12px 0 12px 12px',borderLeft:`2px solid ${done?T.green:T.line}`}}>
+        <div style={{fontSize:17,fontWeight:500,color:done?T.green:T.ink,fontFamily:C.P,lineHeight:1.3}}>{headline}</div>
+        {sub&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:3,lineHeight:1.45}}>{sub}</div>}
       </div>
     );
     return(
@@ -1682,17 +1683,17 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
                 <span onClick={resetSet} style={{fontSize:14,fontWeight:600,color:T.mid,fontFamily:C.P,textDecoration:'underline',cursor:'pointer'}}>Reset progress</span>
               </div>
             )}
-            <div style={{fontSize:15,fontWeight:600,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>Review</div>
+            <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginTop:8}}>Review</div>
             {results.map((r,i)=>(
               // Theme colours throughout: the old pale pink card put white question text on near-white on the dark stage.
-              <div key={i} className="qz-rise" style={{animationDelay:_qzRingMs(allQs.length,200+i*60),background:r.correct?T.greenBg:(T.dark?'rgba(242,139,125,0.12)':'#FFF0F0'),borderRadius:12,padding:'10px 14px',border:`1px solid ${r.correct?_alpha(T.green,0.35):(T.dark?_alpha(T.tone.bad,0.45):'#F5A0A0')}`}}>
-                <div style={{display:'flex',gap:8,alignItems:'flex-start'}}>
-                  <span style={{fontSize:18,flexShrink:0,color:r.correct?T.green:(T.dark?T.tone.bad:'#C0392B'),fontWeight:800}}>{r.correct?'✓':'✗'}</span>
-                  <div>
-                    <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{r.qText}</div>
+              <div key={i} data-testid="quiz-review" data-right={r.correct?'1':'0'} className="qz-rise" style={{animationDelay:_qzRingMs(allQs.length,200+i*60),padding:'12px 0',borderTop:`1px solid ${T.line}`,marginTop:i?-10:0}}>
+                <div style={{display:'flex',gap:12,alignItems:'flex-start'}}>
+                  <span aria-hidden="true" style={{width:24,height:24,borderRadius:12,border:`1.5px solid ${r.correct?T.green:(T.dark?T.tone.bad:'#C0392B')}`,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',color:r.correct?T.green:(T.dark?T.tone.bad:'#C0392B'),fontWeight:700,marginTop:1}}>{r.correct?'✓':'✗'}</span>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{r.qText}</div>
                     {!r.correct&&<div style={{fontSize:15,color:T.dark?T.tone.bad:'#C0392B',fontFamily:C.P,marginTop:3}}>Your answer: {r.selectedOpt}</div>}
                     {!r.correct&&<div style={{fontSize:15,color:T.green,fontFamily:C.P}}>Correct: {r.correctOpt}</div>}
-                    {r.fact&&<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,marginTop:4,lineHeight:1.45}}>{r.fact}</div>}
+                    {r.fact&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:4,lineHeight:1.45}}>{r.fact}</div>}
                     {!r.correct&&!r.fact&&(mode==='grape'||mode==='region')&&<div onClick={()=>mode==='grape'?openGrapePage(config.grape,nav):openRegionPage(config.region,nav)} style={{fontSize:14,fontWeight:700,color:cr,fontFamily:C.P,marginTop:5,cursor:'pointer'}}>Read about {mode==='grape'?config.grape:config.region} →</div>}
                   </div>
                 </div>
@@ -1719,6 +1720,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
         if(i===selected&&selected!==q.a) return bad;
         return {bg:T.glass,border:T.line,text:T.ink,dim:true};
       });
+  const lit=i=>answered&&(i===q.a||i===selected);
   // One segment per question: answered ones green or red, the current one in ink (crimson read as the wrong-answer red).
   const seg=i=>i<results.length?(results[i].correct?T.green:T.tone.bad):i===qIdx?T.ink:T.soft;
 
@@ -1744,22 +1746,21 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
 
       <div key={'q'+qIdx} ref={qRef} onClick={phase==='feedback'?advance:undefined} style={{flex:1,overflowY:'auto',padding:wide?`28px ${side}`:'20px 16px',display:'flex',flexDirection:'column',gap:14,cursor:phase==='feedback'?'pointer':'default'}}>
         {/* The question stays as the context; once answered it steps down a size so the verdict leads. */}
-        <div className="qz-in" style={{fontSize:phase==='feedback'?16:21,fontWeight:700,color:phase==='feedback'?T.ink2:T.ink,fontFamily:C.P,lineHeight:1.4,transition:'font-size .3s, color .3s'}}>{q.q}</div>
-        {phase!=='feedback'&&<div style={{display:'flex',flexDirection:'column',gap:10,marginTop:4}}>
+        <div className="qz-in" style={{fontSize:phase==='feedback'?16:24,fontWeight:phase==='feedback'?400:300,color:phase==='feedback'?T.mid:T.ink,fontFamily:C.P,lineHeight:1.32,transition:'font-size .3s, color .3s'}}>{q.q}</div>
+        {phase!=='feedback'&&<div data-testid="quiz-options" style={{display:'flex',flexDirection:'column',marginTop:6,borderBottom:`1px solid ${T.line}`}}>
           {q.opts.map((opt,i)=>{
             const s=optColors[i]||{bg:T.glass,border:T.line,text:T.ink};
             return(
               <div key={i} onClick={()=>choose(i)} className={'qz-opt '+(phase==='leaving'?'qz-out':answered&&i===selected?(right?'qz-pop':'qz-shake'):phase==='question'?'qz-opt-in':'')}
                 onAnimationEnd={phase==='reveal'&&i===selected?onRevealEnd:phase==='leaving'&&i===q.opts.length-1?onLeaveEnd:undefined}
-                style={{padding:'15px 16px',borderRadius:14,border:`2px solid ${s.border}`,background:s.bg,cursor:phase==='question'?'pointer':'default',transition:'background .2s, border-color .2s, opacity .25s, box-shadow .2s',opacity:s.dim?0.45:1,display:'flex',alignItems:'center',gap:10,
-                  boxShadow:answered&&i===selected&&T.dark?`0 0 0 3px ${_alpha(s.border,0.35)}`:'none',
+                // A row between hairlines (27 Dec 2026, in place of four boxes): its letter as a capitals label, and once
+                // answered a rule of green or red down the edge of the right one and the pick, over a wash of it.
+                style={{padding:'17px 12px 17px 14px',borderTop:`1px solid ${T.line}`,borderLeft:`3px solid ${lit(i)?s.border:'transparent'}`,background:lit(i)?s.bg:'transparent',cursor:phase==='question'?'pointer':'default',transition:'background .2s, border-color .2s, opacity .25s',opacity:s.dim?0.4:1,display:'flex',alignItems:'baseline',gap:14,
                   animationDelay:phase==='leaving'?`${Math.round(i*45/quizSpeed())}ms`:phase==='question'?`${Math.round((120+i*40)/quizSpeed())}ms`:undefined}}>
-                <div style={{width:28,height:28,borderRadius:14,background:s.border+'25',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>
-                  <span style={{fontSize:15,fontWeight:700,color:s.text,fontFamily:C.P}}>
-                    {answered&&i===q.a?'✓':answered&&i===selected&&selected!==q.a?'✗':String.fromCharCode(65+i)}
-                  </span>
-                </div>
-                <span style={{fontSize:17,fontWeight:500,color:s.text,fontFamily:C.P,lineHeight:1.35}}>{opt}</span>
+                <span style={{width:16,flexShrink:0,fontSize:'12px',fontWeight:600,letterSpacing:'0.1em',color:lit(i)?s.text:T.mid,fontFamily:C.P}}>
+                  {answered&&i===q.a?'✓':answered&&i===selected&&selected!==q.a?'✗':String.fromCharCode(65+i)}
+                </span>
+                <span style={{flex:1,minWidth:0,fontSize:18,fontWeight:400,color:lit(i)?s.text:T.ink,fontFamily:C.P,lineHeight:1.35}}>{opt}</span>
               </div>
             );
           })}
@@ -1767,12 +1768,12 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
         {phase==='feedback'&&(
           <div data-testid="quiz-feedback" className="qz-rise" role="button" tabIndex={0} aria-label="Continue" onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); advance(); } }} style={{display:'flex',flexDirection:'column',gap:12,outline:'none'}}>
             {/* The verdict in one line, then the fact with the room: it's what they take away. */}
-            <div style={{borderRadius:16,padding:'14px 16px 16px',background:right?T.greenBg:bad.bg,border:`1.5px solid ${right?T.green:bad.border}`,display:'flex',flexDirection:'column',gap:10}}>
-              <div style={{display:'flex',alignItems:'center',gap:10}}>
-                <div className="qz-mark" style={{width:32,height:32,borderRadius:16,background:right?T.green:bad.border,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                  <span style={{fontSize:'17px',fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1}}>{right?'✓':'✗'}</span>
+            <div style={{padding:'6px 0 18px',borderBottom:`1px solid ${T.line}`,display:'flex',flexDirection:'column',gap:12}}>
+              <div style={{display:'flex',alignItems:'center',gap:12}}>
+                <div className="qz-mark" style={{width:36,height:36,borderRadius:18,border:`1.5px solid ${right?T.green:bad.border}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <span style={{fontSize:'17px',fontWeight:600,color:right?T.green:bad.text,fontFamily:C.P,lineHeight:1}}>{right?'✓':'✗'}</span>
                 </div>
-                <div style={{fontSize:20,fontWeight:800,color:right?T.green:bad.text,fontFamily:C.P,lineHeight:1.2,flex:1,minWidth:0}}>{right?(streak>=3?`Correct! ${streak} in a row`:'Correct!'):'Not quite'}</div>
+                <div style={{fontSize:'30px',fontWeight:200,letterSpacing:'-0.02em',color:right?T.green:bad.text,fontFamily:C.P,lineHeight:1.1,flex:1,minWidth:0}}>{right?(streak>=3?`Correct! ${streak} in a row`:'Correct!'):'Not quite'}</div>
               </div>
               <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45}}>
                 {right?<>The answer: <b style={{color:T.ink}}>{q.opts[q.a]}</b></>
@@ -1780,9 +1781,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
               </div>
               {q.fact&&<_QuizFact text={q.fact} T={T} cr={cr}/>}
             </div>
-            <div onClick={e=>{e.stopPropagation();advance();}} style={{background:cr,borderRadius:14,padding:'15px',textAlign:'center',cursor:'pointer',boxShadow:`0 6px 22px ${cr}45`,userSelect:'none',WebkitUserSelect:'none'}}>
-              <span style={{fontSize:17,fontWeight:700,color:'#fff',fontFamily:C.P}}>{qIdx+1>=allQs.length?'See Results →':'Next Question →'}</span>
-            </div>
+            <Btn primary full onClick={e=>{ if(e&&e.stopPropagation) e.stopPropagation(); advance(); }}>{qIdx+1>=allQs.length?'See Results →':'Next Question →'}</Btn>
             <div style={{fontSize:13,color:T.mid,fontFamily:C.P,textAlign:'center'}}>Tap anywhere to continue</div>
           </div>
         )}

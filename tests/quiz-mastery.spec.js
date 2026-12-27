@@ -53,7 +53,7 @@ async function answerQuiz(page, pick) {
     if (right) await root(page).getByText(correctText, { exact: true }).first().click();
     else await options.filter({ hasNotText: correctText }).filter({ hasText: /\S{3,}/ }).nth(1).click();
     const next = root(page).getByText(/^(Next Question|See Results) →$/);
-    const last = (await next.innerText()).startsWith('See Results');
+    const last = /^see results/i.test(await next.innerText()); // the button is the app's own Btn, drawn in capitals
     await next.click();
     if (last) break;
   }
