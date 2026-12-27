@@ -150,7 +150,7 @@ test('Written for you shows on the Learn shelf, WineDNA and the wine detail Lear
   await page.evaluate((w) => sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w })), WINES[0]);
   await page.goto(`${BASE}/#detail`);
   await root.getByText('Learn', { exact: true }).first().click();
-  await expect(root).toContainText('Keep learning');
+  await expect(root).toContainText('Learn from this bottle');
   await expect(root).toContainText('written from your WineDNA');
 });
 

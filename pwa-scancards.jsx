@@ -1184,7 +1184,8 @@ function TastingExtras({wine,curr}){ const T=useTheme();
 
 /* "Keep learning": LearnNext's tiles for this wine (its type's basics, region, grape, the next
    beginner article, unread articles about it). Locked ones open the Pro sheet. */
-function KeepLearning({wine,nav,showPro,intro,reveal}){ const T=useTheme();
+// `path` draws the same tiles as a numbered path (the wine's own Learn tab), `title` renames its heading.
+function KeepLearning({wine,nav,showPro,intro,reveal,path,title}){ const T=useTheme();
   const tiles=React.useMemo(()=>LearnNext.forWine(wine),[wine&&wine.name]);
   // Arriving here from the bottom of the rating (or Save for later) leaves the page scrolled
   // down; with `reveal` it brings its own first line to the top of the scrolling area.
@@ -1204,6 +1205,17 @@ function KeepLearning({wine,nav,showPro,intro,reveal}){ const T=useTheme();
     if(t.kind==='onramp'){ Handoff.onRampIdx.set(String(t.idx)); nav('article'); return; }
     if(t.kind==='article'){ Handoff.genArticle.set(t.stub); nav('gen-article'); return; }
     nav('profile');
+  }
+  if(path){
+    const kindOf=t=>t.locked?'more':(t.kind==='onramp'||t.kind==='article')?'read':t.kind==='explore'?'try':'quiz';
+    const labelOf=t=>t.locked?'Pro':t.kind==='topic'?'Basics quiz':t.kind==='region'?'Region quiz':t.kind==='grape'?'Grape quiz':t.kind==='explore'?'Try next':t.kind==='article'?'Written for you':'Read';
+    const ctaOf=t=>t.locked?'Unlock with Pro':kindOf(t)==='read'?'Read it':kindOf(t)==='try'?'See my picks':'Start the quiz';
+    return <div ref={root} data-testid="keep-path">
+      <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P}}>{title||'Keep learning'}</div>
+      <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,margin:'4px 0 16px'}}>{intro||'Picked for the wine you just had. A few minutes each.'}</div>
+      {tiles.map((t,i)=><PathStep key={t.key} n={i+1} kind={kindOf(t)} label={labelOf(t)} title={t.title} why={t.why}
+        meta={busy===t.key?'Opening…':t.locked?null:t.progress} first={i===0} last={i===tiles.length-1} cta={ctaOf(t)} onOpen={()=>open(t)} testid="keep-row"/>)}
+    </div>;
   }
   // Flat rows between hairlines (27 Dec 2026), as Learn's quiz rows are: no tile, no box.
   return <div ref={root} style={{display:'flex',flexDirection:'column',borderBottom:`1px solid ${T.line}`}}>

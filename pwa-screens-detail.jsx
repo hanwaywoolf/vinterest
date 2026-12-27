@@ -475,7 +475,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
 }
 
 function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), cr=T.lift(C.cr);
-  const description=(wine?.description?.trim())||'A wine with character and depth.';
+  
 
   // ── Education: grape deep-dive, growing-season context, vocab terms (batched + cached) ──
   const [edu,setEdu]=React.useState(null);
@@ -505,15 +505,47 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
     <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
   );
 
+  // The tab as a lesson from this bottle (27 Dec 2026: flat rows weren't a redesign): its story said large,
+  // a numbered path of what to learn from it, then what it teaches (its grape, its year, its words), and
+  // the label's facts last, since the head of the screen already says most of them.
+  const typeCol=_typeCol(wine);
+  const story=wine?.description?.trim(), g0=(wine?.grapes&&wine.grapes[0])||null, hasYear=!!(wine?.vintage&&wine.vintage!==0);
+  const cap={fontSize:12,fontWeight:600,color:T.lift(typeCol),letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P};
+  const terms=(edu&&Array.isArray(edu.terms)?edu.terms:[]).filter(t=>t&&t.term).slice(0,3);
   return(
-    <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:20}}>
-      {/* Wine Story/Description */}
-      <div>
-        <SL label="The Story"/>
-        <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.75}}>{description}</div>
-      </div>
+    <div data-testid="wine-learn" style={{padding:'18px 20px',display:'flex',flexDirection:'column',gap:26}}>
+      {story&&<div data-testid="wine-story">
+        <div style={cap}>The story</div>
+        <div style={{fontSize:19,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.5,marginTop:8}}>{story}</div>
+      </div>}
 
-      {wine&&<KeepLearning wine={wine} nav={nav} showPro={showPro} intro="Quizzes and articles picked from this wine, and written from your WineDNA."/>}
+      {wine&&<KeepLearning path title="Learn from this bottle" wine={wine} nav={nav} showPro={showPro} intro="In order, from what this bottle opened and your WineDNA."/>}
+
+      {(edu||eduLoading)&&<div data-testid="wine-teaches">
+        <SL label="What this bottle teaches"/>
+        {eduLoading&&!edu?eduSpin:<>
+          {edu.grape&&<div style={{padding:'4px 0 16px'}}>
+            <div style={cap}>The grape</div>
+            <div style={{fontSize:'30px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',margin:'4px 0 8px'}}>{g0||'Up close'}</div>
+            <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{edu.grape}</div>
+          </div>}
+          {edu.season&&<div style={{display:'flex',gap:16,padding:'16px 0',borderTop:`1px solid ${T.line}`}}>
+            {hasYear&&<div style={{fontSize:'42px',fontWeight:200,color:T.lift(typeCol),fontFamily:C.P,lineHeight:0.95,letterSpacing:'-0.03em',flexShrink:0}}>{wine.vintage}</div>}
+            <div style={{flex:1,minWidth:0}}>
+              <div style={cap}>{hasYear?'The growing season':'Climate and place'}</div>
+              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6,marginTop:4}}>{edu.season}</div>
+            </div>
+          </div>}
+          {terms.length>0&&<div style={{padding:'16px 0 0',borderTop:`1px solid ${T.line}`}}>
+            <div style={cap}>Words on this bottle</div>
+            {terms.map((tm,i)=>{ const term=String(tm.term).trim(), capTerm=term.charAt(0).toUpperCase()+term.slice(1);
+              return <div key={i} style={{display:'flex',gap:14,alignItems:'baseline',padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none'}}>
+                <span style={{flex:'0 0 34%',fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{capTerm}</span>
+                <span style={{flex:1,minWidth:0,fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{String(tm.meaning||'').replace(/^./,c=>c.toUpperCase())}</span>
+              </div>; })}
+          </div>}
+        </>}
+      </div>}
 
       {/* The label's facts as rows between hairlines (27 Dec 2026: four stacked headings each held one word). */}
       {(()=>{ const rows=[
@@ -528,57 +560,6 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
             <span style={{flex:1,minWidth:0,textAlign:'right',fontSize:15,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.4}}>{v}</span>
           </div>)}
         </div>:null; })()}
-
-      {/* ── Further your palate — education ── */}
-      {(edu||eduLoading)&&(
-        <div>
-          <SL label="Further Your Palate"/>
-          <div style={{display:'flex',flexDirection:'column'}}>
-            {/* Grape deep-dive */}
-            <Flat>
-              <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
-                <Icon n="wine" sz={16} col={cr}/>
-                <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>{(wine?.grapes&&wine.grapes[0])||'The grape'}, up close</span>
-              </div>
-              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{eduLoading&&!edu?eduSpin:(edu&&edu.grape)||''}</div>
-            </Flat>
-            {/* Growing-season / weather context */}
-            {(edu&&edu.season)&&(
-              <Flat>
-                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
-                  <Icon n="globe" sz={16} col={cr}/>
-                  <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>{wine?.vintage&&wine.vintage!==0?`The ${wine.vintage} growing season`:'Climate & place'}</span>
-                </div>
-                <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{edu.season}</div>
-              </Flat>
-            )}
-            {/* Vocab this bottle teaches */}
-            {(edu&&Array.isArray(edu.terms)&&edu.terms.length>0)&&(
-              <Flat>
-                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
-                  <Icon n="book" sz={16} col={cr}/>
-                  <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Words this bottle teaches</span>
-                </div>
-                <div style={{display:'flex',flexDirection:'column',gap:10}}>
-                  {edu.terms.slice(0,3).map((tm,i)=>{
-                    const term=(tm.term||'').trim();
-                    const capTerm=term?term.charAt(0).toUpperCase()+term.slice(1):term;
-                    return(
-                    <div key={i} style={{display:'flex',gap:10,alignItems:'flex-start',fontSize:15,lineHeight:1.55}}>
-                      {/* The dot sits in a box one line tall, so it lines up with the term on the
-                          first line however many lines the definition wraps to. */}
-                      <div style={{height:'1.55em',display:'flex',alignItems:'center',flexShrink:0}}><div style={{width:6,height:6,borderRadius:3,background:cr}}/></div>
-                      <div style={{fontFamily:C.P}}><span style={{fontWeight:700,color:cr}}>{capTerm}</span><span style={{color:T.ink2}}> — {tm.meaning}</span></div>
-                    </div>
-                    );
-                  })}
-                </div>
-              </Flat>
-            )}
-            {/* Grape unlocks automatically once this wine is rated — no hand-off tap needed here. */}
-          </div>
-        </div>
-      )}
 
       <style>{`@keyframes storySpin{to{transform:rotate(360deg)}}`}</style>
     </div>
