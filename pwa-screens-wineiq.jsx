@@ -318,8 +318,22 @@ function DnaMoves({t}){ const T=useTheme();
       </div>
     </div>
     {P.named.map(row)}
-    {P.price&&finding('price',hi||'£',T.ink,said(P.price)[0],said(P.price)[1]||`From the ${L} you have a price for.`,
-      bands.length>1&&<div aria-hidden="true" style={{flex:1,display:'flex',gap:3,alignItems:'flex-end',height:28}}>{bands.map((b,i)=><div key={i} style={{flex:1,height:`${hi>lo?30+70*(b.avg-lo)/(hi-lo):100}%`,background:b.avg===hi?T.ink:T.line}}/>)}</div>)}
+    {/* Price as a chart of its own (Carey, 27 Dec 2026: a "95" beside three squashed bars said nothing): the
+        finding in words, then a column a price band, cheapest first, each with its average over it and its
+        band under it, the best one in the type's colour. Heights run from the lowest average to the highest. */}
+    {P.price&&<div data-testid="dna-price" style={{borderTop:`1px solid ${T.line}`,padding:'14px 0'}}>
+      <div style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22}}>{said(P.price)[0]}</div>
+      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:3}}>{said(P.price)[1]||`From the ${L} you have a price for.`}</div>
+      {bands.length>1&&<div data-testid="dna-price-bands" style={{display:'flex',gap:10,alignItems:'flex-end',marginTop:14}}>
+        {bands.map((b,i)=>{ const top=b.avg===hi, c=T.lift(t.col);
+          return <div key={i} style={{flex:1,minWidth:0,display:'flex',flexDirection:'column'}}>
+            <div style={{fontSize:'26px',fontWeight:top?300:200,color:top?T.ink:T.mid,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.02em'}}>{b.avg}</div>
+            <div aria-hidden="true" style={{height:Math.round(hi>lo?18+54*(b.avg-lo)/(hi-lo):48),marginTop:6,background:top?c:_alpha(c,T.dark?0.3:0.22)}}/>
+            <div style={{fontSize:12,fontWeight:top?600:500,color:top?T.ink:T.mid,fontFamily:C.P,marginTop:6,lineHeight:1.3}}>{b.name}</div>
+            {b.n>0&&<div style={{fontSize:12,color:T.mid,fontFamily:C.P,lineHeight:1.3}}>{WineDNA.noun(t.key,b.n)}</div>}
+          </div>; })}
+      </div>}
+    </div>}
     {P.age&&finding('age','◷',T.mid,said(P.age)[0],said(P.age)[1]||`From the vintages of your rated ${L}.`)}
     {P.where&&finding('where','⌂',T.mid,said(P.where)[0],said(P.where)[1]||`From where you said you had each ${one}.`)}
   </div>;

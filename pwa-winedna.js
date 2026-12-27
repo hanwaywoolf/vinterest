@@ -417,7 +417,9 @@ const WineDNA = {
     // Each lift or drag as a finding, said in a few words (WineDNA's How we know reads as findings).
     let up=0, down=0;
     named.forEach(x=>{ x.title=x.lift>0?(up++===0?`${x.name} lifts you most`:`${x.name} lifts your ${L}`):(down++===0?`${x.name} holds you back`:`${x.name} drags too`); });
-    return {usual:lv.usual,n:lv.n,named,price,age,where,priceBands:(B.price||[]).map(b=>({name:b.name,avg:b.avg}))};
+    return {usual:lv.usual,n:lv.n,named,price,age,where,priceBands:(B.price||[]).map(b=>({name:b.name,avg:b.avg,n:b.count}))
+      // Cheapest first, as a price axis reads: "Under …", the bands between by their first figure, then "Over …".
+      .sort((a,b)=>{ const at=x=>/^under/i.test(x.name)?-1:/^over/i.test(x.name)?1e9:(parseFloat(String(x.name).replace(/[^0-9.]+/,''))||0); return at(a)-at(b); })};
   },
 
   /* What's thin: the one line saying what would sharpen this tab most, or null once it's strong.
