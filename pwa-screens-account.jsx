@@ -3,13 +3,13 @@
 const ACC_TYPE_OPTS=[{id:'red',label:'Red',col:'#8B1A2F'},{id:'white',label:'White',col:'#B8963E'},{id:'rose',label:'Rosé',col:'#C47A8A'},{id:'sparkling',label:'Sparkling',col:'#5E8FA8'},{id:'orange',label:'Orange',col:'#C1652B'},{id:'dessert',label:'Dessert',col:'#8A5A2B'},{id:'fortified',label:'Fortified',col:'#5C2A1E'}];
 function AccSection({title,children,onEdit,editing}){ const T=useTheme(), cr=T.lift(C.cr);
   return(
-    <Card style={{padding:14}}>
+    <Flat style={{padding:14}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
         <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{title}</span>
         {onEdit&&<span onClick={onEdit} style={{fontSize:14,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer'}}>{editing?'Done':'Edit'}</span>}
       </div>
       {children}
-    </Card>
+    </Flat>
   );
 }
 
@@ -93,7 +93,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
         <TextSizeControl/>
 
         {/* Travel Mode */}
-        <Card style={{padding:14,border:travel?`1.5px solid ${cr}`:`1px solid ${T.line}`}}>
+        <Flat style={{padding:14,border:travel?`1.5px solid ${cr}`:`1px solid ${T.line}`}}>
           <div style={{display:'flex',alignItems:'center',gap:10}}>
             <div style={{width:38,height:38,borderRadius:19,background:travel?T.crSoft:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
               <Icon n="compass" sz={19} col={travel?cr:T.mid}/>
@@ -132,7 +132,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
               <Btn primary full onClick={enableTravel}>Enable Travel Mode</Btn>
             </div>
           )}
-        </Card>
+        </Flat>
 
         {/* Each preference says what it changes: only answers the app uses are asked or shown. */}
         <AccSection title="Where You Buy Wine" onEdit={()=>setEditSection(editSection==='loc'?null:'loc')} editing={editSection==='loc'}>
@@ -210,7 +210,7 @@ function TextSizeControl(){ const T=useTheme(), cr=T.lift(C.cr);
   const [,setTick]=React.useState(0);
   React.useEffect(()=>{ const h=()=>setTick(t=>t+1); window.addEventListener('vinterest:textsize',h); return()=>window.removeEventListener('vinterest:textsize',h); },[]);
   const cur=TextSize.get().id;
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
+  return <Flat style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     <div>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Text size</div>
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Make the words across the app a little bigger.</div>
@@ -226,7 +226,7 @@ function TextSizeControl(){ const T=useTheme(), cr=T.lift(C.cr);
         </div>;
       })}
     </div>
-  </Card>;
+  </Flat>;
 }
 
 /* Appearance: the story's dark stage, or light (Settings.theme). Screens that have moved onto the
@@ -247,7 +247,7 @@ function NotifyControl(){ const T=useTheme(), cr=T.lift(C.cr);
     setPbusy(false); if(!r.ok) setPmsg(r.error||'');
   }
   const pushDesc=ps==='signin'?'Sign in to get reminders on this phone, even when the app is closed.':ps==='blocked'?'Turned off in your phone\'s settings. Turn Vinterest\'s notifications on there, then come back.':'Reminders and Pro alerts on this phone, even when the app is closed.';
-  return <div data-testid="notify-control"><Card style={{padding:14,display:"flex",flexDirection:"column",gap:4}}>
+  return <div data-testid="notify-control"><Flat style={{padding:14,display:"flex",flexDirection:"column",gap:4}}>
     <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Notifications</div>
     <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>What the bell on Home collects{ps==='unavailable'?'.':', and what we may send to your phone.'}</div>
     {ps!=='unavailable'&&<div data-testid="push-control" style={{display:'flex',alignItems:'center',gap:12,marginTop:10,paddingTop:10,borderTop:`1px solid ${T.line}`}}>
@@ -268,7 +268,7 @@ function NotifyControl(){ const T=useTheme(), cr=T.lift(C.cr);
         </div>
         <OnOff on={on} label={t.label} onFlip={flip}/>
       </div>; })}
-  </Card></div>;
+  </Flat></div>;
 }
 
 function ThemeControl(){ const T=useTheme(), cr=T.lift(C.cr);
@@ -281,7 +281,7 @@ function ThemeControl(){ const T=useTheme(), cr=T.lift(C.cr);
     {id:'signature',label:'Signature',line:'Dark, in your taste\'s colours',bg:'#0B0708',sw:`linear-gradient(135deg,${sig.join(',')})`},
     {id:'dark',label:'Dark & neon',line:'Dark, plain black',bg:'#161618',sw:'#2A2A2E'},
     {id:'light',label:'Paper white',line:'Light, on paper',bg:'#FBF8F3',sw:'#fff'}];
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
+  return <Flat style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     <div>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Appearance</div>
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>How the app looks.</div>
@@ -298,7 +298,7 @@ function ThemeControl(){ const T=useTheme(), cr=T.lift(C.cr);
           {on&&<Icon n="check" sz={16} col={dark?'#fff':C.cr}/>}
         </div>; })}
     </div>
-  </Card>;
+  </Flat>;
 }
 
 Object.assign(window,{TextSizeControl,ThemeControl});
@@ -375,7 +375,7 @@ function AccountCard({showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
   if(Account.signedIn()){
     const me=Account.me(), pro=Account.tier()==='pro';
-    return <div ref={cardRef} style={{scrollMarginTop:12}}><Card style={{padding:14,display:'flex',flexDirection:'column',gap:8}}>
+    return <div ref={cardRef} style={{scrollMarginTop:12}}><Flat style={{padding:14,display:'flex',flexDirection:'column',gap:8}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
         <div style={{minWidth:0}}>
           <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Your account</div>
@@ -409,10 +409,10 @@ function AccountCard({showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         {!confirmDelete&&<span onClick={()=>{setConfirmDelete(true);setErr('');}} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>Delete account</span>}
       </div>
       {confirmDelete&&<DeleteAccountPanel busy={busy} err={err} onCancel={()=>{setConfirmDelete(false);setErr('');}} onDelete={deleteAccount}/>}
-    </Card></div>;
+    </Flat></div>;
   }
 
-  return <div ref={cardRef} style={{scrollMarginTop:12}}><Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
+  return <div ref={cardRef} style={{scrollMarginTop:12}}><Flat style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     {intent==='backup'
       ?<div>
         <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>One step left: sign in to back up</div>
@@ -451,7 +451,7 @@ function AccountCard({showPro}){ const T=useTheme(), cr=T.lift(C.cr);
     </>}
     {err&&<div role="alert" style={{fontSize:14,color:T.tone.bad,fontFamily:C.P}}>{err}</div>}
     {step!=='idle'&&<span onClick={()=>{setStep('idle');setErr('');}} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer',alignSelf:'center'}}>Not now</span>}
-  </Card></div>;
+  </Flat></div>;
 }
 
 /* The confirmation before Account.deleteAccount: what goes (the account, its backup, and everything
@@ -497,7 +497,7 @@ function InstallCard(){ const T=useTheme(), cr=T.lift(C.cr);
     const r=await InstallApp.prompt();
     setNote(r==='accepted'?'Installing. Vinterest will appear on your home screen in a moment.':r==='dismissed'?'No problem. You can install it from here any time.':'Chrome didn\'t show the install this time. Reload the page and try again.');
   }
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
+  return <Flat style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     <div>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Put Vinterest on your home screen</div>
       <div style={body}>It opens full screen like any other app, straight to the camera when you need it.</div>
@@ -517,7 +517,7 @@ function InstallCard(){ const T=useTheme(), cr=T.lift(C.cr);
       </div>}
     </>}
     {note&&<div role="status" style={{...body,color:T.ink2}}>{note}</div>}
-  </Card>;
+  </Flat>;
 }
 
 Object.assign(window,{InstallCard});
@@ -532,7 +532,7 @@ function BackupCard(){ const T=useTheme(), cr=T.lift(C.cr);
   const s=Sync.summary();
   if(!s) return null;
   const col={on:T.green,working:T.amber,problem:T.tone.bad,off:T.tone.bad}[s.tone];
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:6}}>
+  return <Flat style={{padding:14,display:'flex',flexDirection:'column',gap:6}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Backup</div>
       <span role="status" style={{display:'inline-flex',alignItems:'center',gap:6,padding:'3px 10px',borderRadius:20,background:s.tone==='on'?T.greenBg:T.soft,border:`1px solid ${col}40`}}>
@@ -546,7 +546,7 @@ function BackupCard(){ const T=useTheme(), cr=T.lift(C.cr);
       // The account card just above opens at its email step (it listens for vinterest:signin).
       ?<div role="button" onClick={()=>window.dispatchEvent(new Event('vinterest:signin'))} style={{fontSize:14,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer',alignSelf:'flex-start',marginTop:2}}>Sign in to back up</div>
       :<span onClick={()=>Sync.syncNow()} style={{fontSize:14,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer',alignSelf:'flex-start',marginTop:2}}>Back up now</span>}
-  </Card>;
+  </Flat>;
 }
 
 Object.assign(window,{BackupCard});

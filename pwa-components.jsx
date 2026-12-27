@@ -373,6 +373,12 @@ function Prog({val=0.5,col,h=4,style:s}){
   const T=typeof useTheme==='function'?useTheme():null;
   return <div style={{height:h,borderRadius:h,background:T&&T.dark?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.07)',overflow:'hidden',...s}}><div style={{height:'100%',width:`${Math.min(1,val)*100}%`,borderRadius:h,background:col||C.cr}} data-grow=""/></div>;
 }
+/* A section with no box (Carey, 26 Dec 2026, direction C: content sits on the page between hairlines, never in
+   stacked cards): a rule above it and the page's own width. It takes a Card's style and drops what made the box. */
+function Flat({children,style:s,onClick,first}){ const T=useTheme();
+  const {padding,border,background,borderRadius,boxShadow,...rest}=s||{};
+  return <div onClick={onClick} style={{borderTop:first?'none':`1px solid ${T.line}`,padding:first?'2px 0 16px':'16px 0',...rest}}>{children}</div>;
+}
 function Card({children,style:s,onClick}){
   // On a dark stage (DeckTheme, pwa-scancards.jsx: the scan story, its deck, the scan result and
   // Home) a card is glass: a faint wash with a hairline, no shadow.

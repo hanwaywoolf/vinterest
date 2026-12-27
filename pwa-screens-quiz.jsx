@@ -1214,15 +1214,16 @@ const _MASTERY_CSS=`@keyframes masteryGrow{from{transform:scale(0.2);opacity:0}t
    one-line summary in its place, which also opens it. `plain` lays its children out without a card. */
 function MasterySection({id,title,summary,folded,toggle,plain,testid,children}){ const T=useTheme(), cr=T.lift(C.cr), INK=T.dark?'rgba(255,255,255,0.88)':SKETCH_INK, PENCIL=T.dark?'rgba(255,255,255,0.28)':SKETCH_PENCIL;
   const shut=!!folded[id];
-  const body={background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 14px 12px',display:'flex',flexDirection:'column',gap:8};
+  // No box (direction C): a section is its capitals heading over a hairline, then its content on the page.
+  const body={padding:'2px 0 6px',display:'flex',flexDirection:'column',gap:10};
   return <section data-section={id} style={{display:'flex',flexDirection:'column',gap:8}}>
     <div role="button" tabIndex={0} aria-expanded={!shut} onClick={()=>toggle(id)}
       onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(id); } }}
-      style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginTop:6,cursor:'pointer'}}>
-      <span style={{fontSize:15,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P}}>{title}</span>
+      style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginTop:6,paddingTop:14,borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+      <span style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P}}>{title}</span>
       <span aria-hidden="true" style={{display:'inline-flex',transform:`rotate(${shut?90:-90}deg)`,transition:'transform .2s ease'}}><Icon n="chevron" sz={16} col={T.mid}/></span>
     </div>
-    {shut?<div data-testid={`summary-${id}`} role="button" onClick={()=>toggle(id)} style={{...body,background:T.glass,border:`1px solid ${T.line}`,padding:'12px 14px',cursor:'pointer',fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.45}}>{summary}</div>
+    {shut?<div data-testid={`summary-${id}`} role="button" onClick={()=>toggle(id)} style={{padding:'0 0 6px',cursor:'pointer',fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.45}}>{summary}</div>
       :plain?<div data-testid={testid} style={{display:'flex',flexDirection:'column',gap:8}}>{children}</div>
       :<div data-testid={testid} style={body}>{children}</div>}
   </section>;
@@ -1274,21 +1275,24 @@ function MasteryMapScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
       <style>{_MASTERY_CSS}</style>
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}><Icon n="back" sz={16} col={T.ink}/></div>
-        <span style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>Your Mastery</span>
+        <span style={{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P}}>Your Mastery</span>
       </div>
       <div ref={listRef} data-rise="" style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
-        <div style={T.dark?{background:_alpha(cr,0.16),border:`1px solid ${_alpha(cr,0.4)}`,boxShadow:`0 0 36px ${_alpha(cr,0.18)}`,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}:{background:C.crDeep,borderRadius:16,padding:'18px 16px',display:'flex',flexDirection:'column',gap:8}}>
-          <div style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.72)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Your wine knowledge</div>
-          <div style={{fontSize:32,fontWeight:800,color:'#fff',fontFamily:C.P}}>{m.overall}% <span style={{fontSize:16,fontWeight:600,color:'rgba(255,255,255,0.72)'}}>{m.level}</span>
-            {prog&&prog.overall>0&&<span style={{fontSize:15,fontWeight:700,color:'#7FD3A6',marginLeft:8}}>▲{prog.overall} in {prog.weeks} week{prog.weeks===1?'':'s'}</span>}</div>
-          <div style={{fontSize:14,color:'rgba(255,255,255,0.72)',fontFamily:C.P,lineHeight:1.5}}>Built from the articles you've read and the quizzes you've passed. Only studying and testing move it.</div>
-          {focus&&focus.score<100&&<div data-testid="mastery-focus" style={{marginTop:4,background:'rgba(255,255,255,0.1)',borderRadius:12,padding:'12px 12px',display:'flex',flexDirection:'column',gap:6}}>
-            <div style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.72)',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Start here</div>
-            <div style={{fontSize:16,fontWeight:700,color:'#fff',fontFamily:C.P}}>{focus.area&&focus.area.id==='regions'&&<Flag region={focus.label} size={16} style={{marginRight:6}}/>}{focus.label}</div>
-            <div style={{fontSize:14,color:'rgba(255,255,255,0.75)',fontFamily:C.P,lineHeight:1.45}}>{focus.why||`Your biggest gap, at ${focus.score}%.`}</div>
-            {focus.next&&<div role="button" onClick={()=>go(focus.next)} style={{fontSize:14,fontWeight:700,color:'#fff',fontFamily:C.P,cursor:'pointer',textDecoration:'underline',textUnderlineOffset:3}}>{focus.next.label} →</div>}
-          </div>}
+        {/* Where they stand, as a figure on the page (direction C), then the one step that closes their biggest gap. */}
+        <div data-testid="mastery-head" style={{display:'flex',alignItems:'center',gap:16}}>
+          <div style={{fontSize:'68px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:0.9,letterSpacing:'-0.04em',flexShrink:0}}>{m.overall}<span style={{fontSize:'26px',fontWeight:300,color:T.mid}}>%</span></div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:12,fontWeight:600,color:cr,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.12em'}}>Your wine knowledge</div>
+            <div style={{fontSize:19,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:3}}>{m.level}
+              {prog&&prog.overall>0&&<span style={{fontSize:14,fontWeight:600,color:T.green,marginLeft:8}}>▲{prog.overall} in {prog.weeks} week{prog.weeks===1?'':'s'}</span>}</div>
+            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:3}}>From what you've read and the quizzes you've passed. Only studying and testing move it.</div>
+          </div>
         </div>
+        {focus&&focus.score<100&&<div data-testid="mastery-focus" style={{borderTop:`1px solid ${T.line}`,paddingTop:14}}>
+          <PathStep n={1} kind="quiz" label="Start here" first last testid="mastery-start"
+            title={<>{focus.area&&focus.area.id==='regions'&&<Flag region={focus.label} size={16} style={{marginRight:6}}/>}{focus.label}</>}
+            why={focus.why||`Your biggest gap, at ${focus.score}%.`} cta={focus.next?focus.next.label:null} onOpen={focus.next?()=>go(focus.next):null}/>
+        </div>}
 
         <MilestoneMoment items={fresh}/>
 
