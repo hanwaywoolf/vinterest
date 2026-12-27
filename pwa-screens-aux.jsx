@@ -269,30 +269,29 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
       <button onClick={()=>{ setOpen(null); onDelete(w); }} aria-label="Delete" style={{flex:1,border:'none',background:'#B04A3A',color:'#fff',fontFamily:C.P,fontSize:13,fontWeight:700,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,cursor:'pointer'}}><Icon n="trash" sz={18} col="#fff"/>Delete</button>
     </div>
     <div ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={tap}
-      style={{position:'relative',background:T.dark?T.card:C.white,display:'flex',alignItems:'center',gap:12,padding:'12px 16px 12px 14px',cursor:'pointer',userSelect:'none',WebkitUserSelect:'none'}}>
-      {/* The wine-type strip sits in from the screen edge, where a phone case can hide it. */}
-      <div style={{width:6,alignSelf:'stretch',borderRadius:3,background:col,flexShrink:0}}/>
+      style={{position:'relative',background:T.dark?T.bg:C.white,display:'flex',alignItems:'center',gap:14,padding:'10px 16px',cursor:'pointer',userSelect:'none',WebkitUserSelect:'none'}}>
+      {/* The rating leads (direction C, 27 Dec 2026: a row is read from what they thought of it), with the
+          country's flag on it as on a Written for you row; an unrated bottle has a dashed ring in its type's colour. */}
+      <div style={{position:'relative',width:44,height:44,flexShrink:0}}>
+        {w.rating>0?<RatingDot n={w.rating} size={44}/>
+          :<span aria-hidden="true" style={{width:44,height:44,borderRadius:22,border:`1.5px dashed ${col}`,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box'}}>{saved?<Icon n="bookmark" sz={16} col={col}/>:<span style={{fontSize:'17px',color:col,fontFamily:C.P}}>?</span>}</span>}
+        {flag&&<span aria-hidden="true" className="vflag" style={{position:'absolute',right:-5,bottom:-4,zIndex:42,fontSize:'16px',lineHeight:1,filter:'drop-shadow(0 0 2px rgba(0,0,0,0.55))'}}>{flag}</span>}
+      </div>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{display:'flex',alignItems:'center',gap:6}}>
-          {saved&&<Icon n="bookmark" sz={14} col={T.mid}/>}
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{WineDNA.shownName(w)}</div>
-        </div>
-        {/* Favourite (the heart on the wine's screen), the country's flag, then producer · region · year. */}
-        <div style={{display:'flex',alignItems:'center',gap:5,marginTop:1,minWidth:0}}>
-          {fav&&<svg viewBox="0 0 20 20" width={13} height={13} role="img" aria-label="Favourite" style={{flexShrink:0}}><path d="M10 16.5C10 16.5 3 12 3 7.5C3 5 5 3.2 7.2 3.2c1.5 0 2.5 1 2.8 1.8.3-.8 1.3-1.8 2.8-1.8C15 3.2 17 5 17 7.5c0 4.5-7 9-7 9z" fill={cr}/></svg>}
-          {flag&&<span aria-hidden="true" style={{fontSize:13,lineHeight:1,flexShrink:0}}>{flag}</span>}
-          <div style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>{MyWines.subline(w)}</div>
-        </div>
+        {/* Its lead grape in its wine's colour (the strip down the edge said only the colour). */}
+        <span data-testid="mw-lead" style={{display:'flex',alignItems:'center',gap:6,fontSize:12,fontWeight:600,color:col,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
+          {fav&&<svg viewBox="0 0 20 20" width={12} height={12} role="img" aria-label="Favourite" style={{flexShrink:0}}><path d="M10 16.5C10 16.5 3 12 3 7.5C3 5 5 3.2 7.2 3.2c1.5 0 2.5 1 2.8 1.8.3-.8 1.3-1.8 2.8-1.8C15 3.2 17 5 17 7.5c0 4.5-7 9-7 9z" fill={cr}/></svg>}
+          {MyWines.lead(w)}</span>
+        <div style={{fontSize:17,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',lineHeight:1.25,marginTop:1}}>{WineDNA.shownName(w)}</div>
+        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0,marginTop:1}}>{MyWines.subline(w)}</div>
       </div>
       {w.times_consumed>1&&<span style={{fontSize:13,color:T.mid,fontFamily:C.P,flexShrink:0}}>×{w.times_consumed}</span>}
-      {/* The rating (or Saved / Rate it), with no price under it (Carey, 20 Dec 2026). */}
-      <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:2,flexShrink:0}}>
-        {w.rating>0
-          ?<RatingDot n={w.rating} size={40}/>
-          :saved
-            ?<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P}}>Saved</span>
-            :<button onClick={e=>{ e.stopPropagation(); onScore(w); }} style={{border:`1px solid ${_alpha(cr,0.4)}`,background:T.crSoft,color:T.ink,borderRadius:20,padding:'5px 11px',fontSize:13,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>Rate it</button>}
-      </div>
+      {/* Saved, or Rate it, with no price (Carey, 20 Dec 2026); a rated bottle needs nothing here. */}
+      {!(w.rating>0)&&<div style={{flexShrink:0}}>
+        {saved
+          ?<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P}}>Saved</span>
+          :<button onClick={e=>{ e.stopPropagation(); onScore(w); }} style={{border:`1px solid ${_alpha(cr,0.5)}`,background:'transparent',color:T.ink,borderRadius:0,padding:'7px 11px',fontSize:12,fontWeight:600,letterSpacing:'0.1em',textTransform:'uppercase',fontFamily:C.P,cursor:'pointer'}}>Rate it</button>}
+      </div>}
     </div>
   </div>;
 }
@@ -343,7 +342,6 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
           </div>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.3px'}}>My Wines</div>
-            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35}}>{MyWines.summary(list)}</div>
           </div>
           <div style={{position:'relative',flexShrink:0}}>
             <div onClick={()=>setSortOpen(o=>!o)} role="button" aria-label="Sort" style={{display:'flex',alignItems:'center',gap:6,padding:'7px 11px',borderRadius:10,border:`1px solid ${T.line}`,background:T.soft,cursor:'pointer'}}>
@@ -355,6 +353,13 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
           </div>
         </div>
         {wines.length>0&&<>
+          {/* The list at a glance, as figures (they follow the filters), in place of the summary sentence. */}
+          <div data-testid="mw-glance" aria-label={MyWines.summary(list)} style={{display:'flex',gap:6,marginTop:12}}>
+            {MyWines.glance(list).map((g,i)=><div key={i} style={{flex:1,minWidth:0,borderLeft:i?`1px solid ${T.line}`:'none',paddingLeft:i?10:0}}>
+              <div style={{fontSize:'26px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.02em'}}>{g.v}</div>
+              <div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginTop:3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{g.l}</div>
+            </div>)}
+          </div>
           <div style={{display:'flex',alignItems:'center',gap:8,marginTop:12,padding:'9px 12px',borderRadius:12,background:T.soft,border:`1px solid ${T.line}`}}>
             <Icon n="search" sz={17} col={T.mid}/>
             <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search wine, producer, grape, region" aria-label="Search your wines"
@@ -393,7 +398,10 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
           <div style={{paddingBottom:90}}>
             {groups.map(gr=>(
               <div key={gr.label||'all'}>
-                {gr.label&&<div style={{position:'sticky',top:0,zIndex:45,background:T.bg,padding:'14px 16px 6px',fontSize:13,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.06em',textTransform:'uppercase'}}>{gr.label}</div>}
+                {gr.label&&<div data-testid="mw-month" style={{position:'sticky',top:0,zIndex:45,background:T.bg,padding:'16px 16px 8px',display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:10}}>
+                  <span style={{fontSize:12,fontWeight:600,color:T.ink,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{gr.label}</span>
+                  <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{MyWines.groupLine(gr.wines)}</span>
+                </div>}
                 <div data-rise="" style={{background:T.dark?'transparent':C.white,borderTop:`1px solid ${T.line}`}}>
                   {gr.wines.map(w=><WineRow key={w.name+'|'+w.vintage} w={w} open={openRow===w} setOpen={setOpenRow}
                     onOpen={open} onScore={score} onEdit={setEditing} onDelete={del}/>)}

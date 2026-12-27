@@ -25,9 +25,9 @@ test('search, filters, sort and grouping', async ({ context, page }) => {
   const errors = collectErrors(page);
   await setup(context, page);
   const root = page.locator('#root');
-  await expect(root).toContainText('21 bottles');
+  await expect(root.getByTestId('mw-glance')).toContainText(/21\s*bottles/);
   // The summary's price is in the user's currency (the demo is UK), not a bare dollar figure.
-  await expect(root).toContainText(/about £\d+ a bottle/);
+  await expect(root.getByTestId('mw-glance')).toContainText(/£\d+\s*a bottle/);
   await expect(root).toContainText('June 2026');
   await expect(root).toContainText('May 2026');
   await root.getByText(/^White \d+$/).click();
@@ -51,7 +51,7 @@ test('search, filters, sort and grouping', async ({ context, page }) => {
   await root.getByText('Clear filters').click();
   await page.getByLabel('Sort').click();
   await root.getByText('Top rated').click();
-  const ratings = await page.locator('#root .mw-row').evaluateAll((els) => els.map((e) => { const pr = e.querySelector('.mw-price'); const t = pr ? e.innerText.replace(pr.innerText, '') : e.innerText; return Number((t.trim().match(/(\d+)$/) || [])[1] || 0); }));
+  const ratings = await page.locator('#root .mw-row').evaluateAll((els) => els.map((e) => { const d = e.querySelector('[data-testid=rating-dot]'); return d ? Number(d.textContent) : 0; }));
   expect(ratings.slice(0, -2)).toEqual([...ratings.slice(0, -2)].sort((a, b) => b - a));
   expect(errors).toEqual([]);
 });

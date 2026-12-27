@@ -77,6 +77,24 @@ const MyWines = {
   },
 
   /* The line under a wine's name: producer · region · vintage (no repeats, NV for non-vintage). */
+  /* The list at a glance, as figures (the header's strip): what the summary sentence says, each as a number with
+     its caption. Follows the filters, like the sentence. */
+  glance(list){
+    const rc=Regional.current();
+    const n=list.length, countries=new Set(list.map(w=>w.country).filter(Boolean)).size;
+    const rated=list.filter(w=>w.rating>0), prices=list.map(w=>WineDNA.priceOf(w,rc)).filter(p=>p>0);
+    const out=[{v:String(n),l:n===1?'bottle':'bottles'}];
+    if(rated.length) out.push({v:String(Math.round(WineDNA._mean(rated.map(w=>w.rating)))),l:'average'});
+    if(countries) out.push({v:String(countries),l:countries===1?'country':'countries'});
+    if(prices.length) out.push({v:`${rc.base}${Math.round(WineDNA._mean(prices))}`,l:'a bottle'});
+    return out;
+  },
+  /* A month's line beside its heading: "5 bottles · average 91". */
+  groupLine(wines){ const r=wines.filter(w=>w.rating>0), n=wines.length;
+    return `${n} ${n===1?'bottle':'bottles'}${r.length?` · average ${Math.round(WineDNA._mean(r.map(w=>w.rating)))}`:''}`; },
+  /* The capitals label over a row's name: its lead grape under its one name, else its type. */
+  lead(w){ const g=(w.grapes||[])[0]; return g?WineDNA.grape(g):({red:'Red',white:'White',rose:'Rosé',sparkling:'Sparkling',orange:'Orange',dessert:'Dessert',fortified:'Fortified'}[this.type(w)]||'Wine'); },
+
   subline(w){
     const region=w.region&&w.region!==w.country?w.region:w.country;
     const producer=w.producer&&!this._norm(w.name).includes(this._norm(w.producer))?w.producer:null;
