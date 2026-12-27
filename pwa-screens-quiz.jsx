@@ -32,7 +32,7 @@ function ShowMore({items,limit=3,render,noun}){
 /* The row of section chips at the top of Learn: every kind of learning visible at once, one tap away. */
 function LearnJumpRow({sections,onJump,active}){ const T=useTheme(), cr=T.lift(C.cr);
   // The chip for the section in view is filled; a count is what's new there (unread, not started, fading), never a total.
-  return <div data-testid="learn-chips" style={{display:'flex',gap:8,overflowX:'auto',padding:'10px 16px',background:T.bg,position:'sticky',top:0,zIndex:2,borderBottom:`1px solid ${T.line}`,scrollbarWidth:'none'}}>
+  return <div data-testid="learn-chips" style={{display:'flex',gap:8,overflowX:'auto',padding:'10px 16px',background:T.bg,position:'sticky',top:0,zIndex:45,borderBottom:`1px solid ${T.line}`,scrollbarWidth:'none'}}>
     {sections.map(x=>{ const on=x.id===active;
       return <div key={x.id} role="button" aria-current={on?'true':undefined} onClick={()=>onJump(x.id)} style={{flex:'0 0 auto',padding:'7px 13px',borderRadius:999,background:on?_alpha(cr,T.dark?0.25:0.08):T.glass,border:`1px solid ${on?cr:T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:6,transition:'background .25s, border-color .25s'}}>
         <span style={{fontSize:14,fontWeight:600,color:on&&T.dark?'#fff':T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{x.label}</span>

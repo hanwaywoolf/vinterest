@@ -24,6 +24,8 @@ function Flag({wine,region,country,size=15,style}){
 const _SCORE_COL={good:C.green,neutral:C.amber,bad:'#B04A3A'};
 /* A rating as a filled circle with its figure in white (ParkerScale.fill), on Home and My Wines. It sits
    above the Signature stage (z-index 40), whose lightening would turn the deep greens grey. */
+// A rating circle sits above the Signature stage (zIndex 41); a sticky header that a list of them scrolls under
+// sits above that (45: WineDNA's view tabs, Learn's chips, My Wines' month headings).
 function RatingDot({n,size=36}){
   return <span data-testid="rating-dot" data-pop="" aria-label={`Rated ${n}`} style={{position:'relative',zIndex:41,width:size,height:size,borderRadius:size/2,background:ParkerScale.fill(n),color:'#FFFFFF',display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:`${Math.round(size*0.42)}px`,fontWeight:600,fontFamily:C.P,letterSpacing:'-0.02em',lineHeight:1}}>{n}</span>;
 }
