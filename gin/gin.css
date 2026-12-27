@@ -533,7 +533,11 @@ body[data-route=story] #view { padding: 0; max-width: none; }
 .story-name { flex: 1; min-width: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .story-btn { height: 34px; min-width: 40px; padding: 0 12px; border: 1px solid var(--line2); background: rgba(255,255,255,.05); font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; }
 .story-scene { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; max-width: 520px; width: 100%; margin: 0 auto; }
-.story-foot { min-height: 46px; display: grid; place-items: center; max-width: 520px; width: 100%; margin: 0 auto; }
+/* The footer is drawn on a layer of its own, above the scene. On an iPad (27 Dec 2026) the Done button came up with its
+   lower part and a corner unpainted while the scene above it was still animating; no element overlaps it, in Chromium
+   or WebKit, so it is the device's painting, and a layer of its own is repainted whole. Unproven until seen on the iPad. */
+.story-foot { min-height: 46px; display: grid; place-items: center; max-width: 520px; width: 100%; margin: 0 auto; flex: none; position: relative; z-index: 2; transform: translateZ(0); }
+.story-foot .btn { transition: none; }
 .st-in { opacity: 0; animation: st-in .6s ease forwards; }
 @keyframes st-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .story.still .st-in, .story.still .st-draw { animation: none; opacity: 1; }
