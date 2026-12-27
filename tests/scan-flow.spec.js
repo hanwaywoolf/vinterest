@@ -440,10 +440,15 @@ test('wine detail: taste bars use WineDNA\'s scale, skip missing figures, and sa
     name: 'Detail Test', type: 'red', region: 'Rioja', country: 'Spain', grapes: ['Tempranillo'], body: 0.5, acidity: 0.8, tannins: null, sweetness: 0.05, tasted: { acidity: -1 } } })));
   await page.goto(`${BASE}/?demo=1#detail`);
   const root = page.locator('#root');
-  await expect(root).toContainText('This wine is medium-bodied: present without being heavy');
+  // Each trait is WineDNA's segmented meter: its step said large, what that means, and a tick at their 90+ reds.
+  const traits = root.getByTestId('wine-trait');
+  await expect(traits.first()).toContainText('Body');
+  await expect(traits.first()).toContainText('Present without being heavy');
+  await expect(traits.first().locator('[data-seg="on"]')).toHaveCount(1);
   await expect(root).toContainText('You found it softer than the label suggested.');
-  await expect(root).not.toContainText('tannins:');
-  await expect(root).toContainText('Your 90+ reds');
+  await expect(traits.filter({ hasText: 'Tannins' })).toHaveCount(0);
+  await expect(root).toContainText('The tick is where your Outstanding (90+) reds sit');
+  await expect(traits.first().getByTestId('dna-scale-tick')).toHaveCount(1);
 });
 
 // A page opened from the deck (the region card's link) comes back to that card, not the result.

@@ -223,16 +223,17 @@ const _DNA_SCALE={w:326,h:34,y:4,bar:8,gap:4};
    it, since the step they're on is said in words beside the trait. Drawn in screen pixels at the
    width it's given (measured, ResizeObserver), so on an iPad the meter runs the row while the tick
    and the names stay their size. */
-function _DnaScale({axis,v,col,T,step}){
+// `mark` moves the tick off the value (a wine's own screen lights the wine's step and ticks where their 90+ wines sit); null leaves it out.
+function _DnaScale({axis,v,col,T,step,mark}){
   const ref=React.useRef(null), [w,setW]=React.useState(_DNA_SCALE.w);
   React.useLayoutEffect(()=>{ const el=ref.current; if(!el) return; const m=()=>{ const cw=el.clientWidth; if(cw>0) setW(cw); }; m();
     if(typeof ResizeObserver==='undefined') return; const ro=new ResizeObserver(m); ro.observe(el); return ()=>ro.disconnect(); },[]);
   const {h,y,bar,gap}=_DNA_SCALE, steps=WineDNA.STEPS[axis]||['','','','',''], seg=(w-gap*4)/5, c=T.lift(col);
   const track=T.dark?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.09)', name=T.dark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.55)';
-  const tx=Math.max(1,Math.min(w-1,w*v));
+  const at=mark===undefined?v:mark, tx=at==null?null:Math.max(1,Math.min(w-1,w*at));
   return <div ref={ref} data-testid="dna-scale" style={{width:'100%'}}><svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true" style={{display:'block',overflow:'visible'}}>
     {[0,1,2,3,4].map(i=><rect key={i} data-seg={i===step?'on':i<step?'under':'off'} x={i*(seg+gap)} y={y} width={seg} height={bar} fill={i===step?c:i<step?_alpha(c,0.38):track} style={{filter:i===step&&T.dark?`drop-shadow(0 0 6px ${_alpha(c,0.7)})`:'none'}}/>)}
-    <rect x={tx-1} y={y-4} width="2" height={bar+8} fill={T.ink}/>
+    {tx!=null&&<rect data-testid="dna-scale-tick" x={tx-1} y={y-4} width="2" height={bar+8} fill={T.ink}/>}
     <text x="0" y={h-2} textAnchor="start" style={{fontSize:'11px',fill:name,fontFamily:C.P,letterSpacing:'0.06em'}}>{steps[0]}</text>
     <text x={w} y={h-2} textAnchor="end" style={{fontSize:'11px',fill:name,fontFamily:C.P,letterSpacing:'0.06em'}}>{steps[4]}</text>
   </svg></div>;

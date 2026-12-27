@@ -16,7 +16,7 @@ function ScanLocationCard({wine}){ const T=useTheme(), cr=T.lift(C.cr);
     setSavedName(val.trim());
     setEditing(false);
   }
-  return <Card style={{padding:'12px 14px',display:'flex',flexDirection:'column',gap:8}}>
+  return <Flat style={{padding:'12px 14px',display:'flex',flexDirection:'column',gap:8}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
       <span style={{fontSize:12,fontWeight:700,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P}}>{copy.label}</span>
       {dateStr&&<span style={{fontSize:12.5,color:T.mid,fontFamily:C.P}}>Scanned {dateStr}</span>}
@@ -31,7 +31,7 @@ function ScanLocationCard({wine}){ const T=useTheme(), cr=T.lift(C.cr);
         {savedName||copy.empty}
       </div>
     )}
-  </Card>;
+  </Flat>;
 }
 
 function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
@@ -302,7 +302,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
         const word={fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.2};
         const sub={fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35};
         return(
-          <Card style={{padding:0,display:'flex'}}>
+          <div style={{display:'flex'}}>
             <div role="button" tabIndex={0} data-testid="wine-hero-rating" onClick={()=>{setShowRatingUI(true);setSaved(false);}} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setShowRatingUI(true); setSaved(false); } }}
               style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',gap:8,padding:'16px 10px 14px',cursor:'pointer'}}>
               {userRating>0?<RatingDot n={userRating} size={R}/>
@@ -328,12 +328,12 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
                 <div style={sub}>{matchPct!=null?'From your other wines':'Rate a few more'}</div>
               </div>
             </div>
-          </Card>
+          </div>
         );
       })()}
       {/* Rating UI */}
       {showRatingUI&&(
-        <Card style={{padding:'14px 16px'}}>
+        <Flat>
           <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P,marginBottom:12}}>Rate This Wine</div>
           <div style={{display:'flex',gap:5,marginBottom:12}}>
             {ParkerScale.PRESETS.map(p=>(
@@ -351,15 +351,15 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
             </div>
           )}
           {saved&&<div style={{textAlign:'center',fontSize:15,color:T.green,fontFamily:C.P,fontWeight:600,marginTop:8}}>✓ Saved to My Wines</div>}
-        </Card>
+        </Flat>
       )}
 
       {/* Why it should (or shouldn't) suit you — TasteMatch's summary and reasons */}
-      <Card style={{background:matchConfig.bg,border:matchConfig.border,padding:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:matchConfig.col,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:6}}>{matchConfig.title}</div>
+      <Flat>
+        <div style={{fontSize:12,fontWeight:600,color:matchConfig.col,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{matchConfig.title}</div>
         {match&&<MatchReasons match={match} col={matchConfig.col} priceNote={TasteMatch.priceNote(wine,WineDNA.priceOf(wine),WineHistory.getAll())}/>}
         {match&&<MatchBreakdown match={match}/>}
-      </Card>
+      </Flat>
 
       {/* Scan location — optional manual note on where/when this was had (full geolocation is backlogged) */}
       <ScanLocationCard wine={wine}/>
@@ -369,39 +369,39 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
           where your 90+ wines of this type sit, once you have three. */}
       <div>
         <SL label="Taste Profile"/>
-        <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginBottom:12,padding:'10px 12px',borderRadius:10,background:T.soft,border:`1px solid ${T.line}`}}>
-          How this wine typically feels, estimated from the label.{lovedAvg?` The dot shows where your Outstanding (90+) ${typeNoun} sit, so you can see how it compares.`:''}
+        <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:6}}>
+          How this wine typically feels, estimated from the label.{lovedAvg?` The tick is where your Outstanding (90+) ${typeNoun} sit.`:''}
         </div>
-        <div style={{display:'flex',flexDirection:'column',gap:20}}>
-          {tasteAxes.map(k=>{
+        <div style={{display:'flex',flexDirection:'column'}}>
+          {/* The same segmented meter as WineDNA's portrait (Carey, 26 Dec 2026, in place of a slider with a knob): the
+              wine's own step lit and said large, the tick where their 90+ wines of the type sit. */}
+          {tasteAxes.map((k,i)=>{
             const v=WineDNA.axisValue(wine,k), lvl=WineDNA.level(v), A=WineDNA.AXES[k], copy=_TASTE_COPY[k];
-            const felt=wine.tasted&&wine.tasted[k];
-            return <div key={k}>
-              <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
-                <div style={{fontSize:15,fontWeight:700,color:tc,fontFamily:C.P}}>{A.name}</div>
-                <button onClick={()=>{alert(copy.about)}} style={{width:20,height:20,borderRadius:10,background:tc+'18',border:`1px solid ${tc}`,color:tc,fontSize:12,fontWeight:400,cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:C.P}}>?</button>
+            const felt=wine.tasted&&wine.tasted[k], vv=Math.max(0,Math.min(1,v||0)), step=WineDNA.stepAt(vv), words=WineDNA.STEPS[k]||[];
+            return <div key={k} data-testid="wine-trait" style={{padding:'14px 0',borderTop:i?`1px solid ${T.line}`:'none'}}>
+              <div style={{display:'flex',alignItems:'baseline',gap:8,marginBottom:8}}>
+                <div style={{fontSize:12,fontWeight:600,color:tc,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{A.name}</div>
+                <button onClick={()=>{alert(copy.about)}} aria-label={`What is ${A.name.toLowerCase()}?`} style={{width:20,height:20,borderRadius:10,background:'transparent',border:`1px solid ${T.line}`,color:T.mid,fontSize:12,fontWeight:400,cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:C.P,alignSelf:'center'}}>?</button>
+                <div style={{flex:1}}/>
+                <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.1}}>{words[step]||copy.word[lvl]}</div>
               </div>
-              <DnaBar v={v} loved={lovedAvg?lovedAvg[k]:null} col={tc}/>
-              <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:T.mid,fontFamily:C.P,marginTop:2,marginBottom:8}}><span>{A.low}</span><span>{A.high}</span></div>
-              <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingLeft:8,borderLeft:`2px solid ${tc}40`}}>
-                {copy.lead}<strong>{copy.word[lvl]}</strong>{copy.tail}: {copy.say[lvl]}.
+              <_DnaScale axis={k} v={vv} col={tc} T={T} step={step} mark={lovedAvg&&lovedAvg[k]!=null?Math.max(0,Math.min(1,lovedAvg[k])):null}/>
+              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:6}}>
+                {/* What the step means, plainly: the word itself is said large above, so it isn't said again in another vocabulary. */}
+                {String(copy.say[lvl]||'').replace(/^./,c=>c.toUpperCase())}.
                 {felt?<span style={{color:T.mid}}> You found it {ScanFlow.COMPARE[k][felt<0?0:1].toLowerCase()} than the label suggested.</span>:null}
               </div>
             </div>;
           })}
-          {lovedAvg&&<div style={{display:'flex',flexWrap:'wrap',gap:12,fontSize:13,color:T.mid,fontFamily:C.P}}>
-            <span style={{display:'inline-flex',alignItems:'center',gap:5}}><span style={{width:16,height:5,borderRadius:3,background:tc,display:'inline-block'}}/>This wine</span>
-            <span style={{display:'inline-flex',alignItems:'center',gap:5}}><span style={{width:9,height:9,borderRadius:'50%',background:T.ink,display:'inline-block'}}/>Your 90+ {typeNoun}</span>
-          </div>}
 
           {/* ABV */}
           {chars.find(c=>c.label==='ABV')&&(
-            <div>
+            <div style={{padding:'14px 0',borderTop:`1px solid ${T.line}`}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:8}}>
-                <span style={{fontSize:15,fontWeight:700,color:cr,fontFamily:C.P}}>Alcohol Content</span>
-                <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{chars.find(c=>c.label==='ABV')?.value}</span>
+                <span style={{fontSize:12,fontWeight:600,color:tc,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>Alcohol</span>
+                <span style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P}}>{chars.find(c=>c.label==='ABV')?.value}</span>
               </div>
-              <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingLeft:8,borderLeft:`2px solid ${T.crSoft}`}}>At {wine?.abv}%, this wine has {wine?.abv<10?'lower alcohol, making it light and crisp':wine?.abv<13?'moderate alcohol, typical for most wines':wine?.abv<15?'higher alcohol, which adds warmth and body':'very high alcohol, which adds significant warmth and weight to the wine'}. Higher alcohol also affects aging potential.</div>
+              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>At {wine?.abv}%, this wine has {wine?.abv<10?'lower alcohol, making it light and crisp':wine?.abv<13?'moderate alcohol, typical for most wines':wine?.abv<15?'higher alcohol, which adds warmth and body':'very high alcohol, which adds significant warmth and weight to the wine'}. Higher alcohol also affects aging potential.</div>
             </div>
           )}
         </div>
@@ -419,7 +419,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
       {notes.length>0&&(
         <div>
           <SL label="Tasting Notes"/>
-          <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginBottom:12,padding:'10px 12px',borderRadius:10,background:T.soft,border:`1px solid ${T.line}`}}>
+          <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:12}}>
             These flavours are what you'll taste when you drink it — look for these clues as you sip. Tasting notes help you build your palate and remember wines you love.
           </div>
           <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
@@ -436,7 +436,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
           <SL label="Pairs With"/>
           <div style={{display:'flex',gap:8}}>
             {pairings.slice(0,3).map((f,i)=>(
-              <div key={i} style={{flex:1,background:T.soft,borderRadius:12,padding:'12px 6px',textAlign:'center',border:`1px solid ${T.line}`}}>
+              <div key={i} style={{flex:1,padding:'4px 6px',textAlign:'center',borderLeft:i?`1px solid ${T.line}`:'none'}}>
                 <div style={{display:'flex',justifyContent:'center',marginBottom:6}}><Icon n={pairingIcon(f)} sz={22} col={tc}/></div>
                 <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,fontWeight:500,lineHeight:1.3}}>{f}</div>
               </div>
@@ -452,7 +452,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
           {loadingVintage?(
             <Card style={{padding:8}}><WritingWait compact title="Reading the vintage…" wine={wine}/></Card>
           ):vintageInfo?(
-            <Card style={{padding:14}}>
+            <Flat first>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:12}}>
                 <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Quality Rating</span>
                 <span style={{fontSize:17,fontWeight:700,color:cr,fontFamily:C.P}}>{vintageInfo.vintage_rating}</span>
@@ -466,7 +466,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
                 <span style={{fontSize:15,color:T.ink2,fontFamily:C.P}}>{vintageInfo.peak_from}–{vintageInfo.peak_to}</span>
               </div>
               <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingTop:12,borderTop:`1px solid ${T.line}`,marginTop:12}}>💡 {vintageInfo.note}</div>
-            </Card>
+            </Flat>
           ):null}
         </div>
       )}
