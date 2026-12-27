@@ -108,7 +108,7 @@ everything, set `GIN_MODEL`.
 | `GIN_SEARCH_MODEL` | A typed search, a new barcode | `claude-haiku-5-5` | Text only, and the drinker confirms it |
 | `GIN_BOTTLE_MODEL` | A bottle sketch | `claude-haiku-5-5` | Low stakes, once per gin, redrawn from the review screen |
 | `GIN_LABEL_MODEL` | A label | `claude-haiku-5-5`, with the backup below | Usually one clear label |
-| `GIN_MENU_MODEL` | A bar menu | `claude-haiku-5-5` | Copying print; small type and long lists are the risk |
+| `GIN_MENU_MODEL` | A bar menu | `claude-sonnet-5-5` | Two jobs since cocktails (27 Dec 2026): on a live test the Haiku read seven cocktails, listed a vodka one, missed two gin ones and missed the gin list entirely |
 | `GIN_SHELF_MODEL` | A shelf of bottles | `claude-sonnet-5-5` | Small, angled, half-hidden labels; also the rarest scan |
 
 The mix is judgement, not test results: watch real label, shelf and menu scans, and move a function to the stronger

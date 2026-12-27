@@ -166,7 +166,7 @@ function cacheSplit(messages) {
 const TEAM_DRAFT_DEFAULT = "claude-sonnet-5-5";
 // What each of Ginterest's functions reads on when no variable says otherwise: the quick model for text and single
 // labels, the stronger one for a shelf of bottles and for a label's second look (GIN_LABEL_BACKUP_MODEL; "off" for none).
-const GIN_MODEL_DEFAULTS = { gin_label: "claude-haiku-5-5", gin_shelf: "claude-sonnet-5-5", gin_menu: "claude-haiku-5-5", gin_search: "claude-haiku-5-5", gin_bottle: "claude-haiku-5-5" };
+const GIN_MODEL_DEFAULTS = { gin_label: "claude-haiku-5-5", gin_shelf: "claude-sonnet-5-5", gin_menu: "claude-sonnet-5-5", gin_search: "claude-haiku-5-5", gin_bottle: "claude-haiku-5-5" };
 const GIN_LABEL_BACKUP_DEFAULT = "claude-sonnet-5-5";
 const GIN_MODEL_VARS = { gin_label: "GIN_LABEL_MODEL", gin_shelf: "GIN_SHELF_MODEL", gin_menu: "GIN_MENU_MODEL", gin_search: "GIN_SEARCH_MODEL", gin_bottle: "GIN_BOTTLE_MODEL" };
 function modelFor(purpose, env, draft) {
@@ -901,10 +901,12 @@ function ginCocktail(o, k) {
   const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
   const name = clip(o.name || o.raw, 80); if (!name) return null;
   const p = o.profile && typeof o.profile === "object" ? o.profile : {};
+  // Not a gin drink after all (the reader sometimes lists one to say so), or one with no flavour to rank it by: left out.
+  if (/\b(no gin|not gin|without gin|vodka|rum|tequila|mezcal|whisk(e)?y|bourbon)[- ]based\b|\bno gin\b|contains no gin/i.test(clip(o.note, 200)) || !GIN_AXES.some((a) => Number(p[a]) > 0)) return null;
   let gin = o.matchId ? k.byId(String(o.matchId)) : null; if (!gin && o.gin) gin = k.byName(clip(o.gin, 80));
   return { name, price: o.price ? clip(o.price, 20) : null,
     ingredients: (Array.isArray(o.ingredients) ? o.ingredients : []).slice(0, 8).map((x) => clip(x, 40)).filter(Boolean),
-    gin: gin ? gin.name : clip(o.gin, 80) || null, ginId: gin ? gin.id : null,
+    gin: gin ? gin.name : (/^(a |the )?(house |dry |london dry )?gin$/i.test(clip(o.gin, 80)) ? null : clip(o.gin, 80) || null), ginId: gin ? gin.id : null, // "gin" alone names no gin
     profile: Object.fromEntries(GIN_AXES.map((a) => [a, Math.round(num(p[a], 0, 10, 0) * 10) / 10])), sweet: Math.round(num(o.sweet, 0, 10, 3) * 10) / 10,
     strength: ["light", "medium", "strong"].includes(o.strength) ? o.strength : "medium", note: clip(o.note, 160) };
 }
