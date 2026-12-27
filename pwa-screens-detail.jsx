@@ -450,7 +450,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
         <div>
           <SL label={`About the ${wine.vintage} Vintage`}/>
           {loadingVintage?(
-            <Card style={{padding:8}}><WritingWait compact title="Reading the vintage…" wine={wine}/></Card>
+            <Flat first><WritingWait compact title="Reading the vintage…" wine={wine}/></Flat>
           ):vintageInfo?(
             <Flat first>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:12}}>
@@ -502,7 +502,7 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
   const eduSpin=<div style={{display:'flex',alignItems:'center',gap:7}}><div style={{width:11,height:11,borderRadius:6,border:`2px solid ${cr}33`,borderTopColor:cr,animation:'storySpin .8s linear infinite'}}/><span style={{fontSize:14,color:T.mid,fontFamily:C.P,fontStyle:'italic'}}>Pulling together the lesson…</span></div>;
 
   const SL=({label})=>(
-    <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
   );
 
   return(
@@ -515,73 +515,49 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
 
       {wine&&<KeepLearning wine={wine} nav={nav} showPro={showPro} intro="Quizzes and articles picked from this wine, and written from your WineDNA."/>}
 
-      {/* Producer */}
-      {wine?.producer&&(
-        <div>
-          <SL label="Producer"/>
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>{wine.producer}</div>
-        </div>
-      )}
-
-      {/* Grape Varietal */}
-      {wine?.grapes&&wine.grapes.length>0&&(
-        <div>
-          <SL label="Grape Varietal"/>
-          <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
-            {wine.grapes.map((g,i)=>(
-              <div key={i} style={{padding:'8px 14px',borderRadius:10,background:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`}}>
-                <span style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P}}>{g}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Wine Type */}
-      {wine?.type&&(
-        <div>
-          <SL label="Wine Type"/>
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P,textTransform:'capitalize'}}>{wine.type}</div>
-        </div>
-      )}
-
-      {/* Region */}
-      {(wine?.region||wine?.country)&&(
-        <div>
-          <SL label="Region"/>
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>{wine.region}{wine.region&&wine.country?', ':''}{wine.country}</div>
-        </div>
-      )}
+      {/* The label's facts as rows between hairlines (27 Dec 2026: four stacked headings each held one word). */}
+      {(()=>{ const rows=[
+          wine?.producer&&['Producer',wine.producer],
+          wine?.grapes&&wine.grapes.length>0&&[wine.grapes.length>1?'Grapes':'Grape',WineDNA.grapeLine?WineDNA.grapeLine(wine,{shares:true}):wine.grapes.join(', ')],
+          wine?.type&&['Type',String(wine.type).replace(/^./,c=>c.toUpperCase())],
+          (wine?.region||wine?.country)&&['Region',[wine.region,wine.country].filter(Boolean).join(', ')]].filter(Boolean);
+        return rows.length?<div data-testid="wine-facts">
+          <SL label="On the label"/>
+          {rows.map(([k,v],i)=><div key={k} style={{display:'flex',gap:16,alignItems:'baseline',padding:'11px 0',borderTop:`1px solid ${T.line}`,borderBottom:i===rows.length-1?`1px solid ${T.line}`:'none'}}>
+            <span style={{fontSize:14,color:T.mid,fontFamily:C.P,flexShrink:0}}>{k}</span>
+            <span style={{flex:1,minWidth:0,textAlign:'right',fontSize:15,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.4}}>{v}</span>
+          </div>)}
+        </div>:null; })()}
 
       {/* ── Further your palate — education ── */}
       {(edu||eduLoading)&&(
         <div>
           <SL label="Further Your Palate"/>
-          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          <div style={{display:'flex',flexDirection:'column'}}>
             {/* Grape deep-dive */}
-            <Card style={{padding:14}}>
+            <Flat>
               <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
                 <Icon n="wine" sz={16} col={cr}/>
-                <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{(wine?.grapes&&wine.grapes[0])||'The grape'}, up close</span>
+                <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>{(wine?.grapes&&wine.grapes[0])||'The grape'}, up close</span>
               </div>
               <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{eduLoading&&!edu?eduSpin:(edu&&edu.grape)||''}</div>
-            </Card>
+            </Flat>
             {/* Growing-season / weather context */}
             {(edu&&edu.season)&&(
-              <Card style={{padding:14}}>
+              <Flat>
                 <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
                   <Icon n="globe" sz={16} col={cr}/>
-                  <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{wine?.vintage&&wine.vintage!==0?`The ${wine.vintage} growing season`:'Climate & place'}</span>
+                  <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>{wine?.vintage&&wine.vintage!==0?`The ${wine.vintage} growing season`:'Climate & place'}</span>
                 </div>
                 <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{edu.season}</div>
-              </Card>
+              </Flat>
             )}
             {/* Vocab this bottle teaches */}
             {(edu&&Array.isArray(edu.terms)&&edu.terms.length>0)&&(
-              <Card style={{padding:14}}>
+              <Flat>
                 <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
                   <Icon n="book" sz={16} col={cr}/>
-                  <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Words this bottle teaches</span>
+                  <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Words this bottle teaches</span>
                 </div>
                 <div style={{display:'flex',flexDirection:'column',gap:10}}>
                   {edu.terms.slice(0,3).map((tm,i)=>{
@@ -597,7 +573,7 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
                     );
                   })}
                 </div>
-              </Card>
+              </Flat>
             )}
             {/* Grape unlocks automatically once this wine is rated — no hand-off tap needed here. */}
           </div>
@@ -640,29 +616,29 @@ function ShopBottle({wine,onShop}){ const T=useTheme(), cr=T.lift(C.cr);
   const buy=(it)=>Shops.go(Shops.link(it.url,'buy').url);
   const detail=(it)=>[it.vintage||'Non-vintage',it.pack>1?`case of ${it.pack}, ${Shops.money(it.perBottle,it.currency)} a bottle`:it.sizeMl!==750?(it.sizeMl===375?'half bottle':it.sizeMl===1500?'magnum':`${it.sizeMl/10}cl`):null].filter(Boolean).join(' · ');
   return <div data-testid="shop-bottle">
-    <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>At {shop}</div>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>At {shop}</div>
     {!d.exact&&wine.vintage&&<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginBottom:8}}>{shop} doesn't list the {wine.vintage} right now. {d.others.length>1?'These are the vintages it has.':'This is the vintage it has.'}</div>}
-    <Card style={{padding:0,overflow:'hidden'}}>
-      <div style={{display:'flex',gap:12,padding:'12px 14px',alignItems:'center'}}>
+    <div style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`}}>
+      <div style={{display:'flex',gap:12,padding:'14px 0',alignItems:'center'}}>
         {first.image&&<img src={first.image} alt="" style={{width:56,height:56,objectFit:'contain',borderRadius:8,background:'#fff',flexShrink:0}}/>}
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,lineHeight:1.35}}>{first.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{detail(first)}{first.seller?` · sold by ${first.seller}`:''}</div>
         </div>
-        <div style={{fontSize:17,fontWeight:800,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{Shops.money(first.price,first.currency)}</div>
+        <div style={{fontSize:'26px',fontWeight:200,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',letterSpacing:'-0.02em'}}>{Shops.money(first.price,first.currency)}</div>
       </div>
-      <div style={{padding:'0 14px 12px',display:'flex',flexDirection:'column',gap:6}}>
+      <div style={{padding:'0 0 14px',display:'flex',flexDirection:'column',gap:6}}>
         <Btn primary full style={{background:cr}} onClick={()=>buy(first)}>Buy at {shop}</Btn>
         <div style={{display:'flex',justifyContent:'center'}}><PartnerTag/></div>
       </div>
       {rest.map(it=>(
-        <div key={it.id} role="link" onClick={()=>buy(it)} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 14px',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+        <div key={it.id} role="link" onClick={()=>buy(it)} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
           <span style={{flex:1,minWidth:0,fontSize:15,color:T.ink,fontFamily:C.P}}>{detail(it)}</span>
           <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{Shops.money(it.price,it.currency)}</span>
           <Icon n="chevron" sz={13} col={T.mid}/>
         </div>
       ))}
-    </Card>
+    </div>
   </div>;
 }
 
@@ -686,9 +662,9 @@ function LcboStock({wine,nav,fmtPrice}){ const T=useTheme(), cr=T.lift(C.cr);
   const link=found&&Lcbo.link(found.product), fresh=found&&Lcbo.freshness(found.stores);
   const small={fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5};
   return <div data-testid="lcbo">
-    <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>At the LCBO</div>
-    {found&&<><Card style={{padding:0,overflow:'hidden',marginBottom:6}}>
-      <div role="link" onClick={()=>link&&Shops.go(link.url)} style={{display:'flex',alignItems:'center',gap:10,padding:'12px 14px',cursor:'pointer'}}>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>At the LCBO</div>
+    {found&&<><div style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,marginBottom:6}}>
+      <div role="link" onClick={()=>link&&Shops.go(link.url)} style={{display:'flex',alignItems:'center',gap:10,padding:'12px 0',cursor:'pointer'}}>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,lineHeight:1.35}}>{found.product.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>LCBO #{found.product.sku}{found.product.volumeMl&&found.product.volumeMl!==750?` · ${found.product.volumeMl} mL`:''}</div>
@@ -697,15 +673,15 @@ function LcboStock({wine,nav,fmtPrice}){ const T=useTheme(), cr=T.lift(C.cr);
         <Icon n="chevron" sz={13} col={T.mid}/>
       </div>
       {found.stores.length?found.stores.map(s=>(
-        <div key={s.id||s.name} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 14px',borderTop:`1px solid ${T.line}`}}>
+        <div key={s.id||s.name} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 0',borderTop:`1px solid ${T.line}`}}>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P}}>{s.name}</div>
             <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{[s.address,s.km!=null?`${s.km} km`:null].filter(Boolean).join(' · ')}</div>
           </div>
           <span style={{fontSize:14,fontWeight:700,color:T.ink2,fontFamily:C.P,whiteSpace:'nowrap'}}>{s.quantity} in stock</span>
         </div>
-      )):<div style={{padding:'11px 14px',borderTop:`1px solid ${T.line}`,fontSize:14,color:T.mid,fontFamily:C.P}}>No store within {found.radiusKm||25} km of {city} has it right now.</div>}
-    </Card>
+      )):<div style={{padding:'11px 0',borderTop:`1px solid ${T.line}`,fontSize:14,color:T.mid,fontFamily:C.P}}>No store within {found.radiusKm||25} km of {city} has it right now.</div>}
+    </div>
     <div style={{...small,fontSize:12,marginBottom:10}}>{fresh?fresh+'. ':''}Counts are the LCBO's, via LCBO.dev, and can be a day behind. The LCBO may carry a different vintage.</div></>}
     {!found&&<div style={{...small,marginBottom:10}}>{busy?`Checking LCBO stores near ${city}…`
       :d&&d.enabled&&d.available&&d.cityFound===false?`We couldn't find an LCBO store in ${city}. Check the city on your Profile.`
@@ -740,7 +716,7 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   }, [wine && wine.name, wine && wine.vintage, curr.code]);
 
   const SL=({label})=>(
-    <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
   );
 
   const tierColor = {
@@ -785,7 +761,7 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
     <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:20}}>
 
       {loading && (
-        <Card style={{padding:8}}><WritingWait compact title="Checking prices where you are…" wine={wine}/></Card>
+        <Flat first><WritingWait compact title="Checking prices where you are…" wine={wine}/></Flat>
       )}
 
       {done && hasPrice && (
@@ -793,49 +769,30 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           {/* Price range card */}
           <div>
             <SL label={priceData&&priceData.source==='search'?'Current shop price':'Estimated retail price'}/>
-            <Card style={{padding:0,overflow:'hidden'}}>
-              {/* Mid price hero */}
-              <div style={{padding:'18px 16px',background:T.crSoft,display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:'1px solid '+_alpha(cr,0.4)}}>
-                <div>
-                  {/* Crimson on the crimson wash is unreadable on the dark stage: ink there, crimson on the light one. */}
-                  <div style={{fontSize:13,fontWeight:600,color:T.dark?T.ink:cr,fontFamily:C.P,marginBottom:2}}>Typical bottle price</div>
-                  <div style={{fontSize:11,color:T.dark?T.mid:cr+'99',fontFamily:C.P}}>{curr.label}</div>
-                </div>
-                <div style={{textAlign:'right'}}>
-                  <div style={{fontSize:26,fontWeight:800,color:T.dark?T.ink:cr,fontFamily:C.P,lineHeight:1}}>{fmtPrice(priceData.mid)}</div>
-                  <div style={{fontSize:11,fontWeight:700,color:T.dark?T.mid:cr+'99',fontFamily:C.P,marginTop:3,letterSpacing:'0.04em'}}>{curr.code}</div>
-                </div>
+            {/* The price as a figure on the page (27 Dec 2026, in place of a washed card): the typical bottle large
+                and light, its range as two smaller figures, the tier in a word. */}
+            <div data-testid="shop-price" style={{display:'flex',alignItems:'flex-end',gap:16,padding:'4px 0 14px',borderBottom:`1px solid ${T.line}`}}>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:'54px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.03em'}}>{fmtPrice(priceData.mid)}<span style={{fontSize:'13px',fontWeight:500,color:T.mid,letterSpacing:'0.08em',marginLeft:6}}>{curr.code}</span></div>
+                <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,marginTop:8}}>Typical bottle price · {curr.label}</div>
               </div>
-              {/* Low / High row */}
-              {(priceData.low != null || priceData.high != null) && (
-                <div style={{display:'flex',borderBottom:'1px solid '+T.line}}>
-                  <div style={{flex:1,padding:'11px 14px',borderRight:'1px solid '+T.line}}>
-                    <div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginBottom:2}}>Budget end</div>
-                    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{fmtPrice(priceData.low)}</div>
-                    <div style={{fontSize:10,fontWeight:600,color:T.mid,fontFamily:C.P,marginTop:2,letterSpacing:'0.04em'}}>{curr.code}</div>
-                  </div>
-                  <div style={{flex:1,padding:'11px 14px'}}>
-                    <div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginBottom:2}}>Premium end</div>
-                    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{fmtPrice(priceData.high)}</div>
-                    <div style={{fontSize:10,fontWeight:600,color:T.mid,fontFamily:C.P,marginTop:2,letterSpacing:'0.04em'}}>{curr.code}</div>
-                  </div>
-                </div>
-              )}
-              {/* Tier badge */}
-              {priceData.tier && (
-                <div style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                  <span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>Price tier</span>
-                  <span style={{fontSize:14,fontWeight:700,color:tierColor[priceData.tier]||cr,fontFamily:C.P}}>{tierLabel[priceData.tier]||priceData.tier}</span>
-                </div>
-              )}
-            </Card>
+              {priceData.tier&&<span style={{fontSize:12,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:T.lift(tierColor[priceData.tier]||cr),fontFamily:C.P,paddingBottom:2}}>{tierLabel[priceData.tier]||priceData.tier}</span>}
+            </div>
+            {(priceData.low != null || priceData.high != null) && (
+              <div style={{display:'flex',borderBottom:`1px solid ${T.line}`}}>
+                {[['Budget end',priceData.low],['Premium end',priceData.high]].map(([k,v],i)=><div key={k} style={{flex:1,padding:i?'12px 0 12px 16px':'12px 16px 12px 0',borderLeft:i?`1px solid ${T.line}`:'none'}}>
+                  <div style={{fontSize:'24px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.1}}>{fmtPrice(v)}</div>
+                  <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{k}</div>
+                </div>)}
+              </div>
+            )}
           </div>
 
           {/* Note */}
           {priceData.note && (
             <div>
               <SL label="Price Context"/>
-              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6,padding:'12px 14px',borderRadius:12,background:T.soft,border:'1px solid '+T.line}}>
+              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>
                 {priceData.note}
               </div>
             </div>
@@ -848,23 +805,23 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           {listings.length>0&&!partnerHasIt&&(
             <div>
               <SL label="In shops now"/>
-              <Card style={{padding:0,overflow:'hidden'}}>
+              <div style={{borderBottom:`1px solid ${T.line}`}}>
                 {listings.map((s,i)=>(
-                  <div key={s.url} role="link" onClick={()=>Shops.go(s.url)} style={{display:'flex',alignItems:'center',gap:10,padding:'12px 14px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
+                  <div key={s.url} role="link" onClick={()=>Shops.go(s.url)} style={{display:'flex',alignItems:'center',gap:10,padding:'13px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
                     <span style={{flex:1,minWidth:0,fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.name}</span>
                     {s.partner&&<PartnerTag/>}
                     {s.price>0&&<span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{fmtPrice(s.price)}</span>}
                     <Icon n="chevron" sz={13} col={T.mid}/>
                   </div>
                 ))}
-              </Card>
+              </div>
             </div>
           )}
 
           <LcboStock wine={wine} nav={nav} fmtPrice={fmtPrice}/>
 
           {/* Find it for me (Restock for a wine they'd buy again) */}
-          {findShown&&<Btn primary full style={{background:cr,boxShadow:`0 3px 12px ${cr}35`}} onClick={handleFindItForMe}>{findLabel}</Btn>}
+          {findShown&&<Btn primary full style={{background:cr}} onClick={handleFindItForMe}>{findLabel}</Btn>}
           {findShown&&findPartner&&<div style={{display:'flex',justifyContent:'center',marginTop:-12}}><PartnerTag/></div>}
           <ShopDisclosure style={{textAlign:'center',marginTop:-8,padding:'0 8px'}}/>
 
@@ -877,12 +834,10 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
       {done && !hasPrice && (
         <>
-          <Card style={{padding:14}}>
-            <span style={{fontSize:15,color:T.mid,fontFamily:C.P,fontStyle:'italic'}}>Price estimate unavailable for this wine.</span>
-          </Card>
+          <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>We don't have a price for this wine yet.</div>
           <ShopBottle wine={wine} onShop={setBottleShop}/>
           <LcboStock wine={wine} nav={nav} fmtPrice={fmtPrice}/>
-          {findShown&&<Btn primary full style={{background:cr,boxShadow:`0 3px 12px ${cr}35`}} onClick={handleFindItForMe}>{findLabel}</Btn>}
+          {findShown&&<Btn primary full style={{background:cr}} onClick={handleFindItForMe}>{findLabel}</Btn>}
         </>
       )}
     </div>

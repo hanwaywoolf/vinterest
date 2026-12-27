@@ -1205,15 +1205,16 @@ function KeepLearning({wine,nav,showPro,intro,reveal}){ const T=useTheme();
     if(t.kind==='article'){ Handoff.genArticle.set(t.stub); nav('gen-article'); return; }
     nav('profile');
   }
-  return <div ref={root} style={{display:'flex',flexDirection:'column',gap:10}}>
-    <div>
+  // Flat rows between hairlines (27 Dec 2026), as Learn's quiz rows are: no tile, no box.
+  return <div ref={root} style={{display:'flex',flexDirection:'column',borderBottom:`1px solid ${T.line}`}}>
+    <div style={{paddingBottom:12}}>
       <div style={{fontSize:18,fontWeight:800,color:T.ink,fontFamily:C.P}}>Keep learning</div>
       <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>{intro||'Picked for the wine you just had. A few minutes each.'}</div>
     </div>
     {tiles.map(t=>(
-      <div key={t.key} onClick={()=>open(t)} role="button" style={{display:'flex',alignItems:'center',gap:12,padding:'12px 14px',borderRadius:14,background:T.card,border:`1px solid ${T.line}`,cursor:'pointer'}}>
-        <div style={{width:40,height:40,borderRadius:12,background:t.locked?T.soft:(t.col?t.col+'14':T.crSoft),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          {t.kind==='region'&&Regions.flag(t.key.slice(7))?<span role="img" style={{fontSize:'22px',lineHeight:1,opacity:t.locked?0.5:1}}>{Regions.flag(t.key.slice(7))}</span>:<Icon n={t.locked?'lock':t.icon} sz={19} col={t.locked?T.mid:(t.col||C.cr)}/>}
+      <div key={t.key} data-testid="keep-row" onClick={()=>open(t)} role="button" style={{display:'flex',alignItems:'center',gap:12,padding:'13px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+        <div style={{width:32,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+          {t.kind==='region'&&Regions.flag(t.key.slice(7))?<span role="img" style={{fontSize:'22px',lineHeight:1,opacity:t.locked?0.5:1}}>{Regions.flag(t.key.slice(7))}</span>:<Icon n={t.locked?'lock':t.icon} sz={20} col={t.locked?T.mid:T.lift(t.col||C.cr)}/>}
         </div>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{t.title}</div>
