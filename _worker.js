@@ -1068,63 +1068,114 @@ async function handleTts(request, env, ctx) {
   return cors(new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "x-tts": provider, "x-tts-model": provider === "elevenlabs" ? elModel : (env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts") } }));
 }
 
-/* ── PodGlass: a short personal episode, recorded when asked ──
-   POST /podglass, signed in. The app writes the script (purpose podglass_script, counted like any
-   other call) and sends it here with the period it is for; this route is the voice and the keeping:
-     list    their episodes, newest first (no script text)
-     record  {period, title, summary, script}: ElevenLabs reads the script, the mp3 goes into the
-             private "podglass" bucket and the row into podglass_episodes. One a period: asking again
-             for a period already recorded returns it and records nothing. Pro has a week's
-             ('w-<Monday>', this week's only); the free plan one a calendar month ('m-YYYY-MM').
+/* ── PodGlass: a short episode to listen to ──
+   POST /podglass. Two kinds of episode (Carey, 27 Dec 2026):
+   The sample is one episode, the same for everyone and the only one the free plan has: its words are
+   data/podglass-sample.json as deployed, recorded once and kept in the bucket at sample/<hash of the
+   words>.mp3, so it costs nothing however many people listen and is recorded again only when its
+   words change. `sample` needs no sign-in to listen; the one recording is made only on a signed-in
+   request, so nobody without an account can ever start one.
+   A personal episode is Pro's, one a week about their own bottles. The app writes the script (purpose
+   podglass_script, Pro only) and sends it here with its week, 'w-<Monday>':
+     list    their episodes, newest first (no script text); any plan, since saved ones stay theirs
      get     {period}: the episode with its script and a signed link to the audio, good for an hour
+     record  {period, title, summary, script}: Pro only, this week only (podPeriodOk), so a week not
+             recorded by the next Monday is gone. ElevenLabs reads it, the mp3 goes into the private
+             "podglass" bucket and the row into podglass_episodes; the same week again returns it.
    The voice is PODGLASS_VOICE (else the first of ELEVENLABS_VOICES, else the default) on
    PODGLASS_TTS_MODEL (else eleven_multilingual_v2: a long read, where it is steadier than the
    model a guest's single line uses). Nothing here says what an episode costs. */
 const PODGLASS_MAX_CHARS = 4600, PODGLASS_MIN_CHARS = 600, PODGLASS_WPM = 150;
 const PODGLASS_SAID = {
   off: "PodGlass isn't switched on yet.",
-  month: (m) => `You've had this month's PodGlass. The next one is ready on the first of ${m}, or every Monday with Pro.`,
+  pro: "A weekly PodGlass about your own wines is part of Vinterest Pro.",
+  fail: "The recording couldn't be made just now. Try again in a minute.",
 };
-function podMonday(d = new Date()) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x.toISOString().slice(0, 10); }
-// The period a tier may record now. The phone's Monday can be a day either side of UTC's, so a week
-// is accepted when its Monday is within a day of this week's or last week's ended under two days ago.
-function podPeriodOk(period, tier, now = new Date()) {
-  if (tier === "pro") {
-    const m = /^w-(\d{4}-\d{2}-\d{2})$/.exec(period); if (!m) return false;
-    const at = Date.parse(m[1] + "T00:00:00Z"); if (!Number.isFinite(at) || new Date(at).getUTCDay() !== 1) return false;
-    const age = now.getTime() - at; return age > -36 * 3600 * 1000 && age < 8.5 * 24 * 3600 * 1000;
-  }
-  const m = /^m-(\d{4})-(\d{2})$/.exec(period); if (!m) return false;
-  const at = Date.UTC(+m[1], +m[2] - 1, 1), age = now.getTime() - at;
-  return age > -36 * 3600 * 1000 && age < 32.5 * 24 * 3600 * 1000;
+// The week Pro may record now. The phone's Monday can be a day either side of UTC's, so a week is
+// accepted from a day and a half before its Monday (UTC) until a day and a half after the next.
+function podPeriodOk(period, now = new Date()) {
+  const m = /^w-(\d{4}-\d{2}-\d{2})$/.exec(period); if (!m) return false;
+  const at = Date.parse(m[1] + "T00:00:00Z"); if (!Number.isFinite(at) || new Date(at).getUTCDay() !== 1) return false;
+  const age = now.getTime() - at; return age > -36 * 3600 * 1000 && age < 8.5 * 24 * 3600 * 1000;
 }
 function podStore(env, path, init = {}) {
   return fetch(`${env.SUPABASE_URL}/storage/v1/${path}`, { ...init, headers: { apikey: env.SUPABASE_SECRET_KEY, authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, ...(init.headers || {}) } });
 }
-async function podSigned(env, userId, period) {
+async function podSigned(env, folder, name) {
   try {
-    const r = await podStore(env, `object/sign/podglass/${userId}/${period}.mp3`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expiresIn: 3600 }) });
+    const r = await podStore(env, `object/sign/podglass/${folder}/${name}.mp3`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expiresIn: 3600 }) });
     if (!r.ok) return null; const j = await r.json(); const u = j && (j.signedURL || j.signedUrl);
     return u ? `${env.SUPABASE_URL}/storage/v1${u.startsWith("/") ? "" : "/"}${u}` : null;
   } catch (e) { return null; }
 }
+// ElevenLabs reads a script and the mp3 is put in the bucket. Returns null, or the Response to send when it failed.
+async function podVoice(env, request, script, folder, name) {
+  const voice = env.PODGLASS_VOICE || (env.ELEVENLABS_VOICES ? String(env.ELEVENLABS_VOICES).split(",")[0].trim() : TTS_VOICES.elevenlabs[0]);
+  const spoken = ttsApply(script, await ttsSay(env, request));
+  let up;
+  try {
+    up = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
+      body: JSON.stringify({ text: spoken, model_id: env.PODGLASS_TTS_MODEL || "eleven_multilingual_v2", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.min(1.2, Math.max(0.7, Number(env.PODGLASS_SPEED || 1) || 1)) } }) });
+  } catch (x) { return json(502, { error: PODGLASS_SAID.fail, code: "tts_unreachable" }); }
+  if (!up.ok) { let detail = ""; try { detail = (await up.text()).slice(0, 300); } catch (x) {}
+    return json(502, { error: PODGLASS_SAID.fail, code: "tts_failed", status: up.status, detail }); }
+  const put = await podStore(env, `object/podglass/${folder}/${name}.mp3`, { method: "POST", headers: { "content-type": "audio/mpeg", "x-upsert": "true" }, body: await up.arrayBuffer() }).catch(() => null);
+  if (!put || !put.ok) return json(502, { error: "The episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
+  return null;
+}
+const podSeconds = (script) => Math.round(String(script).split(/\s+/).length / PODGLASS_WPM * 60);
 const podRow = (e) => ({ period: e.period, title: e.title, summary: Array.isArray(e.summary) ? e.summary : [], seconds: e.seconds, at: e.created_at });
+// The sample's words as deployed, with the name its recording is kept under (a hash of the words).
+let _podSample = null;
+async function podSample(env, request) {
+  if (_podSample && Date.now() - _podSample.at < 5 * 60 * 1000) return _podSample.v;
+  let v = null;
+  try {
+    const r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(new URL("/data/podglass-sample.json", request.url))) : null;
+    const j = r && r.ok ? await r.json() : null;
+    const script = j && String(j.script || "").trim();
+    if (script && script.length >= PODGLASS_MIN_CHARS && script.length <= PODGLASS_MAX_CHARS) {
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script));
+      v = { title: String(j.title || "PodGlass"), summary: Array.isArray(j.summary) ? j.summary.map(String) : [], script, seconds: podSeconds(script), name: [...new Uint8Array(d)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("") };
+    }
+  } catch (e) {}
+  _podSample = { at: Date.now(), v };
+  return v;
+}
 async function handlePodglass(request, env) {
   if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
   if (!accountsOn(env)) return json(503, { error: "Accounts aren't set up on this server.", code: "accounts_off" });
-  let user;
-  try { user = await authUser(request, env); }
-  catch (e) { return json(503, { error: "We couldn't reach your account. Check your connection and try again.", code: "auth_unavailable" }); }
-  if (!user || user.invalid) return json(401, { error: "Sign in to hear your PodGlass.", code: "auth_expired" });
   let body = {}; try { body = await request.json(); } catch (e) {}
-  const uid = encodeURIComponent(user.id), op = String(body.op || "list");
+  const op = String(body.op || "list");
+  let user = null, authDown = false;
+  try { user = await authUser(request, env); } catch (e) { authDown = true; }
+  if (user && user.invalid) user = null;
+  if (op === "sample") {
+    const s = await podSample(env, request);
+    if (!s) return json(404, { error: PODGLASS_SAID.off, code: "pod_off" });
+    const ep = { period: "sample", title: s.title, summary: s.summary, seconds: s.seconds, script: s.script };
+    let audio = await podSigned(env, "sample", s.name);
+    if (!audio) {
+      // Not recorded yet (or its words changed): once, and only for someone signed in.
+      if (!user) return json(200, { episode: { ...ep, audio: null }, pending: true });
+      if (ttsProvider(env) !== "elevenlabs") return json(503, { error: PODGLASS_SAID.off, code: "pod_off" });
+      if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+      const failed = await podVoice(env, request, s.script, "sample", s.name);
+      if (failed) return failed;
+      audio = await podSigned(env, "sample", s.name);
+    }
+    return json(200, { episode: { ...ep, audio } });
+  }
+  if (authDown) return json(503, { error: "We couldn't reach your account. Check your connection and try again.", code: "auth_unavailable" });
+  if (!user) return json(401, { error: "Sign in to hear your PodGlass.", code: "auth_expired" });
+  const uid = encodeURIComponent(user.id);
   if (op === "list") {
     const r = await db(env, `podglass_episodes?user_id=eq.${uid}&select=period,title,summary,seconds,created_at&order=created_at.desc&limit=120`).catch(() => null);
     if (!r || !r.ok) return json(502, { error: "We couldn't load your episodes just now.", code: "pod_unavailable" });
-    return json(200, { episodes: (await r.json()).map(podRow), voice: ttsProvider(env) === "elevenlabs" });
+    return json(200, { episodes: (await r.json()).map(podRow) });
   }
   const period = String(body.period || "");
-  if (!/^(w-\d{4}-\d{2}-\d{2}|m-\d{4}-\d{2})$/.test(period)) return json(400, { error: "That isn't an episode.", code: "bad_period" });
+  if (!/^w-\d{4}-\d{2}-\d{2}$/.test(period)) return json(400, { error: "That isn't an episode.", code: "bad_period" });
   const have = async () => { const r = await db(env, `podglass_episodes?user_id=eq.${uid}&period=eq.${period}&select=period,title,summary,script,seconds,created_at`); if (!r.ok) throw new Error("db"); return (await r.json())[0] || null; };
   if (op === "get") {
     let e; try { e = await have(); } catch (x) { return json(502, { error: "We couldn't load that episode just now.", code: "pod_unavailable" }); }
@@ -1136,33 +1187,15 @@ async function handlePodglass(request, env) {
   if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
   let e; try { e = await have(); } catch (x) { return json(502, { error: "We couldn't reach your episodes just now. Try again in a minute.", code: "pod_unavailable" }); }
   if (e) return json(200, { episode: { ...podRow(e), script: e.script, audio: await podSigned(env, user.id, period) }, again: true });
-  const tier = await tierOf(env, user.id);
-  if (!podPeriodOk(period, tier)) return json(400, { error: "That episode can't be recorded any more.", code: "bad_period" });
-  if (tier !== "pro") {
-    // One a calendar month on the free plan, whatever period it was recorded under.
-    const first = new Date(); const start = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1)).toISOString();
-    const r = await db(env, `podglass_episodes?user_id=eq.${uid}&created_at=gte.${encodeURIComponent(start)}&select=period&limit=1`).catch(() => null);
-    if (!r || !r.ok) return json(502, { error: "We couldn't reach your episodes just now. Try again in a minute.", code: "pod_unavailable" });
-    if ((await r.json()).length) return json(429, { error: PODGLASS_SAID.month(nextMonthName()), code: "pod_limit" });
-  }
+  if ((await tierOf(env, user.id)) !== "pro") return json(402, { error: PODGLASS_SAID.pro, code: "pro_required" });
+  if (!podPeriodOk(period)) return json(400, { error: "That week's episode has gone. This week's is ready to record.", code: "gone" });
   const script = String(body.script || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   if (script.length < PODGLASS_MIN_CHARS || script.length > PODGLASS_MAX_CHARS) return json(400, { error: "That script can't be recorded.", code: "bad_script" });
   const title = String(body.title || "Your PodGlass").slice(0, 120);
   const summary = (Array.isArray(body.summary) ? body.summary : []).slice(0, 8).map((x) => String(x).slice(0, 160));
-  const voice = env.PODGLASS_VOICE || (env.ELEVENLABS_VOICES ? String(env.ELEVENLABS_VOICES).split(",")[0].trim() : TTS_VOICES.elevenlabs[0]);
-  const spoken = ttsApply(script, await ttsSay(env, request));
-  let up;
-  try {
-    up = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-      body: JSON.stringify({ text: spoken, model_id: env.PODGLASS_TTS_MODEL || "eleven_multilingual_v2", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.min(1.2, Math.max(0.7, Number(env.PODGLASS_SPEED || 1) || 1)) } }) });
-  } catch (x) { return json(502, { error: "The recording couldn't be made just now. Try again in a minute.", code: "tts_unreachable" }); }
-  if (!up.ok) { let detail = ""; try { detail = (await up.text()).slice(0, 300); } catch (x) {}
-    return json(502, { error: "The recording couldn't be made just now. Try again in a minute.", code: "tts_failed", status: up.status, detail }); }
-  const audio = await up.arrayBuffer();
-  const put = await podStore(env, `object/podglass/${user.id}/${period}.mp3`, { method: "POST", headers: { "content-type": "audio/mpeg", "x-upsert": "true" }, body: audio }).catch(() => null);
-  if (!put || !put.ok) return json(502, { error: "Your episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
-  const seconds = Math.round(script.split(/\s+/).length / PODGLASS_WPM * 60);
-  const row = { user_id: user.id, period, title, summary, script, chars: script.length, seconds };
+  const failed = await podVoice(env, request, script, user.id, period);
+  if (failed) return failed;
+  const row = { user_id: user.id, period, title, summary, script, chars: script.length, seconds: podSeconds(script) };
   const w = await db(env, "podglass_episodes?on_conflict=user_id,period", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(row) }).catch(() => null);
   if (!w || !w.ok) return json(502, { error: "Your episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
   const saved = (await w.json())[0] || { ...row, created_at: new Date().toISOString() };
@@ -1295,12 +1328,10 @@ const FAIR_USE = {
    pilot is two people on one laptop: no sign-in, metered only by the per-IP limit. Add them here
    with TEAM_PRO once restaurants have accounts. */
 const TEAM_PRO = "Vinterest Teams needs a Pro account while it's in pilot.";
-const PRO_ONLY = { list_scan: "Wine list scanning is part of Vinterest Pro.", lcbo: "LCBO stock near you is part of Vinterest Pro.", podglass_script: "PodGlass is saved to your account." };
+const PRO_ONLY = { list_scan: "Wine list scanning is part of Vinterest Pro.", lcbo: "LCBO stock near you is part of Vinterest Pro.", podglass_script: "A weekly PodGlass about your own wines is part of Vinterest Pro." };
 /* Pro-only purposes any signed-in account may use anyway (metered by FAIR_USE.free). None: list
    scanning and LCBO stock need Pro, from a subscription or a promo code. */
-// PodGlass needs an account (its episodes are saved there) but not Pro: the free plan gets one a month, which
-// POST /podglass counts when the voice is recorded.
-const OPEN_TO_SIGNED_IN = { podglass_script: true };
+const OPEN_TO_SIGNED_IN = {};
 const AUTH_CACHE_MS = 5 * 60 * 1000;
 const _authCache = new Map();
 

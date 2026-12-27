@@ -1,10 +1,10 @@
--- PodGlass: a person's episodes, kept so they can listen again. One row an episode (a week for Pro,
--- a month on the free plan); the audio is in the private storage bucket "podglass" at
--- <user id>/<period>.mp3. Written and read only by the Worker (POST /podglass): row-level security
+-- PodGlass: a Pro person's weekly episodes, kept so they can listen again. One row a week; the audio
+-- is in the private storage bucket "podglass" at <user id>/<period>.mp3 (the sample everyone gets is
+-- at sample/<hash>.mp3 and has no row). Written and read only by the Worker (POST /podglass): row-level security
 -- is on with no policy, and the bucket is private, so the phone gets a short-lived signed link.
 create table if not exists public.podglass_episodes (
   user_id    uuid not null references auth.users(id) on delete cascade,
-  period     text not null,             -- 'w-2026-12-21' (the Monday) or 'm-2026-12'
+  period     text not null,             -- 'w-2026-12-21' (the Monday)
   title      text not null default '',
   summary    jsonb not null default '[]'::jsonb,  -- what the episode holds, a line each
   script     text not null default '',

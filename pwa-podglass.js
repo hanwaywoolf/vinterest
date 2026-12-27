@@ -1,16 +1,20 @@
-/* PodGlass: a short personal episode to listen to (Carey, 27 Dec 2026). Three to four minutes on
-   their scans and ratings, their WineDNA, a few quick facts and one guide taught for the ear.
+/* PodGlass: a short episode to listen to (Carey, 27 Dec 2026), three to four minutes.
 
-   Pro gets one a week, the free plan one a month. What an episode holds (`outline`) is worked out
-   here with no call, from what the app already knows, and is fixed by its period: a week's is the
-   seven days before its Monday, a month's the calendar month before its first. So the summary is
-   "ready" from that Monday or that first without anything running on a server. The script and the
-   voice are made only when they ask (`record`): one Claude call for the script (purpose
-   podglass_script, prompts/podglass.txt), then the Worker's POST /podglass has ElevenLabs read it and
-   keeps the episode on their account, so every one can be listened to again (`episodes`, `open`).
-   It needs an account, since that is where episodes are kept. Nothing here says what one costs. */
+   The free plan has one episode, the sample: the same for everyone, about wine itself (some history,
+   a few facts, a guide and tips), its words in data/podglass-sample.json and its recording made once
+   on the server, so it costs nothing however many people listen. It's what shows Pro's.
+   Pro has a personal one every week: their scans and ratings, their WineDNA, a few quick facts and
+   one guide taught for the ear. What a week's episode holds (`outline`) is worked out here with no
+   call and is fixed by its Monday (the seven days before it), so the summary is "ready" each Monday
+   without anything running on a server. The script and the voice are made only when they ask
+   (`record`): one Claude call (purpose podglass_script, prompts/podglass.txt), then the Worker's
+   POST /podglass has ElevenLabs read it and keeps the episode on their account, to listen to again
+   (`episodes`, `open`). A week not recorded by the next Monday is gone: the card moves on to the new
+   week and the Worker refuses the old one. Nothing here says what an episode costs. */
 let PODGLASS_PROMPT='';
 try{ PODGLASS_PROMPT=_loadTextSync('prompts/podglass.txt')||''; }catch(e){ console.error('[Vinterest] podglass.txt failed to load',e); }
+
+const PODGLASS_SAMPLE=_loadJSON('data/podglass-sample.json')||{};
 
 const PodGlass = {
   MIN_WINES: 3,        // bottles in My Wines before there is anything to say
@@ -21,27 +25,20 @@ const PodGlass = {
 
   _pad(n){ return String(n).padStart(2,'0'); },
   _ymd(d){ return `${d.getFullYear()}-${this._pad(d.getMonth()+1)}-${this._pad(d.getDate())}`; },
-  plan(){ return Entitlement.isPro()?'week':'month'; },
-  /* The episode that is current: its id, the days it covers and how to say them. */
-  period(now=new Date(),plan=this.plan()){
-    if(plan==='week'){
-      const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
-      const from=new Date(mon); from.setDate(from.getDate()-7);
-      const day=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
-      const last=new Date(mon); last.setDate(last.getDate()-1);
-      return {id:'w-'+this._ymd(mon),plan,from:from.getTime(),to:mon.getTime(),label:`Week of ${day(from)}`,span:`the week of ${day(from)} to ${day(last)}`,next:'next Monday'};
-    }
-    const first=new Date(now.getFullYear(),now.getMonth(),1), from=new Date(now.getFullYear(),now.getMonth()-1,1);
-    const nextM=new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleDateString('en-GB',{month:'long'});
-    return {id:`m-${first.getFullYear()}-${this._pad(first.getMonth()+1)}`,plan,from:from.getTime(),to:first.getTime(),label:from.toLocaleDateString('en-GB',{month:'long',year:'numeric'}),span:`the month of ${from.toLocaleDateString('en-GB',{month:'long'})}`,next:`the first of ${nextM}`};
+  plan(){ return Entitlement.isPro()?'week':'sample'; },
+  /* The week that is current: its id, the days it covers and how to say them. */
+  period(now=new Date()){
+    const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+    const from=new Date(mon); from.setDate(from.getDate()-7);
+    const day=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+    const last=new Date(mon); last.setDate(last.getDate()-1);
+    return {id:'w-'+this._ymd(mon),from:from.getTime(),to:mon.getTime(),label:`Week of ${day(from)}`,span:`the week of ${day(from)} to ${day(last)}`};
   },
-  /* A past episode's label from its id alone ("Week of 14 December", "November 2026"). */
+  /* A past episode's label from its id alone ("Week of 14 December"). */
   labelOf(id){
-    let m=/^w-(\d{4})-(\d{2})-(\d{2})$/.exec(id||'');
+    const m=/^w-(\d{4})-(\d{2})-(\d{2})$/.exec(id||'');
     if(m){ const d=new Date(+m[1],+m[2]-1,+m[3]); d.setDate(d.getDate()-7); return `Week of ${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`; }
-    m=/^m-(\d{4})-(\d{2})$/.exec(id||'');
-    if(m) return new Date(+m[1],+m[2]-2,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-    return 'Your PodGlass';
+    return id==='sample'?'Sample episode':'Your PodGlass';
   },
   _when(w){ return new Date(w.last_scanned||w.scanned_at||0).getTime()||0; },
   _hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; },
@@ -51,10 +48,10 @@ const PodGlass = {
 
   /* What the episode holds, with no call. `lines` is the summary shown on the card. null until they
      have MIN_WINES bottles. */
-  outline(wines,now=new Date(),plan=this.plan()){
+  outline(wines,now=new Date()){
     wines=wines||WineHistory.getAll();
     if(wines.length<this.MIN_WINES) return null;
-    const P=this.period(now,plan);
+    const P=this.period(now);
     const inSpan=wines.filter(w=>{ const t=this._when(w); return t>=P.from&&t<P.to; }).sort((a,b)=>this._when(b)-this._when(a));
     const rated=inSpan.filter(w=>w.rating>0), best=rated.slice().sort((a,b)=>b.rating-a.rating)[0]||null;
     const type=UserPrefs.openingType(wines), TP=(typeof _TYPES!=='undefined'?_TYPES:[]).find(x=>x.key===type);
@@ -65,12 +62,12 @@ const PodGlass = {
     const guide=this.guide(P);
     const n=inSpan.length, bottles=n===1?'1 bottle':`${n} bottles`;
     const lines=[];
-    lines.push(n?`${plan==='week'?'Your week':'Your month'}: ${bottles}${rated.length?`, ${rated.length} rated`:''}${best?`, led by ${WineDNA.nameYear(best)} at ${best.rating}`:''}`:`A quiet ${plan==='week'?'week':'month'}, so a look at your taste so far`);
+    lines.push(n?`Your week: ${bottles}${rated.length?`, ${rated.length} rated`:''}${best?`, led by ${WineDNA.nameYear(best)} at ${best.rating}`:''}`:'A quiet week, so a look at your taste so far');
     if(lv&&lv.up&&lv.up[0]) lines.push(`Your WineDNA: why ${lv.up[0].name} keeps lifting your ratings`);
     else lines.push(`Your WineDNA: what your ${TP?TP.label:'wines'} say about your taste`);
     if(lead&&facts.length) lines.push(`Quick facts on ${(lead.grapes&&lead.grapes[0]&&WineDNA.grape(lead.grapes[0]))||WineDNA.region(lead)||'what you drank'}`);
     if(guide) lines.push(`To listen to: ${guide.title}`);
-    return {period:P.id,plan,label:P.label,span:P.span,next:P.next,title:`Your PodGlass · ${P.label}`,lines,bottles:inSpan.slice(0,10),lead,facts,guide,rule,minutes:'3 to 4 min'};
+    return {period:P.id,label:P.label,span:P.span,title:`Your PodGlass · ${P.label}`,lines,bottles:inSpan.slice(0,10),lead,facts,guide,rule,minutes:'3 to 4 min'};
   },
   prompt(o,wines){
     wines=wines||WineHistory.getAll();
@@ -140,16 +137,26 @@ const PodGlass = {
     return {frac:Math.min(0.98,done/total),left:Math.max(5,Math.round(total-done)),step:job.step};
   },
 
-  /* Home's and Learn's card: the current episode's summary and where it stands. */
-  card(wines,now=new Date()){
-    const o=this.outline(wines,now); if(!o) return null;
-    const need=this.needs(); if(need==='off') return null;
-    const recorded=this.has(o.period);
-    // The free plan's one a month: an episode recorded this calendar month under any period (a week's, while they were Pro).
-    const used=!recorded&&o.plan==='month'&&this.cached().some(e=>{ const d=new Date(e.at); return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth(); });
-    return {outline:o,need,recorded,used,count:this.cached().length};
+  /* The sample: its words ship with the app; its audio comes from the server (no sign-in needed). */
+  sampleInfo(){ const j=PODGLASS_SAMPLE; return j&&j.script?{period:'sample',title:j.title||'PodGlass',summary:j.summary||[],script:j.script,seconds:Math.round(j.script.split(/\s+/).length/150*60),audio:null}:null; },
+  async sample(){
+    const base=this.sampleInfo(); if(!base) throw new Error('PodGlass is unavailable in this build.');
+    const t=Account.signedIn()?await Account.token():null;
+    let r; try{ r=await fetch(Platform.api('/podglass'),{method:'POST',headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:JSON.stringify({op:'sample'})}); }
+    catch(x){ const e=new Error('No connection. Check your signal and try again.'); e.code='offline'; throw e; }
+    let j=null; try{ j=await r.json(); }catch(x){}
+    if(!r.ok) throw new Error((j&&j.error)||'The sample couldn\'t be opened just now.');
+    return {...base,audio:(j&&j.episode&&j.episode.audio)||null,pending:!!(j&&j.pending)};
   },
-  /* The bell: told once an episode's summary is ready (Notices, type content). */
-  notice(wines,now=new Date()){ const c=this.card(wines,now); if(!c||c.recorded||c.used) return null;
-    return {id:'podglass:'+c.outline.period,type:'content',title:'Your PodGlass is ready to record',text:c.outline.lines[0],link:{screen:'podglass'}}; },
+
+  /* Home's and Learn's card. Pro: this week's summary and where it stands. Everyone else: the sample. */
+  card(wines,now=new Date()){
+    if(!Account.available()) return null;
+    if(this.plan()==='sample'){ const s=this.sampleInfo(); return s?{sample:s,count:this.cached().length}:null; }
+    const o=this.outline(wines,now); if(!o) return null;
+    return {outline:o,need:this.needs(),recorded:this.has(o.period),count:this.cached().length};
+  },
+  /* The bell, for Pro: told once a week's summary is ready (Notices, type content). */
+  notice(wines,now=new Date()){ const c=this.card(wines,now); if(!c||c.sample||c.recorded||c.need) return null;
+    return {id:'podglass:'+c.outline.period,type:'content',title:'This week\'s PodGlass is ready to record',text:c.outline.lines[0],link:{screen:'podglass'}}; },
 };
