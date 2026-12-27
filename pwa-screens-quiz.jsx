@@ -268,6 +268,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   {id:'progress',label:'Mastery'},
 ].filter(Boolean)}/>
 <div data-rise="" style={{padding:wide?'14px max(16px, calc((100% - 1100px) / 2))':'14px 16px',display:'flex',flexDirection:'column',gap:14}}>
+        <PodGlassCard nav={nav} wines={wines}/>
         {/* Up next: the one thing to tap, with the reason it's for them (the shelf's because line, or
             that the beginner series starts here); under it the refresher and the next region quiz. */}
         {(()=>{

@@ -286,6 +286,7 @@ function HomeScreen({nav, showPro, isTablet}){
   const doNext=<>
         <UpdateOffer/>
         <WrappedOffer nav={nav} wines={allWines}/>
+        <PodGlassCard nav={nav} wines={allWines}/>
         {Sync.offerBackup(allWines)&&<BackupOffer nav={nav} count={allWines.length}/>}
 
         <WaitingOnYou onChange={()=>setAsked(x=>x+1)}/>

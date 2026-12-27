@@ -62,6 +62,8 @@ const Notices = {
     ContentEngine.openShelf(wines).filter(s=>!LearnProgress.articleDone(s.id)&&!ContentEngine.stubLocked(s)).forEach(s=>{
       this.add({id:'article:'+s.id,type:'content',title:s.title,text:`Written for you${s.readTime?` · ${s.readTime}`:''}. ${s.subtitle||''}`.trim(),link:{learn:{kind:'article',id:s.id}}},now);
     });
+    // This week's (or month's) PodGlass, once its summary is ready and it hasn't been recorded.
+    try{ const pn=typeof PodGlass!=='undefined'&&PodGlass.notice(wines,new Date(now)); if(pn) this.add(pn,now); }catch(e){}
     const seen=Flags.exploreReadySeen();
     if(seen) ExploreNext.readyTypes(wines).filter(k=>!seen.includes(k)).forEach(k=>{
       const tp=(typeof _TYPES!=='undefined'&&_TYPES.find(t=>t.key===k)||{}).label||k;
