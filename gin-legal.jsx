@@ -32,7 +32,8 @@ function GinLegal({ kind, back }) {
       <p className="muted small">Last updated {L.updated}. Ginterest is run by {who}.</p>
       <h2>What Ginterest keeps</h2>
       <p><b>On your phone.</b> Your shelf, ratings, notes, wishlist and quiz progress are kept on your device. Nothing leaves it unless you scan, search or sign in.</p>
-      <p><b>Photos you scan.</b> A photo of a label, shelf or bar menu is sent to our server and on to Anthropic, whose Claude model reads it. We don't keep the photo. Anthropic handles it under its terms for business customers.</p>
+      <p><b>Photos you scan.</b> A photo of a label, shelf or bar menu is sent to our server and on to Anthropic, whose Claude model reads it. We don't keep the photo you send to be read, and Anthropic handles it under its terms for business customers. If you add a bottle from a label scan to your shelf, a small copy of its photo may be saved with it on your phone, and in your account if you're signed in. It goes when you remove the bottle or delete your account.</p>
+      <p><b>Barcodes.</b> A barcode Ginterest doesn't know is looked up in Open Food Facts, a public product database. Only the number is sent.</p>
       <p><b>The shared catalogue.</b> When a scan reads a gin clearly, or you keep a gin a scan found, that gin's details (its name, flavours, serve and bottle) join a catalogue everyone sees. Nothing about you is in it. If you are signed in when you confirm a gin, we record your email beside it so we can check what was added.</p>
       <p><b>Counting scans.</b> We count your scans each month to apply the free and paid limits. The count is tied to your account if you're signed in, otherwise to a random id made on your device, and to a scrambled form of your network address. No photo or gin is kept with it.</p>
       <p><b>Your account, if you make one.</b> Signing in is optional and takes only your email. Your shelf, ratings and progress are then saved with our database provider, Supabase, so they follow you to a new phone.</p>
@@ -41,7 +42,7 @@ function GinLegal({ kind, back }) {
       <h2>What we don't do</h2>
       <p>No advertising, no selling of your data, no tracking across other apps. Your country is the one you choose when you start; we don't work it out from your location or your address. The camera is used only when you scan.</p>
       <h2>Deleting it</h2>
-      <p>Account, then "Delete everything", removes your shelf, ratings, notes and progress from your device and your account, and unties your scan counts from you.</p>
+      <p>Account, then "Delete my account", deletes your account, your email and everything saved with it, on your device and on our servers, and unties your scan counts and any gin you confirmed from you. Vinterest uses the same account, so anything saved there with that email is deleted too. If you never signed in, "Delete everything on this device" removes it all from your phone.</p>
       <h2>Questions</h2><p>{reach}</p></>
     : <>
       <p className="muted small">Last updated {L.updated}. Ginterest is run by {who}.</p>

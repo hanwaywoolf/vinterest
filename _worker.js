@@ -2317,7 +2317,7 @@ async function handleRevenueCat(request, env) {
    The auth user goes first: every table references auth.users on delete cascade, so if that fails
    nothing has changed and the app keeps its data. The row deletes after it are a second guarantee,
    so no table is ever left holding their rows if a cascade is missing. */
-const USER_TABLES = ["wines", "user_docs", "usage_counters", "entitlements", "push_devices", "push_sent"];
+const USER_TABLES = ["wines", "user_docs", "usage_counters", "entitlements", "push_devices", "push_sent", "gin_items"];
 async function handleAccountDelete(request, env) {
   const origin = request.headers.get("origin");
   if (!originAllowed(origin)) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
@@ -2342,6 +2342,14 @@ async function handleAccountDelete(request, env) {
   catch (e) { r = null; }
   if (!r || (!r.ok && r.status !== 404)) return json(502, { error: "Your account couldn't be deleted just now. Nothing was removed. Try again in a minute.", code: "delete_failed" });
   await Promise.all(USER_TABLES.map((t) => db(env, `${t}?user_id=eq.${id}`, { method: "DELETE" }).catch(() => null)));
+  // Ginterest shares these accounts (docs/ginterest.md "Accounts and sync"): their email comes off any gin they
+  // confirmed for everyone, their scan counts stop being theirs, and its RevenueCat project forgets them too.
+  const patch = (path, body) => db(env, path, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(body) }).catch(() => null);
+  await Promise.all([
+    user.email ? patch(`gin_shared?added_by=eq.${encodeURIComponent(user.email)}`, { added_by: null }) : null,
+    patch(`gin_reads?who=eq.${encodeURIComponent("u:" + user.id)}`, { who: "gone" }),
+    env.GIN_REVENUECAT_SECRET_KEY ? fetch(`${RC_API}/subscribers/${id}`, { method: "DELETE", headers: { authorization: `Bearer ${env.GIN_REVENUECAT_SECRET_KEY}` } }).catch(() => null) : null,
+  ]);
   for (const [k, v] of _authCache) if (v.user && v.user.id === user.id) _authCache.delete(k);
   return json(200, { deleted: true });
 }

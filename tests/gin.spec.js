@@ -1228,3 +1228,32 @@ test('a cocktail list with no gins on it opens on its cocktails, and a menu with
   await page.getByTestId('gin-file').setInputFiles(PHOTO);
   await expect(page.getByTestId('gin-menu')).toContainText('No gins or gin cocktails found');
 });
+
+test('Delete my account removes the account and everything here; a refusal removes nothing', async ({ browser }) => {
+  const cloud = { rows: new Map(), codes: [], clock: Date.parse('2026-12-27T00:00:00Z') }, asked = []; let up = false;
+  const a = await device(browser, cloud, stateOf(['hendricks', 'roku'], { hendricks: 5 }));
+  await a.page.route('**/account/delete', (route) => { asked.push(route.request().headers().authorization); return up ? route.fulfill({ json: { deleted: true } }) : route.fulfill({ status: 502, json: { error: "Your account couldn't be deleted just now. Nothing was removed." } }); });
+  await expect(a.page.getByTestId('gin-delete-account')).toHaveCount(0); // no account, nothing to delete
+  await a.signIn('carey@example.com');
+  await a.page.getByTestId('gin-delete-account').click();
+  // It says what goes, and that Vinterest shares the account.
+  await expect(a.page.getByTestId('gin-delete-panel')).toContainText('carey@example.com'); await expect(a.page.getByTestId('gin-delete-panel')).toContainText('Vinterest uses the same account');
+  await a.page.getByTestId('gin-delete-cancel').click(); await expect(a.page.getByTestId('gin-delete-panel')).toHaveCount(0); expect(asked).toEqual([]);
+  await a.page.getByTestId('gin-delete-account').click(); await a.page.getByTestId('gin-delete-confirm').click();
+  await expect(a.page.getByTestId('gin-delete-error')).toContainText('Nothing was removed'); expect(await a.shelf()).toEqual(['hendricks', 'roku']);
+  await expect(a.page.getByTestId('gin-account-in')).toBeVisible();
+  up = true; await a.page.getByTestId('gin-delete-confirm').click();
+  await expect(a.page.getByTestId('gin-account-out')).toBeVisible(); expect(await a.shelf()).toEqual([]);
+  expect(asked).toEqual(['Bearer tok-carey@example.com', 'Bearer tok-carey@example.com']);
+  await a.close();
+});
+
+test("the app reviewer's fixed code signs in when the emailed one isn't known, and no other wrong code does", async ({ browser }) => {
+  const cloud = { rows: new Map(), codes: [], clock: Date.parse('2026-12-27T00:00:00Z') }, a = await device(browser, cloud, null);
+  await a.page.route('**/reviewer/login', (route) => { const b = JSON.parse(route.request().postData()); const ok = b.email === 'review@example.com' && b.code === '654321';
+    return ok ? route.fulfill({ json: { access_token: 'tok-review@example.com', refresh_token: 'r', expires_in: 3600, user: { id: 'user-review@example.com', email: b.email } } }) : route.fulfill({ status: 401, json: { error: 'no' } }); });
+  await a.page.getByTestId('gin-email').fill('review@example.com'); await a.page.getByTestId('gin-send-code').click();
+  await a.page.getByTestId('gin-code').fill('111111'); await a.page.getByTestId('gin-verify').click(); await expect(a.page.getByTestId('gin-account-error')).toContainText("didn't work");
+  await a.page.getByTestId('gin-code').fill('654321'); await a.page.getByTestId('gin-verify').click(); await expect(a.page.getByTestId('gin-account-in')).toContainText('review@example.com');
+  await a.close();
+});
