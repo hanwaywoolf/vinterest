@@ -52,6 +52,10 @@ function LearnArticleScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
 
   const nextArticle=ON_RAMP.find(a=>!onRampDone(a.id)&&a.id!==article.id);
 
+  // Marking it read makes the box taller (Nice work, Back to Learn, Next read): bring the whole box into view, as the
+  // Written for you article does, or its buttons sit under the navigation (Carey, 27 Dec 2026).
+  const doneRef=React.useRef(null), wasDone=React.useRef(completed);
+  React.useEffect(()=>{ const el=doneRef.current; if(completed&&!wasDone.current&&el&&el.scrollIntoView) el.scrollIntoView({block:'end',behavior:_reducedMotion()?'auto':'smooth'}); wasDone.current=completed; },[completed]);
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
       {/* Header */}
@@ -113,7 +117,7 @@ function LearnArticleScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
           ))}
 
           {/* Completion CTA */}
-          <div style={{background:completed?T.greenBg:T.crSoft,borderRadius:16,padding:'18px 16px',textAlign:'center',border:`1px solid ${completed?T.green+'30':_alpha(cr,0.4)}`}}>
+          <div ref={doneRef} data-testid="onramp-done" style={{scrollMarginBottom:16,background:completed?T.greenBg:T.crSoft,borderRadius:16,padding:'18px 16px',textAlign:'center',border:`1px solid ${completed?T.green+'30':_alpha(cr,0.4)}`}}>
             {completed?(
               <>
                 <div style={{width:56,height:56,borderRadius:28,background:T.greenBg,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 8px'}}><Icon n="check" sz={26} col={T.green}/></div>

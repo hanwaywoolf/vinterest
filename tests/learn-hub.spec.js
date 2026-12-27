@@ -103,6 +103,10 @@ test('"Next read" opens the next beginner article', async ({ context, page }) =>
   await expect(root).toContainText(t0);
   await root.getByText('Mark as Read', { exact: false }).first().click();
   await expect(root).toContainText('Nice work!');
+  // The finished box, buttons and all, comes into view: its Back to Learn used to sit under the navigation.
+  await expect.poll(() => page.evaluate(() => { const el = document.querySelector('[data-testid="onramp-done"]'); let sc = el.parentElement;
+    while (sc && !/auto|scroll/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    return el.getBoundingClientRect().bottom <= sc.getBoundingClientRect().bottom; })).toBe(true);
   await root.getByText('Next read', { exact: true }).click();
   await expect(root).toContainText(t1);
   await expect(root).not.toContainText('Nice work!'); // a fresh article, not the finished one
