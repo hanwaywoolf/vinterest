@@ -205,7 +205,7 @@ test.describe('desktop', () => {
       await expect(card).toContainText('I gravitate toward traditional Rioja', { timeout: 15000 });
       await page.waitForTimeout(1500);   // the demo's own tap on Short has landed
       await expect(card).toContainText('I gravitate toward traditional Rioja');
-      await expect(card).not.toContainText('Writing…');
+      await expect(card).not.toContainText('Writing what to say');
     }
   });
 

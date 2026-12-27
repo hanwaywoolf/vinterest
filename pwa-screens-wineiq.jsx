@@ -310,8 +310,8 @@ function DnaMoves({t}){ const T=useTheme();
   const bands=P.priceBands||[], lo=bands.length?Math.min(...bands.map(b=>b.avg)):0, hi=bands.length?Math.max(...bands.map(b=>b.avg)):0;
   const said=txt=>{ const i=String(txt).indexOf(':'); return i>0?[txt.slice(0,i),txt.slice(i+1).trim().replace(/^./,c=>c.toUpperCase())]:[txt,'']; };
   return <div data-testid="dna-moves" style={{display:'flex',flexDirection:'column'}}>
-    <div style={{display:'flex',alignItems:'baseline',gap:12,paddingBottom:14}}>
-      <span data-testid="dna-avg" style={{fontSize:'68px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:0.9,letterSpacing:'-0.04em'}}><CountUp to={P.usual}/></span>
+    <div style={{display:'flex',alignItems:'center',gap:14,paddingBottom:14}}>
+      <span data-testid="dna-avg" style={{fontSize:'68px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.04em',flexShrink:0}}><CountUp to={P.usual}/></span>
       <div style={{flex:1,minWidth:0}}>
         <div style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.2}}>Your average rating for {L}.</div>
         <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>From {WineDNA.noun(t.key,P.n)}. Every + and − below is points above or below it.</div>
@@ -1038,50 +1038,47 @@ function WineDNAScreen({nav,back,showPro}){
                   </div>
                 </>}
                 {/* The sommelier script itself, here under the portrait it's written from (Home's link lands on it). */}
-        {inView('scripts')&&t.wines.length>0&&<CSH label="Scripts" cKey="scripts" collapsed={collapsed} toggle={toggle} summary={genScripts[t.key]?`Your ${tLabel} sommelier script is ready to use at your next dinner. "${genScripts[t.key].replace(/^"|"$/g,'').slice(0,90)}${genScripts[t.key].length>92?'…':''}"`:`What to say to a sommelier about the ${tLabel} you like.`}/>}
+        {inView('scripts')&&t.wines.length>0&&<CSH label="What to say to a sommelier" cKey="scripts" collapsed={collapsed} toggle={toggle} summary={genScripts[t.key]?`Your ${tLabel} sommelier script is ready to use at your next dinner. "${genScripts[t.key].replace(/^"|"$/g,'').slice(0,90)}${genScripts[t.key].length>92?'…':''}"`:`What to say to a sommelier about the ${tLabel} you like.`}/>}
         {/* ── Sommelier Script ── */}
         {inView('scripts')&&t.wines.length>0&&!collapsed.scripts&&(
-          <Card style={{padding:14}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
-              <div style={{display:'flex',alignItems:'center',gap:8}}>
-                <Icon n="message" sz={14} col={t.col}/>
-                <span style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Your {t.label} Script</span>
-              </div>
-              {t.wines.length>0&&!generatingScript&&(
-                <div style={{display:'flex',gap:4,background:T.soft,borderRadius:6,padding:'3px 4px',border:`1px solid ${T.line}`}}>
-                  {['short','long'].map(len=>(
-                    <div key={len} onClick={()=>{ if(len===scriptLength) return; /* the one already showing: clearing it would leave the card on Writing…, since nothing asks for it again */ setScriptLength(len);Settings.setScriptLength(len);setGenScripts(s=>{const n={...s};delete n[t.key];return n;});}} style={{padding:'4px 8px',borderRadius:4,background:scriptLength===len?_alpha(T.lift(C.cr),T.dark?0.22:0.08):'transparent',boxShadow:scriptLength===len?`inset 0 0 0 1px ${T.lift(C.cr)}`:'none',cursor:'pointer'}}>
-                      <span style={{fontSize:13,fontWeight:600,color:scriptLength===len?T.ink:T.mid,fontFamily:C.P}}>{len.charAt(0).toUpperCase()+len.slice(1)}</span>
-                    </div>
-                  ))}
+          <div data-testid="script-card">
+            {/* What to say, as words to read out (Carey, 27 Dec 2026: the boxed card with small pills read as a form):
+                two bordered controls like the view tabs above (where it's for, how long), then the script itself
+                large and upright under an opening quotation mark in the type's colour. Where it's for changes only
+                the amount (SommelierScript.fill), so switching costs no call. */}
+            {(()=>{ const c=T.lift(t.col), edge=T.dark?'rgba(255,255,255,0.32)':'rgba(26,20,22,0.35)';
+              const cell=(on,i)=>({padding:'9px 8px',cursor:'pointer',fontSize:'12px',fontWeight:on?600:500,letterSpacing:'0.04em',textTransform:'uppercase',fontFamily:C.P,color:T.ink,opacity:on?1:0.7,background:on?_alpha(c,T.dark?0.3:0.14):'transparent',boxShadow:on?`inset 0 -2px 0 ${c}`:'none',borderLeft:i?`1px solid ${edge}`:'none',whiteSpace:'nowrap'});
+              return <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:16}}>
+                <div role="tablist" aria-label="Where you'll use it" data-testid="script-place" style={{display:'flex',border:`1px solid ${edge}`}}>
+                  {[['list','At a restaurant'],['shop','In a shop']].map(([k,lab],i)=>{ const on=scriptPlace===k;
+                    return <div key={k} role="tab" aria-selected={on} tabIndex={0} data-place={k}
+                      onClick={()=>{ setScriptPlace(k); Settings.setScriptPlace(k); }}
+                      onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setScriptPlace(k); Settings.setScriptPlace(k); } }}
+                      style={cell(on,i)}>{lab}</div>; })}
                 </div>
-              )}
-            </div>
-            {/* Where it's for: the budget on a restaurant's wine list (the default) or in a shop. The words stay
-                the same; SommelierScript.fill swaps the amount, so switching costs no call. */}
-            <div role="tablist" aria-label="Where you'll use it" data-testid="script-place" style={{display:'flex',gap:6,marginBottom:10}}>
-              {[['list','At a restaurant'],['shop','In a shop']].map(([k,lab])=>{ const on=scriptPlace===k;
-                return <div key={k} role="tab" aria-selected={on} tabIndex={0} data-place={k}
-                  onClick={()=>{ setScriptPlace(k); Settings.setScriptPlace(k); }}
-                  onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setScriptPlace(k); Settings.setScriptPlace(k); } }}
-                  style={{padding:'5px 11px',borderRadius:14,cursor:'pointer',border:`1px solid ${on?t.col:T.line}`,background:on?_alpha(t.col,T.dark?0.22:0.12):'transparent'}}>
-                  <span style={{fontSize:13,fontWeight:on?700:500,color:on?T.ink:T.mid,fontFamily:C.P}}>{lab}</span>
-                </div>; })}
-            </div>
+                {!generatingScript&&<div data-testid="script-length" style={{display:'flex',border:`1px solid ${edge}`}}>
+                  {['short','long'].map((len,i)=>(
+                    <div key={len} role="button" aria-pressed={scriptLength===len} onClick={()=>{ if(len===scriptLength) return; /* the one already showing: clearing it would leave the card on Writing…, since nothing asks for it again */ setScriptLength(len);Settings.setScriptLength(len);setGenScripts(s=>{const n={...s};delete n[t.key];return n;});}} style={cell(scriptLength===len,i)}>{len.charAt(0).toUpperCase()+len.slice(1)}</div>
+                  ))}
+                </div>}
+              </div>; })()}
             {generatingScript===t.key?(
               <div style={{display:'flex',alignItems:'center',gap:8}}>
                 <div style={{width:14,height:14,borderRadius:7,border:`2px solid ${T.line}`,borderTopColor:t.col,animation:'dnaSpin .8s linear infinite',flexShrink:0}}/>
-                <span style={{fontSize:15,color:T.mid,fontFamily:C.P,fontStyle:'italic'}}>Writing…</span>
+                <span style={{fontSize:15,color:T.mid,fontFamily:C.P}}>Writing what to say…</span>
               </div>
             ):(
               <>
-                {genScripts[t.key]?<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,fontStyle:'italic',lineHeight:1.65,marginBottom:10}}>{genScripts[t.key]}</div>
+                {genScripts[t.key]?<div data-testid="script-text" style={{marginBottom:12}}>
+                    <div aria-hidden="true" style={{fontSize:'64px',fontWeight:200,lineHeight:0.7,height:30,color:T.lift(t.col),fontFamily:C.P}}>“</div>
+                    <div style={{fontSize:19,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.5,textWrap:'pretty'}}>{String(genScripts[t.key]).replace(/^["“]|["”]$/g,'')}</div>
+                  </div>
                   :scriptErr[t.key]?<div data-testid="script-error" style={{display:'flex',flexDirection:'column',gap:10,alignItems:'flex-start'}}>
                     <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>We couldn't write your script just now.</div>
                     <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{scriptErr[t.key]}</div>
                     <Btn primary small style={{background:t.col}} onClick={()=>setScriptTry(n=>n+1)}>Try again</Btn>
                   </div>
-                  :<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,fontStyle:'italic',lineHeight:1.65}}>Writing…</div>}
+                  :<div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.65}}>Writing what to say…</div>}
                 {genScripts[t.key]&&(s=>s?<div data-testid="script-spend-note" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginBottom:10}}>{s.note}</div>:null)(SommelierScript.spend(t.wines,Regional.current(),scriptPlace))}
                 {genScripts[t.key]&&(
                   <Btn primary small style={{background:t.col,boxShadow:`0 3px 12px ${t.col}40`,marginTop:4}} onClick={()=>{
@@ -1090,7 +1087,7 @@ function WineDNAScreen({nav,back,showPro}){
                 )}
               </>
             )}
-          </Card>
+          </div>
         )}
 
                 {inView('flavours')&&<DnaFlavourPills t={t}/>}

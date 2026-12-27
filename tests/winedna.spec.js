@@ -170,7 +170,7 @@ test('the WineDNA tab shows the new sections with no console errors', async ({ p
   await expect(page.getByTestId('dna-palate-link')).toContainText('Your palate');
   // The sommelier script itself sits under the portrait, not a link down to it; every section folds.
   const scripts = page.locator('[data-section="scripts"]');
-  await expect(scripts).toContainText('Scripts');
+  await expect(scripts).toContainText('What to say to a sommelier');
   await page.locator('[data-section="portrait"]').getByText('Your portrait').click();
   await expect(page.getByTestId('dna-taste-tiles')).toHaveCount(0);
   await expect(page.locator('[data-section="portrait"]')).toContainText('·');
