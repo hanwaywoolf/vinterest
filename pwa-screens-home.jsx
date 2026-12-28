@@ -209,7 +209,9 @@ function UpdateOffer(){ const T=useTheme();
    pick, and their knowledge (level, XP and the Mastery teaser). */
 /* Home's headline: a turn of three to five things to do, each typed out quickly, held, then the
    next; the whole block is the tap, and the ticks under it pick one. Still screens (tests, reduced
-   motion) show the first, whole. Its height is held for two lines so the page never moves. */
+   motion) show the first, whole. It is as tall as what it says: the
+   untyped rest of a line is laid out unseen, so the block takes its height once as a turn begins
+   and never grows while it types (Carey, 28 Dec 2026: no held gap under a short line). */
 const HOME_TYPE_MS=26, HOME_HOLD_MS=3600;
 function HomePrompts({items,onOpen}){ const T=useTheme();
   const live=Motion.on()&&items.length>0;
@@ -224,8 +226,8 @@ function HomePrompts({items,onOpen}){ const T=useTheme();
   },[n,i,live,keys]);
   const done=n>=cur.head.length, can=!!(cur.step||cur.go);
   return <div data-testid="home-headline" data-prompt={cur.key} role={can?'button':undefined} tabIndex={can?0:undefined} onClick={can?()=>onOpen(cur):undefined} style={{cursor:can?'pointer':'default'}}>
-    <h2 aria-label={cur.head} style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',minHeight:'2.2em',display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{cur.head.slice(0,n)}{live&&!done&&<span aria-hidden="true" style={{display:'inline-block',width:2,height:'0.9em',marginLeft:3,background:T.lift(C.cr),verticalAlign:'-0.08em'}}/>}</h2>
-    <div data-testid="home-prompt-sub" style={{fontSize:17,color:T.ink2,fontFamily:C.P,marginTop:12,lineHeight:1.4,minHeight:'2.8em',opacity:done?1:0,transition:'opacity .3s'}}>{cur.sub}</div>
+    <h2 aria-label={cur.head} style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em'}}>{cur.head.slice(0,n)}{live&&!done&&<span aria-hidden="true" style={{display:'inline-block',width:2,height:'0.9em',marginLeft:3,background:T.lift(C.cr),verticalAlign:'-0.08em'}}/>}{live&&!done&&<span aria-hidden="true" style={{visibility:'hidden'}}>{cur.head.slice(n)}</span>}</h2>
+    <div data-testid="home-prompt-sub" style={{fontSize:17,color:T.ink2,fontFamily:C.P,marginTop:12,lineHeight:1.4,opacity:done?1:0,transition:'opacity .3s'}}>{cur.sub}</div>
     <div style={{display:'flex',alignItems:'center',gap:14,marginTop:12}}>
       {can&&<div data-testid="home-prompt-cta" style={{opacity:done?1:0.35,transition:'opacity .3s',minWidth:0}}><Btn primary small style={{whiteSpace:'nowrap'}} onClick={e=>{ if(e&&e.stopPropagation) e.stopPropagation(); onOpen(cur); }}>{`${cur.cta||'Open'} →`}</Btn></div>}
       {items.length>1&&<div data-testid="home-prompt-ticks" style={{display:'flex',gap:6,marginLeft:'auto',flexShrink:0}}>
