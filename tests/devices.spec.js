@@ -15,6 +15,7 @@ const SCREENS = [
   ['account', 'Where You Buy Wine'],
   ['notices', 'Notifications'],
   ['search', 'Search by name'],
+  ['cellar', 'Your cellar'],
 ];
 
 for (const size of ['standard', 'xl']) {

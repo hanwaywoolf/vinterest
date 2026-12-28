@@ -458,7 +458,7 @@ const WineDNA = {
     const n=p.scored.length;
     const level=n>=12?'strong':n>=8?'good':n>=3?'early':'none';
     const next=level==='strong'?null:level==='good'?`Rate ${12-n} more to firm it up`:`Rate ${this.noun(p.typeKey,8-n)} more to unlock your preference signals`;
-    return {n,level,next,unscored:p.wines.length-n};
+    return {n,level,next,unscored:p.wines.filter(w=>!(w.rating>0)&&!(typeof Cellar!=='undefined'&&Cellar.unopened(w))).length};
   },
 
   /* What separates the wines they score highest from the rest, axis by axis: a correlation

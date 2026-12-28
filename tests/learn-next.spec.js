@@ -77,7 +77,7 @@ test('the sixth grape and region are offered with Pro', async ({ context, page }
   await expect(root.locator('div[role=button]', { hasText: 'Barossa Valley' })).toContainText('Unlock with Pro');
   await expect(root.locator('div[role=button]', { hasText: 'Syrah' })).toContainText('Unlock with Pro');
   await root.locator('div[role=button]', { hasText: 'Syrah' }).click();
-  await expect(root).toContainText('Every Grape');
+  await expect(root).toContainText('Every grape');
 });
 
 test('every wine type has its own basics; after a rating only the quick extras are asked', async ({ context, page }) => {

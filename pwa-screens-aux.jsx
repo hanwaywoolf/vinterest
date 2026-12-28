@@ -288,8 +288,8 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
       {w.times_consumed>1&&<span style={{fontSize:13,color:T.mid,fontFamily:C.P,flexShrink:0}}>×{w.times_consumed}</span>}
       {/* Saved, or Rate it, with no price (Carey, 20 Dec 2026); a rated bottle needs nothing here. */}
       {!(w.rating>0)&&<div style={{flexShrink:0}}>
-        {saved
-          ?<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P}}>Saved</span>
+        {saved||Cellar.unopened(w)
+          ?<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P}}>{saved?'Saved':'In cellar'}</span>
           :<button onClick={e=>{ e.stopPropagation(); onScore(w); }} style={{border:`1px solid ${_alpha(cr,0.5)}`,background:'transparent',color:T.ink,borderRadius:0,padding:'7px 11px',fontSize:12,fontWeight:600,letterSpacing:'0.1em',textTransform:'uppercase',fontFamily:C.P,cursor:'pointer'}}>Rate it</button>}
       </div>}
     </div>
@@ -396,6 +396,7 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
           </div>
         ):(
           <div style={{paddingBottom:90}}>
+            {!filtered&&<CellarLink wines={wines} nav={nav}/>}
             {groups.map(gr=>(
               <div key={gr.label||'all'}>
                 {gr.label&&<div data-testid="mw-month" style={{position:'sticky',top:0,zIndex:45,background:T.bg,padding:'16px 16px 8px',display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:10}}>
@@ -735,7 +736,7 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
               </div>
               <div style={{flex:1,minWidth:0}}>
                 {top&&<div data-testid="shelf-best" style={{fontSize:13,fontWeight:500,color:T.green,fontFamily:C.P,marginBottom:4}}>{r?`Your pick on this ${shelf?'shelf':'list'}: you loved it`:`Your best match on this ${shelf?'shelf':'list'}`}</div>}
-                <div style={{fontSize:12,fontWeight:600,color:col,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{grape?WineDNA.grape(grape):(_MW_TYPES.find(([k])=>k===tKey(w))||[,'Wine'])[1]}</div>
+                <div data-testid="list-grape" style={{fontSize:12,fontWeight:600,color:col,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{grape?WineDNA.grape(grape):(_MW_TYPES.find(([k])=>k===tKey(w))||[,'Wine'])[1]}</div>
                 <div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:2}}>{WineDNA.shownName(w)}</div>
                 <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2,lineHeight:1.4}}>{flag&&<span className="vflag" aria-hidden="true" style={{marginRight:6}}>{flag}</span>}{place}{w.vintage?` · ${w.vintage}`:''}</div>
                 {r>0&&<div style={{fontSize:14,fontFamily:C.P,marginTop:6,lineHeight:1.4,color:T.mid}}><span data-testid="list-rated" style={{fontWeight:500,color:T.tone[ParkerScale.tone(r)]}}>You rated {r}</span> · {ParkerScale.label(r)}{m&&m.expected!=null?` · we'd have expected about ${m.expected}`:''}</div>}

@@ -8,9 +8,10 @@
 const MyWines = {
   STATUSES:[
     {id:'favourite',label:'Favourites',test:w=>Favorites.has(w)},
-    {id:'unrated',label:'Unrated',test:w=>!(w.rating>0)&&!MyWines.isSaved(w)},
+    {id:'unrated',label:'Unrated',test:w=>!(w.rating>0)&&!MyWines.isSaved(w)&&!Cellar.unopened(w)},
     {id:'saved',label:'Saved for later',test:w=>MyWines.isSaved(w)},
     {id:'again',label:'Buy again',test:w=>w.buy_again===true},
+    {id:'cellar',label:'In your cellar',test:w=>Cellar.n(w)>0},
   ],
   SORTS:[{id:'recent',label:'Recent'},{id:'rating',label:'Top rated'},{id:'name',label:'A–Z'},{id:'price',label:'Price'}],
 

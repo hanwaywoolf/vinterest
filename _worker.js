@@ -1676,17 +1676,19 @@ async function pushPlan(env, userId, now, tz) {
   const wines = await get(`wines?user_id=eq.${uid}&deleted_at=is.null&select=wine_key,data,rating,last_scanned&limit=1000`);
   const at = (w) => Date.parse(w.last_scanned || (w.data && w.data.scanned_at) || 0) || 0;
   const rated = (w) => w.rating > 0 || (w.data && w.data.rating > 0);
+  // Bought to keep and not opened yet (Cellar.unopened in the app): never asked for its rating.
+  const corked = (w) => { const c = w.data && w.data.cellar; return !!(c && c.n > 0 && !c.opened && !rated(w)); };
   const day = localDay(tz, now), week = new Date(now - ((day + 6) % 7) * _day).toISOString().slice(0, 10); // the week's Monday
   const once = (kind, key) => !sent.some((x) => x.kind === kind && (key == null || x.key === key));
   if (remind && day === 0 && once("catchup", week)) {
-    const recent = wines.filter((w) => !rated(w) && now - at(w) <= PUSH_CATCHUP_DAYS * _day);
+    const recent = wines.filter((w) => !rated(w) && !corked(w) && now - at(w) <= PUSH_CATCHUP_DAYS * _day);
     if (recent.length) return { kind: "catchup", keys: [week], title: recent.length === 1 ? "One bottle from this weekend to rate" : `${recent.length} bottles from this weekend to rate`,
       body: "A minute now and your next match is sharper.", link: { screen: "mywines" } };
   }
   if (!remind) return content ? pushContent(env, uid, wines, sent, now, at, rated, get) : null;
   const waiting = wines.filter((w) => {
     const d = w.data || {};
-    return !(w.rating > 0 || d.rating > 0) && (d.scan_intent === "tasting" || d.scan_intent === "tasted" || d.bought === true)
+    return !(w.rating > 0 || d.rating > 0) && !corked(w) && (d.scan_intent === "tasting" || d.scan_intent === "tasted" || d.bought === true)
       && now - at(w) >= PUSH_RATE_AFTER_MS && !sent.some((s) => s.kind === "rate" && s.key === w.wine_key);
   }).sort((a, b) => at(b) - at(a));
   if (waiting.length) {

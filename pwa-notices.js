@@ -11,7 +11,7 @@ const Notices = {
   TYPES:{
     content:{label:'New content',desc:'Pieces written for you and picks ready to explore.',icon:'read'},
     progress:{label:'Your progress',desc:'Milestones reached and answers fading.',icon:'trophy'},
-    reminder:{label:'Reminders',desc:'Bottles waiting for a rating, and a nudge when it\'s been a while.',icon:'wine'},
+    reminder:{label:'Reminders',desc:'Bottles waiting for a rating or ready in your cellar, and a nudge when it\'s been a while.',icon:'wine'},
   },
   KEEP:60, LAPSE_DAYS:14,
 
@@ -80,7 +80,8 @@ const Notices = {
   _reminders(now){
     const wines=WineHistory.getAll();
     WineHistory.pending(now).toScore.forEach(w=>this.add({id:'rate:'+this._wineKey(w),type:'reminder',title:`Rate the ${WineDNA.nameYear(w)}`,text:'Every rating sharpens your matches.',link:{wine:{name:w.name,vintage:w.vintage}}},now));
-    this.list().filter(n=>n.id.startsWith('rate:')).forEach(n=>{ const w=wines.find(x=>'rate:'+this._wineKey(x)===n.id); if(!w||w.rating>0) this.remove(n.id); });
+    this.list().filter(n=>n.id.startsWith('rate:')).forEach(n=>{ const w=wines.find(x=>'rate:'+this._wineKey(x)===n.id); if(!w||w.rating>0||Cellar.unopened(w)) this.remove(n.id); });
+    try{ Cellar.notices(wines,now).forEach(n=>this.add(n,now)); }catch(e){}
     const last=Math.max(0,...wines.map(w=>new Date(w.last_scanned||w.scanned_at||0).getTime()||0));
     if(last&&now-last>=this.LAPSE_DAYS*24*3600*1000){
       const days=Math.floor((now-last)/(24*3600*1000));

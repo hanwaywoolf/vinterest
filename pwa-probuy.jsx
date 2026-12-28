@@ -21,7 +21,7 @@ function ProBuy({onClose}){ const P=_proPalette();
   };
   if(!signedIn) return <>
     <div style={{fontSize:14,color:P.mid,fontFamily:C.P,lineHeight:1.5}}>Pro belongs to your account, so it follows you to a new phone. Sign in first, then choose a plan.</div>
-    <Btn primary full onClick={()=>{ Handoff.accountIntent.set('subscribe'); onClose(); window.location.hash='#account'; }}>Sign in to go Pro</Btn>
+    <div role="button" onClick={()=>{ Handoff.accountIntent.set('subscribe'); onClose(); window.location.hash='#account'; }}><Btn primary full>Sign in to go Pro</Btn></div>
   </>;
   return <>
     {offers===undefined&&<div style={{fontSize:15,color:P.mid,fontFamily:C.P,textAlign:'center'}}>Loading prices…</div>}

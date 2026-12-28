@@ -49,7 +49,7 @@ const Push = {
       try{ if((await P.checkPermissions()).receive==='granted') await P.register(); }catch(e){}
     }
   },
-  SCREENS:['home','mywines','camera','profile','mastery-map','learn','notices','podglass'],
+  SCREENS:['home','mywines','camera','profile','mastery-map','learn','notices','podglass','cellar'],
   /* A tapped notification's link, kept to places the app has (the server is ours, but a payload is input). */
   _clean(link){
     if(!link||typeof link!=='object') return {screen:'home'};

@@ -53,6 +53,8 @@ const WineHistory = {
     if(a.scan_intent!==b.scan_intent&&[a.scan_intent,b.scan_intent].includes('checking')) m.scan_intent=a.scan_intent==='checking'?b.scan_intent:a.scan_intent;
     if(m.rating>0&&m.scan_intent==='checking') m.scan_intent='tasted';
     if(a.buy_again||b.buy_again) m.buy_again=true;
+    // How many are at home (Cellar): the count changed last, never the higher one, so a bottle opened stays opened.
+    if(a.cellar||b.cellar) m.cellar=((a.cellar||{}).at||0)>=((b.cellar||{}).at||0)?a.cellar||b.cellar:b.cellar||a.cellar;
     return m;
   },
   save(wines){ Store.setJSON(this.KEY, wines.slice(0,500)); },
@@ -190,7 +192,7 @@ const WineHistory = {
     const wines=this.getAll();
     const age=w=>now-new Date(w.last_scanned||w.scanned_at||0).getTime();
     return {
-      toScore:wines.filter(w=>!(w.rating>0)&&((w.scan_intent==='tasting'||w.scan_intent==='tasted')||w.bought===true)),
+      toScore:wines.filter(w=>!(w.rating>0)&&!Cellar.unopened(w)&&((w.scan_intent==='tasting'||w.scan_intent==='tasted')||w.bought===true)),
       toAsk:wines.filter(w=>!(w.rating>0)&&w.scan_intent==='checking'&&w.bought==null&&age(w)>=3*3600*1000),
     };
   },

@@ -154,6 +154,8 @@ const LearnNext = {
         :{key:'rate',head:`${this._num(Math.min(n,10))} bottles are waiting on you.`,sub:exp?`Start with the ${rate.title}: we'd have guessed ${exp}.`:`Start with the ${rate.title}.`,cta:'Rate the first',step:rate}); }
     if(fade){ const r=fade.key.slice(8), k=(String(fade.why||'').match(/(\d+)/)||[])[1];
       out.push({key:'refresh',head:`${r} is slipping.`,sub:k?`${k} answers are fading. Two minutes brings them back.`:'Two minutes brings it back.',cta:'Refresh it',step:fade}); }
+    // The bottle at home to open (Cellar.tonight), once they keep a cellar.
+    if(more.cellar){ const c=more.cellar; out.push({key:'cellar',head:`Open the ${WineDNA.nameYear(c.w)}.`,sub:c.why,cta:'See your cellar',go:{screen:'cellar'}}); }
     if(first) out.push({key:'start',head:first.kind==='scan'?'It starts with one bottle.':'A few ratings unlock your match.',sub:first.kind==='scan'?'Scan a label and see what it says about your taste.':'Rate the bottles you\'ve had and every scan comes with a match.',cta:first.kind==='scan'?'Scan a bottle':'Rate them',step:first});
     if(quiz){ const q=subj(quiz.title), k=q?had(q):0, pct=(String(quiz.why||'').match(/(\d+)%/)||[])[1];
       const basics=/\bbasics$/i.test(q);
@@ -182,7 +184,7 @@ const LearnNext = {
     if(!type) return null;
     const p=FirstScan.progress({type},wines);
     if(p.ready) return null;
-    const unrated=wines.filter(w=>TasteMatch._typeKey(w)===type&&!(w.rating>0)).length;
+    const unrated=wines.filter(w=>TasteMatch._typeKey(w)===type&&!(w.rating>0)&&!Cellar.unopened(w)).length;
     const noun=p.left===1?p.one:p.many;
     return {kind:'match',key:'match:'+type,type,icon:'wine',n:p.n,need:p.need,unrated,
       progress:`${p.n} of ${p.need} ${p.many} rated`,

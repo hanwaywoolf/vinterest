@@ -131,7 +131,7 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
       <div ref={scrollRef} style={{flex:1,overflowY:'auto',minWidth:0}}>
         {editing&&<EditWineSheet wine={wine} onSave={saveEdit} onClose={()=>setEditing(false)}/>}
         <div style={{maxWidth:wide&&!split?760:undefined,margin:'0 auto'}}>
-        {tab===0&&<DetailMerged key={wine&&wine.name} wine={wine} nav={nav} existingRating={existingRating} match={match}/>}
+        {tab===0&&<DetailMerged key={wine&&wine.name} wine={wine} nav={nav} showPro={showPro} existingRating={existingRating} match={match}/>}
         {tab===1&&<DetailStory wine={wine} nav={nav} showPro={showPro} existingRating={existingRating}/>}
         {tab===2&&<DetailPrice wine={wine} nav={nav} showPro={showPro}/>}
         </div>
@@ -177,7 +177,7 @@ const _TASTE_COPY={
     about:'Effervescence is the intensity and persistence of the bubbles. A soft mousse feels gentle on the tongue; vigorous bubbles are fine, energetic and long-lasting.'},
 };
 
-function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr=T.lift(C.cr);
+function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useTheme(), cr=T.lift(C.cr);
   const matchPct=match?match.pct:null;
   const [userRating,setUserRating]=React.useState(existingRating);
   const [showRatingUI,setShowRatingUI]=React.useState(existingRating===0);
@@ -331,6 +331,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
           </div>
         );
       })()}
+      <CellarCount wine={wine} nav={nav} showPro={showPro}/>
       {/* Rating UI */}
       {showRatingUI&&(
         <Flat>

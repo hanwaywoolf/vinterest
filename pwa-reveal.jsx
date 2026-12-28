@@ -462,6 +462,10 @@ function _RvEnd({wine,d,firstScan,existingRating,nav,showPro,curr,onDone,onRated
     <ShopBottle wine={wine} onShop={setPartner}/>
     <ShopDisclosure style={{marginTop:6}}/>
   </div>;
+  // Another of it at home? One tap counts it into the cellar (Cellar), rated or saved for later.
+  const [kept,setKept]=React.useState(()=>Cellar.n(WineHistory.find(wine)));
+  const keep=()=>{ const r=Cellar.set(wine,kept+1); if(!r){ if(showPro) showPro('cellar'); return; } Motion.tick('light'); setKept(Cellar.n(r)); };
+  if(!firstScan) rows.splice(1,0,{key:'cellar',icon:kept?'check':'wine',label:kept?`${kept} in your cellar`:rated?'Got more at home?':'Put it in your cellar',sub:kept?'Tap to add another':'Count it, and we\'ll say when to open it',on:keep});
   const ways=<div data-testid="reveal-ways" style={{display:'flex',flexDirection:'column',gap:8,marginTop:4}}>
     {shop}
     {rows.map(x=><div key={x.key} role="button" onClick={x.on} style={{background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.14)',borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>

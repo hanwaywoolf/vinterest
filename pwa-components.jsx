@@ -307,7 +307,8 @@ function ProGate({feature,onClose}){
     'podglass':{title:'Your PodGlass, every Monday',desc:'A short episode about your own wines, to listen to. The sample is the same for everyone; with Pro each week\'s is yours.',bullets:['Your week\'s bottles and ratings, talked through','What your WineDNA says to reach for next','A guide taught for the ear, three to four minutes','Every episode you generate saved to listen to again']},
     'mastery-map':{title:'Your Mastery',desc:'See how rounded your wine knowledge is, built from what you\'ve read and the quizzes you\'ve passed.',bullets:['A rating for every wine type, region, grape and skill','Your strongest areas and your biggest gaps','The next thing to read or pass in each one']},
     'regions':{title:'Every region',desc:`You've unlocked your ${typeof FREE_REGION_CAP!=='undefined'?FREE_REGION_CAP:5} free regions. Pro opens every region you scan.`,bullets:['Region quizzes and articles for every wine you scan','How each place shapes the wine in your glass','Personalised pieces on the regions you drink']},
-    'upgrade':{title:'Everything in Vinterest',desc:'Nothing held back, and more of it written about you.',bullets:['Wine list scanning, and every bottle and shelf you scan','Your own PodGlass every Monday','Every grape and region you meet, with quizzes and articles','Your full Mastery map']},
+    'cellar':{title:'Your whole cellar',desc:`Free holds ${Cellar.FREE_WINES} wines. Pro holds every bottle you have at home.`,bullets:['When each bottle is ready, and which to open first','Tonight\'s bottle, picked from your own ratings','A note when a bottle reaches its best years']},
+    'upgrade':{title:'Everything in Vinterest',desc:'Nothing held back, and more of it written about you.',bullets:['Wine list scanning, and every bottle and shelf you scan','Your whole cellar, and when to open each bottle','Your own PodGlass every Monday','Every grape and region you meet, with quizzes and articles','Your full Mastery map']},
   };
   const f=FEAT[feature]||FEAT['upgrade'], P=_proPalette(), gold=_proGold(P.dark);
   const quiet={fontSize:15,fontFamily:C.P,cursor:'pointer',padding:'6px 0'};
@@ -325,7 +326,7 @@ function ProGate({feature,onClose}){
         </div>
         <div style={{display:'flex',flexDirection:'column',gap:12}}>
           {typeof Billing!=='undefined'&&Billing.available()?<ProBuy onClose={onClose}/>:Account.signedIn()?<div style={{fontSize:14,color:P.mid,fontFamily:C.P,lineHeight:1.5}}>You're signed in, so Pro goes on your account. It isn't on sale yet: we'll let you know when it is.</div>:
-          <Btn primary full onClick={()=>{Entitlement.startPro();onClose();}}>Upgrade to Pro</Btn>}
+          <div role="button" onClick={()=>{Entitlement.startPro();onClose();}}><Btn primary full>Upgrade to Pro</Btn></div>}
           <div style={{display:'flex',justifyContent:'space-between',gap:18}}>
             <span role="button" onClick={onClose} style={{...quiet,color:P.mid}}>Maybe later</span>
             {/* A reviewer's or tester's code: Profile opens on the code field (sign-in first if need be). */}

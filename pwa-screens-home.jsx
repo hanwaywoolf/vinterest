@@ -291,10 +291,11 @@ function HomeScreen({nav, showPro, isTablet}){
   /* The headline turns through what there is to do (LearnNext.prompts), each a tap into the app. */
   const prompts=React.useMemo(()=>{ const t=dna.types[0]; let script=false;
     try{ script=!!t&&t.prof.scored.length>=TasteMatch.MIN_SCORED&&!SommelierScript.cached('short',t.key,allWines)&&!SommelierScript.cached('long',t.key,allWines); }catch(e){}
-    return LearnNext.prompts(path,{wines:allWines,type:t?{key:t.key,one:(WineDNA.NOUNS[t.key]||['wine','wines'])[0],noun:(WineDNA.NOUNS[t.key]||['wine','wines'])[1]}:null,script,pick:dna.pick}); },[path,dna]);
+    return LearnNext.prompts(path,{wines:allWines,type:t?{key:t.key,one:(WineDNA.NOUNS[t.key]||['wine','wines'])[0],noun:(WineDNA.NOUNS[t.key]||['wine','wines'])[1]}:null,script,pick:dna.pick,cellar:Cellar.tonight(Cellar.list(allWines),allWines)}); },[path,dna]);
   const openPrompt=p=>{ if(!p) return;
     if(p.step) return openStep(p.step);
     Motion.tick('light');
+    if(p.go&&p.go.screen) return nav(p.go.screen);
     if(p.go&&p.go.dna){ UserPrefs.openDNA(p.go.dna,p.go.section); return nav('profile'); }
     if(p.go&&p.go.style){ const k=p.go.style; ExploreNext.markOpened(k.style.id); Handoff.styleExplore.set({id:k.style.id,typeKey:k.typeKey,label:k.typeLabel}); return nav('style-explore'); } };
 
