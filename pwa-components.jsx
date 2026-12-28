@@ -29,6 +29,25 @@ const _SCORE_COL={good:C.green,neutral:C.amber,bad:'#B04A3A'};
 function RatingDot({n,size=36}){
   return <span data-testid="rating-dot" data-pop="" aria-label={`Rated ${n}`} style={{position:'relative',zIndex:41,width:size,height:size,borderRadius:size/2,background:ParkerScale.fill(n),color:'#FFFFFF',display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:`${Math.round(size*0.42)}px`,fontWeight:600,fontFamily:C.P,letterSpacing:'-0.02em',lineHeight:1}}>{n}</span>;
 }
+/* BottleRow: one of their bottles in a list, the same everywhere one is listed (Carey, 28 Dec 2026: the grape
+   page still wrote ratings as bare numbers): My Wines' rating circle with the bottle's flag on it, a dashed
+   ring while unrated, then its name and a line under it. */
+function BottleRow({wine:w,onOpen,first,sub,right,size=40,year}){ const T=useTheme();
+  const flag=typeof Regions!=='undefined'?Regions.wineFlag(w):null, cut={overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'};
+  return <div data-testid="bottle-row" role="button" tabIndex={0} onClick={onOpen} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }}
+    style={{display:'flex',alignItems:'center',gap:14,padding:'11px 0',borderTop:first?'none':`1px solid ${T.line}`,cursor:'pointer',minWidth:0}}>
+    <div style={{position:'relative',width:size,height:size,flexShrink:0}}>
+      {w.rating>0?<RatingDot n={w.rating} size={size}/>:<span aria-label="Not rated" style={{width:size,height:size,borderRadius:size/2,border:`1.5px dashed ${T.mid}`,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',fontSize:'16px',color:T.mid,fontFamily:C.P}}>?</span>}
+      {flag&&<span aria-hidden="true" className="vflag" style={{position:'absolute',right:-5,bottom:-4,zIndex:42,fontSize:'15px',lineHeight:1,filter:'drop-shadow(0 0 2px rgba(0,0,0,0.55))'}}>{flag}</span>}
+    </div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,...cut}}>{year?WineDNA.nameYear(w):WineDNA.shownName(w)}</div>
+      {sub&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:1,...cut}}>{sub}</div>}
+    </div>
+    {right}
+    <Icon n="chevron" sz={13} col={T.mid}/>
+  </div>;
+}
 /* An on/off setting as two square cells, OFF and ON, the chosen one lit (Carey, 25 Dec 2026: the sliding
    switches lost their shape under the square look and read as a pink block). It is still a switch to a
    screen reader and the keyboard; a tap anywhere on it flips it. */

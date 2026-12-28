@@ -381,12 +381,7 @@ function DnaValueCard({t,tLabel,openWine}){ const T=useTheme();
   const v=t.value, B=v.bands||[];
   const [sel,setSel]=React.useState(()=>Math.max(0,B.findIndex(b=>b.label===v.topBand)));
   const band=B[sel];
-  const row=(b,i)=><div key={i} role="button" onClick={()=>openWine(b.wine)} style={{display:'flex',alignItems:'center',gap:8,padding:'7px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
-    <span style={{fontSize:15,color:T.ink,fontFamily:C.P,flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.nameYear(b.wine)}</span>
-    <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{b.price}{b.paid?' paid':''}</span>
-    <span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(b.wine.rating)),fontFamily:C.P,width:30,textAlign:'right'}}>{b.wine.rating}</span>
-    <Icon n="chevron" sz={12} col={T.mid}/>
-  </div>;
+  const row=(b,i)=><BottleRow key={i} wine={b.wine} year size={34} onOpen={()=>openWine(b.wine)} right={<span style={{fontSize:14,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{b.price}{b.paid?' paid':''}</span>}/>;
   const sub={fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.12em'};
   return <div style={{display:'flex',flexDirection:'column',gap:12}}>
     {v.bandVerdict&&<div data-testid="dna-value-verdict" style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.28}}>{v.bandVerdict}</div>}
@@ -464,7 +459,7 @@ function DnaTraitScreen({nav,back}){
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(col,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{tv.name}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{tv.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Your {L} · from {tv.lowWord.toLowerCase()} to {tv.highWord.toLowerCase()}</div>
         </div>
       </div>
@@ -524,14 +519,9 @@ function DnaTraitScreen({nav,back}){
         </div>
 
         {head(`${step.label} · ${WineDNA.noun(TP.key,step.n)}${step.avg!=null?` · average ${step.avg}`:''}`)}
-        <div data-testid="dna-trait-bottles" style={{...card,gap:0,padding:step.n?'4px 16px':'14px 16px'}}>
+        <div data-testid="dna-trait-bottles" style={{...card,gap:0,padding:step.n?'4px 0':'14px 0'}}>
           {/* The best few, then the rest behind "Show N more" (a step can hold dozens). */}
-          {step.n?<ShowMore key={sel} items={step.bottles} limit={DNA_TRAIT_BOTTLES} noun={step.bottles.length-DNA_TRAIT_BOTTLES===1?'bottle':'bottles'} render={(b,i)=><div key={i} role="button" tabIndex={0} onClick={()=>openWine(b.wine)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openWine(b.wine); } }}
-            style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-            <div style={{flex:1,minWidth:0,fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.nameYear(b.wine)}</div>
-            {b.rating>0&&<span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(b.rating)),fontFamily:C.P}}>{b.rating}</span>}
-            <Icon n="chevron" sz={12} col={T.mid}/>
-          </div>}/>:<span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>None of your {L} sit here yet.</span>}
+          {step.n?<ShowMore key={sel} items={step.bottles} limit={DNA_TRAIT_BOTTLES} noun={step.bottles.length-DNA_TRAIT_BOTTLES===1?'bottle':'bottles'} render={(b,i)=><BottleRow key={i} wine={b.wine} year first={!i} sub={[b.wine.producer,b.wine.region].filter(Boolean).join(' · ')} onOpen={()=>openWine(b.wine)}/>}/>:<span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>None of your {L} sit here yet.</span>}
         </div>
         <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45}}>Where each wine sits is estimated from its label when you scan it: what the wine is typically like, not a tasting note.</div>
 
@@ -839,7 +829,8 @@ function WineDNAScreen({nav,back,showPro}){
                   <div key={e.style.id} style={{display:'flex',alignItems:'center',gap:8,padding:'4px 0'}}>
                     <span style={{fontSize:15,fontWeight:700,color:T.green,fontFamily:C.P}}>✓</span>
                     <span style={{fontSize:15,color:T.ink,fontFamily:C.P,flex:1}}>{e.style.name}</span>
-                    <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{e.wine.rating?`you rated it ${e.wine.rating}`:'scanned'}</span>
+                    <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{e.wine.rating?'':'scanned'}</span>
+                    {e.wine.rating>0&&<RatingDot n={e.wine.rating} size={28}/>}
                   </div>
                 ))}
               </div>

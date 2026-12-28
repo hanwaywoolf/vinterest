@@ -77,7 +77,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
         <div onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
           <Icon n="back" sz={16} col={T.ink}/>
         </div>
-        <span style={{fontSize:20,fontWeight:700,color:T.ink,fontFamily:C.P,flex:1}}>Profile</span>
+        <span style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,flex:1}}>Profile</span>
       </div>
 
       <div data-rise="" style={{flex:1,overflowY:'auto',padding:'14px 20px',display:'flex',flexDirection:'column',gap:12}}>

@@ -17,13 +17,7 @@ function _AsideWines({wines,nav,title}){ const T=useTheme(), cr=T.lift(C.cr);
   const open=w=>{ Handoff.openWine({demo:false,wine:w,existingRating:w.rating||0}); nav('detail'); };
   return <div style={_asideCardOf(T)} data-testid="aside-wines">
     {_asideHead(title)}
-    {wines.map((w,i)=><div key={(w.name||'')+i} role="button" onClick={()=>open(w)} style={{display:'flex',alignItems:'center',gap:8,paddingTop:i?8:0,borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:14,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.nameYear(w)}</div>
-        <div style={{fontSize:12,color:T.mid,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.region].filter(Boolean).join(' · ')}</div>
-      </div>
-      {w.rating>0&&<span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>}
-    </div>)}
+    {wines.map((w,i)=><BottleRow key={(w.name||'')+i} wine={w} year first={!i} size={34} sub={[w.producer,w.region].filter(Boolean).join(' · ')} onOpen={()=>open(w)}/>)}
   </div>;
 }
 function _AsideLinks({links}){ const T=useTheme(), cr=T.lift(C.cr);
@@ -485,7 +479,7 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{info.name}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{info.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{_SKIN_LABEL[info.skin]} grape{info.type==='fortified'?' · best known in Port':info.type==='dessert'?' · famous for sweet wines':''}</div>
         </div>
       </div>
@@ -528,23 +522,8 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
         {info.mine.count>0&&<>
           {head(`Your bottles of ${info.name}`)}
-          <div data-testid="grape-my-wines" style={{...card,gap:0,padding:'4px 16px'}}>
-            {info.mine.wines.map((w,i)=>(
-              <div key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} role="button" tabIndex={0} onClick={()=>openMine(w)}
-                onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openMine(w); } }}
-                style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-                <div style={{flex:1,minWidth:0}}>
-                  <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.shownName(w)}</div>
-                  <div style={{display:'flex',alignItems:'center',gap:5,fontSize:13,color:T.mid,fontFamily:C.P,minWidth:0}}>
-                    <Flag wine={w} size={13}/>
-                    <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.region,w.vintage].filter(Boolean).join(' · ')}</span>
-                  </div>
-                </div>
-                {w.rating>0?<span style={{fontSize:16,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>
-                  :<span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Not rated</span>}
-                <Icon n="chevron" sz={14} col={T.mid}/>
-              </div>
-            ))}
+          <div data-testid="grape-my-wines" style={{...card,gap:0,padding:'4px 0'}}>
+            {info.mine.wines.map((w,i)=><BottleRow key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} wine={w} first={!i} sub={[w.producer,w.region,w.vintage].filter(Boolean).join(' · ')} onOpen={()=>openMine(w)}/>)}
           </div>
         </>}
 
@@ -621,7 +600,7 @@ function RegionUnlistedPage({name,nav,back}){ const T=useTheme(), cr=T.lift(C.cr
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         {info.country&&<Flag country={info.country} size={24}/>}
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{name||'This region'}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{name||'This region'}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{[info.country,'wine region'].filter(Boolean).join(' · ')}</div>
         </div>
       </div>
@@ -630,20 +609,8 @@ function RegionUnlistedPage({name,nav,back}){ const T=useTheme(), cr=T.lift(C.cr
           <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Not in our region guide yet</div>
           <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:4}}>We haven't written {name||'this region'} up yet, so it has no quiz or pin on your wine map. {info.mine.count?`Your ${info.mine.count===1?'bottle':info.mine.count+' bottles'} from it ${info.mine.count===1?'is':'are'} below${info.mine.avg?`, averaging ${info.mine.avg}`:''}.`:''}</div>
         </div>
-        {info.mine.count>0&&<div data-testid="region-my-wines" style={{...card,padding:'4px 16px'}}>
-          {info.mine.wines.map((w,i)=>(
-            <div key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} role="button" tabIndex={0} onClick={()=>openMine(w)}
-              onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openMine(w); } }}
-              style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.shownName(w)}</div>
-                <div style={{fontSize:13,color:T.mid,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')}</div>
-              </div>
-              {w.rating>0?<span style={{fontSize:16,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>
-                :<span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Not rated</span>}
-              <Icon n="chevron" sz={14} col={T.mid}/>
-            </div>
-          ))}
+        {info.mine.count>0&&<div data-testid="region-my-wines" style={{...card,padding:'4px 0'}}>
+          {info.mine.wines.map((w,i)=><BottleRow key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} wine={w} first={!i} sub={[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')} onOpen={()=>openMine(w)}/>)}
         </div>}
       </div>
     </div>
@@ -667,20 +634,8 @@ function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
   const wide=useWide();
   const mineCard=info.mine.count>0&&<div>
     {head(`Your bottles from ${info.name}`)}
-    <div data-testid="region-my-wines" style={{...card,gap:0,padding:'4px 16px',marginTop:8}}>
-      {info.mine.wines.map((w,i)=>(
-        <div key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} role="button" tabIndex={0} onClick={()=>openMine(w)}
-          onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openMine(w); } }}
-          style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-          <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.shownName(w)}</div>
-            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')}</div>
-          </div>
-          {w.rating>0?<span style={{fontSize:16,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>
-            :<span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Not rated</span>}
-          <Icon n="chevron" sz={14} col={T.mid}/>
-        </div>
-      ))}
+    <div data-testid="region-my-wines" style={{...card,gap:0,padding:'4px 0',marginTop:8}}>
+      {info.mine.wines.map((w,i)=><BottleRow key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} wine={w} first={!i} sub={[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')} onOpen={()=>openMine(w)}/>)}
     </div>
   </div>;
   const factsCard=<div>
@@ -696,7 +651,7 @@ function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         <Flag region={info.name} size={24}/>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{info.name}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{info.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{info.country} · wine region</div>
         </div>
       </div>
@@ -745,7 +700,7 @@ function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
             </div>
             {info.terms.length>0&&<div>
               {head('Terms on the label')}
-              <div data-testid="region-terms" style={{...card,marginTop:8,gap:0,padding:'4px 16px'}}>
+              <div data-testid="region-terms" style={{...card,marginTop:8,gap:0,padding:'4px 0'}}>
                 {info.terms.map((t,i)=><div key={t.term} style={{padding:'9px 0',borderTop:i?`1px solid ${T.line}`:'none',fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}><b style={{color:T.ink}}>{t.term}</b> <span style={{color:T.mid}}>·</span> {t.meaning}</div>)}
               </div>
             </div>}
@@ -779,7 +734,7 @@ function PalateTraitScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{t.name}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{t.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Your palate · from {lo} to {hi}</div>
         </div>
       </div>
@@ -817,7 +772,7 @@ function PalateTraitScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
         </div>
 
         {head('Your Blind Calls')}
-        {t.calls.length?<div data-testid="trait-calls" style={{...card,gap:0,padding:'4px 16px'}}>
+        {t.calls.length?<div data-testid="trait-calls" style={{...card,gap:0,padding:'4px 0'}}>
           <ShowMore items={t.calls} limit={DNA_TRAIT_BOTTLES} noun={t.calls.length-DNA_TRAIT_BOTTLES===1?'call':'calls'} render={(c,i)=><div key={i} role="button" tabIndex={0} onClick={()=>openWine(c.wine)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openWine(c.wine); } }}
             style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
             <div style={{flex:1,minWidth:0}}>
