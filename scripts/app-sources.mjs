@@ -40,6 +40,7 @@ export const APP_SOURCES = [
   'pwa-whatsnew.js',
   'pwa-wrapped.js',
   'pwa-podglass.js',
+  'pwa-pair.js',
   'pwa-cellar.js',
   'pwa-signature.js',
   'pwa-motion.js',

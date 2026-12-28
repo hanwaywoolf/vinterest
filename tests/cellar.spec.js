@@ -101,3 +101,42 @@ test('the bell: a bottle that reached its best years since it went in, and what 
   const y = await page.evaluate(() => new Date().getFullYear());
   expect(n).toEqual([[`Your Reached ${y - 4} is ready`, 'cellar'], [`Open your Ending ${y - 14} this year`, 'cellar']]);
 });
+
+test('with dinner: the bottle at home that goes, why, and what to look for when nothing does', async ({ context, page }) => {
+  await setup(context, page);
+  await page.evaluate(() => {
+    const y = new Date().getFullYear(), mk = (name, type, grape, back, rating, o) => ({ name, producer: name, type, region: 'Test', country: 'France', grapes: [grape], vintage: y - back, rating, times_consumed: 1, scanned_at: '2026-05-02T10:00:00Z', last_scanned: '2026-05-02T10:00:00Z', sweetness: 0.05, ...o });
+    const list = [mk('Big Cab', 'red', 'Cabernet Sauvignon', 7, 92, { body: 0.95, tannins: 0.9, acidity: 0.5 }), mk('Crisp Chablis', 'white', 'Chardonnay', 3, 90, { body: 0.3, acidity: 0.9, texture: 0.5 }), mk('Soft Gamay', 'red', 'Gamay', 3, 88, { body: 0.3, tannins: 0.1, acidity: 0.75 })];
+    WineHistory.save(list); list.forEach((w) => Cellar.set(w, 1));
+  });
+  await page.goto(`${BASE}/?demo=1#cellar`);
+  const box = page.getByTestId('cellar-dinner'), out = page.getByTestId('dinner-result');
+  await box.getByText('Steak', { exact: true }).click();
+  await expect(page.getByTestId('dinner-pick').first()).toContainText('Big Cab');
+  await expect(page.getByTestId('dinner-pick').first()).toContainText('Tannin, the drying grip in it, softens against beef.');
+  await box.getByLabel('What are you eating?').fill('grilled sea bass');
+  await box.getByText('Find', { exact: true }).click();
+  await expect(page.getByTestId('dinner-pick').first()).toContainText('Crisp Chablis');
+  await expect(out).not.toContainText('Big Cab');
+  // Only passable, and said to be; a second bottle for the same reason doesn't repeat it.
+  const c = await page.evaluate(() => { const y = new Date().getFullYear(), mk = (name) => ({ name, producer: name, type: 'red', grapes: ['Tempranillo'], vintage: y - 7, rating: 90, body: 0.6, tannins: 0.5, acidity: 0.5, cellar: { n: 1, at: 1 } }); const l = [mk('Rio Uno'), mk('Rio Dos')], s = Cellar.pairWith('Salmon', l, l), b = Cellar.pairWith('Steak', l, l); return { close: s.close, buy: s.buy, same: s.picks[0].say === s.picks[1].say, steak: b.close }; });
+  expect(c).toEqual({ close: true, buy: ['a Pinot Noir', 'a white Burgundy'], same: true, steak: false });
+  await box.getByText('Chocolate dessert', { exact: true }).click();
+  await expect(out).toContainText('Nothing in your cellar is a natural match. Look for a tawny port');
+  await box.getByLabel('What are you eating?').fill('zzz'); await page.keyboard.press('Enter');
+  await expect(out).toContainText("We don't know that dish");
+  await box.getByText('Steak', { exact: true }).click();
+  await out.getByText('Open it').click();
+  await expect(page.getByTestId('cellar-undo')).toContainText('That was the last one');
+});
+
+test('dishes as people name them at home are read as the right food', async ({ context, page }) => {
+  await setup(context, page);
+  const lead = { steak: 'beef', 'spaghetti bolognese': 'pasta', chili: 'beef', 'chili con carne': 'beef', 'chicken stir fry': 'poultry', 'butter chicken': 'poultry', curry: 'poultry', 'fish and chips': 'fish', 'fish tacos': 'fish', tacos: 'pork', "shepherd's pie": 'lamb', ribs: 'pork', 'pot roast': 'beef', 'mac and cheese': 'cheese', 'cheese board': 'cheese', pizza: 'pasta', 'mushroom risotto': 'mushroom', 'apple pie': 'dessert', 'chocolate cake': 'dessert', sushi: 'raw', 'beef stew': 'beef', 'chicken pot pie': 'poultry', 'thanksgiving dinner': 'poultry', 'lentil soup': 'veg' };
+  const r = await page.evaluate((names) => { const o = {}; names.forEach((n) => { const d = Cellar.dish(n); o[n] = d && FoodPair.dish(d).lead; }); return { o, fried: FoodPair.dish(Cellar.dish('chicken stir fry')).fried, every: Cellar.DISHES.map((d) => [d, !!Cellar.dish(d) && Cellar.look(Cellar.dish(d)).length > 0]).filter((x) => !x[1]) , looks: Object.fromEntries([...Cellar.DISHES, ...names].map((d) => [d, Cellar.look(Cellar.dish(d) || { name: d }).join(' / ')])) }; }, Object.keys(lead));
+  if (process.env.SHOW) console.log(r.looks);
+  expect(r.o).toEqual(lead);
+  expect(r.looks).toMatchObject({ Curry: expect.stringMatching(/^an off-dry Riesling/), chili: expect.stringMatching(/Malbec|Chianti/), Salmon: expect.stringContaining('Pinot Noir'), Steak: expect.stringMatching(/^a Cabernet/) });
+  expect(r.fried).toBe(false);
+  expect(r.every).toEqual([]);
+});
