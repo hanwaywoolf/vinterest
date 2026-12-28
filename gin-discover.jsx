@@ -75,13 +75,8 @@ function GinDetail({ id, go, back, ui, setUi }) {
   const buyRef = React.useRef(null);
   if (!g) return <div><header className="top"><button className="icon-btn" onClick={back} aria-label="Back">←</button></header><p className="pad muted">That gin isn't in the catalogue.</p></div>;
   const r = GinShelf.rating(id) || {}, mine = GinShelf.bottle(id), pal = GinShelf.palate();
-  const fit = pal ? GinMatch.fit(pal, g) : null;
   const near = GinMatch.neighbours(g, GinCatalogue.all(), new Set(), 8);
   const tonic = GinGuide.tonics[g.serve.tonic] || GinGuide.tonics.Indian;
-  // Why it matches or doesn't, in a line: what this gin leads with, against what they rate highly.
-  const lead = GinMatch.signature(g).map((x) => x.label.toLowerCase()), likes = pal ? GinDNA.portrait(pal).slice(0, 2).map((x) => x.axis.label.toLowerCase()) : [];
-  const shared = lead.filter((l) => likes.includes(l));
-  const matchWhy = !pal ? '' : shared.length ? `It leads with ${lead.join(' and ')}, and ${shared.join(' and ')} ${shared.length > 1 ? 'are' : 'is'} what you rate highest.` : `It leads with ${lead.join(' and ')}; you usually go for ${likes.join(' and ')}.`;
   const q = encodeURIComponent(`${g.name} gin`);
   // Its story plays the first time it comes into their world: added here. Rating never starts it (Carey, 25 Dec 2026:
   // it played before the rating could be set to a tenth); "Play its story" is beside it.
@@ -95,7 +90,7 @@ function GinDetail({ id, go, back, ui, setUi }) {
       <div className="eyebrow">{g.distillery}{g.country ? ' · ' + g.country : ''}</div>
       <h1 className="d-name" data-testid="gin-name">{g.name}</h1>
       <div className="meta"><button className="pill" onClick={() => go('learn/s/' + encodeURIComponent(g.style))}>{g.style}</button>{g.abv && <span className="pill">{g.abv}% ABV</span>}{g.shared && <span className="pill">Added by a scan</span>}{g.custom && <span className="pill">Only on this device</span>}</div>
-      {fit != null && <div className="match" data-testid="gin-fit"><b>{fit}<small>%</small></b><div><span className="match-h">match for your taste</span><span className="muted small">{matchWhy}</span></div></div>}
+      <GinFit gin={g}/>
       {g.note && <p className="lede">{g.note}</p>}
       <div className="actions">
         {mine ? <button className="btn ghost" onClick={() => go('shelf')}>✓ On your shelf</button> : <button className="btn primary" data-testid="gin-add" onClick={add}>Add to my shelf</button>}

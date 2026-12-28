@@ -107,6 +107,15 @@ function GinRadar({ profile, compare, size = 220 }) {
 const ginStars = (n) => `${(Math.round(Number(n) * 10) / 10).toFixed(1)}\u00a0★`; // the star never wraps away from its number
 const ginTenth = (n) => Math.max(1, Math.min(5, Math.round(Number(n) * 10) / 10));
 
+/* How well a gin matches this drinker, and why in a line: what it leads with, against what they rate highest. Nothing
+   until there is a GinDNA to match against. On a gin's page and on what a scan found. */
+function GinFit({ gin }) {
+  const pal = GinShelf.palate(); if (!pal) return null;
+  const lead = GinMatch.signature(gin).map((x) => x.label.toLowerCase()), likes = GinDNA.portrait(pal).slice(0, 2).map((x) => x.axis.label.toLowerCase()), shared = lead.filter((l) => likes.includes(l));
+  const why = shared.length ? `It leads with ${lead.join(' and ')}, and ${shared.join(' and ')} ${shared.length > 1 ? 'are' : 'is'} what you rate highest.` : `It leads with ${lead.join(' and ')}; you usually go for ${likes.join(' and ')}.`;
+  return <div className="match" data-testid="gin-fit"><b>{GinMatch.fit(pal, gin)}<small>%</small></b><div><span className="match-h">match for your taste</span><span className="muted small">{why}</span></div></div>;
+}
+
 /* Stars to rate with. A tap on a star gives that whole number; once rated, the − and + beside the number move it a
    tenth at a time, and the last star fills by the part. */
 function GinStars({ value = 0, onRate, big, label = 'Your rating' }) {

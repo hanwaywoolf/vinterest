@@ -28,6 +28,14 @@ The name people see and the name in code are the same: files `gin-*`, modules `G
   grows (trees, shrubs, vines, herbs, flowers, underground, the sea, grain), each plant tappable; and tonics and mixers,
   each opening to its leading brands, how they differ, and the gins served with it.
 
+## What a scan found
+
+`GinFound` opens on what Ginterest already knows (Carey, 28 Dec 2026: a rescan of a rated gin only set the photo beside
+the drawing): "You rated it", "On your shelf" or the wishlist, the match and why (`GinFit`, shared with the gin's page),
+and their tasting note. The stars start at their rating, and saving is offered only once it changes. The photo is shown
+beside the drawing only for a gin new to Ginterest, to check the reading. Signing out or deleting the account also
+forgets which stories have played (`GinStory.forget`).
+
 ## The story
 
 A gin's story (Carey, 23 Dec 2026) plays the first time it comes into a drinker's world: after a label or barcode scan
