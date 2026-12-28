@@ -25,7 +25,7 @@ function PodGlassCard({nav,wines}){ const T=useTheme(), cr=T.lift(C.cr);
   const c=PodGlass.card(wines); if(!c) return null;
   const o=c.outline, sm=c.sample, job=PodGlass.recording();
   const go=auto=>{ PodGlass.autostart=auto&&o?o.period:null; nav('podglass'); };
-  const cta=sm?'Listen':c.need==='signin'?'Sign in to record it':job?'Recording…':c.recorded?'Listen':'Generate my PodGlass';
+  const cta=sm?'Listen':c.need==='signin'?'Sign in to generate it':job?'Generating…':c.recorded?'Listen':'Generate my PodGlass';
   const lines=sm?sm.summary:o.lines;
   return <div data-testid="podglass-card" style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,padding:'14px 0'}}>
     <style>{_POD_CSS}</style>
@@ -90,14 +90,14 @@ function PodPlayer({ep,autoplay}){ const T=useTheme(), cr=T.lift(C.cr);
   </div>;
 }
 
-/* The wait: "Recording your personal PodGlass", a bar that fills by the clock and about how long is left. */
+/* The wait: "Generating your personal PodGlass", a bar that fills by the clock and about how long is left. */
 function PodRecording(){ const T=useTheme(), cr=T.lift(C.cr);
   const [,tick]=React.useState(0);
   React.useEffect(()=>{ const t=setInterval(()=>tick(x=>x+1),500); return()=>clearInterval(t); },[]);
   const p=PodGlass.progress();
   return <div data-testid="podglass-recording" role="status">
     <div style={{display:'flex',alignItems:'center',gap:10}}><PodWave col={cr} live n={24} h={26}/></div>
-    <div style={{fontSize:19,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:10}}>Recording your personal PodGlass…</div>
+    <div style={{fontSize:19,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:10}}>Generating your personal PodGlass…</div>
     <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:4}}>{p.step==='voice'?'Vinny is reading it aloud.':'Vinny is writing this episode from your bottles.'}</div>
     <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.frac*100)} data-testid="podglass-progress" style={{height:4,background:T.line,marginTop:14,position:'relative'}}>
       <div style={{position:'absolute',left:0,top:0,bottom:0,width:`${p.frac*100}%`,background:cr,transition:'width 0.5s linear'}}/>
@@ -156,11 +156,11 @@ function PodGlassScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
                 {isSample&&!ep.audio&&!err&&<div data-testid="podglass-sample-pending" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:10}}>The recording isn't ready yet. You can read it for now.</div>}
               </div>
               :c.need==='signin'?<div>
-                <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:12}}>Your episodes are saved to your account, so you can listen again on any phone. Sign in to record this one.</div>
+                <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:12}}>Your episodes are saved to your account, so you can listen again on any phone. Sign in to generate this one.</div>
                 <Btn primary onClick={()=>{ Handoff.accountIntent.set('backup'); nav('account'); }}><span data-testid="podglass-signin">Sign in</span></Btn></div>
               :o?<div>
                 <Btn primary onClick={record}><span data-testid="podglass-record">Generate my PodGlass</span></Btn>
-                <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:10}}>{o.minutes} to listen to. Recording it takes about a minute. This week's is here until Monday, then the next one takes its place.</div>
+                <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:10}}>{o.minutes} to listen to. Generating it takes about a minute. This week's is here until Monday, then the next one takes its place.</div>
               </div>:null}
             {err&&<div data-testid="podglass-error" style={{marginTop:12}}>
               <div style={{fontSize:14,color:T.tone.bad,fontFamily:C.P,lineHeight:1.45}}>{err}</div>

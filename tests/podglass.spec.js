@@ -220,7 +220,7 @@ test('the wait says what it is doing and how long is left', async ({ context, pa
   await context.route('**/claude', async (route) => { await held; return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: SCRIPT }) }); });
   await page.goto(BASE + '/#home');
   await page.getByTestId('podglass-go').click();
-  await expect(page.getByTestId('podglass-recording')).toContainText('Recording your personal PodGlass');
+  await expect(page.getByTestId('podglass-recording')).toContainText('Generating your personal PodGlass');
   await expect(page.getByTestId('podglass-left')).toContainText(/About .* left/);
   await expect(page.getByTestId('podglass-progress')).toHaveAttribute('aria-valuenow', /\d+/);
   release();
