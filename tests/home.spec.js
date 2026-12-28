@@ -206,7 +206,7 @@ test('Home is a path: a sentence, where they stand, numbered steps to the next l
   await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP', vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1' });
   await page.goto(`${BASE}/#home`);
   // The sentence says what's waiting; the card says where they stand.
-  await expect(page.getByTestId('home-headline')).toContainText('Rate Nueva 2018');
+  await expect(page.getByTestId('home-headline')).toContainText('How was the Nueva 2018?');
   await expect(page.getByTestId('home-level')).toContainText('XP');
   await expect(page.getByTestId('home-level')).toContainText('Wine knowledge');
   // The path: the bottle to rate first, numbered, then quizzes and reads, ending on the next level.
@@ -242,24 +242,27 @@ test('Home\'s headline turns through things to do, typed out, each a tap into th
   await page.goto(`${BASE}/#home`);
   const head = page.getByTestId('home-headline');
   // The first line types itself out, then its detail shows.
-  await expect(head.locator('h2')).toHaveText('Rate Nueva 2018.');
+  await expect(head.locator('h2')).toHaveText('How was the Nueva 2018?');
   await expect(page.getByTestId('home-prompt-sub')).not.toBeEmpty();
   // Every line names its own subject: never "a quick quiz" or "something to read".
   const heads = await page.getByTestId('home-prompt-ticks').locator('[role=button]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   expect(heads.join(' ')).not.toMatch(/A quick quiz|Something to read|Recommended next for you/);
-  expect(await head.locator('svg[data-arrow]').count()).toBe(1); // the app's own arrow, not a typed one
+  expect(await page.getByTestId('home-prompt-cta').locator('svg[data-arrow]').count()).toBe(1); // the app's own arrow, not a typed one
+  await expect(page.getByTestId('home-prompt-cta')).toContainText(/rate it/i);
   // Three to five of them, and it moves on by itself.
   const ticks = page.getByTestId('home-prompt-ticks').locator('[role=button]');
   const n = await ticks.count();
   expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(5);
   await expect(head).not.toHaveAttribute('data-prompt', 'rate', { timeout: 8000 });
   // Every line's reason fits in its two lines whole: nothing is cut off behind an ellipsis.
-  const lines = await page.evaluate(() => LearnNext.prompts(LearnNext.path(WineHistory.getAll()), {}).map((x) => x.sub));
-  for (const l of lines) { expect(l.length).toBeLessThanOrEqual(78); expect(l).not.toMatch(/…|\.\.\.$/); }
+  const lines = await page.evaluate(() => LearnNext.prompts(LearnNext.path(WineHistory.getAll()), { wines: WineHistory.getAll() }).map((x) => x.sub));
+  for (const l of lines) { expect(l.length).toBeLessThanOrEqual(78); expect(l).toMatch(/[.!?]$/); }
   for (let k = 0; k < n; k++) {
     await ticks.nth(k).click();
     await expect(head.locator('h2')).toHaveText(await head.locator('h2').getAttribute('aria-label'));
-    expect(await page.getByTestId('home-prompt-sub').locator('span').first().evaluate((e) => e.scrollHeight <= e.clientHeight + 1)).toBe(true);
+    const sub = await page.getByTestId('home-prompt-sub').innerText();
+    expect(sub).toMatch(/[.!?]$/); // a whole sentence, never one that stops halfway
+    expect(await page.getByTestId('home-prompt-sub').evaluate((e) => e.getBoundingClientRect().height <= parseFloat(getComputedStyle(e).lineHeight) * 2 + 2)).toBe(true);
   }
   // Ask Vinny's suggestion is the only text in the bar while it types: nothing shows behind it.
   expect(await page.evaluate(() => !document.querySelector('[data-testid="vinny-suggestion"]') || document.querySelector('input[aria-label="Ask Vinny"]').placeholder === '')).toBe(true);

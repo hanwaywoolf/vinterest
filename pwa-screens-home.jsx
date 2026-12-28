@@ -225,12 +225,13 @@ function HomePrompts({items,onOpen}){ const T=useTheme();
   const done=n>=cur.head.length, can=!!(cur.step||cur.go);
   return <div data-testid="home-headline" data-prompt={cur.key} role={can?'button':undefined} tabIndex={can?0:undefined} onClick={can?()=>onOpen(cur):undefined} style={{cursor:can?'pointer':'default'}}>
     <h2 aria-label={cur.head} style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',minHeight:'2.2em',display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{cur.head.slice(0,n)}{live&&!done&&<span aria-hidden="true" style={{display:'inline-block',width:2,height:'0.9em',marginLeft:3,background:T.lift(C.cr),verticalAlign:'-0.08em'}}/>}</h2>
-    <div data-testid="home-prompt-sub" style={{display:'flex',alignItems:'flex-end',gap:4,fontSize:15,color:T.mid,fontFamily:C.P,marginTop:10,lineHeight:1.4,minHeight:'2.8em',opacity:done?1:0,transition:'opacity .25s'}}>
-      <span style={{minWidth:0,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{cur.sub}</span>{can&&cur.sub?<span style={{flexShrink:0,color:T.ink}}>→</span>:null}
+    <div data-testid="home-prompt-sub" style={{fontSize:17,color:T.ink2,fontFamily:C.P,marginTop:12,lineHeight:1.4,minHeight:'2.8em',opacity:done?1:0,transition:'opacity .3s'}}>{cur.sub}</div>
+    <div style={{display:'flex',alignItems:'center',gap:14,marginTop:12}}>
+      {can&&<div data-testid="home-prompt-cta" style={{opacity:done?1:0.35,transition:'opacity .3s',minWidth:0}}><Btn primary small style={{whiteSpace:'nowrap'}} onClick={e=>{ if(e&&e.stopPropagation) e.stopPropagation(); onOpen(cur); }}>{`${cur.cta||'Open'} →`}</Btn></div>}
+      {items.length>1&&<div data-testid="home-prompt-ticks" style={{display:'flex',gap:6,marginLeft:'auto',flexShrink:0}}>
+        {items.map((x,k)=><span key={x.key} role="button" aria-label={x.head} onClick={e=>{ e.stopPropagation(); setI(k); setN(live?0:x.head.length); }} style={{width:18,padding:'10px 0',cursor:'pointer'}}><span style={{display:'block',height:2,background:k===i?T.lift(C.cr):T.line}}/></span>)}
+      </div>}
     </div>
-    {items.length>1&&<div data-testid="home-prompt-ticks" style={{display:'flex',gap:6,marginTop:10}}>
-      {items.map((x,k)=><span key={x.key} role="button" aria-label={x.head} onClick={e=>{ e.stopPropagation(); setI(k); setN(live?0:x.head.length); }} style={{width:22,padding:'6px 0',cursor:'pointer'}}><span style={{display:'block',height:2,background:k===i?T.lift(C.cr):T.line}}/></span>)}
-    </div>}
   </div>; }
 
 function HomeScreen({nav, showPro, isTablet}){
@@ -288,7 +289,7 @@ function HomeScreen({nav, showPro, isTablet}){
   /* The headline turns through what there is to do (LearnNext.prompts), each a tap into the app. */
   const prompts=React.useMemo(()=>{ const t=dna.types[0]; let script=false;
     try{ script=!!t&&t.prof.scored.length>=TasteMatch.MIN_SCORED&&!SommelierScript.cached('short',t.key,allWines)&&!SommelierScript.cached('long',t.key,allWines); }catch(e){}
-    return LearnNext.prompts(path,{type:t?{key:t.key,one:(WineDNA.NOUNS[t.key]||['wine','wines'])[0],noun:(WineDNA.NOUNS[t.key]||['wine','wines'])[1]}:null,script,pick:dna.pick}); },[path,dna]);
+    return LearnNext.prompts(path,{wines:allWines,type:t?{key:t.key,one:(WineDNA.NOUNS[t.key]||['wine','wines'])[0],noun:(WineDNA.NOUNS[t.key]||['wine','wines'])[1]}:null,script,pick:dna.pick}); },[path,dna]);
   const openPrompt=p=>{ if(!p) return;
     if(p.step) return openStep(p.step);
     Motion.tick('light');
