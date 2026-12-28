@@ -129,7 +129,7 @@ const LearnNext = {
      sommelier script once their wines have moved on from the one last written, and Explore Next's
      pick. `more` is what Home's own taste panel knows: {type:{key,noun}, script:true when the cached
      script is behind their wines, pick}. Each: {key, head, sub, step} or {key, head, sub, go}. */
-  PROMPTS_MAX:5,
+  PROMPTS_MAX:5, SUB_MAX:78,
   prompts(path,more){
     more=more||{}; const out=[], steps=(path&&path.steps)||[], n=(path&&path.waiting)||0;
     const rate=steps.find(x=>x.kind==='rate'&&x.wine), fade=steps.find(x=>/^refresh:/.test(x.key));
@@ -137,17 +137,21 @@ const LearnNext = {
     // Each line names the thing itself (the bottle, the quiz, the piece, the style), never "a quiz" or
     // "something to read": the detail under it is the reason, not the name said a second time.
     const subj=t=>String(t||'').replace(/^(take|start|finish|refresh)\s+(the\s+|your\s+)?/i,'').replace(/\s+quiz$/i,'').trim();
-    const readOf=st=>[st.meta&&String(st.meta),st.why].filter(Boolean).join(' · ');
+    // The line under each is one short reason that fits in two lines on a phone (SUB_MAX), cut at a
+    // word and never mid-word, so nothing is lost behind an ellipsis with no way to open it.
+    const fit=t=>{ t=String(t||'').replace(/\s+/g,' ').replace(/\.$/,'').trim(); if(t.length<=this.SUB_MAX) return t;
+      const cut=t.slice(0,this.SUB_MAX+1); return cut.slice(0,cut.lastIndexOf(' ')).replace(/[\s,;:·(]+$/,''); };
+    const readOf=st=>[st.meta&&`${String(st.meta).replace(/\s*read$/i,'')} read`,st.why&&String(st.why).replace(/^Because you /,'You ')].filter(Boolean).join(' · ');
     if(rate) out.push(n===1?{key:'rate',head:`Rate ${rate.title}.`,sub:rate.why,step:rate}
       :{key:'rate',head:`${this._num(Math.min(n,10))} bottles to rate.`,sub:`Start with ${rate.title}`,step:rate});
     if(fade) out.push({key:'refresh',head:`${fade.key.slice(8)} is slipping.`,sub:fade.why||'A quick refresher brings it back.',step:fade});
     if(first) out.push({key:'start',head:first.kind==='scan'?'It starts with one bottle.':'A few ratings unlock your match.',sub:first.title,step:first});
     if(quiz){ const q=subj(quiz.title); out.push({key:'quiz',head:q?`Your ${q} quiz is next.`:'A quick quiz is next.',sub:quiz.why||'Five questions',step:quiz}); }
-    if(read) out.push({key:'read',head:`${String(read.title).replace(/[.\s]+$/,'')}.`,sub:`Written for you${readOf(read)?' · '+readOf(read):''}`,step:read});
+    if(read) out.push({key:'read',head:`${String(read.title).replace(/[.\s]+$/,'')}.`,sub:readOf(read)||'Written for you',step:read});
     if(more.script&&more.type) out.push({key:'script',head:`Your ${more.type.one} sommelier script is updated.`,sub:`Rewritten from your latest ${more.type.noun} ratings`,go:{dna:more.type.key,section:'scripts'}});
     if(more.pick&&more.pick.style) out.push({key:'try',head:`Try ${more.pick.style.name} next.`,sub:more.pick.shares?`It has the ${String(more.pick.shares).replace(/^(a |an )/,'')} you go for`:`Recommended from your ${more.type?more.type.noun:'wines'}`,go:{style:more.pick}});
     if(!out.length) out.push({key:'done',head:(path&&path.headline)||'You\'re all caught up.',sub:''});
-    return out.slice(0,this.PROMPTS_MAX);
+    return out.slice(0,this.PROMPTS_MAX).map(x=>({...x,sub:fit(x.sub)}));
   },
   /* Rated at least TasteMatch.MIN_SCORED wines of one type: their match is live, so they're not a beginner here. */
   _seasoned(wines){

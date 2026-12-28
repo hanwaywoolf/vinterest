@@ -253,6 +253,16 @@ test('Home\'s headline turns through things to do, typed out, each a tap into th
   const n = await ticks.count();
   expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(5);
   await expect(head).not.toHaveAttribute('data-prompt', 'rate', { timeout: 8000 });
+  // Every line's reason fits in its two lines whole: nothing is cut off behind an ellipsis.
+  const lines = await page.evaluate(() => LearnNext.prompts(LearnNext.path(WineHistory.getAll()), {}).map((x) => x.sub));
+  for (const l of lines) { expect(l.length).toBeLessThanOrEqual(78); expect(l).not.toMatch(/…|\.\.\.$/); }
+  for (let k = 0; k < n; k++) {
+    await ticks.nth(k).click();
+    await expect(head.locator('h2')).toHaveText(await head.locator('h2').getAttribute('aria-label'));
+    expect(await page.getByTestId('home-prompt-sub').locator('span').first().evaluate((e) => e.scrollHeight <= e.clientHeight + 1)).toBe(true);
+  }
+  // Ask Vinny's suggestion is the only text in the bar while it types: nothing shows behind it.
+  expect(await page.evaluate(() => !document.querySelector('[data-testid="vinny-suggestion"]') || document.querySelector('input[aria-label="Ask Vinny"]').placeholder === '')).toBe(true);
   // A tick picks one; a tap on the headline opens what it says.
   await ticks.last().click();
   const key = await head.getAttribute('data-prompt');

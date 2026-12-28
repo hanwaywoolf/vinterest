@@ -28,7 +28,12 @@ function WineChatWidget({wines,nav,showPro}){
   const [focused,setFocused]=React.useState(false);
   const inputRef=React.useRef(null);
   const sugRef=React.useRef(null);
-  React.useLayoutEffect(()=>{ const el=sugRef.current; if(el) el.scrollLeft=el.scrollWidth; });
+  // A suggestion longer than the bar slides left so its latest words stay in view. It is moved by a
+  // margin on the text, never by scrolling the box: a scrolled box under the typing text left a
+  // faint second copy of the suggestion behind it on Android (Carey, 28 Dec 2026).
+  const sugText=React.useRef(null);
+  React.useLayoutEffect(()=>{ const box=sugRef.current, t=sugText.current; if(!box||!t) return;
+    t.style.marginLeft='0px'; const over=t.offsetWidth-box.clientWidth; t.style.marginLeft=over>0?`-${over}px`:'0px'; });
   const prompts=React.useMemo(()=>[...Vinny.suggestions(wines)].sort(()=>Math.random()-0.5).slice(0,3),[wines?.length]);
   const [pIdx,setPIdx]=React.useState(0);
   const [typed,setTyped]=React.useState('');
@@ -45,7 +50,7 @@ function WineChatWidget({wines,nav,showPro}){
       if(typed.length<current.length) timer=setTimeout(()=>setTyped(current.slice(0,typed.length+1)),32);
       else timer=setTimeout(()=>setTPhase('deleting'),1700);
     } else {
-      if(typed.length>0) timer=setTimeout(()=>setTyped(typed.slice(0,-1)),16);
+      if(typed.length>0) timer=setTimeout(()=>setTyped(''),120);
       else if(pIdx+1<prompts.length){setPIdx(i=>i+1);setTPhase('typing');}
       else setExhausted(true);
     }
@@ -86,12 +91,12 @@ function WineChatWidget({wines,nav,showPro}){
     <div style={{margin:'0 16px 4px'}}>
       <VinnyBar onSubmit={()=>doAsk(q.trim())} hasText={!!q} canSend={!asking&&!!q.trim()} lit={!!q.trim()} onClear={clearQ} field={<>
           <input ref={inputRef} value={q} onChange={e=>onType(e.target.value)} onKeyDown={onKey} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} aria-label="Ask Vinny"
-            placeholder={open?'Ask a follow-up…':'Ask Vinny about wine…'} style={{position:'absolute',inset:0,width:'100%',border:'none',outline:'none',background:'transparent',fontSize:wideBar?19:16,fontFamily:C.P,color:_vinnyPaper()?C.ink:'#fff'}}/>
+            placeholder={idle?'':open?'Ask a follow-up…':'Ask Vinny about wine…'} style={{position:'absolute',inset:0,width:'100%',border:'none',outline:'none',background:'transparent',opacity:idle?0:1,fontSize:wideBar?19:16,fontFamily:C.P,color:_vinnyPaper()?C.ink:'#fff'}}/>
           {idle&&(
-            <div ref={sugRef} onClick={()=>fill(prompts[pIdx])} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',overflow:'hidden',background:_vinnyPaper()?C.white:'#1C1C1F',cursor:'text'}}>
+            <div ref={sugRef} onClick={()=>fill(prompts[pIdx])} data-testid="vinny-suggestion" style={{position:'absolute',inset:0,display:'flex',alignItems:'center',overflow:'hidden',cursor:'text'}}>
               {/* The suggestion types at the bar's own size; one longer than the bar slides left
                   as it goes so the caret and the latest words stay in view (sugRef), never cut. */}
-              <span style={{fontSize:wideBar?'19px':'16px',color:_vinnyPaper()?C.mid:'rgba(255,255,255,0.75)',fontFamily:C.P,whiteSpace:'nowrap',paddingRight:8}}>{typed}<span style={{display:'inline-block',width:1.5,height:15,background:_vinnyPaper()?C.mid:'rgba(255,255,255,0.75)',marginLeft:2,verticalAlign:'-2px',animation:'homeCaret 0.9s step-end infinite'}}/></span>
+              <span ref={sugText} style={{flexShrink:0,fontSize:wideBar?'19px':'16px',color:_vinnyPaper()?C.mid:'rgba(255,255,255,0.75)',fontFamily:C.P,whiteSpace:'nowrap',paddingRight:8}}>{typed}<span style={{display:'inline-block',width:1.5,height:15,background:_vinnyPaper()?C.mid:'rgba(255,255,255,0.75)',marginLeft:2,verticalAlign:'-2px',animation:'homeCaret 0.9s step-end infinite'}}/></span>
             </div>
           )}
       </>}/>
@@ -220,8 +225,8 @@ function HomePrompts({items,onOpen}){ const T=useTheme();
   const done=n>=cur.head.length, can=!!(cur.step||cur.go);
   return <div data-testid="home-headline" data-prompt={cur.key} role={can?'button':undefined} tabIndex={can?0:undefined} onClick={can?()=>onOpen(cur):undefined} style={{cursor:can?'pointer':'default'}}>
     <h2 aria-label={cur.head} style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',minHeight:'2.2em',display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{cur.head.slice(0,n)}{live&&!done&&<span aria-hidden="true" style={{display:'inline-block',width:2,height:'0.9em',marginLeft:3,background:T.lift(C.cr),verticalAlign:'-0.08em'}}/>}</h2>
-    <div data-testid="home-prompt-sub" style={{display:'flex',alignItems:'center',fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8,lineHeight:1.4,minHeight:'1.4em',opacity:done?1:0,transition:'opacity .25s'}}>
-      <span style={{minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{cur.sub}</span>{can&&cur.sub?<span style={{flexShrink:0}}>→</span>:null}
+    <div data-testid="home-prompt-sub" style={{display:'flex',alignItems:'flex-end',gap:4,fontSize:15,color:T.mid,fontFamily:C.P,marginTop:10,lineHeight:1.4,minHeight:'2.8em',opacity:done?1:0,transition:'opacity .25s'}}>
+      <span style={{minWidth:0,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{cur.sub}</span>{can&&cur.sub?<span style={{flexShrink:0,color:T.ink}}>→</span>:null}
     </div>
     {items.length>1&&<div data-testid="home-prompt-ticks" style={{display:'flex',gap:6,marginTop:10}}>
       {items.map((x,k)=><span key={x.key} role="button" aria-label={x.head} onClick={e=>{ e.stopPropagation(); setI(k); setN(live?0:x.head.length); }} style={{width:22,padding:'6px 0',cursor:'pointer'}}><span style={{display:'block',height:2,background:k===i?T.lift(C.cr):T.line}}/></span>)}
