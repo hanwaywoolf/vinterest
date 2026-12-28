@@ -286,7 +286,9 @@ function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
   }
   // Marking it read grows the box and pushed the Reading List button under the nav: bring it up.
   const ctaRef=React.useRef(null);
-  React.useEffect(()=>{ const el=ctaRef.current; if(completed&&el&&el.scrollIntoView) el.scrollIntoView({block:'end',behavior:_reducedMotion()?'auto':'smooth'}); },[completed]);
+  // Only as it's marked read: one already read opens at its top.
+  const wasDone=React.useRef(completed);
+  React.useEffect(()=>{ const el=ctaRef.current; if(completed&&!wasDone.current&&el&&el.scrollIntoView) el.scrollIntoView({block:'end',behavior:_reducedMotion()?'auto':'smooth'}); wasDone.current=completed; },[completed]);
 
   const forYou=(cached&&stub&&ContentEngine.forYouLine(stub,cached.forYou))||'Every wine has its story, but this article is written just for you.';
   if(!stub) return(

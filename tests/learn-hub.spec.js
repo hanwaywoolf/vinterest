@@ -158,4 +158,9 @@ test('marking an article read scrolls its Reading List button into view', async 
   const btn = root.getByText('Reading List', { exact: true }).first();
   await expect(btn).toBeVisible();
   await expect.poll(async () => { const b = await btn.boundingBox(); const v = page.viewportSize(); return !!b && b.y + b.height <= v.height - 56; }).toBe(true);
+  // Opened again, now that it's read, it starts at its top.
+  await page.reload();
+  await expect(btn).toBeAttached();
+  await page.waitForTimeout(700); // longer than the smooth scroll it used to make
+  await expect(page.getByTestId('article-head')).toBeInViewport();
 });
