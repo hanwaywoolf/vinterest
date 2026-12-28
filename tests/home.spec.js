@@ -96,7 +96,7 @@ test('Home is what next: Up next, Written for you, recent scans, WineDNA, knowle
   // The hero's match meter opens My Wines on the unrated reds.
   await page.evaluate(() => { Store.setJSON('vinterest_wines', [{ name: 'Rated Rioja', type: 'red', rating: 90, scanned_at: new Date().toISOString() }, { name: 'Waiting Rioja', type: 'red', scanned_at: new Date().toISOString() }]); Store.set('vinterest_onboarded', '1'); });
   await page.goto(`${BASE}/#home`); // ?demo=1 would seed its nineteen wines over these
-  await root(page).getByText('Rate 2 more reds and every red comes with a match').click();
+  await page.getByTestId('home-path').getByText('Rate 2 more reds and every red comes with a match').click();
   await expect(root(page)).toContainText('Waiting Rioja');
   await expect(root(page)).not.toContainText('Rated Rioja');
   // Ratings on Home take the score's own colour band (90+ green), and Mastery is its own labelled Pro row.
@@ -229,4 +229,31 @@ test('Home is a path: a sentence, where they stand, numbered steps to the next l
   await steps.first().click();
   await expect(root(page)).toContainText('Nueva');
   await expect(root(page)).toContainText(/How was it|Rate/);
+});
+
+test('Home\'s headline turns through things to do, typed out, each a tap into the app', async ({ page, context }) => {
+  await makeDeterministic(page);
+  await stubNetwork(context, { motion: 'real' });
+  const now = Date.now();
+  const w = (name, rating, daysAgo, extra = {}) => ({ name, vintage: 2018, type: 'Red', region: 'Rioja', country: 'Spain', producer: 'Bodega ' + name, grapes: ['Tempranillo'], body: 0.6, tannins: 0.55, acidity: 0.55,
+    sweetness: 0.05, rating, scan_intent: 'tasted', scanned_at: new Date(now - daysAgo * 86400000).toISOString(), last_scanned: new Date(now - daysAgo * 86400000).toISOString(), ...extra });
+  const wines = [w('Nueva', 0, 1, { scan_intent: 'tasting' }), w('Alto', 95, 2), w('Brisa', 91, 3), w('Cumbre', 88, 5), w('Duna', 84, 8)];
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP', vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1' });
+  await page.goto(`${BASE}/#home`);
+  const head = page.getByTestId('home-headline');
+  // The first line types itself out, then its detail shows.
+  await expect(head.locator('h2')).toHaveText('One bottle to rate.');
+  await expect(page.getByTestId('home-prompt-sub')).toContainText('Nueva');
+  // Three to five of them, and it moves on by itself.
+  const ticks = page.getByTestId('home-prompt-ticks').locator('[role=button]');
+  const n = await ticks.count();
+  expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(5);
+  await expect(head).not.toHaveAttribute('data-prompt', 'rate', { timeout: 8000 });
+  // A tick picks one; a tap on the headline opens what it says.
+  await ticks.last().click();
+  const key = await head.getAttribute('data-prompt');
+  await expect(head.locator('h2')).toHaveText(await head.locator('h2').getAttribute('aria-label'));
+  await head.locator('h2').click();
+  await expect(page).not.toHaveURL(/#home$/);
+  expect(['script', 'try', 'read', 'quiz']).toContain(key);
 });

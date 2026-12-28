@@ -124,6 +124,26 @@ const LearnNext = {
     const headline=rate&&slip?`${rate}, and ${slip}.`:rate?`${rate}.`:slip?`${slip}.`:steps[0]?({read:'Something to read, written for you.',quiz:'A quick quiz is next.',rate:'A few ratings unlock your match.',scan:'It starts with one bottle.'}[steps[0].kind]):'You\'re all caught up.';
     return {headline,steps,waiting:n};
   },
+  /* Home's headline as a short turn of things to do (Carey, 28 Dec 2026): three to five lines, each a
+     tap into the app: the bottles to rate, a set that's fading, the next quiz, the next read, their
+     sommelier script once their wines have moved on from the one last written, and Explore Next's
+     pick. `more` is what Home's own taste panel knows: {type:{key,noun}, script:true when the cached
+     script is behind their wines, pick}. Each: {key, head, sub, step} or {key, head, sub, go}. */
+  PROMPTS_MAX:5,
+  prompts(path,more){
+    more=more||{}; const out=[], steps=(path&&path.steps)||[], n=(path&&path.waiting)||0;
+    const rate=steps.find(x=>x.kind==='rate'&&x.wine), fade=steps.find(x=>/^refresh:/.test(x.key));
+    const quiz=steps.find(x=>x.kind==='quiz'&&x!==fade), read=steps.find(x=>x.kind==='read'), first=steps.find(x=>x.kind==='scan'||(x.kind==='rate'&&!x.wine));
+    if(rate) out.push({key:'rate',head:`${this._num(Math.min(n,10))} bottle${n===1?'':'s'} to rate.`,sub:rate.title,step:rate});
+    if(fade) out.push({key:'refresh',head:`${fade.key.slice(8)} is slipping.`,sub:fade.why||'A quick refresher brings it back.',step:fade});
+    if(first) out.push({key:'start',head:first.kind==='scan'?'It starts with one bottle.':'A few ratings unlock your match.',sub:first.title,step:first});
+    if(quiz) out.push({key:'quiz',head:'A quick quiz is next.',sub:quiz.title,step:quiz});
+    if(read) out.push({key:'read',head:'Something to read, written for you.',sub:read.title,step:read});
+    if(more.script&&more.type) out.push({key:'script',head:'Your sommelier script has been updated.',sub:`Rewritten from your latest ${more.type.noun} ratings.`,go:{dna:more.type.key,section:'scripts'}});
+    if(more.pick&&more.pick.style) out.push({key:'try',head:'Recommended next for you.',sub:more.pick.style.name||more.pick.style.title||'',go:{style:more.pick}});
+    if(!out.length) out.push({key:'done',head:(path&&path.headline)||'You\'re all caught up.',sub:''});
+    return out.slice(0,this.PROMPTS_MAX);
+  },
   /* Rated at least TasteMatch.MIN_SCORED wines of one type: their match is live, so they're not a beginner here. */
   _seasoned(wines){
     const n={}; (wines||[]).forEach(w=>{ if(w.rating>0){ const t=TasteMatch._typeKey(w); n[t]=(n[t]||0)+1; } });

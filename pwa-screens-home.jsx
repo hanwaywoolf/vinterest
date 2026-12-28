@@ -202,6 +202,30 @@ function UpdateOffer(){ const T=useTheme();
 /* Home is "what next": Waiting on you, one Up next action and two more (LearnNext.home), the
    pieces written for them, their recent scans, their WineDNA at a glance with an Explore Next
    pick, and their knowledge (level, XP and the Mastery teaser). */
+/* Home's headline: a turn of three to five things to do, each typed out quickly, held, then the
+   next; the whole block is the tap, and the ticks under it pick one. Still screens (tests, reduced
+   motion) show the first, whole. Its height is held for two lines so the page never moves. */
+const HOME_TYPE_MS=26, HOME_HOLD_MS=3600;
+function HomePrompts({items,onOpen}){ const T=useTheme();
+  const live=Motion.on()&&items.length>0;
+  const [i,setI]=React.useState(0), cur=items[Math.min(i,items.length-1)]||{head:'',sub:''};
+  const [n,setN]=React.useState(live?0:cur.head.length);
+  const keys=items.map(x=>x.key+x.head).join('|');
+  React.useEffect(()=>{ setI(0); setN(live?0:(items[0]?items[0].head.length:0)); },[keys]);
+  React.useEffect(()=>{ if(!live) return;
+    if(n<cur.head.length){ const t=setTimeout(()=>setN(n+1),HOME_TYPE_MS); return ()=>clearTimeout(t); }
+    if(items.length<2) return;
+    const t=setTimeout(()=>{ setI((i+1)%items.length); setN(0); },HOME_HOLD_MS); return ()=>clearTimeout(t);
+  },[n,i,live,keys]);
+  const done=n>=cur.head.length, can=!!(cur.step||cur.go);
+  return <div data-testid="home-headline" data-prompt={cur.key} role={can?'button':undefined} tabIndex={can?0:undefined} onClick={can?()=>onOpen(cur):undefined} style={{cursor:can?'pointer':'default'}}>
+    <h2 aria-label={cur.head} style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',minHeight:'2.2em'}}>{cur.head.slice(0,n)}{live&&!done&&<span aria-hidden="true" style={{display:'inline-block',width:2,height:'0.9em',marginLeft:3,background:T.lift(C.cr),verticalAlign:'-0.08em'}}/>}</h2>
+    <div data-testid="home-prompt-sub" style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8,lineHeight:1.4,minHeight:'1.4em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',opacity:done?1:0,transition:'opacity .25s'}}>{cur.sub}{can&&cur.sub?' →':''}</div>
+    {items.length>1&&<div data-testid="home-prompt-ticks" style={{display:'flex',gap:6,marginTop:10}}>
+      {items.map((x,k)=><span key={x.key} role="button" aria-label={x.head} onClick={e=>{ e.stopPropagation(); setI(k); setN(live?0:x.head.length); }} style={{width:22,padding:'6px 0',cursor:'pointer'}}><span style={{display:'block',height:2,background:k===i?T.lift(C.cr):T.line}}/></span>)}
+    </div>}
+  </div>; }
+
 function HomeScreen({nav, showPro, isTablet}){
   const wide=useWide();
   const T=useTheme(); // the appearance picked on Profile (Settings.theme), through pwa-app.jsx
@@ -254,6 +278,15 @@ function HomeScreen({nav, showPro, isTablet}){
   const glow=T.lift(dna.types[0]?dna.types[0].col:C.cr);
   // Home's "Try next" counts as a day the pick was shown (ExploreNext.noteShown).
   React.useEffect(()=>{ if(dna.pick) ExploreNext.noteShown([dna.pick]); },[dna.pick&&dna.pick.style.id]);
+  /* The headline turns through what there is to do (LearnNext.prompts), each a tap into the app. */
+  const prompts=React.useMemo(()=>{ const t=dna.types[0]; let script=false;
+    try{ script=!!t&&t.prof.scored.length>=TasteMatch.MIN_SCORED&&!SommelierScript.cached('short',t.key,allWines)&&!SommelierScript.cached('long',t.key,allWines); }catch(e){}
+    return LearnNext.prompts(path,{type:t?{key:t.key,noun:(WineDNA.NOUNS[t.key]||['wine'])[0]}:null,script,pick:dna.pick}); },[path,dna]);
+  const openPrompt=p=>{ if(!p) return;
+    if(p.step) return openStep(p.step);
+    Motion.tick('light');
+    if(p.go&&p.go.dna){ UserPrefs.openDNA(p.go.dna,p.go.section); return nav('profile'); }
+    if(p.go&&p.go.style){ const k=p.go.style; ExploreNext.markOpened(k.style.id); Handoff.styleExplore.set({id:k.style.id,typeKey:k.typeKey,label:k.typeLabel}); return nav('style-explore'); } };
 
   const lv=XPSystem.getLevel(xpData.total);
   const nx=XPSystem.nextLevel(xpData.total);
@@ -386,10 +419,7 @@ function HomeScreen({nav, showPro, isTablet}){
       <div data-rise="" style={{padding:'10px 20px 8px',display:'flex',flexDirection:'column',gap:12}}>
 
         {/* It opens on a sentence: what's waiting, said plainly (LearnNext.path). */}
-        {allWines.length>0&&<div data-testid="home-headline">
-          <h2 style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em'}}>{path.headline}</h2>
-          {path.steps.length>0&&nx&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8,lineHeight:1.4}}>{LearnNext._num(path.steps.length)} step{path.steps.length===1?'':'s'} below, on the way to {nx.name}.</div>}
-        </div>}
+        {allWines.length>0&&<HomePrompts items={prompts} onOpen={openPrompt}/>}
         {/* Where they stand: level, XP to the next and their Mastery, in one card. */}
         {allWines.length>0&&<Card style={{padding:14}}>
           <div onClick={()=>nav('learn')} role="button" data-testid="home-level" style={{cursor:'pointer'}}>
