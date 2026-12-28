@@ -8,9 +8,16 @@ const _capOf=T=>({fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSp
    wine's own page (Carey, 28 Dec 2026: it weighs in the match, TasteMatch.BUY_X, so it can't be a quiet row
    among the optional questions; a bottle already rated had nowhere to say it at all). It says what the
    tap does, and saves as it's tapped. */
-function BuyAgain({wine,style}){ const T=useTheme();
+/* half: a cell of ActionPair, under the rating it goes with. */
+function BuyAgain({wine,style,half}){ const T=useTheme();
   const [on,setOn]=React.useState(()=>(WineHistory.find(wine)||wine).buy_again===true);
   const flip=()=>{ const v=!on, e=WineHistory.find(wine); setOn(v); Motion.tick(v?'good':'light'); if(e) WineHistory.setTasting(e.name,e.vintage,{buy_again:v}); };
+  if(half) return <div role="checkbox" aria-checked={on} tabIndex={0} data-testid="buy-again" onClick={flip} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } }}
+    style={{..._pairCell,background:on?_alpha(T.green,0.16):'transparent',cursor:'pointer'}}>
+    <Icon n={on?'check':'cart'} sz={22} col={on?T.green:T.ink}/>
+    <div style={{fontSize:16,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{on?'On your Buy again list':'I\'d buy this again'}</div>
+    <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{on?'Counts for more in your matches':'Makes it count for more in your matches'}</div>
+  </div>;
   return <div role="checkbox" aria-checked={on} tabIndex={0} data-testid="buy-again" onClick={flip} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } }}
     style={{display:'flex',alignItems:'center',gap:14,padding:'15px 16px',border:`1px solid ${on?T.green:T.ink}`,background:on?_alpha(T.green,0.16):'transparent',cursor:'pointer',...style}}>
     <Icon n={on?'check':'cart'} sz={22} col={on?T.green:T.ink}/>
@@ -18,6 +25,17 @@ function BuyAgain({wine,style}){ const T=useTheme();
       <div style={{fontSize:18,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{on?'On your Buy again list':'I\'d buy this again'}</div>
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:3}}>{on?'It counts for more in your matches. Tap to take it off.':'Tap to make it count for more in your matches.'}</div>
     </div>
+  </div>;
+}
+
+/* Two actions side by side on a rated wine's page, in the columns of the rating and the match above them:
+   buy it again under the rating, the cellar under the match (Carey, 28 Dec 2026). */
+const _pairCell={flex:'1 1 0',minWidth:0,boxSizing:'border-box',display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',gap:7,padding:'16px 10px'};
+function ActionPair({wine,nav,showPro}){ const T=useTheme();
+  return <div data-testid="wine-actions" style={{display:'flex',border:`1px solid ${T.line}`}}>
+    <BuyAgain wine={wine} half/>
+    <div aria-hidden="true" style={{width:1,background:T.line}}/>
+    <CellarCount wine={wine} nav={nav} showPro={showPro} half/>
   </div>;
 }
 
@@ -97,4 +115,4 @@ function FactLines({rows}){ const T=useTheme(), r=rows.filter(x=>x&&x[0]&&x[1]);
     <div style={_capOf(T)}>{k}</div><div style={{fontSize:16,color:T.ink,fontFamily:C.P,lineHeight:1.45,marginTop:4}}>{v}</div>
   </div>)}</div>;
 }
-Object.assign(window,{BuyAgain,RatedMoment,GoRow,MatchScale,DrinkLine,FactLines});
+Object.assign(window,{BuyAgain,ActionPair,RatedMoment,GoRow,MatchScale,DrinkLine,FactLines});

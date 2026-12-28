@@ -1166,6 +1166,12 @@ test('a rated wine\'s own page has Buy again; an unrated one doesn\'t', async ({
   await b.click();
   await expect(b).toContainText("I'd buy this again");
   expect(await marked()).toBe(false);
+  // Beside it, in the match's column, the cellar: a tap adds one, then it counts.
+  const cellar = page.getByTestId('wine-cellar'), [bb, cb] = [await b.boundingBox(), await cellar.boundingBox()];
+  expect(Math.abs(bb.y - cb.y)).toBeLessThan(2);
+  expect(Math.abs(bb.width - cb.width)).toBeLessThan(2);
+  await cellar.click();
+  await expect(cellar.getByLabel('1 in your cellar')).toBeVisible();
   await open(0);
   await expect(page.locator('#root')).toContainText('Old Friend 0');
   await expect(b).toHaveCount(0);

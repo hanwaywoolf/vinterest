@@ -24,10 +24,25 @@ function CellarStepper({wine,onChange,showPro}){ const T=useTheme();
   </div>;
 }
 
-/* On a wine's own screen: how many are at home and when to open them. */
-function CellarCount({wine,nav,showPro}){ const T=useTheme();
+/* On a wine's own screen: how many are at home and when to open them. half: a cell of ActionPair, which is
+   itself the button while there are none. */
+function CellarCount({wine,nav,showPro,half}){ const T=useTheme();
   const [,redraw]=React.useState(0);
   const w=WineHistory.find(wine)||wine, n=Cellar.n(w), at=Cellar.when(w), col=T.lift(_typeCol(w));
+  if(half){
+    const add=()=>{ const r=Cellar.set(w,1); if(!r){ if(showPro) showPro('cellar'); return; } Motion.tick('light'); redraw(x=>x+1); };
+    const sub={fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4};
+    if(!n) return <div data-testid="wine-cellar" role="button" tabIndex={0} onClick={add} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); add(); } }} style={{..._pairCell,cursor:'pointer'}}>
+      <Icon n="wine" sz={22} col={T.ink}/>
+      <div style={{fontSize:16,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Add to my cellar</div>
+      <div style={sub}>Got one at home? We'll say when to open it</div>
+    </div>;
+    return <div data-testid="wine-cellar" style={_pairCell}>
+      <CellarStepper wine={w} showPro={showPro} onChange={()=>redraw(x=>x+1)}/>
+      <div style={sub}>{at.line}</div>
+      <span role="button" onClick={()=>nav('cellar')} style={{fontSize:14,color:T.ink,fontFamily:C.P,cursor:'pointer',padding:'2px 0'}}>See your cellar →</span>
+    </div>;
+  }
   return <Flat><div data-testid="wine-cellar" style={{display:'flex',alignItems:'center',gap:14}}>
     <div style={{flex:1,minWidth:0}}>
       <div style={{fontSize:12,fontWeight:600,color:col,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>In your cellar</div>
