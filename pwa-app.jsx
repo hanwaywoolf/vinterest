@@ -109,6 +109,14 @@ function App(){
   // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
   const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.hello(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
   const closeHello=()=>setHello(null);
+  // The time away runs from when they left, and is checked again on coming back to an app that never closed.
+  const calmRef=React.useRef(false); calmRef.current=MOMENT_SCREENS.includes(screen);
+  React.useEffect(()=>{
+    const seen=()=>{ try{
+      if(document.visibilityState==='visible'&&calmRef.current&&Settings.onboarded()&&Signature.helloDue(Date.now(),true)) setHello(Signature.hello());
+      Signature.noteOpen(); }catch(e){} };
+    document.addEventListener('visibilitychange',seen); return()=>document.removeEventListener('visibilitychange',seen);
+  },[]);
   const closeWhatsNew=()=>{ WhatsNew.markSeen(); setWhatsNew(null); };
   const openFromWhatsNew=o=>{ closeWhatsNew(); if(o.camera){ Handoff.cameraMode.set(o.camera); nav('camera'); } else if(o.screen) nav(o.screen); };
   const showXpBadge=!['home','notices','wrapped','podglass','cellar','course','exam','month','camera','search','onboarding','learn','quiz','article','gen-article','guide','identified','detail','mywines','profile','style-explore','winelist','account','settings','mastery-map','grape','region-page','palate-trait','dna-trait'].includes(screen);
@@ -229,7 +237,7 @@ function App(){
         :showNav&&!showXpBadge&&<XPChip chip={xpDel.chip} overNav/>}
       {showNav&&<BottomNav active={screen} nav={nav} showPro={setProGate} dark={darkChrome}/>}
       {sigStage&&<SignatureStage/>}
-      {hello&&screen==='home'&&<HelloScreen facts={hello} onGo={closeHello} onShare={Wrapped.ready()?()=>{ closeHello(); nav('wrapped'); }:null}/>}
+      {hello&&MOMENT_SCREENS.includes(screen)&&<HelloScreen facts={hello} onGo={closeHello} onShare={Wrapped.ready()?()=>{ closeHello(); nav('wrapped'); }:null}/>}
       {whatsNew&&MOMENT_SCREENS.includes(screen)&&<WhatsNewSheet items={whatsNew} version={WhatsNew.installed()} onOpen={openFromWhatsNew} onClose={closeWhatsNew}/>}
       {screen==='home'&&<NoticeBell nav={nav} dark={darkChrome}/>}
       {showXpBadge&&(

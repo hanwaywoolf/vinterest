@@ -116,12 +116,13 @@ const Signature = {
       countries >= 2 ? { n: countries, label: 'Countries so far' } : { n: all.length, label: all.length === 1 ? 'Bottle so far' : 'Bottles so far' }];
     return { type: top, label, title: title || 'Your taste', line, figures };
   },
-  /* Whether the hello plays now: on opening the app after HELLO_GAP_DAYS away (or when the link asks
+  /* Whether the hello plays now: on opening the app, or coming back to it still open in the background
+     (`resumed`: a phone keeps an app for days without restarting it), after HELLO_GAP_DAYS away (or when the link asks
      for it with ?hello=1, to look at it), once there's a taste to show. Tests turn it off
      (window.VINTEREST_HELLO = 'off', helpers.stubNetwork) unless they pass { hello: 'real' }. */
-  helloDue(now = Date.now()){
+  helloDue(now = Date.now(), resumed = false){
     if (typeof window !== 'undefined' && window.VINTEREST_HELLO === 'off') return false;
-    let asked = false; try { asked = /[?&]hello=1\b/.test(window.location.search); } catch (e) {}
+    let asked = false; if (!resumed) try { asked = /[?&]hello=1\b/.test(window.location.search); } catch (e) {}
     const last = Number(Store.get(this.OPEN_KEY)) || 0;
     return (asked || (last > 0 && now - last >= this.HELLO_GAP_DAYS * 86400000)) && !!this.hello();
   },

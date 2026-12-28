@@ -80,7 +80,8 @@ test('the hello plays on coming back after days away: their taste, a warm line, 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Days away, by the page's own clock (the tests pin it).
   await page.goto(`${BASE}/#home`);
-  await page.evaluate(() => Store.set(Signature.OPEN_KEY, String(Date.now() - 5 * 86400000)));
+  // Set as the page opens again, since leaving it (the reload) is itself noted as the last time seen.
+  await page.addInitScript(() => { if (!sessionStorage.getItem('t_away')) { sessionStorage.setItem('t_away', '1'); localStorage.setItem('vinterest_last_open', String(Date.now() - 5 * 86400000)); } });
   await page.reload();
   const hello = page.getByTestId('hello');
   await expect(hello).toBeVisible();
@@ -98,6 +99,23 @@ test('the hello plays on coming back after days away: their taste, a warm line, 
   await expect(root(page)).toContainText('Recently scanned');
   await expect(page.getByTestId('hello')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('the hello plays on coming back to an app left open in the background, on any calm screen', async ({ context, page }) => {
+  await user(context, page);
+  await context.addInitScript(() => { window.VINTEREST_HELLO = 'real'; });
+  await page.goto(`${BASE}/#mywines`);
+  await expect(root(page)).toContainText('Alto');
+  const resume = (days) => page.evaluate((d) => { if (d) Store.set(Signature.OPEN_KEY, String(Date.now() - d * 86400000)); document.dispatchEvent(new Event('visibilitychange')); }, days);
+  await resume(1);
+  await expect(page.getByTestId('hello')).toHaveCount(0);
+  await resume(4);
+  await expect(page.getByTestId('hello')).toBeVisible();
+  await page.getByTestId('hello-go').click();
+  await resume(0);
+  await expect(page.getByTestId('hello')).toHaveCount(0);
+  // Leaving is what the time away is counted from.
+  expect(await page.evaluate(() => Date.now() - Number(Store.get(Signature.OPEN_KEY)))).toBeLessThan(5000);
 });
 
 test('no hello for someone with too few rated wines, or opening the next day', async ({ context, page }) => {
