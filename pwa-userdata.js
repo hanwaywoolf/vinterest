@@ -241,6 +241,10 @@ const Handoff = {
   get quiz(){ return this._j('vinterest_quiz_config2'); },
   get genArticle(){ return this._j('vinterest_gen_article'); },
   get guide(){ return this._s('vinterest_guide'); },
+  /* A country course (CourseScreen): {country, ch}, ch being the chapter open to read. */
+  get course(){ return this._j('vinterest_course'); },
+  /* The exam to open (ExamScreen), by its id (Exams). */
+  get exam(){ return this._s('vinterest_exam'); },
   /* The grape whose page (GrapeScreen) to open. */
   get grapePage(){ return this._s('vinterest_grape_page'); },
   /* The region whose page (RegionPageScreen) to open. */

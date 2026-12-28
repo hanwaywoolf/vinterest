@@ -1029,6 +1029,7 @@ function WineDNAScreen({nav,back,showPro}){
                 {/* Their year in wine as a picture to share (Wrapped): here all year once there's a card. */}
                 {Wrapped.ready()&&<div role="button" tabIndex={0} data-testid="dna-wrapped-link" onClick={()=>nav('wrapped')} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); nav('wrapped'); } }}
                   style={{fontSize:14,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:-4}}>Share your {Wrapped.year()} in wine →</div>}
+                {TasteMonth.months(allWines).length>0&&<div role="button" data-testid="dna-month-link" onClick={()=>nav('month')} style={{fontSize:14,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:-4}}>Your {TasteMonth.name(TasteMonth.months(allWines)[0],false)} taste report →</div>}
                 {(thin=>thin&&<div data-testid="dna-thin" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:-6}}>{thin}</div>)(WineDNA.thin(t))}
                 {/* The three views as one bordered control that stays at the top as the page scrolls (Carey, 26 Dec 2026:
                     as plain words on a hairline they blended into the page and people didn't know they were there). */}

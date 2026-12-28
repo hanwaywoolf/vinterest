@@ -576,20 +576,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           <Icon n="chevron" sz={13} col={T.mid}/>
         </div>}
 
-        <div style={zoneLabel}>Courses</div>
-        <div style={{borderTop:`1px solid ${T.line}`,padding:'16px 0',marginTop:-6}}>
-          {[{icon:'globe',title:'Country courses',sub:'A whole country in one course: its regions, grapes, local wines and labels.'},
-            {icon:'map',title:'Travel prep',sub:'Tell us where you\'re going and we\'ll build a course and wine picks for your trip.'}].map((c,i)=>(
-            <div key={c.title} style={{display:'flex',alignItems:'center',gap:12,paddingTop:i?12:0,marginTop:i?12:0,borderTop:i?`1px solid ${T.line}`:'none'}}>
-              <div style={{width:38,height:38,borderRadius:11,background:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={c.icon} sz={18} col={T.mid}/></div>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{c.title}</div>
-                <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{c.sub}</div>
-                <span style={{display:'inline-block',marginTop:6,fontSize:'10px',fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'0.05em',textTransform:'uppercase',padding:'3px 7px',borderRadius:999,background:_alpha(T.amber,0.22),whiteSpace:'nowrap',lineHeight:1.2}}>Coming soon</span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <CoursesSection zoneLabel={zoneLabel} nav={nav} showPro={showPro} wines={wines}/>
         <div style={{height:16}}/>
       </div>
 </div>
@@ -1404,6 +1391,7 @@ function quizSetFor(mode,config){
   if(mode==='region') return {id:RegionQuizBank.setId(config.region),pool:()=>RegionQuizBank.pool(config.region)};
   if(mode==='practice') return {id:'topic:'+config.topicId,pool:()=>QuizMastery.topicPool(config.topicId)};
   if(mode==='grape') return {id:'grape:'+config.grape,pool:()=>config.questions||[]};
+  if(mode==='course') return {id:Courses.setId(config.country,config.ch),pool:()=>Courses.pool(config.country,config.ch)};
   if(mode==='guide') return {id:Guides.setId(config.guideId),pool:()=>Guides.pool(config.guideId)};
   return null;
 }
@@ -1433,6 +1421,7 @@ function quizTitle(config){
     :mode==='words'?"Words You've Met"
     :mode==='region'?'Your '+config.region+' Knowledge'
     :mode==='grape'?'The '+config.grape+' Quiz'
+    :mode==='course'?(config.ch===Courses.GLANCE?config.country+' at a glance':config.ch)
     :mode==='guide'?((Guides.byId(config.guideId)||{}).title||'Wine Skills')
     :'Concept Check';
 }
@@ -1556,7 +1545,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
       // A question set pays its completion bonus once, the round every question in it has been
       // answered right (its new answers earned XP as they came). Other quizzes, once per round.
       const setDoneNow=quizSet&&!startedComplete&&QuizMastery.isComplete(quizSet.id,quizSet.pool());
-      const a2=quizSet?(setDoneNow?XPSystem.award([{type:'quiz_complete',quizKey:'set_'+quizSet.id,amount:XPSystem.QUIZ_SET_BONUS()}]):[])
+      const a2=quizSet?(setDoneNow&&mode!=='course'?XPSystem.award([{type:'quiz_complete',quizKey:'set_'+quizSet.id,amount:XPSystem.QUIZ_SET_BONUS()}]):[])
         :XPSystem.award([{type:'quiz_complete',quizKey:mode+'_'+Date.now(),derivedDifficulty:avgBox}]);
       const g2=a2.filter(x=>!x.levelUp).reduce((s,a)=>s+a.amount,0);
       setXpGained(xp=>xp+g2);
@@ -1618,7 +1607,10 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
     //  - finished set: suggest the next unfinished topic/region/grape, else back to Learn
     //  - Concept Check / Words: another round while there's anything left
     let primary=null;
-    if(quizSet&&!setDone) primary={label:`Keep going · ${setProgress.total-setProgress.correct} to go`,go:()=>startQuiz(config)};
+    // A course goes back to its chapters once this one is done: the next is there.
+    const toCourse=()=>nav('course');
+    if(mode==='course'&&setDone&&!fadingLeft) primary={label:'Back to the course',go:toCourse};
+    else if(quizSet&&!setDone) primary={label:`Keep going · ${setProgress.total-setProgress.correct} to go`,go:()=>startQuiz(config)};
     else if(quizSet&&setDone&&fadingLeft) primary={label:`Refresh · ${fadingLeft} fading`,go:()=>startQuiz(config)};
     else if(deep&&deep.left) primary={label:`Keep going · ${deep.left} more ${deep.left===1?'question':'questions'}`,go:()=>startQuiz(config)};
     else if(quizSet&&setDone){ const next=nextQuizSuggestion(config); if(next) primary={label:`Next: ${next.label}`,go:()=>startSuggested(next.config)}; }
@@ -1671,10 +1663,10 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
             {setProgress&&!(deep&&setDone&&!justCompleted&&!refreshed&&!fadingLeft)&&(setDone
               ?card(true,justCompleted?`All ${setProgress.total} questions answered correctly`
                   :refreshed?`${refreshed} fading answer${refreshed===1?'':'s'} refreshed`:'Complete — every question answered correctly',
-                justCompleted?(deep&&deep.left?'Your Mastery counts these. The deeper questions below are for the love of it.':'This one moves to your completed list on the Learn tab.')
+                justCompleted?(deep&&deep.left?'Your Mastery counts these. The deeper questions below are for the love of it.':mode==='course'?'That chapter is done.':'This one moves to your completed list on the Learn tab.')
                   :fadingLeft?`${fadingLeft} more ${fadingLeft===1?'answer is':'answers are'} fading. Answers fade a few weeks after you last got them right; each refresh keeps them twice as long.`
                   :refreshed?'Each refresh keeps an answer twice as long before it fades again.':null)
-              :card(false,`${setProgress.correct} of ${setProgress.total} questions answered correctly`,`Questions you haven't got right yet come first in your next quiz. You earn XP for each one the first time you get it right, and ${XPSystem.QUIZ_SET_BONUS()} XP for finishing the set.`))}
+              :card(false,`${setProgress.correct} of ${setProgress.total} questions answered correctly`,`Questions you haven't got right yet come first in your next quiz. You earn XP for each one the first time you get it right${mode==='course'?'':`, and ${XPSystem.QUIZ_SET_BONUS()} XP for finishing the set`}.`))}
             {concepts&&card(concepts.mastered===concepts.total,`${concepts.mastered} of ${concepts.total} concepts mastered`,
               concepts.mastered===concepts.total?null:'Each right answer moves a concept up a step and a miss moves it back one; five steps masters it.')}
             {setDone&&(
@@ -1704,7 +1696,7 @@ function QuizScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
         {/* Actions stay pinned below the review so they're visible without scrolling. */}
         <div style={{flexShrink:0,padding:`12px ${side} calc(12px + env(safe-area-inset-bottom))`,borderTop:`1px solid ${T.line}`,background:T.glass,display:'flex',flexDirection:'column',gap:8}}>
           {primary&&<Btn primary full onClick={nextLoading?undefined:primary.go}>{nextLoading?'Getting it ready…':primary.label}</Btn>}
-          <Btn primary={!primary} full onClick={()=>nav('learn')}>Back to Learn</Btn>
+          <Btn primary={!primary} full onClick={()=>nav(mode==='course'&&!(setDone&&!fadingLeft)?'course':'learn')}>{mode==='course'&&!(setDone&&!fadingLeft)?'Back to the course':'Back to Learn'}</Btn>
         </div>
         <style>{quizCss()}</style>
       </div>

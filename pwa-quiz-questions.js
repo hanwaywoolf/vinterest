@@ -96,6 +96,7 @@ const QuizMastery = Object.assign(_accountStore('vinterest_quiz_mastery_v1'), {
   },
   /* Called where a refresher is offered or starts: makes the set's variants once it has fading answers. */
   prepareRefresher(setId,pool,now=Date.now()){
+    if(String(setId).startsWith('course:')) return; // a country course is never a billed call (Courses)
     try{ if(pool&&pool.length&&!this.hasVariants(setId)&&this.freshness(setId,pool,now).fading>0) this.ensureVariants(setId,pool); }catch(e){}
   },
 
