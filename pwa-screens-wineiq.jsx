@@ -452,7 +452,7 @@ function DnaTraitScreen({nav,back}){
   const tv=React.useMemo(()=>h.axis?WineDNA.traitView(TP.key,h.axis,WineHistory.getAll()):null,[h.type,h.axis]);
   const [pick,setPick]=React.useState(null);
   const [moreAbout,setMoreAbout]=React.useState(false);
-  const card={background:T.soft,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8};
+  const card=flatOf(T);
   const head=x=><div style={{fontSize:13,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{x}</div>;
   const L=TP.label.toLowerCase(), col=T.lift(_TYPE_COLORS[TP.key]||C.cr);
   if(!tv) return <div style={{flex:1,padding:24,fontFamily:C.P,color:T.mid}}>Nothing to show for that yet. <span role="button" onClick={back} style={{color:T.lift(C.cr),fontWeight:700,cursor:'pointer'}}>Back</span></div>;

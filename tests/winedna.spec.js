@@ -373,3 +373,25 @@ test('Your rules: reach, skip and try from the profile, and "rate more" before i
   const early = await page.evaluate(() => { const w = WineHistory.getAll().filter((x) => x.type === 'red').slice(0, 3); const p = WineDNA.profile('red', w, 'Reds'); return WineDNA.rules(p, null); });
   expect(early).toHaveLength(1); expect(early[0].kind).toBe('more'); expect(early[0].lead).toMatch(/^Rate \d+ more reds$/);
 });
+
+// A name is said once: the label reader sometimes runs a wine's name and its appellation together
+// ("Sassicaia Bolgheri Sassicaia"). A place that is the wine's own name stays.
+test('a doubled wine name is shown once, and a rescan under the short name is the same bottle', async ({ page, context }) => {
+  await stubNetwork(context);
+  await page.goto(`${BASE}/#home`);
+  const out = await page.evaluate(() => {
+    const t = (name, w = {}) => WineDNA.shownName({ name, ...w });
+    const saved = { name: 'Sassicaia Bolgheri Sassicaia', producer: 'Tenuta San Guido', region: 'Bolgheri Sassicaia', vintage: 2016, type: 'Red' };
+    return {
+      sass: t('Sassicaia Bolgheri Sassicaia', { region: 'Bolgheri Sassicaia' }),
+      year: WineDNA.nameYear(saved),
+      chablis: t('Chablis Premier Cru', { region: 'Chablis' }),
+      tig: t('Tignanello Toscana', { region: 'Toscana IGT' }),
+      twice: t('Barolo Cannubi Barolo Cannubi', { region: 'Barolo' }),
+      boga: t('Boga Boga'),
+      fresh: WineDNA.cleanWine({ ...saved, confidence: 'high' }).name,
+      same: WineHistory.same(saved, { ...saved, name: 'Sassicaia' }),
+    };
+  });
+  expect(out).toEqual({ sass: 'Sassicaia', year: 'Sassicaia 2016', chablis: 'Chablis Premier Cru', tig: 'Tignanello Toscana', twice: 'Barolo Cannubi', boga: 'Boga Boga', fresh: 'Sassicaia', same: true });
+});

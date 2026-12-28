@@ -493,11 +493,14 @@ const ExploreNext = {
     const lbl=label.toLowerCase();
     const why=[
       shares
-        ?`${style.name} has the ${shares.replace(/^(a |an )/,'')} you go for in your ${lbl}${ex?` (think ${ex.name}, which you rated ${ex.rating})`:''}, and brings ${style.adds}.`
+        ?`${style.name} has the ${shares.replace(/^(a |an )/,'')} you go for in your ${lbl}${ex?` (think ${WineDNA.shownName(ex)}, which you rated ${ex.rating})`:''}, and brings ${style.adds}.`
         :`${style.name} brings ${style.adds}, a new corner of ${lbl} for your map.`,
       bridge?`A natural next step if you enjoy ${this._cap(bridge)}.`:''
     ].filter(Boolean).join(' ');
-    return {style,score,low,shares,bridge:bridge&&this._cap(bridge),why};
+    // For the style's own page: the bottle of theirs it follows from, and the style beside the
+    // wines they rate best, trait by trait ({k, you, it}).
+    const side=axes.map(k=>({k,you:dna.avg[k],it:style.profile[k]}));
+    return {style,score,low,shares,sharedKey:sharedAxis?sharedAxis.k:null,ex:ex||null,side,bridge:bridge&&this._cap(bridge),why};
   },
   /* "Explore Next is ready": the moment a wine type reaches READY_AT wines and has picks to
      show, celebrated once per type in WineDNA. (It replaced "WineDNA unlocked", which marked a
@@ -892,7 +895,7 @@ const ContentEngine = {
   because(stub,wines){
     const s=(stub&&stub.slots)||{};
     const w=this._related(s,wines||WineHistory.getAll())[0];
-    if(w) return w.rating>0?`Because you gave ${w.name} ${/^(8|11|18)/.test(String(w.rating))?'an':'a'} ${w.rating}`:`Because you scanned ${w.name}`;
+    if(w) return w.rating>0?`Because you gave ${WineDNA.shownName(w)} ${/^(8|11|18)/.test(String(w.rating))?'an':'a'} ${w.rating}`:`Because you scanned ${WineDNA.shownName(w)}`;
     if(s.grape) return `Because you unlocked ${s.grape}`;
     if(s.region) return `Because you unlocked ${s.region}`;
     if(s.conceptLabel) return 'Because a quiz question caught you out';

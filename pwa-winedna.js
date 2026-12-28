@@ -196,10 +196,31 @@ const WineDNA = {
   // bracket (a cuvée, "(Magnum)") is kept.
   NAME_NOTE:/\s*\((?=[^)]*\b(?:vintage|year|possibly|probably|likely|maybe|unsure|uncertain|unclear|unknown|not sure|alternative|or similar)\b)[^)]*\)/gi,
   plainName(n){ const out=String(n||'').replace(this.NAME_NOTE,'').replace(/\s{2,}/g,' ').trim(); return out||String(n||'').trim(); },
-  shownName(w){ const n=this.plainName(w&&w.name), v=w&&w.vintage; if(!v||!/^\d{4}$/.test(String(v))) return n;
+  /* A name said once (Carey, 28 Dec 2026: "Sassicaia Bolgheri Sassicaia" is just Sassicaia). The label
+     reader sometimes runs the wine's name and its appellation together. Two cases are put right: a
+     run of words said again straight after itself (two words or more, or one long one: Boga Boga is a real name), and the wine's own region or appellation inside
+     the name when what's left over is already said by that appellation (Sassicaia + Bolgheri
+     Sassicaia). A place that is the name's own (Chablis Premier Cru, Tignanello Toscana) stays, since
+     what's left would not be the wine. */
+  tidyName(n,w){
+    let out=String(n||'').replace(/\s{2,}/g,' ').trim(); if(!out) return out;
+    const fold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    // "X Y X Y" or "X X": the same run twice in a row.
+    const ws=out.split(' ');
+    for(let len=Math.floor(ws.length/2);len>=1;len--){ for(let i=0;i+2*len<=ws.length;i++){
+      if(ws.slice(i,i+len).map(fold).join(' ')===ws.slice(i+len,i+2*len).map(fold).join(' ')&&(len>1||ws[i].length>=6)){ ws.splice(i+len,len); len=Math.floor(ws.length/2)+1; break; } } }
+    out=ws.join(' ');
+    const places=[w&&w.appellation,w&&w.sub_region,w&&w.region].filter(x=>typeof x==='string'&&x.trim().split(/\s+/).length>=2);
+    for(const pl of places){ const at=fold(out).indexOf(fold(pl)); if(at<0) continue;
+      const rest=(out.slice(0,at)+' '+out.slice(at+pl.length)).replace(/\s{2,}/g,' ').replace(/^[\s,·-]+|[\s,·-]+$/g,'').trim();
+      const rw=fold(rest).split(/[^a-z0-9]+/).filter(x=>x.length>=4), pw=new Set(fold(pl).split(/[^a-z0-9]+/));
+      if(rest&&rw.length&&rw.every(x=>pw.has(x))){ out=rest; break; } }
+    return out||String(n||'').trim();
+  },
+  shownName(w){ const n=this.tidyName(this.plainName(w&&w.name),w), v=w&&w.vintage; if(!v||!/^\d{4}$/.test(String(v))) return n;
     const out=n.replace(new RegExp('(^|[\\s,(])'+v+'(?=[\\s,)]|$)'),'$1').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/[\s,]+$/,'').trim();
     return out||n; },
-  nameYear(w){ const n=this.plainName(w&&w.name), v=w&&w.vintage; return v&&!n.includes(String(v))?`${n} ${v}`:n; },
+  nameYear(w){ const n=this.tidyName(this.plainName(w&&w.name),w), v=w&&w.vintage; return v&&!n.includes(String(v))?`${n} ${v}`:n; },
   _list(xs){ return xs.length<2?(xs[0]||''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1]; },
   TIPS:{
     body:{high:'Fuller wines come from warmer places and riper grapes: look at Barossa, Napa, Priorat or Châteauneuf-du-Pape.',
@@ -296,7 +317,7 @@ const WineDNA = {
   capNotes(notes){ return (Array.isArray(notes)?notes:[]).map(n=>{ const t=String(n||'').trim(); return t?t.charAt(0).toUpperCase()+t.slice(1):t; }).filter(Boolean); },
   cleanWine(w){
     // A fresh reading never keeps a bracketed note in its name (a saved wine's stored name is left as it is: it keys the wine in sync; shownName hides the note).
-    if(w&&w.confidence&&typeof w.name==='string'&&this.plainName(w.name)!==w.name) w={...w,name:this.plainName(w.name)};
+    if(w&&w.confidence&&typeof w.name==='string'){ const nm=this.tidyName(this.plainName(w.name),w); if(nm!==w.name) w={...w,name:nm}; }
     if(w&&Array.isArray(w.tasting_notes)&&w.tasting_notes.some(n=>typeof n==='string'&&/^\s*[a-z]/.test(n))) w={...w,tasting_notes:this.capNotes(w.tasting_notes)};
     if(!w||!Array.isArray(w.grapes)||!w.grapes.some(g=>/[,;/&+]|\b(or|and|blend|likely|probably|possibly|typically|usually|mostly)\b|\s[-–—]\s|:|\(|%/i.test(g||''))) return w;
     const c=this.cleanGrapes(w.grapes);

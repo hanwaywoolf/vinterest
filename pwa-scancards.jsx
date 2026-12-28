@@ -413,7 +413,7 @@ function ConfirmGate({wine,onYes,onAlt,onEdit,nav}){ const T=useTheme();
       <div style={{fontSize:23,fontWeight:800,color:T.ink,fontFamily:C.P,lineHeight:1.2,marginTop:4}}>Is this the right wine?</div>
       <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:6}}>We couldn't read all of the label, so we're not certain. A wrong wine would skew your WineDNA, so it's worth a second.</div>
     </div>
-    <Card style={{padding:16}}><WineIdentity wine={wine}/></Card>
+    <Flat style={{padding:16}}><WineIdentity wine={wine}/></Flat>
     <Btn primary full onClick={onYes}>Yes, that's it</Btn>
     {(alt=>alt&&<div data-testid="confirm-alt"><Btn full onClick={()=>onAlt(alt)}>{alt.label}</Btn></div>)(ScanFlow.alternative(wine))}
     <Btn full onClick={onEdit}>Edit the details</Btn>
@@ -424,7 +424,7 @@ function ConfirmGate({wine,onYes,onAlt,onEdit,nav}){ const T=useTheme();
 /* ── correct a misread label ── */
 function EditWineSheet({wine,focus,onSave,onClose}){
   const TYPES=['red','white','rosé','sparkling','orange','dessert','fortified'];
-  const [f,setF]=React.useState(()=>({name:WineDNA.plainName(wine.name||''),producer:wine.producer||'',vintage:wine.vintage&&wine.vintage!==0?String(wine.vintage):'',
+  const [f,setF]=React.useState(()=>({name:WineDNA.tidyName(WineDNA.plainName(wine.name||''),wine),producer:wine.producer||'',vintage:wine.vintage&&wine.vintage!==0?String(wine.vintage):'',
     type:(wine.type||'red').toLowerCase(),grapes:(wine.grapes||[]).join(', '),region:wine.region||'',country:wine.country||''}));
   const set=k=>e=>setF(x=>({...x,[k]:e.target.value}));
   const input={width:'100%',boxSizing:'border-box',padding:'10px 12px',borderRadius:10,border:`1.5px solid ${C.line}`,fontSize:16,fontFamily:C.P,color:C.ink,background:C.white};
@@ -506,7 +506,7 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
   const sub={fontSize:13,fontWeight:700,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'};
   // Each section arrives a beat after the one above, the way the story's scenes do.
   const rise=i=>({animation:`scRise .5s cubic-bezier(.2,.7,.2,1) ${i*0.08}s both`});
-  const glass={background:T.soft,border:`1px solid ${T.line}`,borderRadius:16,padding:16};
+  const glass={borderTop:`1px solid ${T.line}`,padding:'16px 0'};
   return <div style={{flex:1,minHeight:0,position:'relative',display:'flex',flexDirection:'column'}}>
     {/* The stage glows in the wine type's colour, as the story does. */}
     <div aria-hidden="true" style={{position:'absolute',top:-40,left:0,right:0,height:300,background:`radial-gradient(ellipse at 50% 0%, ${_alpha(typeCol,T.dark?0.42:0.14)}, transparent 68%)`,pointerEvents:'none',animation:'scFade 1s ease both'}}/>
@@ -518,7 +518,7 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
       </div>
     </div>
 
-    <Card style={{padding:16,...rise(1)}}>
+    <Flat style={{padding:16,...rise(1)}}>
       <div style={{display:'flex',alignItems:'center',gap:14}}>
         <MatchRing match={match} size={104} rated={existingRating}/>
         <div style={{flex:1,minWidth:0}}>
@@ -542,18 +542,18 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
         <MatchReasons match={match} showSummary={match.expected!=null} brief={!DetailLevel.at('more')} priceNote={TasteMatch.priceNote(wine,list||shop,WineHistory.getAll(),curr)}/>
         {DetailLevel.at('more')&&<MatchBreakdown match={match}/>}
       </div>}
-    </Card>
+    </Flat>
 
     {view==='rate'
-      ? <Card style={{padding:16,...rise(2)}}><RatingPanel wine={wine} existingRating={existingRating} nav={nav} showPro={showPro} curr={curr} onRated={onRated} onSaveForLater={existingRating?null:onSaveForLater}/></Card>
+      ? <Flat style={{padding:16,...rise(2)}}><RatingPanel wine={wine} existingRating={existingRating} nav={nav} showPro={showPro} curr={curr} onRated={onRated} onSaveForLater={existingRating?null:onSaveForLater}/></Flat>
       : view==='saved'
-        ? <><Card style={{padding:16,display:'flex',flexDirection:'column',gap:10,alignItems:'center',textAlign:'center',...rise(2)}}>
+        ? <><Flat style={{padding:16,display:'flex',flexDirection:'column',gap:10,alignItems:'center',textAlign:'center',...rise(2)}}>
             <div style={{width:48,height:48,borderRadius:24,background:_alpha(typeCol,0.22),display:'flex',alignItems:'center',justifyContent:'center'}}><Icon n="check" sz={22} col={typeCol}/></div>
             <div style={{fontSize:18,fontWeight:800,color:T.ink,fontFamily:C.P}}>Saved for later</div>
             <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>It won't count towards your WineDNA until you buy or taste it. Next time you open the app we'll ask whether you bought it.</div>
             <div role="button" onClick={()=>setView('rate')} style={{fontSize:15,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer'}}>Already tasted it? Rate it instead →</div>
-          </Card>
-          <Card style={{padding:16,...rise(3)}}><KeepLearning wine={wine} nav={nav} showPro={showPro} reveal intro="Shopping? Learn a little about it before you decide."/></Card>
+          </Flat>
+          <Flat style={{padding:16,...rise(3)}}><KeepLearning wine={wine} nav={nav} showPro={showPro} reveal intro="Shopping? Learn a little about it before you decide."/></Flat>
           <div style={{display:'flex',gap:10,...rise(4)}}>
             <Btn full onClick={()=>nav('mywines')}>My Wines</Btn>
             <Btn primary full onClick={()=>nav('camera')}>Scan another</Btn>
@@ -582,14 +582,14 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
             </div>
           </div>}
 
-    {(match&&match.style||shop||list)&&<Card style={{padding:16,display:'flex',flexDirection:'column',gap:10,...rise(3)}}>
+    {(match&&match.style||shop||list)&&<Flat style={{padding:16,display:'flex',flexDirection:'column',gap:10,...rise(3)}}>
       {match&&match.style&&<div>
         <div style={{...sub,marginBottom:4}}>Style</div>
         <div style={{fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.5}}>{match.style}</div>
         <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2}}>{scanData&&scanData.source==='search'?'Estimated from what\'s known about this wine: what it\'s typically like.':'Estimated from the label: what this wine is typically like.'}</div>
       </div>}
       {(shop||list)&&<div style={{paddingTop:match&&match.style?10:0,borderTop:match&&match.style?`1px solid ${T.line}`:'none'}}><ScanPrice wine={wine} match={match} curr={curr} scanData={scanData} sub={sub}/></div>}
-    </Card>}
+    </Flat>}
 
     </div>
   </div>;

@@ -379,6 +379,9 @@ function Flat({children,style:s,onClick,first}){ const T=useTheme();
   const {padding,border,background,borderRadius,boxShadow,...rest}=s||{};
   return <div onClick={onClick} style={{borderTop:first?'none':`1px solid ${T.line}`,padding:first?'2px 0 16px':'16px 0',...rest}}>{children}</div>;
 }
+/* The same thing as a style, for a page that writes its sections as plain divs (the grape, region,
+   palate and trait pages): a hairline over it, its content on the page, no box. */
+const flatOf=T=>({borderTop:`1px solid ${T.line}`,padding:'18px 0',display:'flex',flexDirection:'column',gap:8});
 function Card({children,style:s,onClick}){
   // On a dark stage (DeckTheme, pwa-scancards.jsx: the scan story, its deck, the scan result and
   // Home) a card is glass: a faint wash with a hairline, no shadow.

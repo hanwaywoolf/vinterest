@@ -69,7 +69,7 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
 
   const [shared,setShared]=React.useState(false);
   function shareWine(){
-    const title=(wine&&WineDNA.plainName(wine.name))||'Wine on Vinterest';
+    const title=(wine&&WineDNA.shownName(wine))||'Wine on Vinterest';
     const text=`${wine?WineDNA.nameYear(wine):''} · ${[wine?.region,wine?.country].filter(Boolean).join(', ')}`;
     if(navigator.share){
       navigator.share({title,text,url:window.location.href}).catch(()=>{});

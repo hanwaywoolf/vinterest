@@ -7,7 +7,7 @@ function _normType(t){return(t||'').toLowerCase().replace('é','e');}
 /* Dashed "N completed — show" row that expands a completed section (Wine Basics, regions). */
 function CompletedToggle({count,expanded,onToggle}){ const T=useTheme();
   return(
-    <div onClick={onToggle} style={{background:T.glass,borderRadius:14,padding:'10px 14px',display:'flex',alignItems:'center',gap:8,cursor:'pointer',border:`1px dashed ${T.line}`}}>
+    <div onClick={onToggle} style={{borderTop:`1px solid ${T.line}`,padding:'12px 0',display:'flex',alignItems:'center',gap:8,cursor:'pointer'}}>
       <Icon n="chevron" sz={12} col={T.mid} style={expanded?{transform:'rotate(-90deg)'}:undefined}/>
       <span style={{fontSize:14,fontWeight:600,color:T.mid,fontFamily:C.P}}>{expanded?'Show less':`${count} completed — show`}</span>
     </div>
@@ -340,14 +340,14 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
                 onOpen={()=>{ if(ContentEngine.stubLocked(stub)){ showPro('regions'); return; } Handoff.genArticle.set(stub);nav('gen-article');}}/>}/>
             </div>}
             {libraryCount>0&&(
-              <div role="button" data-testid="library-toggle" onClick={()=>setLibraryOpen(o=>!o)} style={{background:T.glass,borderRadius:14,padding:'10px 14px',display:'flex',alignItems:'center',gap:8,cursor:'pointer',border:`1px dashed ${T.line}`,gridColumn:'1 / -1'}}>
+              <div role="button" data-testid="library-toggle" onClick={()=>setLibraryOpen(o=>!o)} style={{borderTop:`1px solid ${T.line}`,padding:'12px 0',display:'flex',alignItems:'center',gap:8,cursor:'pointer',gridColumn:'1 / -1'}}>
                 <Icon n="book" sz={15} col={T.mid}/>
                 <span style={{fontSize:14,fontWeight:600,color:T.mid,fontFamily:C.P,flex:1}}>Your library · {libraryCount} read</span>
                 <Icon n="chevron" sz={12} col={T.mid} style={{transform:libraryOpen?'rotate(-90deg)':'rotate(90deg)'}}/>
               </div>
             )}
             {libraryOpen&&read.map(card)}
-            {libraryOpen&&readBasics.length>0&&<div data-testid="library-basics" style={{background:T.glass,borderRadius:14,border:`1px solid ${T.line}`,overflow:'hidden',gridColumn:'1 / -1'}}>
+            {libraryOpen&&readBasics.length>0&&<div data-testid="library-basics" style={{borderTop:`1px solid ${T.line}`,overflow:'hidden',gridColumn:'1 / -1'}}>
               <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,padding:'10px 14px 4px'}}>Beginner articles</div>
               {readBasics.map(({a,i})=>(
                 <div key={a.id} role="button" onClick={()=>{Handoff.onRampIdx.set(String(i));nav('article');}} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 14px',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
@@ -564,7 +564,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         <div ref={secRefs.progress} style={{...zoneLabel,scrollMarginTop:56}}>Your Mastery</div>
         {/* The header's ring has the figure; here, the one step that closes their biggest gap (KnowledgeMap.focus). */}
         {knowledge.gap&&knowledge.gap.score<100&&<div role="button" data-testid="learn-start-here" onClick={()=>knowledge.gap.next&&knowledge.gap.next.grape?handleGrapeTap(knowledge.gap.next.grape):knowledge.gap.next?_openLearn({kind:'mastery',next:knowledge.gap.next},nav,showPro):(isPro?nav('mastery-map'):showPro('mastery-map'))}
-          style={{background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'12px 16px',display:'flex',alignItems:'center',gap:12,cursor:'pointer',marginTop:-6}}>
+          style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,padding:'14px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',marginTop:-6}}>
           <div style={{width:42,height:42,borderRadius:12,background:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n="trophy" sz={19} col={T.ink}/></div>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Start here</div>
@@ -577,7 +577,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         </div>}
 
         <div style={zoneLabel}>Courses</div>
-        <div style={{background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',marginTop:-6}}>
+        <div style={{borderTop:`1px solid ${T.line}`,padding:'16px 0',marginTop:-6}}>
           {[{icon:'globe',title:'Country courses',sub:'A whole country in one course: its regions, grapes, local wines and labels.'},
             {icon:'map',title:'Travel prep',sub:'Tell us where you\'re going and we\'ll build a course and wine picks for your trip.'}].map((c,i)=>(
             <div key={c.title} style={{display:'flex',alignItems:'center',gap:12,paddingTop:i?12:0,marginTop:i?12:0,borderTop:i?`1px solid ${T.line}`:'none'}}>
@@ -603,7 +603,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 function ShelfCard({stub,done,locked,because,onOpen}){ const T=useTheme(), cr=T.lift(C.cr);
   return(
   <div onClick={onOpen}
-    style={{background:T.glass,borderRadius:14,padding:done?'10px 14px':'14px 16px',display:'flex',alignItems:'center',gap:12,cursor:onOpen?'pointer':'default',border:`1px solid ${T.line}`,opacity:done?0.75:1}}>
+    style={{borderTop:`1px solid ${T.line}`,padding:done?'10px 0':'14px 0',display:'flex',alignItems:'center',gap:12,cursor:onOpen?'pointer':'default',opacity:done?0.75:1}}>
     <div style={{width:done?36:44,height:done?36:44,borderRadius:12,background:T.crSoft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${_alpha(cr,0.4)}`}}>
       <Icon n={stub.iconName||'read'} sz={done?17:20} col={cr}/>
     </div>
@@ -639,7 +639,7 @@ function RiseTag({n,style}){ const T=useTheme(), cr=T.lift(C.cr);
 function MasteryAreaCard({a,open,onToggle,onNext,prog}){ const T=useTheme(), cr=T.lift(C.cr);
   const col=T.lift(_masteryCol(a));
   return(
-  <div style={{background:T.glass,borderRadius:14,border:`1px solid ${T.line}`,padding:'12px 14px',display:'flex',flexDirection:'column',gap:7}}>
+  <div style={{borderTop:`1px solid ${T.line}`,padding:'14px 0',display:'flex',flexDirection:'column',gap:7}}>
     <div role="button" onClick={onToggle} style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',cursor:a.items&&onToggle?'pointer':'default'}}>
       <span style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{a.group==='types'&&<span aria-hidden="true" style={{display:'inline-block',width:10,height:10,borderRadius:5,background:col,marginRight:8,verticalAlign:'1px'}}/>}{a.label}</span>
       <span style={{fontSize:14,fontWeight:700,color:a.score>=100?T.green:T.ink2,fontFamily:C.P,display:'inline-flex',alignItems:'baseline',gap:6}}><RiseTag n={prog&&prog.area?prog.area(a.id):0}/>{a.level} · {a.score}%</span>

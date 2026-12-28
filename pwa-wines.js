@@ -75,8 +75,8 @@ const WineHistory = {
   same(a,b){
     if(!a||!b) return false;
     // A bracketed note the label reader left in a name ("… (different vintage)") is never part of it (WineDNA.plainName).
-    if(/\(/.test(a.name||'')) a={...a,name:WineDNA.plainName(a.name)};
-    if(/\(/.test(b.name||'')) b={...b,name:WineDNA.plainName(b.name)};
+    // …nor is its own appellation run into it twice over (WineDNA.tidyName), so a rescan read as "Sassicaia" is the bottle saved as "Sassicaia Bolgheri Sassicaia".
+    { const na=WineDNA.tidyName(WineDNA.plainName(a.name),a), nb=WineDNA.tidyName(WineDNA.plainName(b.name),b); if(na!==a.name) a={...a,name:na}; if(nb!==b.name) b={...b,name:nb}; }
     const pa=this._tokens(a.producer), pb=this._tokens(b.producer);
     if(pa.size&&pb.size&&![...pa].some(t=>pb.has(t))){
       const sa=this._squash(a.producer), sb=this._squash(b.producer);

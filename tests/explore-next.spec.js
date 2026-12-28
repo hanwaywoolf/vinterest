@@ -72,6 +72,10 @@ test('opening a suggestion teaches the style, prices bottles around the usual sp
     await expect(root).toContainText(heading);
   }
   await expect(root).toContainText(first.learn.taste);
+  // The case for it is drawn out: their bottle, the style it leads to, what carries over and what's new, and the two side by side.
+  await expect(page.getByTestId('explore-bridge')).toContainText(first.name);
+  await expect(page.getByTestId('explore-same-new')).toContainText('What carries over');
+  expect(await page.getByTestId('explore-trait').count()).toBeGreaterThan(0);
   await expect(root).toContainText('Bottle Two');
   await expect(root).toContainText('Your usual');
   const prompt = requests.find((r) => r.purpose === 'explore').messages[0].content;

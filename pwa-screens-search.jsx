@@ -25,7 +25,7 @@ function WineSearchScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
   }
   const typeCol=w=>T.lift(_TYPE_COLORS[WineDNA._t(w.type).replace('é','e')]||C.cr);
   const sub={fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P};
-  const row={background:T.glass,border:`1px solid ${T.line}`,borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer'};
+  const row={borderTop:`1px solid ${T.line}`,padding:'14px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer'};
   const years=picked?WineSearch.years(picked,WineSearch.yearOf(q)):null;
 
   return(
