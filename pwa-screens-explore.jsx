@@ -490,7 +490,7 @@ function StyleExploreScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
           <div style={{padding:'18px 0',borderTop:`1px solid ${T.line}`,borderLeft:inLearn?`3px solid ${T.green}`:'none',paddingLeft:inLearn?14:0}}>
             <div style={{...cap,color:inLearn?T.green:col,marginBottom:8}}>{inLearn?'✓ On your Learn shelf':'Read up before you buy'}</div>
             <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.55,marginBottom:inLearn?0:12}}>
-              {inLearn?`"Explore Next: ${style.name}" is waiting on your Learn tab.`:`Add a short article on ${style.name} to your Learn tab: the story behind it, what to eat with it, and how to order it.`}
+              {inLearn?`Your article on ${style.name} is waiting on your Learn tab.`:`Add a short article on ${style.name} to your Learn tab: the story behind it, what to eat with it, and how to order it.`}
             </div>
             {!inLearn&&<Btn onClick={()=>{ExploreNext.addToLearn(style.id);setInLearn(true);}}>Add to Learn</Btn>}
           </div>

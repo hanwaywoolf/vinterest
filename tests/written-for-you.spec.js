@@ -38,7 +38,7 @@ test('new regions get different kinds of piece, and only compare like with like'
   // Only reds are compared with Rioja; Champagne and Marlborough have nothing of their kind to compare with.
   stubs.filter((s) => s.a === 'beyond_region').forEach((s) => {
     expect(['Tuscany', 'Priorat']).toContain(s.r);
-    expect(s.title).toBe(`From Rioja to ${s.r}`);
+    expect(s.title + s.sub).toContain('Rioja'); // arriving from the region they know
   });
   expect(stubs.find((s) => s.r === 'Champagne').b).toBeNull();
 });
@@ -49,11 +49,10 @@ test('an old shelf of repeated "Beyond Rioja" pieces heals, but a read one stays
   await user(context, page, { seed: { vinterest_gen_stubs: JSON.stringify(shelf), vinterest_gen_article_a1_done: '1' } });
   await page.goto(`${BASE}/#home`);
   const out = await page.evaluate(() => ContentEngine.shelf(WineHistory.getAll()).map((s) => ({ id: s.id, a: s.archetypeId, title: s.title })));
-  expect(out[0]).toEqual({ id: 'a1', a: 'beyond_region', title: 'From Rioja to Chablis' });
+  expect(out[0]).toEqual({ id: 'a1', a: 'beyond_region', title: 'Strip It Back' });
   expect(out.slice(1).map((s) => s.a)).not.toContain('beyond_region');
   expect(new Set(out.slice(1).map((s) => s.a)).size).toBe(3);
-  // Tuscany is red, so it could still compare with Rioja; it just isn't a repeat any more.
-  expect(out.filter((s) => /Rioja to/.test(s.title)).length).toBe(1);
+  expect(new Set(out.map((s) => s.title)).size).toBe(4);
 });
 
 test('a shelf with more unread region pieces than kinds settles: reading it never rewrites it, and WineDNA opens', async ({ context, page }) => {
@@ -162,7 +161,7 @@ test('Learn opens Written for you, and nothing shows it anywhere before Learn do
   await page.goto(`${BASE}/#home`);
   const root = page.locator('#root');
   await expect(root).toContainText('Up next');
-  await expect(root).not.toContainText('Get to Know Tempranillo');
+  await expect(root).not.toContainText('Spain\'s Early Riser');
   await expect(root).not.toContainText('Try next:'); // Explore Next waits for 3 reds, as on WineDNA
   const before = await page.evaluate(() => ({
     open: ContentEngine.shelfOpen(), primary: LearnNext.home().primary.kind,
@@ -176,17 +175,17 @@ test('Learn opens Written for you, and nothing shows it anywhere before Learn do
   const locked = page.locator('[data-shelf-locked]');
   await expect(locked).toContainText('Like a good bottle, these need a little time.');
   await expect(locked).toContainText('5 taste terms every wine drinker should know');
-  await expect(root).not.toContainText('Get to Know Tempranillo');
+  await expect(root).not.toContainText('Spain\'s Early Riser');
   await locked.getByText(/Read it now/).click();
   await expect(root).toContainText('5 taste terms');
 
   // Read it: the shelf opens on Learn, and Home follows.
   await page.evaluate(() => LearnProgress.markOnRamp('onramp_1'));
   await page.goto(`${BASE}/#learn`);
-  await expect(root).toContainText('Get to Know Tempranillo');
+  await expect(root).toContainText('Spain\'s Early Riser');
   await expect(page.locator('[data-shelf-locked]')).toHaveCount(0);
   await page.goto(`${BASE}/#home`);
-  await expect(root).toContainText('Get to Know Tempranillo');
+  await expect(root).toContainText('Spain\'s Early Riser');
   expect(errors).toEqual([]);
 });
 
@@ -270,5 +269,5 @@ test('an Explore Next piece never says "Picked from your WineDNA" twice', async 
   await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_gen_stubs: JSON.stringify([{ id: 'ev_explore_x', archetypeId: 'explore_style_intro', iconName: 'compass', readTime: '3 min', title: 'Explore Next: Valpolicella Ripasso', subtitle: 'Picked from your WineDNA — what it tastes like, why, and how to find it', brief: 'b', slots: { style: 'Valpolicella Ripasso', region: null }, facts: 'f' }]) });
   await page.goto(`${BASE}/#home`);
   const out = await page.evaluate(() => { const s = ContentEngine.shelf(WineHistory.getAll()).find((x) => x.id === 'ev_explore_x'); return [s.subtitle, ContentEngine.because(s)]; });
-  expect(out).toEqual(['What it tastes like, why it suits you and how to find it', "Because it's close to the wines you rate highest"]);
+  expect(out).toEqual(['How a second pass over dried grapes makes Ripasso so generous.', "Because it's close to the wines you rate highest"]);
 });

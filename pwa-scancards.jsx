@@ -1208,7 +1208,7 @@ function KeepLearning({wine,nav,showPro,intro,reveal,path,title}){ const T=useTh
   }
   if(path){
     const kindOf=t=>t.locked?'more':(t.kind==='onramp'||t.kind==='article')?'read':t.kind==='explore'?'try':'quiz';
-    const labelOf=t=>t.locked?'Pro':t.kind==='topic'?'Basics quiz':t.kind==='region'?'Region quiz':t.kind==='grape'?'Grape quiz':t.kind==='explore'?'Try next':t.kind==='article'?'Written for you':'Read';
+    const labelOf=t=>t.locked?'Pro':t.kind==='topic'?'Basics quiz':t.kind==='region'?'Region quiz':t.kind==='grape'?'Grape quiz':t.kind==='explore'?'Try next':t.kind==='article'?`Written for you${t.stub&&Headlines.subject(t.stub.slots)?' · '+Headlines.subject(t.stub.slots):''}`:'Read';
     const ctaOf=t=>t.locked?'Unlock with Pro':kindOf(t)==='read'?'Read it':kindOf(t)==='try'?'See my picks':'Start the quiz';
     return <div ref={root} data-testid="keep-path">
       <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P}}>{title||'Keep learning'}</div>

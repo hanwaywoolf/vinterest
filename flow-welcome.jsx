@@ -168,7 +168,7 @@ function _welcomeAlt(kind){
   if(kind==='vinny'){ const v=S.vinny[0];
     return `Example of asking Vinny from the Home screen. Question: "${v.q}" Vinny's answer, from this user's WineDNA: "${v.a}"`; }
   const st=S.article, a=S.mastery;
-  return `Example article written for you: "${st.title}", ${st.because.toLowerCase()}. Below it, the Grapes part of the mastery map: ${a.items.map(i=>`${i.name} ${i.score}%`).join(', ')}.`;
+  return `Example article written for you, on the ${st.slots.region}: "${st.title}", ${st.because.toLowerCase()}. Below it, the Grapes part of the mastery map: ${a.items.map(i=>`${i.name} ${i.score}%`).join(', ')}.`;
 }
 const _WELCOME_PREVIEWS={match:_PreviewMatch,dna:_PreviewDna,vinny:_PreviewVinny,learn:_PreviewLearn};
 // A preview drawn at a fixed width, in its own frame (the Vinny one lines up with its Home screenshot).

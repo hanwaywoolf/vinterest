@@ -85,7 +85,7 @@ test('opening a suggestion teaches the style, prices bottles around the usual sp
   await root.getByText('Add to Learn', { exact: true }).click();
   await expect(root).toContainText('On your Learn shelf');
   const stub = await page.evaluate(() => JSON.parse(localStorage.getItem('vinterest_gen_stubs')).find((s) => s.archetypeId === 'explore_style_intro'));
-  expect(stub.title).toBe(`Explore Next: ${first.name}`);
+  expect(stub.title).not.toMatch(/^Explore Next/);
   expect(stub.facts).toContain(first.learn.why);
   expect(errors).toEqual([]);
 });

@@ -338,7 +338,7 @@ function HomeScreen({nav, showPro, isTablet}){
         {/* The path (direction C): everything worth doing next as steps towards their next level. */}
         {path.steps.length>0&&<div data-testid="home-path">
           <div style={{...cap,margin:'2px 2px 12px'}}>Up next</div>
-          {path.steps.map((st,i)=><PathStep key={st.key} n={i+1} kind={st.kind} label={{rate:'Rate',quiz:'Quiz',read:'Read',scan:'Scan'}[st.kind]} title={st.title} why={st.why} meta={st.meta}
+          {path.steps.map((st,i)=><PathStep key={st.key} n={i+1} kind={st.kind} label={{rate:'Rate',quiz:'Quiz',read:st.item&&st.item.stub&&Headlines.subject(st.item.stub.slots)?`Read · ${Headlines.subject(st.item.stub.slots)}`:'Read',scan:'Scan'}[st.kind]} title={st.title} why={st.why} meta={st.meta}
             first={i===0} cta={`${({rate:'Rate',quiz:'Quiz',read:'Read',scan:'Scan'}[st.kind])} now`} onOpen={()=>openStep(st)}/>)}
           {/* Where the path leads: their next level. */}
           <PathStep kind="goal" mark="★" last testid="path-goal" label={nx?'Next level':'Top level'} title={nx?nx.name:lv.name} onOpen={()=>nav('learn')}

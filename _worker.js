@@ -1722,7 +1722,7 @@ async function pushArticle(uid, sent, get) {
   let stubs = []; try { stubs = JSON.parse(vals.vinterest_gen_stubs || "[]") || []; } catch (e) {}
   const s = stubs.find((x) => x && x.id && x.title && !vals[`vinterest_gen_article_${x.id}_done`] && !sent.some((p) => p.kind === "article" && p.key === String(x.id)));
   if (!s || sent.some((p) => p.kind === "article")) return null; // one piece a month at most
-  return { kind: "article", keys: [String(s.id)], title: "Written for you", body: `${String(s.title).slice(0, 90)}: a three-minute read from your own bottles.`, link: { screen: "learn" } };
+  return { kind: "article", keys: [String(s.id)], title: "Written for you", body: `${String(s.title).slice(0, 90).replace(/[.]$/, "")}${/[?!]$/.test(String(s.title)) ? " A" : ": a"} three-minute read from your own bottles.`, link: { screen: "learn" } };
 }
 /* Five questions on the region most of their bottles come from. */
 function pushQuiz(wines, today) {

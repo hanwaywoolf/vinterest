@@ -49,8 +49,7 @@ try {
       signals: (p.signals || []).map((g) => ({ axis: g.axis, text: g.text })) };
     // Slide 4: a Written for you card from the real archetype, and the Grapes area of the mastery map.
     const arch = _loadJSON('data/archetypes.json').find((a) => a.id === u.article.archetype);
-    const fill = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => u.article.slots[k]);
-    const stub = { id: 'sample', title: fill(arch.titleTpl), subtitle: fill(arch.subtitleTpl), iconName: arch.iconName, readTime: arch.readTime, series: arch.series || null, slots: { region: u.article.slots.region } };
+    const stub = { id: 'sample', ...ContentEngine.headline(arch, u.article.slots, wines, 0), iconName: arch.iconName, readTime: arch.readTime, series: arch.series || null, slots: { region: u.article.slots.region } };
     stub.because = ContentEngine.because({ slots: { region: u.article.slots.regionB } }, wines);
     const K = KnowledgeMap, items = u.grapes.map((g) => { const score = K._pct(g.quiz * 0.7 + Math.min(1, g.reads / 2) * 0.3); return { name: g.name, score, level: K.level(score), quiz: Math.round(g.quiz * 100), reads: g.reads }; });
     const realItems = K._items; K._items = () => items;

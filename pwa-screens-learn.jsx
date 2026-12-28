@@ -313,7 +313,7 @@ function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <div data-testid="article-head" style={{padding:wide?_heroPad(size):'22px 20px 4px'}}>
           <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12}}>
             <Icon n={stub.iconName||'read'} sz={15} col={cr}/>
-            <span style={{...capS,color:cr}}>Written for you · {stub.readTime}</span>
+            <span style={{...capS,color:cr}}>{Headlines.subject(stub.slots)||'Written for you'} · {stub.readTime}</span>
           </div>
           <h1 style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.12,letterSpacing:'-0.02em'}}>{stub.title}</h1>
           <div style={{fontSize:17,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:10}}>{stub.subtitle}</div>

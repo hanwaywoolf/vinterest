@@ -425,12 +425,11 @@ test('the Learn shelf repairs saved cards and gives region pieces their own subt
   await setup(context, page, { seed: { vinterest_gen_stubs: JSON.stringify(stubs), vinterest_onramp_1_done: '1' } });
   await page.goto(`${BASE}/?demo=1#learn`);
   const root = page.locator('#root');
-  await expect(root).toContainText('Rioja vs. the Textbook');
-  await expect(root).toContainText('Textbook Rioja is Tempranillo and Garnacha');
+  await expect(root).toContainText('Does Your Rioja Act Like Rioja?');
+  await expect(root).toContainText('The classic is cherry, leather and oak.');
   await root.getByText(/^Show \d+ more to read$/).click(); // three rows show, the rest behind Show more
-  await expect(root).toContainText('Home of Pinot Noir');
+  await expect(root).toContainText('Two Grapes, a Thousand Vineyards');
   await expect(root).not.toContainText('{{');
-  await expect(root).toContainText(/your palate vs\. the textbook series/i);
 });
 
 test('wine detail: taste bars use WineDNA\'s scale, skip missing figures, and say what you tasted', async ({ context, page }) => {

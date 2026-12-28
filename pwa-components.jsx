@@ -457,11 +457,12 @@ function Finding({fig,col,title,body,foot,onOpen,testid,first,wide}){ const T=us
   </div>;
 }
 /* ReadRow: a Written for you piece, set like the rest of the app (Carey, 28 Dec 2026: the green disc, bold
-   title and colored reason read as the old look): what kind of piece and how long, the title large and
+   title and colored reason read as the old look): what it's about and how long, the title large and
    light, a line on what it covers, then the bottle it was written from as its evidence. */
 function ReadRow({stub,wine,because,locked,done,onOpen,first,col}){ const T=useTheme(), cr=col?T.lift(col):T.lift(C.cr);
   const s=stub.slots||{}, place=s.region||s.regionB, flag=typeof Regions==='undefined'?null:wine?Regions.wineFlag(wine):place?Regions.nameFlag(place):null; // the bottle's own flag: it sits beside its name
-  const kind=stub.series?`${stub.series} series`:/^From .+ to /.test(stub.title||'')?'Side by side':s.grape?'Grape':s.region?'Region':s.style?'Try next':s.descriptor?'Flavor':s.trait?'Your taste':s.conceptLabel?'Worth knowing':'For you';
+  // The row names its subject, since a headline doesn't have to (Headlines).
+  const kind=(typeof Headlines!=='undefined'&&Headlines.subject(s))||'For you';
   const tap=!!onOpen, cap={fontSize:12,fontWeight:600,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'};
   return <div role={tap?'button':undefined} tabIndex={tap?0:undefined} data-testid="shelf-row" onClick={onOpen}
     onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }):undefined}

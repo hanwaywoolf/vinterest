@@ -98,7 +98,7 @@ test('what the answers change: price fallbacks, spend on the scan result, Learn 
   // Experts get their Learn shelf without the beginner on-ramp first.
   await page.evaluate(() => localStorage.setItem('vinterest_gen_stubs', JSON.stringify([{ id: 'ev_x', archetypeId: 'region_rules', readTime: '3 min', title: 'The Rules Behind Rioja', subtitle: 'x', slots: { region: 'Rioja' } }])));
   await page.goto(`${BASE}/?demo=1#learn`);
-  await expect(page.locator('#root')).toContainText('The Rules Behind Rioja');
+  await expect(page.locator('#root')).toContainText('Crianza, Reserva, Gran Reserva: Who Waits Longest?');
   // The profile shows only what's used, each with what it changes.
   await page.goto(`${BASE}/?demo=1#account`);
   const root = page.locator('#root');
@@ -206,7 +206,7 @@ test('the welcome previews are pictures of the sample user: described, not tappa
   expect(alts[2]).toContain('Steak tonight. What should I look for?');
   // Vinny's answer is Vinny's own, asked once for the sample user, not written for the slide.
   expect(await page.evaluate(() => _WELCOME_SAMPLE.slides.vinny[0].source)).toBe('vinny');
-  expect(alts[3]).toContain('From Rioja to Rhône Valley');
+  expect(alts[3]).toContain('on the Rhône Valley: "Add Black Pepper"');
   const inside = await previews.evaluateAll((els) => els.map((e) => ({ hidden: e.firstChild.getAttribute('aria-hidden'), inert: e.firstChild.hasAttribute('inert'), pe: getComputedStyle(e.firstChild).pointerEvents, text: e.innerText })));
   for (const p of inside) {
     expect(p).toMatchObject({ hidden: 'true', inert: true, pe: 'none' });
