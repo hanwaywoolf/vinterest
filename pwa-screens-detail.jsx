@@ -331,6 +331,7 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
           </div>
         );
       })()}
+      {userRating>0&&saved&&<BuyAgain key={userRating} wine={wine}/>}
       <CellarCount wine={wine} nav={nav} showPro={showPro}/>
       {/* Rating UI */}
       {showRatingUI&&(

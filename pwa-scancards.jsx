@@ -1105,7 +1105,7 @@ function RatingPanel({wine,existingRating,nav,showPro,curr,onRated,onSaveForLate
    script and matching; what they paid feeds Value and their budget; where they had it is shown on
    the wine, searched in My Wines and given to Vinny and the articles written for them. */
 function TastingExtras({wine,curr}){ const T=useTheme();
-  // After the score, only what's quick to answer: buy again, what they paid and where they had it.
+  // After the score, only what's quick to answer: what they paid and where they had it (buy again is BuyAgain's, under the rating).
   // Each saves as it changes, so leaving here (or skipping Keep learning) loses nothing; the score
   // itself was saved when they tapped Save rating. A Blind Call guess still records what they
   // noticed (tasted), without asking again here.
@@ -1113,22 +1113,15 @@ function TastingExtras({wine,curr}){ const T=useTheme();
   const [paid,setPaid]=React.useState(()=>entry.price_paid&&entry.price_paid.amount?String(entry.price_paid.amount):'');
   const [where,setWhere]=React.useState(()=>entry.where_had||'');
   const [kind,setKind]=React.useState(()=>entry.had_at||null);
-  const [again,setAgain]=React.useState(entry.buy_again===true);
   const save=patch=>{ const e=WineHistory.find(wine); if(e) WineHistory.setTasting(e.name,e.vintage,patch); };
   React.useEffect(()=>{ const t=ScanFlow.tastedFromBlindCall(entry); if(!entry.tasted&&t&&Object.keys(t).length) save({tasted:t}); },[]);
   const cap={fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}, lab={fontSize:17,color:T.ink,fontFamily:C.P,lineHeight:1.3};
   const row={borderTop:`1px solid ${T.line}`,padding:'14px 0'}, field={minWidth:0,border:'none',outline:'none',fontSize:17,fontFamily:C.P,color:T.ink,background:'transparent',padding:'6px 0'};
-  const flip=()=>{ const v=!again; setAgain(v); Motion.tick('light'); save({buy_again:v}); };
   const out=kind&&kind!=='home'; // the place has a name worth keeping
   // One question a row, answered with a tap; the name of a place is asked only once there is one.
   return <div data-testid="tasting-extras">
     <div style={{...cap,paddingBottom:6}}>While you remember</div>
-    <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,paddingBottom:14}}>These set your usual spend, your Buy again list and what your sommelier script says. Skip any of them.</div>
-    <div onClick={flip} role="checkbox" aria-checked={again} tabIndex={0} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } }}
-      style={{...row,display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
-      <div style={{...lab,flex:1,color:again?T.green:T.ink}}>{again?'On your Buy again list':'I\'d buy this again'}</div>
-      <span aria-hidden="true" style={{width:28,height:28,border:`1px solid ${again?T.green:T.mid}`,background:again?_alpha(T.green,0.2):'transparent',display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',flexShrink:0}}>{again&&<Icon n="check" sz={16} col={T.green}/>}</span>
-    </div>
+    <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,paddingBottom:14}}>These set your usual spend and what your sommelier script says. Skip either.</div>
     <label style={{...row,display:'flex',alignItems:'center',gap:12}}>
       <span style={{...lab,flex:1}}>What you paid</span>
       <span style={{display:'flex',alignItems:'center',gap:4,borderBottom:`1px solid ${T.mid}`,width:104}}>

@@ -1150,3 +1150,23 @@ test('a bottle they rated shows their rating, on a list (sorted first) and on it
   await expect(page.getByTestId('rated-line').first()).toContainText(`You rated it ${top.rating} · we'd have expected about`);
   await expect(root).not.toContainText('Could go either way');
 });
+
+// A bottle rated long ago can be marked to buy again from its own page, and taken off again.
+test('a rated wine\'s own page has Buy again; an unrated one doesn\'t', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const open = async (rating) => { await page.evaluate((r) => { const w = { name: 'Old Friend ' + r, type: 'red', vintage: 2018, region: 'Rioja', country: 'Spain', grapes: ['Tempranillo'], rating: r, body: 0.7, tannins: 0.6, acidity: 0.6 };
+    WineHistory.save([w, ...WineHistory.getAll()]); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w, existingRating: r })); }, rating); await page.goto(`${BASE}/?demo=1#home`); await page.goto(`${BASE}/?demo=1#detail`); };
+  const marked = () => page.evaluate(() => WineHistory.getAll().find((w) => w.name === 'Old Friend 93').buy_again);
+  await open(93);
+  const b = page.getByTestId('buy-again');
+  await b.click();
+  await expect(b).toContainText('On your Buy again list');
+  expect(await marked()).toBe(true);
+  await b.click();
+  await expect(b).toContainText("I'd buy this again");
+  expect(await marked()).toBe(false);
+  await open(0);
+  await expect(page.locator('#root')).toContainText('Old Friend 0');
+  await expect(b).toHaveCount(0);
+});

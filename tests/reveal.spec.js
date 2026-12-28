@@ -382,6 +382,9 @@ test('after rating: what it told us, held to the match, then the quick questions
   await expect(found.first()).toContainText(new RegExp(`(We said|we said|pointed to) ${said}`));
   await expect(found.nth(1)).toContainText(/of your \d+ reds|best reds|favourite/);
   await expect(found.nth(2)).toContainText(/Your average for (Rioja|Tempranillo)/);
+  // Buy again is the one clear action, on screen straight under the rating.
+  await expect(page.getByTestId('buy-again')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('buy-again')).toContainText('count for more in your matches');
   // The name of a place is asked only once there is one.
   await expect(root.getByLabel('Where did you have it')).toHaveCount(0);
   await page.locator('[data-kind="home"]').click();
