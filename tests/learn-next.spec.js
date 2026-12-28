@@ -91,7 +91,7 @@ test('every wine type has its own basics; after a rating only the quick extras a
   await root.getByText('Save rating').click();
   // After the score: only the quick extras, no tasting questions.
   await expect(root).not.toContainText('What did you notice?');
-  await expect(root.getByLabel('Where did you have it')).toBeVisible();
+  await expect(page.getByTestId('had-at')).toBeVisible();
   await root.getByText('Finished: what\'s next?').click();
   await expect(root).toContainText('Rosé: the basics');
   await expect(root).toContainText('Provence quiz');

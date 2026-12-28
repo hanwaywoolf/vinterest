@@ -357,7 +357,7 @@ test.describe('desktop', () => {
       await expect(phone.locator('[role="slider"][aria-label="Rating"]')).toHaveAttribute('aria-valuenow', /^(90|91|92)$/, { timeout: 2500 });
     }).toPass({ timeout: 25000 });
     await jump(page, 'scan', 6);
-    await expect(phone).toContainText(/Rated 9[0-2]/, { timeout: 8000 });
+    await expect(phone.locator('[data-testid="rated-moment"]')).toContainText(/9[0-2]Outstanding/, { timeout: 8000 });
     // The three quick answers fill in as the caption plays.
     await expect(phone).toContainText('On your Buy again list', { timeout: 10000 });
     await expect(phone.locator('input[aria-label="What you paid"]')).toHaveValue('30', { timeout: 10000 });
@@ -371,7 +371,7 @@ test.describe('desktop', () => {
     await expect(phone).toContainText('How was it?', { timeout: 10000 });
     // A saved rating stays in that demo: the WineDNA demo still counts the sample user's own bottles.
     await jump(page, 'scan', 6);
-    await expect(phone).toContainText(/Rated 9[0-2]/, { timeout: 10000 });
+    await expect(phone.locator('[data-testid="rated-moment"]')).toContainText(/9[0-2]Outstanding/, { timeout: 10000 });
     await show(page, 'winedna');
     await expect(page.locator('#winedna .phone-app')).toContainText('12 bottles scanned');
   });

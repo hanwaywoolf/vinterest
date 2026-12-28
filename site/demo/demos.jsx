@@ -818,7 +818,7 @@ const VinterestDemo = {
         // The three quick answers it asks for: buy again, what you paid, where you had it.
         if (p >= 0.74 && !boughtAgain) { boughtAgain = true; _until(() => _tapText(el, /^I'd buy this again/), 20); }
         if (p >= 0.82 && !paid) { paid = true; _until(() => { const i = el.querySelector('input[aria-label="What you paid"]'); if (!i) return false; _setInput(i, '30'); return true; }, 20); }
-        if (p >= 0.9 && !where) { where = true; _until(() => { const i = el.querySelector('input[aria-label="Where did you have it"]'); if (!i) return false; _setInput(i, "At a friend's dinner"); return true; }, 20); }
+        if (p >= 0.9 && !where) { where = true; _until(() => { const i = el.querySelector('input[aria-label="Where did you have it"]'); if (!i) { const f = el.querySelector('[data-kind="friend"]'); if (f) f.click(); return false; } _setInput(i, "At a friend's dinner"); return true; }, 20); }
         // The sheet scrolls itself: down through the extras to the ways out (Go deeper, Wine details, the result).
         const sc = el.querySelector('[data-testid="reveal-end"]');
         if (sc) { scroller = sc; glide.to(_ease((p - 0.55) / 0.42) * (sc.scrollHeight - sc.clientHeight)); }

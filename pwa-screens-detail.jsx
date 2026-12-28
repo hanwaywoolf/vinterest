@@ -520,7 +520,7 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
         <div style={{fontSize:19,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.5,marginTop:8}}>{story}</div>
       </div>}
 
-      {wine&&<KeepLearning path title="Learn from this bottle" wine={wine} nav={nav} showPro={showPro} intro="What this bottle opened, in order, with pieces written from your WineDNA."/>}
+      {wine&&<KeepLearning small title="Learn from this bottle" wine={wine} nav={nav} showPro={showPro} intro="What this bottle opened, in order, with pieces written from your WineDNA."/>}
 
       {(edu||eduLoading)&&<div data-testid="wine-teaches">
         <SL label="What this bottle teaches"/>

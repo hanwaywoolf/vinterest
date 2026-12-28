@@ -165,6 +165,11 @@ test('scenes move on by themselves, a held finger pauses, and the whole thing ta
   const total = lens.reduce((a, [, ms]) => a + ms, 0);
   expect(total).toBeGreaterThanOrEqual(15000);
   expect(total).toBeLessThanOrEqual(50000);
+  // The words of the region land behind its map, and get their reading time after that; what body and
+  // tannin mean is skimmed, so the taste scene doesn't outstay the rest (Carey, 28 Dec 2026).
+  const ms = Object.fromEntries(lens);
+  expect(ms.place).toBeGreaterThanOrEqual(7000);
+  expect(ms.taste).toBeLessThanOrEqual(8000);
 });
 
 test('too early for a match it shows the meter; a wine the knowledge base lacks skips the grape and place', async ({ context, page }) => {
@@ -357,12 +362,53 @@ test('rated in the story: the deck shows the price up front and the last card sh
   await expect(page.getByTestId('scan-price')).toBeInViewport({ ratio: 1 });
   for (let i = 0; i < 8; i++) await page.locator('#root div[style*="scaleX(-1)"]').click();
   await expect(root).toContainText('9 / 9');
-  await expect(page.getByTestId('rating-settled')).toContainText('Rated 90 · Outstanding');
+  await expect(page.getByTestId('rating-settled')).toContainText('Outstanding');
+  await expect(page.getByTestId('rating-settled').getByTestId('rating-dot')).toHaveText('90');
   await expect(root).not.toContainText('Save rating');
   await expect(root).not.toContainText('How was it?');
   // "Change it" brings the dial back.
   await root.getByText('Change it', { exact: true }).click();
   await expect(root).toContainText('Save rating');
+});
+
+// The screen straight after a rating says what it told us, then asks its quick questions.
+test('after rating: what it told us, held to the match, then the quick questions', async ({ context, page }) => {
+  const root = await toDeck(context, page);
+  const said = await page.evaluate((w) => TasteMatch.assess(w, WineHistory.getAll().filter((x) => x.name !== w.name)).expected, RIOJA);
+  await root.getByText('90', { exact: true }).click();
+  await root.getByText('Save rating').click();
+  const found = page.getByTestId('rated-finding');
+  await expect(found).toHaveCount(3);
+  await expect(found.first()).toContainText(new RegExp(`(We said|we said|pointed to) ${said}`));
+  await expect(found.nth(1)).toContainText(/of your \d+ reds|best reds|favourite/);
+  await expect(found.nth(2)).toContainText(/Your average for (Rioja|Tempranillo)/);
+  // The name of a place is asked only once there is one.
+  await expect(root.getByLabel('Where did you have it')).toHaveCount(0);
+  await page.locator('[data-kind="home"]').click();
+  await expect(root.getByLabel('Where did you have it')).toHaveCount(0);
+  await page.locator('[data-kind="bar"]').click();
+  await expect(root.getByLabel('Where did you have it')).toBeVisible();
+  expect(await page.evaluate(() => { const w = WineHistory.getAll().find((x) => x.name === 'Viña Real Gran Reserva'); return [w.rating, w.had_at]; })).toEqual([90, 'bar']);
+  // Change it brings the dial back on the rating given.
+  await root.getByText('Change it', { exact: true }).click();
+  await expect(root.getByRole('slider', { name: 'Rating' })).toHaveAttribute('aria-valuenow', '90');
+});
+test('what a rating told us: first ones, firsts from a place, ties, and never a claim without the wines for it', async ({ page, context }) => {
+  await stubNetwork(context); await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const mk = (name, rating, extra = {}) => ({ name, rating, type: 'white', vintage: 2020, region: 'Burgundy', country: 'France', grapes: ['Chardonnay'], body: 0.5, acidity: 0.6, ...extra });
+    const titles = (w, r, all) => Rated.findings(w, r, all).map((f) => f.title);
+    const four = [mk('A', 90), mk('B', 88), mk('C', 90), mk('D', 90)], far = mk('N', 95, { region: 'Margaret River', country: 'Australia', grapes: ['Sémillon'] });
+    return { one: titles(mk('N', 90), 90, []), three: titles(mk('N', 90), 90, [mk('A', 90), mk('B', 91)]), top: titles(mk('N', 95), 95, four), tie: titles(mk('N', 90), 90, four),
+      same: Rated.findings(mk('N', 90), 90, [mk('A', 90), mk('B', 90), mk('C', 90)]).find((f) => f.key === 'place').body, far: titles(far, 95, four), none: Rated.findings(far, 0, four) };
+  });
+  expect(out.one).toEqual(['2 more whites and matches start']);
+  expect(out.three[0]).toBe('Matches are on for whites');
+  expect(out.top).toContain('Your new favourite of 5 whites');
+  expect(out.tie).toContain('Level with your best whites');
+  expect(out.same).toBe("You've given all 4 the same rating.");
+  expect(out.far).toContain('Your first white from Margaret River');
+  expect(out.none).toEqual([]);
 });
 
 // Someone with too few ratings for a match (every new tester) gets the meter on card 1, and still

@@ -226,13 +226,16 @@ const ScanFlow = {
      Nothing is invented for the sake of a scene: a scene without its facts is left out. */
   REVEAL_TRAITS:3,
   /* How long a scene stays: time to read its words at an unhurried READ_WPM, plus REVEAL_LEAD for
-     the picture to arrive (the dial sweeping up, the pin dropping), never under REVEAL_MIN_MS. */
+     the picture to arrive (the dial sweeping up, the pin dropping), never under REVEAL_MIN_MS.
+     `aside` is the small print someone skims rather than reads (what body and tannin mean, a
+     grape's callouts): it counts for REVEAL_ASIDE of its words. */
   READ_WPM:260, REVEAL_LEAD:1100, REVEAL_MIN_MS:2300,
-  // Scenes whose picture takes longer to draw (the bunch and its callouts, the map closing in on
-  // the pin, the glass and bubble) get that much more.
-  REVEAL_EXTRA:{grape:1800,place:1400,say:1600},
-  revealLength(text,key){
-    const words=String(text||'').trim().split(/\s+/).filter(Boolean).length;
+  // Scenes whose words land late, behind their picture (the map closes in for over two seconds
+  // before the region is described), get that wait back, so reading time starts when there's
+  // something to read. Carey, 28 Dec 2026: the region went by too fast and the taste too slowly.
+  REVEAL_EXTRA:{match:400,grape:1300,place:3100,say:600}, REVEAL_ASIDE:0.4,
+  revealLength(text,key,aside){
+    const count=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length, words=count(text)+this.REVEAL_ASIDE*count(aside);
     return Math.max(this.REVEAL_MIN_MS,Math.round(this.REVEAL_LEAD+(this.REVEAL_EXTRA[key]||0)+words*60000/this.READ_WPM));
   },
   /* The vintage card's cache (the Details tab asks Claude for the drinking window once per wine). */

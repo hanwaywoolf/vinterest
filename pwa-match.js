@@ -187,7 +187,7 @@ const TasteMatch = {
       :vint.length?`You've rated ${vint.length} other vintages of this wine: ${vint.map(w=>`${w.vintage} (${w.rating})`).join(', ')}.`:null;
     if(vint.length) reasons.push({kind:'vintage',tone:tone(vMean),weight:100,text:vText});
 
-    const base={typeKey,label,style,scoredCount:scored.length,profile:p};
+    const base={typeKey,label,style,scoredCount:scored.length,scored,profile:p};
     if(scored.length<this.MIN_SCORED&&!vint.length){
       const need=this.MIN_SCORED-scored.length;
       return {...base,verdict:'early',...this.VERDICTS.early,pct:null,expected:null,confidence:'none',
@@ -224,11 +224,7 @@ const TasteMatch = {
     // one (pulled toward their spread overall when little is alike), widened when there's
     // little alike evidence (mass), never narrower than one score's own noise. Another vintage
     // of the same wine narrows it to how those vintages varied.
-    const spreadAll=Math.sqrt(WineDNA._mean(scored.map(w=>(w.rating-avg)**2)));
-    const nMean=mass?sims.reduce((t,x)=>t+x.sim*x.w.rating,0)/mass:avg;
-    const spreadNear=mass?Math.sqrt(sims.reduce((t,x)=>t+x.sim*(x.w.rating-nMean)**2,0)/mass):spreadAll;
-    const spread=Math.max(this.NOISE_MIN,(mass*spreadNear+this.PRIOR*spreadAll)/(mass+this.PRIOR));
-    let sd=spread*Math.sqrt(1+this.SPREAD_K/Math.max(mass,0.25));
+    const {spreadAll,nMean,spreadNear,sd:sd0}=this._spread(P,scored,avg); let sd=sd0;
     if(vint.length){
       const sdV=Math.max(this.NOISE_MIN,vint.length>1?Math.sqrt(WineDNA._mean(vint.map(w=>(w.rating-vMean)**2))):this.NOISE_MIN);
       sd=Math.sqrt(this.VINTAGE_W*sdV**2+(1-this.VINTAGE_W)*sd**2);
@@ -292,6 +288,34 @@ const TasteMatch = {
     });
     return {sims,mass,expected,nudge,signals:sig};
   },
+  /* The spread of a prediction (assess says how it's built). */
+  _spread(P,scored,avg){
+    const {sims,mass}=P, spreadAll=Math.sqrt(WineDNA._mean(scored.map(w=>(w.rating-avg)**2)));
+    const nMean=mass?sims.reduce((t,x)=>t+x.sim*x.w.rating,0)/mass:avg;
+    const spreadNear=mass?Math.sqrt(sims.reduce((t,x)=>t+x.sim*(x.w.rating-nMean)**2,0)/mass):spreadAll;
+    const spread=Math.max(this.NOISE_MIN,(mass*spreadNear+this.PRIOR*spreadAll)/(mass+this.PRIOR));
+    return {spreadAll,nMean,spreadNear,sd:spread*Math.sqrt(1+this.SPREAD_K/Math.max(mass,0.25))};
+  },
+  /* The range said beside the expected rating: the one their rating falls in at least half the
+     time. It was a full sd either way ("between 88 and 99"), which a couple of duds stretch until
+     it says nothing. From CAL_MIN rated wines of the type it's checked against them: each is
+     predicted again from the others, and the range is as wide as it took to catch half of those
+     misses (in sds, so a wine with little like it still gets a wider one). Fewer than that, the
+     middle half of the spread itself. The match % isn't moved by any of this. Also returns how
+     many of those wines were predicted within CAL_CLOSE points. */
+  BAND_HALF:0.67, BAND_MIN:2,
+  band(match){
+    if(!match||match.expected==null) return null;
+    const p=match.profile, scored=match.scored||[]; let k=this.BAND_HALF, close=null, n=scored.length;
+    if(n>=this.CAL_MIN){
+      const rows=scored.map(w=>{ const rest=scored.filter(x=>x!==w), avg=WineDNA._mean(rest.map(x=>x.rating)), P=this._predict(w,rest,avg,p.signals);
+        const miss=Math.abs(w.rating-Math.round(P.expected+P.nudge)); return {miss,z:miss/this._spread(P,rest,avg).sd}; });
+      const z=rows.map(r=>r.z).sort((a,b)=>a-b);
+      k=Math.max(0.35,Math.min(1,z[Math.ceil(n/2)-1])); close=rows.filter(r=>r.miss<=this.CAL_CLOSE).length;
+    }
+    const half=Math.max(this.BAND_MIN,Math.round(k*match.sd));
+    return {lo:Math.max(ParkerScale.MIN,match.expected-half),hi:Math.min(100,match.expected+half),half,close,n,checked:close!=null};
+  },
   /* Same producer, however it's written ("Antinori", "Marchesi Antinori"): a shared distinctive
      word, the way WineHistory.same compares producers. */
   _PRODUCER_STOP:new Set(['tenuta','chateau','château','domaine','bodegas','bodega','cantina','cantine','casa','castello','marchesi','estate','estates','winery','vineyards','wines','vini','weingut','maison','mas','clos','quinta','fattoria','podere','azienda','agricola','la','le','les','de','di','del','della','du','des','the','and','et','y','e']),
@@ -326,11 +350,12 @@ const TasteMatch = {
     const loved=like.filter(x=>x.w.rating>=ParkerScale.LOVED), notLoved=like.filter(x=>x.w.rating<ParkerScale.LOVED);
     const nm=x=>`${x.w.name} (${x.w.rating})`;
     const closest=like.length?`The ${like.length===1?L.replace(/s$/,''):like.length+' '+L} most like it: you loved ${loved.length===like.length?'all of them':`${loved.length} (rated 90+)`}${notLoved.length&&loved.length<like.length?`; not ${notLoved.map(nm).join(', ')}`:''}.`:'';
-    const lovedR=Math.round(lovedNear*100), lo=Math.max(0,Math.round(e-sd)), hi=Math.min(100,Math.round(e+sd));
+    const lovedR=Math.round(lovedNear*100);
     const vWhy=vint&&vint.length?`The same wine from another year is the best guide there is, so your ${vint.length===1?`rating for the ${vint[0].vintage}`:`average for the other vintages (${Math.round(vMean)})`} makes up ${Math.round(this.VINTAGE_W*100)}% of the prediction and everything else you've rated the rest. `:'';
     const an=v=>/^(8|11|18)/.test(String(v))?'an':'a';
-    const pctWhy=vWhy+`We expect you'd rate it about ${e}, most likely somewhere between ${lo} and ${hi}. You rate ${L} ${avgR} on average, so we count ${bar} or better as one you enjoyed: that's ${an(pct)} ${pct}% chance this one gets there, ${an(pct)} ${pct}% match. Weighing all ${n} ${L} you've rated by how alike they are, you've loved (90+) about ${lovedR}% of wines like this one, against ${Math.round(lovedAll*100)}% of your ${L} overall.`;
-    return {avg:avgR,up,down,even,closest,predicted:e,sd,bar,pctWhy};
+    const pctWhy=vWhy+`You rate ${L} ${avgR} on average, so ${bar} or better counts as one you enjoyed. There's ${an(pct)} ${pct}% chance this one gets there.`;
+    const lovedWhy=`You've loved about ${lovedR}% of ${L} like this one (90+), against ${Math.round(lovedAll*100)}% of all ${n} you've rated.`;
+    return {avg:avgR,up,down,even,closest,predicted:e,sd,bar,pctWhy,lovedWhy,like:like.map(x=>x.w)};
   },
 
   /* A heads-up when a wine costs far more than they usually pay for this type. It never changes

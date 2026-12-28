@@ -137,7 +137,7 @@ test('the first scan tells the bottle\'s story and shows what Vinterest will do 
   // The last card: the WineDNA meter, the first score, then on to the questions.
   await root.getByText('90', { exact: true }).click();
   await root.getByText('Save rating').click();
-  await expect(root).toContainText('Rated 90 · Outstanding');
+  await expect(root).toContainText('90OutstandingSaved to My Wines');
   await root.getByText('Continue', { exact: true }).click();
   await expect(root).toContainText('Minuty Prestige Rosé is saved in My Wines.');
   expect(await page.evaluate(() => WineHistory.getAll()[0].rating)).toBe(90);
@@ -148,7 +148,7 @@ test('the first scan tells the bottle\'s story and shows what Vinterest will do 
   await page.locator('#root svg').first().click();
   await expect(root).toContainText('Your first bottle');
   for (let i = 0; i < 12 && !(await root.getByText('9 / 9', { exact: true }).isVisible()); i++) await next();
-  await expect(root).toContainText('Rated 90 · Outstanding');
+  await expect(root).toContainText('90OutstandingSaved to My Wines');
   await expect(root).not.toContainText('How was it?');
   await root.getByText('Continue', { exact: true }).click();
   await expect(root).toContainText('What do you usually drink?');

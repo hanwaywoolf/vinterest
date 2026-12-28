@@ -117,11 +117,13 @@ test('no camera: the shutter never saves a sample wine, and a library photo scan
   await root.getByText('Rate it', { exact: true }).click();
   await root.getByText('90', { exact: true }).click();
   await root.getByText('Save rating').click();
-  await expect(root).toContainText('Rated 90 · Outstanding');
+  await expect(page.getByTestId('rated-moment')).toContainText('Outstanding');
+  await expect(page.getByTestId('rated-moment').getByTestId('rating-dot')).toHaveText('90');
   await expect(root).not.toContainText('What did you notice?');
   expect((await history(page)).find((w) => w.name === 'Clos Test Priorat').rating).toBe(90);
   await root.getByText('I\'d buy this again').click();
   await root.getByLabel('What you paid').fill('32');
+  await page.locator('[data-kind="restaurant"]').click(); // a place's name is asked once there is one
   await root.getByLabel('Where did you have it').fill('Dishoom King\'s Cross');
   await page.evaluate(() => { location.hash = 'home'; }); // walk away without finishing
   const rated = (await history(page)).find((w) => w.name === 'Clos Test Priorat');
@@ -317,7 +319,7 @@ test('rating a scanned wine does not count as a second scan', async ({ context, 
   await root.getByText('Rate it', { exact: true }).click();
   await root.getByText('90', { exact: true }).click();
   await root.getByText('Save rating').click();
-  await expect(root).toContainText('Rated 90');
+  await expect(page.getByTestId('rated-moment')).toContainText('90Outstanding');
   // Rating again from the detail page isn't a scan either.
   await page.evaluate(() => WineHistory.add({ name: 'Clos Test Priorat', vintage: 2019, producer: 'Clos Test', type: 'red' }, 92));
   const w = (await history(page)).find((x) => x.name === 'Clos Test Priorat');
@@ -692,7 +694,7 @@ test('"Why N%?" says which of the wine\'s traits bring it up or hold it back, in
       mk('Far 1', 80, 0.3, ['Merlot']), mk('Far 2', 80, 0.35, ['Gamay']), mk('Far 3', 100, 0.4, ['Pinot Noir']), mk('Far 4', 80, 0.3, ['Gamay'])];
     const m = TasteMatch.assess({ name: 'Brunello', type: 'red', region: 'Brunello di Montalcino', grapes: ['Sangiovese Grosso'], body: 0.85, tannins: 0.85, acidity: 0.72 }, all);
     const b = m.breakdown;
-    return { pct: m.pct, verdict: m.verdict, up: b.up.map((x) => x.text), even: b.even.map((x) => x.text), closest: b.closest, why: b.pctWhy };
+    return { pct: m.pct, verdict: m.verdict, up: b.up.map((x) => x.text), even: b.even.map((x) => x.text), closest: b.closest, why: b.pctWhy, loved: b.lovedWhy, like: b.like.map((w) => w.name), band: TasteMatch.band(m), expected: m.expected };
   });
   // Explained by the wine's traits against their average (90), with the closest wines as evidence.
   expect(out.up.join(' | ')).toContain('Sangiovese Grosso (Sangiovese): your 3 reds average 96');
@@ -703,9 +705,35 @@ test('"Why N%?" says which of the wine\'s traits bring it up or hold it back, in
   expect(out.closest).toBe('The 3 reds most like it: you loved all of them.');
   // The match % is the chance they'd score it at least their bar (just under their average, 90
   // here, so 88); the expected score and its spread are said first, the share loved alongside.
-  expect(out.why).toMatch(/^We expect you'd rate it about (\d+), most likely somewhere between \d+ and \d+\. You rate reds 90 on average, so we count 88 or better as one you enjoyed: that's an? (\d+)% chance this one gets there, an? \2% match\. Weighing all 7 reds you've rated by how alike they are, you've loved \(90\+\) about \d+% of wines like this one, against 57% of your reds overall\.$/);
+  expect(out.why).toMatch(/^You rate reds 90 on average, so 88 or better counts as one you enjoyed\. There's an? \d+% chance this one gets there\.$/);
+  expect(out.loved).toMatch(/^You've loved about \d+% of reds like this one \(90\+\), against 57% of all 7 you've rated\.$/);
+  expect(out.like.sort()).toEqual(['Close A', 'Close B', 'Close C']);
+  // Seven rated reds is too few to check the range against, so it's the middle half of the spread.
+  expect(out.band.checked).toBe(false);
+  expect(out.band.lo).toBeLessThan(out.expected);
+  expect(out.band.hi).toBeGreaterThan(out.expected);
   expect(out.verdict).toBe('hit');
   expect(out.pct).toBeGreaterThanOrEqual(80);
+});
+
+// The range beside the expected rating: checked against their own rated wines, each predicted again from
+// the others, so at least half of those ratings fall inside the range they'd have been shown.
+test('the expected range is set by how close the match has come on their own wines', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const grapes = ['Chardonnay', 'Riesling', 'Sauvignon Blanc', 'Albariño'];
+    const all = Array.from({ length: 24 }, (_, i) => ({ name: `White ${i}`, type: 'white', vintage: 2020, region: 'Burgundy', country: 'France', grapes: [grapes[i % 4]],
+      body: 0.3 + (i % 4) * 0.15, acidity: 0.6, texture: 0.4, rating: [94, 88, 90, 86][i % 4] + (i % 3) - 1 }));
+    all.push({ ...all[0], name: 'A dud', rating: 72 }, { ...all[1], name: 'Another dud', rating: 70 });
+    const bands = all.map((w) => { const m = TasteMatch.assess(w, all.filter((x) => x !== w)); return { b: TasteMatch.band(m), sd: m.sd, r: w.rating }; });
+    return { n: bands.length, inside: bands.filter((x) => x.r >= x.b.lo && x.r <= x.b.hi).length, half: bands[0].b.half, sd: bands[0].sd, checked: bands[0].b.checked, of: bands[0].b.n, close: bands[0].b.close };
+  });
+  expect(out.checked).toBe(true);
+  expect(out.of).toBe(25);
+  expect(out.close).toBeGreaterThan(12);
+  expect(out.inside / out.n).toBeGreaterThanOrEqual(0.5);
+  expect(out.half).toBeLessThan(out.sd); // two duds widen the spread, not the range
 });
 
 test('a wine far above their usual spend is called out, and the match doesn\'t change', async ({ context, page }) => {
