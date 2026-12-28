@@ -233,7 +233,7 @@ function App(){
           <Icon n={XPSystem.iconFor(XPSystem.getLevel(xpBadge.total))} sz={16} col={darkChrome?'#E05A74':C.cr}/>
           <span style={{fontSize:'15px',fontWeight:700,color:darkChrome?'#E05A74':C.cr,fontFamily:C.P}}>{xpBadge.total} XP</span>{/* fixed: the badge sits beside the logo */}
           <XPBadgeGain chip={xpDel.chip}/>
-          {Entitlement.isPro()&&<span style={{fontSize:12,fontWeight:700,color:'#fff',background:'linear-gradient(135deg,#9B5E00,#C4870A)',borderRadius:8,padding:'2px 6px',marginLeft:2}}>PRO</span>}
+          {Entitlement.isPro()&&<ProBadge/>}
         </div>
       )}
 

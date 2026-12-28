@@ -279,11 +279,14 @@ function SideNav({active,nav,showPro,xpBadge,onXpClick}){
   );
 }
 
+/* The Pro tag: small gold capitals in a hairline, never a filled block (Carey, 28 Dec 2026). */
 function ProBadge({style:s}){
+  const T=typeof useTheme==='function'?useTheme():null, gold=_proGold(!!(T&&T.dark));
   return(
-    <span style={{display:'inline-flex',alignItems:'center',padding:'2px 7px',borderRadius:8,background:'linear-gradient(135deg,#9B5E00,#C4870A)',fontSize:12,fontWeight:700,color:'#fff',fontFamily:C.P,letterSpacing:'0.05em',flexShrink:0,...s}}>PRO</span>
+    <span style={{display:'inline-flex',alignItems:'center',padding:'1px 6px',border:`1px solid ${gold}`,fontSize:12,fontWeight:500,color:gold,fontFamily:C.P,letterSpacing:'0.12em',flexShrink:0,...s}}>PRO</span>
   );
 }
+const _proGold=dark=>dark?'#F2B84B':'#8A5500';
 
 /* The Pro sheet's colours: a solid dark sheet on the consumer app's dark looks (a white sheet there was
    turned see-through by the Signature rules, over the page behind it), the light sheet everywhere else. */
@@ -292,65 +295,47 @@ function _proPalette(){
   return dark?{dark:true,white:'#151012',edge:'1px solid rgba(255,255,255,0.18)',ink:'#FFFFFF',ink2:'rgba(255,255,255,0.88)',mid:'rgba(255,255,255,0.68)',line:'rgba(255,255,255,0.22)',cr:'#F06A86',green:'#7FD3A6',greenBg:'rgba(127,211,166,0.16)'}
     :{dark:false,white:C.white,edge:'none',ink:C.ink,ink2:C.ink2,mid:C.mid,line:C.line,cr:C.cr,green:C.green,greenBg:C.greenBg};
 }
+/* The Pro sheet: what they reached for, large, what Pro adds as lines between hairlines, then the way in
+   (ProBuy in the apps). No emoji, badge or filled button (Carey, 28 Dec 2026); `P` is a solid sheet in every look. */
 function ProGate({feature,onClose}){
   const FEAT={
-    'wine-list':{icon:'📋',title:'Wine List Scanning',desc:'Snap any restaurant menu and get instant match scores for every bottle.',bullets:['Scan full wine lists in seconds','AI ranks every wine by your taste profile','Works at any restaurant worldwide']},
-    'shelf-scan':{icon:'🛒',title:`That's your ${Entitlement.FREE_SHELF} free shelf scans this month`,desc:`They come back on 1 ${Entitlement.scansBackOn()}. Pro scans any shelf, and every bottle on it comes with your match.`,bullets:['Scan any shelf and see which bottle suits you','Wine list scanning at restaurants','Every bottle you open, every month']},
-    'unlimited-scans':{icon:'📷',title:'Keep scanning',desc:`Free includes ${Entitlement.FREE_SCANS} label scans a month. Pro scans every bottle you open.`,bullets:['Every bottle you open, every month','Wine list scanning at restaurants','Every grape and region you meet']},
-    'scan-limit':{icon:'📷',title:`That's your ${Entitlement.FREE_SCANS} free scans this month`,desc:`They come back on 1 ${Entitlement.scansBackOn()}. Pro scans every bottle you open, and whole wine lists too.`,bullets:['Every bottle you open, every month','Wine list scanning at restaurants','Every grape and region you meet']},
-    'taste-depth':{icon:'🎭',title:'Full Taste Profile',desc:'Unlock your complete taste breakdown across all wine types.',bullets:['Whites, Rosé & Sparkling profiles','Personalised sommelier scripts for each','Full food pairing analysis']},
-    'grape-library':{icon:'🍇',title:'Every Grape',desc:`You've unlocked your ${typeof FREE_GRAPE_CAP!=='undefined'?FREE_GRAPE_CAP:5} free grapes. Pro opens all 50.`,bullets:['A quiz and article for every grape you meet','Learn what each grape tastes like, and why','New grapes unlock the moment you scan them']},
-    'podglass':{icon:'🎧',title:'Your PodGlass, every Monday',desc:'A short episode about your own wines, to listen to. The sample is the same for everyone; with Pro each week\'s is yours.',bullets:['Your week\'s bottles and ratings, talked through','What your WineDNA says to reach for next','A guide taught for the ear, three to four minutes','Every episode you record saved to listen to again']},
-    'mastery-map':{icon:'🏆',title:'Your Mastery',desc:'See how rounded your wine knowledge is, built from what you\'ve read and the quizzes you\'ve passed.',bullets:['A rating for every wine type, region, grape and skill','Your strongest areas and your biggest gaps','The next thing to read or pass in each one']},
-    'regions':{icon:'🗺️',title:'Every Region',desc:`You've unlocked your ${typeof FREE_REGION_CAP!=='undefined'?FREE_REGION_CAP:5} free regions. Pro opens every region you scan.`,bullets:['Region quizzes and articles for every wine you scan','How each place shapes the wine in your glass','Personalised pieces on the regions you drink']},
-    'upgrade':{icon:'🍷',title:'Vinterest Pro',desc:'Everything in Vinterest, with nothing held back.',bullets:['Wine list scanning, and more scans each week','Every grape and region you meet, with quizzes and articles','Your full Mastery map and every wine type in WineDNA']},
-    'expert-quiz':{icon:'🎓',title:'Expert Quizzes',desc:'Advanced wine knowledge questions with bigger XP rewards.',bullets:['WSET-inspired question sets','200 XP per completed quiz','Unlock Expert badge on your profile']},
+    'wine-list':{title:'Wine list scanning',desc:'Photograph the list and see which bottles suit you before the waiter comes back.',bullets:['Your match beside every wine on the list','What each bottle costs in a shop, next to the list price','Shelf scans too, every month']},
+    'shelf-scan':{title:`That's your ${Entitlement.FREE_SHELF} free shelf scans this month`,desc:`They come back on 1 ${Entitlement.scansBackOn()}. Pro scans any shelf, and every bottle on it comes with your match.`,bullets:['Scan any shelf and see which bottle suits you','Wine list scanning at restaurants','Every bottle you open, every month']},
+    'unlimited-scans':{title:'Keep scanning',desc:`Free includes ${Entitlement.FREE_SCANS} label scans a month. Pro scans every bottle you open.`,bullets:['Every bottle you open, every month','Wine list scanning at restaurants','Every grape and region you meet']},
+    'scan-limit':{title:`That's your ${Entitlement.FREE_SCANS} free scans this month`,desc:`They come back on 1 ${Entitlement.scansBackOn()}. Pro scans every bottle you open, and whole wine lists too.`,bullets:['Every bottle you open, every month','Wine list scanning at restaurants','Every grape and region you meet']},
+    'grape-library':{title:'Every grape',desc:`You've unlocked your ${typeof FREE_GRAPE_CAP!=='undefined'?FREE_GRAPE_CAP:5} free grapes. Pro opens all 50.`,bullets:['A quiz and article for every grape you meet','Learn what each grape tastes like, and why','New grapes unlock the moment you scan them']},
+    'podglass':{title:'Your PodGlass, every Monday',desc:'A short episode about your own wines, to listen to. The sample is the same for everyone; with Pro each week\'s is yours.',bullets:['Your week\'s bottles and ratings, talked through','What your WineDNA says to reach for next','A guide taught for the ear, three to four minutes','Every episode you generate saved to listen to again']},
+    'mastery-map':{title:'Your Mastery',desc:'See how rounded your wine knowledge is, built from what you\'ve read and the quizzes you\'ve passed.',bullets:['A rating for every wine type, region, grape and skill','Your strongest areas and your biggest gaps','The next thing to read or pass in each one']},
+    'regions':{title:'Every region',desc:`You've unlocked your ${typeof FREE_REGION_CAP!=='undefined'?FREE_REGION_CAP:5} free regions. Pro opens every region you scan.`,bullets:['Region quizzes and articles for every wine you scan','How each place shapes the wine in your glass','Personalised pieces on the regions you drink']},
+    'upgrade':{title:'Everything in Vinterest',desc:'Nothing held back, and more of it written about you.',bullets:['Wine list scanning, and every bottle and shelf you scan','Your own PodGlass every Monday','Every grape and region you meet, with quizzes and articles','Your full Mastery map']},
   };
-  const f=FEAT[feature]||FEAT['wine-list'], P=_proPalette();
+  const f=FEAT[feature]||FEAT['upgrade'], P=_proPalette(), gold=_proGold(P.dark);
+  const quiet={fontSize:15,fontFamily:C.P,cursor:'pointer',padding:'6px 0'};
   return(
+    <DeckTheme.Provider value={P.dark?_DECK_DARK:_DECK_LIGHT}>
     <div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.62)',zIndex:600,display:'flex',alignItems:'flex-end',backdropFilter:'blur(4px)'}}>
-      {/* A floating card, rounded all round with a gap below, so its end is plain to see, kept clear of the notch; it
+      {/* A floating sheet with a gap below, so its end is plain to see, kept clear of the notch; it
           scrolls inside when a small phone at large text can't fit it. */}
-      <div data-sheet="pro" onClick={e=>e.stopPropagation()} style={{background:P.white,border:P.edge,borderRadius:22,width:'calc(100% - 20px)',margin:'0 10px calc(10px + env(safe-area-inset-bottom,0px))',maxHeight:'calc(100% - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',overflowY:'auto',boxSizing:'border-box',paddingBottom:12,boxShadow:'0 10px 40px rgba(0,0,0,0.25)',animation:'slideUp .3s cubic-bezier(.34,1.2,.64,1)'}}>
-        <div style={{display:'flex',justifyContent:'center',padding:'10px 0 0'}}>
-          <div style={{width:36,height:4,borderRadius:2,background:P.line}}/>
+      <div data-sheet="pro" onClick={e=>e.stopPropagation()} style={{background:P.white,border:P.edge==='none'?`1px solid ${P.line}`:P.edge,borderTop:`2px solid ${gold}`,width:'calc(100% - 20px)',margin:'0 10px calc(10px + env(safe-area-inset-bottom,0px))',maxHeight:'calc(100% - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',overflowY:'auto',boxSizing:'border-box',padding:'20px 22px 14px',animation:'su .3s cubic-bezier(.34,1.1,.64,1)'}}>
+        <div style={{fontSize:12,fontWeight:500,color:gold,fontFamily:C.P,letterSpacing:'0.16em',textTransform:'uppercase'}}>Vinterest Pro</div>
+        <div style={{fontSize:30,fontWeight:200,color:P.ink,fontFamily:C.P,lineHeight:1.12,letterSpacing:'-0.02em',marginTop:10}}>{f.title}</div>
+        <div style={{fontSize:15,color:P.mid,fontFamily:C.P,lineHeight:1.45,marginTop:8}}>{f.desc}</div>
+        <div style={{margin:'16px 0 18px',borderBottom:`1px solid ${P.line}`}}>
+          {f.bullets.map((b,i)=><div key={i} style={{borderTop:`1px solid ${P.line}`,padding:'11px 0',fontSize:15,color:P.ink2,fontFamily:C.P,lineHeight:1.35}}>{b}</div>)}
         </div>
-        <div style={{textAlign:'center',padding:'4px 0 2px'}}>
-          <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 14px',borderRadius:20,background:'linear-gradient(135deg,#9B5E00,#C4870A)'}}>
-            <span style={{fontSize:15,fontWeight:700,color:'#fff',fontFamily:C.P,letterSpacing:'0.08em'}}>VINTEREST PRO</span>
-          </span>
-        </div>
-        <div style={{padding:'4px 22px 4px',display:'flex',flexDirection:'column',gap:9}}>
-          <div style={{textAlign:'center'}}>
-            <div style={{fontSize:30,lineHeight:1.1,marginBottom:4}}>{f.icon}</div>
-            <div style={{fontSize:22,fontWeight:800,color:P.ink,fontFamily:C.P,lineHeight:1.2,marginBottom:4}}>{f.title}</div>
-            <div style={{fontSize:16,color:P.mid,fontFamily:C.P,lineHeight:1.4}}>{f.desc}</div>
-          </div>
-          <div style={{display:'flex',flexDirection:'column',gap:6}}>
-            {f.bullets.map((b,i)=>(
-              <div key={i} style={{display:'flex',alignItems:'center',gap:10}}>
-                <div style={{width:20,height:20,borderRadius:10,background:P.greenBg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                  <Icon n="check" sz={12} col={P.green}/>
-                </div>
-                <span style={{fontSize:16,color:P.ink2,fontFamily:C.P,lineHeight:1.35}}>{b}</span>
-              </div>
-            ))}
-          </div>
-          {typeof Billing!=='undefined'&&Billing.available()?<ProBuy onClose={onClose}/>:Account.signedIn()?<div style={{fontSize:14,color:P.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>You're signed in, so Pro goes on your account. It isn't on sale yet: we'll let you know when it is.</div>:
-          <div onClick={()=>{Entitlement.startPro();onClose();}}
-            style={{background:`linear-gradient(135deg,${C.cr},${C.crL})`,borderRadius:14,padding:'15px',textAlign:'center',cursor:'pointer',boxShadow:`0 6px 28px ${C.cr}45`,marginTop:2}}>
-            <div style={{fontSize:18,fontWeight:700,color:'#fff',fontFamily:C.P}}>Upgrade to Pro</div>
-            <div style={{fontSize:15,color:'rgba(255,255,255,0.68)',fontFamily:C.P,marginTop:2}}>£3.99/month · Cancel anytime</div>
-          </div>}
-          <div style={{display:'flex',justifyContent:'center',gap:18,paddingBottom:4}}>
-            <span onClick={onClose} style={{fontSize:16,color:P.mid,fontFamily:C.P,cursor:'pointer'}}>Maybe later</span>
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          {typeof Billing!=='undefined'&&Billing.available()?<ProBuy onClose={onClose}/>:Account.signedIn()?<div style={{fontSize:14,color:P.mid,fontFamily:C.P,lineHeight:1.5}}>You're signed in, so Pro goes on your account. It isn't on sale yet: we'll let you know when it is.</div>:
+          <Btn primary full onClick={()=>{Entitlement.startPro();onClose();}}>Upgrade to Pro</Btn>}
+          <div style={{display:'flex',justifyContent:'space-between',gap:18}}>
+            <span role="button" onClick={onClose} style={{...quiet,color:P.mid}}>Maybe later</span>
             {/* A reviewer's or tester's code: Profile opens on the code field (sign-in first if need be). */}
-            {typeof Account!=='undefined'&&Account.available()&&<span onClick={()=>{ Handoff.accountIntent.set('promo'); onClose(); window.location.hash='#account'; window.dispatchEvent(new Event('vinterest:promo')); }}
-              style={{fontSize:16,fontWeight:600,color:P.cr,fontFamily:C.P,cursor:'pointer'}}>Have a promo code?</span>}
+            {typeof Account!=='undefined'&&Account.available()&&<span role="button" onClick={()=>{ Handoff.accountIntent.set('promo'); onClose(); window.location.hash='#account'; window.dispatchEvent(new Event('vinterest:promo')); }}
+              style={{...quiet,color:P.cr}}>Have a promo code?</span>}
           </div>
         </div>
       </div>
     </div>
+    </DeckTheme.Provider>
   );
 }
 

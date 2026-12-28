@@ -1113,7 +1113,7 @@ test('a bottle they rated shows their rating, on a list (sorted first) and on it
   const root = page.locator('#root');
   await expect(page.getByTestId('list-rated')).toHaveText(`You rated ${top.rating}`);
   // By match, their own 96+ comes first, whatever the leave-one-out % would say.
-  await root.getByText('Sort: Match Rate', { exact: true }).click();
+  await root.getByRole('tab', { name: 'Best match' }).click();
   const ratedBox = await page.getByTestId('list-rated').boundingBox();
   const otherBox = await root.getByText('Rioja Test Reserva').boundingBox();
   expect(ratedBox.y).toBeLessThan(otherBox.y);

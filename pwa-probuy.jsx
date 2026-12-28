@@ -10,8 +10,7 @@ function ProBuy({onClose}){ const P=_proPalette();
   const signedIn=Account.signedIn();
   React.useEffect(()=>{ let on=true; if(signedIn) Billing.offers().then(o=>{ if(on) setOffers(o); }); return()=>{ on=false; }; },[signedIn]);
   const store=Platform.name()==='ios'?'Apple ID':'Google Play account';
-  const primary={background:`linear-gradient(135deg,${C.cr},${C.crL})`,borderRadius:14,padding:'11px 15px',textAlign:'center',cursor:'pointer',boxShadow:`0 6px 28px ${C.cr}45`};
-  const link={fontSize:15,fontWeight:600,color:P.cr,fontFamily:C.P,cursor:'pointer'};
+  const link={fontSize:15,color:P.cr,fontFamily:C.P,cursor:'pointer'};
   const run=async(key,fn)=>{
     if(busy) return; setBusy(key); setMsg('');
     const r=await fn(); setBusy('');
@@ -21,23 +20,22 @@ function ProBuy({onClose}){ const P=_proPalette();
     if(r.ok) setTimeout(onClose,2500);
   };
   if(!signedIn) return <>
-    <div style={{fontSize:14,color:P.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>Pro belongs to your account, so it follows you to a new phone. Sign in first, then choose a plan.</div>
-    <div role="button" onClick={()=>{ Handoff.accountIntent.set('subscribe'); onClose(); window.location.hash='#account'; }} style={primary}>
-      <div style={{fontSize:18,fontWeight:700,color:'#fff',fontFamily:C.P}}>Sign in to go Pro</div>
-    </div>
+    <div style={{fontSize:14,color:P.mid,fontFamily:C.P,lineHeight:1.5}}>Pro belongs to your account, so it follows you to a new phone. Sign in first, then choose a plan.</div>
+    <Btn primary full onClick={()=>{ Handoff.accountIntent.set('subscribe'); onClose(); window.location.hash='#account'; }}>Sign in to go Pro</Btn>
   </>;
   return <>
     {offers===undefined&&<div style={{fontSize:15,color:P.mid,fontFamily:C.P,textAlign:'center'}}>Loading prices…</div>}
-    {offers===null&&<div role="alert" style={{fontSize:15,color:P.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>
+    {offers===null&&<div role="alert" style={{fontSize:15,color:P.mid,fontFamily:C.P,lineHeight:1.5}}>
       Subscriptions aren't available just now. Check your connection and <span onClick={()=>{ setOffers(undefined); Billing.offers().then(setOffers); }} style={link}>try again</span>.
     </div>}
-    {offers&&offers.map(o=>
-      <div key={o.pkg.identifier||o.label} role="button" data-testid="pro-offer" onClick={()=>run('buy',()=>Billing.buy(o))} style={{...primary,opacity:busy&&busy!=='buy'?0.6:1}}>
-        <div style={{fontSize:18,fontWeight:700,color:'#fff',fontFamily:C.P}}>{busy==='buy'?'Opening…':o.trial?`Try ${o.trial}`:`Subscribe · ${o.price}${o.per?' / '+o.per:''}`}</div>
-        <div style={{fontSize:15,color:'rgba(255,255,255,0.68)',fontFamily:C.P,marginTop:2}}>{o.trial?`Then ${o.price}${o.per?' / '+o.per:''} · Cancel anytime`:`${o.label} · Cancel anytime`}</div>
+    {/* The button says the price (or the trial, only when the store offers it to them), the line under it what follows. */}
+    {offers&&offers.map((o,i)=>
+      <div key={o.pkg.identifier||o.label} role="button" data-testid="pro-offer" onClick={()=>run('buy',()=>Billing.buy(o))} style={{cursor:'pointer',opacity:busy&&busy!=='buy'?0.6:1}}>
+        <Btn primary={i===0} full>{busy==='buy'?'Opening…':o.trial?`Try ${o.trial}`:`Subscribe · ${o.price}${o.per?' / '+o.per:''}`}</Btn>
+        <div style={{fontSize:14,color:P.mid,fontFamily:C.P,marginTop:6,textAlign:'center'}}>{o.trial?`Then ${o.price}${o.per?' / '+o.per:''} · Cancel anytime`:`${o.label} · Cancel anytime`}</div>
       </div>)}
-    {msg&&<div role="alert" data-testid="pro-msg" style={{fontSize:14,color:P.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>{msg}</div>}
-    <div style={{textAlign:'center'}}>
+    {msg&&<div role="alert" data-testid="pro-msg" style={{fontSize:14,color:P.mid,fontFamily:C.P,lineHeight:1.5}}>{msg}</div>}
+    <div>
       <span role="button" data-testid="pro-restore" onClick={()=>run('restore',()=>Billing.restore())} style={link}>{busy==='restore'?'Restoring…':'Restore purchases'}</span>
     </div>
     <div style={{fontSize:12,color:P.mid,fontFamily:C.P,lineHeight:1.5,textAlign:'center'}}>

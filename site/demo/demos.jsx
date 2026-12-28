@@ -340,7 +340,7 @@ const _DEMO_SCREENS = {
     { id: 'script', nav: 'profile', Screen: WineDNAScreen },
   ], steps: [
     { at: 0, layer: 'list', to: 'top' },
-    { at: 0.17, layer: 'list', to: 'top', drift: 0.25, ms: 3000, do: [{ layer: 'list', tap: /Sort: Match Rate/ }] },
+    { at: 0.17, layer: 'list', to: 'top', drift: 0.25, ms: 3000, do: [{ layer: 'list', tap: /^Best match$/ }] },
     { at: 0.34, layer: 'result', to: 'top', drift: 0.5, ms: 3800 },
     { at: 0.67, layer: 'script', to: '[data-section="scripts"]' },
   ] },
