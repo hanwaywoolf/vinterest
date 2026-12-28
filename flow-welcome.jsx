@@ -5,7 +5,7 @@
    people stay while their match and WineDNA build). Then one action: scan your first bottle.
    Skip jumps to that last slide. The age and location step comes next.
    The previews are the app's own components (MatchRing, MatchReasons, WineIdentity, DnaTitle,
-   DnaFacts, DnaTasteCard, VinnyAnswers, ShelfCard, MasteryAreaCard) fed one imaginary user from
+   DnaFacts, DnaTasteCard, VinnyAnswers, ReadRow, MasteryAreaCard) fed one imaginary user from
    data/onboarding-sample.json: what the app's engines really produced for that user, captured by
    scripts/onboarding-sample.mjs. They're pictures, not controls: nothing in them can be tapped or
    focused, and they never read the reader's own wines or call anything.
@@ -153,7 +153,7 @@ function _PreviewVinny(){
 function _PreviewLearn(){
   const st=_WELCOME_SAMPLE.slides.article, a=_WELCOME_SAMPLE.slides.mastery;
   return <div style={{display:'flex',flexDirection:'column',gap:10}}>
-    <div className="wp-in"><ShelfCard stub={st} because={st.because}/></div>
+    <div className="wp-in"><ReadRow first stub={st} wine={{rating:94,country:"Spain"}} because={st.because}/></div>
     <div className="wp-in" style={{animationDelay:'.35s'}}><MasteryAreaCard a={a} open/></div>
   </div>;
 }

@@ -9,7 +9,7 @@ function CompletedToggle({count,expanded,onToggle}){ const T=useTheme();
   return(
     <div onClick={onToggle} style={{borderTop:`1px solid ${T.line}`,padding:'12px 0',display:'flex',alignItems:'center',gap:8,cursor:'pointer'}}>
       <Icon n="chevron" sz={12} col={T.mid} style={expanded?{transform:'rotate(-90deg)'}:undefined}/>
-      <span style={{fontSize:14,fontWeight:600,color:T.mid,fontFamily:C.P}}>{expanded?'Show less':`${count} completed — show`}</span>
+      <span style={{fontSize:14,fontWeight:600,color:T.mid,fontFamily:C.P}}>{expanded?'Show less':`Show ${count} completed`}</span>
     </div>
   );
 }
@@ -44,15 +44,8 @@ function LearnJumpRow({sections,onJump,active}){ const T=useTheme(), cr=T.lift(C
    unknown. Locked (Pro) regions show it faded. The flag is a fixed graphic, so its size is px. */
 function RegionFlag({region,locked}){ const T=useTheme(), cr=T.lift(C.cr);
   const f=Regions.flag(region);
-  return <div style={{width:42,height:42,borderRadius:12,background:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,opacity:locked?0.5:1}}>
-    {f?<span role="img" aria-label={(KNOWLEDGE.regions[region]||{}).country} style={{fontSize:'24px',lineHeight:1}}>{f}</span>:<Icon n="map" sz={20} col={T.ink}/>}
-  </div>;
-}
-/* A thin bar under a quiz row's subtitle: how much of the set is answered, in the row's colour. */
-function QuizRowBar({correct,total,col}){ const T=useTheme();
-  if(!total) return null;
-  return <div aria-hidden="true" style={{height:4,borderRadius:2,background:T.soft,overflow:'hidden',marginTop:6}}>
-    <div style={{height:'100%',width:`${Math.round(100*correct/total)}%`,background:col,borderRadius:2,transition:'width .6s ease'}}/>
+  return <div style={{width:30,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,opacity:locked?0.5:1}}>
+    {f?<span role="img" aria-label={(KNOWLEDGE.regions[region]||{}).country} style={{fontSize:'26px',lineHeight:1}}>{f}</span>:<Icon n="map" sz={20} col={T.ink}/>}
   </div>;
 }
 /* ✓ plus a Reset link, for a completed quiz row. The row itself stays tappable to retake it. */
@@ -320,7 +313,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             const done=isRead(stub);
             const locked=ContentEngine.stubLocked(stub);
             const because=ContentEngine.because(stub,wines);
-            return <ShelfCard key={stub.id||i} stub={stub} done={done} locked={locked} because={because}
+            return <ReadRow key={stub.id||i} stub={stub} done={done} locked={locked} because={because}
               onOpen={()=>{ if(locked){ showPro('regions'); return; } Handoff.genArticle.set(stub);nav('gen-article');}}/>;
           };
           return(
@@ -329,7 +322,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             {learnIntro&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:4}}>Every piece here is written from your WineDNA: the bottles you've scanned, how you rated them and what you paid. Nobody else gets the same article.</div>}
             <div style={{...list,marginTop:8}}>
             {!unread.length&&(
-              <div style={{padding:'18px 16px',textAlign:'center',background:T.glass,borderRadius:14,border:`1px dashed ${T.line}`,gridColumn:'1 / -1'}}>
+              <div style={{padding:'10px 0 18px',gridColumn:'1 / -1'}}>
                 <span style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>{read.length?"You've read everything written for you so far. Scan or rate another bottle and more arrives.":"Nothing on your shelf yet. Scan a bottle and we'll have something for you by morning."}</span>
               </div>
             )}
@@ -342,7 +335,7 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             {libraryCount>0&&(
               <div role="button" data-testid="library-toggle" onClick={()=>setLibraryOpen(o=>!o)} style={{borderTop:`1px solid ${T.line}`,padding:'12px 0',display:'flex',alignItems:'center',gap:8,cursor:'pointer',gridColumn:'1 / -1'}}>
                 <Icon n="book" sz={15} col={T.mid}/>
-                <span style={{fontSize:14,fontWeight:600,color:T.mid,fontFamily:C.P,flex:1}}>Your library · {libraryCount} read</span>
+                <span style={{fontSize:14,color:T.mid,fontFamily:C.P,flex:1}}>Your library · {libraryCount} read</span>
                 <Icon n="chevron" sz={12} col={T.mid} style={{transform:libraryOpen?'rotate(-90deg)':'rotate(90deg)'}}/>
               </div>
             )}
@@ -368,44 +361,17 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         <div ref={secRefs.basics} style={{...zoneLabel,scrollMarginTop:56}}>Wine Basics</div>
         <div style={{...list,marginTop:6}}>
           <ShowMore items={topicsToShow} limit={4} noun="topics" render={topic=>{
-            const p=topicProgress(topic.id);
-            return(
-            <div key={topic.id} onClick={()=>startQuiz({mode:'practice',topicId:topic.id})}
-              style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`}}>
-              <div style={{width:42,height:42,borderRadius:12,background:_alpha(T.lift(topic.color),0.15),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${topic.color}25`}}>
-                <Icon n={topic.iconName||'book'} sz={20} col={T.lift(topic.color)}/>
-              </div>
-              <div style={{flex:1}}>
-                <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{topic.label}</div>
-                <div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>{topic.desc}</div>
-                {/* Past the core, the row says the level and what's waiting (BasicsBank): its bar is the depth being worked on. */}
-                {(()=>{ const b=BasicsBank.summary(topic.id);
-                  if(!b.has||!b.coreDone) return p.correct>0&&<QuizRowBar correct={p.correct} total={p.total} col={T.lift(topic.color)}/>;
-                  return <>
-                    <div data-testid={'basics-level-'+topic.id} style={{fontSize:13,fontWeight:700,color:T.lift(topic.color),fontFamily:C.P,marginTop:4}}>Level {b.level} of {b.top} · {b.left} more {b.left===1?'question':'questions'}</div>
-                    {b.working&&<QuizRowBar correct={b.first} total={b.need} col={T.lift(topic.color)}/>}
-                  </>; })()}
-              </div>
-              {(()=>{ const f=refreshers.find(r=>r.learn&&r.learn.next&&r.learn.next.quiz&&r.learn.next.quiz.topicId===topic.id); return f
-                ?<span style={{fontSize:13,fontWeight:700,color:T.amber,fontFamily:C.P,whiteSpace:'nowrap'}}>{f.fading} fading</span>
-                :<Icon n="chevron" sz={13} col={T.mid}/>; })()}
-            </div>
-            );
+            // One meter for a topic from its first question to its last: five levels (BasicsBank), the first being the core set.
+            const p=topicProgress(topic.id), b=BasicsBank.summary(topic.id), deep=b.has&&b.coreDone, core=p.total?p.correct/p.total:0;
+            const f=refreshers.find(r=>r.learn&&r.learn.next&&r.learn.next.quiz&&r.learn.next.quiz.topicId===topic.id);
+            return <LearnRow key={topic.id} testid="topic-row" title={topic.label} col={topic.color} onOpen={()=>startQuiz({mode:'practice',topicId:topic.id})}
+              segs={{n:b.has?b.top:1,val:deep?b.level+(b.working?Math.min(0.99,b.first/b.need):0):core}} lineId={deep?'basics-level-'+topic.id:undefined}
+              line={deep?`Level ${b.level} of ${b.top} · ${b.left} more ${b.left===1?'question':'questions'}`:p.correct>0?`${p.correct} of ${p.total} right to ${b.has?'finish level 1':'finish'}`:topic.desc}
+              right={f&&<span style={{fontSize:13,fontWeight:500,color:T.amber,fontFamily:C.P,whiteSpace:'nowrap'}}>{f.fading} fading</span>}/>;
           }}/>
           {doneTopics.length>0&&<CompletedToggle count={doneTopics.length} expanded={topicsExpanded} onToggle={()=>setTopicsExpanded(e=>!e)}/>}
-          {topicsExpanded&&doneTopics.map(topic=>(
-            <div key={topic.id} onClick={()=>startQuiz({mode:'practice',topicId:topic.id})}
-              style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`,opacity:0.7}}>
-              <div style={{width:42,height:42,borderRadius:12,background:_alpha(T.lift(topic.color),0.15),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${topic.color}25`}}>
-                <Icon n={topic.iconName||'book'} sz={20} col={T.lift(topic.color)}/>
-              </div>
-              <div style={{flex:1}}>
-                <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{topic.label}</div>
-                <div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>{topic.desc}</div>
-              </div>
-              <CompletedMark onReset={()=>resetProgress(topic.label,()=>QuizMastery.reset('topic:'+topic.id))}/>
-            </div>
-          ))}
+          {topicsExpanded&&doneTopics.map(topic=><LearnRow key={topic.id} dim title={topic.label} line="Every question answered · tap to practise" onOpen={()=>startQuiz({mode:'practice',topicId:topic.id})}
+            right={<CompletedMark onReset={()=>resetProgress(topic.label,()=>QuizMastery.reset('topic:'+topic.id))}/>}/>)}
           {/* Regions open from their first scan (5 free, then Pro), not only once WineDNA unlocks. */}
           {!(quizRegions.length>0||doneRegions.length>0||proRegions.length>0)&&(
             <div ref={secRefs.regions} style={{marginTop:14,scrollMarginTop:56,gridColumn:'1 / -1'}}>
@@ -421,48 +387,20 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
                   {learnIntro&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>One for each region you've scanned: its grapes, climate, rules and how to read its labels.</div>}
                 </div>
               )}
-              <ShowMore items={[...quizRegions.map(r=>({r})),...proRegions.map(r=>({r,pro:true}))]} limit={3} noun="regions" render={({r:region,pro})=>pro?(
-                <div key={region} onClick={()=>showPro('regions')} style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`}}>
-                  <RegionFlag region={region} locked/>
-                  <div style={{flex:1}}>
-                    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{region}</div>
-                    <div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>Unlock with Pro</div>
-                  </div>
-                  <ProBadge/>
-                </div>
-              ):(()=>{
-                const info=KNOWLEDGE.regions[region];
+              <ShowMore items={[...quizRegions.map(r=>({r})),...proRegions.map(r=>({r,pro:true}))]} limit={3} noun="regions" render={({r:region,pro})=>{
+                if(pro) return <LearnRow key={region} title={region} flag={<RegionFlag region={region} locked/>} line="Unlock with Pro" right={<ProBadge/>} onOpen={()=>showPro('regions')}/>;
                 // Progress only once the region's generated bank exists, so the count doesn't
-                // jump from the fallback's /6 to /15 when it arrives.
-                const p=RegionQuizBank.get(region)&&RegionQuizBank.progress(region);
-                const sub=p&&p.correct>0?`${p.correct} of ${p.total} answered`:'5 questions a round';
-                const fading=refreshers.find(r=>r.region===region);
-                return(
-                  <div key={region} onClick={()=>handleRegionTap(region)} style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`}}>
-                    <RegionFlag region={region}/>
-                    <div style={{flex:1}}>
-                      <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{region} quiz</div>
-                      <div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>{sub}</div>
-                      {p&&p.correct>0&&<QuizRowBar correct={p.correct} total={p.total} col={cr}/>}
-                    </div>
-                    {regionLoading===region
-                      ?<div style={{width:14,height:14,borderRadius:7,border:`2px solid ${T.line}`,borderTopColor:cr,animation:'storySpin .8s linear infinite'}}/>
-                      :fading?<span style={{fontSize:13,fontWeight:700,color:T.amber,fontFamily:C.P,whiteSpace:'nowrap'}}>{fading.fading} fading</span>
-                      :<Icon n="chevron" sz={13} col={T.mid}/>}
-                  </div>
-                );
-              })()}/>
+                // jump from the fallback's /6 to /15 when it arrives. A segment is a round of five.
+                const p=RegionQuizBank.get(region)&&RegionQuizBank.progress(region), on=p&&p.correct>0;
+                const fading=refreshers.find(r=>r.region===region), n=on?Math.max(1,Math.ceil(p.total/5)):0;
+                return <LearnRow key={region} testid="region-row" title={`${region} quiz`} flag={<RegionFlag region={region}/>} onOpen={()=>handleRegionTap(region)}
+                  segs={on?{n,val:n*p.correct/p.total}:null} line={on?`${p.correct} of ${p.total} answered`:'5 questions a round'}
+                  right={regionLoading===region?<div style={{width:14,height:14,borderRadius:7,border:`2px solid ${T.line}`,borderTopColor:cr,animation:'storySpin .8s linear infinite'}}/>
+                    :fading&&<span style={{fontSize:13,fontWeight:500,color:T.amber,fontFamily:C.P,whiteSpace:'nowrap'}}>{fading.fading} fading</span>}/>;
+              }}/>
               {doneRegions.length>0&&<CompletedToggle count={doneRegions.length} expanded={regionsExpanded} onToggle={()=>setRegionsExpanded(e=>!e)}/>}
-              {regionsExpanded&&doneRegions.map(region=>(
-                <div key={region} onClick={()=>handleRegionTap(region)} style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`,opacity:0.7}}>
-                  <RegionFlag region={region}/>
-                  <div style={{flex:1}}>
-                    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{region} quiz</div>
-                    <div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>Every question answered · tap to practise</div>
-                  </div>
-                  <CompletedMark onReset={()=>resetProgress(region,()=>RegionQuizBank.reset(region))}/>
-                </div>
-              ))}
+              {regionsExpanded&&doneRegions.map(region=><LearnRow key={region} dim title={`${region} quiz`} flag={<RegionFlag region={region}/>} line="Every question answered · tap to practise" onOpen={()=>handleRegionTap(region)}
+                right={<CompletedMark onReset={()=>resetProgress(region,()=>RegionQuizBank.reset(region))}/>}/>)}
             </>
           )}
         </div>
@@ -547,33 +485,21 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             // Four steps: reading it, then its three questions.
             const steps=1+p.total, got=(read?1:0)+p.correct;
             return(
-              <div key={g.id} onClick={()=>openGuide(g.id)} role="button" style={{padding:'12px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',borderTop:`1px solid ${T.line}`,opacity:done?0.75:1}}>
-                <div style={{width:42,height:42,borderRadius:12,background:T.crSoft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${_alpha(cr,0.4)}`}}><Icon n={g.iconName||'book'} sz={20} col={cr}/></div>
-                <div style={{flex:1,minWidth:0}}>
-                  <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:2}}>{Guides.group(g.group).label} · {g.readTime}</div>
-                  <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{g.title}</div>
-                  {got>0&&!done&&<div style={{fontSize:13,fontWeight:600,color:T.ink2,fontFamily:C.P,marginTop:3}}>{read?'Read':'Not read yet'} · {p.correct}/{p.total} questions</div>}
-                  {got>0&&!done&&<QuizRowBar correct={got} total={steps} col={cr}/>}
-                </div>
-                {done?<span style={{fontSize:14,fontWeight:700,color:T.green,fontFamily:C.P}}>✓</span>:<Icon n="chevron" sz={13} col={T.mid}/>}
-              </div>
+              <LearnRow key={g.id} testid="guide-row" dim={done} cap={`${Guides.group(g.group).label} · ${g.readTime}`} title={g.title} onOpen={()=>openGuide(g.id)}
+                segs={got>0&&!done?{n:steps,val:got}:null} line={got>0&&!done?`${read?'Read':'Not read yet'} · ${p.correct}/${p.total} questions`:null}
+                right={done&&<span style={{fontSize:14,color:T.green,fontFamily:C.P}}>✓</span>}/>
             );
           })}
         </div>
 
         <div ref={secRefs.progress} style={{...zoneLabel,scrollMarginTop:56}}>Your Mastery</div>
         {/* The header's ring has the figure; here, the one step that closes their biggest gap (KnowledgeMap.focus). */}
-        {knowledge.gap&&knowledge.gap.score<100&&<div role="button" data-testid="learn-start-here" onClick={()=>knowledge.gap.next&&knowledge.gap.next.grape?handleGrapeTap(knowledge.gap.next.grape):knowledge.gap.next?_openLearn({kind:'mastery',next:knowledge.gap.next},nav,showPro):(isPro?nav('mastery-map'):showPro('mastery-map'))}
-          style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,padding:'14px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer',marginTop:-6}}>
-          <div style={{width:42,height:42,borderRadius:12,background:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n="trophy" sz={19} col={T.ink}/></div>
-          <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>Start here</div>
-            <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{knowledge.gap.area&&knowledge.gap.area.id==='regions'&&<Flag region={knowledge.gap.label} size={16} style={{marginRight:6}}/>}{knowledge.gap.next?knowledge.gap.next.label:knowledge.gap.label}</div>
-            {knowledge.gap.why&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:2}}>{knowledge.gap.why}</div>}
-            {knowledge.gap.next&&knowledge.gap.next.grape===grapeLoading&&grapeLoading&&<div data-testid="start-here-status" style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:4}}>Preparing your {grapeLoading} quiz… the first time takes a few seconds.</div>}
-            {knowledge.gap.next&&knowledge.gap.next.grape===grapeError&&!grapeLoading&&<div data-testid="start-here-status" style={{fontSize:13,color:'#C0392B',fontFamily:C.P,marginTop:4}}>Couldn't load the {grapeError} quiz. Check your connection and tap again.</div>}
-          </div>
-          <Icon n="chevron" sz={13} col={T.mid}/>
+        {knowledge.gap&&knowledge.gap.score<100&&<div style={{borderTop:`1px solid ${T.line}`,paddingTop:18}}>
+          <PathStep testid="learn-start-here" kind="goal" first last n="" mark={<Icon n="trophy" sz={13} col={inkOn(T.green)}/>} label="Start here" cta="Start"
+            title={<>{knowledge.gap.area&&knowledge.gap.area.id==='regions'&&<Flag region={knowledge.gap.label} size={16} style={{marginRight:6}}/>}{knowledge.gap.next?knowledge.gap.next.label:knowledge.gap.label}</>} why={knowledge.gap.why}
+            onOpen={()=>knowledge.gap.next&&knowledge.gap.next.grape?handleGrapeTap(knowledge.gap.next.grape):knowledge.gap.next?_openLearn({kind:'mastery',next:knowledge.gap.next},nav,showPro):(isPro?nav('mastery-map'):showPro('mastery-map'))}/>
+          {knowledge.gap.next&&knowledge.gap.next.grape===grapeLoading&&grapeLoading&&<div data-testid="start-here-status" style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:6}}>Preparing your {grapeLoading} quiz… the first time takes a few seconds.</div>}
+          {knowledge.gap.next&&knowledge.gap.next.grape===grapeError&&!grapeLoading&&<div data-testid="start-here-status" style={{fontSize:13,color:T.tone.bad,fontFamily:C.P,marginTop:6}}>Couldn't load the {grapeError} quiz. Check your connection and tap again.</div>}
         </div>}
 
         <CoursesSection zoneLabel={zoneLabel} nav={nav} showPro={showPro} wines={wines}/>
@@ -587,23 +513,6 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
 /* One "Written for you" piece on the Learn shelf. Also the welcome slides' preview
    (flow-welcome.jsx), with no onOpen: not tappable, no chevron. */
-function ShelfCard({stub,done,locked,because,onOpen}){ const T=useTheme(), cr=T.lift(C.cr);
-  return(
-  <div onClick={onOpen}
-    style={{borderTop:`1px solid ${T.line}`,padding:done?'10px 0':'14px 0',display:'flex',alignItems:'center',gap:12,cursor:onOpen?'pointer':'default',opacity:done?0.75:1}}>
-    <div style={{width:done?36:44,height:done?36:44,borderRadius:12,background:T.crSoft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${_alpha(cr,0.4)}`}}>
-      <Icon n={stub.iconName||'read'} sz={done?17:20} col={cr}/>
-    </div>
-    <div style={{flex:1,minWidth:0}}>
-      {!done&&<div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:2}}>{stub.series?`${stub.series} series`:'Written for you'} · {stub.readTime}</div>}
-      <div style={{fontSize:done?15:16,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{stub.title}</div>
-      {!done&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:2}}>{stub.subtitle}</div>}
-      {!done&&<div style={{fontSize:13,fontWeight:600,color:cr,fontFamily:C.P,marginTop:4}}>{because}</div>}
-    </div>
-    {locked ? <ProBadge/> : done ? <span style={{fontSize:14,fontWeight:700,color:T.green,fontFamily:C.P}}>✓</span> : onOpen ? <Icon n="chevron" sz={13} col={T.mid}/> : null}
-  </div>
-  );
-}
 
 /* ── MASTERY (PRO) ──
    How rounded their wine knowledge is, from what they've read and passed (KnowledgeMap,

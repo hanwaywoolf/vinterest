@@ -456,27 +456,42 @@ function Finding({fig,col,title,body,foot,onOpen,testid,first,wide}){ const T=us
     </div>
   </div>;
 }
-/* ReadRow: a Written for you piece, led by why it's theirs. The art is their own bottle's rating
-   circle with its place's flag (the cover with a flag and a read time said nothing about them); then
-   the reason, the title, one line of what it covers, and the read time. */
-function ReadRow({stub,wine,because,locked,onOpen,first,col}){ const T=useTheme(), cr=col?T.lift(col):T.lift(C.cr);
-  const place=stub.slots&&(stub.slots.region||stub.slots.regionB), flag=place&&typeof Regions!=='undefined'?Regions.nameFlag(place):(wine&&typeof Regions!=='undefined'?Regions.wineFlag(wine):null);
-  const tap=!!onOpen;
+/* ReadRow: a Written for you piece, set like the rest of the app (Carey, 28 Dec 2026: the green disc, bold
+   title and colored reason read as the old look): what kind of piece and how long, the title large and
+   light, a line on what it covers, then the bottle it was written from as its evidence. */
+function ReadRow({stub,wine,because,locked,done,onOpen,first,col}){ const T=useTheme(), cr=col?T.lift(col):T.lift(C.cr);
+  const s=stub.slots||{}, place=s.region||s.regionB, flag=typeof Regions==='undefined'?null:wine?Regions.wineFlag(wine):place?Regions.nameFlag(place):null; // the bottle's own flag: it sits beside its name
+  const kind=stub.series?`${stub.series} series`:/^From .+ to /.test(stub.title||'')?'Side by side':s.grape?'Grape':s.region?'Region':s.style?'Try next':s.descriptor?'Flavor':s.trait?'Your taste':s.conceptLabel?'Worth knowing':'For you';
+  const tap=!!onOpen, cap={fontSize:12,fontWeight:600,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'};
   return <div role={tap?'button':undefined} tabIndex={tap?0:undefined} data-testid="shelf-row" onClick={onOpen}
     onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }):undefined}
-    style={{display:'flex',gap:14,padding:first?'2px 0 13px':'13px 0',borderTop:first?'none':`1px solid ${T.line}`,cursor:tap?'pointer':'default',minWidth:0}}>
-    <div style={{position:'relative',width:48,height:46,flexShrink:0}}>
-      {wine&&wine.rating>0?<RatingDot n={wine.rating} size={44}/>
-        :<div aria-hidden="true" style={{width:44,height:44,borderRadius:22,border:`1.5px solid ${_alpha(cr,0.6)}`,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box'}}><Icon n={stub.iconName||'read'} sz={18} col={cr}/></div>}
-      {/* The flag sits in front of the circle, at its lower right, never tucked under it. */}
-      {flag&&<span aria-hidden="true" className="vflag" style={{position:'absolute',right:-4,bottom:-4,zIndex:42,fontSize:'18px',lineHeight:1,filter:'drop-shadow(0 0 2px rgba(0,0,0,0.55))'}}>{flag}</span>}
+    style={{padding:done?'12px 0':first?'4px 0 18px':'18px 0',borderTop:first?'none':`1px solid ${T.line}`,cursor:tap?'pointer':'default',minWidth:0,opacity:done?0.75:1}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10}}>
+      <span style={{...cap,color:done?T.mid:cr}}>{kind}</span>{locked?<ProBadge/>:done?<Icon n="check" sz={14} col={T.green}/>:<span style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{stub.readTime}</span>}
     </div>
-    <div style={{flex:1,minWidth:0}}>
-      <div style={{fontSize:13,fontWeight:500,color:cr,fontFamily:C.P,lineHeight:1.3}}>{because}</div>
-      <div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22,marginTop:2}}>{stub.title}</div>
-      {stub.series&&<div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase',marginTop:3}}>{stub.series} series</div>}
-      {stub.subtitle&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:3,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{stub.subtitle}</div>}
-    </div>
-    <div style={{flexShrink:0,paddingTop:1}}>{locked?<ProBadge/>:<span style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{stub.readTime}</span>}</div>
+    <div style={{fontSize:done?18:24,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.18,letterSpacing:'-0.01em',marginTop:4}}>{stub.title}</div>
+    {!done&&stub.subtitle&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{stub.subtitle}</div>}
+    {!done&&because&&<div style={{display:'flex',alignItems:'center',gap:10,marginTop:11,minWidth:0}}>
+      {wine&&wine.rating>0&&<RatingDot n={wine.rating} size={28}/>}
+      <span style={{flex:1,minWidth:0,fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4}}>{flag&&<span aria-hidden="true" className="vflag" style={{marginRight:6}}>{flag}</span>}{because}</span></div>}
+  </div>;
+}
+/* SegMeter: progress in the steps it is really made of (levels, rounds, chapters), drawn as WineDNA's
+   scale is: full ones soft, the one being worked on lit and filled as far as they've got. */
+function SegMeter({n,val,col}){ const T=useTheme(), c=T.lift(col), v=Math.max(0,Math.min(n,val||0)), at=Math.floor(v), full=v>=n;
+  return <div aria-hidden="true" data-testid="seg-meter" style={{display:'flex',gap:n>8?3:4}}>{Array.from({length:n},(_,i)=>{ const f=i<at?1:i===at?v-at:0;
+    return <div key={i} style={{flex:1,height:5,background:T.dark?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.09)'}}><div data-grow="1" style={{height:'100%',width:`${Math.round(f*100)}%`,background:i<at&&!full?_alpha(c,0.55):c,boxShadow:i===at&&f>0&&T.dark?`0 0 8px ${_alpha(c,0.7)}`:'none'}}/></div>; })}</div>;
+}
+/* LearnRow: a set to study on Learn (a topic, a region, a guide, a course), one row for all of them: the
+   title large and light, what's owed or its state on the right, its meter, then one line under it. */
+function LearnRow({title,flag,cap,right,segs,line,lineId,col,dim,onOpen,testid,first}){ const T=useTheme();
+  return <div data-testid={testid} role="button" tabIndex={0} onClick={onOpen} onKeyDown={e=>{ if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); onOpen(); } }}
+    style={{padding:'16px 0',borderTop:first?'none':`1px solid ${T.line}`,cursor:'pointer',opacity:dim?0.7:1,minWidth:0}}>
+    {cap&&<div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:3}}>{cap}</div>}
+    <div style={{display:'flex',alignItems:'center',gap:12}}>
+      {flag}<div style={{flex:1,minWidth:0,fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.2,letterSpacing:'-0.01em'}}>{title}</div>
+      <div style={{flexShrink:0,display:'flex',alignItems:'center'}}>{right||<Icon n="chevron" sz={13} col={T.mid}/>}</div></div>
+    {segs&&segs.n>0&&<div style={{marginTop:11}}><SegMeter n={segs.n} val={segs.val} col={col||C.cr}/></div>}
+    {line&&<div data-testid={lineId} style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:segs&&segs.n>0?8:3}}>{line}</div>}
   </div>;
 }

@@ -111,7 +111,7 @@ test('a region completes only when every question is answered correctly, then co
 
   await page.goto(`${BASE}/?demo=1#learn`);
   await expect(root(page).getByText(`${region} quiz`, { exact: true })).toHaveCount(0); // collapsed by default
-  await root(page).getByText(/^1 completed — show$/).last().click();
+  await root(page).getByText(/^Show 1 completed$/).last().click();
   await expect(root(page).getByText(`${region} quiz`, { exact: true })).toHaveCount(1);
   await root(page).getByText('Reset', { exact: true }).last().click();
   await expect(root(page).getByText(`${region} quiz`, { exact: true })).toHaveCount(1);
@@ -144,10 +144,10 @@ test('a Wine Basics topic draws from 16 questions, easy first, and completes onc
   await expect(root(page)).toContainText(/All \d+ questions answered correctly/);
 
   await page.goto(`${BASE}/?demo=1#learn`);
-  await root(page).getByText(/^1 completed — show$/).first().click();
+  await root(page).getByText(/^Show 1 completed$/).first().click();
   await expect(root(page).getByText(label, { exact: true })).toHaveCount(1);
   await root(page).getByText('Reset', { exact: true }).first().click();
-  await expect(root(page).getByText(/completed — show$/)).toHaveCount(0);
+  await expect(root(page).getByText(/completed$/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

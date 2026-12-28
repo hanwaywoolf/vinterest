@@ -809,11 +809,13 @@ function WineDNAScreen({nav,back,showPro}){
         {/* ── Explore Next: styles to try, ranked from this type's WineDNA (ExploreNext, pwa-content-engine.js) ── */}
         {t.explore.picks.length>0&&!collapsed.explore&&(
           <div data-testid="explore-card">
-            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginBottom:6,lineHeight:1.5}}>{more?`Styles that share your ${tLabel} DNA but take you somewhere new. Tap one to learn what it's like and how to find it.`:`Styles to try next, picked from your ${tLabel}.`}</div>
+            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginBottom:6,lineHeight:1.5}}>{more?`Close to the ${tLabel} you love, with something new in each. Tap one to learn what it's like and how to find it.`:`Styles to try next, picked from your ${tLabel}.`}</div>
             {/* A row a style, led by its flag (Carey, 26 Dec 2026: the boxed cards on a shelf hid all but one): what it
                 shares with their wines in green, what's new in the type's colour, then the reason. Three show at first. */}
+            {/* Every pick says the same three things (Carey, 28 Dec 2026: only the first had its reason): what it shares, with
+                one of their own bottles that shows it (a different one each where they have it), and what's new. */}
             <div data-testid="explore-shelf">
-              <ShowMore items={t.explore.picks} limit={3} noun="styles" render={(p,i)=>(
+              <ShowMore items={t.explore.picks} limit={3} noun="styles" render={(p,i)=>{ const name=w=>WineDNA.shownName(w), taken=t.explore.picks.slice(0,i).reduce((u,q)=>{ const w=(q.exs||[]).find(x=>!u.includes(name(x))); return w?[...u,name(w)]:u; },[]), ex=(p.exs||[]).find(x=>!taken.includes(name(x)))||p.ex; return (
                 <div key={p.style.id} data-testid="explore-pick" role="button" tabIndex={0}
                   onClick={()=>{ExploreNext.markOpened(p.style.id);Handoff.styleExplore.set({id:p.style.id,typeKey:t.key,label:t.label});nav('style-explore');}}
                   style={{display:'flex',gap:14,padding:i?'14px 0':'6px 0 14px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer',minWidth:0}}>
@@ -823,13 +825,12 @@ function WineDNAScreen({nav,back,showPro}){
                   </div>
                   <div style={{flex:1,minWidth:0}}>
                     <div style={{fontSize:12,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:i===0?T.lift(t.col):T.mid,fontFamily:C.P}}>{i===0?'Top pick · ':''}{p.style.country}</div>
-                    <div style={{fontSize:i===0?20:17,fontWeight:i===0?300:500,color:T.ink,fontFamily:C.P,lineHeight:1.2,marginTop:2}}>{p.style.name}</div>
-                    {p.shares&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4,marginTop:5}}><span style={{color:T.green,fontWeight:500}}>Like yours:</span> {p.shares}</div>}
+                    <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.2,marginTop:2}}>{p.style.name}</div>
+                    {p.shares&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4,marginTop:5}}><span style={{color:T.green,fontWeight:500}}>Like yours:</span> {p.shares}{ex?`, as in ${name(ex)}, which you rated ${ex.rating}`:''}</div>}
                     <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4,marginTop:2}}><span style={{color:T.lift(t.col),fontWeight:500}}>New:</span> {p.style.adds}</div>
-                    {more&&i===0&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:6,display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{p.why}</div>}
                   </div>
                   <Icon n="chevron" sz={13} col={T.mid} style={{marginTop:8,flexShrink:0}}/>
-                </div>)}/>
+                </div>); }}/>
             </div>
             {t.explore.explored.length>0&&(
               <div style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${T.line}`}}>

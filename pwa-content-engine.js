@@ -485,7 +485,7 @@ const ExploreNext = {
     const sharedAxis=(notable.length?notable:diffs).sort((a,b)=>a.d-b.d)[0];
     const shares=sharedAxis?this.AXES[sharedAxis.k][this._level(sharedAxis.u)]:null;
     // The user's best-rated bottle that actually shows the shared trait, as a concrete example.
-    const ex=sharedAxis&&[...dna.wines].filter(w=>w.rating>0&&typeof w[sharedAxis.k]==='number'&&this._level(w[sharedAxis.k])===this._level(sharedAxis.u)).sort((a,b)=>b.rating-a.rating)[0];
+    const exs=!sharedAxis?[]:[...dna.wines].filter(w=>w.rating>0&&typeof w[sharedAxis.k]==='number'&&this._level(w[sharedAxis.k])===this._level(sharedAxis.u)).sort((a,b)=>b.rating-a.rating).slice(0,8), ex=exs[0];
     const has=(list,val)=>list.some(x=>x.includes(val)||val.includes(x));
     const bridge=(style.bridge.grapes||[]).find(g=>has(dna.topGrapes,g))||(style.bridge.regions||[]).find(r=>has(dna.topRegions,r))||null;
     const low=style.grapes.some(g=>dna.lowGrapes.has(g.toLowerCase())||dna.lowGrapes.has(String(WineDNA.grape(g)||g).toLowerCase()))||(style.match||[]).some(m=>[...dna.lowRegions].some(r=>r.includes(m)));
@@ -500,7 +500,7 @@ const ExploreNext = {
     // For the style's own page: the bottle of theirs it follows from, and the style beside the
     // wines they rate best, trait by trait ({k, you, it}).
     const side=axes.map(k=>({k,you:dna.avg[k],it:style.profile[k]}));
-    return {style,score,low,shares,sharedKey:sharedAxis?sharedAxis.k:null,ex:ex||null,side,bridge:bridge&&this._cap(bridge),why};
+    return {style,score,low,shares,sharedKey:sharedAxis?sharedAxis.k:null,ex:ex||null,exs,side,bridge:bridge&&this._cap(bridge),why};
   },
   /* "Explore Next is ready": the moment a wine type reaches READY_AT wines and has picks to
      show, celebrated once per type in WineDNA. (It replaced "WineDNA unlocked", which marked a

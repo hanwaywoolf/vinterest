@@ -4,23 +4,19 @@ function openCourse(country,nav,ch){ Handoff.course.set({country,ch:ch||null}); 
 /* Learn's section: the courses that suit them first, then the exams. */
 function CoursesSection({zoneLabel,nav,showPro,wines}){ const T=useTheme();
   const list=React.useMemo(()=>Courses.list(wines),[wines]), exams=Exams.list(), now=Date.now();
-  const row=(key,testid,art,title,sub,right,go,i)=><div key={key} data-testid={testid} role="button" onClick={go} style={{display:'flex',alignItems:'center',gap:12,padding:'13px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-    <div style={{width:34,textAlign:'center',flexShrink:0}}>{art}</div>
-    <div style={{flex:1,minWidth:0}}><div style={{fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P}}>{title}</div><div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:1}}>{sub}</div></div>
-    {right||<Icon n="chevron" sz={13} col={T.mid}/>}
-  </div>;
   const done=<Icon n="check" sz={16} col={T.green}/>;
   return <>
     <div style={zoneLabel}>Courses</div>
     <div data-testid="courses" style={{borderTop:`1px solid ${T.line}`,paddingTop:2,marginTop:-6}}>
-      <ShowMore items={list} limit={3} render={(c,i)=>row(c.country,'course-row',<Flag country={c.country} size={24}/>,c.country,
-        c.started||c.complete?`${c.done} of ${c.total} chapters done`:`${c.total} chapters${c.had?` · ${c.had} of your bottles`:''}`,c.complete?done:null,()=>openCourse(c.country,nav),i)}/>
+      <ShowMore items={list} limit={3} render={(c,i)=><LearnRow key={c.country} testid="course-row" first={!i} title={c.country} flag={<Flag country={c.country} size={26}/>} onOpen={()=>openCourse(c.country,nav)}
+        segs={c.started&&!c.complete?{n:c.total,val:c.done}:null} right={c.complete&&done}
+        line={c.started||c.complete?`${c.done} of ${c.total} chapters done`:`${c.total} chapters${c.had?` · ${c.had} of your bottles`:''}`}/>}/>
     </div>
     <div style={zoneLabel}>Exams</div>
     <div data-testid="exams" style={{borderTop:`1px solid ${T.line}`,paddingTop:2,marginTop:-6}}>
-      <ShowMore items={exams} limit={3} render={(x,i)=>row(x.id,'exam-row',x.kind==='country'?<Flag country={x.country} size={24}/>:<Icon n="trophy" sz={20} col={x.passed?T.green:T.mid}/>,x.title,
-        x.passed?`Passed · best ${x.best} of ${x.n}`:x.waits>now?`Best ${x.best} of ${x.n} · try again tomorrow`:`${x.n} questions · ${Math.round(x.secs/60)} minutes${x.tries?` · best ${x.best}`:''}`,
-        x.passed?done:!Entitlement.isPro()?<ProBadge/>:null,()=>{ if(!x.passed&&!Entitlement.isPro()) return showPro('exams'); Handoff.exam.set(x.id); nav('exam'); },i)}/>
+      <ShowMore items={exams} limit={3} render={(x,i)=><LearnRow key={x.id} testid="exam-row" first={!i} title={x.title} flag={x.kind==='country'?<Flag country={x.country} size={26}/>:null} right={x.passed?done:!Entitlement.isPro()&&<ProBadge/>}
+        onOpen={()=>{ if(!x.passed&&!Entitlement.isPro()) return showPro('exams'); Handoff.exam.set(x.id); nav('exam'); }}
+        line={x.passed?`Passed · best ${x.best} of ${x.n}`:x.waits>now?`Best ${x.best} of ${x.n} · try again tomorrow`:`${x.n} questions · ${Math.round(x.secs/60)} minutes${x.tries?` · best ${x.best}`:''}`}/>}/>
     </div>
   </>;
 }

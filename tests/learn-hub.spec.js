@@ -18,7 +18,7 @@ test('sections are short, basics follow the wine types, read pieces go to the li
   const root = page.locator('#root');
 
   // Every section is one tap away.
-  for (const chip of ['For you', 'Basics', 'Grapes', 'Skills', 'Mastery']) await expect(root.getByRole('button', { name: new RegExp('^' + chip) })).toBeVisible();
+  for (const chip of ['For you', 'Basics', 'Grapes', 'Skills', 'Mastery']) await expect(root.getByTestId('learn-chips').getByRole('button', { name: new RegExp('^' + chip) })).toBeVisible();
 
   // Four unread, as rows led by why each is theirs: three showing and one behind Show more. Two read: in the closed library.
   await expect(page.getByTestId('written-shelf').getByTestId('shelf-row')).toHaveCount(3);
