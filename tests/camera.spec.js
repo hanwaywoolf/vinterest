@@ -144,6 +144,15 @@ test('the camera starts on the main lens: 2 on an iPhone that counts the ultra-w
     ScanFlow.cameraZoom({}, 'Back Camera'),
   ]);
   expect(z).toEqual([2, 2, 1, 1, 1, null]);
+  // A page or a shelf pulls back where the camera can go wider, so the phone needn't be held far off the table.
+  const wide = await page.evaluate(() => [
+    ScanFlow.cameraZoom({ zoom: { min: 1, max: 123 } }, 'Back Triple Camera', 'list'),
+    ScanFlow.cameraZoom({ zoom: { min: 0.5, max: 15 } }, 'camera2 0, facing back', 'list'),
+    ScanFlow.cameraZoom({ zoom: { min: 0.5, max: 15 } }, 'camera2 0, facing back', 'shelf'),
+    ScanFlow.cameraZoom({ zoom: { min: 1, max: 8 } }, 'camera2 0, facing back', 'list'),
+    ScanFlow.cameraZoom({ zoom: { min: 0.5, max: 15 } }, 'camera2 0, facing back', 'bottle'),
+  ]);
+  expect(wide).toEqual([1.4, 0.7, 0.7, 1, 1]);
 });
 
 test('the iPhone camera is asked for zoom 2, the main lens', async ({ context, page }) => {

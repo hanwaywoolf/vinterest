@@ -21,7 +21,7 @@ async function quizThenBackToLearn(page) {
   await root(page).getByText(label, { exact: true }).click();
   for (let i = 0; i < 5; i++) {
     await root(page).locator('span:not(.vflag)', { hasText: /\S{3,}/ }).filter({ hasNotText: /^[A-D✓✗]$/ }).nth(1).click();
-    const next = root(page).getByText(/^(Next Question|See Results) →$/);
+    const next = root(page).getByText(/^(Next Question|See Results)$/);
     const last = /^see results/i.test(await next.innerText()); // the button is the app's own Btn, drawn in capitals
     await next.click();
     if (last) break;

@@ -34,14 +34,18 @@ const ScanFlow = {
      widest zoom, so taking the minimum opened on 0.5x and the label sat small in the frame. Zoom 1
      where the camera counts the main lens as 1 (min under 1), the main lens's 2 where it counts the
      ultra-wide as 1, else the widest (some Android phones open on a 2x telephoto). */
-  cameraZoom(caps,label){
+  /* `mode` list or shelf pulls back to WIDE_ZOOM (0.7) of the main lens where the camera can go wider
+     (Carey, 28 Dec 2026: a whole page needed the phone held well back from the table, which looks odd
+     in a restaurant): at 0.7 a page fills the frame from about a forearm away, and the main lens's
+     detail is mostly kept, where the full ultra-wide bends and softens small print. */
+  WIDE_ZOOM:0.7,
+  cameraZoom(caps,label,mode){
     const z=caps&&caps.zoom;
     if(!z||typeof z.min!=='number') return null;
     const max=typeof z.max==='number'?z.max:z.min;
     const clamp=(v)=>Math.min(max,Math.max(z.min,v));
-    if(z.min<1) return clamp(1);
-    if(/triple|dual wide/i.test(String(label||''))) return clamp(2);
-    return z.min;
+    const main=z.min<1?clamp(1):/triple|dual wide/i.test(String(label||''))?clamp(2):z.min;
+    return mode==='list'||mode==='shelf'?clamp(main*this.WIDE_ZOOM):main;
   },
   /* The part of the camera's picture inside the red frame, in the picture's own pixels. The preview
      fills the screen with object-fit: cover, so it's scaled up and cut at two edges; the frame is a

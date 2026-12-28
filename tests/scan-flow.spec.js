@@ -412,7 +412,7 @@ test('WineDNA "See all" opens My Wines on that type, sorted by rating', async ({
   await page.goto(`${BASE}/?demo=1#profile`);
   const whiteName = await page.evaluate(() => WineHistory.getAll().find((w) => w.type === 'white').name);
   const root = page.locator('#root');
-  await root.getByText('See all →').first().click();
+  await root.getByText('See all').first().click();
   await expect(root).toContainText('My Wines');
   await expect(root).not.toContainText(whiteName);
 });
@@ -948,11 +948,11 @@ test('a list scan the server refuses says why: sign in, Pro, or (only for an unr
   await context.route('**/claude', (route) => route.fulfill({ status: answer.status, contentType: 'application/json', body: JSON.stringify(answer.body) }));
   const root = page.locator('#root');
   let n = 0;
-  const scanList = async () => {
+  const scanList = async (stays) => {
     await page.goto(`${BASE}/?demo=1&n=${++n}#camera`);
     await page.getByTestId('scan-mode-list').click();
     await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
-    await expect(root).toContainText('Wine List Results');
+    if (!stays) await expect(root).toContainText('Wine List Results');
   };
   await scanList();
   await expect(root).toContainText('Sign in to scan wine lists');
@@ -965,8 +965,18 @@ test('a list scan the server refuses says why: sign in, Pro, or (only for an unr
   await expect(root).toContainText('Wine list scanning is part of Pro');
 
   answer = { status: 200, body: { text: 'Sorry, I can\'t see a wine list here.' } };
-  await scanList();
-  await expect(root).toContainText('List not detected');
+  // A page that couldn't be read stays on the camera, with ways on and out that work (it once left
+  // people on a screen they had to force quit).
+  await scanList(true);
+  await expect(page.getByTestId('scan-failed')).toContainText('List not detected');
+  await page.getByTestId('scan-retry').click();
+  await expect(page.getByTestId('scan-failed')).toHaveCount(0);
+  await expect(page.getByTestId('scan-mode-list')).toBeVisible(); // the camera again, still on List
+  await expect(page.getByTestId('scan-caption')).toContainText(/list|page/i);
+  await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByTestId('scan-failed')).toBeVisible();
+  await root.getByText('Close', { exact: true }).click();
+  await expect(page).toHaveURL(/#home$/);
 });
 
 const CHAMPAGNE = {

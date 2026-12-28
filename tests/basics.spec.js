@@ -103,7 +103,7 @@ test('Learn keeps a finished topic in the list with its level, and a round plays
     expect(q).toMatch(/^Depth 2 rosé question \d+\?$/);
     const right = BANK[TOPIC].find((x) => x.q === q).opts[0];
     await root(page).getByText(right, { exact: true }).first().click();
-    await root(page).getByText(/^(Next Question|See Results) →$/).click();
+    await root(page).getByText(/^(Next Question|See Results)$/).click();
   }
   const card = page.getByTestId('basics-deep');
   await expect(card).toContainText('Level 1 of 5 · Basics');
@@ -117,7 +117,7 @@ test('Learn keeps a finished topic in the list with its level, and a round plays
     const q = (await root(page).locator('div', { hasText: /\?$/ }).last().innerText()).trim();
     const right = BANK[TOPIC].find((x) => x.q === q).opts[0];
     await root(page).getByText(right, { exact: true }).first().click();
-    await root(page).getByText(/^(Next Question|See Results) →$/).click();
+    await root(page).getByText(/^(Next Question|See Results)$/).click();
   }
   await expect(page.getByTestId('milestone-moment')).toContainText('Beyond the basics passed');
   await expect(page.getByTestId('basics-deep')).toContainText('Level 2 of 5 · Beyond the basics');

@@ -134,13 +134,18 @@ const LearnNext = {
     more=more||{}; const out=[], steps=(path&&path.steps)||[], n=(path&&path.waiting)||0;
     const rate=steps.find(x=>x.kind==='rate'&&x.wine), fade=steps.find(x=>/^refresh:/.test(x.key));
     const quiz=steps.find(x=>x.kind==='quiz'&&x!==fade), read=steps.find(x=>x.kind==='read'), first=steps.find(x=>x.kind==='scan'||(x.kind==='rate'&&!x.wine));
-    if(rate) out.push({key:'rate',head:`${this._num(Math.min(n,10))} bottle${n===1?'':'s'} to rate.`,sub:rate.title,step:rate});
+    // Each line names the thing itself (the bottle, the quiz, the piece, the style), never "a quiz" or
+    // "something to read": the detail under it is the reason, not the name said a second time.
+    const subj=t=>String(t||'').replace(/^(take|start|finish|refresh)\s+(the\s+|your\s+)?/i,'').replace(/\s+quiz$/i,'').trim();
+    const readOf=st=>[st.meta&&String(st.meta),st.why].filter(Boolean).join(' · ');
+    if(rate) out.push(n===1?{key:'rate',head:`Rate ${rate.title}.`,sub:rate.why,step:rate}
+      :{key:'rate',head:`${this._num(Math.min(n,10))} bottles to rate.`,sub:`Start with ${rate.title}`,step:rate});
     if(fade) out.push({key:'refresh',head:`${fade.key.slice(8)} is slipping.`,sub:fade.why||'A quick refresher brings it back.',step:fade});
     if(first) out.push({key:'start',head:first.kind==='scan'?'It starts with one bottle.':'A few ratings unlock your match.',sub:first.title,step:first});
-    if(quiz) out.push({key:'quiz',head:'A quick quiz is next.',sub:quiz.title,step:quiz});
-    if(read) out.push({key:'read',head:'Something to read, written for you.',sub:read.title,step:read});
-    if(more.script&&more.type) out.push({key:'script',head:'Your sommelier script has been updated.',sub:`Rewritten from your latest ${more.type.noun} ratings.`,go:{dna:more.type.key,section:'scripts'}});
-    if(more.pick&&more.pick.style) out.push({key:'try',head:'Recommended next for you.',sub:more.pick.style.name||more.pick.style.title||'',go:{style:more.pick}});
+    if(quiz){ const q=subj(quiz.title); out.push({key:'quiz',head:q?`Your ${q} quiz is next.`:'A quick quiz is next.',sub:quiz.why||'Five questions',step:quiz}); }
+    if(read) out.push({key:'read',head:`${String(read.title).replace(/[.\s]+$/,'')}.`,sub:`Written for you${readOf(read)?' · '+readOf(read):''}`,step:read});
+    if(more.script&&more.type) out.push({key:'script',head:`Your ${more.type.one} sommelier script is updated.`,sub:`Rewritten from your latest ${more.type.noun} ratings`,go:{dna:more.type.key,section:'scripts'}});
+    if(more.pick&&more.pick.style) out.push({key:'try',head:`Try ${more.pick.style.name} next.`,sub:more.pick.shares?`It has the ${String(more.pick.shares).replace(/^(a |an )/,'')} you go for`:`Recommended from your ${more.type?more.type.noun:'wines'}`,go:{style:more.pick}});
     if(!out.length) out.push({key:'done',head:(path&&path.headline)||'You\'re all caught up.',sub:''});
     return out.slice(0,this.PROMPTS_MAX);
   },

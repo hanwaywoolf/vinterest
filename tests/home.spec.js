@@ -206,7 +206,7 @@ test('Home is a path: a sentence, where they stand, numbered steps to the next l
   await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP', vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1' });
   await page.goto(`${BASE}/#home`);
   // The sentence says what's waiting; the card says where they stand.
-  await expect(page.getByTestId('home-headline')).toContainText('One bottle to rate');
+  await expect(page.getByTestId('home-headline')).toContainText('Rate Nueva 2018');
   await expect(page.getByTestId('home-level')).toContainText('XP');
   await expect(page.getByTestId('home-level')).toContainText('Wine knowledge');
   // The path: the bottle to rate first, numbered, then quizzes and reads, ending on the next level.
@@ -242,8 +242,12 @@ test('Home\'s headline turns through things to do, typed out, each a tap into th
   await page.goto(`${BASE}/#home`);
   const head = page.getByTestId('home-headline');
   // The first line types itself out, then its detail shows.
-  await expect(head.locator('h2')).toHaveText('One bottle to rate.');
-  await expect(page.getByTestId('home-prompt-sub')).toContainText('Nueva');
+  await expect(head.locator('h2')).toHaveText('Rate Nueva 2018.');
+  await expect(page.getByTestId('home-prompt-sub')).not.toBeEmpty();
+  // Every line names its own subject: never "a quick quiz" or "something to read".
+  const heads = await page.getByTestId('home-prompt-ticks').locator('[role=button]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  expect(heads.join(' ')).not.toMatch(/A quick quiz|Something to read|Recommended next for you/);
+  expect(await head.locator('svg[data-arrow]').count()).toBe(1); // the app's own arrow, not a typed one
   // Three to five of them, and it moves on by itself.
   const ticks = page.getByTestId('home-prompt-ticks').locator('[role=button]');
   const n = await ticks.count();

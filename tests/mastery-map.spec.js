@@ -223,7 +223,7 @@ test('a quiz round that completes a region marks the milestone on its result', a
   await page.goto(`${BASE}/#quiz`);
   for (let i = 0; i < 5; i++) {
     await root(page).getByText('Right', { exact: true }).first().click();
-    await root(page).getByText(/^(Next Question|See Results) →$/).click();
+    await root(page).getByText(/^(Next Question|See Results)$/).click();
   }
   await expect(page.getByTestId('milestone-moment')).toContainText('Your first region studied');
   await page.waitForTimeout(600);
@@ -295,7 +295,7 @@ test('the grape cluster on Mastery: labelled berries, a tap opens the grape page
   const prog = page.getByTestId('grape-progress');
   await expect(prog).toContainText('Confident · 70%');
   await expect(prog).toContainText("You've had 4 bottles of it; your best was Gran Reserva 904 (95)");
-  await expect(prog).toContainText('Take the Tempranillo quiz →');
+  await expect(prog).toContainText('Take the Tempranillo quiz');
   for (const t of ['Northern Spain, most likely Rioja', 'Ribera del Duero', 'Toro', 'In the winery', 'American oak']) await expect(root(page)).toContainText(t);
   await page.screenshot({ path: path.join(info.project.outputDir, 'grape-page.png') });
   await root(page).getByText('In the winery').scrollIntoViewIfNeeded();

@@ -571,7 +571,7 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
   // this week's limit, can't reach it) is never the photo's fault, so only a list Claude couldn't
   // read says to reframe the page.
   const failure=(()=>{
-    const retry={cta:'Try Again',icon:'camera',act:()=>nav('camera')};
+    const retry={cta:'Try Again',icon:'camera',act:()=>{ Handoff.cameraMode.set(data.shelf?'shelf':'list'); nav('camera'); }};
     if(shelf){
       if(data.code==='fair_use'||data.code==='rate_limited') return {title:'Shelf scanning is paused for now',body:data.reason,...retry};
       if(/reach the wine-ID service/.test(data.reason||'')) return {title:'Couldn’t reach Vinterest',body:'Check your connection, then try again.',...retry};
@@ -688,15 +688,12 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
       </div>
 
       {isDemo&&(
-        <div style={{background:'#FFF3CD',borderBottom:'1px solid #FFE082',padding:'10px 16px',display:'flex',alignItems:'flex-start',gap:10,flexShrink:0}}>
-          <span style={{fontSize:19,flexShrink:0}}>⚠️</span>
-          <div style={{flex:1}}>
-            <div style={{fontSize:16,fontWeight:600,color:'#7A5200',fontFamily:C.P}}>{failure.title}</div>
-            {failure.body&&<div style={{fontSize:14,color:'#7A5200',fontFamily:C.P,marginTop:2,lineHeight:1.45}}>{failure.body}</div>}
-            <div onClick={failure.act} style={{marginTop:6,display:'inline-flex',alignItems:'center',gap:5,padding:'6px 14px',borderRadius:20,background:'#8B1A2F',cursor:'pointer'}}>
-              <Icon n={failure.icon} sz={12} col="#fff"/>
-              <span style={{fontSize:15,fontWeight:700,color:'#fff',fontFamily:C.P}}>{failure.cta}</span>
-            </div>
+        <div data-testid="list-failed" style={{borderBottom:`1px solid ${T.line}`,borderLeft:`3px solid ${T.amber}`,padding:'16px 16px 18px',flexShrink:0}}>
+          <div style={{fontSize:'24px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.2}}>{failure.title}</div>
+          {failure.body&&<div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginTop:6,lineHeight:1.45}}>{failure.body}</div>}
+          <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>
+            <Btn primary small onClick={failure.act}>{failure.cta}</Btn>
+            <Btn small onClick={()=>nav('home')}>Close</Btn>
           </div>
         </div>
       )}

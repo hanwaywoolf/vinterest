@@ -219,8 +219,10 @@ function HomePrompts({items,onOpen}){ const T=useTheme();
   },[n,i,live,keys]);
   const done=n>=cur.head.length, can=!!(cur.step||cur.go);
   return <div data-testid="home-headline" data-prompt={cur.key} role={can?'button':undefined} tabIndex={can?0:undefined} onClick={can?()=>onOpen(cur):undefined} style={{cursor:can?'pointer':'default'}}>
-    <h2 aria-label={cur.head} style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',minHeight:'2.2em'}}>{cur.head.slice(0,n)}{live&&!done&&<span aria-hidden="true" style={{display:'inline-block',width:2,height:'0.9em',marginLeft:3,background:T.lift(C.cr),verticalAlign:'-0.08em'}}/>}</h2>
-    <div data-testid="home-prompt-sub" style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8,lineHeight:1.4,minHeight:'1.4em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',opacity:done?1:0,transition:'opacity .25s'}}>{cur.sub}{can&&cur.sub?' →':''}</div>
+    <h2 aria-label={cur.head} style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',minHeight:'2.2em',display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{cur.head.slice(0,n)}{live&&!done&&<span aria-hidden="true" style={{display:'inline-block',width:2,height:'0.9em',marginLeft:3,background:T.lift(C.cr),verticalAlign:'-0.08em'}}/>}</h2>
+    <div data-testid="home-prompt-sub" style={{display:'flex',alignItems:'center',fontSize:14,color:T.mid,fontFamily:C.P,marginTop:8,lineHeight:1.4,minHeight:'1.4em',opacity:done?1:0,transition:'opacity .25s'}}>
+      <span style={{minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{cur.sub}</span>{can&&cur.sub?<span style={{flexShrink:0}}>→</span>:null}
+    </div>
     {items.length>1&&<div data-testid="home-prompt-ticks" style={{display:'flex',gap:6,marginTop:10}}>
       {items.map((x,k)=><span key={x.key} role="button" aria-label={x.head} onClick={e=>{ e.stopPropagation(); setI(k); setN(live?0:x.head.length); }} style={{width:22,padding:'6px 0',cursor:'pointer'}}><span style={{display:'block',height:2,background:k===i?T.lift(C.cr):T.line}}/></span>)}
     </div>}
@@ -281,7 +283,7 @@ function HomeScreen({nav, showPro, isTablet}){
   /* The headline turns through what there is to do (LearnNext.prompts), each a tap into the app. */
   const prompts=React.useMemo(()=>{ const t=dna.types[0]; let script=false;
     try{ script=!!t&&t.prof.scored.length>=TasteMatch.MIN_SCORED&&!SommelierScript.cached('short',t.key,allWines)&&!SommelierScript.cached('long',t.key,allWines); }catch(e){}
-    return LearnNext.prompts(path,{type:t?{key:t.key,noun:(WineDNA.NOUNS[t.key]||['wine'])[0]}:null,script,pick:dna.pick}); },[path,dna]);
+    return LearnNext.prompts(path,{type:t?{key:t.key,one:(WineDNA.NOUNS[t.key]||['wine','wines'])[0],noun:(WineDNA.NOUNS[t.key]||['wine','wines'])[1]}:null,script,pick:dna.pick}); },[path,dna]);
   const openPrompt=p=>{ if(!p) return;
     if(p.step) return openStep(p.step);
     Motion.tick('light');
