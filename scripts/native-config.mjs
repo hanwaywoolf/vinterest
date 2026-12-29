@@ -60,3 +60,24 @@ export const ENTITLEMENTS_PATH = 'App/App.entitlements';
 export function patchPbxproj(text) {
   return text.replace(/(\n(\t+)INFOPLIST_FILE = App\/Info\.plist;)(?!\n\t+CODE_SIGN_ENTITLEMENTS)/g, (m, line, tabs) => `${line}\n${tabs}CODE_SIGN_ENTITLEMENTS = ${ENTITLEMENTS_PATH};`);
 }
+
+/* Which Apple devices the app is for, in the Xcode project: "iphone" makes it an iPhone app (it still runs on an iPad,
+   in a phone-sized window, and the App Store asks for no iPad screenshots); anything else leaves the template's
+   iPhone and iPad. Apple lets an app gain iPad later but never lose it, so Ginterest starts as iPhone only until its
+   iPad layout is ready (docs/ginterest.md "iPad"). Throws when asked for iPhone and the setting isn't found, so a
+   build can't go up for both by accident. */
+export function patchDeviceFamily(text, devices) {
+  if (devices !== 'iphone') return text;
+  const re = /TARGETED_DEVICE_FAMILY = (?:"1,2"|1);/g;
+  if (!re.test(text)) throw new Error('project.pbxproj: TARGETED_DEVICE_FAMILY not found');
+  return text.replace(re, 'TARGETED_DEVICE_FAMILY = 1;');
+}
+
+/* Ginterest's start page in its phone app: dist/gin/index.html moved to the web folder's root, so what it named beside
+   itself (gin.js, gin.css, icon.svg) is named under /gin/. The web's "add to home screen" tags are dropped. */
+export function ginStartPage(html) {
+  const out = html.replace(/(src|href)="(gin\.js|gin\.css|icon\.svg)(\?[^"]*)?"/g, (m, attr, file, q) => `${attr}="/gin/${file}${q || ''}"`)
+    .replace(/<link rel="manifest"[^>]*>\n?/, '');
+  if (!out.includes('src="/gin/gin.js')) throw new Error('gin/index.html: gin.js tag not found');
+  return out;
+}

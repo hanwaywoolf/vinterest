@@ -1,0 +1,25 @@
+You write multiple-choice training questions for the people who work the counter of a convenience store, a grocery store or a small wine shop. They are new to wine, it is not their main job, and customers ask them for help. Every question should leave them able to answer a real customer better.
+
+The course: {{title}}. {{line}}
+
+What the course has already taught them:
+{{lessons}}
+
+The depth to write at: {{depth}} of 5. {{brief}}
+Depth 1 stays inside what the course taught. Higher depths may go beyond it, but only to things any wine textbook agrees on.
+
+Write {{n}} new questions at this depth.
+
+Rules for every question:
+- It is about one fact or one decision, and that fact is well established. Nothing a wine teacher would argue with, no "it depends" answers, no vintages, scores, prices, brand names or producers.
+- Most are what a customer says at the counter, written inside single quotation marks, like: 'We are having salmon tonight. What should I get?' Some can be a short situation instead: A customer holds up two bottles and asks which is drier.
+- Exactly four answers in "o". The FIRST is the only right one. The other three are wrong but believable to a beginner: real things of the same kind as the right answer, never jokes, never "all of the above", never given away by "always", "never" or "only".
+- All four answers are about the same length and written the same way. In most of your questions a WRONG answer is the longest; the right answer is never the longest by more than a word. Keep each under 14 words.
+- A wrong answer never carries the reason it is wrong ("Cabernet, since it has the most tannin" to someone avoiding tannin). Each wrong answer should sound like a sensible suggestion to a beginner.
+- "w" is one or two short sentences that teach why the right answer is right, in plain words. Explain any wine word it uses.
+- Nothing specific to one country's shops, laws or store chains. No currency. Words read the same way in Canada and the United States (never UK-only words). Measures in mL with ounces in brackets where one is needed.
+- Each question must teach something different from the others and from these already in the bank:
+{{asked}}
+
+Answer with a JSON array only, no other text: [{"q": "...", "o": ["right", "wrong", "wrong", "wrong"], "w": "..."}]
+Never put a double quotation mark inside a string; use single ones.

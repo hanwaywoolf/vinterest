@@ -1,6 +1,6 @@
 {
   "name": "vinterest",
-  "version": "1.11.8",
+  "version": "2.0.0",
   "description": "Scan wine labels, build your taste profile, and order with confidence.",
   "scripts": {
     "dev": "open index.html",
@@ -31,7 +31,12 @@
     "match:backtest": "node scripts/match-backtest.mjs",
     "site:video": "node scripts/site-video.mjs",
     "trailer": "node scripts/trailer.mjs",
+    "gin:icons": "node scripts/gin-icons.mjs",
+    "gin:map": "node scripts/gin-map.mjs",
+    "gin:logo": "python3 scripts/gin-logo.py",
     "store:shots": "node scripts/store-shots.mjs",
+    "gin:store:shots": "node scripts/gin-store-shots.mjs",
+    "gin:site:shots": "node scripts/gin-site-shots.mjs",
     "store:preview": "node scripts/app-preview.mjs",
     "tts:check": "node scripts/tts-check.mjs",
     "team:dishes": "node scripts/team-dishes.mjs",
@@ -48,6 +53,8 @@
     "store:pages": "node scripts/retail-pages.mjs",
     "basics:questions": "node scripts/basics-questions.mjs",
     "store:read": "node scripts/retail-read.mjs",
+    "store:questions": "node scripts/retail-questions.mjs",
+    "store:questions:load": "node scripts/retail-questions-load.mjs",
     "seller:places": "node scripts/seller-places.mjs",
     "agency:logo": "node scripts/agency-logo.mjs",
     "agency:icons": "node scripts/agency-icons.mjs"

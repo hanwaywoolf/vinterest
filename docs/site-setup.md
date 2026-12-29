@@ -228,3 +228,11 @@ Rules for the block: no Vivino logo, screenshot or lookalike of its screens (its
 footnote says so); "Vivino is a trademark of Vivino ApS"; a date in the footnote, moved on when the claims
 are rechecked; claims about intent ("only wants to sell") stay out, since only what it does can be shown.
 Have the block read by whoever reviews the legal pages before an ad campaign points at it.
+
+## The Santa tracker (/santa/)
+
+`site/santa/` is a self-contained page: Santa's sleigh over a globe, and the time he lands in any town for a
+named child. It has its own look and none of the site's scripts. The build copies the folder and fills in
+`%%ORIGIN%%`. The route, `R` in `index.html`, is made up and set by UTC, so it runs again every Christmas Eve.
+The name and town stay in the visitor's browser (`santa-house` in local storage) and are never sent.
+Imagery is NASA's (Blue Marble, night lights); `cities.js` is GeoNames data (CC BY 4.0, credited on the page).

@@ -28,5 +28,10 @@ const RetailCloud = {
   store(row) { return this._call({ op: 'store', ...row }); },
   around() { return this._call({ op: 'around' }); },
   shelf(sku, page) { return this._call({ op: 'shelf', sku, page }); },
+  /* One person's training: every key they have progress under, and one key saved (docs/store.md "Training"). */
+  learn() { return this._call({ op: 'learn' }); },
+  learnSave(key, state) { return this._call({ op: 'learn_save', key, state }); },
+  /* One course's questions from the bank shared by every store and person. */
+  questions(course) { return this._call({ op: 'questions', course }); },
 };
 Object.assign(window, { RetailCloud });

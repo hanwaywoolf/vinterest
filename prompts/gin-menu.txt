@@ -1,0 +1,18 @@
+This is a photo of a bar or restaurant drinks menu. Read the WHOLE menu, top to bottom, every section and every line, before you answer: a gin list often comes after the cocktails, and a gin cocktail can be the last line. Then return two things from it, in the order printed, and leave everything else out (other spirits, wine, beer, and any cocktail with no gin in it: a vodka, rum, tequila or whiskey drink is not listed at all, not even to say it has no gin).
+
+1. items: every GIN offered as a pour (a gin list, a gin and tonic list, a "gins" section). Do not skip this because the menu also has cocktails.
+2. cocktails: every cocktail made with gin. A cocktail counts when the menu names gin or a gin among its ingredients, or when it is a classic that is made with gin (Negroni, Martini, Gimlet, Tom Collins, Bramble, French 75, Aviation, Last Word, Clover Club, Southside, Bee's Knees, Corpse Reviver No. 2, White Lady, Gin Fizz, Singapore Sling, Martinez, Vesper and the like) and the menu doesn't say another spirit is used. Check each cocktail's ingredients for the word gin or a gin's name (Hendrick's, Roku, Gin Mare, Tanqueray…): every one that has it is listed. At most 20.
+
+Known catalogue (id=name): {{catalogue}}
+
+Return ONLY a JSON object, no prose and no code fences:
+{"items":[{"raw": the exact text on the menu, "price": string|null as printed, "matchId": string|null, "gin": {{schema}}}],
+ "cocktails":[{"name": the cocktail's name as printed, "price": string|null as printed, "ingredients": [each ingredient as printed, at most 8, or the classic recipe's when the menu lists none], "gin": the brand of gin the menu names for it (\"Roku\", \"Gin Mare\"), or null when it only says \"gin\", "matchId": that gin's catalogue id, or null, "profile": {"juniper":0-10,"citrus":0-10,"fruit":0-10,"berry":0-10,"floral":0-10,"green":0-10,"herbal":0-10,"savoury":0-10,"earthy":0-10,"spice":0-10}, "sweet": 0-10, "strength": "light"|"medium"|"strong", "note": one plain sentence on how it tastes}]}
+
+matchId: the catalogue id when the line is clearly one of those gins, else null. Always fill gin from what you know of that gin: the profile axes and sweet are 0-10 intensities, serve its perfect serve.
+
+A cocktail's profile is the DRINK IN THE GLASS, not its gin: everything in it counts. Lemon or lime juice is citrus; berries, sloe and crème de mûre are berry; vermouth, Campari and amari are herbal and earthy with bitterness (score that as earthy); cucumber and mint are green; egg white and cream add nothing. A Negroni is strong, bitter and herbal, not juniper-led; a Bramble is berry and citrus. sweet is how sweet the finished drink is (a dry Martini 1, a Negroni 4, a Bramble 6). strength is how boozy it drinks: stirred and served up is strong, lengthened with soda or tonic is light.
+
+If nothing of either kind can be read, return {"items":[],"cocktails":[]}.
+
+{{bottle}} From what you know of that gin's bottle; null if you don't know it.

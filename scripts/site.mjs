@@ -154,6 +154,9 @@ async function build() {
   }
   // The app's own screens for the comparison with Vivino (npm run site:shots).
   if (fs.existsSync(path.join(SITE, 'shots'))) fs.cpSync(path.join(SITE, 'shots'), path.join(OUT, 'shots'), { recursive: true });
+  // vinterest.app/santa: the Christmas Eve Santa tracker, whole and self-contained. Only its page has tokens to fill.
+  fs.cpSync(path.join(SITE, 'santa'), path.join(OUT, 'santa'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'santa/index.html'), fill(read('site/santa/index.html'), vars));
   // The official store badges, once they're in site/badges/.
   if (fs.existsSync(path.join(SITE, 'badges'))) fs.cpSync(path.join(SITE, 'badges'), path.join(OUT, 'badges'), { recursive: true });
   // The share card, if one has been made (npm run site:og).

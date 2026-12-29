@@ -220,7 +220,7 @@ function RetailRangeTab({open,go}){ const T=useTheme(), R=useRetailRange(), acc=
    store's own count and prices once it is carried. */
 const _R_DEEP='#1262B3'; // the accent, deep enough to read on white
 const _R_STYLE=[['body','Body','How heavy it feels in the mouth: light like skim milk, full like cream.'],['acidity','Acidity','How mouth-watering it is: the freshness that makes you want another sip.'],['tannin','Tannin','The drying grip on the gums, from grape skins. Whites and rosés have almost none.'],['sweetness','Sweetness','1 is dry, with no sugar you can taste; 5 is sweet.']];
-function RetailWineCard({sku,close}){ const T=useTheme(), R=useRetailRange(), M=RetailMarket.get(), acc=_rAcc(), w=RetailCatalogue.get(sku), phone=useLayoutSize()==='phone', [why,setWhy]=React.useState(null);
+function RetailWineCard({sku,close,open,learn}){ const T=useTheme(), R=useRetailRange(), M=RetailMarket.get(), acc=_rAcc(), w=RetailCatalogue.get(sku), phone=useLayoutSize()==='phone', [why,setWhy]=React.useState(null);
   React.useEffect(()=>{ const h=e=>{ if(e.key==='Escape') close(); }; window.addEventListener('keydown',h); return ()=>window.removeEventListener('keydown',h); },[]);
   if(!w) return null;
   const k=RetailCatalogue.kind(w), col=_rKindCol(T,k), row=R.get(sku), buy=RetailMarket.floorBuy(w), sell=RetailMarket.floorSell(w), own=w.abv<=M.floors.ownPriceMaxAbv;
@@ -258,6 +258,8 @@ function RetailWineCard({sku,close}){ const T=useTheme(), R=useRetailRange(), M=
             <div role="button" tabIndex={0} aria-expanded={why===key} onClick={()=>setWhy(why===key?null:key)} onKeyDown={e=>{ if(e.key==='Enter') setWhy(why===key?null:key); }} aria-label={`${name}: what it means`} data-testid="retail-style-why" style={{display:'inline-flex',alignItems:'center',gap:9,fontSize:14,color:T.ink,cursor:'pointer'}}>{name}<span aria-hidden="true" data-pill style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:18,height:18,borderRadius:9,background:'#fff',color:_R_DEEP,fontSize:'12px',fontWeight:700,lineHeight:1,flexShrink:0}}>?</span></div>
             <span aria-label={`${w.style[key]} out of 5`} style={{display:'inline-flex',gap:4}}>{[1,2,3,4,5].map(i=><span key={i} style={{width:9,height:9,borderRadius:5,background:i<=w.style[key]?col:'rgba(255,255,255,0.14)'}}/>)}</span></div>
           {why===key&&<div style={{fontSize:13,color:T.mid,lineHeight:1.45,marginTop:4}}>{means}</div>}</div>)}
+        {RetailLearn.card(w)&&<div data-testid="retail-card-sell"><div>{label('How to sell it')}</div><RetailSellCard w={w} open={open} flat/>
+          {row&&learn&&<div style={{marginTop:12}}><_RBtn small primary testid="retail-card-learn" onClick={()=>learn(sku)}>Practise this wine</_RBtn></div>}</div>}
         <div data-testid="retail-card-basis" style={{fontSize:12,color:T.mid,lineHeight:1.45,marginTop:10}}>Vinny's reading from the wine's name{w.sure===0?', which says little: treat it as a guess at wines of its kind':w.sure===2?'':' and kind'}. Our estimate, not the {M.wholesaler}'s or the producer's.</div>
       </>:<div data-testid="retail-card-unread" style={{marginTop:20,fontSize:14,color:T.mid,lineHeight:1.5}}>Vinny hasn't read this wine yet, so its kind, grapes and style aren't shown.</div>}
 
