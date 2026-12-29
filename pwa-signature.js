@@ -4,8 +4,8 @@
    and the first thing they see on coming back (HelloScreen). No Claude call, nothing fetched.
 
    It also owns the three rules that carry the look to every screen at once, applied by `_h`
-   (pwa-textsize.js) to each element as it is made, while `active` is on (set by pwa-app.jsx alone,
-   so Teams, Agency, Store and the website's demos never take it):
+   (pwa-textsize.js) to each element as it is made, while `active` is on (set by pwa-app.jsx, and by the
+   website's demos in site/demo/demos.jsx; Teams, Agency and Store never take it):
    - heavy type becomes thin: a weight of 600 or more is 200 from 22px, 500 under it;
    - boxes are square: every corner radius goes, except on something round (as wide as tall);
    - a filled crimson control with white text becomes white with dark text.
@@ -91,7 +91,8 @@ const Signature = {
     }
     else if (st.background === C.cr && /^(#fff|#ffffff|white)$/i.test(String(st.color || ''))){ set('background', 'transparent'); if (!st.border) set('border', '1px solid rgba(255,255,255,0.85)'); if (st.boxShadow) set('boxShadow', 'none'); }
     // A white fill (a chosen chip, a white button) is a hairline too, its text white.
-    else if (!this.light && /^(#fff|#ffffff|white)$/i.test(String(st.background || ''))){ set('background', 'transparent'); set('color', '#fff'); if (!st.border || /solid\s+(#fff|#ffffff|white)/i.test(String(st.border))) set('border', '1px solid rgba(255,255,255,0.85)'); if (st.boxShadow) set('boxShadow', 'none'); }
+    // A white shape with no text or padding of its own (a progress bar's fill) is a drawing, not a control: it stays filled.
+    else if (!this.light && (st.color || st.padding != null) && /^(#fff|#ffffff|white)$/i.test(String(st.background || ''))){ set('background', 'transparent'); set('color', '#fff'); if (!st.border || /solid\s+(#fff|#ffffff|white)/i.test(String(st.border))) set('border', '1px solid rgba(255,255,255,0.85)'); if (st.boxShadow) set('boxShadow', 'none'); }
     return o || st;
   },
 

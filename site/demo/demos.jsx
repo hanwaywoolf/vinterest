@@ -429,6 +429,16 @@ const _DEMO_SCREENS = {
   ] },
 };
 
+/* The look the app opens on (Signature: thin type, square edges, hairline controls, and the drinker's own colours over
+   the top of the screen), as pwa-app.jsx sets it. This bundle is only the website's demos, so it is on for all of it. */
+Signature.active = true; Signature.light = false;
+/* Their colours, over every screen but the scan, which glows in the wine's own (pwa-app.jsx). */
+function _DemoStage({ on }) { return on ? <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: -50, bottom: 0, pointerEvents: 'none' }}><SignatureStage /></div> : null; } // from the top of the status bar (50px, site.css)
+
+/* The bar at the foot, with the space a real phone leaves under it: without it the last tab's name ran into the
+   phone's rounded corner. */
+function _DemoNav({ active }) { return <div style={{ flexShrink: 0, background: Signature.BG, paddingBottom: 14 }}><BottomNav active={active} nav={_DEMO_NOOP} showPro={_DEMO_NOOP} dark /></div>; }
+
 /* One layer of a demo: its screen, set up (what it reads from the handoff) just before it renders, and
    faded in when it's the one being shown. */
 function _Layer({ l, active }) {  // remounted (key) to play its screen again
@@ -455,7 +465,8 @@ function _DemoFrame({ kind, ctl }) {
     {d.layers
       ? <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>{d.layers.map((l) => <_Layer key={l.id + ':' + (bumps[l.id] || 0)} l={l} active={layer === l.id} />)}</div>
       : <Screen nav={_DEMO_NOOP} back={_DEMO_NOOP} showPro={_DEMO_NOOP} isTablet={false} />}
-    <BottomNav active={(cur && cur.nav) || d.nav} nav={_DEMO_NOOP} showPro={_DEMO_NOOP} dark />
+    <_DemoNav active={(cur && cur.nav) || d.nav} />
+    <_DemoStage on={(cur ? cur.Screen : Screen) !== ScanCardsScreen} />
   </div></DeckTheme.Provider>;
 }
 
@@ -494,7 +505,7 @@ function _VinnyDemo({ ctl, bare }) {
   const a = !sent ? full
     : thinking ? <span style={{ position: 'relative', display: 'block' }}>{full}<span style={{ position: 'absolute', left: 0, top: 0, fontSize: 15, fontStyle: 'italic', color: 'rgba(255,255,255,0.7)' }}>Thinking…</span></span>
     : <>{v.a.slice(0, nA)}<span style={{ opacity: 0 }}>{v.a.slice(nA)}</span></>;
-  return <DeckTheme.Provider value={_DECK_DARK}><div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: _DECK_DARK.bg, fontFamily: C.P }}>
+  return <DeckTheme.Provider value={_DECK_DARK}><div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: _DECK_DARK.bg, fontFamily: C.P, position: 'relative' }}>
     <div style={{ flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', opacity: 0.32, filter: 'blur(1px)' }}>
         <HomeScreen nav={_DEMO_NOOP} back={_DEMO_NOOP} showPro={_DEMO_NOOP} isTablet={false} />
@@ -506,7 +517,8 @@ function _VinnyDemo({ ctl, bare }) {
         </div>
       </div>
     </div>
-    {!bare && <BottomNav active="home" nav={_DEMO_NOOP} showPro={_DEMO_NOOP} dark />}
+    {!bare && <_DemoNav active="home" />}
+    <_DemoStage on={!bare} />
   </div></DeckTheme.Provider>;
 }
 /* Vinny as one layer of the front page's carousel (its bottom bar is the frame's). */
@@ -661,7 +673,7 @@ const VinterestDemo = {
           let n = 0;
           const read = () => {
             if (!R().querySelector('[data-testid="quiz-feedback"]')) return later(read, 200);
-            later(() => { if (_tapText(R(), /^(Next Question|See Results) →$/) && n < 5) later(ask, 700); }, 3200);
+            later(() => { if (_tapText(R(), /^(Next Question|See Results)( →)?$/) && n < 5) later(ask, 700); }, 3200);
           };
           const ask = () => {
             const root = R(), opts = Array.from(root.querySelectorAll('.qz-opt')), qEl = root.querySelector('.qz-in');

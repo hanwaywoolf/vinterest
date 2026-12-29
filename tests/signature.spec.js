@@ -243,3 +243,11 @@ test('motion: tappable things give under the finger, lists rise in, and it is al
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await page.evaluate(() => ({ on: Motion.on(), css: Motion.css() }))).toEqual({ on: false, css: '' });
 });
+
+// The "no white blocks" rule is for controls: a progress bar's white fill was once drawn as a hollow outline.
+test('a white control goes hollow, a white shape stays filled', async ({ context, page }) => {
+  await stubNetwork(context);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => { Signature.light = false; const r = (s) => Signature.restyle(s).background; return [r({ background: '#fff', color: '#000', padding: 8 }), r({ background: '#fff', padding: 8 }), r({ background: '#FFFFFF', height: 4, width: '40%' })]; });
+  expect(out).toEqual(['transparent', 'transparent', '#FFFFFF']);
+});
