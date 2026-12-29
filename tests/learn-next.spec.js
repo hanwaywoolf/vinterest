@@ -30,7 +30,7 @@ test('regions resolve through aliases; grapes through synonyms', async ({ contex
       { region: 'Rioja Alta' }, { region: 'Southern Rhône', name: 'Châteauneuf-du-Pape' }, { region: 'Beaujolais', name: 'Côte du Py Morgon' },
       { region: 'Sta. Rita Hills' }, { region: 'Mendoza' }, { region: 'Somewhere Unknown' },
     ].map((w) => Regions.resolve(w)),
-    grapes: ['Shiraz', 'Pinot Gris', 'Garnacha', 'Tempranillo', 'Plavac Mali'].map((g) => GrapeUnlocks.key(g)),
+    grapes: ['Shiraz', 'Pinot Gris', 'Garnacha', 'Tempranillo', 'Blaufränkisch'].map((g) => GrapeUnlocks.key(g)),
     regionCount: Object.keys(KNOWLEDGE.regions).length,
   }));
   expect(out.regions).toEqual(['Rioja', 'Rhône Valley', 'Beaujolais', 'Central Coast', 'Mendoza', null]);
