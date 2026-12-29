@@ -388,8 +388,23 @@ const TasteMatch = {
     return null;
   },
 
-  /* Wine-list entries carry a compact style estimate ("s":"4074": body, tannins, acidity on 1–9,
-     0 = not applicable, then texture, or bubbles on a sparkling wine; an older entry has three digits) and a main grape. Turn them into the fields assess() reads. */
+  /* Why this bottle's match isn't the one a list or shelf gave it: the label showed a region or grape
+     that wasn't known then. `was` is what it was matched on before (WineReadings). Null when nothing
+     they'd notice moved. */
+  MOVED_FROM:2,
+  moved(match,wine,was,allWines){
+    if(!was||!match||match.pct==null) return null;
+    const m0=this.assess({...wine,...was},allWines);
+    if(!m0||m0.pct==null||Math.abs(m0.pct-match.pct)<this.MOVED_FROM) return null;
+    const g=w=>[...this._grapes(w)].sort().join(), says=[];
+    if(g(was)!==g(wine)&&(wine.grapes||[]).length) says.push(`it's ${WineDNA.grape(wine.grapes[0])}`);
+    if(this._region(was)!==this._region(wine)&&this._regionName(wine)) says.push(`it's from ${this._regionName(wine)}`);
+    if(wine.producer&&!this._sameProducer(was,wine)) says.push(`it's made by ${wine.producer}`);
+    return says.length?`${m0.pct}% before we'd read the label. Now we know ${says.join(' and ')}.`:null;
+  },
+
+  /* Wine-list entries carry a compact style estimate ("s":"40641": body, tannins, acidity on 1–9,
+     0 = not applicable, then texture, or bubbles on a sparkling wine, then sweetness; older entries have three or four digits) and a main grape. Turn them into the fields assess() reads. */
   fromListEntry(w){
     const out={...w};
     const s=String(w.style||'').replace(/\D/g,'');
@@ -398,8 +413,12 @@ const TasteMatch = {
       out.body=v(s[0]); out.tannins=v(s[1]); out.acidity=v(s[2]);
       const t=WineDNA._t(w.type), k=t==='sparkling'?'effervescence':['white','orange','dessert','fortified'].includes(t)?'texture':null;
       if(k&&s[3]) out[k]=v(s[3]);
+      if(s[4]) out.sweetness=v(s[4]);
     }
     if(w.grape&&!(w.grapes&&w.grapes.length)) out.grapes=[w.grape];
+    // Grapes a list or shelf gives are what the wine is usually made from, unless its own name says so.
+    if((out.grapes||[]).length&&!out.grapes_basis&&!String(w.name||'').toLowerCase().includes(String(out.grapes[0]).toLowerCase())) out.grapes_basis='typical';
+    if((out.grapes||[]).length>1) out.blend=true;
     // A shelf's best years ("2024-2030", ending in L when the label prints them) and what the label says.
     const pk=/^(\d{4})\D+(\d{4})\s*(L?)/i.exec(String(w.peak_years||'')); delete out.peak_years;
     if(pk) out.peak={from:+pk[1],to:+pk[2],basis:pk[3]?'label':'style'};

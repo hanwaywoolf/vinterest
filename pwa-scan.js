@@ -7,6 +7,8 @@ const ScanFlow = {
      wine (the same bottle read twice is one), each named producer first;
      `unread` is how many other bottles Claude says it couldn't read. Throws on an answer that isn't JSON
      or says there were no bottles. */
+  /* A list's or shelf's grapes ("Grenache, Cinsault"): the lead one for the row, all of them for the match. */
+  listGrapes(g){ const all=WineDNA.cleanGrapes(String(g||'')).grapes.slice(0,3); return all.length?{grape:all[0],grapes:all}:{grape:''}; },
   shelfWines(text){
     let t=String(text||'').replace(/```json|```/g,'').trim();
     const a=t.indexOf('{'), b=t.lastIndexOf('}');
@@ -21,7 +23,7 @@ const ScanFlow = {
       const bare=String(w.name||w.n||'').trim();
       const full=!bare?producer:producer&&bare.toLowerCase().indexOf(producer.toLowerCase())<0?producer+' '+bare:bare;
       const e={name:full,producer,type:w.type||w.t||'red',region:w.region||w.r||'',country:w.country||w.c||'',
-        vintage:year>=1900&&year<=2100?year:null,price:String(w.price||w.p||'').trim(),grape:w.grape||w.g||'',style:w.style||w.s||'',peak_years:w.k||'',...(w.l?{label_says:String(w.l).trim()}:{})};
+        vintage:year>=1900&&year<=2100?year:null,price:String(w.price||w.p||'').trim(),...this.listGrapes(w.grape||w.g),style:w.style||w.s||'',peak_years:w.k||'',...(w.l?{label_says:String(w.l).trim()}:{})};
       if(!e.name) return;
       if(seen.some(x=>WineHistory.same(x,e))) return;
       seen.push(e); wines.push(e);
@@ -129,19 +131,23 @@ const ScanFlow = {
      label (style, grapes, region): Claude's estimates vary a little from scan to scan, and the
      same bottle shouldn't get a different match each time it's scanned. Corrections go through Edit. */
   STABLE_FIELDS:['type','body','tannins','acidity','sweetness','texture','effervescence','grapes','blend','grapes_basis','grape_shares','region','sub_region','country'],
-  resolve(wine){
-    if(!wine||!wine.name) return {wine,existing:null};
-    const existing=WineHistory.find(wine);
-    if(!existing) return {wine,existing:null};
+  /* `source` 'label' when the reading is off the bottle itself. A wine not saved yet is settled against
+     the reading kept from a list, a shelf or a search (WineReadings), so its match doesn't depend on
+     how it was scanned; `was` is what it was matched on before when the label has corrected that. */
+  resolve(wine,source){
+    if(!wine||!wine.name) return {wine,existing:null,was:null};
+    const {wine:settled,existing,was}=WineReadings.one(wine,source);
+    if(!existing) return {wine:settled,existing:null,was};
     const kept={};
-    this.STABLE_FIELDS.forEach(k=>{ const v=existing[k]; if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)) kept[k]=v; });
     // Its best years stay as they were settled, unless this reading found them printed on the label; what the label says is kept once read.
     const had=this.peak(existing), now=this.peak(wine), add={};
     if(had&&!(now&&now.basis==='label'&&had.basis!=='label')) kept.peak=existing.peak||{...had,year:parseInt(existing.vintage,10)}; else if(now) add.peak=wine.peak;
     if(existing.label_says) kept.label_says=existing.label_says; else if(wine.label_says) add.label_says=wine.label_says;
     if(!existing.description&&wine.description) add.description=wine.description;
+    // A style figure the saved bottle never had is saved with it, so its own screen matches on what this one did.
+    this.styleGaps(existing).forEach(k=>{ if(typeof settled[k]==='number') add[k]=settled[k]; });
     if(Object.keys(add).length) WineHistory.update(existing.name,existing.vintage,add);
-    return {wine:{...wine,...kept,name:existing.name,vintage:existing.vintage},existing};
+    return {wine:{...settled,...kept},existing,was:null};
   },
   /* The second guess on "Is this it?" (the label reader's `alternative`), made safe to act on. It is
      free text, and once came back as "Tony Bish Fat & Sassy Chardonnay (different vintage)", which a
@@ -322,7 +328,7 @@ const ScanFlow = {
     let m=null;
     if(match){
       const pro=match.reasons.find(r=>r.tone==='good'), con=match.reasons.find(r=>r.tone==='bad')||match.reasons.find(r=>r.tone==='neutral');
-      m={pct:match.pct,tone:match.tone,label:match.label,expected:match.expected!=null?match.expected:null,expectedLabel:match.expectedLabel||null,bar:match.bar!=null?match.bar:null,breakdownLabel:match.breakdownLabel||null,
+      m={pct:match.pct,tone:match.tone,label:match.label,expected:match.expected!=null?match.expected:null,expectedLabel:match.expectedLabel||null,bar:match.bar!=null?match.bar:null,moved:match.moved||null,breakdownLabel:match.breakdownLabel||null,
         early:match.verdict==='early'?FirstScan.progress(wine,wines):null,vintage:!!match.vintage,
         pro:pro?pro.text:null,con:con?con.text:null};
     }

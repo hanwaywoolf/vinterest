@@ -21,6 +21,7 @@ export const APP_SOURCES = [
   'pwa-match.js',
   'pwa-rated.js',
   'pwa-scan.js',
+  'pwa-readings.js',
   'pwa-search.js',
   'pwa-prefs.js',
   'pwa-mywines.js',

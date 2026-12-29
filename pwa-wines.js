@@ -100,7 +100,8 @@ const WineHistory = {
     // drops it, but Reserva and Gran Reserva stay two wines.
     const na=this._nameTokens(a.name), nb=this._nameTokens(b.name);
     if(![...na].some(t=>nb.has(t))) return false;
-    const ctx=w=>this._tokens(w.name,w.producer,w.region,w.sub_region,w.country,w.grapes||[]);
+    // Its colour is part of what it is: "Whispering Angel" and a list's "Whispering Angel Rosé" are one wine.
+    const ctx=w=>this._tokens(w.name,w.producer,w.region,w.sub_region,w.country,w.type,w.grapes||[]);
     const ca=ctx(a), cb=ctx(b);
     const tierA=[...na].some(t=>this._TIER.has(t)), tierB=[...nb].some(t=>this._TIER.has(t));
     const ok=(from,to,tierOther)=>[...from].every(t=>to.has(t)||(this._TIER.has(t)&&!tierOther));

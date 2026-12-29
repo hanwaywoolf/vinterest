@@ -208,12 +208,13 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
       const raw=data.wines||data.wine_list||data.results||[];
       const wines=raw.map(w=>({
         name:w.name||w.n||'Unknown',
+        producer:String(w.producer||w.pr||'').trim(),
         type:w.type||w.t||'red',
         region:w.region||w.r||'',
         country:w.country||w.c||'',
         vintage:w.vintage||w.v||null,
         price:w.price||w.p||'',
-        grape:w.grape||w.g||'',
+        ...ScanFlow.listGrapes(w.grape||w.g),
         style:w.style||w.s||''
       }));
       if(!wines.length) throw new Error('no_wines_found');

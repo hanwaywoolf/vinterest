@@ -651,9 +651,12 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
 
   // TasteMatch, the same engine as the scan result and detail screen. Each list entry carries
   // Claude's rough style estimate and main grape; without enough scored history it's "too early".
+  // Each is settled first against the bottle in My Wines or the reading kept from an earlier scan
+  // (WineReadings), so a wine gets the match here that its label gives it.
+  const [read]=React.useState(()=>WineReadings.settle(wines.map(w=>TasteMatch.fromListEntry(w)),shelf?'shelf':'list'));
   const [matches]=React.useState(()=>{
     const all=WineHistory.getAll(), cache={};
-    return wines.map(w=>TasteMatch.assess(TasteMatch.fromListEntry(w),all,cache));
+    return read.map(x=>TasteMatch.assess(x.wine,all,cache));
   });
 
   const [sortMode,setSortMode]=React.useState(shelf?'match':'list'); // 'list' | 'match'
@@ -665,7 +668,7 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
 
   // A bottle they've already rated (the same wine and year) shows that rating, not the match, and
   // one they rated 90+ goes to the top of the match sort as their own pick (TasteMatch.ratedOf).
-  const [ratedOf]=React.useState(()=>wines.map(w=>TasteMatch.ratedOf(TasteMatch.fromListEntry(w))));
+  const [ratedOf]=React.useState(()=>read.map(x=>(x.existing&&x.existing.rating>0)?x.existing.rating:0));
   const indexed=wines.map((w,i)=>({w,i,m:matches[i],r:ratedOf[i]}));
   const sortKey=x=>x.r>=ParkerScale.LOVED?200+x.r:((x.m&&x.m.pct)??-1);
   const filtered=typeFilter?indexed.filter(x=>tKey(x.w)===typeFilter):indexed;
@@ -725,7 +728,7 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
           return(
             <div key={i} role="button" data-testid="list-row" onClick={()=>{
               // A wine picked from a list is a look, not a purchase: it's saved as a shelf check.
-              const {style,grape,...rest}=TasteMatch.fromListEntry(w);
+              const {style,grape,...rest}=read[i].wine;
               Handoff.openWine({demo:false,source:'list',wine:rest,listPrice:bottle?Number(bottle):null,listCurrency});
               nav('identified');
             }} style={{display:'flex',gap:14,padding:'16px 0',borderTop:at?`1px solid ${T.line}`:'none',cursor:'pointer'}}>

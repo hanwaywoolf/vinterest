@@ -1249,3 +1249,52 @@ test('a rated wine\'s own page has Buy again; an unrated one doesn\'t', async ({
   await expect(page.locator('#root')).toContainText('Old Friend 0');
   await expect(b).toHaveCount(0);
 });
+
+test('one wine, one match: a list, a rescan of it and the bottle\'s own label agree, whatever each guessed', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const rose = (name, rating, body, acidity, grape = 'Grenache', region = 'Provence') => ({ name, producer: name.split(' ')[0], type: 'rosé', vintage: 2023, region, country: 'France', grapes: [grape], body, acidity, sweetness: 0.08, rating });
+    WineHistory.save([rose('Alba Rosé', 94, 0.35, 0.5), rose('Bastide Rosé', 96, 0.35, 0.6), rose('Corail Rosé', 89, 0.35, 0.65), rose('Dune Rosé', 92, 0.25, 0.87), rose('Ember Rosé', 80, 0.45, 0.65, 'Sangiovese', 'Umbria')]);
+    const all = () => WineHistory.getAll(), pct = (w) => TasteMatch.assess(w, all()).pct;
+    const entry = { name: 'Hancock & Hancock Grenache Rosé', type: 'rosé', region: 'SA', country: 'Australia', grape: 'Grenache', style: '30401', vintage: null };
+    const label = { name: 'Hancock Rosé', producer: 'Hancock & Hancock', type: 'rosé', region: 'McLaren Vale', country: 'Australia', grapes: ['Grenache'], grapes_basis: 'typical', body: 0.35, acidity: 0.6, sweetness: 0.1, vintage: null };
+    const raw = [pct(TasteMatch.fromListEntry(entry)), pct(label)];
+    const list = WineReadings.settle([TasteMatch.fromListEntry(entry)], 'list')[0].wine;
+    const again = WineReadings.settle([TasteMatch.fromListEntry({ ...entry, style: '50701' })], 'list')[0].wine;
+    const scan = ScanFlow.resolve(label, 'label');
+    const got = [pct(list), pct(again), pct(scan.wine)];
+    WineHistory.track(scan.wine);
+    const later = WineReadings.settle([TasteMatch.fromListEntry({ ...entry, style: '60801' })], 'list')[0];
+    const saved = pct(WineHistory.find(label));
+    // The label first, then the list: the list takes the label's.
+    const other = { ...label, name: 'Coral Bay', producer: 'Coral Bay' };
+    const first = ScanFlow.resolve(other, 'label').wine;
+    const then = WineReadings.settle([TasteMatch.fromListEntry({ ...entry, name: 'Coral Bay Rosé' })], 'list')[0].wine;
+    // Two plain "Chardonnay" lines are never taken for one wine.
+    const plain = WineReadings.settle([{ name: 'Chardonnay', type: 'white', region: 'Adelaide Hills', grapes: ['Chardonnay'], body: 0.3 }, { name: 'Chardonnay', type: 'white', region: 'Adelaide Hills', grapes: ['Chardonnay'], body: 0.8 }], 'list').map((x) => x.wine.body);
+    return { raw, got, later: pct(later.wine), existing: !!later.existing, saved, region: scan.wine.region, was: TasteMatch.moved(TasteMatch.assess(scan.wine, all()), scan.wine, scan.was, all()), pair: [pct(first), pct(then)], plain };
+  });
+  expect(out.raw[0]).not.toBe(out.raw[1]);          // what each reading alone would have said
+  expect(new Set([...out.got, out.later, out.saved]).size).toBe(1);
+  expect(out.existing).toBe(true);
+  expect(out.region).toBe('McLaren Vale');           // the label's fact is kept…
+  expect(out.was).toBe(null);                        // …and nothing moved, so nothing is said
+  expect(out.pair[0]).toBe(out.pair[1]);
+  expect(out.plain).toEqual([0.3, 0.8]);
+});
+
+test('when the label corrects what a list said, the match may move, and the screen says why', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const red = (name, rating, grape) => ({ name, producer: name.split(' ')[0], type: 'red', vintage: 2020, region: 'Rioja', country: 'Spain', grapes: [grape], body: 0.7, tannins: 0.6, acidity: 0.6, sweetness: 0.05, rating });
+    WineHistory.save([red('Alba One', 95, 'Tempranillo'), red('Bosque Two', 94, 'Tempranillo'), red('Cima Three', 96, 'Tempranillo'), red('Duna Four', 74, 'Syrah'), red('Eco Five', 72, 'Syrah')]);
+    WineReadings.settle([TasteMatch.fromListEntry({ name: 'Pasaje Tinto', type: 'red', region: '', country: 'Spain', grape: 'Tempranillo', style: '76601' })], 'list');
+    const r = ScanFlow.resolve({ name: 'Pasaje Tinto', producer: 'Pasaje', type: 'red', region: '', country: 'Spain', grapes: ['Syrah'], grapes_basis: 'label', body: 0.7, tannins: 0.6, acidity: 0.6, sweetness: 0.05 }, 'label');
+    const all = WineHistory.getAll(), m = TasteMatch.assess(r.wine, all);
+    return { grapes: r.wine.grapes, pct: m.pct, moved: TasteMatch.moved(m, r.wine, r.was, all) };
+  });
+  expect(out.grapes).toEqual(['Syrah']);
+  expect(out.moved).toMatch(/^\d+% before we'd read the label\. Now we know it's Syrah/);
+});

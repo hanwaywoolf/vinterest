@@ -217,7 +217,8 @@ function ScanCardsScreen({nav,back,showPro}){
     try{ return Handoff.scanResult.get({}); }catch(e){ return {}; }
   },[]);
   const source=scanData.source||'camera';
-  const [wine,setWine]=React.useState(()=>ScanFlow.resolve(scanData.wine||null).wine);
+  const [read]=React.useState(()=>ScanFlow.resolve(scanData.wine||null,source==='camera'?'label':source));
+  const [wine,setWine]=React.useState(read.wine);
   const [ratingsVersion,setRatingsVersion]=React.useState(0);
   const saved=React.useMemo(()=>wine?WineHistory.find(wine):null,[wine,ratingsVersion]);
   const existingRating=(saved&&saved.rating)||0;
@@ -274,7 +275,13 @@ function ScanCardsScreen({nav,back,showPro}){
   const deckStyle=useDeckStyle();
   const appTheme=useTheme();
   const curr=React.useMemo(()=>Regional.current(),[]);
-  const match=React.useMemo(()=>wine?TasteMatch.assess(wine,WineHistory.getAll()):null,[wine,ratingsVersion]);
+  const match=React.useMemo(()=>{
+    if(!wine) return null;
+    const all=WineHistory.getAll(), m=TasteMatch.assess(wine,all);
+    // It was on a list or shelf first, and its label has corrected what that said: if the match moved, say so.
+    const moved=m&&wine===read.wine?TasteMatch.moved(m,wine,read.was,all):null;
+    return moved?{...m,moved}:m;
+  },[wine,ratingsVersion]);
   const {gen,loading}=useScanContent(confirmed?wine:null,match);
 
   // Save the scan once we know which wine it is. A wine picked from a list is a shelf check.
@@ -561,6 +568,7 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
             :match&&match.verdict==='early'?null
             :<div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginTop:3,lineHeight:1.45}}>{match&&match.summary}</div>}
           {match&&match.expected!=null&&match.bar!=null&&!(existingRating>0)&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2}}>{match.pct}% sure you'd rate it {match.bar}+, your usual for {match.breakdownLabel}</div>}
+          {match&&match.moved&&!(existingRating>0)&&<div data-testid="match-moved" style={{fontSize:13,color:T.ink2,fontFamily:C.P,marginTop:4,lineHeight:1.4}}>{match.moved}</div>}
           {match&&match.confidence==='low'&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2}}>Rough guess</div>}
         </div>
       </div>

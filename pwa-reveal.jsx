@@ -291,6 +291,7 @@ function _RvMatch({d,col,existingRating,still}){
       {rated?TasteMatch.ratedLine(m,rated)
         :m.expectedLabel?`Likely about ${m.expected} from you · ${m.expectedLabel}${m.bar!=null?` · ${m.pct}% sure you'd rate it ${m.bar}+`:''}`:''}
     </div>
+    {!rated&&m.moved&&<div className="rv-in" data-testid="match-moved" style={{..._rvDelay(1.8),fontSize:15,color:'rgba(255,255,255,0.75)',fontFamily:C.P,lineHeight:1.45,maxWidth:320}}>{m.moved}</div>}
     {(m.pro||m.con)&&<div style={{display:'flex',flexDirection:'column',gap:8,marginTop:6,width:'100%',maxWidth:340,textAlign:'left'}}>
       {m.pro&&<div className="rv-in" style={{..._rvDelay(2.1),display:'flex',gap:10,alignItems:'flex-start'}}><span style={{marginTop:7,width:8,height:8,borderRadius:4,background:_RV_TONE.good,flexShrink:0}}/><span style={{fontSize:15,color:'rgba(255,255,255,0.85)',fontFamily:C.P,lineHeight:1.45}}>{m.pro}</span></div>}
       {m.con&&<div className="rv-in" style={{..._rvDelay(2.6),display:'flex',gap:10,alignItems:'flex-start'}}><span style={{marginTop:7,width:8,height:8,borderRadius:4,background:_RV_TONE.bad,flexShrink:0}}/><span style={{fontSize:15,color:'rgba(255,255,255,0.85)',fontFamily:C.P,lineHeight:1.45}}>{m.con}</span></div>}
