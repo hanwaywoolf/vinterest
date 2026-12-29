@@ -378,6 +378,54 @@
 ["Delicate Down Under","Tasmania is all lift and line. Look for it in {yours}."],
 ["Up to Ten Years before Release","How long Tasmania's best sparkling rests, and how to spot it."],
 ["Cool, Clean, a Long Way South","What an island at the edge of the map can show a {B} drinker."]
+],
+"Bierzo": [
+["Pilgrims Walk Through It, Drinkers Should Stop","Bierzo sits on the road to Santiago, and its slate hills grow a fragrant red called Mencía."],
+["Violets and Slate, or Something Else?","Hold {yours} up against what Bierzo does best."],
+["Village, Site, Vineyard","Bierzo now ranks its wines by place, much as Burgundy does."],
+["Turn Left at the Mountains","Leaving {B} for Bierzo means more perfume and more rain."]
+],
+"Calabria": [
+["The Tip of the Boot","Calabria makes pale, grippy reds on a coast the ancient Greeks once settled."],
+["Pale Red, Firm Handshake?","Check {yours} for the grip that gives Cirò away."],
+["Two Years for Riserva, Three for Classico","How long Cirò waits, and which word on the label tells you."],
+["Keep Driving South","{B} was the warm-up. Calabria is hotter, wilder and paler in the glass."]
+],
+"Lake Garda": [
+["White Wine with a Lake View","Lugana grows on clay at the foot of Garda and tastes of citrus and almond."],
+["Holiday White or Something to Keep?","{yours} could be either. Garda does both."],
+["One Year for Superiore, Two for Riserva","Lugana's label is short on words, and each one means time."],
+["Down to the Water","From {B} to the shore of Italy's biggest lake, for whites with a salty snap."]
+],
+"Lisboa": [
+["Wind, Waves and a Bargain","Lisbon's own vineyards run up the Atlantic coast, and prices haven't caught on."],
+["Did You Taste the Ocean?","{yours} came from a few miles behind the surf."],
+["Regional on the Label Isn't an Insult","Why so many good bottles near Lisbon skip the stricter DOC."],
+["A Day Trip from the Capital","{B} is one kind of lunch. Salt cod and a Lisboa white is another."]
+],
+"La Mancha": [
+["Don Quixote's Vineyard","Windmills, red earth and more vines than almost anywhere on the planet."],
+["Cheap and Cheerful, or Better Than That?","Give {yours} a fair hearing. The plateau has improved."],
+["Country Wine, Estate Wine, DO","Three kinds of label from the same enormous plain."],
+["Out onto the Plain","{B} has hills to hide in. La Mancha has nothing but sky."]
+],
+"Victoria": [
+["Everything Around Melbourne","Cool-climate Pinot an hour one way, sticky dark Muscat a few hours the other."],
+["Coast, Hills or Inland Heat?","Work out which Victoria {yours} came from."],
+["Look for the Smaller Name","A Victorian label tells you far more once it says Yarra, Macedon or Rutherglen."],
+["Pack a Sweater for Australia","Coming from {B}, the cool corners of Victoria may surprise you."]
+],
+"Bekaa Valley": [
+["Wine from Beside a Roman Temple","The Bekaa has a temple to Bacchus at Baalbek and vineyards a kilometer up."],
+["French Grapes, Lebanese Accent","Is there spice and dried fruit in {yours}?"],
+["No Rules, Just Names","Lebanon has no ranking to learn, so the estate on the label does the talking."],
+["East of {B}","Across the Mediterranean, where Cabernet meets Cinsault and mezze."]
+],
+"Latakia": [
+["The Estate That Kept Going Through a War","Bargylus was run from Beirut, with grape samples sent across the border by taxi."],
+["Hold On to This One","There aren't many people who can say they've had {yours}."],
+["An Old Mountain's Name on a New Label","Syria has no wine rules to read, just Bargylus and the hills it's named for."],
+["The Longest Jump on Your Map","Few journeys from {B} are stranger, or more worth it."]
 ]
 },
 "grapes": {
@@ -630,6 +678,101 @@
 ["Austria's Cherry Pie","Juicy, peppery and lovely with a slight chill."],
 ["Picnic Red, Confirmed","{count} Zweigelts in, you know what to pack."],
 ["A Century Young","Bred in 1922, and now the most-planted red in {places}."]
+],
+"Mencía": [
+["Spain's Cool, Green Corner in a Glass","Mencía is cherries, violets and slate, from hills that look more like Wales than La Mancha."],
+["Fragrance over Force","{count} Mencías in, and you clearly like a red you can smell from across the table."],
+["Slate on Both Sides of the Border","Your Mencía has taken you to {places}. Portugal grows it too, as Jaen."]
+],
+"Graciano": [
+["Rioja's Secret Ingredient","A splash of Graciano gives a Gran Reserva its perfume and its nerve."],
+["The Name in the Small Print","{count} of your bottles lean on Graciano. Here's what it's doing in there."],
+["Rarely Alone, Always Useful","What Graciano adds in {places}, a few percent at a time."]
+],
+"Macabeo": [
+["Fizz in Catalonia, Oak in Rioja","Macabeo goes into Cava under one name and white Rioja under another."],
+["Quiet Whites Seem to Suit You","{count} bottles with Macabeo in them: apples, almonds and nothing shouting."],
+["Macabeo Here, Viura There","Same grape, new name at the border. Your bottles come from {places}."]
+],
+"Grenache Blanc": [
+["The Red Grape That Turned White","Grenache lost its color one day in Spain, and growers kept the vine."],
+["Pear over Lemon","{count} bottles of Grenache Blanc say you'd rather have weight than zip."],
+["Following the Sun Around the Mediterranean","From {places}: soft, ripe whites made where it's really hot."]
+],
+"Clairette": [
+["Southern France's Old Soft-Spoken White","Clairette was here long before Chardonnay was fashionable."],
+["The Fennel Note You Keep Finding","It turned up in {count} of your bottles, usually in good company."],
+["Still in the South, Sparkling in the Drôme","What Clairette does in {places}, with bubbles and without."]
+],
+"Pinot Meunier": [
+["Champagne's Third Name on the List","Meunier means miller, for leaves that look dusted with flour."],
+["The Friendly Part of Your Champagne","{count} of your bottles owe some of their easy fruit to Meunier."],
+["Off the Bench","Growers in {places} now bottle the understudy by itself."]
+],
+"Plavac Mali": [
+["Zinfandel's Tougher Child","Plavac Mali kept the ripe fruit and added serious tannin."],
+["You Keep Going Back to the Adriatic","{count} bottles of Plavac Mali is more than most people manage in a lifetime."],
+["Little Blue, Steep Hill","The slope matters as much as the grape in {places}."]
+],
+"Babić": [
+["Vines Behind a Thousand Stone Walls","Babić grows in tiny walled plots near Primošten, in ground that looks like rubble."],
+["Off the Tourist Trail","{count} Babićs. Most visitors to Croatia never get past the first."],
+["A Grape That Stayed Home","Outside {places} you'll struggle to find it at all."]
+],
+"Roditis": [
+["Pink Skin, White Wine, Blue Sea","Roditis is the lemony white in half the tavernas in Greece."],
+["Your Taverna White","{count} bottles of Roditis, and probably as many plates of squid."],
+["Higher Up, Fresher in the Glass","Altitude makes the difference to Roditis in {places}."]
+],
+"Gaglioppo": [
+["Looks Like Rosé, Grips Like Barolo","Gaglioppo is Calabria's pale red with a surprising bite."],
+["The Toe of Italy Has You Hooked","{count} Gaglioppos, and not one of them easy to pronounce."],
+["Ancient Coast, Pale Red","Where Gaglioppo grows in {places}, and why heat doesn't make it dark."]
+],
+"Castelão": [
+["The Everyday Red of Portugal's South","Castelão is berries, herbs and a rough edge that sardines sort out."],
+["You've Found Portugal's House Red","{count} bottles in, Castelão is starting to look like a habit."],
+["Happiest in Sand","It gets serious in the sandy soils near the coast. Yours are from {places}."]
+],
+"Canaiolo": [
+["The Soft Voice in Chianti","Canaiolo's old job is taking the edges off Sangiovese."],
+["Someone Is Smoothing Your Chianti","{count} of your bottles have Canaiolo working in the background."],
+["What the Tuscans Used to Dry on Mats","An old trick from {places}, and the grape that made it work."]
+],
+"Mammolo": [
+["A Grape Named After Violets","Mammolo is in the blend for one reason, and you can smell it."],
+["That Floral Note Has a Name","Mammolo is hiding in {count} of your bottles."],
+["A Pinch of Perfume","Winemakers in {places} use Mammolo the way cooks use saffron."]
+],
+"Timorasso": [
+["Saved by One Stubborn Winemaker","Walter Massa kept Timorasso going when its neighbors had pulled it up."],
+["You Know a White Worth Keeping","{count} Timorassos. Try holding one back for five years."],
+["A Barolo Drinker's White","Honey, stone and staying power, from {places}."]
+],
+"Trebbiano Spoletino": [
+["Forget What You Know About Trebbiano","This one comes from Spoleto, and it tastes of something."],
+["Sage, Salt and a Long Finish","{count} Trebbiano Spoletinos, from a grape hardly anyone outside Umbria pours."],
+["White Wine in Sagrantino Country","What growers in {places} drink before the big reds come out."]
+],
+"Verdicchio": [
+["The Almond at the End of the Sip","Verdicchio is lemon first, then a nutty bitterness that asks for seafood."],
+["Bitter Almond Is Growing on You","{count} bottles from the Verdicchio family and counting."],
+["One Family, a Lake and a Coast","Call it Turbiana by the water at Garda. Yours come from {places}."]
+],
+"Carricante": [
+["Lemon, Salt and Lava","Carricante grows high on Etna and tastes like it."],
+["Altitude Agrees with You","{count} Carricantes suggest you like your whites cold, sharp and stony."],
+["The Side of the Volcano That Gets the Rain","Carricante's story in {places} is all about height."]
+],
+"Catarratto": [
+["Sicily Is Covered in It","Catarratto is the island's workhorse white, and it's finally getting some respect."],
+["You've Been Drinking Sicily's Backbone","Catarratto turns up in {count} of your bottles, often unannounced."],
+["From Marsala Barrels to a Tuesday Night","A plain grape with an interesting past in {places}."]
+],
+"Grechetto": [
+["Orvieto's Muscle","Grechetto is the grape that gives a light Umbrian white something to chew on."],
+["White Wine You Can Almost Chew","{count} bottles, one hill-town grape."],
+["Two Vines Hiding Behind One Name","Todi's Grechetto isn't Orvieto's. Yours are from {places}."]
 ]
 },
 "styles": {

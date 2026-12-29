@@ -357,7 +357,7 @@ test('every grape has facts for every quiz angle, and the prompt gets them all',
     const gaps = GRAPE_ALLOWLIST.flatMap((g) => fields.filter((f) => !(KNOWLEDGE.grapes[g] && KNOWLEDGE.grapes[g][f] && String(KNOWLEDGE.grapes[g][f]).length > 3)).map((f) => `${g}.${f}`));
     return { n: GRAPE_ALLOWLIST.length, gaps, line: grapeFactsText('Chardonnay') };
   });
-  expect(out.n).toBe(50);
+  expect(out.n).toBe(69);
   expect(out.gaps).toEqual([]);
   for (const l of ['Other names:', 'Climate:', 'Winemaking:', 'Food:', 'Ageing:', 'Compared with similar grapes:', 'In blends:']) expect(out.line).toContain(l);
 });

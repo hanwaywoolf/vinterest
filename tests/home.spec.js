@@ -173,12 +173,12 @@ test('What\'s new shows once after an update, opens what it\'s about, and never 
   await page.goto(`${BASE}/#home`);
   const sheet = page.getByTestId('whats-new');
   await expect(sheet).toContainText('New in Vinterest');
-  await expect(sheet).toContainText('Your year in wine');
+  await expect(sheet).toContainText('A whole new look');
   expect(await page.getByTestId('whats-new-item').count()).toBeGreaterThanOrEqual(2);
-  // Show me opens what it's about (the year-in-wine card), and the version counts as seen.
+  // Show me opens what it's about (Profile, for the look), and the version counts as seen.
   await page.getByTestId('whats-new-open').first().click();
   await expect(sheet).toHaveCount(0);
-  await expect(page).toHaveURL(/#wrapped/);
+  await expect(page).toHaveURL(/#account/);
   await page.goto(`${BASE}/#home`);
   await page.reload();
   await page.waitForTimeout(800);

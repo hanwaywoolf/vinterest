@@ -30,13 +30,13 @@ test('every region, grape, style and tasting word has its own headline and subhe
 test('a subhead counts their bottles, one or many, and a subject outside the guide never repeats a shape on the shelf', async ({ page }) => {
   const r = await page.evaluate(() => {
     const one = Headlines.of('palate_vs_textbook', { region: 'Ribera del Duero' }, { bottles: 1 }).subtitle, many = Headlines.of('palate_vs_textbook', { region: 'Ribera del Duero' }, { bottles: 5 }).subtitle;
-    const stubs = ['Bierzo Alto', 'Somewhere', 'Elsewhere'].map((region, i) => ({ id: 'x' + i, archetypeId: 'region_rules', title: 'The Rules Behind ' + region, subtitle: 'x', slots: { region } }));
+    const stubs = ['Nowhere Alto', 'Somewhere', 'Elsewhere'].map((region, i) => ({ id: 'x' + i, archetypeId: 'region_rules', title: 'The Rules Behind ' + region, subtitle: 'x', slots: { region } }));
     localStorage.setItem('vinterest_gen_article_x0_content', '1'); localStorage.setItem('vinterest_gen_article_x1_content', '1'); localStorage.setItem('vinterest_gen_article_x2_content', '1');
     ContentEngine._healStubs(stubs, []);
     const again = ContentEngine._healStubs(stubs, []);
     return { one, many, titles: stubs.map((s) => s.title), again };
   });
   expect(r.one).toContain('See where your bottle fits.'); expect(r.many).toContain('See where your 5 bottles fit.');
-  expect(r.titles).toEqual(['Reading a Label from Bierzo Alto', 'What Somewhere Promises on the Bottle', 'The Small Print in Elsewhere']);
+  expect(r.titles).toEqual(['Reading a Label from Nowhere Alto', 'What Somewhere Promises on the Bottle', 'The Small Print in Elsewhere']);
   expect(r.again).toBe(false); // settles: healing twice changes nothing
 });

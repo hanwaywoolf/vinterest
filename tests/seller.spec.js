@@ -445,7 +445,7 @@ test('Ask Vinny answers from what we hold: the consumer guides, the restaurant\'
     return { by, rioja: src('What is the difference between Reserva and Gran Reserva in Rioja?'), dish: src('What suits the tuna carpaccio?'), focus: src('How long does it keep once opened?', 'a-157586')[0],
       cached: p.text.split('[[cache-above]]')[0] === SellerAsk.prompt('Something else entirely?').text.split('[[cache-above]]')[0], sold: /sold lately|\d+ glasses, \d+ bottles/.test(p.text), list: p.text.includes('Domaine des H') && p.text.includes('a-157586') }; });
   for (const k of ['Grape guide', 'Region guide', 'Wine Skills', 'Wine Basics', 'Styles', 'Wine facts', 'Your list', 'Your menu', 'Our catalogue']) expect(r.by[k], k).toBeGreaterThan(0);
-  expect(r.by['Grape guide']).toBe(50); expect(r.by['Our catalogue']).toBe(110);
+  expect(r.by['Grape guide']).toBe(69); expect(r.by['Our catalogue']).toBe(110);
   expect(r.rioja.some((x) => x === 'Region guide: Rioja')).toBe(true); expect(r.rioja.some((x) => /^Our catalogue: .*Rioja/.test(x))).toBe(true);
   expect(r.dish.some((x) => /^Your menu: Tuna Carpaccio/.test(x))).toBe(true);
   expect(r.focus).toMatch(/^Our catalogue: Ferreira/); // the open bottle always comes first

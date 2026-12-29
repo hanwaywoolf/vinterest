@@ -22,7 +22,7 @@ wine, and shop links never change a match or the order of a list.
 
     scanner,label,sommelier,tasting,rating,journal,red,white,rose,grape,region,learn,pairing,cellar,quiz
 
-**Description** (4,000 max, 2,856 used)
+**Description** (4,000 max, 3,371 used)
 
     The wine app built just for you.
 
@@ -44,9 +44,13 @@ wine, and shop links never change a match or the order of a list.
 
     EVERY BOTTLE, REMEMBERED: My Wines keeps what you drank, what you paid, where you had it and what you thought.
 
+    YOUR CELLAR: Count the bottles you have at home and see which are ready to open and which to keep. Tell it what's for dinner and it picks the bottle that goes best.
+
+    LISTEN TO PODGLASS: A short episode to listen to. Everyone gets a sample about wine itself; Pro gets a new one every week, made from the bottles you've scanned and rated.
+
     HERE TO TEACH, NOT TO SELL: Vinterest doesn't sell wine. Shop links are there when you want them, and they never change a match or the order of a list.
 
-    VINTEREST PRO: Free includes 10 label scans and 2 shelf scans a month, and five grapes and regions to study. Pro adds wine list scanning in restaurants, more label and shelf scans, every grape and region you meet, and the full Mastery map. Pro is £4.99 a month or £34.99 a year (prices vary by country), charged to your Apple ID and renewing automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel in your Apple ID settings.
+    VINTEREST PRO: Free includes 10 label scans and 2 shelf scans a month, and five grapes and regions to study. Pro adds wine list scanning in restaurants, more label and shelf scans, every grape and region you meet, the full Mastery map, a personal PodGlass episode every week, a cellar for every wine you own (free holds three), country courses with exams and a certificate, and what changed in your taste each month. Pro is £4.99 a month or £34.99 a year (prices vary by country), charged to your Apple ID and renewing automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel in your Apple ID settings.
 
     Terms: https://vinterest.app/terms/
 
@@ -62,6 +66,18 @@ wine, and shop links never change a match or the order of a list.
 
 **Full description** (4,000 max): the App Store description above, with the Pro paragraph's last two
 sentences saying "charged to your Google Play account" and "Manage or cancel in Google Play".
+
+## What's new in 2.0.0
+
+Both stores (Google Play allows 500 characters):
+
+    Vinterest has a whole new look, in colours taken from the wines you choose.
+
+    Also new:
+    - Your cellar: count the bottles at home, see which to open first, and find one to go with dinner.
+    - PodGlass: a short episode to listen to, and with Pro a new one every week about your own wines.
+    - Country courses, exams with a certificate, and your month in wine.
+    - 19 more grapes and 8 more regions in the guide, from Bierzo to the Bekaa Valley.
 
 ## Before pasting
 

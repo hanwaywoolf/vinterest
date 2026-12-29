@@ -253,6 +253,7 @@ const WineDNA = {
     'chenin':'Chenin Blanc','sauvignon':'Sauvignon Blanc','prosecco':'Glera','cabernet franc':'Cabernet Franc',
     'tai':'Friulano','tocai':'Friulano','tocai friulano':'Friulano','trebbiano abruzzese':'Trebbiano d\'Abruzzo',
     'muscat d\'alexandrie':'Muscat','muskateller':'Muscat','gelber muskateller':'Muscat','malvazija':'Malvasia','malvazija istarska':'Malvasia','malvasía':'Malvasia','malvasia':'Malvasia','malvasía aromática':'Malvasia','grecanico':'Garganega','grecanico dorato':'Garganega',
+    'turbiana':'Verdicchio','trebbiano di lugana':'Verdicchio','trebbiano di soave':'Verdicchio','catarratto bianco':'Catarratto','lucido':'Catarratto','schwarzriesling':'Pinot Meunier',
     'viura':'Macabeo','macabeu':'Macabeo','xarel-lo':'Xarel·lo','xarello':'Xarel·lo','xarel lo':'Xarel·lo','pansa blanca':'Xarel·lo','gouveio':'Godello',
     'trajadura':'Treixadura','merenzao':'Trousseau','bastardo':'Trousseau','insolia':'Inzolia','ansonica':'Inzolia','zibibbo':'Muscat','moscato bianco':'Muscat',
     'muscat blanc a petits grains':'Muscat','muscat blanc à petits grains':'Muscat','moscatel de alejandria':'Muscat','moscatel de alejandría':'Muscat','muscat of alexandria':'Muscat',
@@ -273,7 +274,7 @@ const WineDNA = {
   region(w){ return typeof Regions!=='undefined'?Regions.of(w):((w&&w.region)||null); },
   /* The one name a grape goes by everywhere (WineDNA, matching, unlocks, quizzes, articles, XP):
      label synonyms first ("Shiraz" is Syrah, "Pinot Gris" is Pinot Grigio), then the spelling
-     on the 50-grape Learn list, ignoring case and accents ("Gewurztraminer", "Albarino"), so a
+     on the Learn list, ignoring case and accents ("Gewurztraminer", "Albarino"), so a
      grape never shows under one name in WineDNA and another in Learn. */
   _fold(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); },
   _grapeMemo:new Map(),
