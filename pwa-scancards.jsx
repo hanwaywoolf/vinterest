@@ -438,40 +438,54 @@ function ConfirmGate({wine,onYes,onAlt,onEdit,nav}){ const T=useTheme();
 }
 
 /* ── correct a misread label ── */
-function EditWineSheet({wine,focus,onSave,onClose}){
+/* One field: a capitals label over the words, on a hairline that lights in the wine's colour while it's typed in. */
+function _EditField({label,col,big,flex,...input}){ const T=useTheme(), [on,setOn]=React.useState(false);
+  return <label style={{display:'block',flex,minWidth:0,cursor:'text',borderBottom:`1px solid ${on?col:T.line}`,padding:'12px 0 8px'}}>
+    <span style={{display:'block',fontSize:12,fontWeight:600,color:on?T.ink:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P}}>{label}</span>
+    <input aria-label={label} autoComplete="off" onFocus={()=>setOn(true)} onBlur={()=>setOn(false)} {...input}
+      style={{display:'block',width:'100%',minWidth:0,boxSizing:'border-box',border:'none',outline:'none',background:'transparent',padding:'4px 0 0',fontSize:big?22:17,fontWeight:big?300:400,color:T.ink,fontFamily:C.P}}/>
+  </label>;
+}
+/* The sheet floats like the Pro sheet, on the screen's own stage (Carey, 29 Dec 2026: it was the last light, boxed one).
+   Its rule and the picked type take the wine's colour, changing as the type does; Save stays put while the fields scroll. */
+function EditWineSheet({wine,focus,onSave,onClose}){ const T=useTheme();
   const TYPES=['red','white','rosé','sparkling','orange','dessert','fortified'];
   const [f,setF]=React.useState(()=>({name:WineDNA.tidyName(WineDNA.plainName(wine.name||''),wine),producer:wine.producer||'',vintage:wine.vintage&&wine.vintage!==0?String(wine.vintage):'',
     type:(wine.type||'red').toLowerCase(),grapes:(wine.grapes||[]).join(', '),region:wine.region||'',country:wine.country||''}));
-  const set=k=>e=>setF(x=>({...x,[k]:e.target.value}));
-  const input={width:'100%',boxSizing:'border-box',padding:'10px 12px',borderRadius:10,border:`1.5px solid ${C.line}`,fontSize:16,fontFamily:C.P,color:C.ink,background:C.white};
-  const lab={fontSize:13,fontWeight:700,color:C.mid,fontFamily:C.P,marginBottom:4};
+  const col=T.lift(_typeCol(f)), field=k=>({col,value:f[k],onChange:e=>{ const v=e.target.value; setF(x=>({...x,[k]:v})); }});
   function save(){
     const v=f.vintage.trim(), y=/^\d{4}$/.test(v)?Number(v):null;
     onSave({name:WineDNA.plainName(f.name.trim()||wine.name),producer:f.producer.trim(),vintage:y,type:f.type,
       grapes:f.grapes.split(',').map(g=>g.trim()).filter(Boolean),region:f.region.trim(),country:f.country.trim()});
   }
-  return ReactDOM.createPortal(<div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.45)',zIndex:9000,display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
-    <div onClick={e=>e.stopPropagation()} className="sc-scroll" style={{width:'100%',maxWidth:520,maxHeight:'88vh',overflowY:'auto',background:C.bg,borderRadius:'20px 20px 0 0',padding:'18px 20px 28px',animation:'scSheet .25s ease',display:'flex',flexDirection:'column',gap:12}}>
-      <div style={{fontSize:19,fontWeight:800,color:C.ink,fontFamily:C.P}}>Edit wine details</div>
-      <div><div style={lab}>Wine name</div><input style={input} aria-label="Wine name" value={f.name} onChange={set('name')}/></div>
-      <div><div style={lab}>Producer</div><input style={input} aria-label="Producer" value={f.producer} onChange={set('producer')}/></div>
-      <div style={{display:'flex',gap:10}}>
-        <div style={{flex:1}}><div style={lab}>Vintage</div><input style={input} inputMode="numeric" placeholder="NV" aria-label="Vintage" autoFocus={focus==='vintage'} value={f.vintage} onChange={set('vintage')}/></div>
-        <div style={{flex:2}}><div style={lab}>Grapes</div><input style={input} placeholder="e.g. Grenache, Syrah" aria-label="Grapes" value={f.grapes} onChange={set('grapes')}/></div>
-      </div>
-      <div>
-        <div style={lab}>Type</div>
-        <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-          {TYPES.map(t=><div key={t} onClick={()=>setF(x=>({...x,type:t}))} style={{padding:'7px 12px',borderRadius:20,border:`1.5px solid ${f.type===t?C.cr:C.line}`,background:f.type===t?C.cr:C.white,color:f.type===t?'#fff':C.ink2,fontSize:14,fontWeight:600,fontFamily:C.P,cursor:'pointer',textTransform:'capitalize'}}>{t}</div>)}
+  const pair={display:'flex',gap:18};
+  return ReactDOM.createPortal(<div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.62)',backdropFilter:'blur(4px)',zIndex:9000,display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
+    <div data-testid="edit-wine" role="dialog" aria-label="Edit wine details" onClick={e=>e.stopPropagation()} style={{width:'calc(100% - 20px)',maxWidth:520,boxSizing:'border-box',maxHeight:'calc(100% - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',marginBottom:'calc(10px + env(safe-area-inset-bottom,0px))',
+      background:T.dark?T.card:C.white,border:`1px solid ${T.line}`,borderTop:`2px solid ${col}`,animation:'vRise .3s cubic-bezier(.2,.7,.2,1)',display:'flex',flexDirection:'column'}}>
+      <div className="sc-scroll" style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',padding:'20px 20px 16px'}}>
+        <div style={{fontSize:28,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em',paddingBottom:4}}>Edit wine details</div>
+        <_EditField label="Wine name" big {...field('name')}/>
+        <div style={pair}>
+          <_EditField label="Vintage" flex="1 1 0" inputMode="numeric" placeholder="NV" maxLength={4} autoFocus={focus==='vintage'} {...field('vintage')}/>
+          <_EditField label="Producer" flex="2 1 0" {...field('producer')}/>
         </div>
+        <_EditField label="Grapes" placeholder="e.g. Grenache, Syrah" {...field('grapes')}/>
+        <div style={pair}>
+          <_EditField label="Region" flex="3 1 0" {...field('region')}/>
+          <_EditField label="Country" flex="2 1 0" {...field('country')}/>
+        </div>
+        <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,padding:'16px 0 10px'}}>Type</div>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+          {TYPES.map(t=>{ const c=T.lift(_typeCol({type:t})), on=f.type===t;
+            return <div key={t} role="button" aria-pressed={on} onClick={()=>setF(x=>({...x,type:t}))} style={{display:'flex',alignItems:'center',gap:8,padding:'9px 12px',border:`1px solid ${on?c:T.line}`,background:on?_alpha(c,T.dark?0.2:0.1):'transparent',color:on?T.ink:T.ink2,fontSize:14,fontWeight:500,fontFamily:C.P,cursor:'pointer',textTransform:'capitalize'}}>
+              <span aria-hidden="true" style={{width:8,height:8,borderRadius:'50%',background:c,flexShrink:0}}/>{t}</div>; })}
+        </div>
+        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:16}}>Body, acidity and the other style estimates stay as read from the label.</div>
       </div>
-      <div style={{display:'flex',gap:10}}>
-        <div style={{flex:1}}><div style={lab}>Region</div><input style={input} aria-label="Region" value={f.region} onChange={set('region')}/></div>
-        <div style={{flex:1}}><div style={lab}>Country</div><input style={input} aria-label="Country" value={f.country} onChange={set('country')}/></div>
+      <div style={{flexShrink:0,display:'flex',gap:10,padding:'14px 20px 16px',borderTop:`1px solid ${T.line}`}}>
+        <Btn full style={{flex:1,minWidth:0}} onClick={onClose}>Cancel</Btn>
+        <Btn primary full style={{flex:1,minWidth:0}} onClick={save}>Save</Btn>
       </div>
-      <div style={{fontSize:13,color:C.mid,fontFamily:C.P,lineHeight:1.5}}>The style estimates (body, acidity and so on) stay as read from the label.</div>
-      <Btn primary full onClick={save}>Save</Btn>
-      <div onClick={onClose} style={{textAlign:'center',fontSize:15,fontWeight:600,color:C.mid,fontFamily:C.P,cursor:'pointer'}}>Cancel</div>
     </div>
   </div>,document.body);
 }

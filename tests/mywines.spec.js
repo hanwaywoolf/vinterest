@@ -90,6 +90,14 @@ test.describe('on a touch screen', () => {
     await swipe('Saved Test Chablis');
     await root.locator('.mw-row', { hasText: 'Saved Test Chablis' }).getByRole('button', { name: 'Edit' }).click();
     await page.getByLabel('Wine name').fill('Renamed Test Chablis');
+    // The sheet sits on the screen's own stage, shows which type is picked, and keeps Save in reach.
+    const sheet = page.getByTestId('edit-wine');
+    expect(await sheet.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(18, 12, 14)');
+    await sheet.getByRole('button', { name: 'orange' }).click();
+    await expect(sheet.getByRole('button', { name: 'orange' })).toHaveAttribute('aria-pressed', 'true');
+    await sheet.getByRole('button', { name: 'white' }).click();
+    await expect(sheet.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(sheet.getByText('Save', { exact: true })).toBeInViewport();
     await page.getByText('Save', { exact: true }).click();
     await expect(root.getByText('Renamed Test Chablis')).toBeVisible();
   });
