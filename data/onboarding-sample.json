@@ -303,13 +303,13 @@
   },
   "slides": {
     "match": {
-      "pct": 74,
+      "pct": 72,
       "tone": "good",
       "label": "A good bet",
       "expected": 88,
       "expectedLabel": "Very good",
       "bar": 87,
-      "sd": 3,
+      "sd": 3.4,
       "reasons": [
         {
           "tone": "good",

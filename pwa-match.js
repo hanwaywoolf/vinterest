@@ -7,8 +7,8 @@
 
    The prediction is a distribution over the Parker score they'd give it, not a single number:
    its centre (`expected`) is a similarity-weighted average of the scores they gave every wine of
-   this type (similar style counts, the same grape four times, the same region twice, the same
-   producer three times), pulled toward their overall average when the evidence is thin; its
+   this type (similar style counts, the same grape up to four times the more of it they've rated, the
+   same region twice, the same producer three times), pulled toward their overall average when the evidence is thin; its
    spread (`sd`) comes from how much alike evidence there is, how consistent those scores are,
    and the noise in any single score (NOISE_MIN). The match % is the chance that score clears
    their own bar (`bar`: just under their average score for the type, clamped to BAR_MIN–BAR_MAX), so
@@ -26,7 +26,9 @@ const TasteMatch = {
   STYLE_SCALE:0.2,  // style distance at which the style weight falls to about a third
   STYLE_FLOOR:0.02, // style weight of a wine nothing like it: it still counts, a little
   NO_STYLE_SIM:0.3, // style weight when there's no style to compare
-  GRAPE_X:4,        // the same grape counts this many times more
+  GRAPE_X:4,        // the same grape counts up to this many times more, building with how many bottles of
+  GRAPE_K:2,        // it they've rated (1 + (GRAPE_X − 1) × n / (n + GRAPE_K): ×2 for one, ×2.8 for three), so
+                    // one bad Pinot Noir can't speak for the grape (a tester's match fell from 62% to 29%)
   REGION_X:2,       // the same region (knowledge-base region) this many times more
   PRODUCER_X:3,     // the same producer (Tignanello and Pian delle Vigne are both Antinori)
   BUY_X:1.5,        // a wine they'd buy again is a stronger signal than a score alone
@@ -258,6 +260,8 @@ const TasteMatch = {
   _predict(wine,scored,avg,signals){
     const axes=(WineDNA.AXES_FOR[this._typeKey(wine)]||[]).filter(k=>typeof WineDNA.axisValue(wine,k)==='number');
     const grapes=this._grapes(wine), region=this._region(wine);
+    const ofGrape=scored.filter(w=>[...this._grapes(w)].some(g=>grapes.has(g))).length;
+    const grapeX=1+(this.GRAPE_X-1)*ofGrape/(ofGrape+this.GRAPE_K);
     const sims=scored.map(w=>{
       const shared=axes.filter(k=>typeof WineDNA.axisValue(w,k)==='number');
       let styleSim=null;
@@ -269,7 +273,7 @@ const TasteMatch = {
       const sameGrape=[...this._grapes(w)].some(g=>grapes.has(g));
       const sameRegion=!!region&&this._region(w)===region;
       const sameProducer=this._sameProducer(wine,w);
-      const sim=styleW*(sameGrape?this.GRAPE_X:1)*(sameRegion?this.REGION_X:1)*(sameProducer?this.PRODUCER_X:1)*(w.buy_again?this.BUY_X:1);
+      const sim=styleW*(sameGrape?grapeX:1)*(sameRegion?this.REGION_X:1)*(sameProducer?this.PRODUCER_X:1)*(w.buy_again?this.BUY_X:1);
       return {w,sim,styleSim,sameGrape,sameRegion,sameProducer};
     });
     const mass=sims.reduce((t,x)=>t+x.sim,0);

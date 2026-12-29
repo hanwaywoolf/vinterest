@@ -716,6 +716,25 @@ test('"Why N%?" says which of the wine\'s traits bring it up or hold it back, in
   expect(out.pct).toBeGreaterThanOrEqual(80);
 });
 
+// One bad bottle of a grape is evidence, not a verdict: it lowers the next one's match, several lower it more,
+// and a wine of another style barely moves (a tester's single bad Pinot Noir once took it from 62% to 29%).
+test('one bad Pinot Noir lowers the next one without sinking it; three do', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const red = (name, grape, rating, body, tannins) => ({ name, type: 'red', vintage: 2020, region: name, country: 'X', grapes: [grape], body, tannins, acidity: 0.65, rating });
+    const base = [red('A', 'Tempranillo', 92, 0.7, 0.6), red('B', 'Merlot', 88, 0.65, 0.55), red('C', 'Sangiovese', 94, 0.75, 0.7), red('D', 'Grenache', 90, 0.6, 0.4), red('E', 'Malbec', 91, 0.8, 0.6), red('F', 'Syrah', 87, 0.8, 0.7), red('G', 'Gamay', 92, 0.45, 0.35), red('H', 'Nebbiolo', 93, 0.7, 0.85)];
+    const bad = (n) => red('Bad ' + n, 'Pinot Noir', 72, 0.5, 0.4), next = red('Next', 'Pinot Noir', 0, 0.5, 0.42), big = red('Big', 'Cabernet Sauvignon', 0, 0.9, 0.85);
+    const pct = (w, all) => TasteMatch.assess(w, all).pct;
+    const old = () => { const k = TasteMatch.GRAPE_K; TasteMatch.GRAPE_K = 0; const p = pct(next, [...base, bad(1)]); TasteMatch.GRAPE_K = k; return p; };
+    return { before: pct(next, base), one: pct(next, [...base, bad(1)]), old: old(), three: pct(next, [...base, bad(1), bad(2), bad(3)]), big: pct(big, base), bigAfter: pct(big, [...base, bad(1)]) };
+  });
+  expect(out.one).toBeLessThan(out.before);
+  expect(out.one).toBeGreaterThan(out.old);
+  expect(out.three).toBeLessThan(out.one);
+  expect(out.bigAfter).toBeGreaterThanOrEqual(out.big - 5);
+});
+
 // The range beside the expected rating: checked against their own rated wines, each predicted again from
 // the others, so at least half of those ratings fall inside the range they'd have been shown.
 test('the expected range is set by how close the match has come on their own wines', async ({ context, page }) => {

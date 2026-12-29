@@ -64,10 +64,11 @@ try {
   const home = await ctx.newPage();
   await ctx.route('**/claude', (r) => r.fulfill({ contentType: 'application/json', body: '{"text":""}' }));
   await home.addInitScript((wines) => {
+    window.VINTEREST_WHATSNEW = 'off'; window.VINTEREST_HELLO = 'off'; // nothing laid over Home in the picture
     localStorage.clear();
     const stamp = Date.now();
     localStorage.setItem('vinterest_wines', JSON.stringify(wines.filter((w) => w.rating || w.scan_intent).map((w, i) => ({ ...w, scanned_at: new Date(stamp - i * 86400000 * 3).toISOString() }))));
-    Object.entries({ vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_currency: 'GBP' }).forEach(([k, v]) => localStorage.setItem(k, v));
+    Object.entries({ vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_currency: 'GBP', vinterest_detail_intro: '1' }).forEach(([k, v]) => localStorage.setItem(k, v));
   }, fixture.user.wines);
   await home.goto(`http://localhost:${PORT}/#home`);
   await home.waitForTimeout(1500);
