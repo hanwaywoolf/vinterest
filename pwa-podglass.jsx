@@ -98,7 +98,7 @@ function PodRecording(){ const T=useTheme(), cr=T.lift(C.cr);
   return <div data-testid="podglass-recording" role="status">
     <div style={{display:'flex',alignItems:'center',gap:10}}><PodWave col={cr} live n={24} h={26}/></div>
     <div style={{fontSize:19,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:10}}>Generating your personal PodGlass…</div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:4}}>{p.step==='voice'?'Vinny is reading it aloud.':'Vinny is writing this episode from your bottles.'}</div>
+    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:4}}>{p.step==='voice'?'Your episode is being read aloud.':'Vinny is writing this episode from your bottles.'}</div>
     <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.frac*100)} data-testid="podglass-progress" style={{height:4,background:T.line,marginTop:14,position:'relative'}}>
       <div style={{position:'absolute',left:0,top:0,bottom:0,width:`${p.frac*100}%`,background:cr,transition:'width 0.5s linear'}}/>
     </div>

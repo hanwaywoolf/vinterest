@@ -1082,7 +1082,7 @@ async function handleTts(request, env, ctx) {
      record  {period, title, summary, script}: Pro only, this week only (podPeriodOk), so a week not
              recorded by the next Monday is gone. ElevenLabs reads it, the mp3 goes into the private
              "podglass" bucket and the row into podglass_episodes; the same week again returns it.
-   The voice is PODGLASS_VOICE (else the first of ELEVENLABS_VOICES, else the default) on
+   The voice changes every week (podVoices, podTurn), on
    PODGLASS_TTS_MODEL (else eleven_multilingual_v2: a long read, where it is steadier than the
    model a guest's single line uses). Nothing here says what an episode costs. */
 const PODGLASS_MAX_CHARS = 4600, PODGLASS_MIN_CHARS = 600, PODGLASS_WPM = 150;
@@ -1108,15 +1108,28 @@ async function podSigned(env, folder, name) {
     return u ? `${env.SUPABASE_URL}/storage/v1${u.startsWith("/") ? "" : "/"}${u}` : null;
   } catch (e) { return null; }
 }
+// The voices PodGlass turns through, a week each: PODGLASS_VOICE (ids separated by commas; one id keeps one voice), else
+// ELEVENLABS_VOICES, else the four built in (two women and two men, in turn).
+function podVoices(env) {
+  const ids = (v) => String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const own = ids(env.PODGLASS_VOICE), guests = ids(env.ELEVENLABS_VOICES);
+  return own.length ? own : guests.length ? guests : TTS_VOICES.elevenlabs;
+}
+// Which one reads a week, counted from its Monday, so everyone hears the same voice that week. The sample keeps the first.
+function podTurn(name) { const m = /^w-(\d{4}-\d{2}-\d{2})$/.exec(name); return m ? Math.round((Date.parse(m[1] + "T00:00:00Z") - Date.UTC(1970, 0, 5)) / (7 * 24 * 3600 * 1000)) : 0; }
 // ElevenLabs reads a script and the mp3 is put in the bucket. Returns null, or the Response to send when it failed.
 async function podVoice(env, request, script, folder, name) {
-  const voice = env.PODGLASS_VOICE || (env.ELEVENLABS_VOICES ? String(env.ELEVENLABS_VOICES).split(",")[0].trim() : TTS_VOICES.elevenlabs[0]);
+  const voices = podVoices(env), turn = podTurn(name) % voices.length;
   const spoken = ttsApply(script, await ttsSay(env, request));
   let up;
-  try {
-    up = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-      body: JSON.stringify({ text: spoken, model_id: env.PODGLASS_TTS_MODEL || "eleven_multilingual_v2", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.min(1.2, Math.max(0.7, Number(env.PODGLASS_SPEED || 1) || 1)) } }) });
-  } catch (x) { return json(502, { error: PODGLASS_SAID.fail, code: "tts_unreachable" }); }
+  // A voice ElevenLabs no longer has (400 or 404: nothing was read) hands the week to the next one.
+  for (let i = 0; i < voices.length; i++) {
+    try {
+      up = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voices[(turn + i) % voices.length])}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
+        body: JSON.stringify({ text: spoken, model_id: env.PODGLASS_TTS_MODEL || "eleven_multilingual_v2", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.min(1.2, Math.max(0.7, Number(env.PODGLASS_SPEED || 1) || 1)) } }) });
+    } catch (x) { return json(502, { error: PODGLASS_SAID.fail, code: "tts_unreachable" }); }
+    if (up.status !== 400 && up.status !== 404) break;
+  }
   if (!up.ok) { let detail = ""; try { detail = (await up.text()).slice(0, 300); } catch (x) {}
     return json(502, { error: PODGLASS_SAID.fail, code: "tts_failed", status: up.status, detail }); }
   const put = await podStore(env, `object/podglass/${folder}/${name}.mp3`, { method: "POST", headers: { "content-type": "audio/mpeg", "x-upsert": "true" }, body: await up.arrayBuffer() }).catch(() => null);

@@ -17,11 +17,11 @@ async function loadWorker() {
 }
 function fakeBackends() {
   const users = { 'tok-free': { id: 'u-free' }, 'tok-pro': { id: 'u-pro' } };
-  const rows = [], files = {}, voiced = [];
+  const rows = [], files = {}, voiced = [], voices = [], gone = new Set();
   const res = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   const fetch = async (url, init = {}) => {
     url = String(url); const h = new Headers(init.headers || {});
-    if (url.startsWith('https://api.elevenlabs.io/')) { voiced.push(JSON.parse(init.body)); return new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'audio/mpeg' } }); }
+    if (url.startsWith('https://api.elevenlabs.io/')) { const v = /text-to-speech\/([^?]+)/.exec(url)[1]; if (gone.has(v)) return res(404, { detail: 'voice_not_found' }); voices.push(v); voiced.push(JSON.parse(init.body)); return new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'audio/mpeg' } }); }
     if (url.startsWith('https://api.anthropic.com')) return res(200, { content: [{ type: 'text', text: 'ok' }] });
     if (url === `${SB}/auth/v1/user`) { const u = users[(h.get('authorization') || '').replace('Bearer ', '')]; return u ? res(200, u) : res(401, {}); }
     if (url.startsWith(`${SB}/rest/v1/entitlements`)) return res(200, url.includes('u-pro') ? [{ tier: 'pro', expires_at: null }] : []);
@@ -35,7 +35,7 @@ function fakeBackends() {
     }
     return res(404, {});
   };
-  return { fetch, rows, files, voiced };
+  return { fetch, rows, files, voiced, voices, gone };
 }
 
 test.describe('Worker', () => {
@@ -76,6 +76,25 @@ test.describe('Worker', () => {
     const r = await pod('tok-free', { op: 'record', period: 'w-' + monday(), script: SCRIPT });
     expect(r.status).toBe(402); expect((await r.json()).error).toContain('Vinterest Pro');
     expect(be.voiced).toHaveLength(0);
+  });
+
+  test('four voices take a week each, in turn, and a voice that is gone hands over to the next', async () => {
+    const be = fakeBackends(); globalThis.fetch = be.fetch;
+    const Real = Date, W = 7 * 864e5, start = Real.parse(monday() + 'T12:00:00Z');
+    const week = async (n, e = env) => { const now = start + n * W; be.rows.length = 0;
+      globalThis.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } };
+      try { const r = await pod('tok-pro', { op: 'record', period: 'w-' + new Real(now).toISOString().slice(0, 10), script: SCRIPT }, e); expect(r.status).toBe(200); } finally { globalThis.Date = Real; }
+      return be.voices.at(-1); };
+    const said = []; for (let n = 0; n < 5; n++) said.push(await week(n));
+    expect(new Set(said.slice(0, 4)).size).toBe(4); expect(said[4]).toBe(said[0]);
+    const women = ['21m00Tcm4TlvDq8ikWAM', 'EXAVITQu4vr4xnSDxMaL'];
+    expect(said.slice(0, 4).filter((v) => women.includes(v))).toHaveLength(2);
+    expect(women.includes(said[0])).not.toBe(women.includes(said[1])); // a woman, then a man
+    expect([await week(0), await week(1)]).toEqual(said.slice(0, 2)); // the same week is always the same voice
+    // One id in PODGLASS_VOICE keeps one voice; several are turned through.
+    expect([await week(0, { ...env, PODGLASS_VOICE: 'one' }), await week(1, { ...env, PODGLASS_VOICE: 'one' })]).toEqual(['one', 'one']);
+    expect(new Set([await week(0, { ...env, PODGLASS_VOICE: 'a, b' }), await week(1, { ...env, PODGLASS_VOICE: 'a, b' })])).toEqual(new Set(['a', 'b']));
+    be.gone.add(said[0]); expect(await week(0)).toBe(said[1]);
   });
 
   test('Pro records this week\'s once; it is kept, listed and opened again', async () => {
