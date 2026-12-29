@@ -284,6 +284,18 @@ function _fetchRetailEstimate(wine,curr){
   return search.then(found=>found&&found.mid>0?save(found)
     :_estimatePrice(wine,curr).then(d=>save(premium&&!(found&&found.pending)?{...d,searchedAt:Date.now()}:d)));
 }
+/* The shop price this phone already has for a wine, or null: never a call. */
+function cachedRetailEstimate(wine,curr){ return Cache.get(retailPriceCacheKey(wine,curr.code),null); }
+/* How many shop prices one wine list may look up (Carey, 29 Dec 2026: pricing all 51 wines of a list
+   cost more than reading it): the BEST matches on their own, then TAPS more, one a tap. The taps used
+   are kept for the visit, so leaving the list and coming back doesn't start them again. */
+const ListPrices={
+  BEST:5, TAPS:10, KEY:'vinterest_list_prices',
+  _id(wines){ let h=0; const s=(wines||[]).map(w=>(w.name||'')+'|'+(w.vintage||'')+'|'+(w.price||'')).join(';'); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return (h>>>0).toString(36); },
+  _used(wines){ const v=Cache.get(this.KEY,null,{session:true}); return v&&v.id===this._id(wines)?v.n||0:0; },
+  left(wines){ return Math.max(0,this.TAPS-this._used(wines)); },
+  spend(wines){ const n=this._used(wines); if(n>=this.TAPS) return false; Cache.set(this.KEY,{id:this._id(wines),n:n+1},{session:true}); return true; },
+};
 const SEARCH_MISS_RETRY_MS=7*24*3600*1000;
 function _estimatePrice(wine,curr){
   const prompt=

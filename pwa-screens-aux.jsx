@@ -611,27 +611,6 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
     return tiers;
   }
 
-  // Real per-wine retail estimates — same source of truth as the Detail screen's Price tab
-  // (shared cache key), fetched lazily so the badge is only ever as accurate as that lookup.
-  const [retailMap,setRetailMap]=React.useState({});
-  React.useEffect(()=>{
-    let cancelled=false;
-    const curr={sym:{GBP:'£',USD:'$',CAD:'CA$',AUD:'A$',NZD:'NZ$',EUR:'€'}[listCurrency]||listCurrency,label:listCurrency,code:listCurrency};
-    (async()=>{
-      for(let i=0;i<wines.length;i++){
-        if(cancelled) return;
-        const w=wines[i];
-        if(shelf||!w||!w.price) continue; // a shelf's price is the shop's own: nothing to compare it with
-        try{
-          const d=await fetchRetailEstimate(w,curr);
-          if(cancelled) return;
-          if(d&&d.mid!=null) setRetailMap(m=>({...m,[i]:d.mid}));
-        }catch(e){}
-      }
-    })();
-    return ()=>{cancelled=true;};
-  },[data.wines]);
-
   // Value vs. typical retail — parse the printed list price and compare to the fetched retail estimate
   function valueInfo(w,i){
     const est=retailMap[i];
@@ -673,6 +652,29 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
   const sortKey=x=>x.r>=ParkerScale.LOVED?200+x.r:((x.m&&x.m.pct)??-1);
   const filtered=typeFilter?indexed.filter(x=>tKey(x.w)===typeFilter):indexed;
   const shown=sortMode==='match'?[...filtered].sort((a,b)=>sortKey(b)-sortKey(a)):filtered;
+  /* Shop prices, for the value label (the same lookup and cache as the Shop tab). Each new one is a
+     billed call, so a list never prices itself from end to end (ListPrices): the best matches are
+     looked up, and any other wine when its "Check the shop price" is tapped, up to a limit a list.
+     Anything this phone already knows shows for nothing. */
+  const priceCurr=React.useMemo(()=>({sym:{GBP:'£',USD:'$',CAD:'CA$',AUD:'A$',NZD:'NZ$',EUR:'€'}[listCurrency]||listCurrency,label:listCurrency,code:listCurrency}),[listCurrency]);
+  const priced=w=>!shelf&&parsePriceTiers(w.price).length>0; // a shelf's price is the shop's own: nothing to compare it with
+  const [retailMap,setRetailMap]=React.useState(()=>{ const m={}; wines.forEach((w,i)=>{ if(!priced(w)) return; const d=cachedRetailEstimate(read[i].wine,priceCurr); if(d&&d.mid!=null) m[i]=d.mid; }); return m; });
+  const [checking,setChecking]=React.useState({}); // row -> 'on' while it's looked up, 'none' when nothing was found
+  const [tapsLeft,setTapsLeft]=React.useState(()=>ListPrices.left(data.wines));
+  const alive=React.useRef(true); React.useEffect(()=>{ alive.current=true; return ()=>{ alive.current=false; }; },[]);
+  const lookUp=i=>{
+    setChecking(c=>({...c,[i]:'on'}));
+    return fetchRetailEstimate(read[i].wine,priceCurr).catch(()=>null).then(d=>{
+      if(!alive.current) return;
+      const mid=d&&d.mid>0?d.mid:null; if(mid) setRetailMap(m=>({...m,[i]:mid}));
+      setChecking(c=>({...c,[i]:mid?null:'none'}));
+    });
+  };
+  React.useEffect(()=>{ (async()=>{
+    const first=indexed.filter(x=>priced(x.w)&&!x.r&&x.m&&x.m.pct!=null).sort((a,b)=>sortKey(b)-sortKey(a)).slice(0,ListPrices.BEST);
+    for(const x of first){ if(!alive.current) return; if(retailMap[x.i]==null) await lookUp(x.i); }
+  })(); },[data.wines]);
+  const checkPrice=i=>{ if(checking[i]||!ListPrices.spend(data.wines)) return; setTapsLeft(ListPrices.left(data.wines)); lookUp(i); };
   const toneCol={good:T.green,neutral:T.amber,bad:T.tone.bad};
   // The shelf's or the list's best bottle for them: the highest match, named only when it's at least a good bet.
   const best=indexed.filter(x=>x.r>=ParkerScale.LOVED||(!x.r&&x.m&&x.m.pct!=null&&x.m.pct>=TasteMatch.GOOD_FROM)).sort((a,b)=>sortKey(b)-sortKey(a))[0]||null;
@@ -748,6 +750,9 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
                 {m&&!m.reasons[0]&&m.style&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,marginTop:4,lineHeight:1.4}}>{m.style}</div>}
                 {tiers.length>0&&<div style={{display:'flex',alignItems:'baseline',flexWrap:'wrap',gap:'2px 14px',marginTop:8,fontFamily:C.P}}>
                   {tiers.map((t,ti)=><span key={ti} style={{fontSize:15,color:t.label==='Bottle'||tiers.length===1?T.ink:T.ink2}}>{t.label&&tiers.length>1&&<span style={{fontSize:13,color:T.mid}}>{t.label} </span>}{currSym}{t.value}</span>)}
+                  {!val&&priced(w)&&checking[i]==='on'&&<span style={{fontSize:13,color:T.mid}}>Checking the shop price…</span>}
+                  {!val&&priced(w)&&checking[i]==='none'&&<span style={{fontSize:13,color:T.mid}}>No shop price found</span>}
+                  {!val&&priced(w)&&!checking[i]&&retailMap[i]==null&&tapsLeft>0&&<span role="button" data-testid="list-check-price" onClick={e=>{ e.stopPropagation(); checkPrice(i); }} style={{fontSize:13,fontWeight:500,color:T.lift(C.cr),cursor:'pointer',padding:'6px 0'}}>Check the shop price →</span>}
                   {val&&<span style={{fontSize:13,color:val.col}}>{val.label} · {val.ratio.toFixed(1)}× the shop price</span>}
                 </div>}
               </div>

@@ -1298,3 +1298,29 @@ test('when the label corrects what a list said, the match may move, and the scre
   expect(out.grapes).toEqual(['Syrah']);
   expect(out.moved).toMatch(/^\d+% before we'd read the label\. Now we know it's Syrah/);
 });
+
+test('a wine list prices only its best five matches, the rest on a tap, up to a limit', async ({ context, page }) => {
+  const claudeRequests = [];
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_wineDNA_unlock_seen: '1' });
+  await stubNetwork(context, { claudeRequests, claudeText: (b) => b.purpose === 'price' ? JSON.stringify({ low: 10, mid: 20, high: 30, currency: 'GBP', tier: 'everyday', note: 'Test.' }) : '' });
+  await page.goto(`${BASE}/?demo=1#home`);
+  await page.evaluate(() => {
+    Handoff.wineList.set({ demo: false, currency: 'GBP', wines: Array.from({ length: 20 }, (_, i) => ({ name: `Bodega Prueba${i} Tinto`, type: 'red', region: 'Rioja', country: 'Spain', vintage: 2019, price: '50', grape: 'Tempranillo', style: '76601' })) });
+    location.hash = '#winelist';
+  });
+  const prices = () => claudeRequests.filter((r) => r.purpose === 'price').length;
+  await expect(page.getByTestId('list-row')).toHaveCount(20);
+  await expect(page.getByText('2.5× the shop price')).toHaveCount(5);
+  await page.waitForTimeout(500);
+  expect(prices()).toBe(5);
+  const check = page.getByTestId('list-check-price');
+  await expect(check).toHaveCount(15);
+  await check.first().click();
+  await expect(page.getByText('2.5× the shop price')).toHaveCount(6);
+  await expect(page.getByTestId('list-row')).toHaveCount(20); // the tap checked the price, it didn't open the wine
+  expect(prices()).toBe(6);
+  for (let n = 7; n <= 15; n++) { await check.first().click(); await expect(page.getByText('2.5× the shop price')).toHaveCount(n); }
+  await expect(check).toHaveCount(0); // ten taps used
+  expect(prices()).toBe(15);
+});
