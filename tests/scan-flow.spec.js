@@ -1056,6 +1056,29 @@ test('a list scan the server refuses says why: sign in, Pro, or (only for an unr
   await expect(page).toHaveURL(/#home$/);
 });
 
+// Carey, 29 Dec 2026: a label had been left on the old separate screen when lists and shelves were fixed.
+test('a label that can\'t be read stays on the camera, says why, and every way on works', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_wineDNA_unlock_seen: '1' });
+  await stubNetwork(context);
+  let answer = { status: 200, body: { text: '{"error":"no_wine_label"}' } };
+  await context.route('**/claude', (route) => (JSON.parse(route.request().postData() || '{}').purpose === 'label_scan' ? route.fulfill({ status: answer.status, contentType: 'application/json', body: JSON.stringify(answer.body) }) : route.fallback()));
+  const scan = () => page.getByTestId('scan-file').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
+  const failed = page.getByTestId('scan-failed');
+  await page.goto(`${BASE}/#home`); await page.goto(`${BASE}/#camera`);
+  await scan();
+  await expect(failed).toContainText('No label detected');
+  await expect(page).toHaveURL(/#camera$/);
+  await page.getByTestId('scan-retry').click();
+  await expect(failed).toHaveCount(0); await expect(page.getByTestId('scan-mode-bottle')).toBeVisible();
+  // An answer that isn't a label reading is the same thing; a limit says so in the Worker's words, never "check your connection".
+  answer = { status: 200, body: { text: 'I cannot see a bottle.' } }; await scan(); await expect(failed).toContainText('No label detected'); await page.getByTestId('scan-retry').click();
+  answer = { status: 429, body: { error: 'You have reached this week\'s limit.', code: 'fair_use' } }; await scan(); await expect(failed).toContainText('this week\'s limit'); await expect(page.getByTestId('scan-failed-search')).toHaveCount(0); await page.getByTestId('scan-retry').click();
+  answer = { status: 200, body: { text: '{"error":"no_wine_label"}' } }; await scan();
+  await page.getByTestId('scan-failed-search').click(); await expect(page).toHaveURL(/#search$/);
+  await page.goBack(); await expect(page.getByTestId('scan-mode-bottle')).toBeVisible(); // Back is the camera again
+});
+
 const CHAMPAGNE = {
   name: 'Test Brut Champagne', confidence: 'high', alternative: '', producer: 'Test Maison', vintage: null, region: 'Champagne', sub_region: '',
   country: 'France', type: 'sparkling', grapes: ['Chardonnay', 'Pinot Noir'], body: 0.5, tannins: null, acidity: 0.85, sweetness: 0.1, texture: null,

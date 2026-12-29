@@ -87,15 +87,17 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   }
   React.useEffect(()=>{ startCam(); return ()=>{ if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop()); }; },[]);
   React.useEffect(()=>{ applyZoom(mode); },[mode]);
-  /* A page or shelf that couldn't be read stays here (Carey, 28 Dec 2026: the results screen's Try
+  /* A label, page or shelf that couldn't be read stays here (Carey, 28 Dec 2026: the results screen's Try
      Again left people stuck with no way out): what went wrong, Try again (the camera, in the same
      mode), a photo from the gallery instead, or Close. Refusals with their own next step (sign in,
      Pro, a limit) still go to the results screen, which says so. */
   const [fail,setFail]=React.useState(null);
   function readFailed(e,kind){
     const net=/reach the wine-ID service|network|fetch/i.test((e&&e.message)||'');
-    setFail(net?{title:'Couldn’t reach Vinterest',body:'Check your connection, then try again.'}
+    setFail(e&&(e.code||e.status)&&e.message&&!net?{title:'The scan didn’t go through',body:e.message} // the Worker's own words, never blamed on the photo
+      :net?{title:'Couldn’t reach Vinterest',body:'Check your connection, then try again.'}
       :kind==='shelf'?{title:'No labels could be read',body:'Move closer, so each label fills more of the photo, and keep the bottles facing you.'}
+      :kind==='label'?{title:'No label detected',body:'Point the camera straight at the front label, move in until it fills the frame, and hold steady. Glare on the glass hides it, so tilt the bottle a little.',search:true}
       :{title:'List not detected',body:'Fill the frame with one page, hold the phone flat over it and keep it steady. A long list reads best a page at a time.'});
     setPhase('failed');
   }
@@ -173,7 +175,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
         {type:'text',text:ScanFlow.labelPrompt()}
       ]}]});
       const wine=WineDNA.cleanWine(JSON.parse(text.replace(/```json|```/g,'').trim()));
-      if(wine.error==='no_wine_label') throw new Error('no_wine_label');
+      if(wine.error||!String(wine.name||'').trim()) throw new Error('no_wine_label');
       // The year has its own place: a name read as "Viña Ardanza Reserva 2016" is saved without it.
       if(wine.name&&wine.vintage) wine.name=WineDNA.shownName(wine);
       Handoff.openWine({demo:false,wine,confidence:0.95});
@@ -185,9 +187,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
       if(onboarding){ onComplete(null); return; }
       // The server counted this month's scans as used (another phone, a reinstall): say so, not "try again".
       if(e&&e.code==='scan_limit'){ Entitlement.noteScanLimit(); if(showPro) showPro('scan-limit'); back(); return; }
-      Handoff.openWine({demo:true,reason:e.message});
-      nav('identified');
-      return;
+      readFailed(e,'label'); return;
     }
     nav('identified');
   }
@@ -279,6 +279,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
         <div style={{display:'flex',flexDirection:'column',gap:10}}>
           <div role="button" data-testid="scan-retry" onClick={retryScan} style={{...hair,background:_SCAN_PINK,borderColor:_SCAN_PINK,color:'#1a0a0e'}}>Try Again</div>
           <div role="button" data-testid="scan-failed-photo" onClick={()=>{ retryScan(); setTimeout(()=>{ if(fileRef.current) fileRef.current.click(); },60); }} style={hair}>Choose a photo instead</div>
+          {fail.search&&<div role="button" data-testid="scan-failed-search" onClick={()=>nav('search')} style={hair}>Search by name</div>}
           <div role="button" onClick={()=>nav('home')} style={{...hair,border:'none',color:'rgba(255,255,255,0.6)'}}>Close</div>
         </div>
       </div>
