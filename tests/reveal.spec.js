@@ -7,7 +7,7 @@ const BASE = 'http://localhost:4173';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const RIOJA = { name: 'Viña Real Gran Reserva', confidence: 'high', alternative: '', producer: 'CVNE', vintage: 2016, region: 'Rioja', sub_region: 'Rioja Alavesa',
   country: 'Spain', type: 'red', grapes: ['Tempranillo', 'Graciano'], blend: true, grapes_basis: 'label', body: 0.75, tannins: 0.6, acidity: 0.62, sweetness: 0.05, texture: null,
-  effervescence: null, abv: 13.5, tasting_notes: ['dried cherry', 'leather', 'vanilla'], food_pairings: ['Lamb'], price_usd: 48, description: 'A test Rioja.' };
+  effervescence: null, abv: 13.5, tasting_notes: ['dried cherry', 'leather', 'vanilla'], food_pairings: ['Lamb'], price_usd: 48, description: 'A test Rioja.', peak: { from: 2024, to: 2034, basis: 'style' } };
 const FIZZ = { name: 'Test Pét-Nat', confidence: 'high', alternative: '', producer: '', vintage: null, region: 'Somewhere', sub_region: '', country: 'Narnia', type: 'sparkling',
   grapes: ['Mystery'], blend: false, grapes_basis: 'label', body: 0.4, tannins: null, acidity: 0.8, sweetness: 0.1, texture: null, effervescence: 0.6, abv: 11, tasting_notes: [], food_pairings: [], price_usd: 20, description: 'x' };
 const GEN = { fact: 'CVNE was founded in 1879.', fit: 'x', caution: 'x', origin: 'x', region_style: 'x', estate: 'x', talk: ['Gran Reserva means it waited years in oak', 'x', 'x'], fact2: 'x' };
@@ -40,10 +40,11 @@ test('the reveal tells the scan in order: label, match, taste, grape, place, a l
   await expect(scene).toContainText('Viña Real Gran Reserva 2016');
   await expect(scene).toContainText('CVNE');
   await expect(scene).toContainText('Tempranillo, Graciano · Rioja');
-  // Where the vintage is in its life (ScanFlow.drinkWindow: an estimate from its style until the
-  // Details tab has asked Claude), as a line from young to old with the window lit.
-  await expect(page.getByTestId('reveal-window')).toContainText(/Still young|Drinking well now|Past its best/);
-  await expect(page.getByTestId('reveal-window')).toContainText('a rough estimate from its style');
+  // Where the vintage is in its life: the years the label reader settled (ScanFlow.peak), never a rough
+  // estimate a later card would disagree with, as a line from young to old with the window lit.
+  await expect(page.getByTestId('reveal-window')).toContainText('Drinking well now');
+  await expect(page.getByTestId('reveal-window')).toContainText('At its best until about 2034');
+  await expect(page.getByTestId('reveal-window')).not.toContainText('estimate');
   await expect(page.getByTestId('reveal-foot')).toContainText('Personalised scan story · powered by Vinny');
   // The match: the real TasteMatch number and verdict, one reason for and one against.
   await next(page);
@@ -252,6 +253,7 @@ test('the drinking window and how sure the grape is: estimates from style, Claud
   await stubNetwork(context);
   await page.goto(`${BASE}/?demo=1#home`);
   const out = await page.evaluate((w) => {
+    delete w.peak; // what the app does before anything has settled its years
     const now = new Date(2026, 9, 10);
     const young = ScanFlow.drinkWindow({ ...w, vintage: 2025 }, now), ready = ScanFlow.drinkWindow(w, now), old = ScanFlow.drinkWindow({ ...w, vintage: 1990 }, now);
     const rose = ScanFlow.drinkWindow({ type: 'rosé', vintage: 2024, body: 0.3 }, now);
@@ -452,4 +454,48 @@ test('the close-up of an inland region names its neighbours', async ({ context, 
   await expect(page.getByTestId('reveal-map').locator('text:not([data-near])')).toHaveText('Chablis');
   await page.waitForTimeout(4000);
   await page.getByTestId('reveal-map').screenshot({ path: test.info().outputPath('chablis-map.png') });
+});
+
+// Carey, 29 Dec 2026: a 1978 fortified was past its best in the story, at its best until 2030 on the cards and at its
+// peak to 2035 on its own screen, though its label prints when to drink it; and Learn knew none of what the cards had said.
+const PORT = { name: "America's Cup Classics Gretel", confidence: 'high', alternative: '', producer: 'Thomas Hardy & Sons', vintage: 1978, region: 'McLaren Vale', sub_region: '', country: 'Australia', type: 'fortified',
+  grapes: ['Shiraz'], blend: false, grapes_basis: 'label', body: 0.85, tannins: 0.6, acidity: 0.5, sweetness: 0.7, texture: 0.8, effervescence: null, abv: 18, tasting_notes: ['Fig'], food_pairings: ['Blue cheese'], price_usd: 80, description: '',
+  peak: { from: 1988, to: 1990, basis: 'label' }, label_says: 'Shiraz from the McLaren Vale estate, oak matured for 12 months. It should reach its peak in 10-12 years.' };
+test('a bottle has one set of best years, the label\'s own first: the story, the cards, its screen and the cellar agree, and Learn has the cards\' writing', async ({ context, page }) => {
+  const claudeRequests = [];
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_wineDNA_unlock_seen: '1', vinterest_wines: JSON.stringify([{ ...PORT, rating: 0, scanned_at: '2026-10-01T12:00:00Z', last_scanned: '2026-10-01T12:00:00Z' }]) });
+  const year = { line: 'A warm 1978.', more: 'At its peak for years yet.', rating: 'Unknown', drink_from: 2005, drink_to: 2045, peak_from: 2015, peak_to: 2035 };
+  await stubNetwork(context, { claudeRequests, claudeText: (b) => b.purpose === 'vintage_info' ? JSON.stringify({ vintage_rating: 'Unknown', drink_from: 2005, drink_to: 2045, peak_from: 2015, peak_to: 2035, note: 'Mellow and nutty now.' })
+    : b.purpose === 'wine_deep' ? JSON.stringify({ house: { line: 'Hardys goes back to 1853.', more: 'A McLaren Vale family.' }, year, made: { line: 'Twelve months in oak.', more: 'Spirit stops it early.' }, region: { line: 'Sea breezes cool the Vale.', more: 'South of Adelaide.' }, table: { serve: 'Decant it.', pairings: [] } }) : '' });
+  await page.goto(`${BASE}/#home`);
+  const out = await page.evaluate(async () => {
+    const w = WineHistory.getAll()[0], win = ScanFlow.drinkWindow(w), info = await ScanFlow.vintageInfo(w), deep = await new Promise((ok) => WineDeep.load(w, null, ok));
+    const plain = { ...w, name: 'Another Port', peak: null, label_says: '' }; WineHistory.track(plain);
+    await ScanFlow.vintageInfo(plain); const kept = WineHistory.getAll().find((x) => x.name === 'Another Port');
+    const shelf = ScanFlow.shelfWines(JSON.stringify({ wines: [{ n: 'Gretel', pr: 'Hardys', t: 'fortified', v: 1978, s: '8538', k: '1988-1990L', l: 'Oak matured for 12 months.' }, { n: 'Plain', pr: 'X', t: 'red', v: 2020, s: '7660', k: '2024-2030', l: '' }] })).wines.map((x) => TasteMatch.fromListEntry(x));
+    return { win: [win.from, win.to, win.source, win.stage, win.word, win.line], info: [info.peak_from, info.peak_to], deep: [deep.year.peak_from, deep.year.peak_to], cellar: Cellar.when(w).key,
+      edited: ScanFlow.peak({ ...w, vintage: 1980 }), kept: kept.peak, again: ScanFlow.drinkWindow(kept).to, shelf: shelf.map((x) => [x.peak, x.label_says]) };
+  });
+  expect(out.win).toEqual([1988, 1990, 'label', 'old', 'Past the years on its label', 'The label gives its best years as 1988 to 1990']);
+  expect(out.info).toEqual([1988, 1990]); expect(out.deep).toEqual([1988, 1990]); expect(out.cellar).toBe('past'); expect(out.edited).toBeNull();
+  expect(out.kept).toEqual({ from: 2015, to: 2035, basis: 'claude', year: 1978 }); expect(out.again).toBe(2035); // nothing printed: the first answer settles it
+  expect(out.shelf).toEqual([[{ from: 1988, to: 1990, basis: 'label', year: 1978 }, 'Oak matured for 12 months.'], [{ from: 2024, to: 2030, basis: 'style', year: 2020 }, undefined]]);
+  // Both prompts were told the years and what the bottle prints.
+  for (const p of ['vintage_info', 'wine_deep']) { const q = JSON.stringify(claudeRequests.find((r) => r.purpose === p)); expect(q).toContain('at its best from 1988 to 1990'); expect(q).toContain('oak matured for 12 months'); }
+  const open = async () => { await page.evaluate(() => { const w = WineHistory.getAll().find((x) => /Gretel/.test(x.name)); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w, existingRating: 0 })); }); await page.goto(`${BASE}/#home`); await page.goto(`${BASE}/#detail`); };
+  await open();
+  const el = page.locator('#root');
+  await expect(page.getByTestId('drink-line')).toContainText('The label gives its best years as 1988 to 1990');
+  await expect(el).not.toContainText('2035'); await expect(el).not.toContainText('Unknown');
+  await el.getByText('Learn', { exact: true }).first().click();
+  const more = page.getByTestId('wine-more');
+  for (const t of ['The house', 'Hardys goes back to 1853.', 'How it\'s made', 'Twelve months in oak.', 'Sea breezes cool the Vale.']) await expect(more).toContainText(t);
+  await expect(page.getByTestId('label-says')).toContainText('oak matured for 12 months');
+  // Not written yet: one tap writes it, and it's kept.
+  await page.evaluate(() => { const w = WineHistory.getAll().find((x) => /Gretel/.test(x.name)); localStorage.removeItem(WineDeep.key(w)); sessionStorage.removeItem(WineDeep.key(w)); });
+  await open(); await el.getByText('Learn', { exact: true }).first().click();
+  const n = claudeRequests.filter((r) => r.purpose === 'wine_deep').length;
+  await page.getByTestId('wine-more-ask').click(); await expect(more).toContainText('Twelve months in oak.');
+  expect(claudeRequests.filter((r) => r.purpose === 'wine_deep').length).toBe(n + 1);
 });

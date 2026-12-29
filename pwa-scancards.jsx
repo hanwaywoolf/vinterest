@@ -759,7 +759,7 @@ function CardFace({card,ctx}){ const T=useTheme();
     const y=wine.vintage&&wine.vintage!=='NV'&&wine.vintage!==0?String(wine.vintage):null, w=ScanFlow.drinkWindow(wine), r=deep&&deep.year&&deep.year.rating;
     return <div style={page}>
       <div style={{fontSize:y?64:32,fontWeight:200,color:T.ink,fontFamily:P,lineHeight:1,letterSpacing:'-0.04em'}}>{y||'Non-vintage'}</div>
-      {w&&<DrinkLine w={w} col={card.accent}/>}
+      {w&&!(ctx.deepLoading&&w.source==='estimate')&&<DrinkLine w={w} col={card.accent}/>}
       <Deep f="year" fallback={y?`The ${y} in ${facts.region||wine.region||wine.country}.`:'A blend of years, made to taste the same every time.'}/>
       <FactLines rows={[[`The ${y} vintage`,y&&r&&r!=='Unknown'?r:null]]}/>
     </div>;
@@ -771,7 +771,7 @@ function CardFace({card,ctx}){ const T=useTheme();
       <H>From grape to bottle</H>
       <Deep f="made" fallback={facts.winemaking||(facts.classification?`${facts.region} is a ${facts.classification}: the rules below say how long it waits before release.`:null)}/>
       {tiers&&<div style={{borderTop:`1px solid ${T.line}`,paddingTop:14}}><AgeingLadder text={facts.agingRules}/></div>}
-      <FactLines rows={[['Classification',facts.classification?(facts.classification.includes(facts.region)?facts.classification:`${facts.region} ${facts.classification}`):null],['Ageing rules',tiers?null:facts.agingRules],[facts.grape?`${facts.grape} in the winery`:'',facts.winemaking]]}/>
+      <FactLines rows={[['On the label',wine.label_says],['Classification',facts.classification?(facts.classification.includes(facts.region)?facts.classification:`${facts.region} ${facts.classification}`):null],['Ageing rules',tiers?null:facts.agingRules],[facts.grape?`${facts.grape} in the winery`:'',facts.winemaking]]}/>
     </div>;
   }
 

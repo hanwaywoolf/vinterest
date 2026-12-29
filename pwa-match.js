@@ -400,6 +400,9 @@ const TasteMatch = {
       if(k&&s[3]) out[k]=v(s[3]);
     }
     if(w.grape&&!(w.grapes&&w.grapes.length)) out.grapes=[w.grape];
+    // A shelf's best years ("2024-2030", ending in L when the label prints them) and what the label says.
+    const pk=/^(\d{4})\D+(\d{4})\s*(L?)/i.exec(String(w.peak_years||'')); delete out.peak_years;
+    if(pk) out.peak={from:+pk[1],to:+pk[2],basis:pk[3]?'label':'style'};
     return WineDNA.cleanWine(out);
   },
 };

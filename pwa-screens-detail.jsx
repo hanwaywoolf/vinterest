@@ -209,23 +209,9 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
   const [loadingVintage,setLoadingVintage]=React.useState(false);
   React.useEffect(()=>{
     if(!wine||!wine.vintage) return;
-    const cacheKey=ScanFlow.vintageKey(wine);
-    const cached=Cache.getText(cacheKey);
-    if(cached){try{setVintageInfo(JSON.parse(cached));return;}catch(e){}}
-    setLoadingVintage(true);
-    const yr=new Date().getFullYear();
-    const prompt=`You are a sommelier. Assess the vintage quality and realistic drinking window for this specific wine. Wine: ${wine.name} ${wine.vintage}. Type: ${wine.type||'red'}, Region: ${wine.region||''}, Country: ${wine.country||''}. Grapes: ${(wine.grapes||[]).join(', ')||'unknown'}. Body: ${(wine.body??0.65).toFixed(1)}, Tannins: ${(wine.tannins??0.55).toFixed(1)}, Acidity: ${(wine.acidity??0.60).toFixed(1)}, ABV: ${wine.abv||13}%. Return ONLY valid JSON (no markdown): {"vintage_rating":"Exceptional|Outstanding|Very Good|Good|Average","drink_from":${yr},"drink_to":2032,"peak_from":2025,"peak_to":2029,"note":"one concrete sentence on how this wine is developing right now and why. IMPORTANT: Do NOT include ANY numbers, decimals, percentages, or specific attribute values (like '0.82 tannins' or '82%') anywhere in the sentence. Use only descriptive words like high, low, medium, bold, structured, etc."}`;
-    window.claude.complete({purpose:'vintage_info',messages:[{role:'user',content:prompt}]})
-      .then(text=>{
-        let c=text.replace(/```json|```/g,'').trim();
-        const s=c.indexOf('{'),e=c.lastIndexOf('}');
-        if(s>=0&&e>s) c=c.slice(s,e+1);
-        const d=JSON.parse(c);
-        Cache.set(cacheKey,d);
-        setVintageInfo(d);
-      })
-      .catch(()=>{})
-      .finally(()=>setLoadingVintage(false));
+    let live=true; setLoadingVintage(true);
+    ScanFlow.vintageInfo(wine).then(d=>{ if(live) setVintageInfo(d); }).catch(()=>{}).finally(()=>{ if(live) setLoadingVintage(false); });
+    return()=>{ live=false; };
   },[wine?.name,wine?.vintage]);
 
   const isRed=((wine?.type||'').toLowerCase().replace('é','e'))==='red';
@@ -456,19 +442,13 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
             <Flat first><WritingWait compact title="Reading the vintage…" wine={wine}/></Flat>
           ):vintageInfo?(
             <Flat first>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:12}}>
-                <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Quality Rating</span>
-                <span style={{fontSize:17,fontWeight:700,color:cr,fontFamily:C.P}}>{vintageInfo.vintage_rating}</span>
-              </div>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:12}}>
-                <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Drinking Now</span>
-                <span style={{fontSize:15,color:T.ink2,fontFamily:C.P}}>{vintageInfo.drink_from}–{vintageInfo.drink_to}</span>
-              </div>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:12}}>
-                <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Peak Years</span>
-                <span style={{fontSize:15,color:T.ink2,fontFamily:C.P}}>{vintageInfo.peak_from}–{vintageInfo.peak_to}</span>
-              </div>
-              <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingTop:12,borderTop:`1px solid ${T.line}`,marginTop:12}}>💡 {vintageInfo.note}</div>
+              {/* The same line the story and the cards draw, from the bottle's one settled window (ScanFlow.peak). */}
+              {(w=>w&&<DrinkLine w={w} col={tc}/>)(ScanFlow.drinkWindow(wine))}
+              {vintageInfo.vintage_rating&&vintageInfo.vintage_rating!=='Unknown'&&<div data-testid="vintage-rating" style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',borderTop:`1px solid ${T.line}`,paddingTop:12,marginTop:14}}>
+                <span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>The {wine.vintage} vintage</span>
+                <span style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P}}>{vintageInfo.vintage_rating}</span>
+              </div>}
+              {vintageInfo.note&&<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingTop:12,borderTop:`1px solid ${T.line}`,marginTop:12}}>{vintageInfo.note}</div>}
             </Flat>
           ):null}
         </div>
@@ -502,6 +482,10 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
       .catch(()=>{})
       .finally(()=>setEduLoading(false));
   },[wine?.name,wine?.vintage]);
+  // The scan cards' writing (WineDeep) belongs here too: shown when it's been written, and written on a tap when it hasn't (one call, kept).
+  const [deep,setDeep]=React.useState(()=>wine?WineDeep.get(wine):null), [deepBusy,setDeepBusy]=React.useState(false), [deepErr,setDeepErr]=React.useState(false);
+  const askDeep=()=>{ if(deepBusy) return; setDeepErr(false); setDeepBusy(true); WineDeep.load(wine,null,d=>{ setDeep(d); setDeepErr(!d); setDeepBusy(false); }); };
+  const more=deep?[['The house',deep.house],['The year',wine&&wine.vintage>0?deep.year:null],['How it\'s made',deep.made],['The region',deep.region]].filter(([,v])=>v&&(v.line||v.more)):[];
   const eduSpin=<div style={{display:'flex',alignItems:'center',gap:7}}><div style={{width:11,height:11,borderRadius:6,border:`2px solid ${cr}33`,borderTopColor:cr,animation:'storySpin .8s linear infinite'}}/><span style={{fontSize:14,color:T.mid,fontFamily:C.P,fontStyle:'italic'}}>Pulling together the lesson…</span></div>;
 
   const SL=({label})=>(
@@ -512,7 +496,8 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
   // a numbered path of what to learn from it, then what it teaches (its grape, its year, its words), and
   // the label's facts last, since the head of the screen already says most of them.
   const typeCol=_typeCol(wine);
-  const story=wine?.description?.trim(), g0=(wine?.grapes&&wine.grapes[0])||null, hasYear=!!(wine?.vintage&&wine.vintage!==0);
+  // What its own screen has filled in since it was opened (a shelf bottle's description) is on the saved wine.
+  const saved=(wine&&WineHistory.find(wine))||{}, story=(wine?.description||saved.description||'').trim(), labelSays=wine?.label_says||saved.label_says||'', g0=(wine?.grapes&&wine.grapes[0])||null, hasYear=!!(wine?.vintage&&wine.vintage!==0);
   const cap={fontSize:12,fontWeight:600,color:T.lift(typeCol),letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P};
   const terms=(edu&&Array.isArray(edu.terms)?edu.terms:[]).filter(t=>t&&t.term).slice(0,3);
   return(
@@ -520,6 +505,18 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
       {story&&<div data-testid="wine-story">
         <div style={cap}>The story</div>
         <div style={{fontSize:19,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.5,marginTop:8}}>{story}</div>
+      </div>}
+
+      {wine&&wine.name&&<div data-testid="wine-more">
+        {more.length?<>
+          <SL label="More about this bottle"/>
+          {more.map(([k,v],i)=><div key={k} style={{padding:'14px 0',borderTop:`1px solid ${T.line}`}}>
+            <div style={cap}>{k}</div>
+            {v.line&&<div style={{fontSize:17,fontWeight:400,color:T.ink,fontFamily:C.P,lineHeight:1.45,marginTop:6}}>{v.line}</div>}
+            {v.more&&<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55,marginTop:6}}>{v.more}</div>}
+          </div>)}
+        </>:deepBusy?<WritingWait compact title="Writing about this bottle…" wine={wine}/>
+        :<GoRow testid="wine-more-ask" title="More about this bottle" sub={deepErr?'We couldn\'t write it just now. Tap to try again.':'The house, how it was made and where it comes from'} onOpen={askDeep}/>}
       </div>}
 
       {wine&&<KeepLearning small title="Learn from this bottle" wine={wine} nav={nav} showPro={showPro} intro="What this bottle opened, in order, with pieces written from your WineDNA."/>}
@@ -558,6 +555,7 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
           (wine?.region||wine?.country)&&['Region',[wine.region,wine.country].filter(Boolean).join(', ')]].filter(Boolean);
         return rows.length?<div data-testid="wine-facts">
           <SL label="On the label"/>
+          {labelSays&&<div data-testid="label-says" style={{fontSize:16,color:T.ink,fontFamily:C.P,lineHeight:1.5,paddingBottom:12}}>{labelSays}</div>}
           {rows.map(([k,v],i)=><div key={k} style={{display:'flex',gap:16,alignItems:'baseline',padding:'11px 0',borderTop:`1px solid ${T.line}`,borderBottom:i===rows.length-1?`1px solid ${T.line}`:'none'}}>
             <span style={{fontSize:14,color:T.mid,fontFamily:C.P,flexShrink:0}}>{k}</span>
             <span style={{flex:1,minWidth:0,textAlign:'right',fontSize:15,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.4}}>{v}</span>

@@ -323,6 +323,8 @@ const WineDNA = {
   STAND_IN:{body:0.75,tannins:0.7,acidity:0.6,sweetness:0.1},
   standIn(w){ return !!w&&Object.entries(this.STAND_IN).every(([k,v])=>w[k]===v)&&(!['red','orange','fortified'].includes(this._t(w.type))||!(w.abv>0)); },
   cleanWine(w){
+    // The label reader's best years belong to the vintage it read (ScanFlow.peak).
+    if(w&&w.peak&&typeof w.peak==='object'&&!w.peak.year&&+w.vintage>0) w={...w,peak:{...w.peak,year:+w.vintage}};
     if(this.standIn(w)) w={...w,body:null,tannins:null,acidity:null,sweetness:null};
     // A fresh reading never keeps a bracketed note in its name (a saved wine's stored name is left as it is: it keys the wine in sync; shownName hides the note).
     if(w&&w.confidence&&typeof w.name==='string'){ const nm=this.tidyName(this.plainName(w.name),w); if(nm!==w.name) w={...w,name:nm}; }

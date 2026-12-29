@@ -146,7 +146,7 @@ const BLIND_AT = 0.75, BLIND_END = 0.777;
    into the demo user's wines, so the other demos never change. */
 /* The bottle the front page's camera is pointed at (its photo is site/video/ardanza.png): another vintage of the wine the
    sample user rated highest, so its match leads with "you gave the 2016 a 94". The same reading the films' scan returns. */
-const _HERO_WINE = { name: 'Viña Ardanza Reserva', alternative: '', producer: 'La Rioja Alta', vintage: 2020, region: 'Rioja', sub_region: 'Rioja Alta',
+const _HERO_WINE = { name: 'Viña Ardanza Reserva', peak: { from: 2026, to: 2036, basis: 'style' }, alternative: '', producer: 'La Rioja Alta', vintage: 2020, region: 'Rioja', sub_region: 'Rioja Alta',
   country: 'Spain', type: 'red', grapes: ['Tempranillo', 'Garnacha'], blend: true, grapes_basis: 'known', grape_shares: null, body: 0.62, tannins: 0.5, acidity: 0.62, sweetness: 0.03,
   texture: null, effervescence: null, abv: 13.5, tasting_notes: ['Dried cherry', 'Vanilla', 'Tobacco'], food_pairings: ['Roast lamb', 'Manchego', 'Chorizo'], price_usd: 38,
   description: 'A classic Reserva from La Rioja Alta.' };

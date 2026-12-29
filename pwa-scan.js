@@ -21,7 +21,7 @@ const ScanFlow = {
       const bare=String(w.name||w.n||'').trim();
       const full=!bare?producer:producer&&bare.toLowerCase().indexOf(producer.toLowerCase())<0?producer+' '+bare:bare;
       const e={name:full,producer,type:w.type||w.t||'red',region:w.region||w.r||'',country:w.country||w.c||'',
-        vintage:year>=1900&&year<=2100?year:null,price:String(w.price||w.p||'').trim(),grape:w.grape||w.g||'',style:w.style||w.s||''};
+        vintage:year>=1900&&year<=2100?year:null,price:String(w.price||w.p||'').trim(),grape:w.grape||w.g||'',style:w.style||w.s||'',peak_years:w.k||'',...(w.l?{label_says:String(w.l).trim()}:{})};
       if(!e.name) return;
       if(seen.some(x=>WineHistory.same(x,e))) return;
       seen.push(e); wines.push(e);
@@ -110,6 +110,7 @@ const ScanFlow = {
       const list=(x)=>(Array.isArray(x)?x:[]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,3);
       const patch={style_asked:true};
       if(this.needsNotes(w)){ patch.tasting_notes=WineDNA.capNotes(list(d.tasting_notes)); if(!patch.tasting_notes.length) throw new Error('no tasting notes'); }
+      if(!String(w.description||'').trim()&&typeof d.description==='string'&&d.description.trim()&&!WineDeep.HEDGE.test(d.description)) patch.description=d.description.trim();
       const st=d.style&&typeof d.style==='object'?d.style:{};
       this.styleGaps(w).forEach(k=>{ if(typeof st[k]==='number'&&st[k]>=0&&st[k]<=1) patch[k]=st[k]; });
       if(!(w.food_pairings||[]).length) patch.food_pairings=list(d.food_pairings);
@@ -134,6 +135,12 @@ const ScanFlow = {
     if(!existing) return {wine,existing:null};
     const kept={};
     this.STABLE_FIELDS.forEach(k=>{ const v=existing[k]; if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)) kept[k]=v; });
+    // Its best years stay as they were settled, unless this reading found them printed on the label; what the label says is kept once read.
+    const had=this.peak(existing), now=this.peak(wine), add={};
+    if(had&&!(now&&now.basis==='label'&&had.basis!=='label')) kept.peak=existing.peak||{...had,year:parseInt(existing.vintage,10)}; else if(now) add.peak=wine.peak;
+    if(existing.label_says) kept.label_says=existing.label_says; else if(wine.label_says) add.label_says=wine.label_says;
+    if(!existing.description&&wine.description) add.description=wine.description;
+    if(Object.keys(add).length) WineHistory.update(existing.name,existing.vintage,add);
     return {wine:{...wine,...kept,name:existing.name,vintage:existing.vintage},existing};
   },
   /* The second guess on "Is this it?" (the label reader's `alternative`), made safe to act on. It is
@@ -247,17 +254,52 @@ const ScanFlow = {
   },
   /* The vintage card's cache (the Details tab asks Claude for the drinking window once per wine). */
   vintageKey(wine){ return `vinterest_vintage_${(wine.name||'').replace(/\s/g,'_')}_${wine.vintage}`; },
+  /* A bottle's best years are settled once and kept on the wine (`peak`: {from, to, basis, year}), so the story,
+     its cards, its own screen and the cellar can never say different things (Carey, 29 Dec 2026: one 1978 was past
+     its best, at its best until 2030 and at its peak to 2035). The label's own words win (basis 'label'), then the
+     reader's judgement at the scan ('style'), then the first answer Claude gave about the wine ('claude'); every
+     later prompt is told them (peakLine) and its answer is held to them (keepPeak). They belong to one vintage:
+     a year corrected in Edit leaves them behind. */
+  peak(w){
+    const v=parseInt(w&&w.vintage,10); if(!v||v<1900) return null;
+    const ok=(p,basis)=>p&&+p.from>=v&&+p.to>=+p.from&&+p.to<=v+150&&(!p.year||+p.year===v)?{from:+p.from,to:+p.to,basis:p.basis||basis}:null;
+    const own=ok(w.peak,'style'); if(own) return own;
+    const c=Cache.getText(this.vintageKey(w)); let ci=null; try{ ci=c&&JSON.parse(c); }catch(e){}
+    return ci?ok({from:ci.peak_from,to:ci.peak_to},'claude'):null;
+  },
+  peakLine(w){ const p=this.peak(w); if(!p) return '';
+    return p.basis==='label'?`The label itself says this wine is at its best from ${p.from} to ${p.to}: peak_from and peak_to are exactly those years. Say the maker expected it to be at its best then, and be honest about what opening it outside those years is like; never say it is at its best now unless the current year is inside them. `
+      :`This app has already told the reader its best years are ${p.from} to ${p.to}: peak_from and peak_to are exactly those years, and nothing you write may disagree with them. `; },
+  labelLine(w){ return w&&w.label_says?`Printed on the bottle (true of this wine, and more exact than any general rule; use it and never contradict it): ${String(w.label_says).replace(/[{}"]/g,'')} `:''; },
+  /* An answer with a drinking window, held to the bottle's settled years; when none were settled, its years become them and are saved on the wine. */
+  keepPeak(w,d){
+    if(!d) return d;
+    const p=this.peak(w), v=parseInt(w&&w.vintage,10);
+    if(p) return {...d,peak_from:p.from,peak_to:p.to,drink_from:Math.min(+d.drink_from||p.from,p.from),drink_to:Math.max(+d.drink_to||p.to,p.to)};
+    if(+d.peak_from>=v&&+d.peak_to>=+d.peak_from){ const saved=WineHistory.find(w); if(saved&&!saved.peak) WineHistory.update(saved.name,saved.vintage,{peak:{from:+d.peak_from,to:+d.peak_to,basis:'claude',year:v}}); }
+    return d;
+  },
+  /* The Details tab's vintage card: asked once per wine, kept on the phone; an answer kept from before the
+     bottle's years were settled, and saying others, is asked again. Resolves null when there's no answer. */
+  async vintageInfo(w){
+    const key=this.vintageKey(w), p=this.peak(w); let have=null; try{ const c=Cache.getText(key); have=c?JSON.parse(c):null; }catch(e){}
+    if(have&&(!p||(+have.peak_from===p.from&&+have.peak_to===p.to))) return this.keepPeak(w,have);
+    const yr=new Date().getFullYear(), n=(v,d)=>(typeof v==='number'?v:d).toFixed(1);
+    const prompt=`You are a sommelier. Assess the vintage quality and realistic drinking window for this specific wine. The current year is ${yr}. Wine: ${w.name} ${w.vintage}. Type: ${w.type||'red'}, Region: ${w.region||''}, Country: ${w.country||''}. Grapes: ${(w.grapes||[]).join(', ')||'unknown'}. Body: ${n(w.body,0.65)}, Tannins: ${n(w.tannins,0.55)}, Acidity: ${n(w.acidity,0.6)}${w.abv?`, ABV: ${w.abv}%`:''}. ${this.labelLine(w)}${this.peakLine(w)}Return ONLY valid JSON (no markdown): {"vintage_rating":"Exceptional|Outstanding|Very Good|Good|Average|Unknown","drink_from":${yr},"drink_to":${yr+6},"peak_from":${yr},"peak_to":${yr+3},"note":"one concrete sentence on how this wine is developing right now and why. IMPORTANT: Do NOT include ANY numbers, decimals, percentages, or specific attribute values (like '0.82 tannins' or '82%') anywhere in the sentence. Use only descriptive words like high, low, medium, bold, structured, etc."}`;
+    let c=String(await window.claude.complete({purpose:'vintage_info',messages:[{role:'user',content:prompt}]})||'').replace(/```json|```/g,'').trim(); const s=c.indexOf('{'), e=c.lastIndexOf('}');
+    const d=this.keepPeak(w,JSON.parse(s>=0&&e>s?c.slice(s,e+1):c)); Cache.set(key,d); return d;
+  },
   /* Where a dated bottle is in its life: the years it should drink best, and whether it's young,
-     ready or past it today. Claude's window from the Details tab when that's been fetched
-     (source 'claude'); otherwise a rough estimate from the type and the label's style, said as
+     ready or past it today, from its settled years (`peak`; source label, style or claude);
+     otherwise a rough estimate from the type and the label's style, said as
      such: reds keep longer the fuller and grippier they are, fortified and sweet wines longest,
      rosé and light whites least. Sparkling: vintage ones keep, NV is for now. */
   drinkWindow(wine,now){
     const v=parseInt(wine&&wine.vintage,10); if(!v||v<1900) return null;
     const year=(now?new Date(now):new Date()).getFullYear();
     let from,to,source='estimate';
-    const c=Cache.getText(this.vintageKey(wine)); let ci=null; try{ ci=c&&JSON.parse(c); }catch(e){}
-    if(ci&&ci.peak_from>0&&ci.peak_to>=ci.peak_from){ from=+ci.peak_from; to=+ci.peak_to; source='claude'; }
+    const p=this.peak(wine);
+    if(p){ from=p.from; to=p.to; source=p.basis; }
     else {
       const t=WineDNA._t(wine.type), b=typeof wine.body==='number'?wine.body:0.6, tn=typeof wine.tannins==='number'?wine.tannins:0.5, tx=typeof wine.texture==='number'?wine.texture:0.4;
       const S={red:[2+Math.round(tn*3),5+Math.round((b+tn)*6)],white:[1+Math.round(tx*2),3+Math.round(tx*5)],rose:[0,2],sparkling:[2,8],orange:[1,6],dessert:[3,20],fortified:[3,30]}[t]||[1,4];
@@ -267,15 +309,15 @@ const ScanFlow = {
     // Where today sits on a line from release to well past its best, 0 to 1 (the chart's marker).
     const span=Math.max(2,(to-v)*1.4), at=Math.max(0.02,Math.min(0.98,age/span));
     return {vintage:v,age,from,to,stage,source,at,fromAt:Math.min(0.96,(from-v)/span),toAt:Math.min(0.98,(to-v)/span),
-      word:stage==='young'?'Still young':stage==='ready'?'Drinking well now':'Past its best',
-      line:stage==='young'?`Best from ${from}${to>from?` to ${to}`:''}`:stage==='ready'?`At its best until about ${to}`:`Was at its best up to ${to}`};
+      word:stage==='young'?'Still young':stage==='ready'?'Drinking well now':source==='label'?'Past the years on its label':'Past its best',
+      line:source==='label'?`The label gives its best years as ${from} to ${to}`:stage==='young'?`Best from ${from}${to>from?` to ${to}`:''}`:stage==='ready'?`At its best until about ${to}`:`Was at its best up to ${to}`};
   },
   reveal(wine,match,gen,wines){
     wines=wines||WineHistory.getAll();
     const t=WineDNA._t(wine.type), col=(typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[t])||'#8B1A2F';
     const identity={type:wine.type||'wine',country:wine.country||'',title:WineDNA.nameYear(wine),producer:wine.producer||'',
       grapes:WineDNA.grapeLine(wine,{shares:true})||'',region:wine.region&&wine.region!==wine.country?wine.region:'',flag:Regions.wineFlag(wine)||'',
-      window:this.drinkWindow(wine)};
+      window:(w=>w&&w.source!=='estimate'?w:null)(this.drinkWindow(wine))}; // never our rough estimate: a card written later would tell them otherwise
     // The match: the number and verdict, one reason for and one against. Too early: how close.
     let m=null;
     if(match){
