@@ -96,7 +96,7 @@ test('Home is what next: Up next, Written for you, recent scans, WineDNA, knowle
   // The hero's match meter opens My Wines on the unrated reds.
   await page.evaluate(() => { Store.setJSON('vinterest_wines', [{ name: 'Rated Rioja', type: 'red', rating: 90, scanned_at: new Date().toISOString() }, { name: 'Waiting Rioja', type: 'red', scanned_at: new Date().toISOString() }]); Store.set('vinterest_onboarded', '1'); });
   await page.goto(`${BASE}/#home`); // ?demo=1 would seed its nineteen wines over these
-  await root(page).getByText('Rate 2 more reds and every red comes with a match').click();
+  await page.getByTestId('home-path').getByText('Rate 2 more reds and every red comes with a match').click();
   await expect(root(page)).toContainText('Waiting Rioja');
   await expect(root(page)).not.toContainText('Rated Rioja');
   // Ratings on Home take the score's own colour band (90+ green), and Mastery is its own labelled Pro row.
@@ -109,11 +109,11 @@ test('Home takes you straight there: a type row opens that tab, the script row o
   await demo(context, page, [], { vinterest_dna_collapsed_v1: JSON.stringify({ scripts: true }) });
   await page.goto(`${BASE}/?demo=1#home`);
   await root(page).getByText('Rosé', { exact: true }).click();
-  await expect(root(page).getByText('Rosé', { exact: true }).first()).toHaveCSS('font-weight', '700');
+  await expect(root(page).getByText('Rosé', { exact: true }).first()).toHaveCSS('font-weight', '500');
 
   await page.goto(`${BASE}/?demo=1#home`);
   await root(page).getByText('Your red sommelier script', { exact: true }).click();
-  await expect(root(page).getByText('Red', { exact: true }).first()).toHaveCSS('font-weight', '700');
+  await expect(root(page).getByText('Red', { exact: true }).first()).toHaveCSS('font-weight', '500');
   const scripts = page.locator('[data-section="scripts"]');
   await expect(scripts).toBeInViewport();
   // Opened, even though it was collapsed: no "Expand for full details" under it.
@@ -173,12 +173,12 @@ test('What\'s new shows once after an update, opens what it\'s about, and never 
   await page.goto(`${BASE}/#home`);
   const sheet = page.getByTestId('whats-new');
   await expect(sheet).toContainText('New in Vinterest');
-  await expect(sheet).toContainText('Your year in wine');
+  await expect(sheet).toContainText('A whole new look');
   expect(await page.getByTestId('whats-new-item').count()).toBeGreaterThanOrEqual(2);
-  // Show me opens what it's about (the year-in-wine card), and the version counts as seen.
+  // Show me opens what it's about (Profile, for the look), and the version counts as seen.
   await page.getByTestId('whats-new-open').first().click();
   await expect(sheet).toHaveCount(0);
-  await expect(page).toHaveURL(/#wrapped/);
+  await expect(page).toHaveURL(/#account/);
   await page.goto(`${BASE}/#home`);
   await page.reload();
   await page.waitForTimeout(800);
@@ -193,4 +193,133 @@ test('What\'s new shows once after an update, opens what it\'s about, and never 
     return { again: again > 0, future, fresh, synced };
   });
   expect(out).toEqual({ again: true, future: false, fresh: 0, synced: false });
+});
+
+// The redesign (Carey, 26 Dec 2026, direction C): Home is one path to their next level.
+test('Home is a path: a sentence, where they stand, numbered steps to the next level, then their bottles', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await stubNetwork(context);
+  const now = Date.parse('2026-06-15T12:00:00Z');
+  const w = (name, rating, daysAgo, extra = {}) => ({ name, vintage: 2018, type: 'Red', region: 'Rioja', country: 'Spain', producer: 'Bodega ' + name, grapes: ['Tempranillo'], body: 0.6, tannins: 0.55, acidity: 0.55,
+    sweetness: 0.05, rating, scan_intent: 'tasted', scanned_at: new Date(now - daysAgo * 86400000).toISOString(), last_scanned: new Date(now - daysAgo * 86400000).toISOString(), ...extra });
+  const wines = [w('Nueva', 0, 1, { scan_intent: 'tasting' }), w('Alto', 95, 2), w('Brisa', 91, 3), w('Cumbre', 88, 5), w('Duna', 84, 8)];
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP', vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1' });
+  await page.goto(`${BASE}/#home`);
+  // The sentence says what's waiting; the card says where they stand.
+  await expect(page.getByTestId('home-headline')).toContainText('How was the Nueva 2018?');
+  await expect(page.getByTestId('home-level')).toContainText('XP');
+  await expect(page.getByTestId('home-level')).toContainText('Wine knowledge');
+  // The path: the bottle to rate first, numbered, then quizzes and reads, ending on the next level.
+  const steps = page.getByTestId('home-path').getByTestId('path-step');
+  expect(await steps.count()).toBeGreaterThan(1);
+  expect(await steps.count()).toBeLessThanOrEqual(7);
+  await expect(steps.first()).toHaveAttribute('data-kind', 'rate');
+  await expect(steps.first()).toContainText('Nueva 2018');
+  await expect(steps.first()).toContainText('Rate now');
+  await expect(steps.nth(1)).not.toContainText('now'); // only the first step carries the button
+  await expect(page.getByTestId('path-goal')).toContainText('XP to go');
+  const out = await page.evaluate(() => { const p = LearnNext.path(); return { keys: p.steps.map((x) => x.key), kinds: [...new Set(p.steps.map((x) => x.kind))], waiting: p.waiting, none: LearnNext.path([]).headline }; });
+  expect(new Set(out.keys).size).toBe(out.keys.length); // nothing twice
+  expect(out.waiting).toBe(1);
+  expect(out.none).toBe('It starts with one bottle.');
+  // Their bottles, a card each; the taste panel under them.
+  await expect(page.getByTestId('home-recent').getByTestId('home-bottle')).toHaveCount(5);
+  await expect(page.getByTestId('home-taste')).toContainText('Your WineDNA');
+  // The first step opens the bottle on its rating.
+  await steps.first().click();
+  await expect(root(page)).toContainText('Nueva');
+  await expect(root(page)).toContainText(/How was it|Rate/);
+});
+
+test('Home\'s WineDNA turns through every type with enough ratings, a tick holds one, and last month\'s report is there until opened', async ({ page, context }) => {
+  await makeDeterministic(page);
+  await stubNetwork(context, { motion: 'real' });
+  await page.goto(`${BASE}/logo.png`); // the page's own clock, which the test pins
+  const at = await page.evaluate(() => { const d = new Date(Date.now()); return new Date(d.getFullYear(), d.getMonth() - 1, 12, 12).toISOString(); });
+  const w = (name, type, rating) => ({ name, vintage: 2020, type, region: 'Rioja', country: 'Spain', producer: 'Bodega ' + name, grapes: ['Tempranillo'], body: 0.6, tannins: 0.5, acidity: 0.55, sweetness: 0.05, rating, scan_intent: 'tasted', scanned_at: at, last_scanned: at });
+  const wines = [...['Alto', 'Brisa', 'Cumbre', 'Duna'].map((n) => w(n, 'red', 92)), ...['Eco', 'Faro', 'Gala'].map((n) => ({ ...w(n, 'white', 90), texture: 0.4 })), w('Hilo', 'sparkling', 88)];
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1' });
+  await page.goto(`${BASE}/#home`);
+  const on = page.locator('[data-testid="home-taste-type"][data-on]');
+  await expect(on).toHaveAttribute('data-type', 'red');
+  await expect(page.getByTestId('home-taste-type')).toHaveCount(2); // one rated sparkling isn't a WineDNA to turn to; it stays a row
+  const h = (await page.getByTestId('home-taste').boundingBox()).height;
+  await expect(on).toHaveAttribute('data-type', 'white', { timeout: 9000 }); // turns by itself
+  await expect(root(page)).toContainText('Your white sommelier script');
+  await expect(on).toContainText('Texture'); // a white's own trait, where labels gave a figure
+  expect((await page.getByTestId('home-taste').boundingBox()).height).toBe(h);
+  await page.getByLabel('Your Red WineDNA').click();
+  await expect(on).toHaveAttribute('data-type', 'red');
+  await page.waitForTimeout(5600);
+  await expect(on).toHaveAttribute('data-type', 'red'); // held
+  // Last month's report, offered whatever the day; opened once, it stays as a row.
+  const month = await page.evaluate(() => TasteMonth.name(TasteMonth.latest(), false));
+  await page.getByTestId('month-offer').click();
+  await expect(page.getByTestId('month-facts')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('month-offer')).toHaveCount(0);
+  await page.getByText(`Your ${month} in wine`, { exact: true }).click();
+  await expect(page.getByTestId('month-facts')).toBeVisible();
+});
+
+test('Home\'s headline turns through things to do, typed out, each a tap into the app', async ({ page, context }) => {
+  await makeDeterministic(page);
+  await stubNetwork(context, { motion: 'real' });
+  const now = Date.now();
+  const w = (name, rating, daysAgo, extra = {}) => ({ name, vintage: 2018, type: 'Red', region: 'Rioja', country: 'Spain', producer: 'Bodega ' + name, grapes: ['Tempranillo'], body: 0.6, tannins: 0.55, acidity: 0.55,
+    sweetness: 0.05, rating, scan_intent: 'tasted', scanned_at: new Date(now - daysAgo * 86400000).toISOString(), last_scanned: new Date(now - daysAgo * 86400000).toISOString(), ...extra });
+  const wines = [w('Nueva', 0, 1, { scan_intent: 'tasting' }), w('Alto', 95, 2), w('Brisa', 91, 3), w('Cumbre', 88, 5), w('Duna', 84, 8)];
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP', vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1' });
+  await page.goto(`${BASE}/#home`);
+  const head = page.getByTestId('home-headline');
+  // The first line types itself out, then its detail shows.
+  await expect(head.locator('h2')).toHaveText('How was the Nueva 2018?');
+  await expect(page.getByTestId('home-prompt-sub')).not.toBeEmpty();
+  // Every line names its own subject: never "a quick quiz" or "something to read".
+  const heads = await page.getByTestId('home-prompt-ticks').locator('[role=button]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  expect(heads.join(' ')).not.toMatch(/A quick quiz|Something to read|Recommended next for you/);
+  expect(await page.getByTestId('home-prompt-cta').locator('svg[data-arrow]').count()).toBe(1); // the app's own arrow, not a typed one
+  await expect(page.getByTestId('home-prompt-cta')).toContainText(/rate it/i);
+  // Three to five of them, and it moves on by itself.
+  const ticks = page.getByTestId('home-prompt-ticks').locator('[role=button]');
+  const n = await ticks.count();
+  expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(5);
+  await expect(head).not.toHaveAttribute('data-prompt', 'rate', { timeout: 8000 });
+  // Every line's reason fits in its two lines whole: nothing is cut off behind an ellipsis.
+  const lines = await page.evaluate(() => LearnNext.prompts(LearnNext.path(WineHistory.getAll()), { wines: WineHistory.getAll() }).map((x) => x.sub));
+  for (const l of lines) { expect(l.length).toBeLessThanOrEqual(78); expect(l).toMatch(/[.!?]$/); }
+  for (let k = 0; k < n; k++) {
+    await ticks.nth(k).click();
+    await expect(head.locator('h2')).toHaveText(await head.locator('h2').getAttribute('aria-label'));
+    const sub = await page.getByTestId('home-prompt-sub').innerText();
+    expect(sub).toMatch(/[.!?]$/); // a whole sentence, never one that stops halfway
+    expect(await page.getByTestId('home-prompt-sub').evaluate((e) => e.getBoundingClientRect().height <= parseFloat(getComputedStyle(e).lineHeight) * 2 + 2)).toBe(true);
+  }
+  // Ask Vinny's suggestion is the only text in the bar while it types: nothing shows behind it.
+  expect(await page.evaluate(() => !document.querySelector('[data-testid="vinny-suggestion"]') || document.querySelector('input[aria-label="Ask Vinny"]').placeholder === '')).toBe(true);
+  // A tick picks one; a tap on the headline opens what it says.
+  await ticks.last().click();
+  const key = await head.getAttribute('data-prompt');
+  await expect(head.locator('h2')).toHaveText(await head.locator('h2').getAttribute('aria-label'));
+  await head.locator('h2').click();
+  await expect(page).not.toHaveURL(/#home$/);
+  expect(['script', 'try', 'read', 'quiz']).toContain(key);
+});
+
+// Nothing Home says sits in a box (Carey, 29 Dec 2026): only controls and pictures keep an edge.
+test('Home has no boxes, and its XP opens the levels on the look picked', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await stubNetwork(context);
+  await page.goto(`${BASE}/?demo=1#home`);
+  await expect(page.getByTestId('home-level')).toBeVisible();
+  const boxed = await page.evaluate(() => ['home-level', 'home-taste', 'home-recent', 'home-path', 'home-bottle'].filter((id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return false;
+    for (let p = el, i = 0; p && i < 2; p = p.parentElement, i++) { const s = getComputedStyle(p); if (parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0) return true; } return false; }));
+  expect(boxed).toEqual([]);
+  await page.getByTestId('home-xp').click();
+  const sheet = page.getByTestId('level-sheet');
+  await expect(sheet).toContainText('Achievements');
+  await expect(sheet.locator('[data-testid="level-row"][aria-current="true"]')).toHaveCount(1);
+  expect(await sheet.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(18, 12, 14)');
+  await sheet.getByText('Take a quiz', { exact: true }).click();
+  await expect(page).toHaveURL(/#learn/);
 });

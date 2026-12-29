@@ -3,13 +3,13 @@
 const ACC_TYPE_OPTS=[{id:'red',label:'Red',col:'#8B1A2F'},{id:'white',label:'White',col:'#B8963E'},{id:'rose',label:'Rosé',col:'#C47A8A'},{id:'sparkling',label:'Sparkling',col:'#5E8FA8'},{id:'orange',label:'Orange',col:'#C1652B'},{id:'dessert',label:'Dessert',col:'#8A5A2B'},{id:'fortified',label:'Fortified',col:'#5C2A1E'}];
 function AccSection({title,children,onEdit,editing}){ const T=useTheme(), cr=T.lift(C.cr);
   return(
-    <Card style={{padding:14}}>
+    <Flat style={{padding:14}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
         <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{title}</span>
         {onEdit&&<span onClick={onEdit} style={{fontSize:14,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer'}}>{editing?'Done':'Edit'}</span>}
       </div>
       {children}
-    </Card>
+    </Flat>
   );
 }
 
@@ -77,10 +77,10 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
         <div onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
           <Icon n="back" sz={16} col={T.ink}/>
         </div>
-        <span style={{fontSize:20,fontWeight:700,color:T.ink,fontFamily:C.P,flex:1}}>Profile</span>
+        <span style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,flex:1}}>Profile</span>
       </div>
 
-      <div style={{flex:1,overflowY:'auto',padding:'14px 20px',display:'flex',flexDirection:'column',gap:12}}>
+      <div data-rise="" style={{flex:1,overflowY:'auto',padding:'14px 20px',display:'flex',flexDirection:'column',gap:12}}>
 
         <AccountCard showPro={showPro}/>
 
@@ -93,7 +93,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
         <TextSizeControl/>
 
         {/* Travel Mode */}
-        <Card style={{padding:14,border:travel?`1.5px solid ${cr}`:`1px solid ${T.line}`}}>
+        <Flat style={{padding:14,border:travel?`1.5px solid ${cr}`:`1px solid ${T.line}`}}>
           <div style={{display:'flex',alignItems:'center',gap:10}}>
             <div style={{width:38,height:38,borderRadius:19,background:travel?T.crSoft:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
               <Icon n="compass" sz={19} col={travel?cr:T.mid}/>
@@ -102,9 +102,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
               <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Travel Mode</div>
               <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{travel?`On — ${travel.country} (${travel.code})`:'Temporarily price in a different currency'}</div>
             </div>
-            <div onClick={()=>travel?disableTravel():setTravelEditing(e=>!e)} style={{width:46,height:27,borderRadius:14,background:travel?cr:T.line,position:'relative',cursor:'pointer',flexShrink:0,transition:'background .15s'}}>
-              <div style={{position:'absolute',top:2,left:travel?21:2,width:23,height:23,borderRadius:12,background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.25)',transition:'left .15s'}}/>
-            </div>
+            <OnOff on={!!travel} label="Travel Mode" testid="travel-switch" onFlip={()=>travel?disableTravel():setTravelEditing(e=>!e)}/>
           </div>
           {travel&&(
             <div style={{marginTop:10,paddingTop:10,borderTop:`1px solid ${T.line}`,fontSize:13,color:T.mid,fontFamily:C.P}}>
@@ -134,7 +132,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
               <Btn primary full onClick={enableTravel}>Enable Travel Mode</Btn>
             </div>
           )}
-        </Card>
+        </Flat>
 
         {/* Each preference says what it changes: only answers the app uses are asked or shown. */}
         <AccSection title="Where You Buy Wine" onEdit={()=>setEditSection(editSection==='loc'?null:'loc')} editing={editSection==='loc'}>
@@ -202,10 +200,7 @@ function DetailSwitch(){ const T=useTheme(), cr=T.lift(C.cr);
       <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Show all details</div>
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{on?'Every screen shows its full detail.':now}</div>
     </div>
-    <div role="switch" aria-checked={on} aria-label="Show all details" tabIndex={0} onClick={flip} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } }}
-      style={{width:46,height:28,borderRadius:14,background:on?cr:T.line,position:'relative',cursor:'pointer',flexShrink:0,transition:'background .15s'}}>
-      <div style={{position:'absolute',top:3,left:on?21:3,width:22,height:22,borderRadius:11,background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.2)',transition:'left .15s'}}/>
-    </div>
+    <OnOff on={on} label="Show all details" onFlip={flip}/>
   </div>;
 }
 
@@ -215,7 +210,7 @@ function TextSizeControl(){ const T=useTheme(), cr=T.lift(C.cr);
   const [,setTick]=React.useState(0);
   React.useEffect(()=>{ const h=()=>setTick(t=>t+1); window.addEventListener('vinterest:textsize',h); return()=>window.removeEventListener('vinterest:textsize',h); },[]);
   const cur=TextSize.get().id;
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
+  return <Flat style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     <div>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Text size</div>
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Make the words across the app a little bigger.</div>
@@ -231,7 +226,7 @@ function TextSizeControl(){ const T=useTheme(), cr=T.lift(C.cr);
         </div>;
       })}
     </div>
-  </Card>;
+  </Flat>;
 }
 
 /* Appearance: the story's dark stage, or light (Settings.theme). Screens that have moved onto the
@@ -252,7 +247,7 @@ function NotifyControl(){ const T=useTheme(), cr=T.lift(C.cr);
     setPbusy(false); if(!r.ok) setPmsg(r.error||'');
   }
   const pushDesc=ps==='signin'?'Sign in to get reminders on this phone, even when the app is closed.':ps==='blocked'?'Turned off in your phone\'s settings. Turn Vinterest\'s notifications on there, then come back.':'Reminders and Pro alerts on this phone, even when the app is closed.';
-  return <div data-testid="notify-control"><Card style={{padding:14,display:"flex",flexDirection:"column",gap:4}}>
+  return <div data-testid="notify-control"><Flat style={{padding:14,display:"flex",flexDirection:"column",gap:4}}>
     <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Notifications</div>
     <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>What the bell on Home collects{ps==='unavailable'?'.':', and what we may send to your phone.'}</div>
     {ps!=='unavailable'&&<div data-testid="push-control" style={{display:'flex',alignItems:'center',gap:12,marginTop:10,paddingTop:10,borderTop:`1px solid ${T.line}`}}>
@@ -262,10 +257,7 @@ function NotifyControl(){ const T=useTheme(), cr=T.lift(C.cr);
       </div>
       {ps==='signin'?<span role="button" onClick={()=>window.dispatchEvent(new Event('vinterest:signin'))} style={{fontSize:14,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer'}}>Sign in</span>
       :ps==='blocked'?null
-      :<div role="switch" aria-checked={ps==='on'} aria-label="Push notifications" tabIndex={0} onClick={flipPush} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flipPush(); } }}
-        style={{width:46,height:28,borderRadius:14,background:ps==='on'?cr:T.line,position:'relative',cursor:'pointer',flexShrink:0,opacity:pbusy?0.6:1,transition:'background .15s'}}>
-        <div style={{position:'absolute',top:3,left:ps==='on'?21:3,width:22,height:22,borderRadius:11,background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.2)',transition:'left .15s'}}/>
-      </div>}
+      :<OnOff on={ps==='on'} label="Push notifications" busy={pbusy} onFlip={flipPush}/>}
     </div>}
     {pmsg&&<div role="status" data-testid="push-msg" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{pmsg}</div>}
     {Object.entries(Notices.TYPES).map(([id,t])=>{ const on=prefs[id]!==false; const flip=()=>Notices.setPref(id,!on);
@@ -274,35 +266,39 @@ function NotifyControl(){ const T=useTheme(), cr=T.lift(C.cr);
           <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{t.label}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{t.desc}</div>
         </div>
-        <div role="switch" aria-checked={on} aria-label={t.label} tabIndex={0} onClick={flip} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } }}
-          style={{width:46,height:28,borderRadius:14,background:on?cr:T.line,position:'relative',cursor:'pointer',flexShrink:0,transition:'background .15s'}}>
-          <div style={{position:'absolute',top:3,left:on?21:3,width:22,height:22,borderRadius:11,background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.2)',transition:'left .15s'}}/>
-        </div>
+        <OnOff on={on} label={t.label} onFlip={flip}/>
       </div>; })}
-  </Card></div>;
+  </Flat></div>;
 }
 
 function ThemeControl(){ const T=useTheme(), cr=T.lift(C.cr);
   const [,setTick]=React.useState(0);
   React.useEffect(()=>{ const h=()=>setTick(t=>t+1); window.addEventListener('vinterest:theme',h); window.addEventListener('vinterest:sync',h); return()=>{ window.removeEventListener('vinterest:theme',h); window.removeEventListener('vinterest:sync',h); }; },[]);
-  const cur=Settings.theme();
-  const opts=[{id:'dark',label:'Dark & neon'},{id:'light',label:'Paper white'}];
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
+  const cur=Settings.look();
+  // Signature's swatch is their own colours (Signature.mine), the ones it lays over every screen.
+  let sig=['#8B1A2F','#5B2A6E','#C46A2B']; try{ const m=Signature.mine(); if(m&&m.length) sig=m.slice(0,3); }catch(e){}
+  const opts=[
+    {id:'signature',label:'Signature',line:'Dark, in your taste\'s colours',bg:'#0B0708',sw:`linear-gradient(135deg,${sig.join(',')})`},
+    {id:'dark',label:'Dark & neon',line:'Dark, plain black',bg:'#161618',sw:'#2A2A2E'},
+    {id:'light',label:'Paper white',line:'Light, on paper',bg:'#FBF8F3',sw:'#fff'}];
+  return <Flat style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     <div>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Appearance</div>
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>How the app looks.</div>
     </div>
-    <div role="radiogroup" aria-label="Appearance" style={{display:'flex',gap:6}}>
-      {opts.map(o=>{ const on=cur===o.id, dark=o.id==='dark';
-        return <div key={o.id} role="radio" aria-checked={on} onClick={()=>Settings.setTheme(o.id)}
-          style={{flex:1,minWidth:0,padding:'10px 12px',borderRadius:10,cursor:'pointer',background:dark?'#161618':'#FBF8F3',border:`1.5px solid ${on?cr:T.line}`,display:'flex',alignItems:'center',gap:10}}>
-          <div style={{width:22,height:22,borderRadius:11,background:dark?'#2A2A2E':'#fff',border:`1px solid ${dark?'rgba(255,255,255,0.2)':C.line}`,flexShrink:0}}/>
-          <div style={{minWidth:0}}>
+    <div role="radiogroup" aria-label="Appearance" style={{display:'flex',flexDirection:'column',gap:6}}>
+      {opts.map(o=>{ const on=cur===o.id, dark=o.id!=='light';
+        return <div key={o.id} role="radio" aria-checked={on} data-testid={'look-'+o.id} onClick={()=>Settings.setTheme(o.id)}
+          style={{padding:'10px 12px',cursor:'pointer',background:o.bg,border:`1.5px solid ${on?cr:T.line}`,display:'flex',alignItems:'center',gap:12}}>
+          <div style={{width:22,height:22,borderRadius:11,background:o.sw,border:`1px solid ${dark?'rgba(255,255,255,0.2)':C.line}`,flexShrink:0}}/>
+          <div style={{minWidth:0,flex:1}}>
             <div style={{fontSize:14,fontWeight:700,color:dark?'#fff':C.ink,fontFamily:C.P}}>{o.label}</div>
+            <div style={{fontSize:13,color:dark?'rgba(255,255,255,0.62)':C.mid,fontFamily:C.P}}>{o.line}</div>
           </div>
+          {on&&<Icon n="check" sz={16} col={dark?'#fff':C.cr}/>}
         </div>; })}
     </div>
-  </Card>;
+  </Flat>;
 }
 
 Object.assign(window,{TextSizeControl,ThemeControl});
@@ -379,7 +375,7 @@ function AccountCard({showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
   if(Account.signedIn()){
     const me=Account.me(), pro=Account.tier()==='pro';
-    return <div ref={cardRef} style={{scrollMarginTop:12}}><Card style={{padding:14,display:'flex',flexDirection:'column',gap:8}}>
+    return <div ref={cardRef} style={{scrollMarginTop:12}}><Flat style={{padding:14,display:'flex',flexDirection:'column',gap:8}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
         <div style={{minWidth:0}}>
           <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Your account</div>
@@ -413,10 +409,10 @@ function AccountCard({showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         {!confirmDelete&&<span onClick={()=>{setConfirmDelete(true);setErr('');}} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>Delete account</span>}
       </div>
       {confirmDelete&&<DeleteAccountPanel busy={busy} err={err} onCancel={()=>{setConfirmDelete(false);setErr('');}} onDelete={deleteAccount}/>}
-    </Card></div>;
+    </Flat></div>;
   }
 
-  return <div ref={cardRef} style={{scrollMarginTop:12}}><Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
+  return <div ref={cardRef} style={{scrollMarginTop:12}}><Flat style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     {intent==='backup'
       ?<div>
         <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>One step left: sign in to back up</div>
@@ -455,15 +451,15 @@ function AccountCard({showPro}){ const T=useTheme(), cr=T.lift(C.cr);
     </>}
     {err&&<div role="alert" style={{fontSize:14,color:T.tone.bad,fontFamily:C.P}}>{err}</div>}
     {step!=='idle'&&<span onClick={()=>{setStep('idle');setErr('');}} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer',alignSelf:'center'}}>Not now</span>}
-  </Card></div>;
+  </Flat></div>;
 }
 
 /* The confirmation before Account.deleteAccount: what goes (the account, its backup, and everything
    on this phone), that it can't be undone, and a backup file first for anyone who wants a copy. */
 function DeleteAccountPanel({busy,err,onCancel,onDelete}){ const T=useTheme(), cr=T.lift(C.cr);
   const red=T.tone.bad;
-  return <div role="dialog" aria-label="Delete your account" style={{marginTop:6,padding:12,borderRadius:12,background:T.dark?_alpha(red,0.15):'#FBEFEC',border:`1px solid ${red}40`,display:'flex',flexDirection:'column',gap:10}}>
-    <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Delete your account?</div>
+  return <div role="dialog" aria-label="Delete your account" style={{marginTop:6,padding:'2px 0 2px 14px',borderLeft:`2px solid ${red}`,display:'flex',flexDirection:'column',gap:10}}>
+    <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P}}>Delete your account?</div>
     <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>
       This deletes your account and everything backed up to it, and clears Vinterest from this phone: your wines, ratings, WineDNA, XP and learning progress. It can't be undone.
     </div>
@@ -473,7 +469,7 @@ function DeleteAccountPanel({busy,err,onCancel,onDelete}){ const T=useTheme(), c
     <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>
       Want a copy first? <span onClick={saveBackupFile} style={{fontWeight:700,color:cr,cursor:'pointer'}}>Save a backup file</span> to your phone. You can import it later, with or without an account.
     </div>
-    <div onClick={onDelete} role="button" style={{width:'100%',boxSizing:'border-box',padding:'13px',borderRadius:12,background:red,color:'#fff',fontSize:15,fontWeight:700,fontFamily:C.P,textAlign:'center',cursor:busy?'default':'pointer',opacity:busy?0.6:1}}>
+    <div onClick={onDelete} role="button" style={{width:'100%',boxSizing:'border-box',padding:'13px',border:`1px solid ${red}`,color:T.ink,fontSize:15,fontWeight:700,fontFamily:C.P,textAlign:'center',cursor:busy?'default':'pointer',opacity:busy?0.6:1}}>
       {busy?'Deleting…':'Delete my account'}
     </div>
     {err&&<div role="alert" style={{fontSize:14,color:red,fontFamily:C.P}}>{err}</div>}
@@ -501,7 +497,7 @@ function InstallCard(){ const T=useTheme(), cr=T.lift(C.cr);
     const r=await InstallApp.prompt();
     setNote(r==='accepted'?'Installing. Vinterest will appear on your home screen in a moment.':r==='dismissed'?'No problem. You can install it from here any time.':'Chrome didn\'t show the install this time. Reload the page and try again.');
   }
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
+  return <Flat style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
     <div>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Put Vinterest on your home screen</div>
       <div style={body}>It opens full screen like any other app, straight to the camera when you need it.</div>
@@ -521,7 +517,7 @@ function InstallCard(){ const T=useTheme(), cr=T.lift(C.cr);
       </div>}
     </>}
     {note&&<div role="status" style={{...body,color:T.ink2}}>{note}</div>}
-  </Card>;
+  </Flat>;
 }
 
 Object.assign(window,{InstallCard});
@@ -536,7 +532,7 @@ function BackupCard(){ const T=useTheme(), cr=T.lift(C.cr);
   const s=Sync.summary();
   if(!s) return null;
   const col={on:T.green,working:T.amber,problem:T.tone.bad,off:T.tone.bad}[s.tone];
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:6}}>
+  return <Flat style={{padding:14,display:'flex',flexDirection:'column',gap:6}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
       <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Backup</div>
       <span role="status" style={{display:'inline-flex',alignItems:'center',gap:6,padding:'3px 10px',borderRadius:20,background:s.tone==='on'?T.greenBg:T.soft,border:`1px solid ${col}40`}}>
@@ -550,7 +546,7 @@ function BackupCard(){ const T=useTheme(), cr=T.lift(C.cr);
       // The account card just above opens at its email step (it listens for vinterest:signin).
       ?<div role="button" onClick={()=>window.dispatchEvent(new Event('vinterest:signin'))} style={{fontSize:14,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer',alignSelf:'flex-start',marginTop:2}}>Sign in to back up</div>
       :<span onClick={()=>Sync.syncNow()} style={{fontSize:14,fontWeight:600,color:cr,fontFamily:C.P,cursor:'pointer',alignSelf:'flex-start',marginTop:2}}>Back up now</span>}
-  </Card>;
+  </Flat>;
 }
 
 Object.assign(window,{BackupCard});

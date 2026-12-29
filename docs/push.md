@@ -8,10 +8,15 @@ At most one a day and three a week, in the person's evening (17:00 to 22:59 wher
 
 - a bottle they're drinking and haven't rated, a day after they scanned it ("Rate the Alter Ego 2019"; several become "3 bottles waiting for your rating"); it follows the Reminders switch.
 - "N days since your last scan" after 14 days, once a month; also Reminders.
+- on a Sunday, the unrated bottles scanned since Thursday in one push ("3 bottles from this weekend to rate", opens My Wines); Reminders.
+- on a Thursday, Friday or Saturday with no scan that day, once a weekend: "Opening something tonight? Just snap the label. No need to rate it now: catch up on Sunday." Only for someone with three wines or more; Reminders.
+- an unread Written for you piece on the shelf they sync ("Written for you: The Rules Behind Rioja"), one a month; it follows the New content switch.
+- after a week without a scan, five questions on the region most of their bottles come from ("How well do you know Rioja?"); New content.
+- after a month without a scan, their taste in a line ("11 wines rated, averaging 86. See what they say about what to buy next."), opens WineDNA; Reminders.
 - "Your Pro access ends soon", three days before a promo's Pro ends (not for a subscription, which renews).
 - "Your Pro payment didn't go through", straight away, when RevenueCat reports a failed renewal.
 
-These are the same things the bell on Home collects. New articles, milestones and fading answers stay on the bell only: the server doesn't hold what they're built from.
+These are the same things the bell on Home collects. Milestones and fading answers stay on the bell only: the server doesn't work out what they're built from. Order when several apply: Pro ending, the Sunday catch-up, a bottle to rate, an unread piece, the weekend nudge, then the gap since the last scan (a month, two weeks, a week).
 
 ## Your side, in this order
 

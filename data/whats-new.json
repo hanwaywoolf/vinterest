@@ -2,6 +2,47 @@
   "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new.",
   "versions": [
     {
+      "v": "2.0.0",
+      "items": [
+        {
+          "icon": "star",
+          "title": "A whole new look",
+          "text": "Every screen has been redrawn, in colours taken from the wines you choose. Prefer plain black or white? Pick your look on Profile.",
+          "open": {
+            "screen": "account",
+            "label": "Choose my look"
+          }
+        },
+        {
+          "icon": "wine",
+          "title": "Your cellar",
+          "text": "Keep count of the bottles at home, see which to open first, and find one to go with dinner. Free for three wines, and all of them with Pro.",
+          "open": {
+            "screen": "cellar",
+            "label": "Start my cellar"
+          }
+        },
+        {
+          "icon": "message",
+          "title": "PodGlass, a podcast about your wines",
+          "text": "Hear a short sample episode about wine. With Pro there's a new one every week, made from the bottles you've scanned and rated.",
+          "open": {
+            "screen": "podglass",
+            "label": "Have a listen"
+          }
+        },
+        {
+          "icon": "trophy",
+          "title": "Courses, exams and your month in wine",
+          "text": "Study a wine country one region at a time, with the first chapter free. Pro adds exams with a certificate to share, and what changed in your taste each month.",
+          "open": {
+            "screen": "learn",
+            "label": "See the courses"
+          }
+        }
+      ]
+    },
+    {
       "v": "1.11.8",
       "items": [
         {
@@ -87,7 +128,7 @@
           "open": null
         },
         {
-          "icon": "map",
+          "icon": "globe",
           "title": "Umbria joins the region guide",
           "text": "Orvieto, Montefalco and Cervaro now have their own region, with a page, a quiz and a pin on your wine map.",
           "open": null

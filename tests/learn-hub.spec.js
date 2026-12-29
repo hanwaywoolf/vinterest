@@ -18,14 +18,16 @@ test('sections are short, basics follow the wine types, read pieces go to the li
   const root = page.locator('#root');
 
   // Every section is one tap away.
-  for (const chip of ['For you', 'Basics', 'Grapes', 'Skills', 'Mastery']) await expect(root.getByRole('button', { name: new RegExp('^' + chip) })).toBeVisible();
+  for (const chip of ['For you', 'Basics', 'Grapes', 'Skills', 'Mastery']) await expect(root.getByTestId('learn-chips').getByRole('button', { name: new RegExp('^' + chip) })).toBeVisible();
 
-  // Four unread: three shown, then "Show 1 more to read". Two read: in the closed library.
+  // Four unread, as rows led by why each is theirs: three showing and one behind Show more. Two read: in the closed library.
+  await expect(page.getByTestId('written-shelf').getByTestId('shelf-row')).toHaveCount(3);
+  await page.getByTestId('written-shelf').getByText('Show 1 more to read').click();
+  await expect(page.getByTestId('written-shelf').getByTestId('shelf-row')).toHaveCount(4);
+  await expect(page.getByTestId('learn-level')).toContainText('XP');
   await expect(root).toContainText('Piece number 3');
-  await expect(root).not.toContainText('Piece number 6');
-  await expect(root).not.toContainText('Piece number 1');
-  await root.getByText('Show 1 more to read').click();
   await expect(root).toContainText('Piece number 6');
+  await expect(root).not.toContainText('Piece number 1');
   await root.getByText('Your library · 2 read').click();
   await expect(root).toContainText('Piece number 1');
 
@@ -101,6 +103,10 @@ test('"Next read" opens the next beginner article', async ({ context, page }) =>
   await expect(root).toContainText(t0);
   await root.getByText('Mark as Read', { exact: false }).first().click();
   await expect(root).toContainText('Nice work!');
+  // The finished box, buttons and all, comes into view: its Back to Learn used to sit under the navigation.
+  await expect.poll(() => page.evaluate(() => { const el = document.querySelector('[data-testid="onramp-done"]'); let sc = el.parentElement;
+    while (sc && !/auto|scroll/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    return el.getBoundingClientRect().bottom <= sc.getBoundingClientRect().bottom; })).toBe(true);
   await root.getByText('Next read', { exact: true }).click();
   await expect(root).toContainText(t1);
   await expect(root).not.toContainText('Nice work!'); // a fresh article, not the finished one
@@ -152,4 +158,9 @@ test('marking an article read scrolls its Reading List button into view', async 
   const btn = root.getByText('Reading List', { exact: true }).first();
   await expect(btn).toBeVisible();
   await expect.poll(async () => { const b = await btn.boundingBox(); const v = page.viewportSize(); return !!b && b.y + b.height <= v.height - 56; }).toBe(true);
+  // Opened again, now that it's read, it starts at its top.
+  await page.reload();
+  await expect(btn).toBeAttached();
+  await page.waitForTimeout(700); // longer than the smooth scroll it used to make
+  await expect(page.getByTestId('article-head')).toBeInViewport();
 });

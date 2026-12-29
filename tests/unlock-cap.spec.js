@@ -27,7 +27,7 @@ test('six stored grapes and seven regions on the free plan: five of each open, t
   expect(out.free).toEqual({ grapes: GRAPES.slice(0, 5), heldG: ['Cabernet Sauvignon'], cab: false,
     regions: REGIONS.slice(0, 5), heldR: ['Piedmont', 'Champagne'], champagne: false, more: false });
   expect(out.pro).toEqual({ grapes: 6, cab: true, regions: 7 });
-  await expect(page.locator('#root')).toContainText('5 of 50 unlocked · your 5 free grapes are open, 1 more waiting for Pro');
+  await expect(page.locator('#root')).toContainText('5 of 69 unlocked · your 5 free grapes are open, 1 more waiting for Pro');
 });
 
 test('grapes and regions unlocked before the allowance started holding stay open on the free plan; new ones still count', async ({ context, page }) => {

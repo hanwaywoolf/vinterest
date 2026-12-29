@@ -11,7 +11,7 @@ const Notices = {
   TYPES:{
     content:{label:'New content',desc:'Pieces written for you and picks ready to explore.',icon:'read'},
     progress:{label:'Your progress',desc:'Milestones reached and answers fading.',icon:'trophy'},
-    reminder:{label:'Reminders',desc:'Bottles waiting for a rating, and a nudge when it\'s been a while.',icon:'wine'},
+    reminder:{label:'Reminders',desc:'Bottles waiting for a rating or ready in your cellar, and a nudge when it\'s been a while.',icon:'wine'},
   },
   KEEP:60, LAPSE_DAYS:14,
 
@@ -60,8 +60,11 @@ const Notices = {
   _content(now){
     const wines=WineHistory.getAll();
     ContentEngine.openShelf(wines).filter(s=>!LearnProgress.articleDone(s.id)&&!ContentEngine.stubLocked(s)).forEach(s=>{
-      this.add({id:'article:'+s.id,type:'content',title:s.title,text:`Written for you${s.readTime?` · ${s.readTime}`:''}. ${s.subtitle||''}`.trim(),link:{learn:{kind:'article',id:s.id}}},now);
+      this.add({id:'article:'+s.id,type:'content',title:s.title,text:`Written for you${Headlines.subject(s.slots)?`, on ${Headlines.subject(s.slots)}`:''}${s.readTime?` · ${s.readTime}`:''}. ${s.subtitle||''}`.trim(),link:{learn:{kind:'article',id:s.id}}},now);
     });
+    // This week's (or month's) PodGlass, once its summary is ready and it hasn't been recorded.
+    try{ const pn=typeof PodGlass!=='undefined'&&PodGlass.notice(wines,new Date(now)); if(pn) this.add(pn,now); }catch(e){}
+    try{ const mn=TasteMonth.notice(wines,now); if(mn) this.add(mn,now); }catch(e){}
     const seen=Flags.exploreReadySeen();
     if(seen) ExploreNext.readyTypes(wines).filter(k=>!seen.includes(k)).forEach(k=>{
       const tp=(typeof _TYPES!=='undefined'&&_TYPES.find(t=>t.key===k)||{}).label||k;
@@ -78,7 +81,8 @@ const Notices = {
   _reminders(now){
     const wines=WineHistory.getAll();
     WineHistory.pending(now).toScore.forEach(w=>this.add({id:'rate:'+this._wineKey(w),type:'reminder',title:`Rate the ${WineDNA.nameYear(w)}`,text:'Every rating sharpens your matches.',link:{wine:{name:w.name,vintage:w.vintage}}},now));
-    this.list().filter(n=>n.id.startsWith('rate:')).forEach(n=>{ const w=wines.find(x=>'rate:'+this._wineKey(x)===n.id); if(!w||w.rating>0) this.remove(n.id); });
+    this.list().filter(n=>n.id.startsWith('rate:')).forEach(n=>{ const w=wines.find(x=>'rate:'+this._wineKey(x)===n.id); if(!w||w.rating>0||Cellar.unopened(w)) this.remove(n.id); });
+    try{ Cellar.notices(wines,now).forEach(n=>this.add(n,now)); }catch(e){}
     const last=Math.max(0,...wines.map(w=>new Date(w.last_scanned||w.scanned_at||0).getTime()||0));
     if(last&&now-last>=this.LAPSE_DAYS*24*3600*1000){
       const days=Math.floor((now-last)/(24*3600*1000));

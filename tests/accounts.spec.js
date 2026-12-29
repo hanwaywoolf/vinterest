@@ -172,7 +172,7 @@ test.describe('Worker', () => {
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ deleted: true });
     expect(sb.deleted[0]).toBe('auth:u-free');
-    expect(sb.deleted.slice(1).sort()).toEqual(['entitlements', 'gin_items', 'push_devices', 'push_sent', 'usage_counters', 'user_docs', 'wines'].map((t) => `${t}?user_id=eq.u-free`));
+    expect(sb.deleted.slice(1).sort()).toEqual(['entitlements', 'gin_items', 'podglass_episodes', 'push_devices', 'push_sent', 'usage_counters', 'user_docs', 'wines'].map((t) => `${t}?user_id=eq.u-free`));
     const admin = sb.calls.find((c) => c.url.includes('/admin/users/'));
     expect(admin).toEqual({ url: `${SB}/auth/v1/admin/users/u-free`, apikey: 'sb_secret_x', method: 'DELETE' });
     // Ginterest shares the account: the email comes off gins they confirmed, and their scan counts stop being theirs.
@@ -424,7 +424,7 @@ test('delete the account from Profile: confirm, then the server deletes it and t
   expect(calls).toEqual(['Bearer acc-1', 'Bearer acc-1']);
   const left = await page.evaluate(() => [...Store.keys('vinterest_'), ...Store.keys('vinterest_', { session: true })]);
   // XP writes a fresh, empty record the moment the new start reads it; everything else is gone.
-  expect(left.filter((k) => k !== 'vinterest_xp_v3')).toEqual([]);
+  expect(left.filter((k) => k !== 'vinterest_xp_v3' && k !== 'vinterest_last_open' /* when the app was last opened (Signature's hello): written again as it restarts */)).toEqual([]);
   expect(await page.evaluate(() => [XPSystem.get().total, Account.signedIn()])).toEqual([0, false]);
   expect(errors.filter((e) => !e.includes('status of 502'))).toEqual([]);
 });

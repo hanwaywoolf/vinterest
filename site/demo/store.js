@@ -10,11 +10,17 @@
    branching into the Rhône. Nothing here is written to the visitor's device, and no screen can
    reach it. This file must sit straight after pwa-store.js in scripts/site.mjs's list. */
 
+// The demos scroll WineDNA from its top to its foot, so they show every section on one page (the
+// app's phone layout splits it into three views) and play their own motion, never the app's.
+if (typeof window !== 'undefined') { window.VINTEREST_DNA_VIEW = 'all'; window.VINTEREST_MOTION = 'off'; }
+
 const DemoPersona = (() => {
   const sample = _loadJSON('data/onboarding-sample.json');
   // A label scan reads the tasting notes too; the sample generator doesn't keep them, so the bottle the scan story opens on gets the notes
   // its label and Claude's text for it speak of (northern Rhône Syrah: dark fruit, pepper, smoked meat, violet).
   if (sample.user.scanned && !sample.user.scanned.tasting_notes) sample.user.scanned.tasting_notes = ['Blackberry', 'Black pepper', 'Smoked meat', 'Violet'];
+  // Its best years, settled at the scan as the label reader does (ScanFlow.peak), so the story shows them.
+  if (sample.user.scanned && !sample.user.scanned.peak && sample.user.scanned.vintage) sample.user.scanned.peak = { from: sample.user.scanned.vintage + 4, to: sample.user.scanned.vintage + 11, basis: 'style' };
   function area() {
     const m = new Map();
     return {
@@ -74,5 +80,6 @@ const DemoPersona = (() => {
   // user's studying, which needs the app's modules loaded).
   function rebase() { baseline.length = 0; Array.from(local._map.entries()).forEach((e) => baseline.push(e)); }
 
-  return { sample, user: sample.user, slides: sample.slides, reset, rebase };
+  // `pod`: the wines as seeded, for the PodGlass demo's weeks.
+  return { sample, user: sample.user, slides: sample.slides, pod: wines, reset, rebase };
 })();

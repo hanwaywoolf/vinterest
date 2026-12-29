@@ -16,7 +16,7 @@ function ScanLocationCard({wine}){ const T=useTheme(), cr=T.lift(C.cr);
     setSavedName(val.trim());
     setEditing(false);
   }
-  return <Card style={{padding:'12px 14px',display:'flex',flexDirection:'column',gap:8}}>
+  return <Flat style={{padding:'12px 14px',display:'flex',flexDirection:'column',gap:8}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
       <span style={{fontSize:12,fontWeight:700,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P}}>{copy.label}</span>
       {dateStr&&<span style={{fontSize:12.5,color:T.mid,fontFamily:C.P}}>Scanned {dateStr}</span>}
@@ -31,7 +31,7 @@ function ScanLocationCard({wine}){ const T=useTheme(), cr=T.lift(C.cr);
         {savedName||copy.empty}
       </div>
     )}
-  </Card>;
+  </Flat>;
 }
 
 function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
@@ -65,12 +65,12 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
   const match=React.useMemo(()=>wine?TasteMatch.assess(wine,WineHistory.getAll()):null,[wine]);
 
   const [isFav,setIsFav]=React.useState(()=>Favorites.has(wine));
-  function toggleFav(){ setIsFav(Favorites.toggle(wine)); }
+  function toggleFav(){ Motion.tick('light'); setIsFav(Favorites.toggle(wine)); }
 
   const [shared,setShared]=React.useState(false);
   function shareWine(){
-    const title=wine?.name||(wine?.vintage?wine.name+' '+wine.vintage:'Wine on Vinterest');
-    const text=`${wine?.name||''}${wine?.vintage?' '+wine.vintage:''} · ${[wine?.region,wine?.country].filter(Boolean).join(', ')}`;
+    const title=(wine&&WineDNA.shownName(wine))||'Wine on Vinterest';
+    const text=`${wine?WineDNA.nameYear(wine):''} · ${[wine?.region,wine?.country].filter(Boolean).join(', ')}`;
     if(navigator.share){
       navigator.share({title,text,url:window.location.href}).catch(()=>{});
     } else {
@@ -114,7 +114,7 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
         {/* Name, vintage and place use the full width; the type pill carries the wine's colour. */}
         <div style={{marginBottom:14}}>
           <div>
-            <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15}}>{wine?.name||'Château Margaux'}</div>
+            <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15}}>{wine?WineDNA.shownName(wine):''}</div>
             <div style={{fontSize:16,color:T.mid,fontFamily:C.P,marginTop:3}}>{wine?<>{wine.vintage||'NV'}{(wine.region||wine.country)&&<> · {Regions.wineFlag(wine)&&<span role="img" aria-label={wine.country||'Country'} style={{fontSize:'17px',marginRight:5,verticalAlign:'-1px'}}>{Regions.wineFlag(wine)}</span>}{[wine.region!==wine.country?wine.region:null,wine.country].filter(Boolean).join(', ')}</>}</>:'2018 · Bordeaux, France'}</div>
             {(()=>{ const had=wine&&(WineHistory.find(wine)||wine).where_had; return had?<div data-where-had style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:2}}>Had at {had}</div>:null; })()}
             <div style={{display:'flex',gap:5,marginTop:8,flexWrap:'wrap',alignItems:'center'}}>{(()=>{ const t=WineDNA._t(wine?.type)||'red', col=_TYPE_COLORS[t]||C.cr; // the deep type colour as a fill; Pill picks the text that reads on it
@@ -131,7 +131,7 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
       <div ref={scrollRef} style={{flex:1,overflowY:'auto',minWidth:0}}>
         {editing&&<EditWineSheet wine={wine} onSave={saveEdit} onClose={()=>setEditing(false)}/>}
         <div style={{maxWidth:wide&&!split?760:undefined,margin:'0 auto'}}>
-        {tab===0&&<DetailMerged key={wine&&wine.name} wine={wine} nav={nav} existingRating={existingRating} match={match}/>}
+        {tab===0&&<DetailMerged key={wine&&wine.name} wine={wine} nav={nav} showPro={showPro} existingRating={existingRating} match={match}/>}
         {tab===1&&<DetailStory wine={wine} nav={nav} showPro={showPro} existingRating={existingRating}/>}
         {tab===2&&<DetailPrice wine={wine} nav={nav} showPro={showPro}/>}
         </div>
@@ -141,13 +141,14 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <DetailPrice wine={wine} nav={nav} showPro={showPro}/>
       </div>}
       </div>
-      {confirmDelete&&<div onClick={()=>setConfirmDelete(false)} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.5)',display:'flex',alignItems:'flex-end',zIndex:80}}>
-        <div onClick={e=>e.stopPropagation()} style={{background:T.dark?T.card:C.white,borderRadius:'22px 22px 0 0',width:'100%',padding:'22px 20px 28px',display:'flex',flexDirection:'column',gap:14}}>
-          <div style={{width:40,height:4,borderRadius:2,background:T.line,margin:'0 auto 4px'}}/>
-          <div style={{fontSize:19,fontWeight:800,color:T.ink,fontFamily:C.P,textAlign:'center'}}>Delete this scan?</div>
-          <div style={{fontSize:15,color:T.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>{wine?.name} will be permanently removed from your wine history, including any rating.</div>
-          <Btn full style={{background:cr,color:'#fff',border:'none'}} onClick={deleteWine}>Delete</Btn>
-          <Btn full onClick={()=>setConfirmDelete(false)}>Cancel</Btn>
+      {confirmDelete&&<div onClick={()=>setConfirmDelete(false)} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.62)',display:'flex',alignItems:'flex-end',justifyContent:'center',zIndex:80}}>
+        <div role="dialog" aria-label="Delete this scan?" onClick={e=>e.stopPropagation()} style={{background:T.dark?T.card:C.white,border:`1px solid ${T.line}`,borderTop:`2px solid ${T.tone.bad}`,width:'calc(100% - 20px)',maxWidth:520,boxSizing:'border-box',marginBottom:'calc(10px + env(safe-area-inset-bottom,0px))',padding:'20px'}}>
+          <div style={{fontSize:28,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em'}}>Delete this scan?</div>
+          <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,margin:'8px 0 18px'}}>{wine?.name} will be permanently removed from your wine history, including any rating.</div>
+          <div style={{display:'flex',gap:10}}>
+            <Btn full style={{flex:1,minWidth:0}} onClick={()=>setConfirmDelete(false)}>Cancel</Btn>
+            <Btn primary full style={{flex:1,minWidth:0}} onClick={deleteWine}>Delete</Btn>
+          </div>
         </div>
       </div>}
     </div>
@@ -177,7 +178,7 @@ const _TASTE_COPY={
     about:'Effervescence is the intensity and persistence of the bubbles. A soft mousse feels gentle on the tongue; vigorous bubbles are fine, energetic and long-lasting.'},
 };
 
-function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr=T.lift(C.cr);
+function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useTheme(), cr=T.lift(C.cr);
   const matchPct=match?match.pct:null;
   const [userRating,setUserRating]=React.useState(existingRating);
   const [showRatingUI,setShowRatingUI]=React.useState(existingRating===0);
@@ -208,23 +209,9 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
   const [loadingVintage,setLoadingVintage]=React.useState(false);
   React.useEffect(()=>{
     if(!wine||!wine.vintage) return;
-    const cacheKey=ScanFlow.vintageKey(wine);
-    const cached=Cache.getText(cacheKey);
-    if(cached){try{setVintageInfo(JSON.parse(cached));return;}catch(e){}}
-    setLoadingVintage(true);
-    const yr=new Date().getFullYear();
-    const prompt=`You are a sommelier. Assess the vintage quality and realistic drinking window for this specific wine. Wine: ${wine.name} ${wine.vintage}. Type: ${wine.type||'red'}, Region: ${wine.region||''}, Country: ${wine.country||''}. Grapes: ${(wine.grapes||[]).join(', ')||'unknown'}. Body: ${(wine.body??0.65).toFixed(1)}, Tannins: ${(wine.tannins??0.55).toFixed(1)}, Acidity: ${(wine.acidity??0.60).toFixed(1)}, ABV: ${wine.abv||13}%. Return ONLY valid JSON (no markdown): {"vintage_rating":"Exceptional|Outstanding|Very Good|Good|Average","drink_from":${yr},"drink_to":2032,"peak_from":2025,"peak_to":2029,"note":"one concrete sentence on how this wine is developing right now and why. IMPORTANT: Do NOT include ANY numbers, decimals, percentages, or specific attribute values (like '0.82 tannins' or '82%') anywhere in the sentence. Use only descriptive words like high, low, medium, bold, structured, etc."}`;
-    window.claude.complete({purpose:'vintage_info',messages:[{role:'user',content:prompt}]})
-      .then(text=>{
-        let c=text.replace(/```json|```/g,'').trim();
-        const s=c.indexOf('{'),e=c.lastIndexOf('}');
-        if(s>=0&&e>s) c=c.slice(s,e+1);
-        const d=JSON.parse(c);
-        Cache.set(cacheKey,d);
-        setVintageInfo(d);
-      })
-      .catch(()=>{})
-      .finally(()=>setLoadingVintage(false));
+    let live=true; setLoadingVintage(true);
+    ScanFlow.vintageInfo(wine).then(d=>{ if(live) setVintageInfo(d); }).catch(()=>{}).finally(()=>{ if(live) setLoadingVintage(false); });
+    return()=>{ live=false; };
   },[wine?.name,wine?.vintage]);
 
   const isRed=((wine?.type||'').toLowerCase().replace('é','e'))==='red';
@@ -253,16 +240,17 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
   // The axes WineDNA uses for this type (bubbles first for sparkling), only where the scan gave a figure.
   const tc=T.lift(_typeCol(wine)); // lifted on the dark stage
   const typeKey=WineDNA._t(wine&&wine.type);
-  const tasteAxes=wine?(WineDNA.AXES_FOR[typeKey]||['body','acidity','sweetness']).slice().sort((x,y)=>(y==='effervescence')-(x==='effervescence')).filter(k=>typeof wine[k]==='number'):[];
+  // Style figures it was missing arrive with its details (ScanFlow.fillDetails).
+  const [details,setDetails]=React.useState(null), styled=details||wine;
+  const tasteAxes=wine?(WineDNA.AXES_FOR[typeKey]||['body','acidity','sweetness']).slice().sort((x,y)=>(y==='effervescence')-(x==='effervescence')).filter(k=>typeof styled[k]==='number'):[];
   const lovedAvg=match&&match.profile&&match.profile.loved.length>=3?match.profile.lovedAvg:null;
   const typeNoun=((WineDNA.NOUNS[typeKey]||['wine','wines'])[1]);
 
   // A wine saved from a wine list arrives without tasting notes or pairings: ask once, keep them.
-  const [details,setDetails]=React.useState(null);
-  const [detailsLoading,setDetailsLoading]=React.useState(()=>ScanFlow.needsDetails(wine));
+  const [detailsLoading,setDetailsLoading]=React.useState(()=>ScanFlow.needsNotes(wine));
   React.useEffect(()=>{
     if(!ScanFlow.needsDetails(wine)){ setDetailsLoading(false); return; }
-    let live=true; setDetailsLoading(true);
+    let live=true; setDetailsLoading(ScanFlow.needsNotes(wine));
     ScanFlow.fillDetails(wine).then(d=>{ if(live) setDetails(d); }).catch(()=>{}).finally(()=>{ if(live) setDetailsLoading(false); });
     return()=>{ live=false; };
   },[wine?.name,wine?.vintage]);
@@ -273,10 +261,10 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
   const matchConfig=React.useMemo(()=>{
     const v=match?match.verdict:'unknown';
     // Rated: the match is what their other wines would have predicted, so it's labelled as that.
-    if(existingRating>0){ const blue=T.lift('#2563A8'); return {descriptor:'from your other wines',title:'What we\'d have predicted',bg:T.tint('#2563A8','#EEF6FF'),border:`1px solid ${_alpha(blue,0.25)}`,col:blue}; }
-    if(v==='hit'||v==='good') return {descriptor:match.label,title:'Why it should suit you',bg:T.greenBg,border:`1px solid ${T.green}25`,col:T.green};
-    if(v==='miss') return {descriptor:match.label,title:'Why it might not be for you',bg:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`,col:cr};
-    const blue=T.lift('#2563A8'); return {descriptor:match?match.label:null,title:'What to expect',bg:T.tint('#2563A8','#EEF6FF'),border:`1px solid ${_alpha(blue,0.25)}`,col:blue};
+    if(existingRating>0){ const blue=T.lift('#2563A8'); return {descriptor:'from your other wines',title:'What we\'d have predicted',col:blue}; }
+    if(v==='hit'||v==='good') return {descriptor:match.label,title:'Why it should suit you',col:T.green};
+    if(v==='miss') return {descriptor:match.label,title:'Why it might not be for you',col:cr};
+    const blue=T.lift('#2563A8'); return {descriptor:match?match.label:null,title:'What to expect',col:blue};
   },[match,T,existingRating]);
   function pairingIcon(text){
     const t=(text||'').toLowerCase();
@@ -294,62 +282,47 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
 
   return(
     <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:16}}>
-      {/* Your Match + Your Rating — slider style with entrance animation */}
+      {/* The hero: their rating and the match, large, side by side (Carey, 26 Dec 2026: two thin sliders were
+          the weakest opening in the app for its most opened screen). A tap on the rating changes it. */}
       {(()=>{
-        const dotStyle=(pct,col,delay='0s')=>({
-          position:'absolute',
-          left:`${sliderAnimated?pct:0}%`,
-          top:'-6px',
-          width:20,height:20,
-          background:col,
-          borderRadius:10,
-          transform:'translateX(-50%)',
-          border:`3px solid ${T.soft}`,
-          boxShadow:`0 2px 8px ${col}55`,
-          transition:`left 0.75s cubic-bezier(0.34,1.1,0.64,1) ${delay}`,
-        });
+        const R=84, sw=3, r=(R-sw)/2, circ=2*Math.PI*r, mCol=matchPct!=null?(matchConfig.col||T.green):T.line;
+        const cap={fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'};
+        const word={fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.2};
+        const sub={fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35};
         return(
-          <Card style={{padding:'14px 16px',display:'flex',flexDirection:'column',gap:16}}>
-            {/* Match row */}
-            <div>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:8}}>
-                <div style={{display:'flex',alignItems:'baseline',gap:5}}>
-                  <span style={{fontSize:10,fontWeight:700,color:T.green,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase',opacity:0.55}}>Your Match</span>
-                  {matchConfig.descriptor&&<span style={{fontSize:12,fontWeight:600,color:matchConfig.col,fontFamily:C.P,opacity:0.8}}>· {matchConfig.descriptor}</span>}
-                </div>
-                <span style={{fontSize:17,fontWeight:800,color:T.green,fontFamily:C.P,letterSpacing:'-0.02em'}}>{matchPct!=null?`${matchPct}%`:'—'}</span>
+          <div style={{display:'flex'}}>
+            <div role="button" tabIndex={0} data-testid="wine-hero-rating" onClick={()=>{setShowRatingUI(true);setSaved(false);}} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setShowRatingUI(true); setSaved(false); } }}
+              style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',gap:8,padding:'16px 10px 14px',cursor:'pointer'}}>
+              {userRating>0?<RatingDot n={userRating} size={R}/>
+                :<div aria-hidden="true" style={{width:R,height:R,borderRadius:R/2,border:`1.5px dashed ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,color:T.mid,fontSize:'26px',fontFamily:C.P,fontWeight:300}}>+</div>}
+              <div style={{minWidth:0}}>
+                <div style={cap}>Your rating</div>
+                <div style={word}>{userRating>0?(scoreLabel||'Rated'):'Rate it'}</div>
+                <div style={sub}>{userRating>0?'Tap to change':'Tap to rate'}</div>
               </div>
-              {matchPct!=null&&<div style={{width:'100%',height:8,background:`linear-gradient(to right,${T.soft},${T.green}50,${T.green})`,borderRadius:4,position:'relative',border:`1px solid ${T.green}25`}}>
-                <div style={dotStyle(matchPct,T.green)}/>
-              </div>}
             </div>
-            {/* Rating row */}
-            <div onClick={()=>{setShowRatingUI(true);setSaved(false);}} style={{cursor:'pointer'}}>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:8}}>
-                <div style={{display:'flex',alignItems:'baseline',gap:5}}>
-                  <span style={{fontSize:10,fontWeight:700,color:T.amber,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase',opacity:0.55}}>Your Rating</span>
-                  {userRating>0&&scoreLabel&&<span style={{fontSize:12,fontWeight:600,color:T.amber,fontFamily:C.P,opacity:0.65}}>· {scoreLabel}</span>}
-                </div>
-                {userRating>0?(
-                  <div style={{display:'flex',alignItems:'baseline',gap:1}}>
-                    <span style={{fontSize:17,fontWeight:800,color:T.amber,fontFamily:C.P,letterSpacing:'-0.02em'}}>{userRating}</span>
-                    <span style={{fontSize:10,fontWeight:700,color:T.amber,fontFamily:C.P,opacity:0.6,marginLeft:2}}>pts</span>
-                  </div>
-                ):(
-                  <span style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,opacity:0.5}}>tap to rate</span>
-                )}
+            <div aria-hidden="true" style={{width:1,background:T.line,margin:'12px 0'}}/>
+            <div data-testid="wine-hero-match" style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',gap:8,padding:'16px 10px 14px'}}>
+              <div style={{position:'relative',width:R,height:R,flexShrink:0}}>
+                <svg width={R} height={R} viewBox={`0 0 ${R} ${R}`} style={{transform:'rotate(-90deg)'}} aria-hidden="true">
+                  <circle cx={R/2} cy={R/2} r={r} fill="none" stroke={T.line} strokeWidth={sw}/>
+                  {matchPct!=null&&<circle cx={R/2} cy={R/2} r={r} fill="none" stroke={mCol} strokeWidth={sw} strokeLinecap="butt" strokeDasharray={circ} strokeDashoffset={sliderAnimated?circ*(1-matchPct/100):circ} style={{transition:'stroke-dashoffset .9s cubic-bezier(.2,.8,.3,1)'}}/>}
+                </svg>
+                <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'24px',fontWeight:300,color:T.ink,fontFamily:C.P,letterSpacing:'-0.03em'}}>{matchPct!=null?<>{matchPct}<span style={{fontSize:'12px',marginLeft:1}}>%</span></>:'—'}</div>
               </div>
-              <div style={{width:'100%',height:8,background:userRating>0?`linear-gradient(to right,${T.soft},${T.amber}50,${T.amber})`:`linear-gradient(to right,${T.soft},${T.line})`,borderRadius:4,position:'relative',border:`1px solid ${T.amber}25`}}>
-                {userRating>0&&<div style={dotStyle(userRating,T.amber,'0.12s')}/>}
+              <div style={{minWidth:0}}>
+                <div style={cap}>Your match</div>
+                <div style={word}>{matchPct!=null?(/^from /.test(matchConfig.descriptor||'')?'Predicted':(matchConfig.descriptor||'Match')):'Too early'}</div>
+                <div style={sub}>{matchPct!=null?'From your other wines':'Rate a few more'}</div>
               </div>
-              {userRating>0&&<div style={{fontSize:10,color:T.mid,fontFamily:C.P,marginTop:5,opacity:0.4,textAlign:'center'}}>tap to edit</div>}
             </div>
-          </Card>
+          </div>
         );
       })()}
+      {userRating>0&&saved?<ActionPair key={userRating} wine={wine} nav={nav} showPro={showPro}/>:<CellarCount wine={wine} nav={nav} showPro={showPro}/>}
       {/* Rating UI */}
       {showRatingUI&&(
-        <Card style={{padding:'14px 16px'}}>
+        <Flat>
           <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P,marginBottom:12}}>Rate This Wine</div>
           <div style={{display:'flex',gap:5,marginBottom:12}}>
             {ParkerScale.PRESETS.map(p=>(
@@ -367,15 +340,15 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
             </div>
           )}
           {saved&&<div style={{textAlign:'center',fontSize:15,color:T.green,fontFamily:C.P,fontWeight:600,marginTop:8}}>✓ Saved to My Wines</div>}
-        </Card>
+        </Flat>
       )}
 
       {/* Why it should (or shouldn't) suit you — TasteMatch's summary and reasons */}
-      <Card style={{background:matchConfig.bg,border:matchConfig.border,padding:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:matchConfig.col,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:6}}>{matchConfig.title}</div>
+      <Flat>
+        <div style={{fontSize:12,fontWeight:600,color:matchConfig.col,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{matchConfig.title}</div>
         {match&&<MatchReasons match={match} col={matchConfig.col} priceNote={TasteMatch.priceNote(wine,WineDNA.priceOf(wine),WineHistory.getAll())}/>}
         {match&&<MatchBreakdown match={match}/>}
-      </Card>
+      </Flat>
 
       {/* Scan location — optional manual note on where/when this was had (full geolocation is backlogged) */}
       <ScanLocationCard wine={wine}/>
@@ -385,39 +358,39 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
           where your 90+ wines of this type sit, once you have three. */}
       <div>
         <SL label="Taste Profile"/>
-        <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginBottom:12,padding:'10px 12px',borderRadius:10,background:T.soft,border:`1px solid ${T.line}`}}>
-          How this wine typically feels, estimated from the label.{lovedAvg?` The dot shows where your Outstanding (90+) ${typeNoun} sit, so you can see how it compares.`:''}
+        <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:6}}>
+          How this wine typically feels, estimated from the label.{lovedAvg?` The tick is where your Outstanding (90+) ${typeNoun} sit.`:''}
         </div>
-        <div style={{display:'flex',flexDirection:'column',gap:20}}>
-          {tasteAxes.map(k=>{
-            const v=WineDNA.axisValue(wine,k), lvl=WineDNA.level(v), A=WineDNA.AXES[k], copy=_TASTE_COPY[k];
-            const felt=wine.tasted&&wine.tasted[k];
-            return <div key={k}>
-              <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
-                <div style={{fontSize:15,fontWeight:700,color:tc,fontFamily:C.P}}>{A.name}</div>
-                <button onClick={()=>{alert(copy.about)}} style={{width:20,height:20,borderRadius:10,background:tc+'18',border:`1px solid ${tc}`,color:tc,fontSize:12,fontWeight:400,cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:C.P}}>?</button>
+        <div style={{display:'flex',flexDirection:'column'}}>
+          {/* The same segmented meter as WineDNA's portrait (Carey, 26 Dec 2026, in place of a slider with a knob): the
+              wine's own step lit and said large, the tick where their 90+ wines of the type sit. */}
+          {tasteAxes.map((k,i)=>{
+            const v=WineDNA.axisValue(styled,k), lvl=WineDNA.level(v), A=WineDNA.AXES[k], copy=_TASTE_COPY[k];
+            const felt=wine.tasted&&wine.tasted[k], vv=Math.max(0,Math.min(1,v||0)), step=WineDNA.stepAt(vv), words=WineDNA.STEPS[k]||[];
+            return <div key={k} data-testid="wine-trait" style={{padding:'14px 0',borderTop:i?`1px solid ${T.line}`:'none'}}>
+              <div style={{display:'flex',alignItems:'baseline',gap:8,marginBottom:8}}>
+                <div style={{fontSize:12,fontWeight:600,color:tc,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{A.name}</div>
+                <button onClick={()=>{alert(copy.about)}} aria-label={`What is ${A.name.toLowerCase()}?`} style={{width:20,height:20,borderRadius:10,background:'transparent',border:`1px solid ${T.line}`,color:T.mid,fontSize:12,fontWeight:400,cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:C.P,alignSelf:'center'}}>?</button>
+                <div style={{flex:1}}/>
+                <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.1}}>{words[step]||copy.word[lvl]}</div>
               </div>
-              <DnaBar v={v} loved={lovedAvg?lovedAvg[k]:null} col={tc}/>
-              <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:T.mid,fontFamily:C.P,marginTop:2,marginBottom:8}}><span>{A.low}</span><span>{A.high}</span></div>
-              <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingLeft:8,borderLeft:`2px solid ${tc}40`}}>
-                {copy.lead}<strong>{copy.word[lvl]}</strong>{copy.tail}: {copy.say[lvl]}.
+              <_DnaScale axis={k} v={vv} col={tc} T={T} step={step} mark={lovedAvg&&lovedAvg[k]!=null?Math.max(0,Math.min(1,lovedAvg[k])):null}/>
+              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:6}}>
+                {/* What the step means, plainly: the word itself is said large above, so it isn't said again in another vocabulary. */}
+                {String(copy.say[lvl]||'').replace(/^./,c=>c.toUpperCase())}.
                 {felt?<span style={{color:T.mid}}> You found it {ScanFlow.COMPARE[k][felt<0?0:1].toLowerCase()} than the label suggested.</span>:null}
               </div>
             </div>;
           })}
-          {lovedAvg&&<div style={{display:'flex',flexWrap:'wrap',gap:12,fontSize:13,color:T.mid,fontFamily:C.P}}>
-            <span style={{display:'inline-flex',alignItems:'center',gap:5}}><span style={{width:16,height:5,borderRadius:3,background:tc,display:'inline-block'}}/>This wine</span>
-            <span style={{display:'inline-flex',alignItems:'center',gap:5}}><span style={{width:9,height:9,borderRadius:'50%',background:T.ink,display:'inline-block'}}/>Your 90+ {typeNoun}</span>
-          </div>}
 
           {/* ABV */}
           {chars.find(c=>c.label==='ABV')&&(
-            <div>
+            <div style={{padding:'14px 0',borderTop:`1px solid ${T.line}`}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:8}}>
-                <span style={{fontSize:15,fontWeight:700,color:cr,fontFamily:C.P}}>Alcohol Content</span>
-                <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{chars.find(c=>c.label==='ABV')?.value}</span>
+                <span style={{fontSize:12,fontWeight:600,color:tc,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>Alcohol</span>
+                <span style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P}}>{chars.find(c=>c.label==='ABV')?.value}</span>
               </div>
-              <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingLeft:8,borderLeft:`2px solid ${T.crSoft}`}}>At {wine?.abv}%, this wine has {wine?.abv<10?'lower alcohol, making it light and crisp':wine?.abv<13?'moderate alcohol, typical for most wines':wine?.abv<15?'higher alcohol, which adds warmth and body':'very high alcohol, which adds significant warmth and weight to the wine'}. Higher alcohol also affects aging potential.</div>
+              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>At {wine?.abv}%, this wine has {wine?.abv<10?'lower alcohol, making it light and crisp':wine?.abv<13?'moderate alcohol, typical for most wines':wine?.abv<15?'higher alcohol, which adds warmth and body':'very high alcohol, which adds significant warmth and weight to the wine'}. Higher alcohol also affects aging potential.</div>
             </div>
           )}
         </div>
@@ -435,7 +408,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
       {notes.length>0&&(
         <div>
           <SL label="Tasting Notes"/>
-          <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginBottom:12,padding:'10px 12px',borderRadius:10,background:T.soft,border:`1px solid ${T.line}`}}>
+          <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:12}}>
             These flavours are what you'll taste when you drink it — look for these clues as you sip. Tasting notes help you build your palate and remember wines you love.
           </div>
           <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
@@ -452,7 +425,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
           <SL label="Pairs With"/>
           <div style={{display:'flex',gap:8}}>
             {pairings.slice(0,3).map((f,i)=>(
-              <div key={i} style={{flex:1,background:T.soft,borderRadius:12,padding:'12px 6px',textAlign:'center',border:`1px solid ${T.line}`}}>
+              <div key={i} style={{flex:1,padding:'4px 6px',textAlign:'center',borderLeft:i?`1px solid ${T.line}`:'none'}}>
                 <div style={{display:'flex',justifyContent:'center',marginBottom:6}}><Icon n={pairingIcon(f)} sz={22} col={tc}/></div>
                 <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,fontWeight:500,lineHeight:1.3}}>{f}</div>
               </div>
@@ -466,23 +439,17 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
         <div>
           <SL label={`About the ${wine.vintage} Vintage`}/>
           {loadingVintage?(
-            <Card style={{padding:8}}><WritingWait compact title="Reading the vintage…" wine={wine}/></Card>
+            <Flat first><WritingWait compact title="Reading the vintage…" wine={wine}/></Flat>
           ):vintageInfo?(
-            <Card style={{padding:14}}>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:12}}>
-                <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Quality Rating</span>
-                <span style={{fontSize:17,fontWeight:700,color:cr,fontFamily:C.P}}>{vintageInfo.vintage_rating}</span>
-              </div>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:12}}>
-                <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Drinking Now</span>
-                <span style={{fontSize:15,color:T.ink2,fontFamily:C.P}}>{vintageInfo.drink_from}–{vintageInfo.drink_to}</span>
-              </div>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:12}}>
-                <span style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>Peak Years</span>
-                <span style={{fontSize:15,color:T.ink2,fontFamily:C.P}}>{vintageInfo.peak_from}–{vintageInfo.peak_to}</span>
-              </div>
-              <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingTop:12,borderTop:`1px solid ${T.line}`,marginTop:12}}>💡 {vintageInfo.note}</div>
-            </Card>
+            <Flat first>
+              {/* The same line the story and the cards draw, from the bottle's one settled window (ScanFlow.peak). */}
+              {(w=>w&&<DrinkLine w={w} col={tc}/>)(ScanFlow.drinkWindow(wine))}
+              {vintageInfo.vintage_rating&&vintageInfo.vintage_rating!=='Unknown'&&<div data-testid="vintage-rating" style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',borderTop:`1px solid ${T.line}`,paddingTop:12,marginTop:14}}>
+                <span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>The {wine.vintage} vintage</span>
+                <span style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P}}>{vintageInfo.vintage_rating}</span>
+              </div>}
+              {vintageInfo.note&&<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5,paddingTop:12,borderTop:`1px solid ${T.line}`,marginTop:12}}>{vintageInfo.note}</div>}
+            </Flat>
           ):null}
         </div>
       )}
@@ -491,7 +458,7 @@ function DetailMerged({wine,nav,existingRating=0,match}){ const T=useTheme(), cr
 }
 
 function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), cr=T.lift(C.cr);
-  const description=(wine?.description?.trim())||'A wine with character and depth.';
+  
 
   // ── Education: grape deep-dive, growing-season context, vocab terms (batched + cached) ──
   const [edu,setEdu]=React.useState(null);
@@ -515,110 +482,85 @@ function DetailStory({wine,nav,showPro,existingRating=0}){ const T=useTheme(), c
       .catch(()=>{})
       .finally(()=>setEduLoading(false));
   },[wine?.name,wine?.vintage]);
+  // The scan cards' writing (WineDeep) belongs here too: shown when it's been written, and written on a tap when it hasn't (one call, kept).
+  const [deep,setDeep]=React.useState(()=>wine?WineDeep.get(wine):null), [deepBusy,setDeepBusy]=React.useState(false), [deepErr,setDeepErr]=React.useState(false);
+  const askDeep=()=>{ if(deepBusy) return; setDeepErr(false); setDeepBusy(true); WineDeep.load(wine,null,d=>{ setDeep(d); setDeepErr(!d); setDeepBusy(false); }); };
+  const more=deep?[['The house',deep.house],['The year',wine&&wine.vintage>0?deep.year:null],['How it\'s made',deep.made],['The region',deep.region]].filter(([,v])=>v&&(v.line||v.more)):[];
   const eduSpin=<div style={{display:'flex',alignItems:'center',gap:7}}><div style={{width:11,height:11,borderRadius:6,border:`2px solid ${cr}33`,borderTopColor:cr,animation:'storySpin .8s linear infinite'}}/><span style={{fontSize:14,color:T.mid,fontFamily:C.P,fontStyle:'italic'}}>Pulling together the lesson…</span></div>;
 
   const SL=({label})=>(
-    <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
   );
 
+  // The tab as a lesson from this bottle (27 Dec 2026: flat rows weren't a redesign): its story said large,
+  // a numbered path of what to learn from it, then what it teaches (its grape, its year, its words), and
+  // the label's facts last, since the head of the screen already says most of them.
+  const typeCol=_typeCol(wine);
+  // What its own screen has filled in since it was opened (a shelf bottle's description) is on the saved wine.
+  const saved=(wine&&WineHistory.find(wine))||{}, story=(wine?.description||saved.description||'').trim(), labelSays=wine?.label_says||saved.label_says||'', g0=(wine?.grapes&&wine.grapes[0])||null, hasYear=!!(wine?.vintage&&wine.vintage!==0);
+  const cap={fontSize:12,fontWeight:600,color:T.lift(typeCol),letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P};
+  const terms=(edu&&Array.isArray(edu.terms)?edu.terms:[]).filter(t=>t&&t.term).slice(0,3);
   return(
-    <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:20}}>
-      {/* Wine Story/Description */}
-      <div>
-        <SL label="The Story"/>
-        <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.75}}>{description}</div>
-      </div>
+    <div data-testid="wine-learn" style={{padding:'18px 20px',display:'flex',flexDirection:'column',gap:26}}>
+      {story&&<div data-testid="wine-story">
+        <div style={cap}>The story</div>
+        <div style={{fontSize:19,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.5,marginTop:8}}>{story}</div>
+      </div>}
 
-      {wine&&<KeepLearning wine={wine} nav={nav} showPro={showPro} intro="Quizzes and articles picked from this wine, and written from your WineDNA."/>}
+      {wine&&wine.name&&<div data-testid="wine-more">
+        {more.length?<>
+          <SL label="More about this bottle"/>
+          {more.map(([k,v],i)=><div key={k} style={{padding:'14px 0',borderTop:`1px solid ${T.line}`}}>
+            <div style={cap}>{k}</div>
+            {v.line&&<div style={{fontSize:17,fontWeight:400,color:T.ink,fontFamily:C.P,lineHeight:1.45,marginTop:6}}>{v.line}</div>}
+            {v.more&&<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55,marginTop:6}}>{v.more}</div>}
+          </div>)}
+        </>:deepBusy?<WritingWait compact title="Writing about this bottle…" wine={wine}/>
+        :<GoRow testid="wine-more-ask" title="More about this bottle" sub={deepErr?'We couldn\'t write it just now. Tap to try again.':'The house, how it was made and where it comes from'} onOpen={askDeep}/>}
+      </div>}
 
-      {/* Producer */}
-      {wine?.producer&&(
-        <div>
-          <SL label="Producer"/>
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>{wine.producer}</div>
-        </div>
-      )}
+      {wine&&<KeepLearning small title="Learn from this bottle" wine={wine} nav={nav} showPro={showPro} intro="What this bottle opened, in order, with pieces written from your WineDNA."/>}
 
-      {/* Grape Varietal */}
-      {wine?.grapes&&wine.grapes.length>0&&(
-        <div>
-          <SL label="Grape Varietal"/>
-          <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
-            {wine.grapes.map((g,i)=>(
-              <div key={i} style={{padding:'8px 14px',borderRadius:10,background:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`}}>
-                <span style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P}}>{g}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {(edu||eduLoading)&&<div data-testid="wine-teaches">
+        <SL label="What this bottle teaches"/>
+        {eduLoading&&!edu?eduSpin:<>
+          {edu.grape&&<div style={{padding:'4px 0 16px'}}>
+            <div style={cap}>The grape</div>
+            <div style={{fontSize:'30px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',margin:'4px 0 8px'}}>{g0||'Up close'}</div>
+            <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{edu.grape}</div>
+          </div>}
+          {edu.season&&<div style={{display:'flex',gap:16,padding:'16px 0',borderTop:`1px solid ${T.line}`}}>
+            {hasYear&&<div style={{fontSize:'42px',fontWeight:200,color:T.lift(typeCol),fontFamily:C.P,lineHeight:0.95,letterSpacing:'-0.03em',flexShrink:0}}>{wine.vintage}</div>}
+            <div style={{flex:1,minWidth:0}}>
+              <div style={cap}>{hasYear?'The growing season':'Climate and place'}</div>
+              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6,marginTop:4}}>{edu.season}</div>
+            </div>
+          </div>}
+          {terms.length>0&&<div style={{padding:'16px 0 0',borderTop:`1px solid ${T.line}`}}>
+            <div style={cap}>Words on this bottle</div>
+            {terms.map((tm,i)=>{ const term=String(tm.term).trim(), capTerm=term.charAt(0).toUpperCase()+term.slice(1);
+              return <div key={i} style={{display:'flex',gap:14,alignItems:'baseline',padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none'}}>
+                <span style={{flex:'0 0 34%',fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{capTerm}</span>
+                <span style={{flex:1,minWidth:0,fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{String(tm.meaning||'').replace(/^./,c=>c.toUpperCase())}</span>
+              </div>; })}
+          </div>}
+        </>}
+      </div>}
 
-      {/* Wine Type */}
-      {wine?.type&&(
-        <div>
-          <SL label="Wine Type"/>
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P,textTransform:'capitalize'}}>{wine.type}</div>
-        </div>
-      )}
-
-      {/* Region */}
-      {(wine?.region||wine?.country)&&(
-        <div>
-          <SL label="Region"/>
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P}}>{wine.region}{wine.region&&wine.country?', ':''}{wine.country}</div>
-        </div>
-      )}
-
-      {/* ── Further your palate — education ── */}
-      {(edu||eduLoading)&&(
-        <div>
-          <SL label="Further Your Palate"/>
-          <div style={{display:'flex',flexDirection:'column',gap:12}}>
-            {/* Grape deep-dive */}
-            <Card style={{padding:14}}>
-              <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
-                <Icon n="wine" sz={16} col={cr}/>
-                <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{(wine?.grapes&&wine.grapes[0])||'The grape'}, up close</span>
-              </div>
-              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{eduLoading&&!edu?eduSpin:(edu&&edu.grape)||''}</div>
-            </Card>
-            {/* Growing-season / weather context */}
-            {(edu&&edu.season)&&(
-              <Card style={{padding:14}}>
-                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
-                  <Icon n="globe" sz={16} col={cr}/>
-                  <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{wine?.vintage&&wine.vintage!==0?`The ${wine.vintage} growing season`:'Climate & place'}</span>
-                </div>
-                <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{edu.season}</div>
-              </Card>
-            )}
-            {/* Vocab this bottle teaches */}
-            {(edu&&Array.isArray(edu.terms)&&edu.terms.length>0)&&(
-              <Card style={{padding:14}}>
-                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
-                  <Icon n="book" sz={16} col={cr}/>
-                  <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Words this bottle teaches</span>
-                </div>
-                <div style={{display:'flex',flexDirection:'column',gap:10}}>
-                  {edu.terms.slice(0,3).map((tm,i)=>{
-                    const term=(tm.term||'').trim();
-                    const capTerm=term?term.charAt(0).toUpperCase()+term.slice(1):term;
-                    return(
-                    <div key={i} style={{display:'flex',gap:10,alignItems:'flex-start',fontSize:15,lineHeight:1.55}}>
-                      {/* The dot sits in a box one line tall, so it lines up with the term on the
-                          first line however many lines the definition wraps to. */}
-                      <div style={{height:'1.55em',display:'flex',alignItems:'center',flexShrink:0}}><div style={{width:6,height:6,borderRadius:3,background:cr}}/></div>
-                      <div style={{fontFamily:C.P}}><span style={{fontWeight:700,color:cr}}>{capTerm}</span><span style={{color:T.ink2}}> — {tm.meaning}</span></div>
-                    </div>
-                    );
-                  })}
-                </div>
-              </Card>
-            )}
-            {/* Grape unlocks automatically once this wine is rated — no hand-off tap needed here. */}
-          </div>
-        </div>
-      )}
+      {/* The label's facts as rows between hairlines (27 Dec 2026: four stacked headings each held one word). */}
+      {(()=>{ const rows=[
+          wine?.producer&&['Producer',wine.producer],
+          wine?.grapes&&wine.grapes.length>0&&[wine.grapes.length>1?'Grapes':'Grape',WineDNA.grapeLine?WineDNA.grapeLine(wine,{shares:true}):wine.grapes.join(', ')],
+          wine?.type&&['Type',String(wine.type).replace(/^./,c=>c.toUpperCase())],
+          (wine?.region||wine?.country)&&['Region',[wine.region,wine.country].filter(Boolean).join(', ')]].filter(Boolean);
+        return rows.length?<div data-testid="wine-facts">
+          <SL label="On the label"/>
+          {labelSays&&<div data-testid="label-says" style={{fontSize:16,color:T.ink,fontFamily:C.P,lineHeight:1.5,paddingBottom:12}}>{labelSays}</div>}
+          {rows.map(([k,v],i)=><div key={k} style={{display:'flex',gap:16,alignItems:'baseline',padding:'11px 0',borderTop:`1px solid ${T.line}`,borderBottom:i===rows.length-1?`1px solid ${T.line}`:'none'}}>
+            <span style={{fontSize:14,color:T.mid,fontFamily:C.P,flexShrink:0}}>{k}</span>
+            <span style={{flex:1,minWidth:0,textAlign:'right',fontSize:15,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.4}}>{v}</span>
+          </div>)}
+        </div>:null; })()}
 
       <style>{`@keyframes storySpin{to{transform:rotate(360deg)}}`}</style>
     </div>
@@ -649,36 +591,36 @@ const REGION_CURRENCY = {
    Money never moves a match: it's only here, on the Shop tab. */
 function ShopBottle({wine,onShop}){ const T=useTheme(), cr=T.lift(C.cr);
   const [d,setD]=React.useState(null);
-  // onShop: 'pending' while it looks, then the shop's name or null.
-  React.useEffect(()=>{ let live=true; setD(null); onShop&&onShop('pending'); Shops.match(wine).then(r=>{ if(live){ setD(r); onShop&&onShop(r?r.shop.name:null); } }).catch(()=>{ if(live){ setD(null); onShop&&onShop(null); } }); return()=>{ live=false; }; },[wine&&wine.name,wine&&wine.producer,wine&&wine.vintage]);
+  // onShop: 'pending' while it looks, then the shop's name (and what it has) or null.
+  React.useEffect(()=>{ let live=true; setD(null); onShop&&onShop('pending'); Shops.match(wine).then(r=>{ if(live){ setD(r); onShop&&onShop(r?r.shop.name:null,r); } }).catch(()=>{ if(live){ setD(null); onShop&&onShop(null); } }); return()=>{ live=false; }; },[wine&&wine.name,wine&&wine.producer,wine&&wine.vintage]);
   if(!d) return null;
   const shop=d.shop.name, first=d.exact||d.others[0], rest=d.exact?d.others:d.others.slice(1);
   const buy=(it)=>Shops.go(Shops.link(it.url,'buy').url);
   const detail=(it)=>[it.vintage||'Non-vintage',it.pack>1?`case of ${it.pack}, ${Shops.money(it.perBottle,it.currency)} a bottle`:it.sizeMl!==750?(it.sizeMl===375?'half bottle':it.sizeMl===1500?'magnum':`${it.sizeMl/10}cl`):null].filter(Boolean).join(' · ');
   return <div data-testid="shop-bottle">
-    <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>At {shop}</div>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>At {shop}</div>
     {!d.exact&&wine.vintage&&<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginBottom:8}}>{shop} doesn't list the {wine.vintage} right now. {d.others.length>1?'These are the vintages it has.':'This is the vintage it has.'}</div>}
-    <Card style={{padding:0,overflow:'hidden'}}>
-      <div style={{display:'flex',gap:12,padding:'12px 14px',alignItems:'center'}}>
+    <div style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`}}>
+      <div style={{display:'flex',gap:12,padding:'14px 0',alignItems:'center'}}>
         {first.image&&<img src={first.image} alt="" style={{width:56,height:56,objectFit:'contain',borderRadius:8,background:'#fff',flexShrink:0}}/>}
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,lineHeight:1.35}}>{first.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{detail(first)}{first.seller?` · sold by ${first.seller}`:''}</div>
         </div>
-        <div style={{fontSize:17,fontWeight:800,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{Shops.money(first.price,first.currency)}</div>
+        <div style={{fontSize:'26px',fontWeight:200,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',letterSpacing:'-0.02em'}}>{Shops.money(first.price,first.currency)}</div>
       </div>
-      <div style={{padding:'0 14px 12px',display:'flex',flexDirection:'column',gap:6}}>
+      <div style={{padding:'0 0 14px',display:'flex',flexDirection:'column',gap:6}}>
         <Btn primary full style={{background:cr}} onClick={()=>buy(first)}>Buy at {shop}</Btn>
         <div style={{display:'flex',justifyContent:'center'}}><PartnerTag/></div>
       </div>
       {rest.map(it=>(
-        <div key={it.id} role="link" onClick={()=>buy(it)} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 14px',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+        <div key={it.id} role="link" onClick={()=>buy(it)} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
           <span style={{flex:1,minWidth:0,fontSize:15,color:T.ink,fontFamily:C.P}}>{detail(it)}</span>
           <span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{Shops.money(it.price,it.currency)}</span>
           <Icon n="chevron" sz={13} col={T.mid}/>
         </div>
       ))}
-    </Card>
+    </div>
   </div>;
 }
 
@@ -702,9 +644,9 @@ function LcboStock({wine,nav,fmtPrice}){ const T=useTheme(), cr=T.lift(C.cr);
   const link=found&&Lcbo.link(found.product), fresh=found&&Lcbo.freshness(found.stores);
   const small={fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5};
   return <div data-testid="lcbo">
-    <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>At the LCBO</div>
-    {found&&<><Card style={{padding:0,overflow:'hidden',marginBottom:6}}>
-      <div role="link" onClick={()=>link&&Shops.go(link.url)} style={{display:'flex',alignItems:'center',gap:10,padding:'12px 14px',cursor:'pointer'}}>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>At the LCBO</div>
+    {found&&<><div style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,marginBottom:6}}>
+      <div role="link" onClick={()=>link&&Shops.go(link.url)} style={{display:'flex',alignItems:'center',gap:10,padding:'12px 0',cursor:'pointer'}}>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,lineHeight:1.35}}>{found.product.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>LCBO #{found.product.sku}{found.product.volumeMl&&found.product.volumeMl!==750?` · ${found.product.volumeMl} mL`:''}</div>
@@ -713,15 +655,15 @@ function LcboStock({wine,nav,fmtPrice}){ const T=useTheme(), cr=T.lift(C.cr);
         <Icon n="chevron" sz={13} col={T.mid}/>
       </div>
       {found.stores.length?found.stores.map(s=>(
-        <div key={s.id||s.name} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 14px',borderTop:`1px solid ${T.line}`}}>
+        <div key={s.id||s.name} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 0',borderTop:`1px solid ${T.line}`}}>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P}}>{s.name}</div>
             <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{[s.address,s.km!=null?`${s.km} km`:null].filter(Boolean).join(' · ')}</div>
           </div>
           <span style={{fontSize:14,fontWeight:700,color:T.ink2,fontFamily:C.P,whiteSpace:'nowrap'}}>{s.quantity} in stock</span>
         </div>
-      )):<div style={{padding:'11px 14px',borderTop:`1px solid ${T.line}`,fontSize:14,color:T.mid,fontFamily:C.P}}>No store within {found.radiusKm||25} km of {city} has it right now.</div>}
-    </Card>
+      )):<div style={{padding:'11px 0',borderTop:`1px solid ${T.line}`,fontSize:14,color:T.mid,fontFamily:C.P}}>No store within {found.radiusKm||25} km of {city} has it right now.</div>}
+    </div>
     <div style={{...small,fontSize:12,marginBottom:10}}>{fresh?fresh+'. ':''}Counts are the LCBO's, via LCBO.dev, and can be a day behind. The LCBO may carry a different vintage.</div></>}
     {!found&&<div style={{...small,marginBottom:10}}>{busy?`Checking LCBO stores near ${city}…`
       :d&&d.enabled&&d.available&&d.cityFound===false?`We couldn't find an LCBO store in ${city}. Check the city on your Profile.`
@@ -756,7 +698,7 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   }, [wine && wine.name, wine && wine.vintage, curr.code]);
 
   const SL=({label})=>(
-    <div style={{fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginBottom:8}}>{label}</div>
   );
 
   const tierColor = {
@@ -792,16 +734,19 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   // has it, its card leads the tab and the other shops the search found aren't listed: the sale
   // goes to the partner (the match, verdict and suggestions never change for it).
   const [bottleShop,setBottleShop]=React.useState('pending');
+  const [bottleFound,setBottleFound]=React.useState(null);
+  const onShop=(name,found)=>{ setBottleShop(name); setBottleFound(found||null); };
   const partnerHasIt=!!bottleShop;
   const findShown=!(bottleShop&&bottleShop!=='pending');
 
   const hasPrice = priceData && priceData.mid != null;
+  const range=Shops.widenRange(priceData,bottleFound,curr.code)||{};
 
   return(
     <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:20}}>
 
       {loading && (
-        <Card style={{padding:8}}><WritingWait compact title="Checking prices where you are…" wine={wine}/></Card>
+        <Flat first><WritingWait compact title="Checking prices where you are…" wine={wine}/></Flat>
       )}
 
       {done && hasPrice && (
@@ -809,78 +754,59 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           {/* Price range card */}
           <div>
             <SL label={priceData&&priceData.source==='search'?'Current shop price':'Estimated retail price'}/>
-            <Card style={{padding:0,overflow:'hidden'}}>
-              {/* Mid price hero */}
-              <div style={{padding:'18px 16px',background:T.crSoft,display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:'1px solid '+_alpha(cr,0.4)}}>
-                <div>
-                  {/* Crimson on the crimson wash is unreadable on the dark stage: ink there, crimson on the light one. */}
-                  <div style={{fontSize:13,fontWeight:600,color:T.dark?T.ink:cr,fontFamily:C.P,marginBottom:2}}>Typical bottle price</div>
-                  <div style={{fontSize:11,color:T.dark?T.mid:cr+'99',fontFamily:C.P}}>{curr.label}</div>
-                </div>
-                <div style={{textAlign:'right'}}>
-                  <div style={{fontSize:26,fontWeight:800,color:T.dark?T.ink:cr,fontFamily:C.P,lineHeight:1}}>{fmtPrice(priceData.mid)}</div>
-                  <div style={{fontSize:11,fontWeight:700,color:T.dark?T.mid:cr+'99',fontFamily:C.P,marginTop:3,letterSpacing:'0.04em'}}>{curr.code}</div>
-                </div>
+            {/* The price as a figure on the page (27 Dec 2026, in place of a washed card): the typical bottle large
+                and light, its range as two smaller figures, the tier in a word. */}
+            <div data-testid="shop-price" style={{display:'flex',alignItems:'flex-end',gap:16,padding:'4px 0 14px',borderBottom:`1px solid ${T.line}`}}>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:'54px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.03em'}}>{fmtPrice(priceData.mid)}<span style={{fontSize:'13px',fontWeight:500,color:T.mid,letterSpacing:'0.08em',marginLeft:6}}>{curr.code}</span></div>
+                <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,marginTop:8}}>Typical bottle price · {curr.label}</div>
               </div>
-              {/* Low / High row */}
-              {(priceData.low != null || priceData.high != null) && (
-                <div style={{display:'flex',borderBottom:'1px solid '+T.line}}>
-                  <div style={{flex:1,padding:'11px 14px',borderRight:'1px solid '+T.line}}>
-                    <div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginBottom:2}}>Budget end</div>
-                    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{fmtPrice(priceData.low)}</div>
-                    <div style={{fontSize:10,fontWeight:600,color:T.mid,fontFamily:C.P,marginTop:2,letterSpacing:'0.04em'}}>{curr.code}</div>
-                  </div>
-                  <div style={{flex:1,padding:'11px 14px'}}>
-                    <div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginBottom:2}}>Premium end</div>
-                    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{fmtPrice(priceData.high)}</div>
-                    <div style={{fontSize:10,fontWeight:600,color:T.mid,fontFamily:C.P,marginTop:2,letterSpacing:'0.04em'}}>{curr.code}</div>
-                  </div>
-                </div>
-              )}
-              {/* Tier badge */}
-              {priceData.tier && (
-                <div style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                  <span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>Price tier</span>
-                  <span style={{fontSize:14,fontWeight:700,color:tierColor[priceData.tier]||cr,fontFamily:C.P}}>{tierLabel[priceData.tier]||priceData.tier}</span>
-                </div>
-              )}
-            </Card>
+              {priceData.tier&&<span style={{fontSize:12,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:T.lift(tierColor[priceData.tier]||cr),fontFamily:C.P,paddingBottom:2}}>{tierLabel[priceData.tier]||priceData.tier}</span>}
+            </div>
+            {(range.low != null || range.high != null) && (
+              <div style={{display:'flex',borderBottom:`1px solid ${T.line}`}}>
+                {[['Budget end',range.low],['Premium end',range.high]].map(([k,v],i)=><div key={k} style={{flex:1,padding:i?'12px 0 12px 16px':'12px 16px 12px 0',borderLeft:i?`1px solid ${T.line}`:'none'}}>
+                  <div style={{fontSize:'24px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.1}}>{fmtPrice(v)}</div>
+                  <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{k}</div>
+                </div>)}
+              </div>
+            )}
           </div>
 
           {/* Note */}
           {priceData.note && (
             <div>
               <SL label="Price Context"/>
-              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6,padding:'12px 14px',borderRadius:12,background:T.soft,border:'1px solid '+T.line}}>
+              <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>
                 {priceData.note}
               </div>
             </div>
           )}
 
-          <ShopBottle wine={wine} onShop={setBottleShop}/>
+          <ShopBottle wine={wine} onShop={onShop}/>
 
           {/* Where the live search found it: real listings only (the Worker keeps a shop only if the
               search returned its page), and only when no partner has the bottle itself above. */}
           {listings.length>0&&!partnerHasIt&&(
             <div>
               <SL label="In shops now"/>
-              <Card style={{padding:0,overflow:'hidden'}}>
+              <div style={{borderBottom:`1px solid ${T.line}`}}>
                 {listings.map((s,i)=>(
-                  <div key={s.url} role="link" onClick={()=>Shops.go(s.url)} style={{display:'flex',alignItems:'center',gap:10,padding:'12px 14px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
+                  <div key={s.url} role="link" onClick={()=>Shops.go(s.url)} style={{display:'flex',alignItems:'center',gap:10,padding:'13px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
                     <span style={{flex:1,minWidth:0,fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.name}</span>
                     {s.partner&&<PartnerTag/>}
                     {s.price>0&&<span style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>{fmtPrice(s.price)}</span>}
                     <Icon n="chevron" sz={13} col={T.mid}/>
                   </div>
                 ))}
-              </Card>
+              </div>
             </div>
           )}
 
           <LcboStock wine={wine} nav={nav} fmtPrice={fmtPrice}/>
 
           {/* Find it for me (Restock for a wine they'd buy again) */}
-          {findShown&&<Btn primary full style={{background:cr,boxShadow:`0 3px 12px ${cr}35`}} onClick={handleFindItForMe}>{findLabel}</Btn>}
+          {findShown&&<Btn primary full style={{background:cr}} onClick={handleFindItForMe}>{findLabel}</Btn>}
           {findShown&&findPartner&&<div style={{display:'flex',justifyContent:'center',marginTop:-12}}><PartnerTag/></div>}
           <ShopDisclosure style={{textAlign:'center',marginTop:-8,padding:'0 8px'}}/>
 
@@ -893,12 +819,10 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
       {done && !hasPrice && (
         <>
-          <Card style={{padding:14}}>
-            <span style={{fontSize:15,color:T.mid,fontFamily:C.P,fontStyle:'italic'}}>Price estimate unavailable for this wine.</span>
-          </Card>
-          <ShopBottle wine={wine} onShop={setBottleShop}/>
+          <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>We don't have a price for this wine yet.</div>
+          <ShopBottle wine={wine} onShop={onShop}/>
           <LcboStock wine={wine} nav={nav} fmtPrice={fmtPrice}/>
-          {findShown&&<Btn primary full style={{background:cr,boxShadow:`0 3px 12px ${cr}35`}} onClick={handleFindItForMe}>{findLabel}</Btn>}
+          {findShown&&<Btn primary full style={{background:cr}} onClick={handleFindItForMe}>{findLabel}</Btn>}
         </>
       )}
     </div>

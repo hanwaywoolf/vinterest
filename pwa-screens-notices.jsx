@@ -10,7 +10,7 @@ function NoticeBell({nav,dark}){
   return <div role="button" aria-label={`Notifications${n?`, ${n} unread`:''}`} data-testid="notice-bell" onClick={()=>nav('notices')}
     style={{position:'absolute',top:'calc(env(safe-area-inset-top) + 13px)',right:14,zIndex:200,width:38,height:38,borderRadius:19,background:dark?'rgba(255,255,255,0.08)':C.crSoft,border:`1px solid ${dark?'rgba(255,255,255,0.16)':C.crDim}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',pointerEvents:'auto'}}>
     <Icon n="bell" sz={18} col={col}/>
-    {n>0&&<span data-testid="notice-count" style={{position:'absolute',top:-4,right:-4,minWidth:18,height:18,padding:'0 5px',borderRadius:9,background:dark?'#E05A74':C.cr,color:'#fff',fontSize:'11px',fontWeight:700,fontFamily:C.P,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',border:`2px solid ${dark?'#0E0E10':C.white}`}}>{n>9?'9+':n}</span>}
+    {n>0&&<span data-testid="notice-count" style={{position:'absolute',top:-4,right:-4,width:n>9?24:18,height:n>9?24:18,padding:0,borderRadius:n>9?12:9,background:dark?'#E05A74':C.cr,color:'#fff',fontSize:'11px',fontWeight:700,fontFamily:C.P,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',border:`2px solid ${dark?'#0E0E10':C.white}`}}>{n>9?'9+':n}</span>}
   </div>;
 }
 
@@ -39,16 +39,16 @@ function NoticesScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
       {unread>0&&<div role="button" onClick={()=>Notices.markAllRead()} style={{fontSize:13,fontWeight:700,color:cr,fontFamily:C.P,cursor:'pointer'}}>Mark all read</div>}
     </div>
     <div style={{flex:1,overflowY:'auto',padding:'4px 16px 24px'}}>
-      {!items.length&&<Card style={{padding:18,textAlign:'center'}}>
+      {!items.length&&<Flat style={{padding:18,textAlign:'center'}}>
         <Icon n="bell" sz={26} col={T.mid}/>
         <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,marginTop:8}}>Nothing yet</div>
         <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:4}}>New pieces written for you, milestones you reach and bottles waiting for a rating will show here.</div>
-      </Card>}
+      </Flat>}
       {groups.map(g=><div key={g.label} style={{marginTop:14}}>
         <div style={{fontSize:12,fontWeight:700,letterSpacing:'0.08em',color:T.mid,fontFamily:C.P,marginBottom:8}}>{g.label.toUpperCase()}</div>
-        <Card style={{padding:0,overflow:'hidden'}}>
+        <Flat style={{padding:0,overflow:'hidden'}}>
           {g.items.map((n,i)=>{ const tp=Notices.TYPES[n.type]||Notices.TYPES.content;
-            return <div key={n.id} role="button" data-testid={`notice-${n.id}`} onClick={()=>_openNotice(n,nav,showPro)} style={{display:'flex',alignItems:'flex-start',gap:12,padding:'12px 14px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer',background:n.read?'transparent':_alpha(cr,T.dark?0.08:0.05)}}>
+            return <div key={n.id} role="button" data-testid={`notice-${n.id}`} onClick={()=>_openNotice(n,nav,showPro)} style={{display:'flex',alignItems:'flex-start',gap:12,padding:'14px 0 14px 12px',borderTop:i?`1px solid ${T.line}`:'none',borderLeft:`2px solid ${n.read?'transparent':cr}`,cursor:'pointer'}}>
               <div style={{width:36,height:36,borderRadius:18,background:T.tint(cr),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginTop:2}}><Icon n={tp.icon} sz={17} col={cr}/></div>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{display:'flex',alignItems:'center',gap:8}}>
@@ -59,7 +59,7 @@ function NoticesScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
                 <div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginTop:4}}>{tp.label} · {Notices.when(n.at)}</div>
               </div>
             </div>; })}
-        </Card>
+        </Flat>
       </div>)}
       <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:18,textAlign:'center'}}>Choose what shows here under <span onClick={()=>nav('account')} style={{color:cr,fontWeight:700,cursor:'pointer'}}>Profile → Notifications</span>.</div>
     </div>

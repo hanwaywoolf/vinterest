@@ -130,7 +130,7 @@ for (const [name, viewport] of Object.entries(SIZES)) {
       // A quiz: the question in a centred column.
       await page.evaluate(() => Handoff.quiz.set({ mode: 'practice', topicId: 'red_grapes' }));
       await page.goto(`${BASE}/?demo=1#quiz`);
-      const opt = root.locator('[style*="padding: 15px 16px"]').first();
+      const opt = root.locator('.qz-opt').first();
       await expect(opt).toBeVisible();
       const ob = await opt.boundingBox();
       expect(ob.width).toBeLessThanOrEqual(722);

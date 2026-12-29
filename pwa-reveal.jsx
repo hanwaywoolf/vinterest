@@ -52,7 +52,7 @@ const REVEAL_CSS=`
 .rv-stage .rv-leave-r{animation:rvLeaveR .42s cubic-bezier(.4,0,.7,1) both;pointer-events:none}
 .rv-stage .rv-tip{animation:rvTip .4s ease both}
 .rv-stage .rv-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:rvDraw .8s ease-out both}
-.rv-stage .rv-zoom{transform-origin:0 0;animation:rvZoom 2.6s cubic-bezier(.45,0,.15,1) both}
+.rv-stage .rv-zoom{transform-origin:0 0;animation:rvZoom 2.2s cubic-bezier(.45,0,.15,1) both}
 .rv-stage .rv-out{animation:rvOut .5s ease both}
 .rv-stage .rv-mark{animation:rvMark 1.2s cubic-bezier(.3,.8,.3,1) both}
 .rv-stage .rv-still *{animation:none!important}
@@ -69,12 +69,16 @@ function _revealWords(key,d,existingRating){
     case 'label': return [i.title,i.producer,i.grapes,i.region,i.window?i.window.word+' '+i.window.line:''].join(' ');
     case 'match': return m.early?`Rate 3 ${m.early.many} and every one you scan comes with a match worked out from your own ratings, not a critic's`
       :[m.label,m.expectedLabel?`Likely about ${m.expected} from you ${m.expectedLabel} ${m.pct}% sure you'd rate it ${m.bar} or better`:'',existingRating>0?'You rated it we expected':'',m.pro,m.con].join(' ');
-    case 'taste': return d.traits.map(t=>t.word+' '+t.name+' '+_rvTraitHow(t.axis)).concat(d.notes).join(' ');
-    case 'grape': return [d.grape.name,d.grape.line,...d.grape.callouts,_rvGrapeBasis(d.grape)||''].join(' ');
+    case 'taste': return d.traits.map(t=>t.word+' '+t.name).concat(d.notes).join(' ');
+    case 'grape': return [d.grape.name,d.grape.line].join(' ');
     case 'place': return [d.place.name,d.place.country,d.place.line,'Known for',...d.place.grapes].join(' ');
     case 'say': return d.say.text;
     default: return '';
   }
+}
+/* The small print of a scene, skimmed rather than read (ScanFlow.REVEAL_ASIDE). */
+function _revealAside(key,d){
+  return key==='taste'?d.traits.map(t=>_rvTraitHow(t.axis)).join(' '):key==='grape'?[...d.grape.callouts,_rvGrapeBasis(d.grape)||''].join(' '):'';
 }
 /* What a trait means, in one line (Teach while asking): the palate's for the tasting traits, the
    WineDNA trait page's for sweetness and bubbles. */
@@ -94,7 +98,7 @@ function _revealOff(){ return typeof window!=='undefined'&&window.VINTEREST_REVE
 /* The scenes this scan has, in order. `say` joins once Claude's lines are in. */
 function _revealScenes(d,existingRating){
   const keys=['label',d.match&&'match',d.traits.length&&'taste',d.grape&&'grape',d.place&&'place',d.say&&'say'].filter(Boolean);
-  return keys.map(key=>({key,ms:ScanFlow.revealLength(_revealWords(key,d,existingRating),key)})).concat([{key:'end',ms:0}]);
+  return keys.map(key=>({key,ms:ScanFlow.revealLength(_revealWords(key,d,existingRating),key,_revealAside(key,d))})).concat([{key:'end',ms:0}]);
 }
 
 /* startAt 'end': open straight on the end sheet (back from a deck opened there), with no tips. */
@@ -158,7 +162,7 @@ function ScanReveal({wine,match,gen,existingRating,firstScan,nav,showPro,curr,on
       </div>)}
     </div>
     <div style={{position:'relative',display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 18px 0'}}>
-      <span style={{fontSize:13,fontWeight:700,color:'rgba(255,255,255,0.6)',fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>{firstScan?'Your first bottle':'Your scan'}</span>
+      <span style={{fontSize:13,fontWeight:key==='end'?400:700,color:key==='end'?'rgba(255,255,255,0.75)':'rgba(255,255,255,0.6)',fontFamily:C.P,letterSpacing:key==='end'?0:'0.1em',textTransform:key==='end'?'none':'uppercase',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{key==='end'&&!firstScan?WineDNA.nameYear(wine):firstScan?'Your first bottle':'Your scan'}</span>
       {key!=='end'&&<span role="button" data-rv-stop onClick={()=>go(scenes.length-1)} style={{fontSize:14,fontWeight:700,color:'rgba(255,255,255,0.75)',fontFamily:C.P,cursor:'pointer',padding:'6px 0 6px 12px'}}>Skip</span>}
     </div>
     <div style={{position:'relative',flex:key==='end'?'0 0 0px':1,minHeight:0,overflow:key==='end'?'hidden':undefined}}>
@@ -287,6 +291,7 @@ function _RvMatch({d,col,existingRating,still}){
       {rated?TasteMatch.ratedLine(m,rated)
         :m.expectedLabel?`Likely about ${m.expected} from you · ${m.expectedLabel}${m.bar!=null?` · ${m.pct}% sure you'd rate it ${m.bar}+`:''}`:''}
     </div>
+    {!rated&&m.moved&&<div className="rv-in" data-testid="match-moved" style={{..._rvDelay(1.8),fontSize:15,color:'rgba(255,255,255,0.75)',fontFamily:C.P,lineHeight:1.45,maxWidth:320}}>{m.moved}</div>}
     {(m.pro||m.con)&&<div style={{display:'flex',flexDirection:'column',gap:8,marginTop:6,width:'100%',maxWidth:340,textAlign:'left'}}>
       {m.pro&&<div className="rv-in" style={{..._rvDelay(2.1),display:'flex',gap:10,alignItems:'flex-start'}}><span style={{marginTop:7,width:8,height:8,borderRadius:4,background:_RV_TONE.good,flexShrink:0}}/><span style={{fontSize:15,color:'rgba(255,255,255,0.85)',fontFamily:C.P,lineHeight:1.45}}>{m.pro}</span></div>}
       {m.con&&<div className="rv-in" style={{..._rvDelay(2.6),display:'flex',gap:10,alignItems:'flex-start'}}><span style={{marginTop:7,width:8,height:8,borderRadius:4,background:_RV_TONE.bad,flexShrink:0}}/><span style={{fontSize:15,color:'rgba(255,255,255,0.85)',fontFamily:C.P,lineHeight:1.45}}>{m.con}</span></div>}
@@ -300,18 +305,18 @@ function _RvMatch({d,col,existingRating,still}){
 function _RvTaste({d,col}){
   return <div style={{display:'flex',flexDirection:'column',gap:14}}>
     {_rvEyebrow('How it\'ll feel','rgba(255,255,255,0.7)')}
-    {d.traits.map((t,i)=><div key={t.axis} className="rv-in" style={_rvDelay(.2+i*.3)}>
+    {d.traits.map((t,i)=><div key={t.axis} className="rv-in" style={_rvDelay(.15+i*.2)}>
       <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',marginBottom:6}}>
         <span style={{fontSize:24,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.1}}>{t.word}</span>
         <span style={{fontSize:13,fontWeight:700,color:'rgba(255,255,255,0.5)',fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>{t.name}</span>
       </div>
       <div style={{height:8,borderRadius:4,background:'rgba(255,255,255,0.16)',overflow:'hidden'}}>
-        <div className="rv-bar" style={{..._rvDelay(.5+i*.3),height:'100%',width:`${Math.round(t.v*100)}%`,borderRadius:4,background:col,boxShadow:`0 0 12px ${col}99`}}/>
+        <div className="rv-bar" style={{..._rvDelay(.35+i*.2),height:'100%',width:`${Math.round(t.v*100)}%`,borderRadius:4,background:col,boxShadow:`0 0 12px ${col}99`}}/>
       </div>
       <div style={{fontSize:13,color:'rgba(255,255,255,0.55)',fontFamily:C.P,marginTop:5,lineHeight:1.35}}>{_rvTraitHow(t.axis)}</div>
     </div>)}
     {d.notes.length>0&&<div data-testid="reveal-notes" style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:2}}>
-      {d.notes.map((n,i)=><span key={n} className="rv-pop" style={{..._rvDelay(1.5+i*.18),display:'inline-flex',alignItems:'center',gap:8,fontSize:15,fontWeight:600,color:'#fff',fontFamily:C.P,padding:'5px 13px 5px 8px',borderRadius:20,background:'rgba(255,255,255,0.12)',border:'1px solid rgba(255,255,255,0.25)'}}>
+      {d.notes.map((n,i)=><span key={n} className="rv-pop" style={{..._rvDelay(.9+i*.12),display:'inline-flex',alignItems:'center',gap:8,fontSize:15,fontWeight:600,color:'#fff',fontFamily:C.P,padding:'5px 13px 5px 8px',borderRadius:20,background:'rgba(255,255,255,0.12)',border:'1px solid rgba(255,255,255,0.25)'}}>
         <svg viewBox="-18 -18 36 36" width="28" height="28" aria-hidden="true" style={{flexShrink:0}}><SketchNoteIcon note={n} ink="#fff"/></svg>{n}</span>)}
     </div>}
   </div>;
@@ -394,34 +399,34 @@ function _RvPlace({d,col}){
           {vw&&<filter id={`rvf${uid}`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={fe*0.6}/></filter>}
           {vw&&<mask id={`rvm${uid}`} maskUnits="userSpaceOnUse" x={-vw} y={-vh} width={vw*3} height={vh*3}><rect x={fe} y={fe} width={vw-2*fe} height={vh-2*fe} fill="#fff" filter={`url(#rvf${uid})`}/></mask>}
         </defs>
-        <g className="rv-zoom" style={{'--rv-from':from,'--rv-to':tight,animationDelay:'.7s'}}>
+        <g className="rv-zoom" style={{'--rv-from':from,'--rv-to':tight,animationDelay:'.5s'}}>
           <g mask={vw?`url(#rvm${uid})`:undefined}>
           <path d={m.view.land} fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.35)" strokeWidth="0.8" vectorEffect="non-scaling-stroke"/>
           {m.view.borders&&<path d={m.view.borders} fill="none" stroke="rgba(255,255,255,0.24)" strokeWidth="0.7" vectorEffect="non-scaling-stroke"/>}
           </g>
         </g>
-        {near.map((r,i)=><g key={r.name} transform={`translate(${m.x+r.dx} ${m.y+r.dy})`}><g className="rv-in" style={_rvDelay(2.4+i*0.15)}>
+        {near.map((r,i)=><g key={r.name} transform={`translate(${m.x+r.dx} ${m.y+r.dy})`}><g className="rv-in" style={_rvDelay(2+i*0.12)}>
           <circle r="2.6" fill="rgba(255,255,255,0.45)"/>
           <text data-near="" x="6" y="3.5" style={{fontSize:'10px',fontWeight:600,fontFamily:C.P,fill:'rgba(255,255,255,0.5)'}}>{r.name}</text>
         </g></g>)}
         {!m.noPin&&<g transform={`translate(${m.x} ${m.y})`}>
-          <circle className="rv-pulse" r="9" fill="none" stroke={col} strokeWidth="1.5" style={{animationDelay:'2.6s'}}/>
-          <g className="rv-pin" style={_rvDelay(2.8)}><circle r="5.5" fill={col} stroke="#fff" strokeWidth="1.6"/></g>
-          {label(10,5,p.name,'rv-in','3.2s')}
+          <circle className="rv-pulse" r="9" fill="none" stroke={col} strokeWidth="1.5" style={{animationDelay:'2.1s'}}/>
+          <g className="rv-pin" style={_rvDelay(2.1)}><circle r="5.5" fill={col} stroke="#fff" strokeWidth="1.6"/></g>
+          {label(10,5,p.name,'rv-in','2.4s')}
         </g>}
       </svg>
-      {wide&&wide.name&&<div className={m.noPin?undefined:'rv-out'} aria-hidden="true" style={{position:'absolute',left:nameAt.left,top:nameAt.top,transform:'translate(-50%,-50%)',whiteSpace:'nowrap',textAlign:'center',fontSize:'22px',fontWeight:800,color:'rgba(255,255,255,0.85)',fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase',textShadow:'0 2px 10px rgba(0,0,0,0.8)',animationDelay:'1.1s'}}>{wide.name}</div>}
+      {wide&&wide.name&&<div className={m.noPin?undefined:'rv-out'} aria-hidden="true" style={{position:'absolute',left:nameAt.left,top:nameAt.top,transform:'translate(-50%,-50%)',whiteSpace:'nowrap',textAlign:'center',fontSize:'22px',fontWeight:800,color:'rgba(255,255,255,0.85)',fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase',textShadow:'0 2px 10px rgba(0,0,0,0.8)',animationDelay:'.9s'}}>{wide.name}</div>}
     </div>}
     {_rvEyebrow('Where it\'s from','rgba(255,255,255,0.7)')}
-    <div className="rv-in" style={{..._rvDelay(2.6),display:'flex',alignItems:'center',gap:10}}>
+    <div className="rv-in" style={{..._rvDelay(1.7),display:'flex',alignItems:'center',gap:10}}>
       {p.flag&&<span className="vflag" aria-hidden="true" style={{fontSize:'30px',lineHeight:1}}>{p.flag}</span>}
       <div>
         <div style={{fontSize:30,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.1}}>{p.name}</div>
         {p.country&&<div style={{fontSize:15,color:'rgba(255,255,255,0.6)',fontFamily:C.P,marginTop:2}}>{p.country}</div>}
       </div>
     </div>
-    {p.line&&<div className="rv-in" style={{..._rvDelay(2.9),fontSize:16,color:'rgba(255,255,255,0.85)',fontFamily:C.P,lineHeight:1.5}}>{p.line}{/[.!?]$/.test(p.line)?'':'.'}</div>}
-    {p.grapes.length>0&&<div className="rv-in" style={{..._rvDelay(3.1),fontSize:14,color:'rgba(255,255,255,0.5)',fontFamily:C.P}}>Known for {p.grapes.join(', ')}</div>}
+    {p.line&&<div className="rv-in" style={{..._rvDelay(2),fontSize:16,color:'rgba(255,255,255,0.85)',fontFamily:C.P,lineHeight:1.5}}>{p.line}{/[.!?]$/.test(p.line)?'':'.'}</div>}
+    {p.grapes.length>0&&<div className="rv-in" style={{..._rvDelay(2.3),fontSize:14,color:'rgba(255,255,255,0.5)',fontFamily:C.P}}>Known for {p.grapes.join(', ')}</div>}
   </div>;
 }
 
@@ -446,40 +451,34 @@ function _RvEnd({wine,d,firstScan,existingRating,nav,showPro,curr,onDone,onRated
   const [stage,setStage]=React.useState(existingRating||reopened?'ways':'rate'); // reopened (back from the deck): straight to the ways out
   const [skipped,setSkipped]=React.useState(false);
   const [rated,setRated]=React.useState(existingRating||0);
-  // Two ways out: the deck, whose first card is the result in full (the house, the year and the rest
-  // follow it), or Finish, which goes Home.
-  const rows=[
-    {key:'deck',icon:'compass',label:'See the result and learn more',sub:'Your match and why, then the house, the year, how it\'s made',on:()=>onDone('deck')},
-    {key:'finish',icon:'home',label:'Finish',sub:'Back to Home',on:()=>onDone('home')},
-  ];
   // The bottle at the partner shop (Shops.match: Winebuyers' feed, UK), for free and Pro alike: someone
   // who liked a bottle, at a restaurant say, often wants to know where to buy it. Nothing at all when
   // the shop doesn't list the wine; the Shop tab keeps its price and Find it for me. Looked up as the
   // sheet opens so it's ready once they've rated; never on the first scan, which ends onboarding.
   const [partner,setPartner]=React.useState(null);
   React.useEffect(()=>{ if(!firstScan&&wine&&wine.name) Shops.match(wine).catch(()=>{}); },[]);
-  const shop=!firstScan&&typeof ShopBottle==='function'&&<div data-testid="reveal-shop" style={{display:partner&&partner!=='pending'?'block':'none'}}>
+  const shop=!firstScan&&typeof ShopBottle==='function'&&<div data-testid="reveal-shop" style={{display:partner&&partner!=='pending'?'block':'none',marginTop:24}}>
     <ShopBottle wine={wine} onShop={setPartner}/>
     <ShopDisclosure style={{marginTop:6}}/>
   </div>;
-  const ways=<div data-testid="reveal-ways" style={{display:'flex',flexDirection:'column',gap:8,marginTop:4}}>
+  // Another of it at home? One tap counts it into the cellar (Cellar), rated or saved for later.
+  const [kept,setKept]=React.useState(()=>Cellar.n(WineHistory.find(wine)));
+  const keep=()=>{ const r=Cellar.set(wine,kept+1); if(!r){ if(showPro) showPro('cellar'); return; } Motion.tick('light'); setKept(Cellar.n(r)); };
+  // The ways out: the deck, whose first card is the result in full (the house, the year and the rest
+  // follow it); the cellar; the partner's bottle; then Finish, which goes Home.
+  const T=_DECK_DARK, line=`1px solid ${T.line}`;
+  const ways=<div data-testid="reveal-ways">
+    <div style={{borderBottom:line}}>
+      <GoRow large title="See the result and learn more" sub="Your match and why, then the house, the year and how it's made" onOpen={()=>onDone('deck')}/>
+      {!firstScan&&<GoRow title={kept?`${kept} in your cellar`:rated?'Got more at home?':'Put it in your cellar'} sub={kept?'Tap to add another':'Count it, and we\'ll say when to open it'} onOpen={keep}
+        right={<span aria-hidden="true" style={{width:28,height:28,border:`1px solid ${T.mid}`,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',fontSize:'18px',fontWeight:300,color:T.ink,fontFamily:C.P}}>+</span>}/>}
+    </div>
     {shop}
-    {rows.map(x=><div key={x.key} role="button" onClick={x.on} style={{background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.14)',borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
-      <div style={{width:38,height:38,borderRadius:19,background:_alpha(lift,0.22),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={x.icon} sz={18} col={lift}/></div>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:16,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.25}}>{x.label}</div>
-        <div style={{fontSize:13,color:'rgba(255,255,255,0.62)',fontFamily:C.P,lineHeight:1.35}}>{x.sub}</div>
-      </div>
-      <Icon n="chevron" sz={14} col="rgba(255,255,255,0.5)"/>
-    </div>)}
+    <div style={{marginTop:22}}><Btn primary full onClick={()=>onDone('home')}>Finish</Btn></div>
   </div>;
-  return <DeckTheme.Provider value={_DECK_DARK}><div data-rv-stop data-testid="reveal-end" className="rv-sheet" style={{position:'relative',flex:1,minHeight:0,marginTop:10,background:'#161618',borderRadius:'22px 22px 0 0',borderTop:'1px solid rgba(255,255,255,0.14)',padding:'18px 18px calc(18px + env(safe-area-inset-bottom))',display:'flex',flexDirection:'column',gap:12,overflowY:'auto'}}>
-    {/* The sheet takes the stage once the story is told: the bottle named at the top, the rating or the ways out under it, never pushed to the foot. */}
-    {!firstScan&&<div style={{display:'flex',alignItems:'center',gap:10,paddingBottom:4}}>
-      <div style={{width:8,height:8,borderRadius:4,background:lift,boxShadow:`0 0 10px ${lift}`,flexShrink:0}}/>
-      <div style={{flex:1,minWidth:0,fontSize:15,fontWeight:700,color:'rgba(255,255,255,0.85)',fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{WineDNA.nameYear?WineDNA.nameYear(wine):wine.name}</div>
-    </div>}
-    <div style={{margin:'auto 0',display:'flex',flexDirection:'column',gap:12,paddingBottom:12}}>
+  return <DeckTheme.Provider value={_DECK_DARK}><div data-rv-stop data-testid="reveal-end" className="rv-sheet" style={{position:'relative',flex:1,minHeight:0,marginTop:10,padding:'14px 20px calc(24px + env(safe-area-inset-bottom))',display:'flex',flexDirection:'column',overflowY:'auto'}}>
+    {/* The end stands on the story's own stage, glow and all (it was a grey sheet laid over it). */}
+    <div style={{margin:'auto 0',display:'flex',flexDirection:'column',gap:12}}>
     {firstScan
       ?<div style={{display:'flex',flexDirection:'column',gap:12}}>
         <div style={{fontSize:13,fontWeight:700,color:lift,fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase'}}>Your WineDNA starts here</div>
@@ -489,15 +488,12 @@ function _RvEnd({wine,d,firstScan,existingRating,nav,showPro,curr,onDone,onRated
       ?<RatingPanel wine={wine} existingRating={rated||undefined} nav={nav} showPro={showPro} curr={curr}
           onRated={sc=>{ setRated(sc); if(onRated) onRated(sc); }} after={()=>ways}
           skipLabel="Just checking the match? Skip the rating" onSaveForLater={()=>{ setSkipped(true); if(onSaveForLater) onSaveForLater(); setStage('ways'); }}/>
-      :<div style={{display:'flex',flexDirection:'column',gap:12}}>
-        <div style={{display:'flex',alignItems:'center',gap:10}}>
-          <div style={{width:36,height:36,borderRadius:18,background:rated?_alpha(_DECK_DARK.green,0.2):_alpha(lift,0.22),display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={rated?'check':'bookmark'} sz={18} col={rated?_DECK_DARK.green:lift}/></div>
-          <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:17,fontWeight:800,color:'#fff',fontFamily:C.P}}>{rated?`Rated ${rated} · ${ParkerScale.label(rated)}`:'Saved for later'}</div>
-            <div style={{fontSize:13,color:'rgba(255,255,255,0.62)',fontFamily:C.P}}>{rated?'In My Wines':"It won't count towards your WineDNA until you taste it"}</div>
-          </div>
-          <span role="button" onClick={()=>setStage('rate')} style={{fontSize:14,fontWeight:700,color:lift,fontFamily:C.P,cursor:'pointer',whiteSpace:'nowrap'}}>{rated?'Change it':'Rate it instead'}</span>
-        </div>
+      :<div style={{display:'flex',flexDirection:'column',gap:22}}>
+        {rated?<RatedMoment wine={wine} rating={rated} onChange={()=>setStage('rate')}/>
+          :<div>
+            <div style={{fontSize:32,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em'}}>Saved for later</div>
+            <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:6}}>It won't count towards your WineDNA until you taste it. <span role="button" onClick={()=>setStage('rate')} style={{color:T.ink,textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer'}}>Rate it instead</span></div>
+          </div>}
         {ways}
       </div>}
     </div>

@@ -85,7 +85,7 @@ test('the quiz result shows its level-up itself, with nothing floating over it',
   for (let i = 0; i < 5; i++) {
     await root.getByText('Right', { exact: true }).first().click();
     await expect(page.getByTestId('xp-chip')).toHaveCount(0);
-    await root.getByText(/^(Next Question|See Results) →$/).click();
+    await root.getByText(/^(Next Question|See Results)$/).click();
   }
   const marks = page.getByTestId('milestone-moment');
   await expect(marks).toContainText('Enthusiast level reached');

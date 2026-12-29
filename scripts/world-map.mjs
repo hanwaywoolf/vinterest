@@ -15,10 +15,11 @@ const world = require('world-atlas/countries-50m.json');
 const W = 680, MIN_RING = 3;
 // [west, south, east, north] in degrees. Every knowledge-base region must fall inside one view.
 const VIEWS = [
-  { id: 'europe', label: 'Europe', box: [-10.5, 35.2, 27.5, 51.6] },
+  { id: 'europe', label: 'Europe', box: [-10.5, 34.7, 29.5, 51.6] },
   { id: 'north-america', label: 'North America', box: [-127, 32, -72, 51.5] },
   { id: 'south-america', label: 'South America', box: [-76.5, -41, -61.5, -27] },
   { id: 'oceania', label: 'Australia & NZ', box: [112, -47.5, 179.5, -27] },
+  { id: 'levant', label: 'Lebanon & Syria', box: [31, 32.7, 41, 37.2] },
   { id: 'south-africa', label: 'South Africa', box: [16.5, -35.2, 21.5, -32] },
 ];
 

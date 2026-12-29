@@ -144,6 +144,15 @@ test('the camera starts on the main lens: 2 on an iPhone that counts the ultra-w
     ScanFlow.cameraZoom({}, 'Back Camera'),
   ]);
   expect(z).toEqual([2, 2, 1, 1, 1, null]);
+  // A shelf pulls back where the camera can go wider.
+  const wide = await page.evaluate(() => [
+    ScanFlow.cameraZoom({ zoom: { min: 1, max: 123 } }, 'Back Triple Camera', 'list'),
+    ScanFlow.cameraZoom({ zoom: { min: 0.5, max: 15 } }, 'camera2 0, facing back', 'list'),
+    ScanFlow.cameraZoom({ zoom: { min: 0.5, max: 15 } }, 'camera2 0, facing back', 'shelf'),
+    ScanFlow.cameraZoom({ zoom: { min: 1, max: 8 } }, 'camera2 0, facing back', 'list'),
+    ScanFlow.cameraZoom({ zoom: { min: 0.5, max: 15 } }, 'camera2 0, facing back', 'bottle'),
+  ]);
+  expect(wide).toEqual([2, 1, 0.7, 1, 1]); // a list is framed at the camera app's own 1x
 });
 
 test('the iPhone camera is asked for zoom 2, the main lens', async ({ context, page }) => {
@@ -234,4 +243,36 @@ test('the label prompt sent with a photo asks for the neck and seal and carries 
   expect(text).toContain('neck label');
   expect(text).toContain(`The current year is ${new Date().getFullYear()}`);
   expect(text).not.toContain('{{');
+});
+
+test('List shows and reads the whole picture, as the phone\'s own camera would; Label still fills the screen', async ({ context, page }) => {
+  await page.setViewportSize({ width: 412, height: 780 });
+  const requests = [];
+  await stubNetwork(context, { claudeRequests: requests, claudeText: () => JSON.stringify({ wines: [{ n: 'Test', t: 'red', r: 'Rioja', c: 'Spain', p: '40', g: 'Tempranillo', s: '76601' }] }) });
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'uk', vinterest_pro: '1' });
+  // A phone held upright: a 3:4 picture with a mark in each corner, so any cut shows.
+  await page.addInitScript(() => {
+    window.__asked = [];
+    navigator.mediaDevices.getUserMedia = async (c) => { window.__asked.push(c.video); const cv = document.createElement('canvas'); cv.width = 1440; cv.height = 1920; const g = cv.getContext('2d');
+      const draw = () => { g.fillStyle = '#eee'; g.fillRect(0, 0, 1440, 1920); g.fillStyle = '#f00'; [[0, 0], [1340, 0], [0, 1820], [1340, 1820]].forEach(([x, y]) => g.fillRect(x, y, 100, 100)); }; draw(); setInterval(draw, 60); return cv.captureStream(15); };
+  });
+  await page.goto(`${BASE}/#camera`);
+  const video = page.locator('#root video'), frame = page.getByTestId('scan-frame');
+  await expect(video).toHaveCSS('opacity', '0.88');
+  expect((await page.evaluate(() => window.__asked[0])).width.ideal).toBe(1920);
+  expect((await video.boundingBox()).height).toBeGreaterThan(700);
+  await page.getByTestId('scan-mode-list').click();
+  await expect.poll(async () => { const v = await video.boundingBox(); return Math.round(100 * v.width / v.height); }).toBe(75);
+  const v = await video.boundingBox(), f = await frame.boundingBox(), modes = await page.getByTestId('scan-modes').boundingBox();
+  ['x', 'y', 'width', 'height'].forEach((k) => expect(Math.abs(v[k] - f[k])).toBeLessThan(2));
+  expect(v.y + v.height).toBeLessThan(modes.y);
+  await page.getByLabel('Take photo').click();
+  await expect.poll(() => requests.filter((r) => r.purpose === 'list_scan').length).toBe(1);
+  const sent = await page.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+    const red = (x, y) => { const p = g.getImageData(x, y, 1, 1).data; return p[0] > 180 && p[1] < 90; }; return { w: i.width, h: i.height, corners: [red(20, 20), red(i.width - 20, 20), red(20, i.height - 20), red(i.width - 20, i.height - 20)] }; },
+    requests.find((r) => r.purpose === 'list_scan').messages[0].content[0].source.data);
+  expect(sent.h).toBe(1600); expect(sent.corners).toEqual([true, true, true, true]);
+  await page.goto(`${BASE}/#home`); await page.goto(`${BASE}/#camera`);
+  await expect(video).toHaveCSS('opacity', '0.88');
+  expect((await video.boundingBox()).height).toBeGreaterThan(700);
 });

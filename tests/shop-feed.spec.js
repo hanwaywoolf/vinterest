@@ -164,6 +164,29 @@ test('the Shop tab shows the bottle at Winebuyers with Buy, through /go with Awi
   expect(u.searchParams.get('u')).toBe('https://winebuyers.com/en_GB/products/p1');
 });
 
+// The range is the search's or an estimate; the partner's price for that very bottle is never left outside it.
+test('the price range takes in the partner\'s price for the scanned vintage, and nothing else', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_wineDNA_unlock_seen: '1' });
+  await stubNetwork(context, { claudeText: (b) => (b.purpose === 'price' ? JSON.stringify({ low: 110, mid: 125, high: 140, currency: 'GBP', tier: 'luxury', note: 'Test.' }) : '') });
+  const exact = { ...FOUND.others[0], price: 85.14, perBottle: 85.14 };
+  await context.route('**/shop-match', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...FOUND, vintage: 2021, exact, items: [exact] }) }));
+  const wine = { ...TIG, vintage: 2021, rating: 94 };
+  await page.goto(`${BASE}/#home`);
+  const out = await page.evaluate((x) => {
+    const p = { low: 110, mid: 125, high: 140 }, r = (e, code = 'GBP') => { const w = Shops.widenRange(p, e && { exact: e }, code); return [w.low, w.mid, w.high]; };
+    return { under: r(x), over: r({ ...x, perBottle: 150.5 }), inside: r({ ...x, perBottle: 120 }), half: r({ ...x, sizeMl: 375 }), otherMoney: r(x, 'CAD'), otherYears: r(null), kept: p };
+  }, exact);
+  expect(out).toEqual({ under: [85, 125, 140], over: [110, 125, 151], inside: [110, 125, 140], half: [110, 125, 140], otherMoney: [110, 125, 140], otherYears: [110, 125, 140], kept: { low: 110, mid: 125, high: 140 } });
+  await page.evaluate((w) => { WineHistory.save([w]); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w })); }, wine);
+  await page.goto(`${BASE}/?d=1#detail`);
+  const root = page.locator('#root');
+  await root.getByText('Shop', { exact: true }).click();
+  await expect(root.getByTestId('shop-bottle')).toContainText('£85.14');
+  await expect(root.getByTestId('shop-price')).toContainText('£125');
+  await expect(root).toContainText('£85Budget end'); await expect(root).toContainText('£140Premium end');
+});
+
 test('the bottle at 8wines: no "Find it at Winebuyers" under it', async ({ context, page }) => {
   await makeDeterministic(page);
   await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_wineDNA_unlock_seen: '1' });

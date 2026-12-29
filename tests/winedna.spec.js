@@ -170,7 +170,7 @@ test('the WineDNA tab shows the new sections with no console errors', async ({ p
   await expect(page.getByTestId('dna-palate-link')).toContainText('Your palate');
   // The sommelier script itself sits under the portrait, not a link down to it; every section folds.
   const scripts = page.locator('[data-section="scripts"]');
-  await expect(scripts).toContainText('Scripts');
+  await expect(scripts).toContainText('What to say to a sommelier');
   await page.locator('[data-section="portrait"]').getByText('Your portrait').click();
   await expect(page.getByTestId('dna-taste-tiles')).toHaveCount(0);
   await expect(page.locator('[data-section="portrait"]')).toContainText('·');
@@ -189,7 +189,7 @@ test('rating controls use the Parker scale', async ({ page }) => {
   await page.locator('#root').getByText('Top Reds').scrollIntoViewIfNeeded();
   await page.locator('#root').getByText(/^#1$/).click();
   const root = page.locator('#root');
-  await root.getByText('tap to edit').click();
+  await page.getByTestId('wine-hero-rating').click(); // the hero's rating: a tap changes it
   await expect(root).toContainText('100-point scale: 96+ Extraordinary');
   for (const n of ['70', '85', '95']) await expect(root.getByText(n, { exact: true }).first()).toBeVisible();
 });
@@ -230,7 +230,7 @@ test('WineDNA opens on the type they drink most, not the first one ticked at onb
   expect(out).toEqual({ most: 'red', none: 'rose', picked: 'white' });
   await page.goto(`${BASE}/?demo=1#profile`);
   const reds = page.locator('#root').getByText('Red', { exact: true }).first();
-  await expect(reds).toHaveCSS('font-weight', '700');
+  await expect(reds).toHaveCSS('font-weight', '500');
 });
 
 test('wines named in WineDNA open their details', async ({ page }) => {
@@ -285,7 +285,7 @@ test('tapping a type with no wines opens its tab (no pop-up), and tabs name each
   await expect(root.getByText('Reds', { exact: true })).toHaveCount(0);
   await expect(root.getByText('Whites', { exact: true })).toHaveCount(0);
   await root.getByText('White', { exact: true }).first().click();
-  await expect(root.getByText('White', { exact: true }).first()).toHaveCSS('font-weight', '700');
+  await expect(root.getByText('White', { exact: true }).first()).toHaveCSS('font-weight', '500');
   await expect(root).not.toContainText("You haven't scanned a");
   expect(errors).toEqual([]);
 });
@@ -372,4 +372,26 @@ test('Your rules: reach, skip and try from the profile, and "rate more" before i
   // Too few rated: one rule, to rate more.
   const early = await page.evaluate(() => { const w = WineHistory.getAll().filter((x) => x.type === 'red').slice(0, 3); const p = WineDNA.profile('red', w, 'Reds'); return WineDNA.rules(p, null); });
   expect(early).toHaveLength(1); expect(early[0].kind).toBe('more'); expect(early[0].lead).toMatch(/^Rate \d+ more reds$/);
+});
+
+// A name is said once: the label reader sometimes runs a wine's name and its appellation together
+// ("Sassicaia Bolgheri Sassicaia"). A place that is the wine's own name stays.
+test('a doubled wine name is shown once, and a rescan under the short name is the same bottle', async ({ page, context }) => {
+  await stubNetwork(context);
+  await page.goto(`${BASE}/#home`);
+  const out = await page.evaluate(() => {
+    const t = (name, w = {}) => WineDNA.shownName({ name, ...w });
+    const saved = { name: 'Sassicaia Bolgheri Sassicaia', producer: 'Tenuta San Guido', region: 'Bolgheri Sassicaia', vintage: 2016, type: 'Red' };
+    return {
+      sass: t('Sassicaia Bolgheri Sassicaia', { region: 'Bolgheri Sassicaia' }),
+      year: WineDNA.nameYear(saved),
+      chablis: t('Chablis Premier Cru', { region: 'Chablis' }),
+      tig: t('Tignanello Toscana', { region: 'Toscana IGT' }),
+      twice: t('Barolo Cannubi Barolo Cannubi', { region: 'Barolo' }),
+      boga: t('Boga Boga'),
+      fresh: WineDNA.cleanWine({ ...saved, confidence: 'high' }).name,
+      same: WineHistory.same(saved, { ...saved, name: 'Sassicaia' }),
+    };
+  });
+  expect(out).toEqual({ sass: 'Sassicaia', year: 'Sassicaia 2016', chablis: 'Chablis Premier Cru', tig: 'Tignanello Toscana', twice: 'Barolo Cannubi', boga: 'Boga Boga', fresh: 'Sassicaia', same: true });
 });

@@ -7,8 +7,8 @@
 
    The prediction is a distribution over the Parker score they'd give it, not a single number:
    its centre (`expected`) is a similarity-weighted average of the scores they gave every wine of
-   this type (similar style counts, the same grape four times, the same region twice, the same
-   producer three times), pulled toward their overall average when the evidence is thin; its
+   this type (similar style counts, the same grape up to four times the more of it they've rated, the
+   same region twice, the same producer three times), pulled toward their overall average when the evidence is thin; its
    spread (`sd`) comes from how much alike evidence there is, how consistent those scores are,
    and the noise in any single score (NOISE_MIN). The match % is the chance that score clears
    their own bar (`bar`: just under their average score for the type, clamped to BAR_MIN–BAR_MAX), so
@@ -26,7 +26,9 @@ const TasteMatch = {
   STYLE_SCALE:0.2,  // style distance at which the style weight falls to about a third
   STYLE_FLOOR:0.02, // style weight of a wine nothing like it: it still counts, a little
   NO_STYLE_SIM:0.3, // style weight when there's no style to compare
-  GRAPE_X:4,        // the same grape counts this many times more
+  GRAPE_X:4,        // the same grape counts up to this many times more, building with how many bottles of
+  GRAPE_K:2,        // it they've rated (1 + (GRAPE_X − 1) × n / (n + GRAPE_K): ×2 for one, ×2.8 for three), so
+                    // one bad Pinot Noir can't speak for the grape (a tester's match fell from 62% to 29%)
   REGION_X:2,       // the same region (knowledge-base region) this many times more
   PRODUCER_X:3,     // the same producer (Tignanello and Pian delle Vigne are both Antinori)
   BUY_X:1.5,        // a wine they'd buy again is a stronger signal than a score alone
@@ -187,7 +189,7 @@ const TasteMatch = {
       :vint.length?`You've rated ${vint.length} other vintages of this wine: ${vint.map(w=>`${w.vintage} (${w.rating})`).join(', ')}.`:null;
     if(vint.length) reasons.push({kind:'vintage',tone:tone(vMean),weight:100,text:vText});
 
-    const base={typeKey,label,style,scoredCount:scored.length,profile:p};
+    const base={typeKey,label,style,scoredCount:scored.length,scored,profile:p};
     if(scored.length<this.MIN_SCORED&&!vint.length){
       const need=this.MIN_SCORED-scored.length;
       return {...base,verdict:'early',...this.VERDICTS.early,pct:null,expected:null,confidence:'none',
@@ -224,11 +226,7 @@ const TasteMatch = {
     // one (pulled toward their spread overall when little is alike), widened when there's
     // little alike evidence (mass), never narrower than one score's own noise. Another vintage
     // of the same wine narrows it to how those vintages varied.
-    const spreadAll=Math.sqrt(WineDNA._mean(scored.map(w=>(w.rating-avg)**2)));
-    const nMean=mass?sims.reduce((t,x)=>t+x.sim*x.w.rating,0)/mass:avg;
-    const spreadNear=mass?Math.sqrt(sims.reduce((t,x)=>t+x.sim*(x.w.rating-nMean)**2,0)/mass):spreadAll;
-    const spread=Math.max(this.NOISE_MIN,(mass*spreadNear+this.PRIOR*spreadAll)/(mass+this.PRIOR));
-    let sd=spread*Math.sqrt(1+this.SPREAD_K/Math.max(mass,0.25));
+    const {spreadAll,nMean,spreadNear,sd:sd0}=this._spread(P,scored,avg); let sd=sd0;
     if(vint.length){
       const sdV=Math.max(this.NOISE_MIN,vint.length>1?Math.sqrt(WineDNA._mean(vint.map(w=>(w.rating-vMean)**2))):this.NOISE_MIN);
       sd=Math.sqrt(this.VINTAGE_W*sdV**2+(1-this.VINTAGE_W)*sd**2);
@@ -262,6 +260,8 @@ const TasteMatch = {
   _predict(wine,scored,avg,signals){
     const axes=(WineDNA.AXES_FOR[this._typeKey(wine)]||[]).filter(k=>typeof WineDNA.axisValue(wine,k)==='number');
     const grapes=this._grapes(wine), region=this._region(wine);
+    const ofGrape=scored.filter(w=>[...this._grapes(w)].some(g=>grapes.has(g))).length;
+    const grapeX=1+(this.GRAPE_X-1)*ofGrape/(ofGrape+this.GRAPE_K);
     const sims=scored.map(w=>{
       const shared=axes.filter(k=>typeof WineDNA.axisValue(w,k)==='number');
       let styleSim=null;
@@ -273,7 +273,7 @@ const TasteMatch = {
       const sameGrape=[...this._grapes(w)].some(g=>grapes.has(g));
       const sameRegion=!!region&&this._region(w)===region;
       const sameProducer=this._sameProducer(wine,w);
-      const sim=styleW*(sameGrape?this.GRAPE_X:1)*(sameRegion?this.REGION_X:1)*(sameProducer?this.PRODUCER_X:1)*(w.buy_again?this.BUY_X:1);
+      const sim=styleW*(sameGrape?grapeX:1)*(sameRegion?this.REGION_X:1)*(sameProducer?this.PRODUCER_X:1)*(w.buy_again?this.BUY_X:1);
       return {w,sim,styleSim,sameGrape,sameRegion,sameProducer};
     });
     const mass=sims.reduce((t,x)=>t+x.sim,0);
@@ -291,6 +291,34 @@ const TasteMatch = {
       nudge+=pts; if(Math.abs(lean)>=this.SIGNAL_SAY) sig.push({s,towardLoved:lean>0,pts});
     });
     return {sims,mass,expected,nudge,signals:sig};
+  },
+  /* The spread of a prediction (assess says how it's built). */
+  _spread(P,scored,avg){
+    const {sims,mass}=P, spreadAll=Math.sqrt(WineDNA._mean(scored.map(w=>(w.rating-avg)**2)));
+    const nMean=mass?sims.reduce((t,x)=>t+x.sim*x.w.rating,0)/mass:avg;
+    const spreadNear=mass?Math.sqrt(sims.reduce((t,x)=>t+x.sim*(x.w.rating-nMean)**2,0)/mass):spreadAll;
+    const spread=Math.max(this.NOISE_MIN,(mass*spreadNear+this.PRIOR*spreadAll)/(mass+this.PRIOR));
+    return {spreadAll,nMean,spreadNear,sd:spread*Math.sqrt(1+this.SPREAD_K/Math.max(mass,0.25))};
+  },
+  /* The range said beside the expected rating: the one their rating falls in at least half the
+     time. It was a full sd either way ("between 88 and 99"), which a couple of duds stretch until
+     it says nothing. From CAL_MIN rated wines of the type it's checked against them: each is
+     predicted again from the others, and the range is as wide as it took to catch half of those
+     misses (in sds, so a wine with little like it still gets a wider one). Fewer than that, the
+     middle half of the spread itself. The match % isn't moved by any of this. Also returns how
+     many of those wines were predicted within CAL_CLOSE points. */
+  BAND_HALF:0.67, BAND_MIN:2,
+  band(match){
+    if(!match||match.expected==null) return null;
+    const p=match.profile, scored=match.scored||[]; let k=this.BAND_HALF, close=null, n=scored.length;
+    if(n>=this.CAL_MIN){
+      const rows=scored.map(w=>{ const rest=scored.filter(x=>x!==w), avg=WineDNA._mean(rest.map(x=>x.rating)), P=this._predict(w,rest,avg,p.signals);
+        const miss=Math.abs(w.rating-Math.round(P.expected+P.nudge)); return {miss,z:miss/this._spread(P,rest,avg).sd}; });
+      const z=rows.map(r=>r.z).sort((a,b)=>a-b);
+      k=Math.max(0.35,Math.min(1,z[Math.ceil(n/2)-1])); close=rows.filter(r=>r.miss<=this.CAL_CLOSE).length;
+    }
+    const half=Math.max(this.BAND_MIN,Math.round(k*match.sd));
+    return {lo:Math.max(ParkerScale.MIN,match.expected-half),hi:Math.min(100,match.expected+half),half,close,n,checked:close!=null};
   },
   /* Same producer, however it's written ("Antinori", "Marchesi Antinori"): a shared distinctive
      word, the way WineHistory.same compares producers. */
@@ -326,11 +354,12 @@ const TasteMatch = {
     const loved=like.filter(x=>x.w.rating>=ParkerScale.LOVED), notLoved=like.filter(x=>x.w.rating<ParkerScale.LOVED);
     const nm=x=>`${x.w.name} (${x.w.rating})`;
     const closest=like.length?`The ${like.length===1?L.replace(/s$/,''):like.length+' '+L} most like it: you loved ${loved.length===like.length?'all of them':`${loved.length} (rated 90+)`}${notLoved.length&&loved.length<like.length?`; not ${notLoved.map(nm).join(', ')}`:''}.`:'';
-    const lovedR=Math.round(lovedNear*100), lo=Math.max(0,Math.round(e-sd)), hi=Math.min(100,Math.round(e+sd));
+    const lovedR=Math.round(lovedNear*100);
     const vWhy=vint&&vint.length?`The same wine from another year is the best guide there is, so your ${vint.length===1?`rating for the ${vint[0].vintage}`:`average for the other vintages (${Math.round(vMean)})`} makes up ${Math.round(this.VINTAGE_W*100)}% of the prediction and everything else you've rated the rest. `:'';
     const an=v=>/^(8|11|18)/.test(String(v))?'an':'a';
-    const pctWhy=vWhy+`We expect you'd rate it about ${e}, most likely somewhere between ${lo} and ${hi}. You rate ${L} ${avgR} on average, so we count ${bar} or better as one you enjoyed: that's ${an(pct)} ${pct}% chance this one gets there, ${an(pct)} ${pct}% match. Weighing all ${n} ${L} you've rated by how alike they are, you've loved (90+) about ${lovedR}% of wines like this one, against ${Math.round(lovedAll*100)}% of your ${L} overall.`;
-    return {avg:avgR,up,down,even,closest,predicted:e,sd,bar,pctWhy};
+    const pctWhy=vWhy+`You rate ${L} ${avgR} on average, so ${bar} or better counts as one you enjoyed. There's ${an(pct)} ${pct}% chance this one gets there.`;
+    const lovedWhy=`You've loved about ${lovedR}% of ${L} like this one (90+), against ${Math.round(lovedAll*100)}% of all ${n} you've rated.`;
+    return {avg:avgR,up,down,even,closest,predicted:e,sd,bar,pctWhy,lovedWhy,like:like.map(x=>x.w)};
   },
 
   /* A heads-up when a wine costs far more than they usually pay for this type. It never changes
@@ -359,16 +388,40 @@ const TasteMatch = {
     return null;
   },
 
-  /* Wine-list entries carry a compact style estimate ("s":"738": body, tannins, acidity on 1–9,
-     0 = not applicable) and a main grape. Turn them into the fields assess() reads. */
+  /* Why this bottle's match isn't the one a list or shelf gave it: the label showed a region or grape
+     that wasn't known then. `was` is what it was matched on before (WineReadings). Null when nothing
+     they'd notice moved. */
+  MOVED_FROM:2,
+  moved(match,wine,was,allWines){
+    if(!was||!match||match.pct==null) return null;
+    const m0=this.assess({...wine,...was},allWines);
+    if(!m0||m0.pct==null||Math.abs(m0.pct-match.pct)<this.MOVED_FROM) return null;
+    const g=w=>[...this._grapes(w)].sort().join(), says=[];
+    if(g(was)!==g(wine)&&(wine.grapes||[]).length) says.push(`it's ${WineDNA.grape(wine.grapes[0])}`);
+    if(this._region(was)!==this._region(wine)&&this._regionName(wine)) says.push(`it's from ${this._regionName(wine)}`);
+    if(wine.producer&&!this._sameProducer(was,wine)) says.push(`it's made by ${wine.producer}`);
+    return says.length?`${m0.pct}% before we'd read the label. Now we know ${says.join(' and ')}.`:null;
+  },
+
+  /* Wine-list entries carry a compact style estimate ("s":"40641": body, tannins, acidity on 1–9,
+     0 = not applicable, then texture, or bubbles on a sparkling wine, then sweetness; older entries have three or four digits) and a main grape. Turn them into the fields assess() reads. */
   fromListEntry(w){
     const out={...w};
     const s=String(w.style||'').replace(/\D/g,'');
     if(s.length>=3){
       const v=d=>d==='0'?null:Math.max(0,Math.min(1,(Number(d)-1)/8));
       out.body=v(s[0]); out.tannins=v(s[1]); out.acidity=v(s[2]);
+      const t=WineDNA._t(w.type), k=t==='sparkling'?'effervescence':['white','orange','dessert','fortified'].includes(t)?'texture':null;
+      if(k&&s[3]) out[k]=v(s[3]);
+      if(s[4]) out.sweetness=v(s[4]);
     }
     if(w.grape&&!(w.grapes&&w.grapes.length)) out.grapes=[w.grape];
+    // Grapes a list or shelf gives are what the wine is usually made from, unless its own name says so.
+    if((out.grapes||[]).length&&!out.grapes_basis&&!String(w.name||'').toLowerCase().includes(String(out.grapes[0]).toLowerCase())) out.grapes_basis='typical';
+    if((out.grapes||[]).length>1) out.blend=true;
+    // A shelf's best years ("2024-2030", ending in L when the label prints them) and what the label says.
+    const pk=/^(\d{4})\D+(\d{4})\s*(L?)/i.exec(String(w.peak_years||'')); delete out.peak_years;
+    if(pk) out.peak={from:+pk[1],to:+pk[2],basis:pk[3]?'label':'style'};
     return WineDNA.cleanWine(out);
   },
 };

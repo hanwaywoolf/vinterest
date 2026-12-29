@@ -71,6 +71,7 @@ const CLAUDE_PURPOSE_LIMITS = {
   wine_qa: 300,            // pwa-vinny.js — "Ask Vinny" wine Q&A (prompts/vinny.txt). Answers are
                             // up to 3 short sentences (~60 words); this caps it well above that,
                             // as a backstop if the model ever ignores the length instruction.
+  podglass_script: 4096,   // pwa-podglass.js PodGlass.record — the week's or month's episode, written to be listened to (prompts/podglass.txt)
   sommelier_script: 4096,  // pwa-screens-home.jsx / pwa-screens-aux.jsx / pwa-screens-wineiq.jsx
   learn_article: 4096,     // pwa-screens-learn.jsx — generated learning article body
   winedna_summary: 4096,   // pwa-screens-wineiq.jsx — Wine DNA personality summary
@@ -99,6 +100,8 @@ const CLAUDE_PURPOSE_LIMITS = {
   seller_wine: 8192,       // seller-vinny.js SellerVinny.write — the brief's pieces about the wine and the food (the wine, at the table, dish lines), on the quick model (prompts/seller-brief.txt)
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)
   // Vinterest Store (retail-*.js, docs/store.md), open while it's a prototype like the team purposes:
+  basics_questions: 8192,  // scripts/basics-questions.mjs — a batch of Wine Basics questions for one topic and depth, written for the bank in data/quiz-deep.json (prompts/basics-questions.txt)
+  basics_check: 4096,      // scripts/basics-questions.mjs — a second reader answers each written question blind and says whether it is sound (prompts/basics-qcheck.txt)
   retail_read: 8192,       // scripts/retail-read.mjs — Vinny's reading of a wholesale catalogue's wines from their names: colour, grapes, region, style, flavours and what sells it (prompts/retail-read.txt)
   retail_questions: 8192,  // scripts/retail-questions.mjs — training questions for a kind of wine at one depth, for the shared bank (prompts/retail-questions.txt)
   retail_qcheck: 4096,     // scripts/retail-questions.mjs — those questions answered blind by a second reader, so one with a second right answer or a wrong fact is left out (prompts/retail-qcheck.txt)
@@ -118,7 +121,7 @@ const CLAUDE_PURPOSE_LIMITS = {
    make the quiz banks' wrong answers any less obvious; the quiz prompts' own rule about them does. Refusal
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
-const PURPOSE_EFFORT = { retail_questions: "medium", retail_qcheck: "medium", seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
+const PURPOSE_EFFORT = { retail_questions: "medium", retail_qcheck: "medium", podglass_script: "medium", basics_questions: "medium", basics_check: "medium", seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
 // `lean` (a seller call marked so: npm run seller:brief -- --lean) asks for low effort, to measure what a brief costs
 // and reads like without the thinking. A request can only ever lower the effort, never raise it.
 function modelOptions(model, purpose, env, lean) {
@@ -383,6 +386,11 @@ export default {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleLcbo(request, env);
+    }
+    if (url.pathname === "/podglass") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      return handlePodglass(request, env);
     }
     if (url.pathname === "/tts") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -1661,6 +1669,153 @@ async function handleTts(request, env, ctx) {
   return cors(new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "x-tts": provider, "x-tts-model": provider === "elevenlabs" ? elModel : (env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts") } }));
 }
 
+/* ── PodGlass: a short episode to listen to ──
+   POST /podglass. Two kinds of episode (Carey, 27 Dec 2026):
+   The sample is one episode, the same for everyone and the only one the free plan has: its words are
+   data/podglass-sample.json as deployed, recorded once and kept in the bucket at sample/<hash of the
+   words>.mp3, so it costs nothing however many people listen and is recorded again only when its
+   words change. `sample` needs no sign-in to listen; the one recording is made only on a signed-in
+   request, so nobody without an account can ever start one.
+   A personal episode is Pro's, one a week about their own bottles. The app writes the script (purpose
+   podglass_script, Pro only) and sends it here with its week, 'w-<Monday>':
+     list    their episodes, newest first (no script text); any plan, since saved ones stay theirs
+     get     {period}: the episode with its script and a signed link to the audio, good for an hour
+     record  {period, title, summary, script}: Pro only, this week only (podPeriodOk), so a week not
+             recorded by the next Monday is gone. ElevenLabs reads it, the mp3 goes into the private
+             "podglass" bucket and the row into podglass_episodes; the same week again returns it.
+   The voice changes every week (podVoices, podTurn), on
+   PODGLASS_TTS_MODEL (else eleven_multilingual_v2: a long read, where it is steadier than the
+   model a guest's single line uses). Nothing here says what an episode costs. */
+const PODGLASS_MAX_CHARS = 4600, PODGLASS_MIN_CHARS = 600, PODGLASS_WPM = 150;
+const PODGLASS_SAID = {
+  off: "PodGlass isn't switched on yet.",
+  pro: "A weekly PodGlass about your own wines is part of Vinterest Pro.",
+  fail: "The recording couldn't be made just now. Try again in a minute.",
+};
+// The week Pro may record now. The phone's Monday can be a day either side of UTC's, so a week is
+// accepted from a day and a half before its Monday (UTC) until a day and a half after the next.
+function podPeriodOk(period, now = new Date()) {
+  const m = /^w-(\d{4}-\d{2}-\d{2})$/.exec(period); if (!m) return false;
+  const at = Date.parse(m[1] + "T00:00:00Z"); if (!Number.isFinite(at) || new Date(at).getUTCDay() !== 1) return false;
+  const age = now.getTime() - at; return age > -36 * 3600 * 1000 && age < 8.5 * 24 * 3600 * 1000;
+}
+function podStore(env, path, init = {}) {
+  return fetch(`${env.SUPABASE_URL}/storage/v1/${path}`, { ...init, headers: { apikey: env.SUPABASE_SECRET_KEY, authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, ...(init.headers || {}) } });
+}
+async function podSigned(env, folder, name) {
+  try {
+    const r = await podStore(env, `object/sign/podglass/${folder}/${name}.mp3`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expiresIn: 3600 }) });
+    if (!r.ok) return null; const j = await r.json(); const u = j && (j.signedURL || j.signedUrl);
+    return u ? `${env.SUPABASE_URL}/storage/v1${u.startsWith("/") ? "" : "/"}${u}` : null;
+  } catch (e) { return null; }
+}
+// The voices PodGlass turns through, a week each: PODGLASS_VOICE (ids separated by commas; one id keeps one voice), else
+// ELEVENLABS_VOICES, else the four built in (two women and two men, in turn).
+function podVoices(env) {
+  const ids = (v) => String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const own = ids(env.PODGLASS_VOICE), guests = ids(env.ELEVENLABS_VOICES);
+  return own.length ? own : guests.length ? guests : TTS_VOICES.elevenlabs;
+}
+// Which one reads a week, counted from its Monday, so everyone hears the same voice that week. The sample keeps the first.
+function podTurn(name) { const m = /^w-(\d{4}-\d{2}-\d{2})$/.exec(name); return m ? Math.round((Date.parse(m[1] + "T00:00:00Z") - Date.UTC(1970, 0, 5)) / (7 * 24 * 3600 * 1000)) : 0; }
+// ElevenLabs reads a script and the mp3 is put in the bucket. Returns null, or the Response to send when it failed.
+async function podVoice(env, request, script, folder, name) {
+  const voices = podVoices(env), turn = podTurn(name) % voices.length;
+  const spoken = ttsApply(script, await ttsSay(env, request));
+  let up;
+  // A voice ElevenLabs no longer has (400 or 404: nothing was read) hands the week to the next one.
+  for (let i = 0; i < voices.length; i++) {
+    try {
+      up = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voices[(turn + i) % voices.length])}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
+        body: JSON.stringify({ text: spoken, model_id: env.PODGLASS_TTS_MODEL || "eleven_multilingual_v2", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.min(1.2, Math.max(0.7, Number(env.PODGLASS_SPEED || 1) || 1)) } }) });
+    } catch (x) { return json(502, { error: PODGLASS_SAID.fail, code: "tts_unreachable" }); }
+    if (up.status !== 400 && up.status !== 404) break;
+  }
+  if (!up.ok) { let detail = ""; try { detail = (await up.text()).slice(0, 300); } catch (x) {}
+    return json(502, { error: PODGLASS_SAID.fail, code: "tts_failed", status: up.status, detail }); }
+  const put = await podStore(env, `object/podglass/${folder}/${name}.mp3`, { method: "POST", headers: { "content-type": "audio/mpeg", "x-upsert": "true" }, body: await up.arrayBuffer() }).catch(() => null);
+  if (!put || !put.ok) return json(502, { error: "The episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
+  return null;
+}
+const podSeconds = (script) => Math.round(String(script).split(/\s+/).length / PODGLASS_WPM * 60);
+const podRow = (e) => ({ period: e.period, title: e.title, summary: Array.isArray(e.summary) ? e.summary : [], seconds: e.seconds, at: e.created_at });
+// The sample's words as deployed, with the name its recording is kept under (a hash of the words).
+let _podSample = null;
+async function podSample(env, request) {
+  if (_podSample && Date.now() - _podSample.at < 5 * 60 * 1000) return _podSample.v;
+  let v = null;
+  try {
+    const r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(new URL("/data/podglass-sample.json", request.url))) : null;
+    const j = r && r.ok ? await r.json() : null;
+    const script = j && String(j.script || "").trim();
+    if (script && script.length >= PODGLASS_MIN_CHARS && script.length <= PODGLASS_MAX_CHARS) {
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script));
+      v = { title: String(j.title || "PodGlass"), summary: Array.isArray(j.summary) ? j.summary.map(String) : [], script, seconds: podSeconds(script), name: [...new Uint8Array(d)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("") };
+    }
+  } catch (e) {}
+  _podSample = { at: Date.now(), v };
+  return v;
+}
+async function handlePodglass(request, env) {
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (!accountsOn(env)) return json(503, { error: "Accounts aren't set up on this server.", code: "accounts_off" });
+  let body = {}; try { body = await request.json(); } catch (e) {}
+  const op = String(body.op || "list");
+  let user = null, authDown = false;
+  try { user = await authUser(request, env); } catch (e) { authDown = true; }
+  if (user && user.invalid) user = null;
+  if (op === "sample") {
+    const s = await podSample(env, request);
+    if (!s) return json(404, { error: PODGLASS_SAID.off, code: "pod_off" });
+    const ep = { period: "sample", title: s.title, summary: s.summary, seconds: s.seconds, script: s.script };
+    let audio = await podSigned(env, "sample", s.name);
+    if (!audio) {
+      // Not recorded yet (or its words changed): once, and only for someone signed in.
+      if (!user) return json(200, { episode: { ...ep, audio: null }, pending: true });
+      if (ttsProvider(env) !== "elevenlabs") return json(503, { error: PODGLASS_SAID.off, code: "pod_off" });
+      if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+      const failed = await podVoice(env, request, s.script, "sample", s.name);
+      if (failed) return failed;
+      audio = await podSigned(env, "sample", s.name);
+    }
+    return json(200, { episode: { ...ep, audio } });
+  }
+  if (authDown) return json(503, { error: "We couldn't reach your account. Check your connection and try again.", code: "auth_unavailable" });
+  if (!user) return json(401, { error: "Sign in to hear your PodGlass.", code: "auth_expired" });
+  const uid = encodeURIComponent(user.id);
+  if (op === "list") {
+    const r = await db(env, `podglass_episodes?user_id=eq.${uid}&select=period,title,summary,seconds,created_at&order=created_at.desc&limit=120`).catch(() => null);
+    if (!r || !r.ok) return json(502, { error: "We couldn't load your episodes just now.", code: "pod_unavailable" });
+    return json(200, { episodes: (await r.json()).map(podRow) });
+  }
+  const period = String(body.period || "");
+  if (!/^w-\d{4}-\d{2}-\d{2}$/.test(period)) return json(400, { error: "That isn't an episode.", code: "bad_period" });
+  const have = async () => { const r = await db(env, `podglass_episodes?user_id=eq.${uid}&period=eq.${period}&select=period,title,summary,script,seconds,created_at`); if (!r.ok) throw new Error("db"); return (await r.json())[0] || null; };
+  if (op === "get") {
+    let e; try { e = await have(); } catch (x) { return json(502, { error: "We couldn't load that episode just now.", code: "pod_unavailable" }); }
+    if (!e) return json(404, { error: "That episode isn't here.", code: "not_found" });
+    return json(200, { episode: { ...podRow(e), script: e.script, audio: await podSigned(env, user.id, period) } });
+  }
+  if (op !== "record") return json(400, { error: "Unknown request.", code: "bad_op" });
+  if (ttsProvider(env) !== "elevenlabs") return json(503, { error: PODGLASS_SAID.off, code: "pod_off" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  let e; try { e = await have(); } catch (x) { return json(502, { error: "We couldn't reach your episodes just now. Try again in a minute.", code: "pod_unavailable" }); }
+  if (e) return json(200, { episode: { ...podRow(e), script: e.script, audio: await podSigned(env, user.id, period) }, again: true });
+  if ((await tierOf(env, user.id)) !== "pro") return json(402, { error: PODGLASS_SAID.pro, code: "pro_required" });
+  if (!podPeriodOk(period)) return json(400, { error: "That week's episode has gone. This week's is ready to record.", code: "gone" });
+  const script = String(body.script || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  if (script.length < PODGLASS_MIN_CHARS || script.length > PODGLASS_MAX_CHARS) return json(400, { error: "That script can't be recorded.", code: "bad_script" });
+  const title = String(body.title || "Your PodGlass").slice(0, 120);
+  const summary = (Array.isArray(body.summary) ? body.summary : []).slice(0, 8).map((x) => String(x).slice(0, 160));
+  const failed = await podVoice(env, request, script, user.id, period);
+  if (failed) return failed;
+  const row = { user_id: user.id, period, title, summary, script, chars: script.length, seconds: podSeconds(script) };
+  const w = await db(env, "podglass_episodes?on_conflict=user_id,period", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(row) }).catch(() => null);
+  if (!w || !w.ok) return json(502, { error: "Your episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
+  const saved = (await w.json())[0] || { ...row, created_at: new Date().toISOString() };
+  return json(200, { episode: { ...podRow(saved), script, audio: await podSigned(env, user.id, period) } });
+}
+
 function originAllowed(origin) {
   if (!origin) return true; // no Origin header — native/webview clients; rate limiting is the backstop
   return ALLOWED_ORIGINS.includes(origin) || PREVIEW_ORIGIN_RE.test(origin) || VENUE_ORIGIN_RE.test(origin);
@@ -1789,7 +1944,7 @@ const FAIR_USE = {
    pilot is two people on one laptop: no sign-in, metered only by the per-IP limit. Add them here
    with TEAM_PRO once restaurants have accounts. */
 const TEAM_PRO = "Vinterest Teams needs a Pro account while it's in pilot.";
-const PRO_ONLY = { list_scan: "Wine list scanning is part of Vinterest Pro.", lcbo: "LCBO stock near you is part of Vinterest Pro." };
+const PRO_ONLY = { list_scan: "Wine list scanning is part of Vinterest Pro.", lcbo: "LCBO stock near you is part of Vinterest Pro.", podglass_script: "A weekly PodGlass about your own wines is part of Vinterest Pro." };
 /* Pro-only purposes any signed-in account may use anyway (metered by FAIR_USE.free). None: list
    scanning and LCBO stock need Pro, from a subscription or a promo code. */
 const OPEN_TO_SIGNED_IN = {};
@@ -2100,7 +2255,21 @@ function localHour(tz, now) {
 }
 const _day = 24 * 3600 * 1000;
 /* What this user should hear today, or null. Reads what the server already holds. */
-async function pushPlan(env, userId, now) {
+function localDay(tz, now) { // 0 Sunday … 6 Saturday, where they are
+  try { return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: tz || "Europe/London" }).format(new Date(now))); }
+  catch (e) { return new Date(now).getUTCDay(); }
+}
+/* Re-engagement (Carey, 26 Dec 2026), each from what the server already holds and each said once for
+   its key, inside the one-a-day, three-a-week limit:
+   - catchup: Sunday, the unrated bottles scanned since Thursday ("3 bottles from this weekend to rate");
+   - rate: a bottle they were drinking, a day on (as before);
+   - article: an unread Written for you piece on their shelf (New content);
+   - weekend: Thursday, Friday or Saturday with no scan that day, once a weekend: just snap the label,
+     catch up on Sunday;
+   - then the gap since their last scan, the longest first: taste at 30 days (their WineDNA in a
+     line), lapse at 14, quiz at 7 (five questions on the region they have most of; New content). */
+const PUSH_QUIZ_DAYS = 7, PUSH_TASTE_DAYS = 30, PUSH_WEEKEND_MIN_WINES = 3, PUSH_CATCHUP_DAYS = 4;
+async function pushPlan(env, userId, now, tz) {
   const uid = encodeURIComponent(userId);
   const get = async (path) => { const r = await db(env, path); return r.ok ? r.json() : []; };
   const sent = await get(`push_sent?user_id=eq.${uid}&sent_at=gte.${new Date(now - 30 * _day).toISOString()}&select=kind,key,sent_at`);
@@ -2118,12 +2287,24 @@ async function pushPlan(env, userId, now) {
   }
   const docs = await get(`user_docs?user_id=eq.${uid}&doc_key=eq.settings&select=data`);
   let prefs = {}; try { const raw = docs[0] && docs[0].data && docs[0].data.values && docs[0].data.values.vinterest_notify; prefs = typeof raw === "string" ? JSON.parse(raw) : (raw || {}); } catch (e2) {}
-  if (prefs && prefs.reminder === false) return null;
+  const remind = !(prefs && prefs.reminder === false), content = !(prefs && prefs.content === false);
+  if (!remind && !content) return null;
   const wines = await get(`wines?user_id=eq.${uid}&deleted_at=is.null&select=wine_key,data,rating,last_scanned&limit=1000`);
   const at = (w) => Date.parse(w.last_scanned || (w.data && w.data.scanned_at) || 0) || 0;
+  const rated = (w) => w.rating > 0 || (w.data && w.data.rating > 0);
+  // Bought to keep and not opened yet (Cellar.unopened in the app): never asked for its rating.
+  const corked = (w) => { const c = w.data && w.data.cellar; return !!(c && c.n > 0 && !c.opened && !rated(w)); };
+  const day = localDay(tz, now), week = new Date(now - ((day + 6) % 7) * _day).toISOString().slice(0, 10); // the week's Monday
+  const once = (kind, key) => !sent.some((x) => x.kind === kind && (key == null || x.key === key));
+  if (remind && day === 0 && once("catchup", week)) {
+    const recent = wines.filter((w) => !rated(w) && !corked(w) && now - at(w) <= PUSH_CATCHUP_DAYS * _day);
+    if (recent.length) return { kind: "catchup", keys: [week], title: recent.length === 1 ? "One bottle from this weekend to rate" : `${recent.length} bottles from this weekend to rate`,
+      body: "A minute now and your next match is sharper.", link: { screen: "mywines" } };
+  }
+  if (!remind) return content ? pushContent(env, uid, wines, sent, now, at, rated, get) : null;
   const waiting = wines.filter((w) => {
     const d = w.data || {};
-    return !(w.rating > 0 || d.rating > 0) && (d.scan_intent === "tasting" || d.scan_intent === "tasted" || d.bought === true)
+    return !(w.rating > 0 || d.rating > 0) && !corked(w) && (d.scan_intent === "tasting" || d.scan_intent === "tasted" || d.bought === true)
       && now - at(w) >= PUSH_RATE_AFTER_MS && !sent.some((s) => s.kind === "rate" && s.key === w.wine_key);
   }).sort((a, b) => at(b) - at(a));
   if (waiting.length) {
@@ -2133,11 +2314,44 @@ async function pushPlan(env, userId, now) {
       ? { kind: "rate", keys: [waiting[0].wine_key], title: `Rate the ${name}`, body: "Every rating sharpens your matches.", link: { wine: { name: d.name, vintage: d.vintage } } }
       : { kind: "rate", keys: waiting.map((w) => w.wine_key), title: `${waiting.length} bottles waiting for your rating`, body: "Every rating sharpens your matches.", link: { screen: "mywines" } };
   }
-  const last = Math.max(0, ...wines.map(at));
-  if (last && now - last >= PUSH_LAPSE_DAYS * _day && !sent.some((s) => s.kind === "lapse")) {
-    const days = Math.floor((now - last) / _day);
-    return { kind: "lapse", keys: [new Date(now).toISOString().slice(0, 10)], title: `${days} days since your last scan`, body: "The next bottle you open is a match waiting to be checked.", link: { screen: "camera" } };
+  if (content) { const a = await pushArticle(uid, sent, get); if (a) return a; }
+  const last = Math.max(0, ...wines.map(at)), gap = last ? now - last : 0;
+  if ([4, 5, 6].includes(day) && wines.length >= PUSH_WEEKEND_MIN_WINES && gap >= 18 * 3600 * 1000 && gap < PUSH_QUIZ_DAYS * _day && once("weekend", week)) {
+    return { kind: "weekend", keys: [week], title: "Opening something tonight?", body: "Just snap the label. No need to rate it now: catch up on Sunday.", link: { screen: "camera" } };
   }
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (gap >= PUSH_TASTE_DAYS * _day && once("taste")) {
+    const r = wines.filter(rated), avg = r.length ? Math.round(r.reduce((n, w) => n + (w.rating || w.data.rating), 0) / r.length) : 0;
+    if (r.length >= 3) return { kind: "taste", keys: [today], title: "Your taste, in one screen", body: `${r.length} wines rated, averaging ${avg}. See what they say about what to buy next.`, link: { screen: "profile" } };
+  }
+  if (gap >= PUSH_LAPSE_DAYS * _day && once("lapse")) {
+    const days = Math.floor(gap / _day);
+    return { kind: "lapse", keys: [today], title: `${days} days since your last scan`, body: "The next bottle you open is a match waiting to be checked.", link: { screen: "camera" } };
+  }
+  if (content && gap >= PUSH_QUIZ_DAYS * _day && gap < PUSH_LAPSE_DAYS * _day && once("quiz")) { const q = pushQuiz(wines, today); if (q) return q; }
+  return null;
+}
+/* An unread Written for you piece, from the progress they sync (the shelf's stubs and the read marks). */
+async function pushArticle(uid, sent, get) {
+  const docs = await get(`user_docs?user_id=eq.${uid}&doc_key=eq.progress&select=data`);
+  const vals = (docs[0] && docs[0].data && docs[0].data.values) || {};
+  let stubs = []; try { stubs = JSON.parse(vals.vinterest_gen_stubs || "[]") || []; } catch (e) {}
+  const s = stubs.find((x) => x && x.id && x.title && !vals[`vinterest_gen_article_${x.id}_done`] && !sent.some((p) => p.kind === "article" && p.key === String(x.id)));
+  if (!s || sent.some((p) => p.kind === "article")) return null; // one piece a month at most
+  return { kind: "article", keys: [String(s.id)], title: "Written for you", body: `${String(s.title).slice(0, 90).replace(/[.]$/, "")}${/[?!]$/.test(String(s.title)) ? " A" : ": a"} three-minute read from your own bottles.`, link: { screen: "learn" } };
+}
+/* Five questions on the region most of their bottles come from. */
+function pushQuiz(wines, today) {
+  const n = {}; for (const w of wines) { const r = w.data && w.data.region; if (r) n[r] = (n[r] || 0) + 1; }
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  if (!top || top[1] < 2) return null;
+  return { kind: "quiz", keys: [today], title: `How well do you know ${top[0]}?`, body: `${top[1]} of your bottles come from there. Five questions, two minutes.`, link: { screen: "learn" } };
+}
+/* Reminders off, New content on: only the pieces and the quiz. */
+async function pushContent(env, uid, wines, sent, now, at, rated, get) {
+  const a = await pushArticle(uid, sent, get); if (a) return a;
+  const last = Math.max(0, ...wines.map(at)), gap = last ? now - last : 0;
+  if (gap >= PUSH_QUIZ_DAYS * _day && !sent.some((p) => p.kind === "quiz")) return pushQuiz(wines, new Date(now).toISOString().slice(0, 10));
   return null;
 }
 /* Everyone whose local time is in the evening window gets at most one. dry: say what would go, send nothing. */
@@ -2152,7 +2366,7 @@ async function runPushJob(env, { now = Date.now(), dry = false, hour = PUSH_HOUR
   const users = all.slice(offset, offset + batch);
   const out = { users: all.length, sent: [], skipped: 0, errors: [], more: all.length > offset + batch, next: offset + batch };
   for (const u of users) {
-    const plan = await pushPlan(env, u, now);
+    const plan = await pushPlan(env, u, now, tzOf.get(u));
     if (!plan) { out.skipped++; continue; }
     if (dry) { out.sent.push({ user: u, kind: plan.kind, title: plan.title }); continue; }
     const o = await pushToUser(env, u, plan);
@@ -2317,7 +2531,7 @@ async function handleRevenueCat(request, env) {
    The auth user goes first: every table references auth.users on delete cascade, so if that fails
    nothing has changed and the app keeps its data. The row deletes after it are a second guarantee,
    so no table is ever left holding their rows if a cascade is missing. */
-const USER_TABLES = ["wines", "user_docs", "usage_counters", "entitlements", "push_devices", "push_sent", "gin_items"];
+const USER_TABLES = ["wines", "user_docs", "usage_counters", "entitlements", "push_devices", "push_sent", "podglass_episodes", "gin_items"];
 async function handleAccountDelete(request, env) {
   const origin = request.headers.get("origin");
   if (!originAllowed(origin)) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
@@ -2342,6 +2556,12 @@ async function handleAccountDelete(request, env) {
   catch (e) { r = null; }
   if (!r || (!r.ok && r.status !== 404)) return json(502, { error: "Your account couldn't be deleted just now. Nothing was removed. Try again in a minute.", code: "delete_failed" });
   await Promise.all(USER_TABLES.map((t) => db(env, `${t}?user_id=eq.${id}`, { method: "DELETE" }).catch(() => null)));
+  // Their PodGlass recordings (the rows went with the tables above; the audio is in storage).
+  try {
+    const l = await podStore(env, "object/list/podglass", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prefix: `${user.id}/`, limit: 1000 }) });
+    const files = l.ok ? (await l.json()).map((f) => `${user.id}/${f.name}`) : [];
+    if (files.length) await podStore(env, "object/podglass", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ prefixes: files }) });
+  } catch (e) {}
   // Ginterest shares these accounts (docs/ginterest.md "Accounts and sync"): their email comes off any gin they
   // confirmed for everyone, their scan counts stop being theirs, and its RevenueCat project forgets them too.
   const patch = (path, body) => db(env, path, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(body) }).catch(() => null);

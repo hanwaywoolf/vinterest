@@ -19,6 +19,15 @@ const ParkerScale = {
   DISLIKED:80,  // below "very good": average or worse
   /* A score's colour band: 'good' (loved, 90+), 'neutral' (80-89), 'bad' (below 80). */
   tone(score){ return score>=this.LOVED?'good':score>=this.DISLIKED?'neutral':'bad'; },
+  /* The fill of a rating's dot on Home and My Wines (Carey, 20 Dec 2026), white figures on it: green
+     from 80, deepening to its strongest at 100; yellow under 80, orange under 60, red under 50. */
+  // Every shade keeps white figures at 4.5:1 or better (the app's contrast rule), so the yellow is a deep gold.
+  FILL:{green80:[46,125,50],green100:[0,88,34],yellow:'#946F00',orange:'#C04A00',red:'#C62828'},
+  fill(score){
+    const F=this.FILL;
+    if(score>=80){ const t=Math.max(0,Math.min(1,(score-80)/20)), c=F.green80.map((v,i)=>Math.round(v+(F.green100[i]-v)*t)); return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); }
+    return score>=60?F.yellow:score>=50?F.orange:F.red;
+  },
   label(score){ if(!score) return ''; const b=this.BANDS.find(x=>score>=x.min); return b?b.label:''; }
 };
 
@@ -168,10 +177,50 @@ const WineDNA = {
      name ("Viña Ardanza Reserva 2016"), and the year has its own place beside it. Only the wine's own
      vintage comes out, so a year that is part of a name stays. Stored names aren't changed: they key
      the wine in sync. */
-  shownName(w){ const n=String(w&&w.name||'').trim(), v=w&&w.vintage; if(!v||!/^\d{4}$/.test(String(v))) return n;
+  /* Home's strip of their own numbers: bottles, how many rated and their average, the countries
+     they've drunk from, and (once TasteMatch.calibration is ready for the type they have most of)
+     how often the match landed within 5 points of the rating they gave. */
+  glance(allWines){
+    const ws=allWines||[], rated=ws.filter(w=>w.rating>0);
+    const countries=new Set(ws.map(w=>w.country).filter(Boolean)).size;
+    const counts={}; rated.forEach(w=>{ const t=this._t(w.type); if(t) counts[t]=(counts[t]||0)+1; });
+    const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+    let accuracy=null; try{ const c=top&&typeof TasteMatch!=='undefined'?TasteMatch.calibration(top[0],ws):null; if(c&&c.ready) accuracy=Math.round(c.near/c.n*100); }catch(e){}
+    return {bottles:ws.length,rated:rated.length,avg:rated.length?Math.round(this._mean(rated.map(w=>w.rating))):null,countries,accuracy};
+  },
+  // How long ago, in a few words, for Home's last bottle.
+  ago(when,now){ const t=Date.parse(when||''); if(!t) return ''; const d=Math.floor(((now||Date.now())-t)/86400000);
+    return d<=0?'today':d===1?'yesterday':d<7?`${d} days ago`:d<14?'last week':d<60?`${Math.floor(d/7)} weeks ago`:`${Math.floor(d/30)} months ago`; },
+  // A note in brackets is never part of a wine's name ("… Chardonnay (different vintage)", "(possibly)",
+  // "(vintage unclear)"): the label reader's second guess once carried one into a saved name. A real
+  // bracket (a cuvée, "(Magnum)") is kept.
+  NAME_NOTE:/\s*\((?=[^)]*\b(?:vintage|year|possibly|probably|likely|maybe|unsure|uncertain|unclear|unknown|not sure|alternative|or similar)\b)[^)]*\)/gi,
+  plainName(n){ const out=String(n||'').replace(this.NAME_NOTE,'').replace(/\s{2,}/g,' ').trim(); return out||String(n||'').trim(); },
+  /* A name said once (Carey, 28 Dec 2026: "Sassicaia Bolgheri Sassicaia" is just Sassicaia). The label
+     reader sometimes runs the wine's name and its appellation together. Two cases are put right: a
+     run of words said again straight after itself (two words or more, or one long one: Boga Boga is a real name), and the wine's own region or appellation inside
+     the name when what's left over is already said by that appellation (Sassicaia + Bolgheri
+     Sassicaia). A place that is the name's own (Chablis Premier Cru, Tignanello Toscana) stays, since
+     what's left would not be the wine. */
+  tidyName(n,w){
+    let out=String(n||'').replace(/\s{2,}/g,' ').trim(); if(!out) return out;
+    const fold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    // "X Y X Y" or "X X": the same run twice in a row.
+    const ws=out.split(' ');
+    for(let len=Math.floor(ws.length/2);len>=1;len--){ for(let i=0;i+2*len<=ws.length;i++){
+      if(ws.slice(i,i+len).map(fold).join(' ')===ws.slice(i+len,i+2*len).map(fold).join(' ')&&(len>1||ws[i].length>=6)){ ws.splice(i+len,len); len=Math.floor(ws.length/2)+1; break; } } }
+    out=ws.join(' ');
+    const places=[w&&w.appellation,w&&w.sub_region,w&&w.region].filter(x=>typeof x==='string'&&x.trim().split(/\s+/).length>=2);
+    for(const pl of places){ const at=fold(out).indexOf(fold(pl)); if(at<0) continue;
+      const rest=(out.slice(0,at)+' '+out.slice(at+pl.length)).replace(/\s{2,}/g,' ').replace(/^[\s,·-]+|[\s,·-]+$/g,'').trim();
+      const rw=fold(rest).split(/[^a-z0-9]+/).filter(x=>x.length>=4), pw=new Set(fold(pl).split(/[^a-z0-9]+/));
+      if(rest&&rw.length&&rw.every(x=>pw.has(x))){ out=rest; break; } }
+    return out||String(n||'').trim();
+  },
+  shownName(w){ const n=this.tidyName(this.plainName(w&&w.name),w), v=w&&w.vintage; if(!v||!/^\d{4}$/.test(String(v))) return n;
     const out=n.replace(new RegExp('(^|[\\s,(])'+v+'(?=[\\s,)]|$)'),'$1').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/[\s,]+$/,'').trim();
     return out||n; },
-  nameYear(w){ const n=String(w&&w.name||''), v=w&&w.vintage; return v&&!n.includes(String(v))?`${n} ${v}`:n; },
+  nameYear(w){ const n=this.tidyName(this.plainName(w&&w.name),w), v=w&&w.vintage; return v&&!n.includes(String(v))?`${n} ${v}`:n; },
   _list(xs){ return xs.length<2?(xs[0]||''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1]; },
   TIPS:{
     body:{high:'Fuller wines come from warmer places and riper grapes: look at Barossa, Napa, Priorat or Châteauneuf-du-Pape.',
@@ -204,6 +253,7 @@ const WineDNA = {
     'chenin':'Chenin Blanc','sauvignon':'Sauvignon Blanc','prosecco':'Glera','cabernet franc':'Cabernet Franc',
     'tai':'Friulano','tocai':'Friulano','tocai friulano':'Friulano','trebbiano abruzzese':'Trebbiano d\'Abruzzo',
     'muscat d\'alexandrie':'Muscat','muskateller':'Muscat','gelber muskateller':'Muscat','malvazija':'Malvasia','malvazija istarska':'Malvasia','malvasía':'Malvasia','malvasia':'Malvasia','malvasía aromática':'Malvasia','grecanico':'Garganega','grecanico dorato':'Garganega',
+    'turbiana':'Verdicchio','trebbiano di lugana':'Verdicchio','trebbiano di soave':'Verdicchio','catarratto bianco':'Catarratto','lucido':'Catarratto','schwarzriesling':'Pinot Meunier',
     'viura':'Macabeo','macabeu':'Macabeo','xarel-lo':'Xarel·lo','xarello':'Xarel·lo','xarel lo':'Xarel·lo','pansa blanca':'Xarel·lo','gouveio':'Godello',
     'trajadura':'Treixadura','merenzao':'Trousseau','bastardo':'Trousseau','insolia':'Inzolia','ansonica':'Inzolia','zibibbo':'Muscat','moscato bianco':'Muscat',
     'muscat blanc a petits grains':'Muscat','muscat blanc à petits grains':'Muscat','moscatel de alejandria':'Muscat','moscatel de alejandría':'Muscat','muscat of alexandria':'Muscat',
@@ -224,7 +274,7 @@ const WineDNA = {
   region(w){ return typeof Regions!=='undefined'?Regions.of(w):((w&&w.region)||null); },
   /* The one name a grape goes by everywhere (WineDNA, matching, unlocks, quizzes, articles, XP):
      label synonyms first ("Shiraz" is Syrah, "Pinot Gris" is Pinot Grigio), then the spelling
-     on the 50-grape Learn list, ignoring case and accents ("Gewurztraminer", "Albarino"), so a
+     on the Learn list, ignoring case and accents ("Gewurztraminer", "Albarino"), so a
      grape never shows under one name in WineDNA and another in Learn. */
   _fold(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); },
   _grapeMemo:new Map(),
@@ -266,7 +316,18 @@ const WineDNA = {
   /* Tasting notes read as one style everywhere: first letter capitalised ("Dried cherry and
      plum"), since Claude sometimes returns them all lower case. */
   capNotes(notes){ return (Array.isArray(notes)?notes:[]).map(n=>{ const t=String(n||'').trim(); return t?t.charAt(0).toUpperCase()+t.slice(1):t; }).filter(Boolean); },
+  /* The first wine list screen gave every wine picked from it the same four figures, whatever it was: a Riesling,
+     a Gavi and a peach wine all as full as each other. They were never a reading, so they are taken off wherever
+     a saved wine is read (WineDNA and the match go without) until its own screen asks for real ones
+     (ScanFlow.fillDetails). A label scan always gives the alcohol, so a red that really reads so is left alone. */
+  STAND_IN:{body:0.75,tannins:0.7,acidity:0.6,sweetness:0.1},
+  standIn(w){ return !!w&&Object.entries(this.STAND_IN).every(([k,v])=>w[k]===v)&&(!['red','orange','fortified'].includes(this._t(w.type))||!(w.abv>0)); },
   cleanWine(w){
+    // The label reader's best years belong to the vintage it read (ScanFlow.peak).
+    if(w&&w.peak&&typeof w.peak==='object'&&!w.peak.year&&+w.vintage>0) w={...w,peak:{...w.peak,year:+w.vintage}};
+    if(this.standIn(w)) w={...w,body:null,tannins:null,acidity:null,sweetness:null};
+    // A fresh reading never keeps a bracketed note in its name (a saved wine's stored name is left as it is: it keys the wine in sync; shownName hides the note).
+    if(w&&w.confidence&&typeof w.name==='string'){ const nm=this.tidyName(this.plainName(w.name),w); if(nm!==w.name) w={...w,name:nm}; }
     if(w&&Array.isArray(w.tasting_notes)&&w.tasting_notes.some(n=>typeof n==='string'&&/^\s*[a-z]/.test(n))) w={...w,tasting_notes:this.capNotes(w.tasting_notes)};
     if(!w||!Array.isArray(w.grapes)||!w.grapes.some(g=>/[,;/&+]|\b(or|and|blend|likely|probably|possibly|typically|usually|mostly)\b|\s[-–—]\s|:|\(|%/i.test(g||''))) return w;
     const c=this.cleanGrapes(w.grapes);
@@ -384,7 +445,12 @@ const WineDNA = {
     const price=lv.money&&B.price&&B.price.length>=2?`${lv.money.split(':')[0]}: ${B.price[0].name.toLowerCase()} averages ${B.price[0].avg}, ${B.price[B.price.length-1].name.toLowerCase()} ${B.price[B.price.length-1].avg}.`:lv.money;
     const age=lv.age?`${lv.age.split(':')[0]}${B.age&&B.age.length>=2?`: ${B.age[0].name.toLowerCase()} averages ${B.age[0].avg}, ${B.age[B.age.length-1].name.toLowerCase()} ${B.age[B.age.length-1].avg}.`:'.'}`:null;
     const where=say('Where',B.where,hi=>`You rate the ${L} you have at ${hi.name} highest`);
-    return {usual:lv.usual,n:lv.n,named,price,age,where};
+    // Each lift or drag as a finding, said in a few words (WineDNA's How we know reads as findings).
+    let up=0, down=0;
+    named.forEach(x=>{ x.title=x.lift>0?(up++===0?`${x.name} lifts you most`:`${x.name} lifts your ${L}`):(down++===0?`${x.name} holds you back`:`${x.name} drags too`); });
+    return {usual:lv.usual,n:lv.n,named,price,age,where,priceBands:(B.price||[]).map(b=>({name:b.name,avg:b.avg,n:b.count}))
+      // Cheapest first, as a price axis reads: "Under …", the bands between by their first figure, then "Over …".
+      .sort((a,b)=>{ const at=x=>/^under/i.test(x.name)?-1:/^over/i.test(x.name)?1e9:(parseFloat(String(x.name).replace(/[^0-9.]+/,''))||0); return at(a)-at(b); })};
   },
 
   /* What's thin: the one line saying what would sharpen this tab most, or null once it's strong.
@@ -402,7 +468,7 @@ const WineDNA = {
     const n=p.scored.length;
     const level=n>=12?'strong':n>=8?'good':n>=3?'early':'none';
     const next=level==='strong'?null:level==='good'?`Rate ${12-n} more to firm it up`:`Rate ${this.noun(p.typeKey,8-n)} more to unlock your preference signals`;
-    return {n,level,next,unscored:p.wines.length-n};
+    return {n,level,next,unscored:p.wines.filter(w=>!(w.rating>0)&&!(typeof Cellar!=='undefined'&&Cellar.unopened(w))).length};
   },
 
   /* What separates the wines they score highest from the rest, axis by axis: a correlation

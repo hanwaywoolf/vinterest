@@ -43,6 +43,7 @@ const WineHistory = {
   /* One entry from two: the newer one's filled-in fields win, the score is the higher one, the
      scan dates span both, and a "Save for later" doesn't override tasting it or scoring it. */
   _merge(a,b){
+    a=WineDNA.cleanWine(a); b=WineDNA.cleanWine(b); // stand-in style figures never win over real ones
     const filled=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null&&v!==''&&v!==0));
     const m={...b,...filled(a)};
     m.rating=Math.max(a.rating||0,b.rating||0);
@@ -53,6 +54,8 @@ const WineHistory = {
     if(a.scan_intent!==b.scan_intent&&[a.scan_intent,b.scan_intent].includes('checking')) m.scan_intent=a.scan_intent==='checking'?b.scan_intent:a.scan_intent;
     if(m.rating>0&&m.scan_intent==='checking') m.scan_intent='tasted';
     if(a.buy_again||b.buy_again) m.buy_again=true;
+    // How many are at home (Cellar): the count changed last, never the higher one, so a bottle opened stays opened.
+    if(a.cellar||b.cellar) m.cellar=((a.cellar||{}).at||0)>=((b.cellar||{}).at||0)?a.cellar||b.cellar:b.cellar||a.cellar;
     return m;
   },
   save(wines){ Store.setJSON(this.KEY, wines.slice(0,500)); },
@@ -74,6 +77,9 @@ const WineHistory = {
   _t(w){ return (w.type||'').toLowerCase().replace('é','e'); },
   same(a,b){
     if(!a||!b) return false;
+    // A bracketed note the label reader left in a name ("… (different vintage)") is never part of it (WineDNA.plainName).
+    // …nor is its own appellation run into it twice over (WineDNA.tidyName), so a rescan read as "Sassicaia" is the bottle saved as "Sassicaia Bolgheri Sassicaia".
+    { const na=WineDNA.tidyName(WineDNA.plainName(a.name),a), nb=WineDNA.tidyName(WineDNA.plainName(b.name),b); if(na!==a.name) a={...a,name:na}; if(nb!==b.name) b={...b,name:nb}; }
     const pa=this._tokens(a.producer), pb=this._tokens(b.producer);
     if(pa.size&&pb.size&&![...pa].some(t=>pb.has(t))){
       const sa=this._squash(a.producer), sb=this._squash(b.producer);
@@ -94,7 +100,8 @@ const WineHistory = {
     // drops it, but Reserva and Gran Reserva stay two wines.
     const na=this._nameTokens(a.name), nb=this._nameTokens(b.name);
     if(![...na].some(t=>nb.has(t))) return false;
-    const ctx=w=>this._tokens(w.name,w.producer,w.region,w.sub_region,w.country,w.grapes||[]);
+    // Its colour is part of what it is: "Whispering Angel" and a list's "Whispering Angel Rosé" are one wine.
+    const ctx=w=>this._tokens(w.name,w.producer,w.region,w.sub_region,w.country,w.type,w.grapes||[]);
     const ca=ctx(a), cb=ctx(b);
     const tierA=[...na].some(t=>this._TIER.has(t)), tierB=[...nb].some(t=>this._TIER.has(t));
     const ok=(from,to,tierOther)=>[...from].every(t=>to.has(t)||(this._TIER.has(t)&&!tierOther));
@@ -187,7 +194,7 @@ const WineHistory = {
     const wines=this.getAll();
     const age=w=>now-new Date(w.last_scanned||w.scanned_at||0).getTime();
     return {
-      toScore:wines.filter(w=>!(w.rating>0)&&((w.scan_intent==='tasting'||w.scan_intent==='tasted')||w.bought===true)),
+      toScore:wines.filter(w=>!(w.rating>0)&&!Cellar.unopened(w)&&((w.scan_intent==='tasting'||w.scan_intent==='tasted')||w.bought===true)),
       toAsk:wines.filter(w=>!(w.rating>0)&&w.scan_intent==='checking'&&w.bought==null&&age(w)>=3*3600*1000),
     };
   },

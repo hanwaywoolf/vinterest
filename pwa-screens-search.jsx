@@ -25,7 +25,7 @@ function WineSearchScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
   }
   const typeCol=w=>T.lift(_TYPE_COLORS[WineDNA._t(w.type).replace('é','e')]||C.cr);
   const sub={fontSize:13,fontWeight:700,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P};
-  const row={background:T.glass,border:`1px solid ${T.line}`,borderRadius:14,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,cursor:'pointer'};
+  const row={borderTop:`1px solid ${T.line}`,padding:'14px 0',display:'flex',alignItems:'center',gap:12,cursor:'pointer'};
   const years=picked?WineSearch.years(picked,WineSearch.yearOf(q)):null;
 
   return(
@@ -33,7 +33,7 @@ function WineSearchScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div style={{display:'flex',alignItems:'center',gap:12}}>
           <div role="button" aria-label="Back" onClick={picked?()=>setPicked(null):back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P}}>Search by name</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P}}>Search by name</div>
         </div>
         <form onSubmit={run} style={{display:'flex',gap:8,marginTop:12}}>
           <div style={{flex:1,minWidth:0,display:'flex',alignItems:'center',gap:8,padding:'10px 12px',borderRadius:12,border:`1.5px solid ${T.line}`,background:T.glass}}>

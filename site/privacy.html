@@ -18,7 +18,7 @@
 </div></header>
 <main class="doc"><div class="wrap">
 <h1>Privacy notice</h1>
-<p class="updated">Last updated 1 December 2026</p>
+<p class="updated">Last updated 29 December 2026</p>
 
 <p>Vinterest helps you learn what you like in wine. This notice says what we collect, why, who else handles it, and what you can do about it. It covers the Vinterest app for iPhone and Android and this website.</p>
 
@@ -38,16 +38,17 @@
 <p>Your scanned wines, ratings, notes, what you paid, where you had a wine, favourites, quiz answers, reading progress, XP and settings are stored on your device. Without an account, none of it reaches us. Deleting the app removes it.</p>
 
 <h2>If you sign in</h2>
-<p>Signing in is optional. You give your email address and we send a six-digit code to it. We keep your email address and a copy of your wines, XP, settings and learning progress, so a backup can restore them on a new phone. The copy is tied to your account and only your account can read it. If you used a promo code, we record that your account has Pro and until when.</p>
+<p>Signing in is optional. You give your email address and we send a six-digit code to it. We keep your email address and a copy of your wines, XP, settings and learning progress, so a backup can restore them on a new phone. The copy is tied to your account and only your account can read it. If you generate a PodGlass, we keep its recording and its words on your account so you can listen again. If you used a promo code, we record that your account has Pro and until when.</p>
 
 <h2>What is sent to an AI service</h2>
 <p>Parts of the app use Claude, an AI service from Anthropic, and requests to it go through our own server.</p>
 <ul>
 <li>When you scan a label or a wine list, the photo is sent to Claude to be read. We don't keep the photo and it isn't saved with your wines. What it reads (the wine's name, grapes, region and so on) is saved with the wine.</li>
 <li>When you ask Vinny a question, open an article written for you, or ask for a tasting summary, quiz or sommelier script, the request includes a short summary of your taste: your top grapes and regions, your ratings, recent bottles and what you usually spend. It doesn't include your name or email address.</li>
+<li>With Vinterest Pro, when you generate a PodGlass (a short audio episode about your week in wine), the request includes the bottles you scanned that week, your ratings, where you had them if you noted it, and the same summary of your taste. Claude writes the episode, and its words are then sent to ElevenLabs, a voice service, to be read aloud. Neither is sent your name or email address.</li>
 <li>To show a shop price, the name of a wine (never who you are) may be looked up on the web.</li>
 </ul>
-<p>Anthropic processes these requests to give us the answer. We don't use them to build a profile of you, and we keep no log of the content on our server.</p>
+<p>Anthropic processes these requests to give us the answer. We don't use them to build a profile of you, and we keep no log of the content on our server. The one thing we save is a PodGlass episode, on your account, so you can hear it again.</p>
 
 <h2>Where you are</h2>
 <p>You tell the app your country, and sometimes a province and a city, so it can show prices in your currency and the right shops. You type these in; the app doesn't read your phone's GPS location. Your choices are stored on your device, and in your backup if you sign in. The camera is used only while you scan, and the photo library only for a photo you choose.</p>
@@ -73,8 +74,9 @@
 <h2>Who else handles your data</h2>
 <ul>
 <li>Cloudflare hosts the website and our server, and provides the website analytics.</li>
-<li>Supabase stores account backups, the beta list and download-link requests.</li>
+<li>Supabase stores account backups, PodGlass episodes, the beta list and download-link requests.</li>
 <li>Anthropic processes label photos and questions, as described above.</li>
+<li>ElevenLabs reads the words of a PodGlass episode aloud, as described above.</li>
 <li>Awin and Skimlinks track clicks on partner shop links, as described above.</li>
 <li>Resend sends the beta confirmation email and the download-link email.</li>
 <li>RevenueCat records Vinterest Pro subscriptions bought in the app: your account's ID (never your email address), what you bought and when it renews or ends, so Pro follows your account.</li>

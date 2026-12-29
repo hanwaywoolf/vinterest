@@ -146,7 +146,7 @@ function VarietalScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
 
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
-      <div style={{background:T.dark?T.card:C.ink,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,flexShrink:0}}>
+      <div style={{background:T.dark?T.card:C.crDeep,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,flexShrink:0}}>
         <div onClick={back} style={{width:34,height:34,borderRadius:17,background:'rgba(255,255,255,0.1)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
           <Icon n="back" sz={16} col="#fff"/>
         </div>
@@ -359,15 +359,15 @@ function StyleExploreScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
   },[]);
 
 
-  const TYPE_COL={red:'#8B1A2F',white:'#B8963E',rose:'#C47A8A',sparkling:'#5E8FA8',orange:'#C1652B',dessert:'#8A5A2B',fortified:'#5C2A1E'};
-  const col=TYPE_COL[typeKey]||cr;
-  const section=(title,children)=>(
-    <div style={{padding:'12px 14px',borderRadius:12,background:T.glass,border:`1px solid ${T.line}`}}>
-      <div style={{fontSize:12,fontWeight:700,color:col,fontFamily:C.P,marginBottom:5,letterSpacing:'0.08em',textTransform:'uppercase'}}>{title}</div>
+  const col=T.lift((typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[typeKey])||C.cr);
+  const cap={fontSize:12,fontWeight:600,letterSpacing:'0.1em',textTransform:'uppercase',fontFamily:C.P};
+  const section=(title,children,testid)=>(
+    <div data-testid={testid} style={{padding:'18px 0',borderTop:`1px solid ${T.line}`}}>
+      <div style={{...cap,color:col,marginBottom:8}}>{title}</div>
       {children}
     </div>
   );
-  const body=t=><div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{t}</div>;
+  const body=t=><div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.6}}>{t}</div>;
   const TIER={value:'Value','mid-range':'Your usual','step-up':'Step up',splurge:'Splurge'};
 
   if(!style) return(
@@ -376,86 +376,125 @@ function StyleExploreScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
       <Btn primary onClick={()=>nav('profile')}>Go to WineDNA</Btn>
     </div>
   );
+  const noun=(WineDNA.NOUNS[typeKey]||['wine','wines'])[1], ex=fit.ex;
+  const AXN={body:'Body',tannins:'Tannins',acidity:'Acidity',sweetness:'Sweetness',bubbles:'Bubbles',texture:'Texture'};
+  const stepOf=(k,v)=>{ try{ return WineDNA.STEPS[k][WineDNA.stepAt(v)]; }catch(e){ return ''; } };
+  // What carries over from the wines they love, and what's new: the whole case for the style.
+  const same=[fit.shares&&`${fit.shares.replace(/^(a |an )/,'').replace(/^./,c=>c.toUpperCase())}, like the ${noun} you rate best`, fit.bridge&&`Close to ${fit.bridge}, which you already choose`].filter(Boolean);
+  const fresh=[style.adds&&style.adds.replace(/^(a |an )/,'').replace(/^./,c=>c.toUpperCase()), `${style.region}, ${style.country}`, style.grapes.length&&`${style.grapes.join(' and ')}`].filter(Boolean);
 
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
-      <div style={{background:col,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,flexShrink:0}}>
-        <div onClick={back} style={{width:34,height:34,borderRadius:17,background:'rgba(255,255,255,0.2)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
-          <Icon n="back" sz={16} col="#fff"/>
+      <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(col,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
+        <div onClick={back} role="button" aria-label="Back" style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+          <Icon n="back" sz={16} col={T.ink}/>
         </div>
-        <div style={{flex:1}}>
-          <div style={{fontSize:19,fontWeight:700,color:'#fff',fontFamily:C.P,lineHeight:1.2}}>{style.name}</div>
-          <div style={{fontSize:14,color:'rgba(255,255,255,0.75)',fontFamily:C.P}}>{style.region} · {style.country} · {style.grapes.join(', ')}</div>
-        </div>
-        <Icon n="compass" sz={20} col="rgba(255,255,255,0.35)"/>
+        <div style={{flex:1,fontSize:15,color:T.mid,fontFamily:C.P,fontWeight:500}}>Recommended next for you</div>
+        <Icon n="compass" sz={18} col={T.mid}/>
       </div>
 
       <div style={{flex:1,overflowY:'auto'}}>
-        <div style={{padding:'14px 16px',display:'flex',flexDirection:'column',gap:10}}>
-          <div style={{padding:'12px 14px',borderRadius:12,background:col+'10',border:`1px solid ${col}25`}}>
-            <div style={{fontSize:12,fontWeight:700,color:col,fontFamily:C.P,marginBottom:5,letterSpacing:'0.08em',textTransform:'uppercase'}}>Why it's next for you</div>
-            {body(fit.why)}
+        <div data-rise="" style={{padding:'20px 20px 16px',display:'flex',flexDirection:'column'}}>
+          {/* Because you love this, you'd like that: their bottle, then the style it leads to. */}
+          <div data-testid="explore-bridge">
+            <div style={{...cap,color:T.mid}}>{ex?'Because you love':`From your ${noun}`}</div>
+            {ex?<div role="button" onClick={()=>{ Handoff.openWine({demo:false,source:'history',wine:ex}); nav('identified'); }} style={{display:'flex',alignItems:'center',gap:12,marginTop:10,cursor:'pointer'}}>
+              <RatingDot n={ex.rating} size={44}/>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{WineDNA.nameYear(ex)}</div>
+                <div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:2}}>{[WineDNA.region(ex)||ex.region,fit.sharedKey&&stepOf(fit.sharedKey,ex[fit.sharedKey])&&`${stepOf(fit.sharedKey,ex[fit.sharedKey])} ${AXN[fit.sharedKey].toLowerCase()}`].filter(Boolean).join(' · ')}</div>
+              </div>
+            </div>:<div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,marginTop:8}}>The {noun} you rate best</div>}
+            <div aria-hidden="true" style={{display:'flex',alignItems:'center',gap:10,margin:'14px 0 12px 21px'}}>
+              <span style={{width:1,height:30,background:col}}/>
+              <span style={{...cap,color:col}}>You'd like</span>
+            </div>
+            <div style={{display:'flex',alignItems:'flex-start',gap:12}}>
+              <Flag country={style.country} size={26} style={{marginTop:8}}/>
+              <div style={{flex:1,minWidth:0}}>
+                <h1 style={{margin:0,fontSize:'40px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.05,letterSpacing:'-0.02em'}}>{style.name}</h1>
+                <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:8}}>{style.region} · {style.country} · {style.grapes.join(', ')}</div>
+              </div>
+            </div>
           </div>
+
+          <div style={{marginTop:20}}>
+          {section("Why it's next for you",<>
+            {body(fit.why)}
+            <div data-testid="explore-same-new" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginTop:16}}>
+              <div style={{borderLeft:`2px solid ${T.green}`,paddingLeft:12}}>
+                <div style={{...cap,color:T.green,marginBottom:6}}>What carries over</div>
+                {(same.length?same:['The style you already choose']).map((x,k)=><div key={k} style={{fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.4,marginTop:k?8:0}}>{x}</div>)}
+              </div>
+              <div style={{borderLeft:`2px solid ${col}`,paddingLeft:12}}>
+                <div style={{...cap,color:col,marginBottom:6}}>What's new</div>
+                {fresh.map((x,k)=><div key={k} style={{fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.4,marginTop:k?8:0}}>{x}</div>)}
+              </div>
+            </div>
+          </>)}
+
+          {/* The style beside the wines they rate best, trait by trait: the same meters as WineDNA. */}
+          {fit.side&&fit.side.length>0&&section('Side by side',<>
+            <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginBottom:6}}>The meter is {style.name}. The tick is where the {noun} you rate best sit.</div>
+            {fit.side.map((a,k)=>{ const d=Math.abs(a.it-a.you), word=d<0.12?'About the same as yours':a.it>a.you?`More than you usually choose`:'Less than you usually choose';
+              return <div key={a.k} data-testid="explore-trait" style={{padding:'12px 0',borderTop:k?`1px solid ${T.line}`:'none'}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10,marginBottom:6}}>
+                  <span style={{...cap,color:col}}>{AXN[a.k]||a.k}</span>
+                  <span style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P}}>{stepOf(a.k,a.it)}</span>
+                </div>
+                <_DnaScale axis={a.k} v={a.it} col={col} T={T} step={WineDNA.stepAt(a.it)} mark={a.you}/>
+                <div style={{fontSize:14,color:d<0.12?T.green:T.mid,fontFamily:C.P,marginTop:4}}>{word}</div>
+              </div>; })}
+          </>,'explore-side')}
+
           {section('What it tastes like',body(style.learn.taste))}
           {section('Why it tastes that way',body(style.learn.why))}
           {section('How to spot it',body(style.learn.label))}
-          {section('What to ask for',(
-            <div style={{display:'flex',alignItems:'flex-start',gap:10}}>
-              <div style={{flex:1,fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.6,fontStyle:'italic'}}>"{style.learn.ask}"</div>
-              <span onClick={()=>{try{navigator.clipboard.writeText(style.learn.ask);setCopied(true);setTimeout(()=>setCopied(false),2000);}catch(e){}}}
-                style={{fontSize:13,fontWeight:600,color:col,fontFamily:C.P,cursor:'pointer',flexShrink:0}}>{copied?'Copied':'Copy'}</span>
-            </div>
-          ))}
+          {section('What to ask for',<>
+            <div aria-hidden="true" style={{fontSize:'44px',fontWeight:200,color:col,fontFamily:C.P,lineHeight:0.7,height:22}}>“</div>
+            <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.4}}>{style.learn.ask}</div>
+            <div style={{marginTop:12}}><Btn small onClick={()=>{try{navigator.clipboard.writeText(style.learn.ask);setCopied(true);setTimeout(()=>setCopied(false),2000);}catch(e){}}}>{copied?'Copied':'Copy'}</Btn></div>
+          </>)}
 
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginTop:6}}>
-            <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Bottles to try</div>
-            {budget&&<span style={{fontSize:13,color:T.amber,fontFamily:C.P,fontWeight:600}}>Your usual: {budget}</span>}
-          </div>
-          {loading&&(
-            <div style={{display:'flex',alignItems:'center',gap:10,padding:'10px 2px'}}>
-              <div style={{width:16,height:16,borderRadius:8,border:`2px solid ${col}30`,borderTopColor:col,animation:'storySpin .8s linear infinite'}}/>
-              <span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>Finding bottles you can buy in {rc.label}…</span>
-            </div>
-          )}
-          {bottles&&bottles.map((wine,i)=>(
-            <Card key={i} style={{padding:14}}>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8,marginBottom:6}}>
-                <div style={{flex:1}}>
-                  {TIER[wine.tier]&&<div style={{fontSize:12,fontWeight:700,color:col,fontFamily:C.P,letterSpacing:'0.05em',textTransform:'uppercase',marginBottom:3}}>{TIER[wine.tier]}</div>}
-                  <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.2}}>{WineDNA.shownName(wine)}</div>
-                  {wine.producer&&!wine.name.includes(wine.producer)&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P}}>{wine.producer}</div>}
-                </div>
-                {wine.price_local>0&&(
-                  <div style={{flexShrink:0,textAlign:'right'}}>
-                    <div style={{fontSize:19,fontWeight:800,color:col,fontFamily:C.P,lineHeight:1}}>{rc.base}{Math.round(wine.price_local)}</div>
-                    <div style={{fontSize:10,fontWeight:700,color:col+'99',fontFamily:C.P,marginTop:2}}>{rc.code} · est.</div>
+          {section('Bottles to try',<>
+            {budget&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginBottom:4}}>Picked around your usual spend, {budget}.</div>}
+            {loading&&<WritingWait compact title={`Finding bottles you can buy in ${rc.label}…`} wine={null} col={col}/>}
+            {bottles&&bottles.map((wine,i)=>(
+              <div key={i} data-testid="explore-bottle" style={{padding:'14px 0',borderTop:i?`1px solid ${T.line}`:'none'}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12}}>
+                  <div style={{flex:1,minWidth:0}}>
+                    {TIER[wine.tier]&&<div style={{...cap,color:col,marginBottom:4}}>{TIER[wine.tier]}</div>}
+                    <div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{WineDNA.shownName(wine)}</div>
+                    {wine.producer&&!wine.name.includes(wine.producer)&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:2}}>{wine.producer}</div>}
                   </div>
-                )}
+                  {wine.price_local>0&&(
+                    <div style={{flexShrink:0,textAlign:'right'}}>
+                      <div style={{fontSize:'26px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1}}>{rc.base}{Math.round(wine.price_local)}</div>
+                      <div style={{...cap,color:T.mid,marginTop:4}}>{rc.code} · est.</div>
+                    </div>
+                  )}
+                </div>
+                {wine.why&&<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55,margin:'8px 0 10px'}}>{wine.why}</div>}
+                <Btn small onClick={()=>FindOnline.open(wine,'explore')}>{FindOnline.label(wine)}</Btn>
               </div>
-              {wine.why&&<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.55,marginBottom:10}}>{wine.why}</div>}
-              <Btn small full onClick={()=>FindOnline.open(wine,'explore')}>{FindOnline.label(wine)}</Btn>
-            </Card>
-          ))}
-          {bottles&&bottles.length>0&&<ShopDisclosure style={{padding:'0 4px'}}/>}
-          {bottles&&bottles.length===0&&(
-            <Card style={{padding:14}}>
-              <span style={{fontSize:15,color:T.mid,fontFamily:C.P}}>Couldn't load bottle suggestions right now. The label tips above are enough to find one in a shop or on a wine list.</span>
-            </Card>
-          )}
+            ))}
+            {bottles&&bottles.length>0&&<ShopDisclosure style={{padding:'6px 0 0'}}/>}
+            {bottles&&bottles.length===0&&<div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>Couldn't load bottle suggestions right now. The label tips above are enough to find one in a shop or on a wine list.</div>}
+          </>)}
 
-          <Card style={{padding:14,background:T.soft,border:`1px solid ${T.line}`}}>
-            <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P,marginBottom:4}}>Found one? Scan it</div>
-            <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.55,marginBottom:10}}>Scan and rate it and it'll move to "Already explored" on your WineDNA, and your next suggestions will learn from what you thought.</div>
-            <Btn primary full style={{background:col}} onClick={()=>nav('camera')}>Scan a bottle</Btn>
-          </Card>
+          {section('Found one? Scan it',<>
+            <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.55,marginBottom:12}}>Scan and rate it and it'll move to "Already explored" on your WineDNA, and your next suggestions will learn from what you thought.</div>
+            <Btn primary onClick={()=>nav('camera')}>Scan a bottle</Btn>
+          </>)}
 
-          <Card style={{padding:14,background:inLearn?T.greenBg:T.soft,border:`1px solid ${inLearn?T.green+'40':T.line}`}}>
-            <div style={{fontSize:15,fontWeight:700,color:inLearn?T.green:T.ink,fontFamily:C.P,marginBottom:4}}>{inLearn?'✓ On your Learn shelf':'Read up before you buy'}</div>
-            <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.55,marginBottom:inLearn?0:10}}>
-              {inLearn?`"Explore Next: ${style.name}" is waiting on your Learn tab.`:`Add a short article on ${style.name} to your Learn tab: the story behind it, what to eat with it, and how to order it.`}
+          <div style={{padding:'18px 0',borderTop:`1px solid ${T.line}`,borderLeft:inLearn?`3px solid ${T.green}`:'none',paddingLeft:inLearn?14:0}}>
+            <div style={{...cap,color:inLearn?T.green:col,marginBottom:8}}>{inLearn?'✓ On your Learn shelf':'Read up before you buy'}</div>
+            <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.55,marginBottom:inLearn?0:12}}>
+              {inLearn?`Your article on ${style.name} is waiting on your Learn tab.`:`Add a short article on ${style.name} to your Learn tab: the story behind it, what to eat with it, and how to order it.`}
             </div>
-            {!inLearn&&<Btn full onClick={()=>{ExploreNext.addToLearn(style.id);setInLearn(true);}}>Add to Learn</Btn>}
-          </Card>
+            {!inLearn&&<Btn onClick={()=>{ExploreNext.addToLearn(style.id);setInLearn(true);}}>Add to Learn</Btn>}
+          </div>
+          </div>
           <div style={{height:8}}/>
         </div>
       </div>

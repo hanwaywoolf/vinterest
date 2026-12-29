@@ -61,24 +61,46 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
   const [listCurrency,setListCurrency]=React.useState(homeCurrency);
   const [currPickerOpen,setCurrPickerOpen]=React.useState(false);
 
-  React.useEffect(()=>{
-    // No explicit width/height — forcing a portrait resolution can push some
-    // phones' camera stacks into a cropped/digitally-zoomed capture mode.
-    // Native resolution + CSS object-fit:cover handles framing instead.
-    navigator.mediaDevices?.getUserMedia({video:{facingMode:'environment'}})
-      .then(s=>{
+  const modeRef=React.useRef(mode); modeRef.current=mode;
+  // The lens for what's being scanned (ScanFlow.cameraZoom): the main one for a label, pulled back for a page or a shelf.
+  function applyZoom(m){
+    const track=streamRef.current&&streamRef.current.getVideoTracks()[0]; if(!track) return;
+    let caps=null; try{ caps=track.getCapabilities?track.getCapabilities():null; }catch(e){}
+    const zoom=ScanFlow.cameraZoom(caps,track.label,m);
+    if(zoom!=null) track.applyConstraints({advanced:[{zoom}]}).catch(()=>{});
+  }
+  function startCam(){
+    // ScanFlow.CAMERA asks for the sensor's own 4:3 shape at a size small print survives; never a
+    // portrait size, which can push some phones into a cropped, digitally-zoomed mode.
+    if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop());
+    setCamErr(false);
+    const p=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({video:ScanFlow.CAMERA}):Promise.reject(new Error('no camera'));
+    p.then(s=>{
         streamRef.current=s; if(videoRef.current) videoRef.current.srcObject=s; setCamLive(true);
         // Start on the main 1x lens (ScanFlow.cameraZoom): some Android phones open on a 2x
         // telephoto, and an iPhone with an ultra-wide counts that as its widest zoom.
-        const track=s.getVideoTracks()[0];
-        let caps=null; try{ caps=track&&track.getCapabilities?track.getCapabilities():null; }catch(e){}
-        const zoom=ScanFlow.cameraZoom(caps,track&&track.label);
-        if(zoom!=null) track.applyConstraints({advanced:[{zoom}]}).catch(()=>{});
+        applyZoom(modeRef.current);
         checkTorch();
       })
       .catch(()=>setCamErr(true));
-    return ()=>{ if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop()); };
-  },[]);
+  }
+  React.useEffect(()=>{ startCam(); return ()=>{ if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop()); }; },[]);
+  React.useEffect(()=>{ applyZoom(mode); },[mode]);
+  /* A label, page or shelf that couldn't be read stays here (Carey, 28 Dec 2026: the results screen's Try
+     Again left people stuck with no way out): what went wrong, Try again (the camera, in the same
+     mode), a photo from the gallery instead, or Close. Refusals with their own next step (sign in,
+     Pro, a limit) still go to the results screen, which says so. */
+  const [fail,setFail]=React.useState(null);
+  function readFailed(e,kind){
+    const net=/reach the wine-ID service|network|fetch/i.test((e&&e.message)||'');
+    setFail(e&&(e.code||e.status)&&e.message&&!net?{title:'The scan didn’t go through',body:e.message} // the Worker's own words, never blamed on the photo
+      :net?{title:'Couldn’t reach Vinterest',body:'Check your connection, then try again.'}
+      :kind==='shelf'?{title:'No labels could be read',body:'Move closer, so each label fills more of the photo, and keep the bottles facing you.'}
+      :kind==='label'?{title:'No label detected',body:'Point the camera straight at the front label, move in until it fills the frame, and hold steady. Glare on the glass hides it, so tilt the bottle a little.',search:true}
+      :{title:'List not detected',body:'Fill the frame with one page, hold the phone flat over it and keep it steady. A long list reads best a page at a time.'});
+    setPhase('failed');
+  }
+  function retryScan(){ setFail(null); setCapturedImg(null); setCamLive(false); setPhase('viewfinder'); startCam(); }
 
 
 
@@ -134,6 +156,21 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
      and a ring shows the tap either way. */
   const frameRef=React.useRef(null);
   const [focusAt,setFocusAt]=React.useState(null);
+  /* A page is framed as the phone's own camera would show it (Carey, 29 Dec 2026: fitting a list was hard
+     here and easy in the camera app): in List the whole picture shows, scaled into the space, and all
+     of it is read. The other modes fill the screen and read what's inside the frame. */
+  const stageRef=React.useRef(null), spaceRef=React.useRef(null);
+  const [shape,setShape]=React.useState(3/4); // the picture's width over its height
+  const [page,setPage]=React.useState(null);  // where it sits on the screen, in List
+  React.useLayoutEffect(()=>{
+    const box=spaceRef.current, stage=stageRef.current;
+    if(mode!=='list'||phase!=='viewfinder'||!box||!stage){ setPage(null); return; }
+    const fit=()=>{ const b=box.getBoundingClientRect(), s=stage.getBoundingClientRect(), {w,h}=ScanFlow.pageFit(b.width,b.height,shape); if(!w) return;
+      const n={left:Math.round(b.left-s.left+(b.width-w)/2),top:Math.round(b.top-s.top+(b.height-h)/2),width:w,height:h};
+      setPage(o=>o&&['left','top','width','height'].every(k=>o[k]===n[k])?o:n); };
+    fit(); const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(fit):null; if(ro){ ro.observe(box); ro.observe(stage); } return ()=>ro&&ro.disconnect();
+  },[mode,shape,phase]);
+  const noteShape=()=>{ const v=videoRef.current; if(v&&v.videoWidth&&v.videoHeight) setShape(v.videoWidth/v.videoHeight); };
   function tapFocus(e){
     const v=videoRef.current, track=streamRef.current&&streamRef.current.getVideoTracks()[0];
     if(!v||!track||!v.videoWidth) return;
@@ -152,7 +189,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
         {type:'text',text:ScanFlow.labelPrompt()}
       ]}]});
       const wine=WineDNA.cleanWine(JSON.parse(text.replace(/```json|```/g,'').trim()));
-      if(wine.error==='no_wine_label') throw new Error('no_wine_label');
+      if(wine.error||!String(wine.name||'').trim()) throw new Error('no_wine_label');
       // The year has its own place: a name read as "Viña Ardanza Reserva 2016" is saved without it.
       if(wine.name&&wine.vintage) wine.name=WineDNA.shownName(wine);
       Handoff.openWine({demo:false,wine,confidence:0.95});
@@ -164,9 +201,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
       if(onboarding){ onComplete(null); return; }
       // The server counted this month's scans as used (another phone, a reinstall): say so, not "try again".
       if(e&&e.code==='scan_limit'){ Entitlement.noteScanLimit(); if(showPro) showPro('scan-limit'); back(); return; }
-      Handoff.openWine({demo:true,reason:e.message});
-      nav('identified');
-      return;
+      readFailed(e,'label'); return;
     }
     nav('identified');
   }
@@ -187,12 +222,13 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
       const raw=data.wines||data.wine_list||data.results||[];
       const wines=raw.map(w=>({
         name:w.name||w.n||'Unknown',
+        producer:String(w.producer||w.pr||'').trim(),
         type:w.type||w.t||'red',
         region:w.region||w.r||'',
         country:w.country||w.c||'',
         vintage:w.vintage||w.v||null,
         price:w.price||w.p||'',
-        grape:w.grape||w.g||'',
+        ...ScanFlow.listGrapes(w.grape||w.g),
         style:w.style||w.s||''
       }));
       if(!wines.length) throw new Error('no_wines_found');
@@ -200,8 +236,10 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
     }catch(e){
       // Keep why it failed: the Worker's own words for "needs Pro / sign in" or a limit, so the
       // results screen never blames the photo for something the photo didn't do.
+      if(!(e&&(e.code||e.status||e.signIn))){ readFailed(e,'list'); return; }
       Handoff.wineList.set({demo:true,reason:e.message,code:e.code||null,status:e.status||null,signIn:!!e.signIn});
-    }finally{ nav('winelist'); }
+    }
+    nav('winelist');
   }
 
   /* A shelf: one photo of many bottles, each read from its label and matched like a list entry. It
@@ -220,6 +258,7 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
       Handoff.wineList.set({demo:false,shelf:true,wines:res.wines,unread:res.unread,currency:homeCurrency});
     }catch(e){
       if(e&&e.code==='shelf_limit'){ Entitlement.noteShelfLimit(); if(showPro) showPro('shelf-scan'); back(); return; }
+      if(!(e&&(e.code||e.status||e.signIn))){ readFailed(e,'shelf'); return; }
       Handoff.wineList.set({demo:true,shelf:true,reason:e.message,code:e.code||null,status:e.status||null,signIn:!!e.signIn});
     }
     nav('winelist');
@@ -238,6 +277,28 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
     // used to jump straight to Profile, which read as the camera crashing.
     if(needs==='signin'){ setListAsk(true); return; }
     if(showPro) showPro('wine-list');
+  }
+
+  if(phase==='failed'&&fail){
+    const hair={padding:'14px 22px',border:'1px solid rgba(255,255,255,0.55)',color:'#fff',fontSize:13,fontWeight:600,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:C.P,cursor:'pointer',textAlign:'center'};
+    return(
+      <div data-testid="scan-failed" style={{flex:1,background:'#0A0A0A',display:'flex',flexDirection:'column',justifyContent:'center',gap:22,padding:'calc(env(safe-area-inset-top) + 64px) 28px calc(env(safe-area-inset-bottom) + 28px)',position:'relative',overflowY:'auto'}}>
+        <div role="button" aria-label="Close" data-testid="scan-failed-close" onClick={()=>{ if(back) back(); else nav('home'); }} style={{position:'absolute',top:'calc(env(safe-area-inset-top) + 12px)',left:20,width:38,height:38,borderRadius:19,background:'rgba(255,255,255,0.08)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+          <Icon n="back" sz={18} col="#fff"/>
+        </div>
+        {capturedImg&&<img src={capturedImg} alt="" style={{display:'block',alignSelf:'center',maxWidth:'60%',maxHeight:'34%',minHeight:0,objectFit:'contain',opacity:0.55,border:'1px solid rgba(255,255,255,0.25)'}}/>}
+        <div>
+          <div style={{fontSize:'30px',fontWeight:200,color:'#fff',fontFamily:C.P,lineHeight:1.15}}>{fail.title}</div>
+          <div style={{fontSize:16,color:'rgba(255,255,255,0.65)',fontFamily:C.P,lineHeight:1.5,marginTop:10}}>{fail.body}</div>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:10}}>
+          <div role="button" data-testid="scan-retry" onClick={retryScan} style={{...hair,background:_SCAN_PINK,borderColor:_SCAN_PINK,color:'#1a0a0e'}}>Try Again</div>
+          <div role="button" data-testid="scan-failed-photo" onClick={()=>{ retryScan(); setTimeout(()=>{ if(fileRef.current) fileRef.current.click(); },60); }} style={hair}>Choose a photo instead</div>
+          {fail.search&&<div role="button" data-testid="scan-failed-search" onClick={()=>nav('search')} style={hair}>Search by name</div>}
+          <div role="button" onClick={()=>nav('home')} style={{...hair,border:'none',color:'rgba(255,255,255,0.6)'}}>Close</div>
+        </div>
+      </div>
+    );
   }
 
   // ── Processing state ──
@@ -262,14 +323,14 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
 
   // ── Viewfinder state ──
   return(
-    <div style={{flex:1,display:'flex',flexDirection:'column',background:'#0A0A0A',position:'relative',overflow:'hidden'}}>
+    <div ref={stageRef} style={{flex:1,display:'flex',flexDirection:'column',background:'#0A0A0A',position:'relative',overflow:'hidden'}}>
       {/* Camera feed. Android's WebView draws a big grey play button over any video element that
           hasn't started, whatever its opacity or poster, and it showed behind the camera
           permission prompt. So the video element only exists once the camera has started (after
           permission); it picks up the stream as it mounts, and fades in on its first frame. */}
       {!camErr?(camLive&&
-        <video ref={el=>{ videoRef.current=el; if(el&&streamRef.current&&el.srcObject!==streamRef.current) el.srcObject=streamRef.current; }} autoPlay playsInline muted poster={_BLANK_POSTER} onPlaying={()=>{ setVideoLive(true); checkTorch(); }} onLoadedData={()=>setVideoLive(true)}
-          style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:videoLive?.88:0,transition:'opacity .2s'}}/>
+        <video ref={el=>{ videoRef.current=el; if(el&&streamRef.current&&el.srcObject!==streamRef.current) el.srcObject=streamRef.current; }} autoPlay playsInline muted poster={_BLANK_POSTER} onPlaying={()=>{ setVideoLive(true); checkTorch(); }} onLoadedMetadata={noteShape} onResize={noteShape} onLoadedData={()=>{ noteShape(); setVideoLive(true); }}
+          style={{position:'absolute',...(page||{inset:0,width:'100%',height:'100%'}),objectFit:'cover',opacity:videoLive?.88:0,transition:'opacity .2s'}}/>
       ):(
         <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,#1a1a1a,#2d1b2e)',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:8}}>
           <Icon n="camera" sz={42} col="rgba(255,255,255,0.18)"/>
@@ -297,12 +358,12 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
       {/* Both modes fill the space between the top bar and the controls (minHeight 0 lets it shrink):
           a list frame sized from the width (2:3) was taller than that space on tall phones and pushed
           the shutter off the bottom of the screen. */}
-      <div style={{flex:1,minHeight:0,position:'relative',zIndex:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div ref={spaceRef} style={{flex:1,minHeight:0,position:'relative',zIndex:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
         {/* The frame takes the shape of what's being scanned (squarer for a label, wide for a shelf,
             tall for a page), smaller than the space so the four modes under it are read at a glance. Plain
             width and height, changed at once: animating the frame's size (it carries the 2000px dim
             around it, over live video) crashed the page on a phone when List was tapped. */}
-        <div ref={frameRef} data-testid="scan-frame" onPointerUp={tapFocus} style={{...(mode==='list'?{width:'84%',height:'100%'}:mode==='shelf'?{width:'94%',height:'60%'}:{width:'70%',height:'80%'}),position:'relative',cursor:'crosshair'}}>
+        <div ref={frameRef} data-testid="scan-frame" onPointerUp={tapFocus} style={{...(mode==='list'?(page?{width:page.width,height:page.height}:{width:'92%',height:'100%'}):mode==='shelf'?{width:'94%',height:'60%'}:{width:'70%',height:'80%'}),position:'relative',cursor:'crosshair'}}>
           {focusAt&&<div key={focusAt.k} data-testid="focus-ring" aria-hidden="true" style={{position:'absolute',zIndex:3,left:focusAt.x-34,top:focusAt.y-34,width:68,height:68,borderRadius:34,border:'2px solid #fff',boxShadow:'0 0 12px rgba(0,0,0,0.5)',pointerEvents:'none',animation:'vinFocus .9s ease-out forwards'}}><style>{'@keyframes vinFocus{0%{transform:scale(1.4);opacity:0}20%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}'}</style></div>}
           {/* Dim overlay outside frame */}
           <div style={{position:'absolute',top:0,left:0,right:0,bottom:0,boxShadow:'0 0 0 2000px rgba(0,0,0,0.52)',pointerEvents:'none',zIndex:1}}/>

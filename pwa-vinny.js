@@ -21,6 +21,7 @@ const Vinny = Object.assign(_accountStore('vinterest_vinny_v1'), {
   suggestions(wines){
     wines=(wines||[]).filter(w=>WineDNA.chosen(w));
     const pool=[];
+    if(typeof Cellar!=='undefined'&&Cellar.list(wines).length) pool.push('What should I open tonight?');
     if(wines.length>=3){
       const count=(pick)=>{ const m={}; wines.forEach(w=>pick(w).forEach(k=>{ if(k) m[k]=(m[k]||0)+1; })); return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>e[0]); };
       const grapes=count(w=>[...new Set((w.grapes||[]).map(g=>WineDNA.grape(g)))]).slice(0,2);
@@ -60,6 +61,8 @@ const Vinny = Object.assign(_accountStore('vinterest_vinny_v1'), {
     const when=w=>new Date(w.last_scanned||w.scanned_at||0).getTime()||0;
     const recent=[...wines].sort((a,b)=>when(b)-when(a)).slice(0,this.RECENT_BOTTLES);
     if(recent.length) lines.push(`Their most recent scans, newest first (the first is the one they scanned last):\n${recent.map(w=>'- '+this.bottleLine(w)).join('\n')}`);
+    const rack=typeof Cellar!=='undefined'?Cellar.forVinny(wines):'';
+    if(rack) lines.push(`Bottles they have at home now, the ones to open first at the top (the years are our estimate):\n${rack}`);
     return lines.join('\n');
   },
   RECENT_BOTTLES:5,

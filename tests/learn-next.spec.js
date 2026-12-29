@@ -30,7 +30,7 @@ test('regions resolve through aliases; grapes through synonyms', async ({ contex
       { region: 'Rioja Alta' }, { region: 'Southern Rhône', name: 'Châteauneuf-du-Pape' }, { region: 'Beaujolais', name: 'Côte du Py Morgon' },
       { region: 'Sta. Rita Hills' }, { region: 'Mendoza' }, { region: 'Somewhere Unknown' },
     ].map((w) => Regions.resolve(w)),
-    grapes: ['Shiraz', 'Pinot Gris', 'Garnacha', 'Tempranillo', 'Plavac Mali'].map((g) => GrapeUnlocks.key(g)),
+    grapes: ['Shiraz', 'Pinot Gris', 'Garnacha', 'Tempranillo', 'Blaufränkisch'].map((g) => GrapeUnlocks.key(g)),
     regionCount: Object.keys(KNOWLEDGE.regions).length,
   }));
   expect(out.regions).toEqual(['Rioja', 'Rhône Valley', 'Beaujolais', 'Central Coast', 'Mendoza', null]);
@@ -77,7 +77,7 @@ test('the sixth grape and region are offered with Pro', async ({ context, page }
   await expect(root.locator('div[role=button]', { hasText: 'Barossa Valley' })).toContainText('Unlock with Pro');
   await expect(root.locator('div[role=button]', { hasText: 'Syrah' })).toContainText('Unlock with Pro');
   await root.locator('div[role=button]', { hasText: 'Syrah' }).click();
-  await expect(root).toContainText('Every Grape');
+  await expect(root).toContainText('Every grape');
 });
 
 test('every wine type has its own basics; after a rating only the quick extras are asked', async ({ context, page }) => {
@@ -91,7 +91,7 @@ test('every wine type has its own basics; after a rating only the quick extras a
   await root.getByText('Save rating').click();
   // After the score: only the quick extras, no tasting questions.
   await expect(root).not.toContainText('What did you notice?');
-  await expect(root.getByLabel('Where did you have it')).toBeVisible();
+  await expect(page.getByTestId('had-at')).toBeVisible();
   await root.getByText('Finished: what\'s next?').click();
   await expect(root).toContainText('Rosé: the basics');
   await expect(root).toContainText('Provence quiz');

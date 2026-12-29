@@ -48,54 +48,46 @@ const _TYPES=[
    they gave, a strip of every scored wine by how far off it was, which way it leans, and their
    biggest surprises either way, each opening the wine. */
 function _KnowsCard({k,t,tLabel,openWine}){ const T=useTheme();
-  const card={padding:14};
   const wide=useWide();
-  if(!k.ready) return <Card style={card}><div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>
-    Each time you scan, we predict the rating you'll give a bottle. Rate {WineDNA.noun(t.key,k.need)} more and this will show how close those predictions come, and which bottles surprised you.</div></Card>;
+  const cap={fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'};
+  if(!k.ready) return <Finding first testid="knows-wait" fig={k.need} col={T.mid} title={`more ${k.need===1?(WineDNA.NOUNS[t.key]||['wine'])[0]:tLabel} to rate`}
+    body={`Each time you scan, we predict the rating you'll give a bottle. Rate ${WineDNA.noun(t.key,k.need)} more and this will show how close those predictions come, and which bottles surprised you.`}/>;
   const head=k.level==='well'?`We know your ${tLabel} well`:k.level==='getting'?`We're getting to know your ${tLabel}`:`Your ${tLabel} still surprise us`;
   const W=300, H=46, span=15, x=d=>W/2+Math.max(-span,Math.min(span,d))/span*(W/2-10);
   const lane={};
-  const Surprise=({r,up})=><div role="button" onClick={()=>openWine(r.wine)} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
-    <div style={{flex:1,minWidth:0}}>
-      <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{WineDNA.nameYear(r.wine)}</div>
-      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>Your other {tLabel} pointed to about {r.expected}; you gave it {r.actual}.</div>
-    </div>
-    <span style={{fontSize:14,fontWeight:800,color:up?T.green:T.tone.bad,fontFamily:C.P,whiteSpace:'nowrap'}}>{up?'+':''}{r.diff}</span>
-  </div>;
+  const Surprise=({r,up})=><Finding testid="knows-surprise" fig={`${up?'+':'−'}${Math.abs(r.diff)}`} col={up?T.green:T.tone.bad} title={WineDNA.nameYear(r.wine)} onOpen={()=>openWine(r.wine)}
+    body={`Your other ${tLabel} pointed to about ${r.expected}; you gave it ${r.actual}.`}/>;
   // On an iPad the surprises sit beside the summary and its strip, using the whole width.
   const twoCol=wide&&(k.above.length>0||k.below.length>0);
-  return <Card style={card}>
-    <div data-testid="knows" style={twoCol?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:24,alignItems:'start'}:{display:'flex',flexDirection:'column',gap:8}}>
-      <div style={{display:'flex',flexDirection:'column',gap:8}}>
-      <div style={{fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P}}>{head}</div>
-      <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>
-        We matched each of your {k.n} rated {tLabel} again from your other {tLabel} alone. The expected rating landed within {TasteMatch.CAL_CLOSE} points of yours <b>{k.close} times in {k.n}</b>, and within 5 points {k.near} times.
-      </div>
-      <svg viewBox={`0 0 ${W} ${H+18}`} width="100%" role="img" aria-label={`How far each prediction was from your rating: ${k.close} of ${k.n} within ${TasteMatch.CAL_CLOSE} points.`} style={{display:'block',maxWidth:420}}>
-        <rect x={x(-TasteMatch.CAL_CLOSE)} y="4" width={x(TasteMatch.CAL_CLOSE)-x(-TasteMatch.CAL_CLOSE)} height={H-8} rx="6" fill={T.greenBg}/>
+  return <div data-testid="knows" style={twoCol?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:24,alignItems:'start'}:{display:'flex',flexDirection:'column'}}>
+      <div style={{display:'flex',flexDirection:'column'}}>
+      <Finding first wide={86} fig={`${Math.round(k.near/k.n*100)}%`} title={head}
+        body={<>We matched each of your {k.n} rated {tLabel} again from your other {tLabel} alone. The expected rating landed within {TasteMatch.CAL_CLOSE} points of yours <span style={{color:T.ink,fontWeight:500}}>{k.close} times in {k.n}</span>, and within 5 points {k.near} times.</>}/>
+      <svg viewBox={`0 0 ${W} ${H+18}`} width="100%" role="img" aria-label={`How far each prediction was from your rating: ${k.close} of ${k.n} within ${TasteMatch.CAL_CLOSE} points.`} style={{display:'block',maxWidth:420,marginBottom:14}}>
+        <rect x={x(-TasteMatch.CAL_CLOSE)} y="4" width={x(TasteMatch.CAL_CLOSE)-x(-TasteMatch.CAL_CLOSE)} height={H-8} fill={T.greenBg}/>
         <line x1={W/2} y1="2" x2={W/2} y2={H-2} stroke={T.green} strokeWidth="1.5"/>
         <line x1="10" y1={H/2} x2={W-10} y2={H/2} stroke={T.line} strokeWidth="1"/>
         {k.rows.map((r,i)=>{ const cx=Math.round(x(r.diff)/6); const n=lane[cx]=(lane[cx]||0)+1; const y=H/2+((n%2?-1:1)*Math.floor(n/2))*6.5;
-          return <circle key={i} cx={x(r.diff)} cy={Math.max(6,Math.min(H-6,y))} r="3.6" fill={Math.abs(r.diff)<=TasteMatch.CAL_CLOSE?T.green:r.diff>0?t.col:'#B9AFA4'} opacity="0.85"/>; })}
+          return <circle key={i} cx={x(r.diff)} cy={Math.max(6,Math.min(H-6,y))} r="3.6" fill={Math.abs(r.diff)<=TasteMatch.CAL_CLOSE?T.green:r.diff>0?T.lift(t.col):'#B9AFA4'} opacity="0.85"/>; })}
         <text x="10" y={H+14} style={{fontSize:'11px',fill:T.mid,fontFamily:C.P}}>You rated lower</text>
         <text x={W/2} y={H+14} textAnchor="middle" style={{fontSize:'11px',fontWeight:700,fill:T.green,fontFamily:C.P}}>spot on</text>
         <text x={W-10} y={H+14} textAnchor="end" style={{fontSize:'11px',fill:T.mid,fontFamily:C.P}}>You rated higher</text>
       </svg>
-      {Math.abs(k.bias)>=2&&<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{k.bias>0?`You tend to rate a little above what we expect (by about ${Math.round(k.bias)}): your ${tLabel} keep pleasing you more than your history says.`:`You tend to rate a little below what we expect (by about ${Math.round(-k.bias)}): you're getting harder to impress.`}</div>}
+      {Math.abs(k.bias)>=2&&<Finding testid="knows-bias" fig={`${k.bias>0?'+':'−'}${Math.round(Math.abs(k.bias))}`} col={T.mid} title={k.bias>0?'You rate above what we expect':'You\'re getting harder to impress'}
+        body={k.bias>0?`By about ${Math.round(k.bias)}: your ${tLabel} keep pleasing you more than your history says.`:`You rate about ${Math.round(-k.bias)} below what your history says.`}/>}
       </div>
-      <div style={{display:'flex',flexDirection:'column',gap:8}}>
+      <div style={{display:'flex',flexDirection:'column'}}>
       {k.above.length>0&&<div data-testid="knows-above">
-        <div style={{fontSize:13,fontWeight:700,color:T.ink,fontFamily:C.P,marginTop:4,marginBottom:2}}>Loved more than we expected</div>
-        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginBottom:2}}>Surprises like these are where your taste is growing: worth a closer look at what they have that your usual bottles don't.</div>
+        <div style={{...cap,borderTop:twoCol?'none':`1px solid ${T.line}`,paddingTop:twoCol?0:14}}>Loved more than we expected</div>
+        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,margin:'4px 0 12px'}}>Surprises like these are where your taste is growing.</div>
         {k.above.map((r,i)=><Surprise key={i} r={r} up/>)}
       </div>}
       {k.below.length>0&&<div data-testid="knows-below">
-        <div style={{fontSize:13,fontWeight:700,color:T.ink,fontFamily:C.P,marginTop:4,marginBottom:2}}>Let you down</div>
+        <div style={{...cap,borderTop:`1px solid ${T.line}`,padding:'14px 0 12px'}}>Let you down</div>
         {k.below.map((r,i)=><Surprise key={i} r={r}/>)}
       </div>}
       </div>
-    </div>
-  </Card>;
+    </div>;
 }
 
 /* Collapsible section header — collapsed state shows a short useful summary + expand CTA below the title */
@@ -204,29 +196,15 @@ function DnaTasteCard({t,tLabel,notes=true}){ const T=useTheme();
 /* Your rules (WineDNA.rules): three things to do next time they're buying, at the top of the
    tab. Reach, skip, try: each a lead line, its evidence, and a tap to the region's page or to
    Explore Next. */
-function DnaRules({t,nav,onExplore,bare,given}){ const T=useTheme(), col=t.col;
+function DnaRules({t,nav,onExplore,bare,given}){ const T=useTheme();
   // `given`: rules worked out ahead (the welcome slide's sample user, data/onboarding-sample.json).
   const rules=given||WineDNA.rules(t,t.explore);
   if(!rules.length) return null;
-  // The marks are drawn, not typed: a text arrow sits off-centre in Poppins.
-  const line={fill:'none',strokeWidth:2.2,strokeLinecap:'round',strokeLinejoin:'round'};
-  const mark={reach:{bg:_alpha(T.green,0.18),col:T.green,glyph:<path d="M4.5 9.5l3 3 6-6" {...line} stroke={T.green}/>},
-    skip:{bg:_alpha(T.tone.bad,0.18),col:T.tone.bad,glyph:<path d="M5 9h8" {...line} stroke={T.tone.bad}/>},
-    try:{bg:_alpha(col,0.18),col,glyph:<path d="M4.5 9h9M10 5.5l3.5 3.5-3.5 3.5" {...line} stroke={col}/>},
-    more:{bg:T.soft,col:T.mid,glyph:<><circle cx="5" cy="9" r="1.2" fill={T.mid}/><circle cx="9" cy="9" r="1.2" fill={T.mid}/><circle cx="13" cy="9" r="1.2" fill={T.mid}/></>}};
   const go=r=>{ if(!r.link) return; if(r.link.region) return openRegionPage(r.link.region,nav); if(r.link.explore) return onExplore&&onExplore(); };
-  return <div data-testid="dna-rules" style={{background:T.dark?'rgba(255,255,255,0.05)':'#FBF8F3',border:`1px solid ${T.line}`,borderRadius:16,padding:'12px 14px',display:'flex',flexDirection:'column',gap:10}}>
-    {!bare&&<div style={{fontSize:12,fontWeight:700,letterSpacing:'0.1em',color:T.mid,fontFamily:C.P,textTransform:'uppercase'}}>Next time you're buying</div>}
-    {rules.map((r,i)=>{ const m=mark[r.kind]||mark.more, tap=!!r.link;
-      return <div key={i} role={tap?'button':undefined} tabIndex={tap?0:undefined} data-rule={r.kind} onClick={tap?()=>go(r):undefined} onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(r); } }):undefined}
-        style={{display:'flex',alignItems:'flex-start',gap:10,cursor:tap?'pointer':'default'}}>
-        <span aria-hidden="true" style={{width:26,height:26,borderRadius:13,background:m.bg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginTop:1}}><svg width="18" height="18" viewBox="0 0 18 18">{m.glyph}</svg></span>
-        <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:16,fontWeight:800,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{r.lead}</div>
-          <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:1}}>{r.why}</div>
-        </div>
-        {tap&&<Icon n="chevron" sz={13} col={T.mid} style={{marginTop:6}}/>}
-      </div>; })}
+  // Three steps on the same line as Home's path: green to reach for, red to skip, the type's colour to try.
+  return <div data-testid="dna-rules" style={{display:'flex',flexDirection:'column'}}>
+    {!bare&&<div style={{fontSize:12,fontWeight:600,letterSpacing:'0.12em',color:T.mid,fontFamily:C.P,textTransform:'uppercase',marginBottom:12}}>Next time you're buying</div>}
+    {rules.map((r,i)=><PathStep key={i} n={i+1} kind={r.kind} title={r.lead} why={r.why} first={i===0} last={i===rules.length-1} testid="dna-rule" extra={{'data-rule':r.kind}} onOpen={r.link?()=>go(r):undefined}/>)}
   </div>;
 }
 /* The portrait at the top of WineDNA (DetailLevel): one glass panel, a row per trait, each a
@@ -237,24 +215,27 @@ function DnaRules({t,nav,onExplore,bare,given}){ const T=useTheme(), col=t.col;
    against their choices, and "Shapes your match" where that trait is one of the match's signals
    (WineDNA.signals). Rows arrive one after another. Each opens WineDNA's own page for that trait
    (DnaTraitScreen). */
-const _DNA_SCALE={w:326,h:50,y:18,pad:8};
-/* Drawn in screen pixels at the width it's given (measured, ResizeObserver), so on an iPad the
-   line runs the full row while the dots, marker and step names stay their size: scaled as one
-   viewBox, the names grew to 28px and the marker to a coin across a landscape iPad. */
-function _DnaScale({axis,v,col,T,step}){
+const _DNA_SCALE={w:326,h:34,y:4,bar:8,gap:4};
+/* A trait's scale as a segmented meter (Carey, 26 Dec 2026: the dotted slider with a knob and five
+   cramped names read as an old form control): five square segments, one per named step
+   (WineDNA.STEPS), the steps below theirs lit softly, theirs at full strength, the rest a faint
+   track; a fine tick at exactly where the wines they choose sit; and only the two ends named under
+   it, since the step they're on is said in words beside the trait. Drawn in screen pixels at the
+   width it's given (measured, ResizeObserver), so on an iPad the meter runs the row while the tick
+   and the names stay their size. */
+// `mark` moves the tick off the value (a wine's own screen lights the wine's step and ticks where their 90+ wines sit); null leaves it out.
+function _DnaScale({axis,v,col,T,step,mark}){
   const ref=React.useRef(null), [w,setW]=React.useState(_DNA_SCALE.w);
   React.useLayoutEffect(()=>{ const el=ref.current; if(!el) return; const m=()=>{ const cw=el.clientWidth; if(cw>0) setW(cw); }; m();
     if(typeof ResizeObserver==='undefined') return; const ro=new ResizeObserver(m); ro.observe(el); return ()=>ro.disconnect(); },[]);
-  const {h,y,pad}=_DNA_SCALE, x0=pad, x1=w-pad, X=t=>x0+(x1-x0)*t, steps=WineDNA.STEPS[axis]||['','','','',''];
-  const track=T.dark?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.1)', dim=T.dark?'rgba(255,255,255,0.2)':'rgba(0,0,0,0.14)', name=T.dark?'rgba(255,255,255,0.45)':'rgba(0,0,0,0.45)';
-  // Nine dots at i/8, larger at the five named stops, the step names under those (the same x).
-  const dots=[...Array(9)].map((_,i)=>({x:X(i/8),r:i%2?2.5:4,lit:i/8<=v}));
+  const {h,y,bar,gap}=_DNA_SCALE, steps=WineDNA.STEPS[axis]||['','','','',''], seg=(w-gap*4)/5, c=T.lift(col);
+  const track=T.dark?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.09)', name=T.dark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.55)';
+  const at=mark===undefined?v:mark, tx=at==null?null:Math.max(1,Math.min(w-1,w*at));
   return <div ref={ref} data-testid="dna-scale" style={{width:'100%'}}><svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true" style={{display:'block',overflow:'visible'}}>
-    <line x1={x0} y1={y} x2={x1} y2={y} stroke={track} strokeWidth="1.5"/>
-    <line x1={x0} y1={y} x2={X(v)} y2={y} stroke={col} strokeWidth="1.5" style={{filter:T.dark?`drop-shadow(0 0 5px ${col})`:'none'}}/>
-    {dots.map((d,i)=><circle key={i} cx={d.x} cy={y} r={d.r} fill={d.lit?_alpha(col,0.75):dim}/>)}
-    <circle cx={X(v)} cy={y} r="8" fill={col} stroke="#fff" strokeWidth="2" style={{filter:T.dark?`drop-shadow(0 0 8px ${col})`:'none'}}/>
-    {steps.map((label,i)=>{ const x=X(i/4), on=i===step; return <text key={i} x={x} y={h-6} textAnchor={i===0?'start':i===4?'end':'middle'} style={{fontSize:on?'12px':'10px',fontWeight:on?800:400,fill:on?(T.dark?'#fff':T.ink):name,fontFamily:C.P}}>{label}</text>; })}
+    {[0,1,2,3,4].map(i=><rect key={i} data-seg={i===step?'on':i<step?'under':'off'} x={i*(seg+gap)} y={y} width={seg} height={bar} fill={i===step?c:i<step?_alpha(c,0.38):track} style={{filter:i===step&&T.dark?`drop-shadow(0 0 6px ${_alpha(c,0.7)})`:'none'}}/>)}
+    {tx!=null&&<rect data-testid="dna-scale-tick" x={tx-1} y={y-4} width="2" height={bar+8} fill={T.ink}/>}
+    <text x="0" y={h-2} textAnchor="start" style={{fontSize:'11px',fill:name,fontFamily:C.P,letterSpacing:'0.06em'}}>{steps[0]}</text>
+    <text x={w} y={h-2} textAnchor="end" style={{fontSize:'11px',fill:name,fontFamily:C.P,letterSpacing:'0.06em'}}>{steps[4]}</text>
   </svg></div>;
 }
 function DnaTasteTiles({t,nav}){ const T=useTheme();
@@ -263,7 +244,7 @@ function DnaTasteTiles({t,nav}){ const T=useTheme();
   // WineDNA's own trait page (the wines they choose), never the palate page (their Blind Calls).
   const open=id=>{ Handoff.dnaTrait.set({type:t.key,axis:id}); nav('dna-trait'); };
   const col=t.col, ink=T.dark?'rgba(255,255,255,0.88)':SKETCH_INK, signalFor=k=>(t.signals||[]).find(s=>s.axis===k);
-  return <div data-testid="dna-taste-tiles" style={{background:T.dark?'rgba(255,255,255,0.05)':'#FBF8F3',border:`1px solid ${T.line}`,borderRadius:16,padding:'2px 0'}}>
+  return <div data-testid="dna-taste-tiles">
     <style>{`@keyframes dnaRow{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.dna-row{animation:dnaRow .5s cubic-bezier(.2,.8,.3,1) both}
       @media (prefers-reduced-motion:reduce){.dna-row{animation:none}}`}</style>
     {axes.map((k,i)=>{
@@ -274,16 +255,17 @@ function DnaTasteTiles({t,nav}){ const T=useTheme();
       return <div key={k} role="button" tabIndex={0} data-trait={k} className="dna-row" style={{animationDelay:`${i*.18}s`}}
         onClick={()=>open(k)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(k); } }}
         aria-label={`${A.name}: ${label}. What this means.`}>
-        <div style={{padding:'10px 14px 10px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer',display:'flex',flexDirection:'column',gap:4}}>
+        <div style={{padding:i?'16px 0':'4px 0 16px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer',display:'flex',flexDirection:'column',gap:10}}>
           <div style={{display:'flex',alignItems:'center',gap:8}}>
             <svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true" style={{flexShrink:0,overflow:'visible'}}>
               <g transform="scale(0.46)">{SKETCH_TRAIT[k]?<SketchTraitIcon id={k} inkOnly wine={col} ink={ink}/>:<_DnaTraitSketch id={k} ink={ink}/>}</g>
             </svg>
-            <span style={{fontSize:12,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase',flex:1}}>{A.name}</span>
+            <span style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',flex:1}}>{A.name}</span>
+            <span data-testid="dna-step" style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.1,whiteSpace:'nowrap'}}>{label}</span>
             <Icon n="chevron" sz={13} col={T.mid}/>
           </div>
           <_DnaScale axis={k} v={v} col={col} T={T} step={step}/>
-          <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.45}}><b style={{color:T.ink}}>{label}.</b> {(m=>m.charAt(0).toUpperCase()+m.slice(1))(meaning.replace(/^[^:]+:\s*/,''))}{sg&&<> <span style={{color:T.green,fontWeight:700}}>{sg.text} Shapes your match.</span></>}</div>
+          <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45}}>{(m=>m.charAt(0).toUpperCase()+m.slice(1))(meaning.replace(/^[^:]+:\s*/,''))}{sg&&<> <span style={{color:T.green,fontWeight:700}}>{sg.text} Shapes your match.</span></>}</div>
         </div>
       </div>; })}
   </div>;
@@ -317,30 +299,44 @@ function DnaFlavourPills({t}){ const T=useTheme();
    listed: Your rules picks from the same list, and the written summary says it in sentences. */
 function DnaMoves({t}){ const T=useTheme();
   const P=WineDNA.patterns(t); if(!P||(!P.named.length&&!P.price&&!P.age&&!P.where)) return null;
-  const L=t.label.toLowerCase(), col=t.col;
-  const head=x=><div style={{fontSize:12,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase'}}>{x}</div>;
-  const row=x=>{ const good=x.lift>0, ex=(x.examples||[]).slice(0,1).map(w=>`${w.name} (${w.rating})`).join('');
-    return <div key={x.kind+x.name} style={{display:'flex',alignItems:'center',gap:10}}>
-      <span style={{width:40,textAlign:'right',fontSize:17,fontWeight:800,color:good?T.green:T.tone.bad,fontFamily:C.P,flexShrink:0}}>{good?'+':'−'}{Math.abs(Math.round(x.lift))||1}</span>
+  const L=t.label.toLowerCase(), one=(WineDNA.NOUNS[t.key]||['wine'])[0];
+  // Findings, each a big figure beside a sentence (Carey, 26 Dec 2026, direction C: the boxes of small
+  // rows read as low fidelity): the lift or drag in points, what it is, the evidence, and the bottles.
+  const finding=(key,fig,col,title,body,foot)=><Finding key={key} testid="dna-finding" fig={fig} col={col} title={title} body={body} foot={foot}/>;
+  const row=x=>{ const good=x.lift>0, ex=(x.examples||[]).filter(w=>w.rating>0).slice(0,3);
+    return finding(x.kind+x.name,`${good?'+':'−'}${Math.abs(Math.round(x.lift))||1}`,good?T.green:T.tone.bad,
+      <span style={{display:'inline-flex',alignItems:'center',gap:6}}>{x.kind==='Region'&&<Flag region={x.name} size={15}/>}{x.title}</span>,
+      `${WineDNA.noun(t.key,x.count)}, average rating ${x.avg}${x.also?` · the same bottles as ${x.also}`:''}`,
+      ex.length>0&&<>{ex.map((w,i)=><RatingDot key={i} n={w.rating} size={30}/>)}<span style={{fontSize:13,color:T.mid,fontFamily:C.P,marginLeft:4,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{ex.map(w=>w.name).join(', ')}</span></>); };
+  const bands=P.priceBands||[], lo=bands.length?Math.min(...bands.map(b=>b.avg)):0, hi=bands.length?Math.max(...bands.map(b=>b.avg)):0;
+  const said=txt=>{ const i=String(txt).indexOf(':'); return i>0?[txt.slice(0,i),txt.slice(i+1).trim().replace(/^./,c=>c.toUpperCase())]:[txt,'']; };
+  return <div data-testid="dna-moves" style={{display:'flex',flexDirection:'column'}}>
+    <div style={{display:'flex',alignItems:'center',gap:14,paddingBottom:14}}>
+      <span data-testid="dna-avg" style={{fontSize:'68px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.04em',flexShrink:0}}><CountUp to={P.usual}/></span>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{display:'flex',alignItems:'center',gap:6,fontSize:14,fontWeight:700,color:T.ink,fontFamily:C.P}}>{x.kind==='Region'&&<Flag region={x.name} size={14}/>}<span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{x.name}</span></div>
-        <div style={{fontSize:12,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{WineDNA.noun(t.key,x.count)}, average rating {x.avg}{x.also?` · the same bottles as ${x.also}`:ex?` · ${good?'best':'lowest'}: ${ex}`:''}</div>
+        <div style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.2}}>Your average rating for {L}.</div>
+        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>From {WineDNA.noun(t.key,P.n)}. Every + and − below is points above or below it.</div>
       </div>
-    </div>; };
-  const line=(label,text)=>text&&<div style={{display:'flex',flexDirection:'column',gap:4}}>{head(label)}<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{text}</div></div>;
-  return <div data-testid="dna-moves" style={{background:T.glass,border:`1px solid ${T.line}`,borderRadius:16,padding:14,display:'flex',flexDirection:'column',gap:14}}>
-    {/* The average first and large: every + and − below is measured against it. */}
-    <div style={{display:'flex',alignItems:'center',gap:14,padding:'10px 12px',borderRadius:12,background:_alpha(col,T.dark?0.14:0.08)}}>
-      <span data-testid="dna-avg" style={{fontSize:34,fontWeight:800,color:T.ink,fontFamily:C.P,lineHeight:1}}>{P.usual}</span>
-      <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.45}}><b style={{color:T.ink}}>Your average rating for {L}</b>, from {WineDNA.noun(t.key,P.n)}. Every + and − below is points above or below it.</div>
     </div>
-    {P.named.length>0&&<div style={{display:'flex',flexDirection:'column',gap:9}}>
-      {head('Grapes, regions and producers')}
-      {P.named.map(row)}
+    {P.named.map(row)}
+    {/* Price as a chart of its own (Carey, 27 Dec 2026: a "95" beside three squashed bars said nothing): the
+        finding in words, then a column a price band, cheapest first, each with its average over it and its
+        band under it, the best one in the type's colour. Heights run from the lowest average to the highest. */}
+    {P.price&&<div data-testid="dna-price" style={{borderTop:`1px solid ${T.line}`,padding:'14px 0'}}>
+      <div style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22}}>{said(P.price)[0]}</div>
+      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:3}}>{said(P.price)[1]||`From the ${L} you have a price for.`}</div>
+      {bands.length>1&&<div data-testid="dna-price-bands" style={{display:'flex',gap:10,alignItems:'flex-end',marginTop:14}}>
+        {bands.map((b,i)=>{ const top=b.avg===hi, c=T.lift(t.col);
+          return <div key={i} style={{flex:1,minWidth:0,display:'flex',flexDirection:'column'}}>
+            <div style={{fontSize:'26px',fontWeight:top?300:200,color:top?T.ink:T.mid,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.02em'}}>{b.avg}</div>
+            <div aria-hidden="true" style={{height:Math.round(hi>lo?18+54*(b.avg-lo)/(hi-lo):48),marginTop:6,background:top?c:_alpha(c,T.dark?0.3:0.22)}}/>
+            <div style={{fontSize:12,fontWeight:top?600:500,color:top?T.ink:T.mid,fontFamily:C.P,marginTop:6,lineHeight:1.3}}>{b.name}</div>
+            {b.n>0&&<div style={{fontSize:12,color:T.mid,fontFamily:C.P,lineHeight:1.3}}>{WineDNA.noun(t.key,b.n)}</div>}
+          </div>; })}
+      </div>}
     </div>}
-    {line('Price',P.price)}
-    {line('Age',P.age)}
-    {line('Where you had it',P.where)}
+    {P.age&&finding('age','◷',T.mid,said(P.age)[0],said(P.age)[1]||`From the vintages of your rated ${L}.`)}
+    {P.where&&finding('where','⌂',T.mid,said(P.where)[0],said(P.where)[1]||`From where you said you had each ${one}.`)}
   </div>;
 }
 /* How Well We Know You as a target (TasteMatch.calibration): a dot per scored wine, as far from
@@ -385,21 +381,16 @@ function DnaValueCard({t,tLabel,openWine}){ const T=useTheme();
   const v=t.value, B=v.bands||[];
   const [sel,setSel]=React.useState(()=>Math.max(0,B.findIndex(b=>b.label===v.topBand)));
   const band=B[sel];
-  const row=(b,i)=><div key={i} role="button" onClick={()=>openWine(b.wine)} style={{display:'flex',alignItems:'center',gap:8,padding:'7px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
-    <span style={{fontSize:15,color:T.ink,fontFamily:C.P,flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.nameYear(b.wine)}</span>
-    <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{b.price}{b.paid?' paid':''}</span>
-    <span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(b.wine.rating)),fontFamily:C.P,width:30,textAlign:'right'}}>{b.wine.rating}</span>
-    <Icon n="chevron" sz={12} col={T.mid}/>
-  </div>;
-  const sub={fontSize:13,fontWeight:700,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'};
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:10}}>
-    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Your rating at each price</div>
+  const row=(b,i)=><BottleRow key={i} wine={b.wine} year size={34} onOpen={()=>openWine(b.wine)} right={<span style={{fontSize:14,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{b.price}{b.paid?' paid':''}</span>}/>;
+  const sub={fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.12em'};
+  return <div style={{display:'flex',flexDirection:'column',gap:12}}>
+    {v.bandVerdict&&<div data-testid="dna-value-verdict" style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.28}}>{v.bandVerdict}</div>}
+    <div style={sub}>Your rating at each price</div>
     <DnaBandBars v={v} col={t.col} sel={sel} onPick={setSel}/>
-    {v.bandVerdict&&<div data-testid="dna-value-verdict" style={{fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.5,padding:'10px 12px',borderRadius:12,background:`${t.col}10`}}>{v.bandVerdict}</div>}
     {band&&<div data-testid="dna-band-bottles"><div style={{...sub,marginBottom:2}}>{band.label} · {WineDNA.noun(t.key,band.n)}</div>{band.bottles.slice(0,5).map(row)}</div>}
     {v.bestValue.length>0&&<div><div style={{...sub,marginBottom:2}}>Best value so far</div>{v.bestValue.map(row)}</div>}
     <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45}}>{v.paid?`Prices are what you paid for ${v.paid} of these, and estimates from your scans for the rest (${v.code}).`:`Prices are estimates from your scans (${v.code}). Add what you paid when you rate a bottle to make this exact.`}</div>
-  </Card>;
+  </div>;
 }
 /* WineDNA's History: where their bottles of a type come from, most first, each with their
    average score and opening the region's page; then a few regions they haven't had that grow
@@ -418,7 +409,7 @@ function DnaPlaces({t,nav}){ const T=useTheme();
           <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{x.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{WineDNA.noun(t.key,x.n)}</div>
         </div>
-        {x.avg!=null&&<span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(x.avg)),fontFamily:C.P}}>{x.avg}</span>}
+        {x.avg!=null&&<RatingDot n={x.avg} size={32}/>}
         {KNOWLEDGE.regions[x.name]&&<Icon n="chevron" sz={12} col={T.mid}/>}
       </div>)}
       {P.list.length>5&&<div role="button" onClick={()=>setAll(a=>!a)} style={{padding:'8px 0',borderTop:`1px solid ${T.line}`,fontSize:14,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer'}}>{all?'Show fewer':`Show all ${P.list.length}`}</div>}
@@ -456,7 +447,7 @@ function DnaTraitScreen({nav,back}){
   const tv=React.useMemo(()=>h.axis?WineDNA.traitView(TP.key,h.axis,WineHistory.getAll()):null,[h.type,h.axis]);
   const [pick,setPick]=React.useState(null);
   const [moreAbout,setMoreAbout]=React.useState(false);
-  const card={background:T.soft,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8};
+  const card=flatOf(T);
   const head=x=><div style={{fontSize:13,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{x}</div>;
   const L=TP.label.toLowerCase(), col=T.lift(_TYPE_COLORS[TP.key]||C.cr);
   if(!tv) return <div style={{flex:1,padding:24,fontFamily:C.P,color:T.mid}}>Nothing to show for that yet. <span role="button" onClick={back} style={{color:T.lift(C.cr),fontWeight:700,cursor:'pointer'}}>Back</span></div>;
@@ -468,7 +459,7 @@ function DnaTraitScreen({nav,back}){
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(col,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{tv.name}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{tv.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Your {L} · from {tv.lowWord.toLowerCase()} to {tv.highWord.toLowerCase()}</div>
         </div>
       </div>
@@ -528,14 +519,9 @@ function DnaTraitScreen({nav,back}){
         </div>
 
         {head(`${step.label} · ${WineDNA.noun(TP.key,step.n)}${step.avg!=null?` · average ${step.avg}`:''}`)}
-        <div data-testid="dna-trait-bottles" style={{...card,gap:0,padding:step.n?'4px 16px':'14px 16px'}}>
+        <div data-testid="dna-trait-bottles" style={{...card,gap:0,padding:step.n?'4px 0':'14px 0'}}>
           {/* The best few, then the rest behind "Show N more" (a step can hold dozens). */}
-          {step.n?<ShowMore key={sel} items={step.bottles} limit={DNA_TRAIT_BOTTLES} noun={step.bottles.length-DNA_TRAIT_BOTTLES===1?'bottle':'bottles'} render={(b,i)=><div key={i} role="button" tabIndex={0} onClick={()=>openWine(b.wine)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openWine(b.wine); } }}
-            style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-            <div style={{flex:1,minWidth:0,fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.nameYear(b.wine)}</div>
-            {b.rating>0&&<span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(b.rating)),fontFamily:C.P}}>{b.rating}</span>}
-            <Icon n="chevron" sz={12} col={T.mid}/>
-          </div>}/>:<span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>None of your {L} sit here yet.</span>}
+          {step.n?<ShowMore key={sel} items={step.bottles} limit={DNA_TRAIT_BOTTLES} noun={step.bottles.length-DNA_TRAIT_BOTTLES===1?'bottle':'bottles'} render={(b,i)=><BottleRow key={i} wine={b.wine} year first={!i} sub={[b.wine.producer,b.wine.region].filter(Boolean).join(' · ')} onOpen={()=>openWine(b.wine)}/>}/>:<span style={{fontSize:14,color:T.mid,fontFamily:C.P}}>None of your {L} sit here yet.</span>}
         </div>
         <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45}}>Where each wine sits is estimated from its label when you scan it: what the wine is typically like, not a tasting note.</div>
 
@@ -608,7 +594,19 @@ function WineDNAScreen({nav,back,showPro}){
   }),[]);
   // Open a folded section and scroll to it (the Scripts row at the top, Your rules' Explore line,
   // and arriving from Home with a section to show, UserPrefs.openDNA).
+  // Three views on a phone, so no one page runs eight screens (Carey, 26 Dec 2026): Your taste (the
+  // portrait, flavours, the written summary and the pieces written from it), What to buy (the rules,
+  // the script, Buy again, Value, Explore) and How we know (why they rate what they rate, how well
+  // we know them, the journey and history). An iPad, and anything that asks for 'all' (the tests,
+  // the website's demos), shows every section at once, as before.
+  const DNA_VIEWS=[['taste','Your taste'],['buy','What to buy'],['know','How we know']];
+  const VIEW_OF={portrait:'taste',flavours:'taste',words:'taste',written:'taste',rules:'buy',scripts:'taste',house:'buy',value:'buy',explore:'buy',moves:'know',knows:'know',journey:'know',history:'know'};
+  const allViews=wide||(typeof window!=='undefined'&&window.VINTEREST_DNA_VIEW==='all');
+  const [view,setViewState]=React.useState(()=>Device.dnaView());
+  const setView=v=>{ Motion.tick('light'); Device.setDnaView(v); setViewState(v); };
+  const inView=k=>allViews||VIEW_OF[k]===view;
   const openSection=sec=>{
+    if(!allViews&&VIEW_OF[sec]&&VIEW_OF[sec]!==view){ Device.setDnaView(VIEW_OF[sec]); setViewState(VIEW_OF[sec]); }
     setCollapsed(c=>{ const n={...c,[sec]:false}; Device.setDnaCollapsed(n); return n; });
     setTimeout(()=>{ const el=document.querySelector(`[data-section="${sec}"]`); if(el) el.scrollIntoView({block:'start',behavior:'smooth'}); },60);
   };
@@ -618,7 +616,7 @@ function WineDNAScreen({nav,back,showPro}){
   React.useEffect(()=>{ if(ready) ExploreNext.markCelebrated(ready); },[ready]);
   function seePicks(){
     const i=_TYPES.findIndex(t=>t.key===ready); if(i>=0) setTypeIdx(i);
-    setCollapsed(c=>({...c,explore:false})); setReady(null);
+    setCollapsed(c=>({...c,explore:false})); setReady(null); if(!allViews){ Device.setDnaView('buy'); setViewState('buy'); }
     setTimeout(()=>{ const el=document.querySelector('[data-section="explore"]'); if(el) el.scrollIntoView({block:'start'}); },80);
   }
   const touchX=React.useRef(null);
@@ -725,9 +723,7 @@ function WineDNAScreen({nav,back,showPro}){
         <div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginLeft:46}}>Your personal taste intelligence</div>
       </div>
       <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'32px 24px',textAlign:'center',gap:16}}>
-        <div style={{width:88,height:88,borderRadius:22,background:T.crSoft,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${T.line}`}}>
-          <Icon n="brain" sz={42} col={T.lift(C.cr)}/>
-        </div>
+        <Icon n="brain" sz={52} col={T.lift(C.cr)}/>
         <div>
           <div style={{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P,marginBottom:8,lineHeight:1.2}}>Your WineDNA is waiting</div>
           <div style={{fontSize:17,color:T.mid,fontFamily:C.P,lineHeight:1.65,maxWidth:280}}>Scan and rate bottles to unlock your personal taste profile: what you love, where to find more of it, and how to buy with confidence.</div>
@@ -753,22 +749,10 @@ function WineDNAScreen({nav,back,showPro}){
           const reads=ContentEngine.forType(t.key,allWines).slice(0,2);
           if(!reads.length) return null;
           const open=stub=>{ Handoff.genArticle.set(stub); nav('gen-article'); };
-          return <Card style={{padding:'14px 16px',display:'flex',flexDirection:'column',gap:10}}>
-            <div>
-              <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Written from your WineDNA</div>
-              <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:2}}>Short reads about your own {tLabel}, written for you and nobody else.</div>
-            </div>
-            {reads.map(stub=>(
-              <div key={stub.id} onClick={()=>open(stub)} role="button" style={{display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
-                <div style={{width:38,height:38,borderRadius:11,background:`${t.col}12`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={stub.iconName||'read'} sz={18} col={t.col}/></div>
-                <div style={{flex:1,minWidth:0}}>
-                  <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{stub.title}</div>
-                  <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:1}}>{ContentEngine.because(stub,allWines)}</div>
-                </div>
-                <Icon n="chevron" sz={13} col={T.mid}/>
-              </div>
-            ))}
-          </Card>;
+          return <div data-testid="dna-written">
+            <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:10}}>Written from your WineDNA</div>
+            {reads.map((stub,i)=><ReadRow key={stub.id} stub={stub} first={i===0} col={t.col} wine={ContentEngine.becauseWine(stub,allWines)} because={ContentEngine.because(stub,allWines)} onOpen={()=>open(stub)}/>)}
+          </div>;
         })()}
     </>,
     knows:<>
@@ -782,65 +766,59 @@ function WineDNAScreen({nav,back,showPro}){
         {t.house.length>0&&<CSH label="Buy again" cKey="house" collapsed={collapsed} toggle={toggle}
           summary={`${t.house.length===1?'One bottle':`${t.house.length} bottles`} you'd buy again, led by ${t.house[0].wine.name}.`}/>}
         {t.house.length>0&&!collapsed.house&&(
-          <Card style={{padding:14}}>
-            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:6}}>The {tLabel} you'd buy again: had more than once, marked to buy again, or hearted (never one you rated under 80). Restock opens the bottle's Shop tab.</div>
+          <div>
+            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:4}}>Had more than once, marked to buy again, or hearted. Restock opens the bottle's Shop tab.</div>
             <div data-testid="house-wines">
-            {t.house.map(h=>{ const w=h.wine; return (
-              <div key={'h'+w.name+(w.vintage||'')} role="button" onClick={()=>openWine(w)} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+            {t.house.map((h,i)=>{ const w=h.wine; return (
+              <div key={'h'+w.name+(w.vintage||'')} role="button" onClick={()=>openWine(w)} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
+                {w.rating>0?<RatingDot n={w.rating} size={40}/>:<div aria-hidden="true" style={{width:40,height:40,borderRadius:20,border:`1.5px dashed ${T.line}`,flexShrink:0,boxSizing:'border-box'}}/>}
                 <div style={{flex:1,minWidth:0}}>
-                  <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{h.fav&&<span style={{color:T.lift(C.cr),marginRight:5}}>♥</span>}{WineDNA.nameYear(w)}</div>
+                  <div style={{fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{h.fav&&<span style={{color:T.lift(C.cr),marginRight:5}}>♥</span>}{WineDNA.nameYear(w)}</div>
                   <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{h.why.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' · ')}</div>
                 </div>
-                {w.rating>0&&<span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>}
                 {/* Their own shortlist, so the shortest path to buying it again (a partner shop when one is on). */}
-                <button onClick={e=>{ e.stopPropagation(); Handoff.openWine({demo:false,wine:w,existingRating:w.rating||0,tab:'shop'}); nav('detail'); }} aria-label={`Restock ${w.name}`} style={{flexShrink:0,border:`1px solid ${T.green}55`,background:T.greenBg,color:T.ink,borderRadius:20,padding:'4px 10px',fontSize:13,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>Restock</button>
+                <button onClick={e=>{ e.stopPropagation(); Handoff.openWine({demo:false,wine:w,existingRating:w.rating||0,tab:'shop'}); nav('detail'); }} aria-label={`Restock ${w.name}`} style={{flexShrink:0,border:`1px solid ${T.green}`,background:'transparent',color:T.green,padding:'7px 12px',fontSize:12,fontWeight:600,letterSpacing:'0.1em',textTransform:'uppercase',fontFamily:C.P,cursor:'pointer'}}>Restock</button>
               </div>); })}
             </div>
-          </Card>
+          </div>
         )}
     </>,
     value:!all?<>
         {/* At Simple and More, Value is one line: their best value so far (the full section at Everything). */}
-        {t.value&&t.value.bestValue[0]&&(()=>{ const b=t.value.bestValue[0]; return <Card style={{padding:'12px 14px'}}>
-          <div data-testid="dna-best-value" role="button" onClick={()=>openWine(b.wine)} style={{display:'flex',alignItems:'center',gap:10,cursor:'pointer'}}>
-            <div style={{width:34,height:34,borderRadius:10,background:T.greenBg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n="star" sz={16} col={T.green}/></div>
-            <div style={{flex:1,minWidth:0}}>
-              <div style={{fontSize:12,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.06em',textTransform:'uppercase'}}>Best value so far</div>
-              <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{b.wine.name}</div>
-            </div>
-            <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{b.price}</span>
-            <span style={{fontSize:16,fontWeight:800,color:T.green,fontFamily:C.P}}>{b.wine.rating}</span>
-          </div>
-        </Card>; })()}
+        {t.value&&t.value.bestValue[0]&&(()=>{ const b=t.value.bestValue[0]; return <Finding first testid="dna-best-value" wide={86} fig={b.price} title="Best value so far" onOpen={()=>openWine(b.wine)}
+          body={WineDNA.nameYear(b.wine)} foot={<><RatingDot n={b.wine.rating} size={30}/><span style={{fontSize:13,color:T.mid,fontFamily:C.P,marginLeft:4}}>{ParkerScale.label(b.wine.rating)} at {b.price}</span></>}/>; })()}
     </>:<>
         {/* ── Value: price against score ── */}
         {t.value&&<CSH label="Value" visual={<DnaBandBars v={t.value} col={t.col} small/>} cKey="value" collapsed={collapsed} toggle={toggle} summary={t.value.verdict?t.value.verdict.text:`Your best-value ${tLabel}, from ${t.value.n} rated bottles with prices.`}/>}
         {t.value&&!collapsed.value&&<DnaValueCard t={t} tLabel={tLabel} openWine={openWine}/>}
     </>,
     explore:<>
-        {t.explore.picks.length>0&&<CSH label="Explore" cKey="explore" collapsed={collapsed} toggle={toggle} summary={`${t.explore.picks.length} styles picked from your ${tLabel} DNA. Top pick: ${t.explore.picks[0].style.name} (${t.explore.picks[0].style.country}).${t.explore.explored.length?` You've explored ${t.explore.explored.length} so far.`:''}`}/>}
+        {t.explore.picks.length>0&&<CSH label="Explore Next" cKey="explore" collapsed={collapsed} toggle={toggle} summary={`${t.explore.picks.length} styles picked from your ${tLabel} DNA. Top pick: ${t.explore.picks[0].style.name} (${t.explore.picks[0].style.country}).${t.explore.explored.length?` You've explored ${t.explore.explored.length} so far.`:''}`}/>}
         {/* ── Explore Next: styles to try, ranked from this type's WineDNA (ExploreNext, pwa-content-engine.js) ── */}
         {t.explore.picks.length>0&&!collapsed.explore&&(
-          <Card style={{padding:14}}>
-            <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,marginBottom:4}}>Explore Next</div>
-            {more?<div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginBottom:12,lineHeight:1.5}}>Styles that share your {tLabel} DNA but take you somewhere new. Tap one to learn what it's like and how to find it.</div>:<div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginBottom:10}}>Styles to try next, picked from your {tLabel}.</div>}
-            <div style={{display:'flex',flexDirection:'column',gap:10}}>
-              {t.explore.picks.map((p,i)=>(
-                <div key={p.style.id}
+          <div data-testid="explore-card">
+            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginBottom:6,lineHeight:1.5}}>{more?`Close to the ${tLabel} you love, with something new in each. Tap one to learn what it's like and how to find it.`:`Styles to try next, picked from your ${tLabel}.`}</div>
+            {/* A row a style, led by its flag (Carey, 26 Dec 2026: the boxed cards on a shelf hid all but one): what it
+                shares with their wines in green, what's new in the type's colour, then the reason. Three show at first. */}
+            {/* Every pick says the same three things (Carey, 28 Dec 2026: only the first had its reason): what it shares, with
+                one of their own bottles that shows it (a different one each where they have it), and what's new. */}
+            <div data-testid="explore-shelf">
+              <ShowMore items={t.explore.picks} limit={3} noun="styles" render={(p,i)=>{ const name=w=>WineDNA.shownName(w), taken=t.explore.picks.slice(0,i).reduce((u,q)=>{ const w=(q.exs||[]).find(x=>!u.includes(name(x))); return w?[...u,name(w)]:u; },[]), ex=(p.exs||[]).find(x=>!taken.includes(name(x)))||p.ex; return (
+                <div key={p.style.id} data-testid="explore-pick" role="button" tabIndex={0}
                   onClick={()=>{ExploreNext.markOpened(p.style.id);Handoff.styleExplore.set({id:p.style.id,typeKey:t.key,label:t.label});nav('style-explore');}}
-                  style={{padding:'12px 12px',borderRadius:12,background:i===0?`${t.col}08`:T.soft,border:`1px solid ${i===0?t.col+'25':T.line}`,cursor:'pointer'}}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8,marginBottom:6}}>
-                    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,flex:1}}>{p.style.name}</div>
-                    <span style={{fontSize:13,color:T.mid,fontFamily:C.P,flexShrink:0}}>{p.style.country}</span>
+                  style={{display:'flex',gap:14,padding:i?'14px 0':'6px 0 14px',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer',minWidth:0}}>
+                  <div style={{flex:'0 0 44px',display:'flex',flexDirection:'column',alignItems:'center',gap:4,paddingTop:2}}>
+                    <Flag country={p.style.country} size={32}/>
+                    <span style={{fontSize:'12px',fontWeight:500,color:T.mid,fontFamily:C.P}}>{i+1}</span>
                   </div>
-                  <div style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8}}>
-                    {p.shares&&<span style={{fontSize:12,fontWeight:600,color:T.ink,background:T.greenBg,border:`1px solid ${T.green}55`,borderRadius:20,padding:'2px 9px',fontFamily:C.P}}>Shares: {p.shares}</span>}
-                    <span style={{fontSize:12,fontWeight:600,color:T.ink,background:`${t.col}22`,border:`1px solid ${t.col}55`,borderRadius:20,padding:'2px 9px',fontFamily:C.P}}>New: {p.style.adds}</span>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:12,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:i===0?T.lift(t.col):T.mid,fontFamily:C.P}}>{i===0?'Top pick · ':''}{p.style.country}</div>
+                    <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.2,marginTop:2}}>{p.style.name}</div>
+                    {p.shares&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4,marginTop:5}}><span style={{color:T.green,fontWeight:500}}>Like yours:</span> {p.shares}{ex?`, as in ${name(ex)}, which you rated ${ex.rating}`:''}</div>}
+                    <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4,marginTop:2}}><span style={{color:T.lift(t.col),fontWeight:500}}>New:</span> {p.style.adds}</div>
                   </div>
-                  {more&&<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55,textWrap:'pretty',marginBottom:6}}>{p.why}</div>}
-                  <div style={{fontSize:13,fontWeight:600,color:t.col,fontFamily:C.P}}>Learn about it & find a bottle →</div>
-                </div>
-              ))}
+                  <Icon n="chevron" sz={13} col={T.mid} style={{marginTop:8,flexShrink:0}}/>
+                </div>); }}/>
             </div>
             {t.explore.explored.length>0&&(
               <div style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${T.line}`}}>
@@ -849,12 +827,13 @@ function WineDNAScreen({nav,back,showPro}){
                   <div key={e.style.id} style={{display:'flex',alignItems:'center',gap:8,padding:'4px 0'}}>
                     <span style={{fontSize:15,fontWeight:700,color:T.green,fontFamily:C.P}}>✓</span>
                     <span style={{fontSize:15,color:T.ink,fontFamily:C.P,flex:1}}>{e.style.name}</span>
-                    <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{e.wine.rating?`you rated it ${e.wine.rating}`:'scanned'}</span>
+                    <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{e.wine.rating?'':'scanned'}</span>
+                    {e.wine.rating>0&&<RatingDot n={e.wine.rating} size={28}/>}
                   </div>
                 ))}
               </div>
             )}
-          </Card>
+          </div>
         )}
     </>,
     journey:<>
@@ -872,14 +851,15 @@ function WineDNAScreen({nav,back,showPro}){
             <>
               <CSH label="Your Journey" visual={<DnaJourneyBars J={J} col={t.col}/>} cKey="journey" collapsed={collapsed} toggle={toggle} summary={summary}/>
               {!collapsed.journey&&(
-                <Card style={{padding:14}}>
-                  <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,marginBottom:4}}>How your choices are changing</div>
-                  <div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginBottom:14,lineHeight:1.5}}>{tLabel.charAt(0).toUpperCase()+tLabel.slice(1)} scanned over time, and how many regions each period was your first taste of.</div>
+                <div data-testid="dna-journey">
+                  <Finding first fig={totalRegions} col={T.lift(t.col)} title={`region${totalRegions===1?'':'s'} in your ${tLabel}, and ${totalGrapes} grape${totalGrapes===1?'':'s'}`} body={summary}/>
+                  <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:10}}>How your choices are changing</div>
+                  <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,margin:'-4px 0 12px'}}>Bottles over time; a lit bar is a period with your first taste of a region.</div>
                   <div style={{display:'flex',gap:4,alignItems:'flex-end',height:72,marginBottom:6}}>
                     {J.map((b,i)=>(
                       <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:3,height:'100%',justifyContent:'flex-end'}}>
-                        <span style={{fontSize:13,fontWeight:600,color:t.col,fontFamily:C.P}}>{b.count}</span>
-                        <div style={{width:'55%',height:`${Math.max(8,Math.round(b.count/maxN*100))}%`,background:t.col,borderRadius:'4px 4px 0 0',opacity:0.72}}/>
+                        <span style={{fontSize:13,fontWeight:500,color:T.ink,fontFamily:C.P}}>{b.count}</span>
+                        <div style={{width:'70%',height:`${Math.max(8,Math.round(b.count/maxN*100))}%`,background:b.newRegions.length?T.lift(t.col):T.line}}/>
                       </div>
                     ))}
                   </div>
@@ -891,10 +871,10 @@ function WineDNAScreen({nav,back,showPro}){
                       </div>
                     ))}
                   </div>
-                  <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,marginTop:10,lineHeight:1.55}}>
-                    {summary} {totalRegions<6?'Every new region teaches your palate something: Explore Next above has ideas.':'That breadth is what makes your ratings meaningful: you know what you like because you have tried the alternatives.'}
+                  <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:10,lineHeight:1.5}}>
+                    {totalRegions<6?'Every new region teaches your palate something: Explore Next has ideas.':'That breadth is what makes your ratings meaningful: you know what you like because you have tried the alternatives.'}
                   </div>
-                </Card>
+                </div>
               )}
             </>
           );
@@ -911,12 +891,11 @@ function WineDNAScreen({nav,back,showPro}){
             {label:'Blind Call accuracy', val:t.blindCall?`${t.blindCall.accuracy}%`:'—', note:t.blindCall?`${t.blindCall.played} played`:'Play after a scan'},
           ];
           return(
-            <Card style={{padding:14}}>
-              <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P,marginBottom:10}}>Your {tLabel} so far</div>
-              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',borderTop:`1px solid ${T.line}`}}>
+            <div data-testid="dna-history">
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr'}}>
                 {stats.map((x,i)=>(
                   <div key={x.label} style={{padding:'12px 0',paddingLeft:i%2?14:0,borderLeft:i%2?`1px solid ${T.line}`:'none',borderBottom:i<2?`1px solid ${T.line}`:'none'}}>
-                    <div style={{fontSize:22,fontWeight:800,color:x.val==='—'?T.mid:(x.col||t.col),fontFamily:C.P,lineHeight:1.1}}>{x.val}</div>
+                    <div style={{fontSize:'38px',fontWeight:200,letterSpacing:'-0.03em',color:x.val==='—'?T.mid:T.ink,fontFamily:C.P,lineHeight:1}}>{x.val}</div>
                     <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:4}}>{x.label}</div>
                     {x.note&&<div style={{fontSize:12,color:T.mid,fontFamily:C.P,opacity:0.75,marginTop:1}}>{x.note}</div>}
                   </div>
@@ -946,12 +925,12 @@ function WineDNAScreen({nav,back,showPro}){
                         <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{WineDNA.shownName(w)}</div>
                         <div style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{[w.region,w.vintage?String(w.vintage):null,ParkerScale.label(w.rating)].filter(Boolean).join(' · ')}</div>
                       </div>
-                      <span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P,width:30,textAlign:'right',flexShrink:0}}>{w.rating}</span>
+                      <RatingDot n={w.rating} size={32}/>
                     </div>
                   ))}
                 </>
               )}
-            </Card>
+            </div>
           );
         })()}
     </>,
@@ -993,41 +972,39 @@ function WineDNAScreen({nav,back,showPro}){
       <div style={{padding:'14px 20px',display:'flex',flexDirection:'column',gap:12}} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
 
         {/* First visits: what WineDNA is, until they've read it once. */}
-        {!welcomed&&<div data-testid="dna-welcome" style={{background:T.crSoft,border:`1px solid ${_alpha(T.lift(C.cr),0.4)}`,borderRadius:16,padding:'14px 16px',display:'flex',flexDirection:'column',gap:6}}>
-          <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>What is WineDNA?</div>
+        {!welcomed&&<div data-testid="dna-welcome" style={{borderLeft:`2px solid ${T.lift(C.cr)}`,padding:'2px 0 2px 14px',marginBottom:6,display:'flex',flexDirection:'column',gap:6}}>
+          <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P}}>What is WineDNA?</div>
           <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>Every bottle you rate teaches us your taste. This page shows what the wines you love have in common, so you can pick the next one with confidence. Tap any picture to see what it means.</div>
           <div role="button" onClick={()=>{ Flags.markDnaWelcomeSeen(); setWelcomed(true); }} style={{alignSelf:'flex-start',fontSize:14,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:2}}>Got it</div>
         </div>}
         <SH label="Your WineDNA"/>
         {/* ── Synthesis Card ── */}
-        <Card style={{padding:0,overflow:'hidden'}}>
+        {/* No card round the tab (Carey, 26 Dec 2026: the box crammed the scales in and wasted the screen's width). */}
+        <div data-testid="dna-body">
 
-          {/* Type-distribution bar */}
-          <div style={{height:5,display:'flex'}}>
-            {typeStats.filter(ts=>ts.pct>0).map(ts=><div key={ts.key} style={{width:`${ts.pct}%`,background:ts.col}}/>)}
-          </div>
+          <div style={{padding:'14px 0 16px',display:'flex',flexDirection:'column',gap:12}}>
 
-          <div style={{padding:'14px 16px 16px',display:'flex',flexDirection:'column',gap:12}}>
-
-            {/* Type tabs — base four always shown (greyed out + toast if unscanned, matching Home); Orange/Dessert/Fortified only appear, on a second row, once scanned */}
-            <div style={{position:'relative'}}>
-              {[visibleIdxs.filter(i=>i<4),visibleIdxs.filter(i=>i>=4)].filter(row=>row.length).map((row,ri)=>(
-                <div key={ri} style={{display:'flex',gap:5,marginTop:ri?5:0}}>
-                  {row.map(i=>{
-                    const tp={..._TYPES[i],col:T.lift(_TYPES[i].col)};
-                    return(
-                      <div key={i} onClick={()=>pickType(i)} style={{flex:1,textAlign:'center',padding:'7px 4px',borderRadius:10,background:i===typeIdx?tp.col+'18':T.soft,border:`1.5px solid ${i===typeIdx?tp.col+'55':'transparent'}`,cursor:'pointer',opacity:typeStats[i].wines.length?1:0.45}}>
-                        <div style={{width:7,height:7,borderRadius:4,background:tp.col,margin:'0 auto 3px'}}/>
-                        <div style={{fontSize:13,fontWeight:i===typeIdx?700:500,color:i===typeIdx?T.ink:T.mid,fontFamily:C.P}}>{tp.tab}</div>
-                        <div style={{fontSize:12,color:i===typeIdx?T.ink:T.mid,fontFamily:C.P,opacity:0.75}}>{typeStats[i].pct}%</div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
+            {/* The types as one picker (Carey, 26 Dec 2026: a fifth type at 1% took a whole second row to itself):
+                a bar split by share, each part in its type's colour, then one row of the types they can open: the base
+                four always (dimmed until scanned), Orange, Dessert and Fortified once scanned. Up to four share the
+                width; from five the row scrolls sideways, the chosen one kept in view. A share under 1% says "<1%". */}
+            <div data-testid="dna-types">
+              <div aria-hidden="true" style={{height:6,display:'flex',gap:2}}>
+                {typeStats.filter(ts=>ts.wines.length>0).map(ts=><div key={ts.key} style={{flex:`${Math.max(ts.wines.length,0.0001)} 0 3px`,background:T.lift(ts.col),opacity:ts.key===t.key?1:0.4}}/>)}
+              </div>
+              <div role="tablist" aria-label="Wine types" className="dna-shelf" style={{display:'flex',overflowX:visibleIdxs.length>4?'auto':'visible',scrollbarWidth:'none',WebkitOverflowScrolling:'touch',borderBottom:`1px solid ${T.line}`,margin:visibleIdxs.length>4?'10px -16px 0':'10px 0 0',padding:visibleIdxs.length>4?'0 16px':0}}>
+                {visibleIdxs.map(i=>{ const tp=_TYPES[i], c=T.lift(tp.col), on=i===typeIdx, has=typeStats[i].wines.length>0, pct=typeStats[i].pct;
+                  return <div key={i} role="tab" aria-selected={on} tabIndex={0} data-testid={'dna-type-'+tp.key} ref={on?(el=>{ if(el&&visibleIdxs.length>4&&el.scrollIntoView){ try{ el.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} } }):undefined}
+                    onClick={()=>pickType(i)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pickType(i); } }}
+                    style={{flex:visibleIdxs.length>4?'0 0 auto':'1 1 0',minWidth:visibleIdxs.length>4?58:0,padding:visibleIdxs.length>4?'2px 16px 9px 2px':'2px 4px 9px',cursor:'pointer',opacity:has?1:0.45,boxShadow:on?`inset 0 -3px 0 ${c}`:'none',boxSizing:'border-box'}}>
+                    <div style={{fontSize:'22px',fontWeight:on?300:200,color:on?T.ink:T.mid,fontFamily:C.P,lineHeight:1.05,letterSpacing:'-0.02em'}}>{has&&pct<1?'<1':pct}<span style={{fontSize:'12px',fontWeight:400,marginLeft:1}}>%</span></div>
+                    <div style={{display:'flex',alignItems:'center',gap:5,marginTop:3}}>
+                      <span aria-hidden="true" style={{width:7,height:7,borderRadius:4,background:c,flexShrink:0}}/>
+                      <span style={{fontSize:'12px',fontWeight:on?600:500,letterSpacing:'0.06em',textTransform:'uppercase',color:on?T.ink:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{tp.tab}</span>
+                    </div>
+                  </div>; })}
+              </div>
             </div>
-
-            <div style={{height:1,background:T.line}}/>
 
             {t.wines.length===0?(
               <div style={{textAlign:'center',padding:'8px 0'}}>
@@ -1042,15 +1019,22 @@ function WineDNAScreen({nav,back,showPro}){
                 {/* Their year in wine as a picture to share (Wrapped): here all year once there's a card. */}
                 {Wrapped.ready()&&<div role="button" tabIndex={0} data-testid="dna-wrapped-link" onClick={()=>nav('wrapped')} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); nav('wrapped'); } }}
                   style={{fontSize:14,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:-4}}>Share your {Wrapped.year()} in wine →</div>}
+                {TasteMonth.months(allWines).length>0&&<div role="button" data-testid="dna-month-link" onClick={()=>nav('month')} style={{fontSize:14,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:-4}}>Your {TasteMonth.name(TasteMonth.months(allWines)[0],false)} taste report →</div>}
                 {(thin=>thin&&<div data-testid="dna-thin" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:-6}}>{thin}</div>)(WineDNA.thin(t))}
+                {/* The three views as one bordered control that stays at the top as the page scrolls (Carey, 26 Dec 2026:
+                    as plain words on a hairline they blended into the page and people didn't know they were there). */}
+                {!allViews&&<div role="tablist" aria-label="WineDNA views" data-testid="dna-views" style={{position:'sticky',top:0,zIndex:45,display:'flex',background:T.bg,border:`1px solid ${T.dark?'rgba(255,255,255,0.42)':'rgba(26,20,22,0.45)'}`,margin:'4px 0 2px'}}>
+                  {DNA_VIEWS.map(([k,lab],i)=>{ const on=view===k, c=T.lift(t.col); return <div key={k} role="tab" aria-selected={on} tabIndex={0} data-testid={'dna-view-'+k} onClick={()=>{ Motion.tick('light'); setView(k); }} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setView(k); } }}
+                    style={{flex:1,textAlign:'center',padding:'12px 2px 11px',cursor:'pointer',fontSize:'12px',fontWeight:on?600:500,letterSpacing:'0.06em',textTransform:'uppercase',fontFamily:C.P,color:T.ink,opacity:on?1:0.72,background:on?_alpha(c,T.dark?0.34:0.16):'transparent',boxShadow:on?`inset 0 -3px 0 ${c}`:'none',borderLeft:i?`1px solid ${T.dark?'rgba(255,255,255,0.25)':'rgba(26,20,22,0.25)'}`:'none',whiteSpace:'nowrap'}}>{lab}</div>; })}
+                </div>}
                 {/* Every section folds to one line under its header (CSH), remembered on the phone (Device.dnaCollapsed). */}
-                {(()=>{ const rules=WineDNA.rules(t,t.explore); return rules.length>0&&<>
+                {inView('rules')&&(()=>{ const rules=WineDNA.rules(t,t.explore); return rules.length>0&&<>
                   <CSH label="Next time you're buying" cKey="rules" collapsed={collapsed} toggle={toggle} summary={rules.map(r=>r.lead).join(' · ')}/>
                   {!collapsed.rules&&<DnaRules t={t} nav={nav} onExplore={()=>openSection('explore')} bare/>}
                 </>; })()}
-                <CSH label="Your portrait" cKey="portrait" collapsed={collapsed} toggle={toggle}
-                  summary={t.axes.filter(t.showAxis).filter(k=>t.avg[k]!=null).map(k=>(WineDNA.STEPS[k]||[])[WineDNA.stepAt(Math.max(0,Math.min(1,t.avg[k])))]||WineDNA.everyday(k,t.avg[k])).join(' · ')}/>
-                {!collapsed.portrait&&<>
+                {inView('portrait')&&<CSH label="Your portrait" cKey="portrait" collapsed={collapsed} toggle={toggle}
+                  summary={t.axes.filter(t.showAxis).filter(k=>t.avg[k]!=null).map(k=>(WineDNA.STEPS[k]||[])[WineDNA.stepAt(Math.max(0,Math.min(1,t.avg[k])))]||WineDNA.everyday(k,t.avg[k])).join(' · ')}/>}
+                {inView('portrait')&&!collapsed.portrait&&<>
                   <DnaTasteTiles t={t} nav={nav}/>
                   {/* The portrait is what they choose; how well they taste these traits is Mastery's palate. */}
                   <div role="button" tabIndex={0} data-testid="dna-palate-link" onClick={()=>{ Handoff.masterySection.set('palate'); isPro?nav('mastery-map'):showPro('mastery-map'); }} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); Handoff.masterySection.set('palate'); isPro?nav('mastery-map'):showPro('mastery-map'); } }}
@@ -1060,50 +1044,47 @@ function WineDNAScreen({nav,back,showPro}){
                   </div>
                 </>}
                 {/* The sommelier script itself, here under the portrait it's written from (Home's link lands on it). */}
-        {t.wines.length>0&&<CSH label="Scripts" cKey="scripts" collapsed={collapsed} toggle={toggle} summary={genScripts[t.key]?`Your ${tLabel} sommelier script is ready to use at your next dinner. "${genScripts[t.key].replace(/^"|"$/g,'').slice(0,90)}${genScripts[t.key].length>92?'…':''}"`:`What to say to a sommelier about the ${tLabel} you like.`}/>}
+        {inView('scripts')&&t.wines.length>0&&<CSH label="What to say to a sommelier" cKey="scripts" collapsed={collapsed} toggle={toggle} summary={genScripts[t.key]?`Your ${tLabel} sommelier script is ready to use at your next dinner. "${genScripts[t.key].replace(/^"|"$/g,'').slice(0,90)}${genScripts[t.key].length>92?'…':''}"`:`What to say to a sommelier about the ${tLabel} you like.`}/>}
         {/* ── Sommelier Script ── */}
-        {t.wines.length>0&&!collapsed.scripts&&(
-          <Card style={{padding:14}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
-              <div style={{display:'flex',alignItems:'center',gap:8}}>
-                <Icon n="message" sz={14} col={t.col}/>
-                <span style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Your {t.label} Script</span>
-              </div>
-              {t.wines.length>0&&!generatingScript&&(
-                <div style={{display:'flex',gap:4,background:T.soft,borderRadius:6,padding:'3px 4px',border:`1px solid ${T.line}`}}>
-                  {['short','long'].map(len=>(
-                    <div key={len} onClick={()=>{ if(len===scriptLength) return; /* the one already showing: clearing it would leave the card on Writing…, since nothing asks for it again */ setScriptLength(len);Settings.setScriptLength(len);setGenScripts(s=>{const n={...s};delete n[t.key];return n;});}} style={{padding:'4px 8px',borderRadius:4,background:scriptLength===len?T.lift(C.cr):'transparent',cursor:'pointer'}}>
-                      <span style={{fontSize:13,fontWeight:600,color:scriptLength===len?'#fff':T.mid,fontFamily:C.P}}>{len.charAt(0).toUpperCase()+len.slice(1)}</span>
-                    </div>
-                  ))}
+        {inView('scripts')&&t.wines.length>0&&!collapsed.scripts&&(
+          <div data-testid="script-card">
+            {/* What to say, as words to read out (Carey, 27 Dec 2026: the boxed card with small pills read as a form):
+                two bordered controls like the view tabs above (where it's for, how long), then the script itself
+                large and upright under an opening quotation mark in the type's colour. Where it's for changes only
+                the amount (SommelierScript.fill), so switching costs no call. */}
+            {(()=>{ const c=T.lift(t.col), edge=T.dark?'rgba(255,255,255,0.32)':'rgba(26,20,22,0.35)';
+              const cell=(on,i)=>({padding:'9px 8px',cursor:'pointer',fontSize:'12px',fontWeight:on?600:500,letterSpacing:'0.04em',textTransform:'uppercase',fontFamily:C.P,color:T.ink,opacity:on?1:0.7,background:on?_alpha(c,T.dark?0.3:0.14):'transparent',boxShadow:on?`inset 0 -2px 0 ${c}`:'none',borderLeft:i?`1px solid ${edge}`:'none',whiteSpace:'nowrap'});
+              return <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:16}}>
+                <div role="tablist" aria-label="Where you'll use it" data-testid="script-place" style={{display:'flex',border:`1px solid ${edge}`}}>
+                  {[['list','At a restaurant'],['shop','In a shop']].map(([k,lab],i)=>{ const on=scriptPlace===k;
+                    return <div key={k} role="tab" aria-selected={on} tabIndex={0} data-place={k}
+                      onClick={()=>{ setScriptPlace(k); Settings.setScriptPlace(k); }}
+                      onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setScriptPlace(k); Settings.setScriptPlace(k); } }}
+                      style={cell(on,i)}>{lab}</div>; })}
                 </div>
-              )}
-            </div>
-            {/* Where it's for: the budget on a restaurant's wine list (the default) or in a shop. The words stay
-                the same; SommelierScript.fill swaps the amount, so switching costs no call. */}
-            <div role="tablist" aria-label="Where you'll use it" data-testid="script-place" style={{display:'flex',gap:6,marginBottom:10}}>
-              {[['list','At a restaurant'],['shop','In a shop']].map(([k,lab])=>{ const on=scriptPlace===k;
-                return <div key={k} role="tab" aria-selected={on} tabIndex={0} data-place={k}
-                  onClick={()=>{ setScriptPlace(k); Settings.setScriptPlace(k); }}
-                  onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setScriptPlace(k); Settings.setScriptPlace(k); } }}
-                  style={{padding:'5px 11px',borderRadius:14,cursor:'pointer',border:`1px solid ${on?t.col:T.line}`,background:on?_alpha(t.col,T.dark?0.22:0.12):'transparent'}}>
-                  <span style={{fontSize:13,fontWeight:on?700:500,color:on?T.ink:T.mid,fontFamily:C.P}}>{lab}</span>
-                </div>; })}
-            </div>
+                {!generatingScript&&<div data-testid="script-length" style={{display:'flex',border:`1px solid ${edge}`}}>
+                  {['short','long'].map((len,i)=>(
+                    <div key={len} role="button" aria-pressed={scriptLength===len} onClick={()=>{ if(len===scriptLength) return; /* the one already showing: clearing it would leave the card on Writing…, since nothing asks for it again */ setScriptLength(len);Settings.setScriptLength(len);setGenScripts(s=>{const n={...s};delete n[t.key];return n;});}} style={cell(scriptLength===len,i)}>{len.charAt(0).toUpperCase()+len.slice(1)}</div>
+                  ))}
+                </div>}
+              </div>; })()}
             {generatingScript===t.key?(
               <div style={{display:'flex',alignItems:'center',gap:8}}>
                 <div style={{width:14,height:14,borderRadius:7,border:`2px solid ${T.line}`,borderTopColor:t.col,animation:'dnaSpin .8s linear infinite',flexShrink:0}}/>
-                <span style={{fontSize:15,color:T.mid,fontFamily:C.P,fontStyle:'italic'}}>Writing…</span>
+                <span style={{fontSize:15,color:T.mid,fontFamily:C.P}}>Writing what to say…</span>
               </div>
             ):(
               <>
-                {genScripts[t.key]?<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,fontStyle:'italic',lineHeight:1.65,marginBottom:10}}>{genScripts[t.key]}</div>
+                {genScripts[t.key]?<div data-testid="script-text" style={{marginBottom:12}}>
+                    <div aria-hidden="true" style={{fontSize:'64px',fontWeight:200,lineHeight:0.7,height:30,color:T.lift(t.col),fontFamily:C.P}}>“</div>
+                    <div style={{fontSize:19,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.5,textWrap:'pretty'}}>{String(genScripts[t.key]).replace(/^["“]|["”]$/g,'')}</div>
+                  </div>
                   :scriptErr[t.key]?<div data-testid="script-error" style={{display:'flex',flexDirection:'column',gap:10,alignItems:'flex-start'}}>
                     <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>We couldn't write your script just now.</div>
                     <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{scriptErr[t.key]}</div>
                     <Btn primary small style={{background:t.col}} onClick={()=>setScriptTry(n=>n+1)}>Try again</Btn>
                   </div>
-                  :<div style={{fontSize:15,color:T.ink2,fontFamily:C.P,fontStyle:'italic',lineHeight:1.65}}>Writing…</div>}
+                  :<div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.65}}>Writing what to say…</div>}
                 {genScripts[t.key]&&(s=>s?<div data-testid="script-spend-note" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginBottom:10}}>{s.note}</div>:null)(SommelierScript.spend(t.wines,Regional.current(),scriptPlace))}
                 {genScripts[t.key]&&(
                   <Btn primary small style={{background:t.col,boxShadow:`0 3px 12px ${t.col}40`,marginTop:4}} onClick={()=>{
@@ -1112,16 +1093,16 @@ function WineDNAScreen({nav,back,showPro}){
                 )}
               </>
             )}
-          </Card>
+          </div>
         )}
 
-                <DnaFlavourPills t={t}/>
-                {DetailLevel.at('more')&&t.loves&&t.loves.ready&&(t.loves.up.length||t.loves.down.length)>0&&<>
+                {inView('flavours')&&<DnaFlavourPills t={t}/>}
+                {inView('moves')&&DetailLevel.at('more')&&t.loves&&t.loves.ready&&(t.loves.up.length||t.loves.down.length)>0&&<>
                   <CSH label="Why you rate what you rate" cKey="moves" collapsed={collapsed} toggle={toggle}
                     summary={(P=>P?[`Your average: ${P.usual}`,...P.named.slice(0,3).map(x=>`${x.name} ${x.lift>0?'+':'−'}${Math.abs(Math.round(x.lift))||1}`)].join(' · '):'')(WineDNA.patterns(t))}/>
                   {!collapsed.moves&&<DnaMoves t={t}/>}
                 </>}
-                {(genSummaries[t.key]||generatingSummary===t.key)&&<DnaReadMore label="Read your WineDNA in words">
+                {inView('words')&&(genSummaries[t.key]||generatingSummary===t.key)&&<DnaReadMore label="Read your WineDNA in words">
                 {generatingSummary===t.key&&!genSummaries[t.key]?(
                   <div style={{display:'flex',alignItems:'center',gap:8}}>
                     <div style={{width:14,height:14,borderRadius:7,border:`2px solid ${T.line}`,borderTopColor:t.col,animation:'dnaSpin .8s linear infinite',flexShrink:0}}/>
@@ -1151,9 +1132,9 @@ function WineDNAScreen({nav,back,showPro}){
               </>
             )}
           </div>
-        </Card>
+        </div>
 
-        {wide?<>{tablet}</>:<>{S.written}{S.house}{S.value}{S.explore}{S.knows}{S.journey}{S.history}</>}
+        {wide?<>{tablet}</>:<div data-rise="" key={allViews?'all':view} style={{display:'flex',flexDirection:'column',gap:12}}>{['written','house','value','explore','knows','journey','history'].filter(k=>inView(k)).map(k=><React.Fragment key={k}>{S[k]}</React.Fragment>)}</div>}
 
         {!DetailLevel.at('everything')&&<div data-testid="dna-more-later" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.5,textAlign:'center',padding:'2px 8px'}}>
           More of your WineDNA appears here as you learn. <span role="button" onClick={()=>DetailLevel.setShowAll(true)} style={{color:T.lift(C.cr),fontWeight:700,cursor:'pointer'}}>Show all details</span>
@@ -1167,7 +1148,7 @@ function WineDNAScreen({nav,back,showPro}){
         <div style={{height:8}}/>
       </div>
       </div>
-      <style>{`@keyframes dnaSpin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`@keyframes dnaSpin{to{transform:rotate(360deg)}} .dna-shelf::-webkit-scrollbar{display:none}`}</style>
     </div>
   );
 }

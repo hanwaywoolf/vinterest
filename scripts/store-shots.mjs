@@ -25,7 +25,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const WINE = { name: 'Viña Real Gran Reserva', confidence: 'high', alternative: '', producer: 'CVNE', vintage: 2016, region: 'Rioja', sub_region: 'Rioja Alavesa',
   country: 'Spain', type: 'red', grapes: ['Tempranillo', 'Graciano'], blend: true, grapes_basis: 'label', body: 0.72, tannins: 0.58, acidity: 0.62, sweetness: 0.05, texture: null,
-  effervescence: null, abv: 13.5, tasting_notes: ['dried cherry', 'leather', 'vanilla'], food_pairings: ['Roast lamb', 'Manchego', 'Mushroom risotto'], price_usd: 48, description: 'A classic Gran Reserva from CVNE.' };
+  effervescence: null, abv: 13.5, tasting_notes: ['dried cherry', 'leather', 'vanilla'], food_pairings: ['Roast lamb', 'Manchego', 'Mushroom risotto'], peak: { from: 2024, to: 2034, basis: 'style' }, price_usd: 48, description: 'A classic Gran Reserva from CVNE.' };
 const GEN = { fact: 'CVNE was founded in Haro in 1879, beside the railway that carried Rioja to Bordeaux.', fit: 'x', caution: 'x', origin: 'x', region_style: 'x', estate: 'x',
   talk: ['Gran Reserva means it rested at least five years before release, two of them in oak', 'x', 'x'], fact2: 'x' };
 // A shop shelf as the shelf reader returns it: one bottle they've rated (shown by their rating, first),
@@ -46,6 +46,7 @@ const SHOTS = [
   { id: 'match', title: 'The wine app built just for <b>you</b>.', sub: "Scan a label and see if you'll love it, from your own ratings. Nobody else's.", scene: 1 },
   { id: 'shelf', title: 'Every bottle, matched to <b>you</b>.', sub: 'Scan a whole shelf or a wine list. Your best match comes first.', hash: 'winelist', shelf: true },
   { id: 'dna', title: 'Your WineDNA, made just for <b>you</b>.', sub: 'The grapes, regions and styles you love, and what to buy next.', hash: 'profile' },
+  { id: 'cellar', title: 'Know which bottle to <b>open</b>.', sub: 'Count what you have at home, and find one to go with dinner.', hash: 'cellar', cellar: true },
   { id: 'vinny', title: 'A wine expert who knows <b>you</b>.', sub: "Ask Vinny anything. He answers from the wines you've had.", hash: 'home', vinny: true },
   { id: 'story', title: 'Every bottle has a <b>story</b>.', sub: 'The grape, the place and something to say about it at the table.', scene: 3 },
   { id: 'learn', title: 'Learn why you like what you <b>like</b>.', sub: 'Short reads written from your own bottles.', hash: 'learn' },
@@ -71,7 +72,7 @@ async function appContext(dev) {
   const context = await browser.newContext({ viewport: { width: dev.app.width, height: dev.app.height }, deviceScaleFactor: dev.app.scale, hasTouch: true,
     locale: 'en-GB', timezoneId: 'Europe/London' });
   await context.addInitScript(({ wines }) => {
-    window.VINTEREST_REVEAL = 'real'; window.VINTEREST_DETAIL = 'all'; window.VINTEREST_WHATSNEW = 'off';
+    window.VINTEREST_REVEAL = 'real'; window.VINTEREST_DETAIL = 'all'; window.VINTEREST_DNA_VIEW = 'all'; window.VINTEREST_WHATSNEW = 'off';
     if (!sessionStorage.getItem('__seeded')) {
       sessionStorage.setItem('__seeded', '1');
       const seed = { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_currency: 'GBP', vinterest_pro: '1', vinterest_wines: JSON.stringify(wines),
@@ -134,6 +135,9 @@ async function capture(dev) {
   for (const s of SHOTS.filter((x) => x.hash)) {
     // A shelf scan's results and a Wine Basics quiz are opened the way the app opens them, with their handoff.
     if (s.shelf) await page.evaluate((shelf) => { const r = ScanFlow.shelfWines(JSON.stringify(shelf)); Handoff.wineList.set({ demo: false, shelf: true, wines: r.wines, unread: r.unread, currency: 'GBP' }); }, SHELF);
+    // The cellar with a few of their bottles counted in; Home's headline whole rather than half typed (a still screen shows it so).
+    if (s.cellar) await page.evaluate(() => WineHistory.getAll().filter((w) => w.rating >= 88).slice(0, 5).forEach((w, i) => Cellar.set(w, [2, 1, 3, 1, 6][i])));
+    await page.emulateMedia({ reducedMotion: s.vinny ? 'reduce' : 'no-preference' });
     if (s.quiz) await page.evaluate(() => Handoff.quiz.set({ mode: 'practice', topicId: 'red_grapes' }));
     await page.evaluate((h) => { window.location.hash = '#' + h; }, s.hash);
     await wait(1600);
@@ -190,8 +194,8 @@ async function compose(dev, shots) {
 html,body{margin:0;width:${dev.out.width}px;height:${dev.out.height}px;overflow:hidden;font-family:Poppins,sans-serif;color:#fff}
 .stage{position:absolute;inset:0;background:radial-gradient(ellipse 85% 42% at 50% 2%,#8B1A2Fcc,transparent 72%),radial-gradient(ellipse 70% 40% at 50% 104%,#8B1A2F55,transparent 70%),#0d0d0f}
 .copy{position:absolute;left:0;right:0;top:0;height:${f.top}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 ${Math.round(dev.out.width * 0.08)}px}
-h1{text-wrap:balance;font-size:${dev.h1}px;line-height:1.08;font-weight:800;letter-spacing:-0.025em;margin:0 0 ${Math.round(dev.h1 * 0.32)}px}
-h1 b{color:#F07C93;font-weight:800}
+h1{text-wrap:balance;font-size:${dev.h1}px;line-height:1.08;font-weight:300;letter-spacing:-0.02em;margin:0 0 ${Math.round(dev.h1 * 0.32)}px}
+h1 b{color:#F07C93;font-weight:500}
 p{text-wrap:balance;font-size:${dev.sub}px;line-height:1.4;color:rgba(255,255,255,.74);margin:0;font-weight:400;max-width:${Math.round(dev.out.width * 0.8)}px}
 .shot{position:absolute;left:50%;top:${f.top}px;width:${f.width}px;height:${Math.round(f.width * ratio)}px;transform:translateX(-50%);border-radius:${f.radius}px;overflow:hidden;
   border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px rgba(224,90,116,.18)}
@@ -240,8 +244,8 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;font-family:Poppin
 .copy{position:absolute;left:${Math.round(AW * 0.075)}px;top:0;bottom:0;width:${Math.round(AW * 0.40)}px;display:flex;flex-direction:column;justify-content:center}
 .logo{height:${Math.round(48 * u)}px;width:auto;align-self:flex-start;margin-bottom:${Math.round(56 * u)}px;filter:brightness(0) invert(1)}
 .kick{font-size:${Math.round(24 * u)}px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#F07C93;margin:0 0 ${Math.round(18 * u)}px}
-h1{font-size:${Math.round(104 * u)}px;line-height:1.02;font-weight:800;letter-spacing:-0.03em;margin:0 0 ${Math.round(34 * u)}px}
-h1 b{color:#F07C93;font-weight:800}
+h1{font-size:${Math.round(104 * u)}px;line-height:1.02;font-weight:300;letter-spacing:-0.025em;margin:0 0 ${Math.round(34 * u)}px}
+h1 b{color:#F07C93;font-weight:500}
 p{font-size:${Math.round(38 * u)}px;line-height:1.35;color:rgba(255,255,255,.76);margin:0}
 .ph{position:absolute;width:${pw}px;height:${ph}px;border-radius:${Math.round(52 * u)}px;overflow:hidden;border:${Math.max(1, Math.round(2 * u))}px solid rgba(255,255,255,.18);
   box-shadow:0 ${Math.round(40 * u)}px ${Math.round(100 * u)}px rgba(0,0,0,.75),0 0 ${Math.round(80 * u)}px rgba(224,90,116,.2)}

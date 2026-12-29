@@ -117,11 +117,13 @@ test('no camera: the shutter never saves a sample wine, and a library photo scan
   await root.getByText('Rate it', { exact: true }).click();
   await root.getByText('90', { exact: true }).click();
   await root.getByText('Save rating').click();
-  await expect(root).toContainText('Rated 90 · Outstanding');
+  await expect(page.getByTestId('rated-moment')).toContainText('Outstanding');
+  await expect(page.getByTestId('rated-moment').getByTestId('rating-dot')).toHaveText('90');
   await expect(root).not.toContainText('What did you notice?');
   expect((await history(page)).find((w) => w.name === 'Clos Test Priorat').rating).toBe(90);
   await root.getByText('I\'d buy this again').click();
   await root.getByLabel('What you paid').fill('32');
+  await page.locator('[data-kind="restaurant"]').click(); // a place's name is asked once there is one
   await root.getByLabel('Where did you have it').fill('Dishoom King\'s Cross');
   await page.evaluate(() => { location.hash = 'home'; }); // walk away without finishing
   const rated = (await history(page)).find((w) => w.name === 'Clos Test Priorat');
@@ -160,6 +162,41 @@ test('a hard-to-read label asks "Is this it?" before anything is saved', async (
   expect(names).toEqual(['Clos Test Priorat']);
 });
 
+// A user's bottle was saved as "Tony Bish Fat & Sassy Chardonnay (different vintage)": the label reader's
+// second guess is free text and a tap used it raw as the name (Carey, 26 Dec 2026).
+test('"Is this it?": the second guess is never used raw: a note about the vintage offers the year, not a new name', async ({ context, page }) => {
+  const FAT = { ...PRIORAT, name: 'Fat & Sassy Chardonnay', producer: 'Tony Bish', vintage: 2013, type: 'white', region: "Hawke's Bay", country: 'New Zealand', grapes: ['Chardonnay'], confidence: 'medium',
+    alternative: 'Tony Bish Fat & Sassy Chardonnay (different vintage)' };
+  await setup(context, page, { label: FAT });
+  await page.goto(`${BASE}/?demo=1#camera`);
+  const alt = await page.evaluate((w) => {
+    const a = (x) => ScanFlow.alternative({ ...w, alternative: x });
+    return { note: a('Tony Bish Fat & Sassy Chardonnay (different vintage)'), year: a('Fat & Sassy Chardonnay 2015'), same: a('Tony Bish Fat & Sassy Chardonnay'), none: a(''),
+      other: a('possibly Tony Bish Golden Egg Chardonnay 2014 (similar label)'), elsewhere: a('Kumeu River Estate Chardonnay'),
+      plain: [WineDNA.plainName('Fat & Sassy Chardonnay (different vintage)'), WineDNA.plainName('Dom Pérignon (Magnum)'), WineDNA.shownName({ name: 'Fat & Sassy Chardonnay (vintage unclear)', vintage: 2013 })],
+      sameWine: WineHistory.same({ name: 'Fat & Sassy Chardonnay (different vintage)', producer: 'Tony Bish', vintage: 2013 }, { name: 'Fat & Sassy Chardonnay', producer: 'Tony Bish', vintage: 2013 }) };
+  }, FAT);
+  expect(alt.note).toEqual({ kind: 'year', label: "It's a different year" });
+  expect(alt.year).toMatchObject({ kind: 'vintage', vintage: 2015, label: "It's the 2015", patch: { vintage: 2015 } });
+  expect(alt.same).toBeNull(); expect(alt.none).toBeNull();
+  expect(alt.other).toMatchObject({ kind: 'wine', name: 'Tony Bish Golden Egg Chardonnay', vintage: 2014, patch: { name: 'Tony Bish Golden Egg Chardonnay', producer: 'Tony Bish', vintage: 2014 } });
+  expect(alt.elsewhere).toMatchObject({ kind: 'wine', name: 'Kumeu River Estate Chardonnay', patch: { producer: '' } });
+  expect(alt.plain).toEqual(['Fat & Sassy Chardonnay', 'Dom Pérignon (Magnum)', 'Fat & Sassy Chardonnay']);
+  expect(alt.sameWine).toBe(true);
+  // On the screen: the button offers a different year, opens the sheet on the vintage, and the name is untouched.
+  await page.getByTestId('scan-file').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
+  const root = page.locator('#root');
+  await expect(root).toContainText('Is this the right wine?');
+  await expect(root).not.toContainText('(different vintage)');
+  await page.getByTestId('confirm-alt').getByText("It's a different year").click();
+  const year = page.getByLabel('Vintage');
+  await expect(year).toBeFocused();
+  await year.fill('2015');
+  await page.getByText('Save', { exact: true }).click();
+  const saved = (await history(page)).filter((w) => /Sassy/.test(w.name)).map((w) => [w.name, w.vintage]);
+  expect(saved).toEqual([['Fat & Sassy Chardonnay', 2015]]);
+});
+
 test('a rescan under a new name lands on the saved entry, and Save for later is a shelf check', async ({ context, page }) => {
   await setup(context, page, { label: { ...PRIORAT, name: 'Clos Test Priorat Garnacha' } });
   await page.goto(`${BASE}/?demo=1#home`);
@@ -195,8 +232,8 @@ test('wine list: real match results per wine, and a tapped wine is saved as a sh
   await expect(root).toContainText('Probably not for you');
   await expect(root.getByText('Rioja Test Reserva')).toBeVisible();
   await expect(root).toContainText('Too early');
-  // On the dark stage a red wine's type pill is the lifted crimson, never crimson text on a crimson wash.
-  const pillCol = await root.getByText('red', { exact: true }).last().evaluate((el) => getComputedStyle(el).color);
+  // On the dark stage a red wine's grape is written in the lifted crimson, which reads on black.
+  const pillCol = await page.getByTestId('list-row').filter({ hasText: 'Rioja Test Reserva' }).getByTestId('list-grape').evaluate((el) => getComputedStyle(el).color);
   expect(pillCol).toBe('rgb(224, 90, 116)');
   await root.getByText('Rioja Test Reserva').click();
   await expect(root).toContainText('On this list');
@@ -217,12 +254,11 @@ test('Home asks about old shelf checks and lists unrated bottles', async ({ cont
   }, [old, PRIORAT]);
   await page.reload();
   const root = page.locator('#root');
-  await expect(root).toContainText('Waiting on you');
   await expect(root).toContainText('Did you buy the Clos Test Priorat');
   await root.getByText('Yes, I bought it').click();
   await expect(root).not.toContainText('Did you buy the');
   expect((await history(page)).find((w) => w.name === 'Clos Test Priorat').bought).toBe(true);
-  await root.getByText('Tasted Test').click();
+  await root.getByTestId('path-step').filter({ hasText: 'Tasted Test' }).click();
   await expect(root).toContainText('How was it?');
 });
 
@@ -283,7 +319,7 @@ test('rating a scanned wine does not count as a second scan', async ({ context, 
   await root.getByText('Rate it', { exact: true }).click();
   await root.getByText('90', { exact: true }).click();
   await root.getByText('Save rating').click();
-  await expect(root).toContainText('Rated 90');
+  await expect(page.getByTestId('rated-moment')).toContainText('90Outstanding');
   // Rating again from the detail page isn't a scan either.
   await page.evaluate(() => WineHistory.add({ name: 'Clos Test Priorat', vintage: 2019, producer: 'Clos Test', type: 'red' }, 92));
   const w = (await history(page)).find((x) => x.name === 'Clos Test Priorat');
@@ -378,7 +414,7 @@ test('WineDNA "See all" opens My Wines on that type, sorted by rating', async ({
   await page.goto(`${BASE}/?demo=1#profile`);
   const whiteName = await page.evaluate(() => WineHistory.getAll().find((w) => w.type === 'white').name);
   const root = page.locator('#root');
-  await root.getByText('See all →').first().click();
+  await root.getByText('See all').first().click();
   await expect(root).toContainText('My Wines');
   await expect(root).not.toContainText(whiteName);
 });
@@ -391,12 +427,11 @@ test('the Learn shelf repairs saved cards and gives region pieces their own subt
   await setup(context, page, { seed: { vinterest_gen_stubs: JSON.stringify(stubs), vinterest_onramp_1_done: '1' } });
   await page.goto(`${BASE}/?demo=1#learn`);
   const root = page.locator('#root');
-  await expect(root).toContainText('Rioja vs. the Textbook');
-  await expect(root).toContainText('Textbook Rioja is Tempranillo and Garnacha');
-  await root.getByText(/^Show \d+ more to read$/).click();
-  await expect(root).toContainText('Home of Pinot Noir');
+  await expect(root).toContainText('Does Your Rioja Act Like Rioja?');
+  await expect(root).toContainText('The classic is cherry, leather and oak.');
+  await root.getByText(/^Show \d+ more to read$/).click(); // three rows show, the rest behind Show more
+  await expect(root).toContainText('Two Grapes, a Thousand Vineyards');
   await expect(root).not.toContainText('{{');
-  await expect(root).toContainText(/your palate vs\. the textbook series/i);
 });
 
 test('wine detail: taste bars use WineDNA\'s scale, skip missing figures, and say what you tasted', async ({ context, page }) => {
@@ -406,10 +441,15 @@ test('wine detail: taste bars use WineDNA\'s scale, skip missing figures, and sa
     name: 'Detail Test', type: 'red', region: 'Rioja', country: 'Spain', grapes: ['Tempranillo'], body: 0.5, acidity: 0.8, tannins: null, sweetness: 0.05, tasted: { acidity: -1 } } })));
   await page.goto(`${BASE}/?demo=1#detail`);
   const root = page.locator('#root');
-  await expect(root).toContainText('This wine is medium-bodied: present without being heavy');
+  // Each trait is WineDNA's segmented meter: its step said large, what that means, and a tick at their 90+ reds.
+  const traits = root.getByTestId('wine-trait');
+  await expect(traits.first()).toContainText('Body');
+  await expect(traits.first()).toContainText('Present without being heavy');
+  await expect(traits.first().locator('[data-seg="on"]')).toHaveCount(1);
   await expect(root).toContainText('You found it softer than the label suggested.');
-  await expect(root).not.toContainText('tannins:');
-  await expect(root).toContainText('Your 90+ reds');
+  await expect(traits.filter({ hasText: 'Tannins' })).toHaveCount(0);
+  await expect(root).toContainText('The tick is where your Outstanding (90+) reds sit');
+  await expect(traits.first().getByTestId('dna-scale-tick')).toHaveCount(1);
 });
 
 // A page opened from the deck (the region card's link) comes back to that card, not the result.
@@ -654,7 +694,7 @@ test('"Why N%?" says which of the wine\'s traits bring it up or hold it back, in
       mk('Far 1', 80, 0.3, ['Merlot']), mk('Far 2', 80, 0.35, ['Gamay']), mk('Far 3', 100, 0.4, ['Pinot Noir']), mk('Far 4', 80, 0.3, ['Gamay'])];
     const m = TasteMatch.assess({ name: 'Brunello', type: 'red', region: 'Brunello di Montalcino', grapes: ['Sangiovese Grosso'], body: 0.85, tannins: 0.85, acidity: 0.72 }, all);
     const b = m.breakdown;
-    return { pct: m.pct, verdict: m.verdict, up: b.up.map((x) => x.text), even: b.even.map((x) => x.text), closest: b.closest, why: b.pctWhy };
+    return { pct: m.pct, verdict: m.verdict, up: b.up.map((x) => x.text), even: b.even.map((x) => x.text), closest: b.closest, why: b.pctWhy, loved: b.lovedWhy, like: b.like.map((w) => w.name), band: TasteMatch.band(m), expected: m.expected };
   });
   // Explained by the wine's traits against their average (90), with the closest wines as evidence.
   expect(out.up.join(' | ')).toContain('Sangiovese Grosso (Sangiovese): your 3 reds average 96');
@@ -665,9 +705,54 @@ test('"Why N%?" says which of the wine\'s traits bring it up or hold it back, in
   expect(out.closest).toBe('The 3 reds most like it: you loved all of them.');
   // The match % is the chance they'd score it at least their bar (just under their average, 90
   // here, so 88); the expected score and its spread are said first, the share loved alongside.
-  expect(out.why).toMatch(/^We expect you'd rate it about (\d+), most likely somewhere between \d+ and \d+\. You rate reds 90 on average, so we count 88 or better as one you enjoyed: that's an? (\d+)% chance this one gets there, an? \2% match\. Weighing all 7 reds you've rated by how alike they are, you've loved \(90\+\) about \d+% of wines like this one, against 57% of your reds overall\.$/);
+  expect(out.why).toMatch(/^You rate reds 90 on average, so 88 or better counts as one you enjoyed\. There's an? \d+% chance this one gets there\.$/);
+  expect(out.loved).toMatch(/^You've loved about \d+% of reds like this one \(90\+\), against 57% of all 7 you've rated\.$/);
+  expect(out.like.sort()).toEqual(['Close A', 'Close B', 'Close C']);
+  // Seven rated reds is too few to check the range against, so it's the middle half of the spread.
+  expect(out.band.checked).toBe(false);
+  expect(out.band.lo).toBeLessThan(out.expected);
+  expect(out.band.hi).toBeGreaterThan(out.expected);
   expect(out.verdict).toBe('hit');
   expect(out.pct).toBeGreaterThanOrEqual(80);
+});
+
+// One bad bottle of a grape is evidence, not a verdict: it lowers the next one's match, several lower it more,
+// and a wine of another style barely moves (a tester's single bad Pinot Noir once took it from 62% to 29%).
+test('one bad Pinot Noir lowers the next one without sinking it; three do', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const red = (name, grape, rating, body, tannins) => ({ name, type: 'red', vintage: 2020, region: name, country: 'X', grapes: [grape], body, tannins, acidity: 0.65, rating });
+    const base = [red('A', 'Tempranillo', 92, 0.7, 0.6), red('B', 'Merlot', 88, 0.65, 0.55), red('C', 'Sangiovese', 94, 0.75, 0.7), red('D', 'Grenache', 90, 0.6, 0.4), red('E', 'Malbec', 91, 0.8, 0.6), red('F', 'Syrah', 87, 0.8, 0.7), red('G', 'Gamay', 92, 0.45, 0.35), red('H', 'Nebbiolo', 93, 0.7, 0.85)];
+    const bad = (n) => red('Bad ' + n, 'Pinot Noir', 72, 0.5, 0.4), next = red('Next', 'Pinot Noir', 0, 0.5, 0.42), big = red('Big', 'Cabernet Sauvignon', 0, 0.9, 0.85);
+    const pct = (w, all) => TasteMatch.assess(w, all).pct;
+    const old = () => { const k = TasteMatch.GRAPE_K; TasteMatch.GRAPE_K = 0; const p = pct(next, [...base, bad(1)]); TasteMatch.GRAPE_K = k; return p; };
+    return { before: pct(next, base), one: pct(next, [...base, bad(1)]), old: old(), three: pct(next, [...base, bad(1), bad(2), bad(3)]), big: pct(big, base), bigAfter: pct(big, [...base, bad(1)]) };
+  });
+  expect(out.one).toBeLessThan(out.before);
+  expect(out.one).toBeGreaterThan(out.old);
+  expect(out.three).toBeLessThan(out.one);
+  expect(out.bigAfter).toBeGreaterThanOrEqual(out.big - 5);
+});
+
+// The range beside the expected rating: checked against their own rated wines, each predicted again from
+// the others, so at least half of those ratings fall inside the range they'd have been shown.
+test('the expected range is set by how close the match has come on their own wines', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const grapes = ['Chardonnay', 'Riesling', 'Sauvignon Blanc', 'Albariño'];
+    const all = Array.from({ length: 24 }, (_, i) => ({ name: `White ${i}`, type: 'white', vintage: 2020, region: 'Burgundy', country: 'France', grapes: [grapes[i % 4]],
+      body: 0.3 + (i % 4) * 0.15, acidity: 0.6, texture: 0.4, rating: [94, 88, 90, 86][i % 4] + (i % 3) - 1 }));
+    all.push({ ...all[0], name: 'A dud', rating: 72 }, { ...all[1], name: 'Another dud', rating: 70 });
+    const bands = all.map((w) => { const m = TasteMatch.assess(w, all.filter((x) => x !== w)); return { b: TasteMatch.band(m), sd: m.sd, r: w.rating }; });
+    return { n: bands.length, inside: bands.filter((x) => x.r >= x.b.lo && x.r <= x.b.hi).length, half: bands[0].b.half, sd: bands[0].sd, checked: bands[0].b.checked, of: bands[0].b.n, close: bands[0].b.close };
+  });
+  expect(out.checked).toBe(true);
+  expect(out.of).toBe(25);
+  expect(out.close).toBeGreaterThan(12);
+  expect(out.inside / out.n).toBeGreaterThanOrEqual(0.5);
+  expect(out.half).toBeLessThan(out.sd); // two duds widen the spread, not the range
 });
 
 test('a wine far above their usual spend is called out, and the match doesn\'t change', async ({ context, page }) => {
@@ -785,6 +870,37 @@ test('a wine from a wine list gets its tasting notes, pairings and grapes once, 
   await expect(root).toContainText('Toasted brioche and almond');
   expect(claudeRequests.filter((r) => r.purpose === 'wine_details')).toHaveLength(1);
   expect(errors).toEqual([]);
+});
+
+// The first wine list screen saved one set of style figures on every wine (Carey, 29 Dec 2026), and lists never asked for texture.
+test('stand-in style figures are never read, a list gives texture and bubbles, and a wine\'s own screen fills what is missing once', async ({ context, page }) => {
+  const claudeRequests = [];
+  await makeDeterministic(page);
+  const fake = { body: 0.75, tannins: 0.7, acidity: 0.6, sweetness: 0.1 };
+  const at = '2026-07-17T12:00:00Z';
+  const wines = [{ name: 'Tawse Riesling', type: 'white', region: 'Niagara', country: 'Canada', vintage: null, rating: 90, scanned_at: at, ...fake },
+    { name: 'Real Red', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2018, rating: 91, abv: 14, tasting_notes: ['Plum'], scanned_at: at, ...fake },
+    { name: 'Old Chardonnay', type: 'white', region: 'Sicily', country: 'Italy', vintage: 2024, rating: 80, tasting_notes: ['Lemon'], body: 0.62, acidity: 0.68, sweetness: 0.08, scanned_at: at }];
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_wines: JSON.stringify(wines) });
+  await stubNetwork(context, { claudeRequests, claudeText: (b) => b.purpose === 'wine_details'
+    ? JSON.stringify({ tasting_notes: ['Lime', 'Petrol', 'Green apple'], food_pairings: ['Crab'], grapes: ['Riesling'], style: { body: 0.25, tannins: null, acidity: 0.9, sweetness: 0.2, texture: 0.1, effervescence: null } }) : '' });
+  await page.goto(`${BASE}/#home`);
+  const r = await page.evaluate(() => { const by = (n) => WineHistory.getAll().find((w) => w.name === n), e = (o) => TasteMatch.fromListEntry(o);
+    return { fake: [by('Tawse Riesling').body, by('Tawse Riesling').acidity], red: by('Real Red').body, avg: WineDNA.profile('white', WineHistory.getAll(), 'White').avg.body,
+      merged: WineHistory._merge({ ...by('Tawse Riesling'), body: 0.75, tannins: 0.7, acidity: 0.6, sweetness: 0.1 }, { ...by('Tawse Riesling'), body: 0.25 }).body,
+      white: e({ name: 'A', type: 'white', style: '4074' }).texture, bubbles: e({ name: 'B', type: 'sparkling', style: '4078' }).effervescence, redT: e({ name: 'C', type: 'red', style: '7380' }).texture, old: e({ name: 'D', type: 'white', style: '407' }) }; });
+  expect(r.fake).toEqual([null, null]); expect(r.red).toBe(0.75); expect(r.avg).toBe(0.62); expect(r.merged).toBe(0.25);
+  expect(r.white).toBe(0.375); expect(r.bubbles).toBe(0.875); expect(r.redT).toBeUndefined(); expect(r.old.texture).toBeUndefined(); expect(r.old.acidity).toBe(0.75);
+  const open = async (n) => { await page.evaluate((n) => { const w = WineHistory.getAll().find((x) => x.name === n); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w, existingRating: w.rating })); }, n); await page.goto(`${BASE}/#home`); await page.goto(`${BASE}/#detail`); };
+  await open('Tawse Riesling');
+  await expect(page.getByTestId('wine-trait').filter({ hasText: 'Texture' })).toBeVisible();
+  await open('Old Chardonnay');
+  await expect(page.getByTestId('wine-trait').filter({ hasText: 'Texture' })).toBeVisible();
+  const saved = await page.evaluate(() => WineHistory.getAll());
+  expect(saved.find((w) => w.name === 'Tawse Riesling')).toMatchObject({ body: 0.25, acidity: 0.9, texture: 0.1, tasting_notes: ['Lime', 'Petrol', 'Green apple'] });
+  expect(saved.find((w) => w.name === 'Old Chardonnay')).toMatchObject({ body: 0.62, acidity: 0.68, sweetness: 0.08, texture: 0.1, tasting_notes: ['Lemon'] }); // only the gap
+  await open('Tawse Riesling'); await expect(page.getByTestId('wine-trait').first()).toBeVisible(); await page.waitForTimeout(300);
+  expect(claudeRequests.filter((q) => q.purpose === 'wine_details')).toHaveLength(2);
 });
 
 test('a card always opens at its top, going back to one you had scrolled included', async ({ context, page }) => {
@@ -909,11 +1025,11 @@ test('a list scan the server refuses says why: sign in, Pro, or (only for an unr
   await context.route('**/claude', (route) => route.fulfill({ status: answer.status, contentType: 'application/json', body: JSON.stringify(answer.body) }));
   const root = page.locator('#root');
   let n = 0;
-  const scanList = async () => {
+  const scanList = async (stays) => {
     await page.goto(`${BASE}/?demo=1&n=${++n}#camera`);
     await page.getByTestId('scan-mode-list').click();
     await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
-    await expect(root).toContainText('Wine List Results');
+    if (!stays) await expect(root).toContainText('Wine List Results');
   };
   await scanList();
   await expect(root).toContainText('Sign in to scan wine lists');
@@ -926,8 +1042,41 @@ test('a list scan the server refuses says why: sign in, Pro, or (only for an unr
   await expect(root).toContainText('Wine list scanning is part of Pro');
 
   answer = { status: 200, body: { text: 'Sorry, I can\'t see a wine list here.' } };
-  await scanList();
-  await expect(root).toContainText('List not detected');
+  // A page that couldn't be read stays on the camera, with ways on and out that work (it once left
+  // people on a screen they had to force quit).
+  await scanList(true);
+  await expect(page.getByTestId('scan-failed')).toContainText('List not detected');
+  await page.getByTestId('scan-retry').click();
+  await expect(page.getByTestId('scan-failed')).toHaveCount(0);
+  await expect(page.getByTestId('scan-mode-list')).toBeVisible(); // the camera again, still on List
+  await expect(page.getByTestId('scan-caption')).toContainText(/list|page/i);
+  await page.getByTestId('scan-file').setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByTestId('scan-failed')).toBeVisible();
+  await root.getByText('Close', { exact: true }).click();
+  await expect(page).toHaveURL(/#home$/);
+});
+
+// Carey, 29 Dec 2026: a label had been left on the old separate screen when lists and shelves were fixed.
+test('a label that can\'t be read stays on the camera, says why, and every way on works', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_wineDNA_unlock_seen: '1' });
+  await stubNetwork(context);
+  let answer = { status: 200, body: { text: '{"error":"no_wine_label"}' } };
+  await context.route('**/claude', (route) => (JSON.parse(route.request().postData() || '{}').purpose === 'label_scan' ? route.fulfill({ status: answer.status, contentType: 'application/json', body: JSON.stringify(answer.body) }) : route.fallback()));
+  const scan = () => page.getByTestId('scan-file').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
+  const failed = page.getByTestId('scan-failed');
+  await page.goto(`${BASE}/#home`); await page.goto(`${BASE}/#camera`);
+  await scan();
+  await expect(failed).toContainText('No label detected');
+  await expect(page).toHaveURL(/#camera$/);
+  await page.getByTestId('scan-retry').click();
+  await expect(failed).toHaveCount(0); await expect(page.getByTestId('scan-mode-bottle')).toBeVisible();
+  // An answer that isn't a label reading is the same thing; a limit says so in the Worker's words, never "check your connection".
+  answer = { status: 200, body: { text: 'I cannot see a bottle.' } }; await scan(); await expect(failed).toContainText('No label detected'); await page.getByTestId('scan-retry').click();
+  answer = { status: 429, body: { error: 'You have reached this week\'s limit.', code: 'fair_use' } }; await scan(); await expect(failed).toContainText('this week\'s limit'); await expect(page.getByTestId('scan-failed-search')).toHaveCount(0); await page.getByTestId('scan-retry').click();
+  answer = { status: 200, body: { text: '{"error":"no_wine_label"}' } }; await scan();
+  await page.getByTestId('scan-failed-search').click(); await expect(page).toHaveURL(/#search$/);
+  await page.goBack(); await expect(page.getByTestId('scan-mode-bottle')).toBeVisible(); // Back is the camera again
 });
 
 const CHAMPAGNE = {
@@ -1064,7 +1213,7 @@ test('a bottle they rated shows their rating, on a list (sorted first) and on it
   const root = page.locator('#root');
   await expect(page.getByTestId('list-rated')).toHaveText(`You rated ${top.rating}`);
   // By match, their own 96+ comes first, whatever the leave-one-out % would say.
-  await root.getByText('Sort: Match Rate', { exact: true }).click();
+  await root.getByRole('tab', { name: 'Best match' }).click();
   const ratedBox = await page.getByTestId('list-rated').boundingBox();
   const otherBox = await root.getByText('Rioja Test Reserva').boundingBox();
   expect(ratedBox.y).toBeLessThan(otherBox.y);
@@ -1073,4 +1222,105 @@ test('a bottle they rated shows their rating, on a list (sorted first) and on it
   await expect(page.getByTestId('rated-ring').first()).toContainText(String(top.rating));
   await expect(page.getByTestId('rated-line').first()).toContainText(`You rated it ${top.rating} · we'd have expected about`);
   await expect(root).not.toContainText('Could go either way');
+});
+
+// A bottle rated long ago can be marked to buy again from its own page, and taken off again.
+test('a rated wine\'s own page has Buy again; an unrated one doesn\'t', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const open = async (rating) => { await page.evaluate((r) => { const w = { name: 'Old Friend ' + r, type: 'red', vintage: 2018, region: 'Rioja', country: 'Spain', grapes: ['Tempranillo'], rating: r, body: 0.7, tannins: 0.6, acidity: 0.6 };
+    WineHistory.save([w, ...WineHistory.getAll()]); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w, existingRating: r })); }, rating); await page.goto(`${BASE}/?demo=1#home`); await page.goto(`${BASE}/?demo=1#detail`); };
+  const marked = () => page.evaluate(() => WineHistory.getAll().find((w) => w.name === 'Old Friend 93').buy_again);
+  await open(93);
+  const b = page.getByTestId('buy-again');
+  await b.click();
+  await expect(b).toContainText('On your Buy again list');
+  expect(await marked()).toBe(true);
+  await b.click();
+  await expect(b).toContainText("I'd buy this again");
+  expect(await marked()).toBe(false);
+  // Beside it, in the match's column, the cellar: a tap adds one, then it counts.
+  const cellar = page.getByTestId('wine-cellar'), [bb, cb] = [await b.boundingBox(), await cellar.boundingBox()];
+  expect(Math.abs(bb.y - cb.y)).toBeLessThan(2);
+  expect(Math.abs(bb.width - cb.width)).toBeLessThan(2);
+  await cellar.click();
+  await expect(cellar.getByLabel('1 in your cellar')).toBeVisible();
+  await open(0);
+  await expect(page.locator('#root')).toContainText('Old Friend 0');
+  await expect(b).toHaveCount(0);
+});
+
+test('one wine, one match: a list, a rescan of it and the bottle\'s own label agree, whatever each guessed', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const rose = (name, rating, body, acidity, grape = 'Grenache', region = 'Provence') => ({ name, producer: name.split(' ')[0], type: 'rosé', vintage: 2023, region, country: 'France', grapes: [grape], body, acidity, sweetness: 0.08, rating });
+    WineHistory.save([rose('Alba Rosé', 94, 0.35, 0.5), rose('Bastide Rosé', 96, 0.35, 0.6), rose('Corail Rosé', 89, 0.35, 0.65), rose('Dune Rosé', 92, 0.25, 0.87), rose('Ember Rosé', 80, 0.45, 0.65, 'Sangiovese', 'Umbria')]);
+    const all = () => WineHistory.getAll(), pct = (w) => TasteMatch.assess(w, all()).pct;
+    const entry = { name: 'Hancock & Hancock Grenache Rosé', type: 'rosé', region: 'SA', country: 'Australia', grape: 'Grenache', style: '30401', vintage: null };
+    const label = { name: 'Hancock Rosé', producer: 'Hancock & Hancock', type: 'rosé', region: 'McLaren Vale', country: 'Australia', grapes: ['Grenache'], grapes_basis: 'typical', body: 0.35, acidity: 0.6, sweetness: 0.1, vintage: null };
+    const raw = [pct(TasteMatch.fromListEntry(entry)), pct(label)];
+    const list = WineReadings.settle([TasteMatch.fromListEntry(entry)], 'list')[0].wine;
+    const again = WineReadings.settle([TasteMatch.fromListEntry({ ...entry, style: '50701' })], 'list')[0].wine;
+    const scan = ScanFlow.resolve(label, 'label');
+    const got = [pct(list), pct(again), pct(scan.wine)];
+    WineHistory.track(scan.wine);
+    const later = WineReadings.settle([TasteMatch.fromListEntry({ ...entry, style: '60801' })], 'list')[0];
+    const saved = pct(WineHistory.find(label));
+    // The label first, then the list: the list takes the label's.
+    const other = { ...label, name: 'Coral Bay', producer: 'Coral Bay' };
+    const first = ScanFlow.resolve(other, 'label').wine;
+    const then = WineReadings.settle([TasteMatch.fromListEntry({ ...entry, name: 'Coral Bay Rosé' })], 'list')[0].wine;
+    // Two plain "Chardonnay" lines are never taken for one wine.
+    const plain = WineReadings.settle([{ name: 'Chardonnay', type: 'white', region: 'Adelaide Hills', grapes: ['Chardonnay'], body: 0.3 }, { name: 'Chardonnay', type: 'white', region: 'Adelaide Hills', grapes: ['Chardonnay'], body: 0.8 }], 'list').map((x) => x.wine.body);
+    return { raw, got, later: pct(later.wine), existing: !!later.existing, saved, region: scan.wine.region, was: TasteMatch.moved(TasteMatch.assess(scan.wine, all()), scan.wine, scan.was, all()), pair: [pct(first), pct(then)], plain };
+  });
+  expect(out.raw[0]).not.toBe(out.raw[1]);          // what each reading alone would have said
+  expect(new Set([...out.got, out.later, out.saved]).size).toBe(1);
+  expect(out.existing).toBe(true);
+  expect(out.region).toBe('McLaren Vale');           // the label's fact is kept…
+  expect(out.was).toBe(null);                        // …and nothing moved, so nothing is said
+  expect(out.pair[0]).toBe(out.pair[1]);
+  expect(out.plain).toEqual([0.3, 0.8]);
+});
+
+test('when the label corrects what a list said, the match may move, and the screen says why', async ({ context, page }) => {
+  await setup(context, page);
+  await page.goto(`${BASE}/?demo=1#home`);
+  const out = await page.evaluate(() => {
+    const red = (name, rating, grape) => ({ name, producer: name.split(' ')[0], type: 'red', vintage: 2020, region: 'Rioja', country: 'Spain', grapes: [grape], body: 0.7, tannins: 0.6, acidity: 0.6, sweetness: 0.05, rating });
+    WineHistory.save([red('Alba One', 95, 'Tempranillo'), red('Bosque Two', 94, 'Tempranillo'), red('Cima Three', 96, 'Tempranillo'), red('Duna Four', 74, 'Syrah'), red('Eco Five', 72, 'Syrah')]);
+    WineReadings.settle([TasteMatch.fromListEntry({ name: 'Pasaje Tinto', type: 'red', region: '', country: 'Spain', grape: 'Tempranillo', style: '76601' })], 'list');
+    const r = ScanFlow.resolve({ name: 'Pasaje Tinto', producer: 'Pasaje', type: 'red', region: '', country: 'Spain', grapes: ['Syrah'], grapes_basis: 'label', body: 0.7, tannins: 0.6, acidity: 0.6, sweetness: 0.05 }, 'label');
+    const all = WineHistory.getAll(), m = TasteMatch.assess(r.wine, all);
+    return { grapes: r.wine.grapes, pct: m.pct, moved: TasteMatch.moved(m, r.wine, r.was, all) };
+  });
+  expect(out.grapes).toEqual(['Syrah']);
+  expect(out.moved).toMatch(/^\d+% before we'd read the label\. Now we know it's Syrah/);
+});
+
+test('a wine list prices only its best five matches, the rest on a tap, up to a limit', async ({ context, page }) => {
+  const claudeRequests = [];
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_wineDNA_unlock_seen: '1' });
+  await stubNetwork(context, { claudeRequests, claudeText: (b) => b.purpose === 'price' ? JSON.stringify({ low: 10, mid: 20, high: 30, currency: 'GBP', tier: 'everyday', note: 'Test.' }) : '' });
+  await page.goto(`${BASE}/?demo=1#home`);
+  await page.evaluate(() => {
+    Handoff.wineList.set({ demo: false, currency: 'GBP', wines: Array.from({ length: 20 }, (_, i) => ({ name: `Bodega Prueba${i} Tinto`, type: 'red', region: 'Rioja', country: 'Spain', vintage: 2019, price: '50', grape: 'Tempranillo', style: '76601' })) });
+    location.hash = '#winelist';
+  });
+  const prices = () => claudeRequests.filter((r) => r.purpose === 'price').length;
+  await expect(page.getByTestId('list-row')).toHaveCount(20);
+  await expect(page.getByText('2.5× the shop price')).toHaveCount(5);
+  await page.waitForTimeout(500);
+  expect(prices()).toBe(5);
+  const check = page.getByTestId('list-check-price');
+  await expect(check).toHaveCount(15);
+  await check.first().click();
+  await expect(page.getByText('2.5× the shop price')).toHaveCount(6);
+  await expect(page.getByTestId('list-row')).toHaveCount(20); // the tap checked the price, it didn't open the wine
+  expect(prices()).toBe(6);
+  for (let n = 7; n <= 15; n++) { await check.first().click(); await expect(page.getByText('2.5× the shop price')).toHaveCount(n); }
+  await expect(check).toHaveCount(0); // ten taps used
+  expect(prices()).toBe(15);
 });

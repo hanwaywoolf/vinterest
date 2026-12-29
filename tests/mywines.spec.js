@@ -19,15 +19,15 @@ async function setup(context, page, extra = []) {
   }, extra);
   await page.goto(`${BASE}/?demo=1#mywines`);
 }
-const rowNames = (page) => page.locator('#root .mw-row').evaluateAll((els) => els.map((e) => e.querySelector('div[style*="font-weight: 600"]').textContent));
+const rowNames = (page) => page.locator('#root .mw-row').evaluateAll((els) => els.map((e) => e.querySelector('div[style*="font-weight: 500"]').textContent));
 
 test('search, filters, sort and grouping', async ({ context, page }) => {
   const errors = collectErrors(page);
   await setup(context, page);
   const root = page.locator('#root');
-  await expect(root).toContainText('21 bottles');
+  await expect(root.getByTestId('mw-glance')).toContainText(/21\s*bottles/);
   // The summary's price is in the user's currency (the demo is UK), not a bare dollar figure.
-  await expect(root).toContainText(/about £\d+ a bottle/);
+  await expect(root.getByTestId('mw-glance')).toContainText(/£\d+\s*a bottle/);
   await expect(root).toContainText('June 2026');
   await expect(root).toContainText('May 2026');
   await root.getByText(/^White \d+$/).click();
@@ -51,7 +51,7 @@ test('search, filters, sort and grouping', async ({ context, page }) => {
   await root.getByText('Clear filters').click();
   await page.getByLabel('Sort').click();
   await root.getByText('Top rated').click();
-  const ratings = await page.locator('#root .mw-row').evaluateAll((els) => els.map((e) => { const pr = e.querySelector('.mw-price'); const t = pr ? e.innerText.replace(pr.innerText, '') : e.innerText; return Number((t.trim().match(/(\d+)$/) || [])[1] || 0); }));
+  const ratings = await page.locator('#root .mw-row').evaluateAll((els) => els.map((e) => { const d = e.querySelector('[data-testid=rating-dot]'); return d ? Number(d.textContent) : 0; }));
   expect(ratings.slice(0, -2)).toEqual([...ratings.slice(0, -2)].sort((a, b) => b - a));
   expect(errors).toEqual([]);
 });
@@ -90,6 +90,14 @@ test.describe('on a touch screen', () => {
     await swipe('Saved Test Chablis');
     await root.locator('.mw-row', { hasText: 'Saved Test Chablis' }).getByRole('button', { name: 'Edit' }).click();
     await page.getByLabel('Wine name').fill('Renamed Test Chablis');
+    // The sheet sits on the screen's own stage, shows which type is picked, and keeps Save in reach.
+    const sheet = page.getByTestId('edit-wine');
+    expect(await sheet.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(18, 12, 14)');
+    await sheet.getByRole('button', { name: 'orange' }).click();
+    await expect(sheet.getByRole('button', { name: 'orange' })).toHaveAttribute('aria-pressed', 'true');
+    await sheet.getByRole('button', { name: 'white' }).click();
+    await expect(sheet.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(sheet.getByText('Save', { exact: true })).toBeInViewport();
     await page.getByText('Save', { exact: true }).click();
     await expect(root.getByText('Renamed Test Chablis')).toBeVisible();
   });
@@ -113,21 +121,12 @@ test('a favourite (the heart on the wine\'s screen) shows a red heart on its row
   expect(errors).toEqual([]);
 });
 
-test('each row shows its price under the rating: what they paid, else the average shop price', async ({ context, page }) => {
+test('a row shows no price under the rating', async ({ context, page }) => {
   const errors = collectErrors(page);
-  const w = (name, extra) => ({ name, producer: 'Test', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2019, rating: 91, times_consumed: 1, scanned_at: '2026-06-20T10:00:00Z', ...extra });
-  await setup(context, page, [
-    w('Paid Test Rioja', { price_usd: 18, shop_price: { amount: 14, code: 'GBP', source: 'estimate' }, price_paid: { amount: 22, code: 'GBP' } }),
-    w('Shop Test Rioja', { price_usd: 18, shop_price: { amount: 14, code: 'GBP', source: 'estimate' } }),
-    w('Bare Test Rioja', { price_usd: 0 }),
-  ]);
-  const root = page.locator('#root');
-  const row = (name) => root.locator('.mw-row', { hasText: name });
-  await expect(row('Paid Test Rioja').locator('.mw-price')).toHaveText('paid £22');
-  await expect(row('Paid Test Rioja').getByLabel('You paid £22')).toBeVisible();
-  await expect(row('Shop Test Rioja').locator('.mw-price')).toHaveText('avg £14');
-  await expect(row('Shop Test Rioja').getByLabel('Average shop price £14')).toBeVisible();
-  await expect(row('Bare Test Rioja').locator('.mw-price')).toHaveCount(0);
+  await setup(context, page, [{ name: 'Paid Test Rioja', producer: 'Test', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2019, rating: 91, times_consumed: 1, scanned_at: '2026-06-20T10:00:00Z', price_paid: { amount: 22, code: 'GBP' } }]);
+  const row = page.locator('#root .mw-row', { hasText: 'Paid Test Rioja' });
+  await expect(row.getByTestId('rating-dot')).toHaveText('91');
+  await expect(row).not.toContainText('£22');
   expect(errors).toEqual([]);
 });
 
@@ -149,7 +148,7 @@ test('status counts follow the type picked: White with no buy-again whites reads
 test('a name saved with its year in it shows without the year; the year stays on the line under it', async ({ context, page }) => {
   await setup(context, page, [{ name: 'Yeartest Reserva 2016', producer: 'Yeartest', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2016, rating: 92, times_consumed: 1, scanned_at: '2099-01-01T10:00:00Z', last_scanned: '2099-01-01T10:00:00Z' }]);
   const row = page.locator('#root .mw-row').filter({ hasText: 'Yeartest Reserva' });
-  await expect(row.locator('div[style*="font-weight: 600"]')).toHaveText('Yeartest Reserva');
+  await expect(row.locator('div[style*="font-weight: 500"]')).toHaveText('Yeartest Reserva');
   await expect(row).toContainText('2016');
   const names = await page.evaluate(() => [
     WineDNA.shownName({ name: 'Miloš Plavac 2017', vintage: 2017 }),

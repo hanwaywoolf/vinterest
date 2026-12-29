@@ -17,6 +17,43 @@ function grapeFactsText(name){
 try{ ARTICLE_ARCHETYPES=_loadJSON('data/archetypes.json')||[]; }catch(e){ console.error('[Vinterest] archetypes.json failed to load — the Learn shelf will stay empty until it is deployed.',e); }
 try{ TRIGGERS=_loadJSON('data/triggers.json')||[]; }catch(e){ console.error('[Vinterest] triggers.json failed to load — the Learn shelf will stay empty until it is deployed.',e); }
 
+/* Headlines: the title and subhead of every Written for you piece (Carey, 28 Dec 2026: "Get to Know
+   Chardonnay" over "Get to Know Riesling" read as a machine filling a form). data/headlines.json holds
+   one of each, written by hand, for every subject and kind of piece: a region's first look, their
+   bottles beside it, its rules, and arriving there from another; a grape's first meeting, the thread
+   through their bottles, its places; every Explore Next style, tasting word, trait and wine type. No
+   Claude call. A subject the guide lacks takes one of a few shapes, the next one each time so two on a
+   shelf never share it. A title may leave its subject out, since the row above it names it (`subject`). */
+let HEADLINES={};
+try{ HEADLINES=_loadJSON('data/headlines.json')||{}; }catch(e){ console.error('[Vinterest] headlines.json failed to load',e); }
+const Headlines={
+  REGION:{new_region_intro:0,palate_vs_textbook:1,region_rules:2,beyond_region:3}, GRAPE:{grape_unlock_intro:0,grape_thread:1,grape_deep_dive:2},
+  LOOSE:{new_region_intro:'region_intro',palate_vs_textbook:'region_palate',region_rules:'region_rules',beyond_region:'region_beyond',grape_unlock_intro:'grape_intro',grape_thread:'grape_thread',grape_deep_dive:'grape_deep',blind_spot_concept:'concept',producer_gap:'producer'},
+  TRAITS:{'Full-Bodied':'body',Tannic:'tannins','High-Acid':'acidity',Sweet:'sweetness'},
+  VERBS:{are:'is',were:'was',have:'has',do:'does',go:'goes'},
+  // "your 3 bottles measure", "your bottle measures".
+  _yours(t,n){ t=t.split('{yours}').join(n===1?'your bottle':n>1?`your ${n} bottles`:'your bottles');
+    return n===1?t.replace(/your bottle (are|were|have|do|go|fit|compare|lean|land|agree|sit|belong|hit|make|feel|say)\b/g,(m,v)=>'your bottle '+(this.VERBS[v]||v+'s')):t; },
+  subject(slots){ const s=slots||{}; return s.style||s.grape||s.region||s.producer||s.descriptor||s.conceptLabel||(s.type?`${s.type} wine`:null)||null; },
+  /* {title, subtitle} for a piece; `nth` is how many of its kind come before it on the shelf, `sub` the plain subhead. */
+  of(kind,slots,{nth=0,bottles=0,sub=''}={}){
+    const s=slots||{}, H=HEADLINES, key=o=>o||{}; let x=null, name=this.subject(s);
+    if(kind in this.REGION) x=(key(H.regions)[s.region]||[])[this.REGION[kind]];
+    else if(kind in this.GRAPE) x=(key(H.grapes)[s.grape]||[])[this.GRAPE[kind]];
+    else if(kind==='explore_style_intro') x=key(H.styles)[(EXPLORE_STYLES.find(e=>e.name===s.style)||{}).id];
+    else if(kind==='new_type_entry') x=key(H.type)[WineDNA._t(s.type)];
+    else if(kind==='trait_signature_piece') x=key(H.trait)[this.TRAITS[s.trait]];
+    else if(kind==='contradiction_piece') x=key(H.contradiction)[this.TRAITS[s.trait]];
+    else if(kind==='flavor_signature') x=key(H.descriptor)[String(s.descriptor||'').toLowerCase()];
+    const loose=!x&&H[this.LOOSE[kind]]; if(loose) x=loose[nth%loose.length];
+    if(!x) return null;
+    const places=(((KNOWLEDGE.grapes||{})[s.grape]||{}).famousIn||[]).slice(0,3).map(p=>p.replace(/\s*\(.*?\)/g,'')).map(p=>/Valley$|Rhône$|^(Douro|Dão|Languedoc|Mosel|Veneto|Wachau)$/.test(p)&&!/^Napa|^Hunter/.test(p)?'the '+p:p);
+    const up=t=>t.charAt(0).toUpperCase()+t.slice(1), fill=t=>up(this._yours(t,bottles).split('{B}').join(s.regionB?(/Valley$|Peninsula$|Coast$/.test(s.regionB)&&!/^(Napa|Hunter|Sonoma)/.test(s.regionB)||/^(Douro|Mosel|Veneto|Wachau|Pfalz|Rheingau|Peloponnese|Alentejo)$/.test(s.regionB)?'the ':'')+s.regionB:'the wines you know').split('{x}').join(name||'').split('{sub}').join(sub).split('{count}').join(s.count||bottles||'').split('{rating}').join(s.rating||'').split('{wine}').join(s.wineName||'This one')
+      .split('{places}').join(places.length>1?places.slice(0,-1).join(', ')+' and '+places[places.length-1]:places[0]||''));
+    return {title:fill(x[0]),subtitle:fill(x[1])||sub};
+  },
+};
+
 const ExposureLedger = Object.assign(_accountStore('vinterest_exposure_v1'), {
   fresh(){ return {keys:{}}; },
   has(key){ return !!this.get().keys[key]; },
@@ -64,7 +101,7 @@ const Regions = {
   /* The region's country flag (emoji), for colour on region quizzes. '' when unknown. */
   ISO:{'Spain':'ES','France':'FR','USA':'US','United States':'US','United States of America':'US','Italy':'IT','New Zealand':'NZ','Portugal':'PT','Germany':'DE','Austria':'AT',
     'Hungary':'HU','Greece':'GR','Canada':'CA','Chile':'CL','Argentina':'AR','Australia':'AU','South Africa':'ZA','Croatia':'HR',
-    'England':'GB','United Kingdom':'GB','UK':'GB','Wales':'GB','Switzerland':'CH','Slovenia':'SI','Georgia':'GE','Lebanon':'LB','Israel':'IL',
+    'England':'GB','United Kingdom':'GB','UK':'GB','Wales':'GB','Switzerland':'CH','Slovenia':'SI','Georgia':'GE','Lebanon':'LB','Syria':'SY','Israel':'IL',
     'Uruguay':'UY','Brazil':'BR','Mexico':'MX','Romania':'RO','Moldova':'MD','Bulgaria':'BG','Serbia':'RS','Czech Republic':'CZ','Czechia':'CZ',
     'Slovakia':'SK','Turkey':'TR','Cyprus':'CY','Luxembourg':'LU','Belgium':'BE','Netherlands':'NL','Denmark':'DK','Sweden':'SE','China':'CN',
     'Japan':'JP','India':'IN','Armenia':'AM','North Macedonia':'MK','Montenegro':'ME','Bosnia and Herzegovina':'BA','Ukraine':'UA','Morocco':'MA'},
@@ -485,7 +522,7 @@ const ExploreNext = {
     const sharedAxis=(notable.length?notable:diffs).sort((a,b)=>a.d-b.d)[0];
     const shares=sharedAxis?this.AXES[sharedAxis.k][this._level(sharedAxis.u)]:null;
     // The user's best-rated bottle that actually shows the shared trait, as a concrete example.
-    const ex=sharedAxis&&[...dna.wines].filter(w=>w.rating>0&&typeof w[sharedAxis.k]==='number'&&this._level(w[sharedAxis.k])===this._level(sharedAxis.u)).sort((a,b)=>b.rating-a.rating)[0];
+    const exs=!sharedAxis?[]:[...dna.wines].filter(w=>w.rating>0&&typeof w[sharedAxis.k]==='number'&&this._level(w[sharedAxis.k])===this._level(sharedAxis.u)).sort((a,b)=>b.rating-a.rating).slice(0,8), ex=exs[0];
     const has=(list,val)=>list.some(x=>x.includes(val)||val.includes(x));
     const bridge=(style.bridge.grapes||[]).find(g=>has(dna.topGrapes,g))||(style.bridge.regions||[]).find(r=>has(dna.topRegions,r))||null;
     const low=style.grapes.some(g=>dna.lowGrapes.has(g.toLowerCase())||dna.lowGrapes.has(String(WineDNA.grape(g)||g).toLowerCase()))||(style.match||[]).some(m=>[...dna.lowRegions].some(r=>r.includes(m)));
@@ -493,11 +530,14 @@ const ExploreNext = {
     const lbl=label.toLowerCase();
     const why=[
       shares
-        ?`${style.name} has the ${shares.replace(/^(a |an )/,'')} you go for in your ${lbl}${ex?` (think ${ex.name}, which you rated ${ex.rating})`:''}, and brings ${style.adds}.`
+        ?`${style.name} has the ${shares.replace(/^(a |an )/,'')} you go for in your ${lbl}${ex?` (think ${WineDNA.shownName(ex)}, which you rated ${ex.rating})`:''}, and brings ${style.adds}.`
         :`${style.name} brings ${style.adds}, a new corner of ${lbl} for your map.`,
       bridge?`A natural next step if you enjoy ${this._cap(bridge)}.`:''
     ].filter(Boolean).join(' ');
-    return {style,score,low,shares,bridge:bridge&&this._cap(bridge),why};
+    // For the style's own page: the bottle of theirs it follows from, and the style beside the
+    // wines they rate best, trait by trait ({k, you, it}).
+    const side=axes.map(k=>({k,you:dna.avg[k],it:style.profile[k]}));
+    return {style,score,low,shares,sharedKey:sharedAxis?sharedAxis.k:null,ex:ex||null,exs,side,bridge:bridge&&this._cap(bridge),why};
   },
   /* "Explore Next is ready": the moment a wine type reaches READY_AT wines and has picks to
      show, celebrated once per type in WineDNA. (It replaced "WineDNA unlocked", which marked a
@@ -566,7 +606,7 @@ const ExploreNext = {
     const L=style.learn;
     const stub={
       id:'ev_explore_'+id, archetypeId:archetype.id, iconName:archetype.iconName, readTime:archetype.readTime,
-      title:ContentEngine.fillTpl(archetype.titleTpl,slots), subtitle:ContentEngine.fillTpl(archetype.subtitleTpl,slots),
+      ...ContentEngine.headline(archetype,slots,[],0),
       brief:archetype.brief, slots,
       facts:`${style.name} — ${style.region}, ${style.country}. Grapes: ${style.grapes.join(', ')}. Taste: ${L.taste} Why it tastes that way: ${L.why} On the label: ${L.label}`
     };
@@ -739,8 +779,7 @@ const ContentEngine = {
       archetypeId:archetype.id,
       iconName:archetype.iconName,
       readTime:archetype.readTime,
-      title:this.fillTpl(archetype.titleTpl,slots),
-      subtitle:this.fillTpl(archetype.subtitleTpl,slots),
+      ...this.headline(archetype,slots,wines,this._nth(archetype.id)),
       brief:archetype.brief,
       slots,
       facts:this.retrieveFacts(archetype,slots)
@@ -792,7 +831,14 @@ const ContentEngine = {
     return /\{\{/.test(out)?out.replace(/[,:—-]?\s*[^,:—-]*\{\{[^}]*\}\}[^,:—-]*/g,'').trim():out;
   },
 
-  buildStub(archetype, ev, wines, slots){
+  _nth(id,before){ if(!before){ try{ before=JSON.parse(Store.get('vinterest_gen_stubs')||'[]')||[]; }catch(e){ before=[]; } } return before.filter(s=>s.archetypeId===id).length; },
+  /* A piece's title and subhead (Headlines), or its kind's plain template if there's nothing written for it. */
+  headline(archetype,slots,wines,nth){
+    const sub=this.subtitleFor(archetype,slots,wines);
+    return Headlines.of(archetype.id,slots,{nth,sub,bottles:this._related(slots,wines||[]).length})||{title:this.fillTpl(archetype.titleTpl,slots),subtitle:sub};
+  },
+
+  buildStub(archetype, ev, wines, slots, before){
     slots=slots||this.buildSlots(ev,wines);
     return {
       id:'ev_'+ev.key.replace(/[^a-z0-9]+/gi,'_')+'_'+archetype.id,
@@ -800,8 +846,7 @@ const ContentEngine = {
       iconName:archetype.iconName,
       readTime:archetype.readTime,
       series:archetype.series||null,
-      title:this.fillTpl(archetype.titleTpl,slots),
-      subtitle:this.subtitleFor(archetype,slots,wines),
+      ...this.headline(archetype,slots,wines,this._nth(archetype.id,before)),
       brief:archetype.brief,
       slots,
       facts:this.retrieveFacts(archetype,slots)
@@ -827,8 +872,7 @@ const ContentEngine = {
           stub.slots.country=match?match.country:KNOWLEDGE.regions[stub.slots.region]?.country;
         }
       });
-      const title=this.fillTpl(archetype.titleTpl,stub.slots);
-      const subtitle=this.subtitleFor(archetype,stub.slots,wines);
+      const {title,subtitle}=this.headline(archetype,stub.slots,wines,this._nth(archetype.id,stubs.slice(0,i)));
       const series=archetype.series||null;
       if(title!==stub.title||subtitle!==stub.subtitle||series!==(stub.series||null)){ stub.title=title; stub.subtitle=subtitle; stub.series=series; changed=true; }
     });
@@ -887,10 +931,12 @@ const ContentEngine = {
     const r=s.region&&(Regions.resolve({region:s.region})||s.region), region=r&&typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions&&KNOWLEDGE.regions[r]?r:null;
     return {bottles,grape,region};
   },
+  /* The bottle of theirs a piece is written from (the one `because` names), for its rating circle. */
+  becauseWine(stub,wines){ return this._related((stub&&stub.slots)||{},wines||WineHistory.getAll())[0]||null; },
   because(stub,wines){
     const s=(stub&&stub.slots)||{};
     const w=this._related(s,wines||WineHistory.getAll())[0];
-    if(w) return w.rating>0?`Because you gave ${w.name} ${/^(8|11|18)/.test(String(w.rating))?'an':'a'} ${w.rating}`:`Because you scanned ${w.name}`;
+    if(w) return w.rating>0?`Because you gave ${WineDNA.shownName(w)} ${/^(8|11|18)/.test(String(w.rating))?'an':'a'} ${w.rating}`:`Because you scanned ${WineDNA.shownName(w)}`;
     if(s.grape) return `Because you unlocked ${s.grape}`;
     if(s.region) return `Because you unlocked ${s.region}`;
     if(s.conceptLabel) return 'Because a quiz question caught you out';

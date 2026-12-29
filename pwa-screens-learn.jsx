@@ -9,21 +9,15 @@ function onRampProgress(){ return ON_RAMP.filter(a=>onRampDone(a.id)).length; }
 /* The article hero lines its text up with the body below it: ReadingLayout's text column is 760px,
    and on an iPad on its side the column and its side panel together are 760 + 344. */
 function _heroPad(size){ return `32px max(20px, calc((100% - ${size==='roomy'?1104:760}px) / 2)) 28px`; }
-/* Side panels for reading screens on an iPad (ReadingLayout): cards of context beside the text. */
-const _asideCardOf=T=>({background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8});
+/* Side panels for reading screens on an iPad (ReadingLayout): context beside the text, a hairline over each. */
+const _asideCardOf=T=>({borderTop:`1px solid ${T.line}`,padding:'14px 0',display:'flex',flexDirection:'column',gap:8});
 const _asideHead=t=><div style={{fontSize:12,fontWeight:700,color:C.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P}}>{t}</div>;
 function _AsideWines({wines,nav,title}){ const T=useTheme(), cr=T.lift(C.cr);
   if(!wines||!wines.length) return null;
   const open=w=>{ Handoff.openWine({demo:false,wine:w,existingRating:w.rating||0}); nav('detail'); };
   return <div style={_asideCardOf(T)} data-testid="aside-wines">
     {_asideHead(title)}
-    {wines.map((w,i)=><div key={(w.name||'')+i} role="button" onClick={()=>open(w)} style={{display:'flex',alignItems:'center',gap:8,paddingTop:i?8:0,borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:14,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.nameYear(w)}</div>
-        <div style={{fontSize:12,color:T.mid,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.region].filter(Boolean).join(' · ')}</div>
-      </div>
-      {w.rating>0&&<span style={{fontSize:15,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>}
-    </div>)}
+    {wines.map((w,i)=><BottleRow key={(w.name||'')+i} wine={w} year first={!i} size={34} sub={[w.producer,w.region].filter(Boolean).join(' · ')} onOpen={()=>open(w)}/>)}
   </div>;
 }
 function _AsideLinks({links}){ const T=useTheme(), cr=T.lift(C.cr);
@@ -37,6 +31,31 @@ function _AsideLinks({links}){ const T=useTheme(), cr=T.lift(C.cr);
   </div>;
 }
 
+/* The reading screens' shared pieces (a beginner article, a Wine Skills guide, a Written for you
+   piece): the head on the page, and a numbered part: its topic, one line of what it means, the
+   explanation, then what to look for. Flat between hairlines, no boxes (Carey, 28 Dec 2026). */
+const _ART_CAP={fontSize:12,fontWeight:600,letterSpacing:'0.1em',textTransform:'uppercase',fontFamily:C.P};
+function ArticleHead({icon='read',label,title,subtitle,wide,size,children}){ const T=useTheme(), cr=T.lift(C.cr);
+  return <div data-testid="article-head" style={{padding:wide?_heroPad(size):'22px 20px 4px'}}>
+    <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12}}><Icon n={icon} sz={15} col={cr}/><span style={{..._ART_CAP,color:cr}}>{label}</span></div>
+    <h1 style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.12,letterSpacing:'-0.02em'}}>{title}</h1>
+    {subtitle&&<div style={{fontSize:17,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:10}}>{subtitle}</div>}
+    {children}
+  </div>; }
+function ArticleSection({n,s,innerRef,first}){ const T=useTheme(), cr=T.lift(C.cr);
+  return <div ref={innerRef} data-testid="article-section" style={{padding:'26px 0 6px',marginTop:first?4:14,borderTop:`1px solid ${T.line}`,scrollMarginTop:8}}>
+    <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}><span style={{..._ART_CAP,color:cr}}>{String(n).padStart(2,'0')}</span><Icon n={s.iconName||'read'} sz={15} col={cr}/></div>
+    <h2 style={{margin:0,fontSize:26,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.01em'}}>{s.term}</h2>
+    {s.plain&&<div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.45,marginTop:10}}>{s.plain}</div>}
+    <div style={{fontSize:17,color:T.ink2,fontFamily:C.P,lineHeight:1.7,marginTop:10}}>{s.detail}</div>
+    {s.examples&&s.examples.length>0&&<div style={{marginTop:14}}>
+      <div style={{..._ART_CAP,color:T.mid,marginBottom:2}}>Look for</div>
+      {s.examples.map((ex,j)=><div key={j} style={{display:'flex',gap:12,alignItems:'baseline',padding:'9px 0',borderTop:j?`1px solid ${T.line}`:'none'}}>
+        <span aria-hidden="true" style={{width:10,height:1,background:cr,flexShrink:0,transform:'translateY(-5px)'}}/>
+        <span style={{flex:1,fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{ex}</span>
+      </div>)}
+    </div>}
+  </div>; }
 function LearnArticleScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
   const wide=useWide(), size=useLayoutSize();
   const idx=React.useMemo(()=>{ const i=parseInt(Handoff.onRampIdx.get()||'0',10); return isNaN(i)?0:Math.min(i,ON_RAMP.length-1); },[]);
@@ -52,6 +71,10 @@ function LearnArticleScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
 
   const nextArticle=ON_RAMP.find(a=>!onRampDone(a.id)&&a.id!==article.id);
 
+  // Marking it read makes the box taller (Nice work, Back to Learn, Next read): bring the whole box into view, as the
+  // Written for you article does, or its buttons sit under the navigation (Carey, 27 Dec 2026).
+  const doneRef=React.useRef(null), wasDone=React.useRef(completed);
+  React.useEffect(()=>{ const el=doneRef.current; if(completed&&!wasDone.current&&el&&el.scrollIntoView) el.scrollIntoView({block:'end',behavior:_reducedMotion()?'auto':'smooth'}); wasDone.current=completed; },[completed]);
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
       {/* Header */}
@@ -60,24 +83,16 @@ function LearnArticleScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
           <Icon n="back" sz={16} col={T.ink}/>
         </div>
         <div style={{flex:1}}>
-          <div style={{fontSize:15,color:T.mid,fontFamily:C.P,fontWeight:500}}>On-Ramp · {article.readTime}</div>
+          <div style={{fontSize:15,color:T.mid,fontFamily:C.P,fontWeight:500}}>Start here · {article.readTime}</div>
         </div>
         {completed&&<span style={{fontSize:15,fontWeight:700,color:T.green,fontFamily:C.P}}>✓ +50 XP</span>}
       </div>
 
       <div style={{flex:1,overflowY:'auto'}}>
-        {/* Hero */}
-        <div style={{background:T.dark?T.card:C.ink,padding:wide?_heroPad(size):'24px 20px 22px'}}>
-          <div style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 12px',borderRadius:20,background:'rgba(255,255,255,0.1)',marginBottom:12}}>
-            <Icon n="book" sz={12} col="rgba(255,255,255,0.55)"/>
-            <span style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.55)',fontFamily:C.P}}>Quick Read</span>
-          </div>
-          <div style={{fontSize:26,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.2,marginBottom:10}}>{article.title}</div>
-          <div style={{fontSize:16,color:'rgba(255,255,255,0.42)',fontFamily:C.P,lineHeight:1.65}}>{article.subtitle}</div>
-        </div>
+        <ArticleHead icon="book" label={`Start here · ${idx+1} of ${ON_RAMP.length} · ${article.readTime}`} title={article.title} subtitle={article.subtitle} wide={wide} size={size}/>
 
         {/* Sections: on an iPad in a reading column, with the beginner series beside it */}
-        <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
+        <div style={{padding:'8px 20px 16px',display:'flex',flexDirection:'column'}}>
           <ReadingLayout aside={wide?<>
             <div style={_asideCardOf(T)} data-testid="aside-series">
               {_asideHead(`Beginner articles · ${ON_RAMP.filter(a=>onRampDone(a.id)).length} of ${ON_RAMP.length} read`)}
@@ -89,46 +104,25 @@ function LearnArticleScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
             </div>
             <div style={_asideCardOf(T)}>{_asideHead('Why read these')}<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>Each one takes a couple of minutes and explains one thing wine people take for granted. Finish the first and your Written for you shelf opens.</div></div>
           </>:null}>
-          {article.sections.map((s,i)=>(
-            <div key={i} style={{background:T.glass,borderRadius:16,overflow:'hidden',border:`1px solid ${T.line}`}}>
-              <div style={{padding:'14px 16px 0',display:'flex',gap:12,alignItems:'flex-start'}}>
-                <div style={{width:46,height:46,borderRadius:12,background:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={s.iconName} sz={22} col={cr}/></div>
-                <div style={{flex:1}}>
-                  <div style={{fontSize:21,fontWeight:800,color:T.ink,fontFamily:C.P,marginBottom:3}}>{s.term}</div>
-                  <div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginBottom:10}}>{s.plain}</div>
-                </div>
-              </div>
-              <div style={{padding:'0 16px 14px',display:'flex',flexDirection:'column',gap:10}}>
-                <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.7}}>{s.detail}</div>
-                <div style={{background:T.soft,borderRadius:10,padding:'10px 14px'}}>
-                  {s.examples.map((ex,j)=>(
-                    <div key={j} style={{display:'flex',gap:8,alignItems:'flex-start',marginBottom:j<s.examples.length-1?6:0}}>
-                      <div style={{width:4,height:4,borderRadius:2,background:cr,marginTop:9,flexShrink:0}}/>
-                      <span style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{ex}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
+          {article.sections.map((x,i)=><ArticleSection key={i} n={i+1} s={x} first={i===0}/>)}
 
           {/* Completion CTA */}
-          <div style={{background:completed?T.greenBg:T.crSoft,borderRadius:16,padding:'18px 16px',textAlign:'center',border:`1px solid ${completed?T.green+'30':_alpha(cr,0.4)}`}}>
+          <div ref={doneRef} data-testid="onramp-done" style={{scrollMarginBottom:16,padding:'24px 0 8px',marginTop:14,borderTop:`1px solid ${T.line}`,borderLeft:completed?`3px solid ${T.green}`:'none',paddingLeft:completed?14:0}}>
             {completed?(
               <>
-                <div style={{width:56,height:56,borderRadius:28,background:T.greenBg,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 8px'}}><Icon n="check" sz={26} col={T.green}/></div>
-                <div style={{fontSize:19,fontWeight:700,color:T.green,fontFamily:C.P,marginBottom:4}}>Nice work!</div>
-                <div style={{fontSize:16,color:T.mid,fontFamily:C.P,lineHeight:1.55,marginBottom:14}}>{nextArticle?'On to the next one whenever you\'re ready.':'That\'s the whole on-ramp — your shelf takes it from here.'}</div>
-                <div style={{display:'flex',gap:8,justifyContent:'center'}}>
-                  <Btn onClick={()=>nav('learn')}>Back to Learn</Btn>
+                <div style={{fontSize:'30px',fontWeight:200,color:T.green,fontFamily:C.P,lineHeight:1.1}}>Nice work!</div>
+                <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,margin:'6px 0 14px'}}>{nextArticle?'+50 XP. On to the next one whenever you\'re ready.':'+50 XP. That\'s the whole series: your shelf takes it from here.'}</div>
+                {nextArticle&&<div style={{margin:'0 0 14px'}}><div style={{..._ART_CAP,color:T.mid,marginBottom:4}}>Up next</div><div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>{nextArticle.title}</div><div style={{fontSize:14,color:T.mid,fontFamily:C.P,marginTop:2}}>{nextArticle.readTime}</div></div>}
+                <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
                   {nextArticle&&<Btn primary onClick={()=>{Handoff.onRampIdx.set(String(ON_RAMP.indexOf(nextArticle)));nav('article');}}>Next read</Btn>}
+                  <Btn onClick={()=>nav('learn')}>Back to Learn</Btn>
                 </div>
               </>
             ):(
               <>
-                <div style={{fontSize:17,fontWeight:700,color:cr,fontFamily:C.P,marginBottom:4}}>Finished reading?</div>
-                <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:14}}>Mark as complete to earn +50 XP</div>
-                <Btn primary full onClick={markRead}>Mark as Read · +50 XP</Btn>
+                <div style={{fontSize:'26px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.15}}>Finished reading?</div>
+                <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,margin:'6px 0 14px'}}>Mark it read to earn 50 XP.</div>
+                <Btn primary onClick={markRead}>Mark as Read · +50 XP</Btn>
               </>
             )}
           </div>
@@ -166,63 +160,43 @@ function GuideScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         {read&&passed&&<span style={{fontSize:15,fontWeight:700,color:T.green,fontFamily:C.P}}>✓ Done</span>}
       </div>
       <div style={{flex:1,overflowY:'auto'}}>
-        <div style={{background:T.dark?T.card:C.ink,padding:wide?_heroPad(size):'24px 20px 22px'}}>
-          <div style={{fontSize:26,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.2,marginBottom:10}}>{guide.title}</div>
-          <div style={{fontSize:16,color:'rgba(255,255,255,0.55)',fontFamily:C.P,lineHeight:1.6}}>{guide.subtitle}</div>
-        </div>
-        <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
+        <ArticleHead icon="bolt" label={`Wine Skills · ${Guides.group(guide.group).label} · ${guide.readTime}`} title={guide.title} subtitle={guide.subtitle} wide={wide} size={size}/>
+        <div style={{padding:'8px 20px 16px',display:'flex',flexDirection:'column'}}>
           <ReadingLayout aside={wide?<>
-            {personal&&<div style={{padding:'12px 14px',borderRadius:14,background:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`}}>
+            {personal&&<div style={{borderLeft:`2px solid ${cr}`,padding:'2px 0 2px 14px'}}>
             <div style={{fontSize:12,fontWeight:700,color:cr,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>For you</div>
             <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{personal}</div>
           </div>}
-          <div style={{background:passed?T.greenBg:T.crSoft,borderRadius:16,padding:'16px',border:`1px solid ${passed?T.green+'30':_alpha(cr,0.4)}`,display:'flex',flexDirection:'column',gap:10}}>
-            <div style={{fontSize:17,fontWeight:700,color:passed?T.green:cr,fontFamily:C.P}}>{passed?'You\'ve got this one':'Check yourself'}</div>
+          <div style={_asideCardOf(T)}>
+            <div style={{fontSize:22,fontWeight:300,color:passed?T.green:T.ink,fontFamily:C.P}}>{passed?'You\'ve got this one':'Check yourself'}</div>
             <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{passed?'Every question answered. It counts towards your Mastery.':`${p.total} quick questions on this guide${p.correct?` · ${p.correct}/${p.total} answered so far`:''}. Reading it and passing them counts towards your Mastery.`}</div>
             <Btn primary full onClick={check}>{passed?'Practise again':'Answer the questions'}</Btn>
             {!read&&<Btn full onClick={markRead}>Mark as read · +50 XP</Btn>}
           </div>
-          {guide.tryIt&&<div role="button" onClick={()=>{ markRead(); Guides.openTry(guide.tryIt,nav,showPro); }} style={{padding:'12px 14px',borderRadius:14,background:T.glass,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',gap:10,cursor:'pointer'}}>
+          {guide.tryIt&&<div role="button" onClick={()=>{ markRead(); Guides.openTry(guide.tryIt,nav,showPro); }} style={{padding:'14px 0',borderTop:`1px solid ${T.line}`,display:'flex',alignItems:'center',gap:10,cursor:'pointer'}}>
             <Icon n="bolt" sz={18} col={cr}/>
             <span style={{flex:1,fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Try it: {guide.tryIt.label}</span>
             <Icon n="chevron" sz={13} col={T.mid}/>
           </div>}
           </>:null}>
-          {!wide&&personal&&<div style={{padding:'12px 14px',borderRadius:14,background:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`}}>
-            <div style={{fontSize:12,fontWeight:700,color:cr,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>For you</div>
-            <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{personal}</div>
+          {!wide&&personal&&<div data-testid="guide-for-you" style={{borderLeft:`2px solid ${cr}`,paddingLeft:14,margin:'10px 0 6px'}}>
+            <div style={{..._ART_CAP,color:cr,marginBottom:4}}>For you</div>
+            <div style={{fontSize:18,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.45}}>{personal}</div>
           </div>}
-          {guide.sections.map((sec,i)=>(
-            <div key={i} style={{background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8}}>
-              <div style={{display:'flex',gap:12,alignItems:'flex-start'}}>
-                <div style={{width:42,height:42,borderRadius:12,background:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={sec.iconName||'read'} sz={20} col={cr}/></div>
-                <div style={{flex:1}}>
-                  <div style={{fontSize:19,fontWeight:800,color:T.ink,fontFamily:C.P}}>{sec.term}</div>
-                  <div style={{fontSize:15,color:T.mid,fontFamily:C.P}}>{sec.plain}</div>
-                </div>
-              </div>
-              <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.7}}>{sec.detail}</div>
-              {sec.examples&&sec.examples.length>0&&<div style={{background:T.soft,borderRadius:10,padding:'10px 14px'}}>
-                {sec.examples.map((ex,j)=>(
-                  <div key={j} style={{display:'flex',gap:8,alignItems:'flex-start',marginBottom:j<sec.examples.length-1?6:0}}>
-                    <div style={{width:4,height:4,borderRadius:2,background:cr,marginTop:10,flexShrink:0}}/>
-                    <span style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{ex}</span>
-                  </div>
-                ))}
-              </div>}
-            </div>
-          ))}
+          {guide.sections.map((sec,i)=><ArticleSection key={i} n={i+1} s={sec}/>)}
           {!wide&&<>
-          <div style={{background:passed?T.greenBg:T.crSoft,borderRadius:16,padding:'16px',border:`1px solid ${passed?T.green+'30':_alpha(cr,0.4)}`,display:'flex',flexDirection:'column',gap:10}}>
-            <div style={{fontSize:17,fontWeight:700,color:passed?T.green:cr,fontFamily:C.P}}>{passed?'You\'ve got this one':'Check yourself'}</div>
-            <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{passed?'Every question answered. It counts towards your Mastery.':`${p.total} quick questions on this guide${p.correct?` · ${p.correct}/${p.total} answered so far`:''}. Reading it and passing them counts towards your Mastery.`}</div>
-            <Btn primary full onClick={check}>{passed?'Practise again':'Answer the questions'}</Btn>
-            {!read&&<Btn full onClick={markRead}>Mark as read · +50 XP</Btn>}
+          <div data-testid="guide-check" style={{padding:'24px 0 8px',marginTop:14,borderTop:`1px solid ${T.line}`,borderLeft:passed?`3px solid ${T.green}`:'none',paddingLeft:passed?14:0}}>
+            <div style={{fontSize:'26px',fontWeight:200,color:passed?T.green:T.ink,fontFamily:C.P,lineHeight:1.15}}>{passed?'You\'ve got this one':'Check yourself'}</div>
+            <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,margin:'6px 0 14px'}}>{passed?'Every question answered. It counts towards your Mastery.':`${p.total} quick questions on this guide${p.correct?` · ${p.correct}/${p.total} answered so far`:''}. Reading it and passing them counts towards your Mastery.`}</div>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+              <Btn primary onClick={check}>{passed?'Practise again':'Answer the questions'}</Btn>
+              {!read&&<Btn onClick={markRead}>Mark as read · +50 XP</Btn>}
+            </div>
           </div>
-          {guide.tryIt&&<div role="button" onClick={()=>{ markRead(); Guides.openTry(guide.tryIt,nav,showPro); }} style={{padding:'12px 14px',borderRadius:14,background:T.glass,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',gap:10,cursor:'pointer'}}>
-            <Icon n="bolt" sz={18} col={cr}/>
-            <span style={{flex:1,fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Try it: {guide.tryIt.label}</span>
-            <Icon n="chevron" sz={13} col={T.mid}/>
+          {guide.tryIt&&<div role="button" onClick={()=>{ markRead(); Guides.openTry(guide.tryIt,nav,showPro); }} style={{padding:'16px 0',marginTop:14,borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
+            <Icon n="bolt" sz={16} col={cr}/>
+            <div style={{flex:1}}><div style={{..._ART_CAP,color:cr,marginBottom:2}}>Try it</div><div style={{fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P}}>{guide.tryIt.label}</div></div>
+            <span style={{color:T.mid}}>→</span>
           </div>}
           </>}
           </ReadingLayout>
@@ -236,6 +210,7 @@ function GuideScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 Object.assign(window,{GuideScreen});
 
 /* ── GENERATED ARTICLE SCREEN ── */
+const GEN_ARTICLE_SECS=25; // about how long an article takes to write, until this phone has timed one
 function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   const wide=useWide(), size=useLayoutSize();
   const stub=React.useMemo(()=>{
@@ -256,10 +231,14 @@ function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
   const because=React.useMemo(()=>stub?ContentEngine.because(stub):null,[stub&&stub.id]);
   const ctx=React.useMemo(()=>stub?ContentEngine.context(stub):{bottles:[]},[stub&&stub.id]);
   const [generating,setGenerating]=React.useState(false);
+  const [failed,setFailed]=React.useState(false), [tries,setTries]=React.useState(0);
+  // How long an article takes on this phone, from the last ones written (the wait's bar and time left).
+  const waitSecs=React.useMemo(()=>{ const v=Number(Cache.get('vinterest_article_secs',0)); return v>5&&v<180?v:GEN_ARTICLE_SECS; },[]);
 
   React.useEffect(()=>{
     if(!stub||sections||generating) return;
-    setGenerating(true);
+    setGenerating(true); setFailed(false);
+    const began=Date.now();
     const wines=WineHistory.getAll();
     const types=[...new Set(wines.map(w=>(w.type||'red').toLowerCase()))].join(', ');
     const regions=[...new Set(wines.map(w=>WineDNA.region(w)||w.country).filter(Boolean))].slice(0,5).join(', ');
@@ -273,14 +252,25 @@ function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
           const s=clean.indexOf('{'),e=clean.lastIndexOf('}');
           if(s>=0&&e>s) clean=clean.slice(s,e+1);
           const parsed=JSON.parse(clean);
-          const out={v:2,sections:parsed.sections||[],forYou:typeof parsed.forYou==='string'?parsed.forYou:null};
+          const out={v:2,sections:(parsed.sections||[]).filter(x=>x&&x.term&&x.detail),forYou:typeof parsed.forYou==='string'?parsed.forYou:null,
+            remember:Array.isArray(parsed.remember)?parsed.remember.filter(x=>typeof x==='string'&&x.trim()).slice(0,3):[]};
+          if(!out.sections.length) throw new Error('empty');
           Cache.set(cacheKey,out);
+          const took=(Date.now()-began)/1000, was=Number(Cache.get('vinterest_article_secs',0));
+          Cache.set('vinterest_article_secs',Math.round(was>5?was*0.5+took*0.5:took));
           setCached(out);
-        }catch(err){}
+        }catch(err){ setFailed(true); }
       })
-      .catch(()=>{})
+      .catch(()=>setFailed(true))
       .finally(()=>setGenerating(false));
-  },[stub?.id]);
+  },[stub?.id,tries]);
+  const becauseWine=React.useMemo(()=>{ try{ return stub?ContentEngine.becauseWine(stub):null; }catch(e){ return null; } },[stub&&stub.id]);
+  const secRefs=React.useRef([]);
+  const links=[ctx.grape&&{t:`${ctx.grape}: the grape's page`,icon:'grape',go:()=>openGrapePage(ctx.grape,nav)},
+    ctx.region&&{t:`${ctx.region}: the region's page`,icon:'map',go:()=>openRegionPage(ctx.region,nav)},
+    ctx.grape&&{t:`Take the ${ctx.grape} quiz`,icon:'trophy',go:()=>_openLearn({kind:'grape',grape:ctx.grape},nav,showPro||(()=>{}))},
+    ctx.region&&{t:`Take the ${ctx.region} quiz`,icon:'trophy',go:()=>_openLearn({kind:'region',region:ctx.region},nav,showPro||(()=>{}))}].filter(Boolean);
+  const capS={fontSize:12,fontWeight:600,letterSpacing:'0.1em',textTransform:'uppercase',fontFamily:C.P};
 
   function markRead(){
     if(completed||!stub) return;
@@ -290,7 +280,9 @@ function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
   }
   // Marking it read grows the box and pushed the Reading List button under the nav: bring it up.
   const ctaRef=React.useRef(null);
-  React.useEffect(()=>{ const el=ctaRef.current; if(completed&&el&&el.scrollIntoView) el.scrollIntoView({block:'end',behavior:_reducedMotion()?'auto':'smooth'}); },[completed]);
+  // Only as it's marked read: one already read opens at its top.
+  const wasDone=React.useRef(completed);
+  React.useEffect(()=>{ const el=ctaRef.current; if(completed&&!wasDone.current&&el&&el.scrollIntoView) el.scrollIntoView({block:'end',behavior:_reducedMotion()?'auto':'smooth'}); wasDone.current=completed; },[completed]);
 
   const forYou=(cached&&stub&&ContentEngine.forYouLine(stub,cached.forYou))||'Every wine has its story, but this article is written just for you.';
   if(!stub) return(
@@ -313,80 +305,101 @@ function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
       </div>
 
       <div style={{flex:1,overflowY:'auto'}}>
-        {/* Hero */}
-        <div style={{background:T.dark?T.card:C.ink,padding:wide?_heroPad(size):'24px 20px 22px'}}>
-          <div style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 12px',borderRadius:20,background:'rgba(255,255,255,0.1)',marginBottom:12}}>
-            <Icon n={stub.iconName||'read'} sz={14} col="rgba(255,255,255,0.6)"/>
-            <span style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,0.55)',fontFamily:C.P}}>Written for you</span>
+        {/* The head stands on the page: what it is, its title, and the bottle it was written from. */}
+        <div data-testid="article-head" style={{padding:wide?_heroPad(size):'22px 20px 4px'}}>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12}}>
+            <Icon n={stub.iconName||'read'} sz={15} col={cr}/>
+            <span style={{...capS,color:cr}}>{Headlines.subject(stub.slots)||'Written for you'} · {stub.readTime}</span>
           </div>
-          <div style={{fontSize:26,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.2,marginBottom:10}}>{stub.title}</div>
-          <div style={{fontSize:16,color:'rgba(255,255,255,0.5)',fontFamily:C.P,lineHeight:1.65}}>{stub.subtitle}</div>
-          {because&&<div style={{fontSize:14,fontWeight:600,color:'rgba(255,255,255,0.75)',fontFamily:C.P,marginTop:12}}>{because}.</div>}
+          <h1 style={{margin:0,fontSize:32,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.12,letterSpacing:'-0.02em'}}>{stub.title}</h1>
+          <div style={{fontSize:17,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:10}}>{stub.subtitle}</div>
+          {because&&<div data-testid="article-because" style={{display:'flex',alignItems:'center',gap:12,marginTop:18,paddingTop:14,borderTop:`1px solid ${T.line}`}}>
+            {becauseWine&&becauseWine.rating>0&&<RatingDot n={becauseWine.rating} size={40}/>}
+            <div style={{fontSize:15,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.4}}>{because}.</div>
+          </div>}
         </div>
-        {!wide&&<div style={{margin:'14px 20px 0',padding:'12px 14px',borderRadius:14,background:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`}}>
-          <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{forYou}</div>
-        </div>}
 
-        <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
+        <div style={{padding:'8px 20px 16px',display:'flex',flexDirection:'column'}}>
           {/* On an iPad: why it's for them, their bottles it draws on and where to go deeper, beside the text. */}
           <ReadingLayout aside={wide?<>
-            <div style={{..._asideCardOf(T),background:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`}} data-testid="aside-why">{_asideHead('Why this is for you')}<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{forYou}</div></div>
+            <div style={{..._asideCardOf(T),borderTop:'none',borderLeft:`2px solid ${cr}`,padding:'2px 0 2px 14px'}} data-testid="aside-why">{_asideHead('Why this is for you')}<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{forYou}</div></div>
             <_AsideWines wines={ctx.bottles} nav={nav} title="Your bottles in this piece"/>
-            <_AsideLinks links={[ctx.grape&&{t:`${ctx.grape}: the grape's page`,icon:'grape',go:()=>openGrapePage(ctx.grape,nav)},
-              ctx.region&&{t:`${ctx.region}: the region's page`,icon:'map',go:()=>openRegionPage(ctx.region,nav)},
-              ctx.grape&&{t:`Take the ${ctx.grape} quiz`,icon:'trophy',go:()=>_openLearn({kind:'grape',grape:ctx.grape},nav,showPro||(()=>{}))},
-              ctx.region&&{t:`Take the ${ctx.region} quiz`,icon:'trophy',go:()=>_openLearn({kind:'region',region:ctx.region},nav,showPro||(()=>{}))}]}/>
+            <_AsideLinks links={links}/>
           </>:null}>
-          {/* Loading state */}
-          {generating&&(
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'20px 12px',gap:14}}>
-              <WritingWait slim sub="Your article" wine={null}/>
-            </div>
-          )}
+          {/* What it will help them notice, as the piece's opening line. */}
+          {!wide&&sections&&<div data-testid="article-lede" style={{borderLeft:`2px solid ${cr}`,paddingLeft:14,margin:'10px 0 6px',fontSize:19,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.45}}>{forYou}</div>}
 
-          {/* Sections */}
-          {sections&&sections.map((s,i)=>(
-            <div key={i} style={{background:T.glass,borderRadius:16,overflow:'hidden',border:`1px solid ${T.line}`}}>
-              <div style={{padding:'14px 16px 0',display:'flex',gap:12,alignItems:'flex-start'}}>
-                <div style={{width:46,height:46,borderRadius:12,background:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={s.iconName||'read'} sz={22} col={cr}/></div>
-                <div style={{flex:1}}>
-                  <div style={{fontSize:21,fontWeight:800,color:T.ink,fontFamily:C.P,marginBottom:3}}>{s.term}</div>
-                  <div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginBottom:10}}>{s.plain}</div>
-                </div>
+          {/* The wait: how far along it is and about how long is left, with something to read. */}
+          {generating&&<div style={{padding:'26px 0 20px',borderTop:`1px solid ${T.line}`,marginTop:10}}>
+            <WritingWait slim title="Writing your article…" secs={waitSecs} wine={becauseWine}/>
+          </div>}
+          {failed&&!generating&&!sections&&<div data-testid="article-error" style={{padding:'22px 0',borderTop:`1px solid ${T.line}`,marginTop:10}}>
+            <div style={{fontSize:19,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.3}}>We couldn't write this one just now.</div>
+            <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,margin:'6px 0 14px'}}>Check your connection and try again. Nothing was lost.</div>
+            <Btn primary onClick={()=>setTries(n=>n+1)}>Try again</Btn>
+          </div>}
+
+          {/* In this piece: its parts, each a tap to that part. */}
+          {sections&&sections.length>1&&<div data-testid="article-contents" style={{margin:'16px 0 4px'}}>
+            <div style={{...capS,color:T.mid,marginBottom:6}}>In this piece</div>
+            {sections.map((x,k)=><div key={k} role="button" onClick={()=>{ const el=secRefs.current[k]; if(el&&el.scrollIntoView) el.scrollIntoView({block:'start',behavior:_reducedMotion()?'auto':'smooth'}); }}
+              style={{display:'flex',gap:12,alignItems:'baseline',padding:'9px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+              <span style={{...capS,color:cr,width:22,flexShrink:0}}>{String(k+1).padStart(2,'0')}</span>
+              <span style={{flex:1,fontSize:15,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.35}}>{x.term}</span>
+            </div>)}
+          </div>}
+
+          {/* The parts: a number, the topic, one line of what it means, the explanation, then what to look for. */}
+          {sections&&sections.map((x,k)=>(
+            <div key={k} ref={el=>{ secRefs.current[k]=el; }} data-testid="article-section" style={{padding:'26px 0 6px',marginTop:14,borderTop:`1px solid ${T.line}`,scrollMarginTop:8}}>
+              <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
+                <span style={{...capS,color:cr}}>{String(k+1).padStart(2,'0')}</span>
+                <Icon n={x.iconName||'read'} sz={15} col={cr}/>
               </div>
-              <div style={{padding:'0 16px 14px',display:'flex',flexDirection:'column',gap:10}}>
-                <div style={{fontSize:16,color:T.ink2,fontFamily:C.P,lineHeight:1.7}}>{s.detail}</div>
-                {s.examples&&s.examples.length>0&&(
-                  <div style={{background:T.soft,borderRadius:10,padding:'10px 14px'}}>
-                    {s.examples.map((ex,j)=>(
-                      <div key={j} style={{display:'flex',gap:8,alignItems:'flex-start',marginBottom:j<s.examples.length-1?6:0}}>
-                        <div style={{width:4,height:4,borderRadius:2,background:cr,marginTop:9,flexShrink:0}}/>
-                        <span style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{ex}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <h2 style={{margin:0,fontSize:26,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.01em'}}>{x.term}</h2>
+              {x.plain&&<div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.45,marginTop:10}}>{x.plain}</div>}
+              <div style={{fontSize:17,color:T.ink2,fontFamily:C.P,lineHeight:1.7,marginTop:10}}>{x.detail}</div>
+              {x.examples&&x.examples.length>0&&<div style={{marginTop:14}}>
+                <div style={{...capS,color:T.mid,marginBottom:2}}>Look for</div>
+                {x.examples.map((ex,j)=><div key={j} style={{display:'flex',gap:12,alignItems:'baseline',padding:'9px 0',borderTop:j?`1px solid ${T.line}`:'none'}}>
+                  <span aria-hidden="true" style={{width:10,height:1,background:cr,flexShrink:0,transform:'translateY(-5px)'}}/>
+                  <span style={{flex:1,fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{ex}</span>
+                </div>)}
+              </div>}
             </div>
           ))}
 
-          {/* Completion CTA */}
+          {/* What to take away, in three lines. */}
+          {sections&&cached.remember&&cached.remember.length>0&&<div data-testid="article-remember" style={{padding:'24px 0 6px',marginTop:14,borderTop:`1px solid ${T.line}`}}>
+            <div style={{...capS,color:cr,marginBottom:6}}>Remember</div>
+            {cached.remember.map((r,k)=><div key={k} style={{display:'flex',gap:14,alignItems:'baseline',padding:'10px 0',borderTop:k?`1px solid ${T.line}`:'none'}}>
+              <span style={{fontSize:'24px',fontWeight:200,color:cr,fontFamily:C.P,lineHeight:1,width:18,flexShrink:0}}>{k+1}</span>
+              <span style={{flex:1,fontSize:17,color:T.ink,fontFamily:C.P,lineHeight:1.45}}>{r}</span>
+            </div>)}
+          </div>}
+
+          {/* Done: mark it read, then where to go from here. */}
           {sections&&(
-            <div ref={ctaRef} style={{scrollMarginBottom:72,background:completed?T.greenBg:T.crSoft,borderRadius:16,padding:'18px 16px',textAlign:'center',border:`1px solid ${completed?T.green+'30':_alpha(cr,0.4)}`}}>
+            <div ref={ctaRef} data-testid="article-done" style={{scrollMarginBottom:72,padding:'24px 0 8px',marginTop:14,borderTop:`1px solid ${T.line}`,borderLeft:completed?`3px solid ${T.green}`:'none',paddingLeft:completed?14:0}}>
               {completed?(
                 <>
-                  <div style={{width:56,height:56,borderRadius:28,background:T.greenBg,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 8px'}}><Icon n="check" sz={26} col={T.green}/></div>
-                  <div style={{fontSize:19,fontWeight:700,color:T.green,fontFamily:C.P,marginBottom:4}}>Article complete!</div>
-                  <div style={{fontSize:16,color:T.mid,fontFamily:C.P,lineHeight:1.55,marginBottom:14}}>Keep exploring your reading list for more personalised content.</div>
-                  <div style={{display:'flex',gap:8,justifyContent:'center'}}>
-                    <Btn primary onClick={()=>nav('learn')}>Reading List</Btn>
-                  </div>
+                  <div style={{fontSize:'30px',fontWeight:200,color:T.green,fontFamily:C.P,lineHeight:1.1}}>Article complete!</div>
+                  <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,margin:'6px 0 12px'}}>+50 XP. It's in Your library on Learn whenever you want it again.</div>
+                  {!wide&&links.length>0&&<div data-testid="article-next" style={{marginBottom:14}}>
+                    <div style={{...capS,color:T.mid,marginBottom:2}}>Next from here</div>
+                    {links.map((l,k)=><div key={k} role="button" onClick={l.go} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 0',borderTop:k?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
+                      <Icon n={l.icon} sz={16} col={cr}/>
+                      <span style={{flex:1,fontSize:15,fontWeight:500,color:T.ink,fontFamily:C.P}}>{l.t}</span>
+                      <span style={{color:T.mid}}>→</span>
+                    </div>)}
+                  </div>}
+                  <Btn primary onClick={()=>nav('learn')}>Reading List</Btn>
                 </>
               ):(
                 <>
-                  <div style={{fontSize:17,fontWeight:700,color:cr,fontFamily:C.P,marginBottom:4}}>Finished reading?</div>
-                  <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginBottom:14}}>Mark as complete to earn +50 XP</div>
-                  <Btn primary full onClick={markRead}>Mark as Read · +50 XP</Btn>
+                  <div style={{fontSize:'26px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.15}}>Finished reading?</div>
+                  <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,margin:'6px 0 14px'}}>Mark it read to earn 50 XP and move it to your library.</div>
+                  <Btn primary onClick={markRead}>Mark as Read · +50 XP</Btn>
                 </>
               )}
             </div>
@@ -447,7 +460,7 @@ function GrapeSketch({info,notes:givenNotes,animate=false,ink=SKETCH_INK}){
 function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   const name=Handoff.grapePage.get();
   const info=React.useMemo(()=>name?GrapeInfo.get(name):null,[name]);
-  const card={background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8};
+  const card=flatOf(T);
   const head=t=><div style={{fontSize:13,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{t}</div>;
   const para=t=><div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{t}</div>;
   if(!info) return <div style={{flex:1,padding:24,fontFamily:C.P,color:T.mid}}>That grape isn't in the guide yet. <span role="button" onClick={back} style={{color:cr,fontWeight:700,cursor:'pointer'}}>Back</span></div>;
@@ -466,12 +479,12 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{info.name}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{info.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{_SKIN_LABEL[info.skin]} grape{info.type==='fortified'?' · best known in Port':info.type==='dessert'?' · famous for sweet wines':''}</div>
         </div>
       </div>
       <div style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
-        <div style={{...card,background:T.dark?T.soft:'#FBF8F3',padding:'10px 10px 6px'}}><GrapeSketch info={info} ink={T.dark?'rgba(255,255,255,0.88)':SKETCH_INK}/></div>
+        <div style={{...card,borderTop:'none',padding:'0 0 6px'}}><GrapeSketch info={info} ink={T.dark?'rgba(255,255,255,0.88)':SKETCH_INK}/></div>
 
         <div style={card} data-testid="grape-progress">
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
@@ -487,7 +500,7 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         </div>
 
         {head('What it tastes like')}
-        <div style={card}>{para(info.profile+'.')}</div>
+        <div style={{...card,gap:12}}><FlavourSketches text={info.profile}/>{para(info.profile+'.')}</div>
 
         {head('Where it comes from')}
         <div style={card}>
@@ -509,37 +522,63 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 
         {info.mine.count>0&&<>
           {head(`Your bottles of ${info.name}`)}
-          <div data-testid="grape-my-wines" style={{...card,gap:0,padding:'4px 16px'}}>
-            {info.mine.wines.map((w,i)=>(
-              <div key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} role="button" tabIndex={0} onClick={()=>openMine(w)}
-                onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openMine(w); } }}
-                style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-                <div style={{flex:1,minWidth:0}}>
-                  <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.shownName(w)}</div>
-                  <div style={{display:'flex',alignItems:'center',gap:5,fontSize:13,color:T.mid,fontFamily:C.P,minWidth:0}}>
-                    <Flag wine={w} size={13}/>
-                    <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.region,w.vintage].filter(Boolean).join(' · ')}</span>
-                  </div>
-                </div>
-                {w.rating>0?<span style={{fontSize:16,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>
-                  :<span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Not rated</span>}
-                <Icon n="chevron" sz={14} col={T.mid}/>
-              </div>
-            ))}
+          <div data-testid="grape-my-wines" style={{...card,gap:0,padding:'4px 0'}}>
+            {info.mine.wines.map((w,i)=><BottleRow key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} wine={w} first={!i} sub={[w.producer,w.region,w.vintage].filter(Boolean).join(' · ')} onOpen={()=>openMine(w)}/>)}
           </div>
         </>}
 
         {head('From vine to glass')}
         <div style={{...card,gap:12}}>
-          {rows.map(([l,t])=><div key={l}>
-            <div style={{fontSize:13,fontWeight:700,color:T.ink,fontFamily:C.P}}>{l}</div>
-            <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{t}.</div>
-          </div>)}
+          <FactRows rows={rows}/>
         </div>
         <div style={{height:12}}/>
       </div>
     </div>
   );
+}
+
+/* Facts as pictures where they are one (Carey, 26 Dec 2026: the grape and region pages were good facts set
+   as paragraphs). FactRows: a label and its line beside a small icon. AgeingLadder: ageing rules that
+   name tiers with a time each ("Crianza: 2yr … Reserva: 3yr …") as bars on one scale, the rule's own
+   words under each. FlavourSketches: the flavours a profile names, each with its family's pen sketch. */
+const _FACT_ICONS={'Climate':'globe','In the winery':'wine','With food':'fork','Ageing':'bookmark','Often compared with':'compass','In blends':'grape',
+  "How it's classified":'star','Ageing rules':'bookmark','Producers to know':'trophy'};
+function FactRows({rows}){ const T=useTheme(), cr=T.lift(C.cr);
+  return <>{rows.map(([l,t])=><div key={l} data-testid="fact-row" style={{display:'flex',gap:12,alignItems:'flex-start'}}>
+    <div aria-hidden="true" style={{width:32,height:32,borderRadius:16,border:`1px solid ${_alpha(cr,0.45)}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginTop:1}}><Icon n={_FACT_ICONS[l]||'book'} sz={15} col={cr}/></div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>{l}</div>
+      <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:2}}>{String(t).replace(/\.+$/,'')}.</div>
+    </div>
+  </div>)}</>;
+}
+function _ageTiers(text){
+  const out=[]; String(text||'').split(/\.\s+|;\s+/).forEach(part=>{ const m=/^\s*([A-Z][A-Za-zÀ-ÿ' ]{2,28}):\s*(?:min\.?\s*)?(\d+(?:\.\d+)?)\s*(yr|yrs|years?|months?|mo)\b(.*)$/.exec(part);
+    if(m) out.push({name:m[1].trim(),years:/^mo/i.test(m[3])?parseFloat(m[2])/12:parseFloat(m[2]),said:(m[2]+(/^mo/i.test(m[3])?' months':(m[2]==='1'?' year':' years'))),rest:m[4].replace(/^[\s,]+|\.+$/g,'')}); });
+  return out.length>=2?out:null;
+}
+function AgeingLadder({text}){ const T=useTheme(), cr=T.lift(C.cr), tiers=_ageTiers(text);
+  if(!tiers) return null; const max=Math.max(...tiers.map(t=>t.years));
+  return <div data-testid="ageing-ladder" style={{display:'flex',flexDirection:'column',gap:10}}>
+    <div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.1em',textTransform:'uppercase'}}>Ageing rules</div>
+    {tiers.map(t=><div key={t.name}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8}}>
+        <span style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P}}>{t.name}</span>
+        <span style={{fontSize:14,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap'}}>{t.said}</span>
+      </div>
+      <div style={{height:6,background:T.soft,marginTop:5}}><div data-grow="" style={{height:'100%',width:`${Math.max(8,t.years/max*100)}%`,background:cr}}/></div>
+      {t.rest&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:4}}>{t.rest.charAt(0).toUpperCase()+t.rest.slice(1)}.</div>}
+    </div>)}
+  </div>;
+}
+function FlavourSketches({text}){ const T=useTheme();
+  const seen={}, notes=String(text||'').split(/,|\band\b|;|\bwith\b/).map(x=>x.trim().replace(/\.$/,'')).filter(x=>x&&x.split(' ').length<=3)
+    .filter(x=>{ const f=sketchNoteFamily(x); if(f==='glass'||seen[f]) return false; seen[f]=1; return true; }).slice(0,5);
+  if(notes.length<2) return null;
+  return <div data-testid="flavour-sketches" aria-hidden="true" style={{display:'flex',flexWrap:'wrap',gap:8}}>
+    {notes.map(n=><span key={n} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'5px 10px 5px 6px',border:`1px solid ${T.line}`,fontSize:13,color:T.ink,fontFamily:C.P}}>
+      <svg viewBox="-18 -18 36 36" width="24" height="24" style={{flexShrink:0}}><SketchNoteIcon note={n} ink={T.dark?'#fff':C.ink}/></svg>{n.charAt(0).toUpperCase()+n.slice(1)}</span>)}
+  </div>;
 }
 
 /* ── A region's own page ──
@@ -554,14 +593,14 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
 function RegionUnlistedPage({name,nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
   const info=React.useMemo(()=>RegionInfo.unlisted(name||''),[name]);
   const openMine=w=>{ Handoff.openWine({demo:false,wine:w,existingRating:w.rating||0}); nav('detail'); };
-  const card={background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px'};
+  const card={...flatOf(T),display:'block'};
   return(
     <div data-testid="region-unlisted" style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         {info.country&&<Flag country={info.country} size={24}/>}
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{name||'This region'}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{name||'This region'}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{[info.country,'wine region'].filter(Boolean).join(' · ')}</div>
         </div>
       </div>
@@ -570,20 +609,8 @@ function RegionUnlistedPage({name,nav,back}){ const T=useTheme(), cr=T.lift(C.cr
           <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Not in our region guide yet</div>
           <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:4}}>We haven't written {name||'this region'} up yet, so it has no quiz or pin on your wine map. {info.mine.count?`Your ${info.mine.count===1?'bottle':info.mine.count+' bottles'} from it ${info.mine.count===1?'is':'are'} below${info.mine.avg?`, averaging ${info.mine.avg}`:''}.`:''}</div>
         </div>
-        {info.mine.count>0&&<div data-testid="region-my-wines" style={{...card,padding:'4px 16px'}}>
-          {info.mine.wines.map((w,i)=>(
-            <div key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} role="button" tabIndex={0} onClick={()=>openMine(w)}
-              onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openMine(w); } }}
-              style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.shownName(w)}</div>
-                <div style={{fontSize:13,color:T.mid,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')}</div>
-              </div>
-              {w.rating>0?<span style={{fontSize:16,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>
-                :<span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Not rated</span>}
-              <Icon n="chevron" sz={14} col={T.mid}/>
-            </div>
-          ))}
+        {info.mine.count>0&&<div data-testid="region-my-wines" style={{...card,padding:'4px 0'}}>
+          {info.mine.wines.map((w,i)=><BottleRow key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} wine={w} first={!i} sub={[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')} onOpen={()=>openMine(w)}/>)}
         </div>}
       </div>
     </div>
@@ -593,7 +620,7 @@ function RegionUnlistedPage({name,nav,back}){ const T=useTheme(), cr=T.lift(C.cr
 function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   const name=Handoff.regionPage.get();
   const info=React.useMemo(()=>name?RegionInfo.get(name):null,[name]);
-  const card={background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8};
+  const card=flatOf(T);
   const head=t=><div style={{fontSize:13,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{t}</div>;
   if(!info) return <RegionUnlistedPage name={name} nav={nav} back={back}/>;
   const ms=info.mastery;
@@ -607,29 +634,15 @@ function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
   const wide=useWide();
   const mineCard=info.mine.count>0&&<div>
     {head(`Your bottles from ${info.name}`)}
-    <div data-testid="region-my-wines" style={{...card,gap:0,padding:'4px 16px',marginTop:8}}>
-      {info.mine.wines.map((w,i)=>(
-        <div key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} role="button" tabIndex={0} onClick={()=>openMine(w)}
-          onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openMine(w); } }}
-          style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
-          <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{WineDNA.shownName(w)}</div>
-            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')}</div>
-          </div>
-          {w.rating>0?<span style={{fontSize:16,fontWeight:800,color:T.lift(scoreCol(w.rating)),fontFamily:C.P}}>{w.rating}</span>
-            :<span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Not rated</span>}
-          <Icon n="chevron" sz={14} col={T.mid}/>
-        </div>
-      ))}
+    <div data-testid="region-my-wines" style={{...card,gap:0,padding:'4px 0',marginTop:8}}>
+      {info.mine.wines.map((w,i)=><BottleRow key={(w.name||'')+'|'+(w.vintage||'')+'|'+i} wine={w} first={!i} sub={[w.producer,w.sub_region||w.region,w.vintage].filter(Boolean).join(' · ')} onOpen={()=>openMine(w)}/>)}
     </div>
   </div>;
   const factsCard=<div>
     {head('At a glance')}
     <div style={{...card,gap:12,marginTop:8}}>
-      {facts.map(([l,t])=><div key={l}>
-        <div style={{fontSize:13,fontWeight:700,color:T.ink,fontFamily:C.P}}>{l}</div>
-        <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{String(t).replace(/\.+$/,'')}.</div>
-      </div>)}
+      <FactRows rows={facts.filter(f=>!(f[0]==='Ageing rules'&&_ageTiers(f[1])))}/>
+      <AgeingLadder text={info.agingRules}/>
     </div>
   </div>;
   return(
@@ -638,7 +651,7 @@ function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         <Flag region={info.name} size={24}/>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{info.name}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{info.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{info.country} · wine region</div>
         </div>
       </div>
@@ -687,7 +700,7 @@ function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
             </div>
             {info.terms.length>0&&<div>
               {head('Terms on the label')}
-              <div data-testid="region-terms" style={{...card,marginTop:8,gap:0,padding:'4px 16px'}}>
+              <div data-testid="region-terms" style={{...card,marginTop:8,gap:0,padding:'4px 0'}}>
                 {info.terms.map((t,i)=><div key={t.term} style={{padding:'9px 0',borderTop:i?`1px solid ${T.line}`:'none',fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}><b style={{color:T.ink}}>{t.term}</b> <span style={{color:T.mid}}>·</span> {t.meaning}</div>)}
               </div>
             </div>}
@@ -710,7 +723,7 @@ function RegionPageScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
 function PalateTraitScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
   const id=Handoff.palateTrait.get();
   const t=React.useMemo(()=>id&&Palate.TRAITS[id]?Palate.trait(id):null,[id]);
-  const card={background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8};
+  const card=flatOf(T);
   const head=x=><div style={{fontSize:13,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{x}</div>;
   if(!t) return <div style={{flex:1,padding:24,fontFamily:C.P,color:T.mid}}>That trait isn't here. <span role="button" onClick={back} style={{color:cr,fontWeight:700,cursor:'pointer'}}>Back</span></div>;
   const R=44, circ=2*Math.PI*R, ring=SKETCH_TRAIT[t.id];
@@ -721,24 +734,24 @@ function PalateTraitScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(cr,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid ${T.line}`,flexShrink:0}}>
         <div role="button" aria-label="Back" onClick={back} style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}><Icon n="back" sz={16} col={T.ink}/></div>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:20,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.4px'}}>{t.name}</div>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,letterSpacing:'-0.01em',lineHeight:1.15}}>{t.name}</div>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>Your palate · from {lo} to {hi}</div>
         </div>
       </div>
       <div style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
-        <div data-testid="trait-hero" style={{...card,background:T.dark?T.soft:'#FBF8F3',flexDirection:'row',alignItems:'center',gap:14}}>
+        <div data-testid="trait-hero" style={{...card,borderTop:'none',paddingTop:6,flexDirection:'row',alignItems:'center',gap:18}}>
           <svg width="110" height="110" viewBox="-55 -55 110 110" aria-hidden="true" style={{flexShrink:0,overflow:'visible'}}>
             <circle r={R} fill="none" stroke={T.dark?'rgba(255,255,255,0.28)':SKETCH_PENCIL} strokeWidth="3.5" strokeDasharray="1 5" strokeLinecap="round"/>
             {t.score!=null&&<circle r={R} fill="none" stroke={ring} strokeWidth="6" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ*(1-t.score/100)} transform="rotate(-90)"/>}
             <g transform="scale(1.35)"><SketchTraitIcon id={t.id} ink={T.dark?'rgba(255,255,255,0.88)':SKETCH_INK}/></g>
           </svg>
           <div style={{display:'flex',flexDirection:'column',gap:2,minWidth:0}}>
-            <span style={{fontSize:34,fontWeight:800,color:t.score==null?T.mid:T.ink,fontFamily:C.P,lineHeight:1.05}}>{t.score==null?'–':`${t.score}%`}</span>
+            <span style={{fontSize:44,fontWeight:200,color:t.score==null?T.mid:T.ink,fontFamily:C.P,lineHeight:1.05}}>{t.score==null?'–':`${t.score}%`}</span>
             <span style={{fontSize:14,fontWeight:600,color:T.ink2,fontFamily:C.P}}>{t.score==null?'No Blind Calls yet':`${t.level} · ${t.n} call${t.n===1?'':'s'}`}</span>
             <span style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{t.score==null?`Your Blind Calls on ${t.name.toLowerCase()} will show here.`:`How close your calls come to the label on ${t.name.toLowerCase()}.`}</span>
           </div>
         </div>
-        {t.lean&&<div style={{...card,background:T.dark?T.amberBg:'#FFF4E0',border:'none'}}><span style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}><b>Your habit:</b> you tend to call {t.name.toLowerCase()} {t.lean} than the label's profile. Next time, try calling it a little {Palate.LEAN[t.id][0]===t.lean?Palate.LEAN[t.id][1]:Palate.LEAN[t.id][0]}.</span></div>}
+        {t.lean&&<div style={{...card,borderTop:'none',borderLeft:`2px solid ${T.amber}`,padding:'2px 0 2px 14px'}}><span style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}><b>Your habit:</b> you tend to call {t.name.toLowerCase()} {t.lean} than the label's profile. Next time, try calling it a little {Palate.LEAN[t.id][0]===t.lean?Palate.LEAN[t.id][1]:Palate.LEAN[t.id][0]}.</span></div>}
 
         {head('What it is')}
         <div style={card}><span style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{t.what}</span></div>
@@ -759,7 +772,7 @@ function PalateTraitScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
         </div>
 
         {head('Your Blind Calls')}
-        {t.calls.length?<div data-testid="trait-calls" style={{...card,gap:0,padding:'4px 16px'}}>
+        {t.calls.length?<div data-testid="trait-calls" style={{...card,gap:0,padding:'4px 0'}}>
           <ShowMore items={t.calls} limit={DNA_TRAIT_BOTTLES} noun={t.calls.length-DNA_TRAIT_BOTTLES===1?'call':'calls'} render={(c,i)=><div key={i} role="button" tabIndex={0} onClick={()=>openWine(c.wine)} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openWine(c.wine); } }}
             style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderTop:i?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
             <div style={{flex:1,minWidth:0}}>

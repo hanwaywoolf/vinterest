@@ -3,7 +3,7 @@
 /* Screens that have moved onto the story's stage (pwa-scancards.jsx DeckTheme) and follow the
    appearance picked on Profile (Settings.theme): under them the nav and the XP badge follow it too.
    Every other screen still draws itself light until it moves over. */
-const THEMED_SCREENS=['search','notices','wrapped','home','profile','dna-trait','identified','mywines','detail','learn','account','quiz','article','gen-article','guide','grape','region-page','palate-trait','mastery-map','style-explore','winelist','region','varietal','similar'];
+const THEMED_SCREENS=['search','notices','wrapped','podglass','cellar','course','exam','month','home','profile','dna-trait','identified','mywines','detail','learn','account','quiz','article','gen-article','guide','grape','region-page','palate-trait','mastery-map','style-explore','winelist','region','varietal','similar'];
 /* A quiz, article or guide lifts up over the screen it was opened from (a card rising), rather
    than replacing it in a frame; reduced motion shows it at once. The wrapper keeps the screen's
    own flex column. */
@@ -80,7 +80,7 @@ function App(){
     return ()=>window.removeEventListener('popstate',onPop);
   },[]);
 
-  const showNav=!['camera','onboarding','identified'].includes(screen);
+  const showNav=!['camera','onboarding','identified','exam'].includes(screen);
 
   // XP Badge + overlay
   const [xpBadge,setXpBadge]=React.useState(()=>XPSystem.get());
@@ -103,12 +103,23 @@ function App(){
     if(!Settings.onboarded()||!MOMENT_SCREENS.includes(screen)) return;
     const t=setTimeout(()=>{ try{ DetailLevel.check(); }catch(e){} try{ Notices.check(); }catch(e){}
       // What's new in this version (WhatsNew): once, on the first calm screen after an update.
-      try{ if(!whatsNew){ const items=WhatsNew.items(); if(items.length) setWhatsNew(items); } }catch(e){} },400);
+      try{ if(!whatsNew&&!hello){ const items=WhatsNew.items(); if(items.length) setWhatsNew(items); } }catch(e){} },400);
     return()=>clearTimeout(t);
   },[screen]);
+  // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
+  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.hello(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
+  const closeHello=()=>setHello(null);
+  // The time away runs from when they left, and is checked again on coming back to an app that never closed.
+  const calmRef=React.useRef(false); calmRef.current=MOMENT_SCREENS.includes(screen);
+  React.useEffect(()=>{
+    const seen=()=>{ try{
+      if(document.visibilityState==='visible'&&calmRef.current&&Settings.onboarded()&&Signature.helloDue(Date.now(),true)) setHello(Signature.hello());
+      Signature.noteOpen(); }catch(e){} };
+    document.addEventListener('visibilitychange',seen); return()=>document.removeEventListener('visibilitychange',seen);
+  },[]);
   const closeWhatsNew=()=>{ WhatsNew.markSeen(); setWhatsNew(null); };
   const openFromWhatsNew=o=>{ closeWhatsNew(); if(o.camera){ Handoff.cameraMode.set(o.camera); nav('camera'); } else if(o.screen) nav(o.screen); };
-  const showXpBadge=!['home','notices','wrapped','camera','search','onboarding','learn','quiz','article','gen-article','guide','identified','detail','mywines','profile','style-explore','winelist','account','settings','mastery-map','grape','region-page','palate-trait','dna-trait'].includes(screen);
+  const showXpBadge=!['home','notices','wrapped','podglass','cellar','course','exam','month','camera','search','onboarding','learn','quiz','article','gen-article','guide','identified','detail','mywines','profile','style-explore','winelist','account','settings','mastery-map','grape','region-page','palate-trait','dna-trait'].includes(screen);
 
   // XP and the moments behind it (pwa-moments.jsx): a quiet chip, and cards that wait for a calm screen.
   const xpDel=useXPDelivery();
@@ -178,16 +189,26 @@ function App(){
 
   const ctx={nav,back,showPro:setProGate,isTablet};
   const theme=THEMED_SCREENS.includes(screen)&&Settings.theme()==='dark'?_DECK_DARK:_DECK_LIGHT, darkChrome=theme.dark;
+  // Signature (pwa-signature.js): the dark stage's look, on for every element made from here (the
+  // consumer app only), with their own colours over the top of each themed screen.
+  // Every look takes the thin type and square edges; only Signature lays their colours over the top.
+  Signature.active=true; Signature.light=Settings.theme()==='light';
+  const sigStage=theme.dark&&Settings.look()==='signature'&&!['identified','wrapped'].includes(screen);
 
   return(
     <div style={{width:'100%',maxWidth:isTablet?'100%':430,height:'100%',margin:'0 auto',background:(screen==='camera')?'#0A0A0A':C.bg,display:'flex',flexDirection:'column',position:'relative',overflow:'hidden',boxSizing:'border-box',paddingTop:(screen==='onboarding'||screen==='camera')?0:'env(safe-area-inset-top)'}}>
       {/* The strip behind the phone's status bar, in brand crimson as the web app's bar is (see the effect above). */}
       <div ref={stripRef} aria-hidden="true" data-testid="status-strip" style={{position:'absolute',top:0,left:0,right:0,height:(screen==='onboarding'||screen==='camera')?0:'env(safe-area-inset-top)',background:C.cr,pointerEvents:'none'}}/>
-      <DeckTheme.Provider value={theme}><div key={dataGen} style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minHeight:0}}>
+      <DeckTheme.Provider value={theme}><div key={dataGen+'|'+screen} className={screen==='onboarding'||screen==='camera'?undefined:'v-tab'} style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minHeight:0}}>
         {screen==='onboarding' && <NewUserFlow onComplete={()=>{Settings.setOnboarded();nav('home');}}/>}
         {screen==='home'      && <HomeScreen {...ctx}/>}
         {screen==='notices'   && <NoticesScreen {...ctx}/>}
         {screen==='wrapped'   && <WrappedScreen {...ctx}/>}
+        {screen==='podglass'  && <PodGlassScreen {...ctx}/>}
+        {screen==='cellar'    && <CellarScreen {...ctx}/>}
+        {screen==='course'    && <CourseScreen {...ctx}/>}
+        {screen==='month'     && <MonthScreen {...ctx}/>}
+        {screen==='exam'      && <ScreenLift><ExamScreen {...ctx}/></ScreenLift>}
         {screen==='camera'    && <ScanScreen {...ctx}/>}
         {screen==='search'    && <WineSearchScreen {...ctx}/>}
         {screen==='identified'&& <WineIdentifiedScreen {...ctx}/>}
@@ -215,6 +236,8 @@ function App(){
       {showNav&&MOMENT_SCREENS.includes(screen)&&xpDel.moment?<MomentCard m={xpDel.moment} more={xpDel.more} onAct={actOnMoment} onClose={xpDel.dismiss}/>
         :showNav&&!showXpBadge&&<XPChip chip={xpDel.chip} overNav/>}
       {showNav&&<BottomNav active={screen} nav={nav} showPro={setProGate} dark={darkChrome}/>}
+      {sigStage&&<SignatureStage/>}
+      {hello&&MOMENT_SCREENS.includes(screen)&&<HelloScreen facts={hello} onGo={closeHello} onShare={Wrapped.ready()?()=>{ closeHello(); nav('wrapped'); }:null}/>}
       {whatsNew&&MOMENT_SCREENS.includes(screen)&&<WhatsNewSheet items={whatsNew} version={WhatsNew.installed()} onOpen={openFromWhatsNew} onClose={closeWhatsNew}/>}
       {screen==='home'&&<NoticeBell nav={nav} dark={darkChrome}/>}
       {showXpBadge&&(
@@ -222,95 +245,12 @@ function App(){
           <Icon n={XPSystem.iconFor(XPSystem.getLevel(xpBadge.total))} sz={16} col={darkChrome?'#E05A74':C.cr}/>
           <span style={{fontSize:'15px',fontWeight:700,color:darkChrome?'#E05A74':C.cr,fontFamily:C.P}}>{xpBadge.total} XP</span>{/* fixed: the badge sits beside the logo */}
           <XPBadgeGain chip={xpDel.chip}/>
-          {Entitlement.isPro()&&<span style={{fontSize:12,fontWeight:700,color:'#fff',background:'linear-gradient(135deg,#9B5E00,#C4870A)',borderRadius:8,padding:'2px 6px',marginLeft:2}}>PRO</span>}
+          {Entitlement.isPro()&&<ProBadge/>}
         </div>
       )}
 
       {/* XP Tier + Achievements Overlay */}
-      {showXpOverlay&&(()=>{
-        const xd=XPSystem.get();
-        const curLevel=XPSystem.getLevel(xd.total);
-        const ACHIEVEMENTS=[
-          {key:'scan',      label:'Scan your first wine',     icon:'wine',   done: xd.events.includes('type_red')||xd.events.includes('type_white')||(xd.total>0)},
-          {key:'rate',      label:'Rate 10 wines',            icon:'star',   done: xd.totalRatings>=10},
-          {key:'week5',     label:'5 scans in one week',      icon:'flame',  done: xd.events.some(e=>e.startsWith('week5_'))},
-          {key:'red',       label:'First red wine',           icon:'grape',  done: xd.events.includes('type_red')},
-          {key:'white',     label:'First white wine',         icon:'glass',  done: xd.events.includes('type_white')},
-          {key:'rose',      label:'First rosé wine',          icon:'drop',   done: xd.events.includes('type_rosé')||xd.events.includes('type_rose')},
-          {key:'sparkling', label:'First sparkling wine',     icon:'drop',   done: xd.events.includes('type_sparkling')},
-          {key:'country',   label:'Wines from 3 countries',   icon:'globe',  done: xd.events.filter(e=>e.startsWith('country_')).length>=3},
-          {key:'grape',     label:'Discover 5 grape varieties',icon:'leaf',  done: (xd.grapesSeen||[]).length>=5},
-          {key:'rarity',    label:'Scan a rare bottle',       icon:'trophy', done: xd.events.some(e=>e.startsWith('rarity_'))},
-          {key:'streak',    label:'3-answer quiz streak',     icon:'flame',  done: xd.events.some(e=>e.startsWith('streak'))||(()=>{const s=xd.quizStreaks||{};return Object.values(s).some(v=>v>=3);})()},
-          {key:'quiz',      label:'Complete a quiz',          icon:'book',   done: Object.keys(xd.quizCompleted||{}).length>0},
-        ];
-        const XP_LEVELS_LOCAL=XPSystem.tierList(xd.total);
-        return(
-          <div onClick={()=>setShowXpOverlay(false)} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.55)',zIndex:500,display:'flex',alignItems:'flex-end',backdropFilter:'blur(3px)'}}>
-            <div onClick={e=>e.stopPropagation()} style={{background:C.white,borderRadius:'22px 22px 0 0',width:'100%',maxHeight:'85vh',display:'flex',flexDirection:'column',overflow:'hidden',animation:'slideUp .3s cubic-bezier(.34,1.2,.64,1)'}}>
-              {/* Handle */}
-              <div style={{display:'flex',justifyContent:'center',padding:'10px 0 0'}}>
-                <div style={{width:38,height:4,borderRadius:2,background:C.line}}/>
-              </div>
-              {/* Header */}
-              <div style={{padding:'10px 20px 12px',display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom:`1px solid ${C.line}`,flexShrink:0}}>
-                <div>
-                  <div style={{fontSize:20,fontWeight:800,color:C.ink,fontFamily:C.P,display:'flex',alignItems:'center',gap:8}}><Icon n={XPSystem.iconFor(curLevel)} sz={20} col={curLevel.color||C.cr}/>{curLevel.name}</div>
-                  <div style={{fontSize:15,color:C.mid,fontFamily:C.P}}>{xd.total} XP total</div>
-                </div>
-                <div onClick={()=>setShowXpOverlay(false)} style={{width:34,height:34,borderRadius:17,background:C.offWhite,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
-                  <span style={{fontSize:18,lineHeight:1,color:C.ink}}>×</span>
-                </div>
-              </div>
-
-              <div style={{flex:1,overflowY:'auto',padding:'14px 20px'}}>
-                {/* All tiers */}
-                <div style={{fontSize:15,fontWeight:600,color:C.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:10}}>Tiers</div>
-                <div style={{display:'flex',flexDirection:'column',gap:6,marginBottom:20}}>
-                  {XP_LEVELS_LOCAL.map((lv,i)=>{
-                    const isActive=curLevel.name===lv.name;
-                    const isDone=xd.total>=lv.min;
-                    const next=XP_LEVELS_LOCAL[i+1];
-                    const prog=next?Math.min(1,(xd.total-lv.min)/(next.min-lv.min)):1;
-                    return(
-                      <div key={i} style={{borderRadius:12,padding:'10px 12px',background:isActive?C.crSoft:C.offWhite,border:`1.5px solid ${isActive?C.cr:C.line}`,opacity:isDone?1:0.45}}>
-                        <div style={{display:'flex',alignItems:'center',gap:10}}>
-                          <Icon n={XPSystem.iconFor(lv)} sz={20} col={lv.color||C.cr} style={{flexShrink:0}}/>
-                          <div style={{flex:1}}>
-                            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                              <span style={{fontSize:16,fontWeight:isActive?700:500,color:isActive?C.cr:C.ink,fontFamily:C.P}}>{lv.name}</span>
-                              <span style={{fontSize:13,color:C.mid,fontFamily:C.P}}>{lv.min} XP{isActive?' ← you':''}</span>
-                            </div>
-                            {isActive&&next&&<Prog val={prog} h={5} col={C.cr} style={{marginTop:4}}/>}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Achievements */}
-                <div style={{fontSize:15,fontWeight:600,color:C.mid,letterSpacing:'0.07em',textTransform:'uppercase',fontFamily:C.P,marginBottom:10}}>Achievements</div>
-                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,paddingBottom:24}}>
-                  {ACHIEVEMENTS.map((a,i)=>(
-                    <div key={i} style={{borderRadius:12,padding:'10px 12px',background:a.done?C.greenBg:C.offWhite,border:`1px solid ${a.done?C.green+'40':C.line}`,display:'flex',flexDirection:'column',gap:4,opacity:a.done?1:0.5}}>
-                      <Icon n={a.icon} sz={22} col={a.done?C.green:C.mid}/>
-                      <span style={{fontSize:13,fontWeight:600,color:a.done?C.green:C.ink,fontFamily:C.P,lineHeight:1.3}}>{a.label}</span>
-                      {a.done&&<span style={{fontSize:12,color:C.green,fontFamily:C.P}}>✓ Completed</span>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div style={{padding:'10px 20px 28px',borderTop:`1px solid ${C.line}`,flexShrink:0}}>
-                <div onClick={()=>{setShowXpOverlay(false);nav('learn');}} style={{background:C.cr,borderRadius:12,padding:'13px',textAlign:'center',cursor:'pointer'}}>
-                  <span style={{fontSize:16,fontWeight:700,color:'#fff',fontFamily:C.P}}>Start a Quiz — Earn XP</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
+      {showXpOverlay&&<DeckTheme.Provider value={Settings.theme()==='light'?_DECK_LIGHT:_DECK_DARK}><LevelSheet onClose={()=>setShowXpOverlay(false)} onQuiz={()=>{ setShowXpOverlay(false); nav('learn'); }}/></DeckTheme.Provider>}
       {!showXpBadge&&!showNav&&<XPChip chip={xpDel.chip}/>}
       <style>{_MOMENT_CSS}</style>
       {proGate&&<ProGate feature={proGate} onClose={()=>setProGate(null)}/>}
@@ -318,6 +258,7 @@ function App(){
 @keyframes scrLift{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .scr-lift{animation:scrLift ${(0.26/(typeof quizSpeed==='function'?quizSpeed():1)).toFixed(3)}s cubic-bezier(.2,.8,.3,1) both}
 @media (prefers-reduced-motion:reduce){.scr-lift{animation:none}}`}</style>
+      <style>{Motion.css()}</style>
     </div>
   );
 }

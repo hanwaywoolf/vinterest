@@ -15,7 +15,9 @@
 const WineDeep = {
   VERSION:'v1',
   key(w){ return `vinterest_deep_${this.VERSION}_${((w&&w.name)||'').replace(/\s/g,'_')}_${(w&&w.vintage)||'nv'}`; },
-  get(w){ const t=Cache.getText(this.key(w)); if(!t) return null; try{ return this.clean(JSON.parse(t)); }catch(e){ return null; } },
+  get(w){ const t=Cache.getText(this.key(w)); if(!t) return null; try{ return this.settle(w,this.clean(JSON.parse(t))); }catch(e){ return null; } },
+  /* Cards written before the bottle's best years were settled lose what they say about drinking it now. */
+  settle(w,d){ const p=ScanFlow.peak(w), y=d&&d.year; if(p&&y&&+y.peak_to>0&&(+y.peak_to!==p.to||+y.peak_from!==p.from)) d.year={...y,more:undefined,peak_from:p.from,peak_to:p.to}; return d; },
   /* A card never talks about what Claude doesn't know ("I can't confirm details of its history, so
      I won't invent a story"): it's the app speaking, so there's no "I", and a gap is simply not
      shown. Any sentence like that drops its field (a card left with no line shows its fallback
@@ -53,6 +55,7 @@ const WineDeep = {
     return 'You are a warm, knowledgeable sommelier writing the "Learn more about this wine" cards for a wine app that takes the fear out of wine. '+
       `Wine: ${w.name||''}${year?' '+year:''}. Type: ${w.type||'red'}. Region: ${w.region||''}${w.sub_region?' ('+w.sub_region+')':''}, ${w.country||''}. Producer: ${w.producer||'unknown'}. `+
       `Grapes: ${WineDNA.grapeLine(w)||'unknown'}${w.grapes_basis==='typical'?' (not stated on the label: what this wine usually contains)':''}. `+
+      ScanFlow.labelLine(w)+(year?`The current year is ${new Date().getFullYear()}. `+ScanFlow.peakLine(w):'')+
       (checked?`CHECKED FACTS (use them, never contradict them): ${checked} `:'')+
       (match&&match.label?`The app's match verdict for this drinker: "${match.label}". `:'')+
       'The reader has already seen the match, how the wine will feel, its grape\'s profile, the region\'s climate and one line to say about it: do not repeat those. Every card goes deeper: specific to THIS wine, house and place, no generic filler. '+
@@ -80,11 +83,12 @@ const WineDeep = {
     window.claude.complete({purpose:'wine_deep',messages:[{role:'user',content:this.prompt(w,match)}]})
       .then(text=>{
         const d=this.parse(text);
+        if(d.year&&w.vintage) d.year=ScanFlow.keepPeak(w,d.year);
         Cache.set(this.key(w),d);
         // The year's window serves the Details tab's vintage card too, so it never asks twice.
         const y=d.year||{};
         if(y.drink_to>0&&y.peak_to>0&&w.vintage&&!Cache.getText(ScanFlow.vintageKey(w)))
-          Cache.set(ScanFlow.vintageKey(w),{vintage_rating:y.rating||'Good',drink_from:y.drink_from,drink_to:y.drink_to,peak_from:y.peak_from,peak_to:y.peak_to,note:y.more||y.line||''});
+          Cache.set(ScanFlow.vintageKey(w),{vintage_rating:y.rating||'Unknown',drink_from:y.drink_from,drink_to:y.drink_to,peak_from:y.peak_from,peak_to:y.peak_to,note:y.more||y.line||''});
         cb(d);
       })
       .catch(()=>cb(null));
