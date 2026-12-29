@@ -459,6 +459,41 @@ test.describe('desktop', () => {
     }
   });
 
+  test('Pro plays its six parts on the app\'s real screens', async ({ page }) => {
+    const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(BASE + '/');
+    await show(page, 'pro');
+    const phone = page.locator('#pro .phone-app');
+    await expect(phone.getByTestId('cellar-tonight')).toContainText('Open tonight');
+    await jump(page, 'pro', 1);
+    await expect(phone.getByTestId('dinner-result')).toContainText('lamb');
+    await jump(page, 'pro', 2);
+    await expect(phone.getByTestId('podglass-play')).toHaveAttribute('aria-label', 'Pause', { timeout: 10000 });   // running, muted
+    expect(await phone.locator('audio').evaluate((a) => a.muted)).toBe(true);
+    await jump(page, 'pro', 3);
+    await expect(phone.locator('[data-layer="course"]')).toContainText('Ribera del Duero');
+    await expect(phone.getByTestId('podglass-play')).toHaveAttribute('aria-label', 'Play');   // it stops when its part is left
+    // The exam starts afresh each time its part is chosen, though the app allows one try a day.
+    for (let i = 0; i < 2; i++) { await jump(page, 'pro', 4); await expect(phone.getByTestId('exam-question')).toBeVisible({ timeout: 15000 }); await jump(page, 'pro', 5); }
+    await expect(phone.getByTestId('exam-certificate')).toHaveCount(1);
+    await expect(phone.locator('[data-layer="month"]')).toContainText('Bottle of the month');
+    expect(errors).toEqual([]);
+  });
+
+  test('Free and Pro says what the app itself allows', async ({ page }) => {
+    await page.goto(BASE + '/');
+    await show(page, 'pro');
+    await expect(page.locator('#pro .phone-app > *')).toHaveCount(1);
+    const app = await page.evaluate(() => ({ scans: Entitlement.FREE_SCANS, shelf: Entitlement.FREE_SHELF, cellar: Cellar.FREE_WINES, grapes: FREE_GRAPE_CAP, regions: FREE_REGION_CAP, courses: Courses.countries().length }));
+    const free = (name) => page.locator('#plans tbody tr', { hasText: name }).locator('td').first();
+    await expect(free('Label scans')).toHaveText(`${app.scans} a month`);
+    await expect(free('Shop shelf scans')).toHaveText(`${app.shelf} a month`);
+    await expect(free('Your cellar')).toContainText(`${app.cellar} wines`);
+    expect(app.regions).toBe(app.grapes);
+    await expect(free('Grapes and regions')).toHaveText(`${app.grapes} of each`);
+    await expect(free('Country courses')).toContainText(`all ${app.courses}`);
+  });
+
   test('the demos never touch the visitor\'s storage or call out', async ({ page }) => {
     const calls = [];
     page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE || /claude|supabase/.test(u.pathname)) calls.push(r.url()); });
@@ -483,7 +518,7 @@ test.describe('desktop', () => {
 
 // Nothing in a demo section may be cut off, whatever the window: the text and the phone stay inside
 // the section, and the caption text stays clear of the header.
-const FITS = ['scan', 'learn-wine', 'winedna', 'vinny', 'learn', 'mastery', 'my-wines'];
+const FITS = ['scan', 'learn-wine', 'winedna', 'vinny', 'learn', 'mastery', 'my-wines', 'pro'];
 async function fits(page, id) {
   await show(page, id);
   await page.waitForTimeout(300);

@@ -558,3 +558,27 @@ footer nav a[href^="mailto"] { text-transform: none; letter-spacing: 0; font-siz
   .vs-ph img { border-radius: 26px; border-width: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .vs.tabbed .vs-panel:not([hidden]) { animation: none; } }
+
+/* ── Free and Pro ──
+   One table of hairlines; on a phone each row becomes its name with the two plans under it. */
+.plans .section-head h2 strong { font-weight: 500; color: var(--lift); }
+.plans table { width: 100%; margin-top: 40px; border-collapse: collapse; text-align: left; }
+.plans th, .plans td { padding: 17px 24px 17px 0; border-top: 1px solid var(--line); font-size: 17px; font-weight: 300; color: var(--ink-2); vertical-align: top; }
+.plans thead th, .plans thead td { border-top: 0; padding: 0 24px 14px 0; font-size: 12px; font-weight: 500; letter-spacing: var(--caps); text-transform: uppercase; color: var(--mid); }
+.plans thead th:last-child { color: #F2B84B; }
+.plans tbody th { width: 40%; color: #fff; font-weight: 400; }
+.plans tbody td { width: 30%; }
+.plans tbody td:last-child { color: #fff; font-weight: 400; }
+.plans tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
+.plans td.no { color: var(--mid); }
+.plans .note { margin-top: 22px; font-size: 14px; color: var(--mid); }
+@media (max-width: 700px) {
+  .plans table { margin-top: 26px; }
+  .plans thead { display: none; }
+  .plans tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .plans tbody tr:last-child { border-bottom: 1px solid var(--line); }
+  .plans tbody tr > *, .plans tbody tr:last-child > * { border: 0; padding: 0; width: auto; font-size: 15px; }
+  .plans tbody th { grid-column: 1 / -1; font-size: 17px; }
+  .plans td::before { content: attr(data-l); display: block; font-size: 12px; font-weight: 500; letter-spacing: var(--caps); text-transform: uppercase; color: var(--mid); }
+  .plans td:last-child::before { color: #F2B84B; }
+}

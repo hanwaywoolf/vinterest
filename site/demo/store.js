@@ -78,5 +78,6 @@ const DemoPersona = (() => {
   // user's studying, which needs the app's modules loaded).
   function rebase() { baseline.length = 0; Array.from(local._map.entries()).forEach((e) => baseline.push(e)); }
 
-  return { sample, user: sample.user, slides: sample.slides, reset, rebase };
+  // `pod`: the wines as seeded, for the PodGlass demo's weeks.
+  return { sample, user: sample.user, slides: sample.slides, pod: wines, reset, rebase };
 })();
