@@ -70,12 +70,11 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
     if(zoom!=null) track.applyConstraints({advanced:[{zoom}]}).catch(()=>{});
   }
   function startCam(){
-    // No explicit width/height — forcing a portrait resolution can push some
-    // phones' camera stacks into a cropped/digitally-zoomed capture mode.
-    // Native resolution + CSS object-fit:cover handles framing instead.
+    // ScanFlow.CAMERA asks for the sensor's own 4:3 shape at a size small print survives; never a
+    // portrait size, which can push some phones into a cropped, digitally-zoomed mode.
     if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop());
     setCamErr(false);
-    const p=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}):Promise.reject(new Error('no camera'));
+    const p=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({video:ScanFlow.CAMERA}):Promise.reject(new Error('no camera'));
     p.then(s=>{
         streamRef.current=s; if(videoRef.current) videoRef.current.srcObject=s; setCamLive(true);
         // Start on the main 1x lens (ScanFlow.cameraZoom): some Android phones open on a 2x
@@ -157,6 +156,21 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
      and a ring shows the tap either way. */
   const frameRef=React.useRef(null);
   const [focusAt,setFocusAt]=React.useState(null);
+  /* A page is framed as the phone's own camera would show it (Carey, 29 Dec 2026: fitting a list was hard
+     here and easy in the camera app): in List the whole picture shows, scaled into the space, and all
+     of it is read. The other modes fill the screen and read what's inside the frame. */
+  const stageRef=React.useRef(null), spaceRef=React.useRef(null);
+  const [shape,setShape]=React.useState(3/4); // the picture's width over its height
+  const [page,setPage]=React.useState(null);  // where it sits on the screen, in List
+  React.useLayoutEffect(()=>{
+    const box=spaceRef.current, stage=stageRef.current;
+    if(mode!=='list'||phase!=='viewfinder'||!box||!stage){ setPage(null); return; }
+    const fit=()=>{ const b=box.getBoundingClientRect(), s=stage.getBoundingClientRect(), {w,h}=ScanFlow.pageFit(b.width,b.height,shape); if(!w) return;
+      const n={left:Math.round(b.left-s.left+(b.width-w)/2),top:Math.round(b.top-s.top+(b.height-h)/2),width:w,height:h};
+      setPage(o=>o&&['left','top','width','height'].every(k=>o[k]===n[k])?o:n); };
+    fit(); const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(fit):null; if(ro){ ro.observe(box); ro.observe(stage); } return ()=>ro&&ro.disconnect();
+  },[mode,shape,phase]);
+  const noteShape=()=>{ const v=videoRef.current; if(v&&v.videoWidth&&v.videoHeight) setShape(v.videoWidth/v.videoHeight); };
   function tapFocus(e){
     const v=videoRef.current, track=streamRef.current&&streamRef.current.getVideoTracks()[0];
     if(!v||!track||!v.videoWidth) return;
@@ -309,14 +323,14 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
 
   // ── Viewfinder state ──
   return(
-    <div style={{flex:1,display:'flex',flexDirection:'column',background:'#0A0A0A',position:'relative',overflow:'hidden'}}>
+    <div ref={stageRef} style={{flex:1,display:'flex',flexDirection:'column',background:'#0A0A0A',position:'relative',overflow:'hidden'}}>
       {/* Camera feed. Android's WebView draws a big grey play button over any video element that
           hasn't started, whatever its opacity or poster, and it showed behind the camera
           permission prompt. So the video element only exists once the camera has started (after
           permission); it picks up the stream as it mounts, and fades in on its first frame. */}
       {!camErr?(camLive&&
-        <video ref={el=>{ videoRef.current=el; if(el&&streamRef.current&&el.srcObject!==streamRef.current) el.srcObject=streamRef.current; }} autoPlay playsInline muted poster={_BLANK_POSTER} onPlaying={()=>{ setVideoLive(true); checkTorch(); }} onLoadedData={()=>setVideoLive(true)}
-          style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:videoLive?.88:0,transition:'opacity .2s'}}/>
+        <video ref={el=>{ videoRef.current=el; if(el&&streamRef.current&&el.srcObject!==streamRef.current) el.srcObject=streamRef.current; }} autoPlay playsInline muted poster={_BLANK_POSTER} onPlaying={()=>{ setVideoLive(true); checkTorch(); }} onLoadedMetadata={noteShape} onResize={noteShape} onLoadedData={()=>{ noteShape(); setVideoLive(true); }}
+          style={{position:'absolute',...(page||{inset:0,width:'100%',height:'100%'}),objectFit:'cover',opacity:videoLive?.88:0,transition:'opacity .2s'}}/>
       ):(
         <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,#1a1a1a,#2d1b2e)',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:8}}>
           <Icon n="camera" sz={42} col="rgba(255,255,255,0.18)"/>
@@ -344,12 +358,12 @@ function ScanScreen({nav,back,showPro,onComplete,onSkip}){
       {/* Both modes fill the space between the top bar and the controls (minHeight 0 lets it shrink):
           a list frame sized from the width (2:3) was taller than that space on tall phones and pushed
           the shutter off the bottom of the screen. */}
-      <div style={{flex:1,minHeight:0,position:'relative',zIndex:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div ref={spaceRef} style={{flex:1,minHeight:0,position:'relative',zIndex:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
         {/* The frame takes the shape of what's being scanned (squarer for a label, wide for a shelf,
             tall for a page), smaller than the space so the four modes under it are read at a glance. Plain
             width and height, changed at once: animating the frame's size (it carries the 2000px dim
             around it, over live video) crashed the page on a phone when List was tapped. */}
-        <div ref={frameRef} data-testid="scan-frame" onPointerUp={tapFocus} style={{...(mode==='list'?{width:'92%',height:'100%'}:mode==='shelf'?{width:'94%',height:'60%'}:{width:'70%',height:'80%'}),position:'relative',cursor:'crosshair'}}>
+        <div ref={frameRef} data-testid="scan-frame" onPointerUp={tapFocus} style={{...(mode==='list'?(page?{width:page.width,height:page.height}:{width:'92%',height:'100%'}):mode==='shelf'?{width:'94%',height:'60%'}:{width:'70%',height:'80%'}),position:'relative',cursor:'crosshair'}}>
           {focusAt&&<div key={focusAt.k} data-testid="focus-ring" aria-hidden="true" style={{position:'absolute',zIndex:3,left:focusAt.x-34,top:focusAt.y-34,width:68,height:68,borderRadius:34,border:'2px solid #fff',boxShadow:'0 0 12px rgba(0,0,0,0.5)',pointerEvents:'none',animation:'vinFocus .9s ease-out forwards'}}><style>{'@keyframes vinFocus{0%{transform:scale(1.4);opacity:0}20%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}'}</style></div>}
           {/* Dim overlay outside frame */}
           <div style={{position:'absolute',top:0,left:0,right:0,bottom:0,boxShadow:'0 0 0 2000px rgba(0,0,0,0.52)',pointerEvents:'none',zIndex:1}}/>
