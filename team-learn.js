@@ -185,7 +185,8 @@ const TeamLearn = {
   people(){ return Object.values(this.team().people).sort((a,b)=>a.created-b.created); },
   person(id){ return this.team().people[id]||null; },
   me(){ const t=this.team(); return t.people[t.me]||null; },
-  addPerson(name,role,photo,console){ const t=this.team(), id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  addPerson(name,role,photo,console){ const t=this.team(), base='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); let id=base;
+    for(let i=1;t.people[id];i++) id=base+i.toString(36); // never someone else's id: the second would replace the first
     t.people[id]={id,name:String(name).trim(),role,photo:photo||null,created:Date.now(),...(typeof console==='boolean'?{console}:{})}; if(!t.me) t.me=id; this._saveTeam(t);
     this.assignExisting(id); return id; },
   removePerson(id){ const t=this.team(); delete t.people[id]; if(t.me===id) t.me=Object.keys(t.people)[0]||null; this._saveTeam(t); const p=this._all(); delete p[id]; this._saveAll(p); },
