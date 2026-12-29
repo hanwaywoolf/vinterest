@@ -591,8 +591,8 @@ const REGION_CURRENCY = {
    Money never moves a match: it's only here, on the Shop tab. */
 function ShopBottle({wine,onShop}){ const T=useTheme(), cr=T.lift(C.cr);
   const [d,setD]=React.useState(null);
-  // onShop: 'pending' while it looks, then the shop's name or null.
-  React.useEffect(()=>{ let live=true; setD(null); onShop&&onShop('pending'); Shops.match(wine).then(r=>{ if(live){ setD(r); onShop&&onShop(r?r.shop.name:null); } }).catch(()=>{ if(live){ setD(null); onShop&&onShop(null); } }); return()=>{ live=false; }; },[wine&&wine.name,wine&&wine.producer,wine&&wine.vintage]);
+  // onShop: 'pending' while it looks, then the shop's name (and what it has) or null.
+  React.useEffect(()=>{ let live=true; setD(null); onShop&&onShop('pending'); Shops.match(wine).then(r=>{ if(live){ setD(r); onShop&&onShop(r?r.shop.name:null,r); } }).catch(()=>{ if(live){ setD(null); onShop&&onShop(null); } }); return()=>{ live=false; }; },[wine&&wine.name,wine&&wine.producer,wine&&wine.vintage]);
   if(!d) return null;
   const shop=d.shop.name, first=d.exact||d.others[0], rest=d.exact?d.others:d.others.slice(1);
   const buy=(it)=>Shops.go(Shops.link(it.url,'buy').url);
@@ -734,10 +734,13 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   // has it, its card leads the tab and the other shops the search found aren't listed: the sale
   // goes to the partner (the match, verdict and suggestions never change for it).
   const [bottleShop,setBottleShop]=React.useState('pending');
+  const [bottleFound,setBottleFound]=React.useState(null);
+  const onShop=(name,found)=>{ setBottleShop(name); setBottleFound(found||null); };
   const partnerHasIt=!!bottleShop;
   const findShown=!(bottleShop&&bottleShop!=='pending');
 
   const hasPrice = priceData && priceData.mid != null;
+  const range=Shops.widenRange(priceData,bottleFound,curr.code)||{};
 
   return(
     <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:20}}>
@@ -760,9 +763,9 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
               </div>
               {priceData.tier&&<span style={{fontSize:12,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:T.lift(tierColor[priceData.tier]||cr),fontFamily:C.P,paddingBottom:2}}>{tierLabel[priceData.tier]||priceData.tier}</span>}
             </div>
-            {(priceData.low != null || priceData.high != null) && (
+            {(range.low != null || range.high != null) && (
               <div style={{display:'flex',borderBottom:`1px solid ${T.line}`}}>
-                {[['Budget end',priceData.low],['Premium end',priceData.high]].map(([k,v],i)=><div key={k} style={{flex:1,padding:i?'12px 0 12px 16px':'12px 16px 12px 0',borderLeft:i?`1px solid ${T.line}`:'none'}}>
+                {[['Budget end',range.low],['Premium end',range.high]].map(([k,v],i)=><div key={k} style={{flex:1,padding:i?'12px 0 12px 16px':'12px 16px 12px 0',borderLeft:i?`1px solid ${T.line}`:'none'}}>
                   <div style={{fontSize:'24px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.1}}>{fmtPrice(v)}</div>
                   <div style={{fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P,marginTop:4}}>{k}</div>
                 </div>)}
@@ -780,7 +783,7 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
             </div>
           )}
 
-          <ShopBottle wine={wine} onShop={setBottleShop}/>
+          <ShopBottle wine={wine} onShop={onShop}/>
 
           {/* Where the live search found it: real listings only (the Worker keeps a shop only if the
               search returned its page), and only when no partner has the bottle itself above. */}
@@ -817,7 +820,7 @@ function DetailPrice({wine,nav,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
       {done && !hasPrice && (
         <>
           <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>We don't have a price for this wine yet.</div>
-          <ShopBottle wine={wine} onShop={setBottleShop}/>
+          <ShopBottle wine={wine} onShop={onShop}/>
           <LcboStock wine={wine} nav={nav} fmtPrice={fmtPrice}/>
           {findShown&&<Btn primary full style={{background:cr}} onClick={handleFindItForMe}>{findLabel}</Btn>}
         </>
