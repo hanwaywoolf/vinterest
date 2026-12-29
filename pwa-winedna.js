@@ -316,7 +316,14 @@ const WineDNA = {
   /* Tasting notes read as one style everywhere: first letter capitalised ("Dried cherry and
      plum"), since Claude sometimes returns them all lower case. */
   capNotes(notes){ return (Array.isArray(notes)?notes:[]).map(n=>{ const t=String(n||'').trim(); return t?t.charAt(0).toUpperCase()+t.slice(1):t; }).filter(Boolean); },
+  /* The first wine list screen gave every wine picked from it the same four figures, whatever it was: a Riesling,
+     a Gavi and a peach wine all as full as each other. They were never a reading, so they are taken off wherever
+     a saved wine is read (WineDNA and the match go without) until its own screen asks for real ones
+     (ScanFlow.fillDetails). A label scan always gives the alcohol, so a red that really reads so is left alone. */
+  STAND_IN:{body:0.75,tannins:0.7,acidity:0.6,sweetness:0.1},
+  standIn(w){ return !!w&&Object.entries(this.STAND_IN).every(([k,v])=>w[k]===v)&&(!['red','orange','fortified'].includes(this._t(w.type))||!(w.abv>0)); },
   cleanWine(w){
+    if(this.standIn(w)) w={...w,body:null,tannins:null,acidity:null,sweetness:null};
     // A fresh reading never keeps a bracketed note in its name (a saved wine's stored name is left as it is: it keys the wine in sync; shownName hides the note).
     if(w&&w.confidence&&typeof w.name==='string'){ const nm=this.tidyName(this.plainName(w.name),w); if(nm!==w.name) w={...w,name:nm}; }
     if(w&&Array.isArray(w.tasting_notes)&&w.tasting_notes.some(n=>typeof n==='string'&&/^\s*[a-z]/.test(n))) w={...w,tasting_notes:this.capNotes(w.tasting_notes)};

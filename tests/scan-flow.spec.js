@@ -872,6 +872,37 @@ test('a wine from a wine list gets its tasting notes, pairings and grapes once, 
   expect(errors).toEqual([]);
 });
 
+// The first wine list screen saved one set of style figures on every wine (Carey, 29 Dec 2026), and lists never asked for texture.
+test('stand-in style figures are never read, a list gives texture and bubbles, and a wine\'s own screen fills what is missing once', async ({ context, page }) => {
+  const claudeRequests = [];
+  await makeDeterministic(page);
+  const fake = { body: 0.75, tannins: 0.7, acidity: 0.6, sweetness: 0.1 };
+  const at = '2026-07-17T12:00:00Z';
+  const wines = [{ name: 'Tawse Riesling', type: 'white', region: 'Niagara', country: 'Canada', vintage: null, rating: 90, scanned_at: at, ...fake },
+    { name: 'Real Red', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2018, rating: 91, abv: 14, tasting_notes: ['Plum'], scanned_at: at, ...fake },
+    { name: 'Old Chardonnay', type: 'white', region: 'Sicily', country: 'Italy', vintage: 2024, rating: 80, tasting_notes: ['Lemon'], body: 0.62, acidity: 0.68, sweetness: 0.08, scanned_at: at }];
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_wines: JSON.stringify(wines) });
+  await stubNetwork(context, { claudeRequests, claudeText: (b) => b.purpose === 'wine_details'
+    ? JSON.stringify({ tasting_notes: ['Lime', 'Petrol', 'Green apple'], food_pairings: ['Crab'], grapes: ['Riesling'], style: { body: 0.25, tannins: null, acidity: 0.9, sweetness: 0.2, texture: 0.1, effervescence: null } }) : '' });
+  await page.goto(`${BASE}/#home`);
+  const r = await page.evaluate(() => { const by = (n) => WineHistory.getAll().find((w) => w.name === n), e = (o) => TasteMatch.fromListEntry(o);
+    return { fake: [by('Tawse Riesling').body, by('Tawse Riesling').acidity], red: by('Real Red').body, avg: WineDNA.profile('white', WineHistory.getAll(), 'White').avg.body,
+      merged: WineHistory._merge({ ...by('Tawse Riesling'), body: 0.75, tannins: 0.7, acidity: 0.6, sweetness: 0.1 }, { ...by('Tawse Riesling'), body: 0.25 }).body,
+      white: e({ name: 'A', type: 'white', style: '4074' }).texture, bubbles: e({ name: 'B', type: 'sparkling', style: '4078' }).effervescence, redT: e({ name: 'C', type: 'red', style: '7380' }).texture, old: e({ name: 'D', type: 'white', style: '407' }) }; });
+  expect(r.fake).toEqual([null, null]); expect(r.red).toBe(0.75); expect(r.avg).toBe(0.62); expect(r.merged).toBe(0.25);
+  expect(r.white).toBe(0.375); expect(r.bubbles).toBe(0.875); expect(r.redT).toBeUndefined(); expect(r.old.texture).toBeUndefined(); expect(r.old.acidity).toBe(0.75);
+  const open = async (n) => { await page.evaluate((n) => { const w = WineHistory.getAll().find((x) => x.name === n); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w, existingRating: w.rating })); }, n); await page.goto(`${BASE}/#home`); await page.goto(`${BASE}/#detail`); };
+  await open('Tawse Riesling');
+  await expect(page.getByTestId('wine-trait').filter({ hasText: 'Texture' })).toBeVisible();
+  await open('Old Chardonnay');
+  await expect(page.getByTestId('wine-trait').filter({ hasText: 'Texture' })).toBeVisible();
+  const saved = await page.evaluate(() => WineHistory.getAll());
+  expect(saved.find((w) => w.name === 'Tawse Riesling')).toMatchObject({ body: 0.25, acidity: 0.9, texture: 0.1, tasting_notes: ['Lime', 'Petrol', 'Green apple'] });
+  expect(saved.find((w) => w.name === 'Old Chardonnay')).toMatchObject({ body: 0.62, acidity: 0.68, sweetness: 0.08, texture: 0.1, tasting_notes: ['Lemon'] }); // only the gap
+  await open('Tawse Riesling'); await expect(page.getByTestId('wine-trait').first()).toBeVisible(); await page.waitForTimeout(300);
+  expect(claudeRequests.filter((q) => q.purpose === 'wine_details')).toHaveLength(2);
+});
+
 test('a card always opens at its top, going back to one you had scrolled included', async ({ context, page }) => {
   await page.setViewportSize({ width: 375, height: 600 });
   await setup(context, page, { label: PRIORAT, seed: { vinterest_text_size: 'xl' } });

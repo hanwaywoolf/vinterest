@@ -43,6 +43,7 @@ const WineHistory = {
   /* One entry from two: the newer one's filled-in fields win, the score is the higher one, the
      scan dates span both, and a "Save for later" doesn't override tasting it or scoring it. */
   _merge(a,b){
+    a=WineDNA.cleanWine(a); b=WineDNA.cleanWine(b); // stand-in style figures never win over real ones
     const filled=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null&&v!==''&&v!==0));
     const m={...b,...filled(a)};
     m.rating=Math.max(a.rating||0,b.rating||0);

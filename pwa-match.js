@@ -388,14 +388,16 @@ const TasteMatch = {
     return null;
   },
 
-  /* Wine-list entries carry a compact style estimate ("s":"738": body, tannins, acidity on 1–9,
-     0 = not applicable) and a main grape. Turn them into the fields assess() reads. */
+  /* Wine-list entries carry a compact style estimate ("s":"4074": body, tannins, acidity on 1–9,
+     0 = not applicable, then texture, or bubbles on a sparkling wine; an older entry has three digits) and a main grape. Turn them into the fields assess() reads. */
   fromListEntry(w){
     const out={...w};
     const s=String(w.style||'').replace(/\D/g,'');
     if(s.length>=3){
       const v=d=>d==='0'?null:Math.max(0,Math.min(1,(Number(d)-1)/8));
       out.body=v(s[0]); out.tannins=v(s[1]); out.acidity=v(s[2]);
+      const t=WineDNA._t(w.type), k=t==='sparkling'?'effervescence':['white','orange','dessert','fortified'].includes(t)?'texture':null;
+      if(k&&s[3]) out[k]=v(s[3]);
     }
     if(w.grape&&!(w.grapes&&w.grapes.length)) out.grapes=[w.grape];
     return WineDNA.cleanWine(out);

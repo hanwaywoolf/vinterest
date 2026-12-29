@@ -88,11 +88,16 @@ const ScanFlow = {
   /* A wine saved from a wine list has no tasting notes or food pairings (the list prompt only reads
      name, type, region, grape and style), and often no grapes. Its screen fills them in once
      (purpose wine_details, prompts/wine-details.txt) and they're saved onto the wine, so it never
-     asks again. Grapes it adds are the ones the wine is usually made from: grapes_basis 'typical'. */
-  needsDetails(w){ return !!(w&&w.name)&&!((w.tasting_notes||[]).length); },
+     asks again. Grapes it adds are the ones the wine is usually made from: grapes_basis 'typical'.
+     The same call gives the style figures its type should have and hasn't (texture on a white from an early
+     scan or a list, bubbles on a sparkling wine): only the gaps are filled, never a figure it has, and a
+     wine is asked about its style once (style_asked). */
+  styleGaps(w){ return (WineDNA.AXES_FOR[WineDNA._t(w&&w.type)]||[]).filter(k=>typeof w[k]!=='number'); },
+  needsNotes(w){ return !!(w&&w.name)&&!((w.tasting_notes||[]).length); },
+  needsDetails(w){ return this.needsNotes(w)||(!!(w&&w.name)&&!w.style_asked&&this.styleGaps(w).length>0); },
   _detailsAsked:{},
   async fillDetails(w){
-    if(!this.needsDetails(w)) return w;
+    w=WineDNA.cleanWine(w); if(!this.needsDetails(w)) return w;
     const key=(w.name+'|'+(w.vintage||'')).toLowerCase();
     if(this._detailsAsked[key]) return this._detailsAsked[key];
     const run=(async()=>{
@@ -103,8 +108,10 @@ const ScanFlow = {
       let c=String(text||'').replace(/```json|```/g,'').trim(); const a=c.indexOf('{'), b=c.lastIndexOf('}');
       const d=JSON.parse(a>=0&&b>a?c.slice(a,b+1):c);
       const list=(x)=>(Array.isArray(x)?x:[]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,3);
-      const patch={tasting_notes:WineDNA.capNotes(list(d.tasting_notes))};
-      if(!patch.tasting_notes.length) throw new Error('no tasting notes');
+      const patch={style_asked:true};
+      if(this.needsNotes(w)){ patch.tasting_notes=WineDNA.capNotes(list(d.tasting_notes)); if(!patch.tasting_notes.length) throw new Error('no tasting notes'); }
+      const st=d.style&&typeof d.style==='object'?d.style:{};
+      this.styleGaps(w).forEach(k=>{ if(typeof st[k]==='number'&&st[k]>=0&&st[k]<=1) patch[k]=st[k]; });
       if(!(w.food_pairings||[]).length) patch.food_pairings=list(d.food_pairings);
       if(!(w.grapes||[]).length){ const g=WineDNA.cleanGrapes(Array.isArray(d.grapes)?d.grapes:[]); if(g.grapes.length) Object.assign(patch,{grapes:g.grapes,blend:g.grapes.length>1,grapes_basis:'typical'}); }
       const saved=WineHistory.find(w);

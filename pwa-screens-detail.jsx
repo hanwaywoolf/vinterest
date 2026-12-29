@@ -254,16 +254,17 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
   // The axes WineDNA uses for this type (bubbles first for sparkling), only where the scan gave a figure.
   const tc=T.lift(_typeCol(wine)); // lifted on the dark stage
   const typeKey=WineDNA._t(wine&&wine.type);
-  const tasteAxes=wine?(WineDNA.AXES_FOR[typeKey]||['body','acidity','sweetness']).slice().sort((x,y)=>(y==='effervescence')-(x==='effervescence')).filter(k=>typeof wine[k]==='number'):[];
+  // Style figures it was missing arrive with its details (ScanFlow.fillDetails).
+  const [details,setDetails]=React.useState(null), styled=details||wine;
+  const tasteAxes=wine?(WineDNA.AXES_FOR[typeKey]||['body','acidity','sweetness']).slice().sort((x,y)=>(y==='effervescence')-(x==='effervescence')).filter(k=>typeof styled[k]==='number'):[];
   const lovedAvg=match&&match.profile&&match.profile.loved.length>=3?match.profile.lovedAvg:null;
   const typeNoun=((WineDNA.NOUNS[typeKey]||['wine','wines'])[1]);
 
   // A wine saved from a wine list arrives without tasting notes or pairings: ask once, keep them.
-  const [details,setDetails]=React.useState(null);
-  const [detailsLoading,setDetailsLoading]=React.useState(()=>ScanFlow.needsDetails(wine));
+  const [detailsLoading,setDetailsLoading]=React.useState(()=>ScanFlow.needsNotes(wine));
   React.useEffect(()=>{
     if(!ScanFlow.needsDetails(wine)){ setDetailsLoading(false); return; }
-    let live=true; setDetailsLoading(true);
+    let live=true; setDetailsLoading(ScanFlow.needsNotes(wine));
     ScanFlow.fillDetails(wine).then(d=>{ if(live) setDetails(d); }).catch(()=>{}).finally(()=>{ if(live) setDetailsLoading(false); });
     return()=>{ live=false; };
   },[wine?.name,wine?.vintage]);
@@ -378,7 +379,7 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
           {/* The same segmented meter as WineDNA's portrait (Carey, 26 Dec 2026, in place of a slider with a knob): the
               wine's own step lit and said large, the tick where their 90+ wines of the type sit. */}
           {tasteAxes.map((k,i)=>{
-            const v=WineDNA.axisValue(wine,k), lvl=WineDNA.level(v), A=WineDNA.AXES[k], copy=_TASTE_COPY[k];
+            const v=WineDNA.axisValue(styled,k), lvl=WineDNA.level(v), A=WineDNA.AXES[k], copy=_TASTE_COPY[k];
             const felt=wine.tasted&&wine.tasted[k], vv=Math.max(0,Math.min(1,v||0)), step=WineDNA.stepAt(vv), words=WineDNA.STEPS[k]||[];
             return <div key={k} data-testid="wine-trait" style={{padding:'14px 0',borderTop:i?`1px solid ${T.line}`:'none'}}>
               <div style={{display:'flex',alignItems:'baseline',gap:8,marginBottom:8}}>
