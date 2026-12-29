@@ -458,8 +458,8 @@ function AccountCard({showPro}){ const T=useTheme(), cr=T.lift(C.cr);
    on this phone), that it can't be undone, and a backup file first for anyone who wants a copy. */
 function DeleteAccountPanel({busy,err,onCancel,onDelete}){ const T=useTheme(), cr=T.lift(C.cr);
   const red=T.tone.bad;
-  return <div role="dialog" aria-label="Delete your account" style={{marginTop:6,padding:12,borderRadius:12,background:T.dark?_alpha(red,0.15):'#FBEFEC',border:`1px solid ${red}40`,display:'flex',flexDirection:'column',gap:10}}>
-    <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Delete your account?</div>
+  return <div role="dialog" aria-label="Delete your account" style={{marginTop:6,padding:'2px 0 2px 14px',borderLeft:`2px solid ${red}`,display:'flex',flexDirection:'column',gap:10}}>
+    <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P}}>Delete your account?</div>
     <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>
       This deletes your account and everything backed up to it, and clears Vinterest from this phone: your wines, ratings, WineDNA, XP and learning progress. It can't be undone.
     </div>
@@ -469,7 +469,7 @@ function DeleteAccountPanel({busy,err,onCancel,onDelete}){ const T=useTheme(), c
     <div style={{fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>
       Want a copy first? <span onClick={saveBackupFile} style={{fontWeight:700,color:cr,cursor:'pointer'}}>Save a backup file</span> to your phone. You can import it later, with or without an account.
     </div>
-    <div onClick={onDelete} role="button" style={{width:'100%',boxSizing:'border-box',padding:'13px',borderRadius:12,background:red,color:'#fff',fontSize:15,fontWeight:700,fontFamily:C.P,textAlign:'center',cursor:busy?'default':'pointer',opacity:busy?0.6:1}}>
+    <div onClick={onDelete} role="button" style={{width:'100%',boxSizing:'border-box',padding:'13px',border:`1px solid ${red}`,color:T.ink,fontSize:15,fontWeight:700,fontFamily:C.P,textAlign:'center',cursor:busy?'default':'pointer',opacity:busy?0.6:1}}>
       {busy?'Deleting…':'Delete my account'}
     </div>
     {err&&<div role="alert" style={{fontSize:14,color:red,fontFamily:C.P}}>{err}</div>}

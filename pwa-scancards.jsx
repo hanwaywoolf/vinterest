@@ -657,7 +657,7 @@ function MatchComingSoon({wine,compact}){ const T=useTheme();
     <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>
       Rate {p.left===1?'one more':p.left} {p.left===1?p.one:p.many} and every {p.one} you scan shows how much you'll like it, before you buy it or as you try it, worked out from your own ratings, not critics'.</div>
     {/* Laid out like the real match card, ring at near full size, and labelled as an example. */}
-    {!compact&&<div style={{padding:'14px 14px 16px',borderRadius:12,background:T.soft,border:`1px solid ${T.line}`,display:'flex',flexDirection:'column',alignItems:'center',gap:8,textAlign:'center'}}>
+    {!compact&&<div style={{padding:'18px 0 20px',borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,display:'flex',flexDirection:'column',alignItems:'center',gap:8,textAlign:'center'}}>
       <div style={{fontSize:12,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase'}}>Example</div>
       <MatchRing match={{pct:ex.pct,tone:'good'}} size={120}/>
       <div style={{fontSize:18,fontWeight:800,color:T.green,fontFamily:C.P}}>{ex.label}</div>
@@ -874,7 +874,7 @@ function BlindCallCard({wine,gen,accent,onStart}){ const T=useTheme();
     <div style={{minHeight:120}}/>
   </>;
   return <div style={{display:'flex',flexDirection:'column',gap:16}}>
-    <div style={{padding:'12px 14px',borderRadius:12,background:T.greenBg,border:`1px solid ${T.green}30`,display:'flex',alignItems:'center',gap:10}}>
+    <div style={{display:'flex',alignItems:'center',gap:10}}>
       <Icon n="check" sz={18} col={T.green}/>
       <span style={{fontSize:14.5,fontWeight:600,color:T.green,fontFamily:C.P}}>You called it {score?Math.round(score.accuracy*100):'—'}% accurate{score?` · +${score.amount} XP`:''}</span>
     </div>
@@ -925,7 +925,7 @@ function BlindCallReveal({wine,dims,guess,col,onDone}){ const T=useTheme();
         </div>;
       })}
     </div>
-    {missed.length>0&&<div style={{padding:'12px 14px',borderRadius:12,background:T.amberBg,border:`1px solid ${T.amber}30`}}>
+    {missed.length>0&&<div style={{padding:'14px 0 0',borderTop:`1px solid ${T.line}`}}>
       <div style={{fontSize:14,fontWeight:700,color:T.amber,fontFamily:C.P,marginBottom:3}}>Worth a closer look: {missed.map(d=>DIM_LABEL[d]).join(', ')}</div>
       <div style={{fontSize:13.5,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>No cost to missing — we'll queue a short read on this for your shelf.</div>
     </div>}

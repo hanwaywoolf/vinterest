@@ -113,26 +113,21 @@ function WrappedScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
         <div role="button" tabIndex={0} data-testid="wrapped-share" aria-disabled={busy||!drawn} onClick={share} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); share(); } }}
           style={{width:'100%',maxWidth:420,boxSizing:'border-box',padding:'14px 20px',borderRadius:14,background:C.cr,color:inkOn(C.cr),fontSize:16,fontWeight:700,fontFamily:C.P,textAlign:'center',cursor:'pointer',opacity:busy||!drawn?0.6:1}}>{busy?'Opening…':'Share my year in wine'}</div>
         {said&&<div data-testid="wrapped-said" role="status" style={{fontSize:14,color:T.mid,fontFamily:C.P,textAlign:'center'}}>{said}</div>}
-      </>:<Card style={{padding:18,width:'100%',maxWidth:420}}>
-        <div data-testid="wrapped-short" style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Rate {short} more {short===1?'wine':'wines'} and your card is ready</div>
+      </>:<Flat style={{width:'100%',maxWidth:420}}>
+        <div data-testid="wrapped-short" style={{fontSize:24,fontWeight:300,lineHeight:1.2,color:T.ink,fontFamily:C.P}}>Rate {short} more {short===1?'wine':'wines'} and your card is ready</div>
         <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:6}}>Your year in wine is drawn from the bottles you've rated: your top grape and region, your bottle of the year and your taste in a few words.</div>
         <div role="button" onClick={()=>nav('mywines')} style={{display:'inline-block',marginTop:12,fontSize:15,fontWeight:700,color:cr,fontFamily:C.P,cursor:'pointer'}}>Open My Wines →</div>
-      </Card>}
+      </Flat>}
     </div>
   </div>;
 }
 
 /* Home's card for it, in December and January once there's a card to share (Wrapped.offer). */
-function WrappedOffer({nav,wines}){ const T=useTheme();
+function WrappedOffer({nav,wines}){
   const [gone,setGone]=React.useState(false);
   if(gone||!Wrapped.offer(wines)) return null;
   const year=Wrapped.year();
-  return <div data-testid="wrapped-offer"><Card style={{padding:14,display:'flex',flexDirection:'column',gap:8,border:`1px solid ${T.line}`}}>
-    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Your {year} in wine is ready</div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>Your top grape, your bottle of the year and your taste in three words, as a picture to share.</div>
-    <div style={{display:'flex',gap:14,alignItems:'center',marginTop:2}}>
-      <div role="button" data-testid="wrapped-open" onClick={()=>nav('wrapped')} style={{padding:'10px 16px',borderRadius:12,background:C.cr,color:'#fff',fontSize:15,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>See my year</div>
-      <span role="button" data-testid="wrapped-dismiss" onClick={()=>{ Wrapped.dismiss(); setGone(true); }} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>Not now</span>
-    </div>
-  </Card></div>;
+  return <Offer data={{box:'wrapped-offer',go:'wrapped-open',no:'wrapped-dismiss'}} title={`Your ${year} in wine is ready`} cta="See my year"
+    text="Your top grape, your bottle of the year and your taste in three words, as a picture to share."
+    onGo={()=>nav('wrapped')} onNo={()=>{ Wrapped.dismiss(); setGone(true); }}/>;
 }

@@ -723,9 +723,7 @@ function WineDNAScreen({nav,back,showPro}){
         <div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginLeft:46}}>Your personal taste intelligence</div>
       </div>
       <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'32px 24px',textAlign:'center',gap:16}}>
-        <div style={{width:88,height:88,borderRadius:22,background:T.crSoft,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${T.line}`}}>
-          <Icon n="brain" sz={42} col={T.lift(C.cr)}/>
-        </div>
+        <Icon n="brain" sz={52} col={T.lift(C.cr)}/>
         <div>
           <div style={{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P,marginBottom:8,lineHeight:1.2}}>Your WineDNA is waiting</div>
           <div style={{fontSize:17,color:T.mid,fontFamily:C.P,lineHeight:1.65,maxWidth:280}}>Scan and rate bottles to unlock your personal taste profile: what you love, where to find more of it, and how to buy with confidence.</div>
@@ -974,8 +972,8 @@ function WineDNAScreen({nav,back,showPro}){
       <div style={{padding:'14px 20px',display:'flex',flexDirection:'column',gap:12}} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
 
         {/* First visits: what WineDNA is, until they've read it once. */}
-        {!welcomed&&<div data-testid="dna-welcome" style={{background:T.crSoft,border:`1px solid ${_alpha(T.lift(C.cr),0.4)}`,borderRadius:16,padding:'14px 16px',display:'flex',flexDirection:'column',gap:6}}>
-          <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>What is WineDNA?</div>
+        {!welcomed&&<div data-testid="dna-welcome" style={{borderLeft:`2px solid ${T.lift(C.cr)}`,padding:'2px 0 2px 14px',marginBottom:6,display:'flex',flexDirection:'column',gap:6}}>
+          <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P}}>What is WineDNA?</div>
           <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>Every bottle you rate teaches us your taste. This page shows what the wines you love have in common, so you can pick the next one with confidence. Tap any picture to see what it means.</div>
           <div role="button" onClick={()=>{ Flags.markDnaWelcomeSeen(); setWelcomed(true); }} style={{alignSelf:'flex-start',fontSize:14,fontWeight:700,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer',marginTop:2}}>Got it</div>
         </div>}

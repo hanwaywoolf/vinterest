@@ -281,18 +281,12 @@ function QuizHubScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
           </div>;
         })()}
 
-        {/* Before the shelf opens: what it is and the one step that opens it, shown faded. */}
+        {/* Before the shelf opens: what it is and the one step that opens it. */}
         {!article1Done&&ON_RAMP[0]&&(
           <div ref={secRefs.shelf} data-shelf-locked style={{scrollMarginTop:56}}>
             <div style={zoneLabel}>Written for you</div>
-            <div style={{marginTop:8,background:T.glass,borderRadius:14,border:`1px dashed ${T.line}`,padding:'16px',position:'relative',overflow:'hidden'}}>
-              <div aria-hidden="true" style={{opacity:0.35,display:'flex',flexDirection:'column',gap:8,marginBottom:12}}>
-                {[0.9,0.7].map((w,i)=><div key={i} style={{display:'flex',gap:10,alignItems:'center'}}>
-                  <div style={{width:36,height:36,borderRadius:10,background:T.crSoft,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}><Icon n="read" sz={16} col={cr}/></div>
-                  <div style={{flex:1}}><div style={{height:10,width:`${w*100}%`,background:T.line,borderRadius:5,marginBottom:6}}/><div style={{height:8,width:`${w*70}%`,background:T.line,borderRadius:4}}/></div>
-                </div>)}
-              </div>
-              <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.35}}>Like a good bottle, these need a little time.</div>
+            <div style={{marginTop:8,borderTop:`1px solid ${T.line}`,padding:'16px 0'}}>
+              <div style={{fontSize:22,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Like a good bottle, these need a little time.</div>
               <div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5,marginTop:4}}>Pieces here are written from your WineDNA: the bottles you scan, how you rate them and what you pay. Read <b>{ON_RAMP[0].title}</b> first and your shelf opens.</div>
               <div style={{marginTop:12}}><Btn primary onClick={()=>{Handoff.onRampIdx.set('0');nav('article');}}>Read it now · {ON_RAMP[0].readTime}</Btn></div>
             </div>
@@ -799,11 +793,11 @@ function MapRegionCard({names,p,nav,showPro,prog,onOpen,onPick,onClose}){ const 
   const on=p.state==='open', others=names.filter(n=>n!==p.name);
   const step=on?((p.score<100||p.fading>0)?{t:p.fading?'Refresh':'Take the quiz',go:()=>_openLearn({kind:'region',region:p.name},nav,showPro)}:null)
     :p.state==='held'?{t:'Unlock with Pro',go:()=>showPro('regions')}:null;
-  return <div data-testid="map-picked" data-region={p.name} style={{background:T.glass,border:`1px solid ${T.line}`,borderRadius:14,padding:'12px 14px',display:'flex',flexDirection:'column',gap:8,boxShadow:'0 2px 10px rgba(0,0,0,0.06)'}}>
+  return <div data-testid="map-picked" data-region={p.name} style={{borderBottom:`1px solid ${T.line}`,padding:'6px 0 16px',display:'flex',flexDirection:'column',gap:10}}>
     <div style={{display:'flex',alignItems:'flex-start',gap:10}}>
       <Flag region={p.name} size={22}/>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:17,fontWeight:800,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{p.name}</div>
+        <div style={{fontSize:22,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.2}}>{p.name}</div>
         {info&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{RegionInfo.line(info)}</div>}
       </div>
       <div role="button" aria-label="Close" onClick={onClose} style={{width:28,height:28,borderRadius:14,background:T.soft,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0,fontSize:'16px',color:T.mid,fontFamily:C.P}}>×</div>
@@ -815,8 +809,8 @@ function MapRegionCard({names,p,nav,showPro,prog,onOpen,onPick,onClose}){ const 
     </div>
     {on&&<MasteryBar score={p.score} col={cr}/>}
     <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
-      {step&&<div role="button" onClick={step.go} style={{padding:'8px 14px',borderRadius:10,background:cr,color:'#fff',fontSize:14,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>{step.t}</div>}
-      {info&&<div role="button" data-testid="region-more" onClick={()=>onOpen(p.name)} style={{padding:'8px 14px',borderRadius:10,border:`1px solid ${T.line}`,color:T.ink,fontSize:14,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>More about {p.name} →</div>}
+      {step&&<Btn small primary onClick={step.go}>{step.t}</Btn>}
+      {info&&<div role="button" data-testid="region-more" onClick={()=>onOpen(p.name)} style={{padding:'8px 0',color:T.ink,fontSize:14,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>More about {p.name} →</div>}
     </div>
     {others.length>0&&<div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',fontSize:13,color:T.mid,fontFamily:C.P}}>Also here:
       {others.map(n=><span key={n} role="button" onClick={()=>onPick(n)} style={{padding:'3px 9px',borderRadius:999,border:`1px solid ${T.line}`,color:T.ink2,cursor:'pointer'}}>{n}</span>)}
@@ -927,7 +921,7 @@ function _PalateTile({id,a,onOpen}){ const T=useTheme();
 }
 function PalateTiles({p,onOpen}){
   const T=useTheme();
-  return <div data-testid="palate-tiles" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:4,background:T.dark?'rgba(255,255,255,0.05)':'#FBF8F3',border:`1px solid ${T.line}`,borderRadius:16,padding:'12px 6px 8px'}}>
+  return <div data-testid="palate-tiles" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:4,padding:'4px 0 8px'}}>
     {PALATE_TRAITS.map(id=><_PalateTile key={id} id={id} a={p.axes.find(x=>x.id===id)} onOpen={onOpen}/>)}
   </div>;
 }
@@ -957,25 +951,25 @@ function _useShare(){
   const share=async x=>{ const r=await Platform.shareText(Milestones.shareText(x)); if(r==='copied'){ setSaid('Copied to share'); setTimeout(()=>setSaid(null),2200); } };
   return [share,said];
 }
-function MilestoneMoment({items}){ const T=useTheme(), cr=T.lift(C.cr), INK=T.dark?'rgba(255,255,255,0.88)':SKETCH_INK, PENCIL=T.dark?'rgba(255,255,255,0.28)':SKETCH_PENCIL;
+function MilestoneMoment({items}){ const T=useTheme(), gold=_proGold(T.dark), cr=T.lift(C.cr), INK=T.dark?'rgba(255,255,255,0.88)':SKETCH_INK, PENCIL=T.dark?'rgba(255,255,255,0.28)':SKETCH_PENCIL;
   const [share,said]=_useShare();
   if(!items||!items.length) return null;
   return(
-    <div data-testid="milestone-moment" className="milestone-in" style={{background:T.dark?'rgba(231,198,107,0.12)':T.ink,border:T.dark?'1px solid rgba(231,198,107,0.38)':'none',borderRadius:16,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8}}>
-      <div style={{fontSize:13,fontWeight:600,color:'#E7C66B',fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>{items.length===1?(items[0].id.startsWith('level:')?'New level':'New milestone'):`${items.length} new milestones`}</div>
+    <div data-testid="milestone-moment" className="milestone-in" style={{borderTop:`1px solid ${gold}`,borderBottom:`1px solid ${T.line}`,padding:'14px 0',display:'flex',flexDirection:'column',gap:10}}>
+      <div style={{fontSize:13,fontWeight:600,color:gold,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em'}}>{items.length===1?(items[0].id.startsWith('level:')?'New level':'New milestone'):`${items.length} new milestones`}</div>
       {items.map(x=>(
         <div key={x.id} style={{display:'flex',alignItems:'center',gap:12}}>
-          <div style={{width:38,height:38,borderRadius:19,background:'rgba(231,198,107,0.16)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={x.icon} sz={18} col="#E7C66B"/></div>
+          <Icon n={x.icon} sz={22} col={gold} style={{flexShrink:0}}/>
           <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:16,fontWeight:700,color:'#fff',fontFamily:C.P}}>{x.region&&<Flag region={x.region} size={15} style={{marginRight:6}}/>}{x.title}</div>
-            {x.sub&&<div style={{fontSize:13,color:'rgba(255,255,255,0.6)',fontFamily:C.P}}>{x.sub}</div>}
+            <div style={{fontSize:20,fontWeight:300,lineHeight:1.25,color:T.ink,fontFamily:C.P}}>{x.region&&<Flag region={x.region} size={15} style={{marginRight:6}}/>}{x.title}</div>
+            {x.sub&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{x.sub}</div>}
           </div>
-          <div role="button" aria-label={`Share: ${x.title}`} onClick={()=>share(x)} style={{padding:'7px 12px',borderRadius:999,background:'rgba(255,255,255,0.12)',cursor:'pointer',display:'flex',alignItems:'center',gap:6}}>
-            <Icon n="share" sz={14} col="#fff"/><span style={{fontSize:13,fontWeight:700,color:'#fff',fontFamily:C.P}}>Share</span>
+          <div role="button" aria-label={`Share: ${x.title}`} onClick={()=>share(x)} style={{padding:'7px 12px',border:`1px solid ${T.line}`,cursor:'pointer',display:'flex',alignItems:'center',gap:6}}>
+            <Icon n="share" sz={14} col={T.ink}/><span style={{fontSize:13,fontWeight:700,color:T.ink,fontFamily:C.P}}>Share</span>
           </div>
         </div>
       ))}
-      {said&&<div style={{fontSize:13,color:'#7FD3A6',fontFamily:C.P}}>{said}</div>}
+      {said&&<div style={{fontSize:13,color:T.green,fontFamily:C.P}}>{said}</div>}
     </div>
   );
 }
@@ -1197,7 +1191,7 @@ function MasteryMapScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
           summary={`${m.overall}% overall${rise?` · biggest rise ${rise.label} +${rise.delta}`:summary.strongest?` · strongest ${summary.strongest.label} ${summary.strongest.score}%`:''}`}>
           <MasteryToggle label="Show your shape as" testid="shape-mode" options={[['chart','Chart'],['list','List']]} value={shapeView} onChange={setShapeView}/>
           {shapeView==='list'?<MasteryAreaList m={m} prog={prog} open={open} setOpen={setOpen} go={go}/>:<>
-          <div style={{background:T.dark?T.soft:'#FBF8F3',borderRadius:12,padding:'8px 4px 4px'}}><MasteryRadar m={m} prog={prog} onPick={pick}/></div>
+          <div style={{padding:'4px 0'}}><MasteryRadar m={m} prog={prog} onPick={pick}/></div>
           <div style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}} aria-hidden="true">
             <span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,color:T.mid,fontFamily:C.P}}><span style={{width:16,height:0,borderTop:`2px solid ${INK}`}}/>Now</span>
             {prog&&<span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,color:T.mid,fontFamily:C.P}}><span style={{width:16,height:0,borderTop:`2px dotted ${T.mid}`}}/>{_when(prog.then.t)}</span>}
@@ -1775,7 +1769,7 @@ function _QuizFact({text,T,cr}){
         ?<span key={i} role="button" data-testid="quiz-term" aria-label={`${w}: what it means`} onClick={e=>{ e.stopPropagation(); setOpen(o=>o===k?null:k); }} style={{color:cr,fontWeight:600,cursor:'pointer',whiteSpace:'nowrap'}}>{w}<span aria-hidden="true" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:'1.05em',height:'1.05em',marginLeft:3,borderRadius:'50%',border:`1.5px solid ${cr}`,fontSize:'0.62em',fontWeight:700,lineHeight:1,verticalAlign:'0.35em'}}>?</span></span>
         :<React.Fragment key={i}>{w}</React.Fragment>; })}
     </div>
-    {tr&&<div className="qz-rise" onClick={e=>e.stopPropagation()} style={{marginTop:8,padding:'10px 12px',borderRadius:10,background:T.glass,border:`1px solid ${T.line}`,fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.45}}>
+    {tr&&<div className="qz-rise" onClick={e=>e.stopPropagation()} style={{marginTop:12,padding:'2px 0 2px 14px',borderLeft:`2px solid ${cr}`,fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.45}}>
       <b style={{color:T.ink,textTransform:'capitalize'}}>{open}.</b> {tr.what} <span style={{color:T.mid}}>{tr.notice&&tr.notice[0]}</span>
     </div>}
   </div>;

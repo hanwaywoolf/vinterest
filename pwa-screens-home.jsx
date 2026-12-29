@@ -133,8 +133,9 @@ function VinnyBar({field,hasText,canSend,lit=canSend,onSubmit,onClear}){ const P
 
 /* Vinny's answers under the box: each question and its answer, with a "Learn more" link on the
    last. Also the welcome slides' preview (flow-welcome.jsx), with no close button or link. */
-function VinnyAnswers({turns,onClose,onLink,style}){ const P=_vinnyPaper(), W=a=>P?`rgba(26,20,22,${Math.min(1,a+0.15)})`:`rgba(255,255,255,${a})`;
-  return <Card style={{padding:14,marginTop:10,...style,position:'relative',background:P?C.white:'#1C1C1F',border:`1px solid ${P?C.line:'rgba(255,255,255,0.14)'}`,display:'flex',flexDirection:'column',gap:12}}>
+function VinnyAnswers({turns,onClose,onLink,ground}){ // ground: a solid one, for a picture with a screen behind it
+  const P=_vinnyPaper(), W=a=>P?`rgba(26,20,22,${Math.min(1,a+0.15)})`:`rgba(255,255,255,${a})`;
+  return <div data-testid="vinny-answers" style={{padding:ground?'14px 14px 16px':'14px 4px 4px',marginTop:10,position:'relative',background:ground||'transparent',borderTop:`1px solid ${P?C.line:'rgba(255,255,255,0.2)'}`,display:'flex',flexDirection:'column',gap:14}}>
     {onClose&&<div role="button" aria-label="Close" onClick={onClose} style={{position:'absolute',top:10,right:10,width:24,height:24,borderRadius:12,background:W(0.12),display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
       <svg width="11" height="11" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke={P?C.ink:"#fff"} strokeWidth="1.8" strokeLinecap="round"/></svg>
     </div>}
@@ -143,15 +144,15 @@ function VinnyAnswers({turns,onClose,onLink,style}){ const P=_vinnyPaper(), W=a=
       <div key={i} style={{display:'flex',flexDirection:'column',gap:6}}>
         <div style={{fontSize:14,fontWeight:600,color:W(0.55),fontFamily:C.P,paddingRight:24}}>{t.q}</div>
         {t.err?<div style={{fontSize:15,color:W(0.7),fontFamily:C.P}}>Couldn't get an answer. Try again.</div>
-          :t.a?<div style={{fontSize:16,color:P?C.ink:'#fff',fontFamily:C.P,lineHeight:1.5}}>{t.a}</div>
+          :t.a?<div style={{fontSize:17,color:P?C.ink:'#fff',fontFamily:C.P,lineHeight:1.5}}>{t.a}</div>
           :<div style={{fontSize:15,color:W(0.7),fontFamily:C.P,fontStyle:'italic'}}>Thinking…</div>}
-        {t.link&&onLink&&i===turns.length-1&&<div role="button" onClick={()=>onLink(t.link)} style={{alignSelf:'flex-start',display:'flex',alignItems:'center',gap:6,padding:'7px 12px',borderRadius:999,background:P?_alpha(C.cr,0.1):'rgba(255,255,255,0.1)',cursor:'pointer'}}>
+        {t.link&&onLink&&i===turns.length-1&&<div role="button" onClick={()=>onLink(t.link)} style={{alignSelf:'flex-start',display:'flex',alignItems:'center',gap:8,padding:'6px 0',cursor:'pointer'}}>
           <Icon n="book" sz={14} col={P?C.cr:"#fff"}/>
           <span style={{fontSize:14,fontWeight:700,color:P?C.cr:'#fff',fontFamily:C.P}}>Learn more: {t.link.label}</span>
         </div>}
       </div>
     ))}
-  </Card>;
+  </div>;
 }
 
 /* Bottles waiting on the user: shelf checks to confirm ("Did you buy it?") and wines they've
@@ -163,45 +164,35 @@ function WaitingOnYou({onChange}){ const T=useTheme();
   const ask=React.useMemo(()=>WineHistory.pending().toAsk[0],[v]);
   if(!ask) return null;
   const say=yes=>{ WineHistory.setBought(ask.name,ask.vintage,yes); setV(x=>x+1); onChange&&onChange(); };
-  return <Card style={{padding:'12px 14px'}}>
-    <div data-testid="home-ask" style={{fontSize:15,color:T.ink,fontFamily:C.P,lineHeight:1.45}}>Did you buy the <b>{ask.name}</b>{ask.vintage?` ${ask.vintage}`:''}?</div>
-    <div style={{display:'flex',gap:8,marginTop:8}}>
+  return <Flat>
+    <div data-testid="home-ask" style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>Did you buy the <b>{ask.name}</b>{ask.vintage?` ${ask.vintage}`:''}?</div>
+    <div style={{display:'flex',gap:8,marginTop:12}}>
       <Btn small primary onClick={()=>say(true)}>Yes, I bought it</Btn>
       <Btn small onClick={()=>say(false)}>No</Btn>
     </div>
-  </Card>;
+  </Flat>;
 }
 
 /* Sign in to back up (Sync.offerBackup): once they have a few bottles on the phone. */
-function BackupOffer({nav,count}){ const T=useTheme();
+function BackupOffer({nav,count}){
   const [gone,setGone]=React.useState(false);
   if(gone) return null;
-  return <Card style={{padding:14,display:'flex',flexDirection:'column',gap:8,border:`1px solid ${T.line}`}}>
-    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Keep your {count} wines safe</div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>They're only on this phone right now. Sign in with your email and they're backed up, with your WineDNA and progress, ready on any phone.</div>
-    <div style={{display:'flex',gap:14,alignItems:'center',marginTop:2}}>
-      <div onClick={()=>{ Handoff.accountIntent.set('backup'); nav('account'); }} style={{padding:'10px 16px',borderRadius:12,background:C.cr,color:'#fff',fontSize:15,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>Sign in to back up</div>
-      <span role="button" data-testid="backup-dismiss" onClick={()=>{ Flags.dismissBackupOffer(); setGone(true); }} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>Not now</span>
-    </div>
-  </Card>;
+  return <Offer data={{no:'backup-dismiss'}} title={`Keep your ${count} wines safe`} cta="Sign in to back up"
+    text="They're only on this phone right now. Sign in with your email and they're backed up, with your WineDNA and progress, ready on any phone."
+    onGo={()=>{ Handoff.accountIntent.set('backup'); nav('account'); }} onNo={()=>{ Flags.dismissBackupOffer(); setGone(true); }}/>;
 }
 
 /* "A new version is out" (AppUpdate in pwa-update.js): the phone apps only, when the Worker's
    /config names a newer version in this store. "Not now" hides it until the next one; below the
    oldest supported version it stays, and says why. */
-function UpdateOffer(){ const T=useTheme();
+function UpdateOffer(){
   const [u,setU]=React.useState(()=>AppUpdate.offer());
   React.useEffect(()=>{ const h=()=>setU(AppUpdate.offer()); window.addEventListener('vinterest:update',h); return ()=>window.removeEventListener('vinterest:update',h); },[]);
   if(!u) return null;
   const store=Platform.name()==='ios'?'the App Store':'Google Play';
-  return <div data-testid="update-offer"><Card style={{padding:14,display:'flex',flexDirection:'column',gap:8,border:`1px solid ${T.line}`}}>
-    <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>{u.required?'Time to update Vinterest':`Vinterest ${u.latest} is out`}</div>
-    <div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5}}>{u.required?`This version is too old to keep working properly. Update in ${store}; your wines and progress stay as they are.`:(u.note||`Update in ${store} for the newest features and fixes. Your wines and progress stay as they are.`)}</div>
-    <div style={{display:'flex',gap:14,alignItems:'center',marginTop:2}}>
-      <div role="button" data-testid="update-open" onClick={()=>AppUpdate.open(u.url)} style={{padding:'10px 16px',borderRadius:12,background:C.cr,color:'#fff',fontSize:15,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>Update</div>
-      {!u.required&&<span role="button" data-testid="update-dismiss" onClick={()=>{ AppUpdate.dismiss(u.latest); setU(null); }} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer'}}>Not now</span>}
-    </div>
-  </Card></div>;
+  return <Offer data={{box:'update-offer',go:'update-open',no:'update-dismiss'}} title={u.required?'Time to update Vinterest':`Vinterest ${u.latest} is out`} cta="Update"
+    text={u.required?`This version is too old to keep working properly. Update in ${store}; your wines and progress stay as they are.`:(u.note||`Update in ${store} for the newest features and fixes. Your wines and progress stay as they are.`)}
+    onGo={()=>AppUpdate.open(u.url)} onNo={u.required?null:()=>{ AppUpdate.dismiss(u.latest); setU(null); }}/>;
 }
 
 /* Home is "what next": Waiting on you, one Up next action and two more (LearnNext.home), the
@@ -309,9 +300,9 @@ function HomeScreen({nav, showPro, isTablet}){
     {link&&<span onClick={onLink} role="button" style={{fontSize:15,fontWeight:600,color:T.lift(C.cr),fontFamily:C.P,cursor:'pointer'}}>{link}</span>}
   </div>;
   const clamp2={display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',lineHeight:1.35};
-  const row=(key,icon,col,title,sub,onClick,right)=><div key={key} onClick={onClick} role="button" style={{display:'flex',alignItems:'center',gap:12,padding:'10px 14px',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
-    <div style={{width:34,height:34,borderRadius:10,background:_alpha(T.lift(col),0.2),flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>
-      {icon==='dot'?<span style={{width:14,height:14,borderRadius:7,background:T.lift(col)}}/>:<Icon n={icon} sz={16} col={T.lift(col)}/>}</div>
+  const row=(key,icon,col,title,sub,onClick,right)=><div key={key} onClick={onClick} role="button" style={{display:'flex',alignItems:'center',gap:12,padding:'13px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+    <div style={{width:20,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>
+      {icon==='dot'?<span style={{width:10,height:10,borderRadius:5,background:T.lift(col)}}/>:<Icon n={icon} sz={16} col={T.lift(col)}/>}</div>
     <div style={{flex:1,minWidth:0}}>
       <div style={{fontSize:15,fontWeight:600,color:T.ink,fontFamily:C.P,...clamp2}}>{title}</div>
       {sub&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,...clamp2}}>{sub}</div>}
@@ -351,7 +342,7 @@ function HomeScreen({nav, showPro, isTablet}){
           {shelfHead('Recently scanned','All →',()=>nav('mywines'))}
           <div className="home-shelf" data-testid="home-recent" style={shelfRow}>
             {recentWines.map((w,i)=>{ const col=T.lift(colFor(w)); return <div key={i} role="button" tabIndex={0} data-testid="home-bottle" onClick={()=>openWine(w)}
-              style={{flex:'0 0 132px',scrollSnapAlign:'start',scrollMarginLeft:20,border:`1px solid ${T.line}`,borderTop:`2px solid ${col}`,background:T.glass,padding:'12px 12px 12px',display:'flex',flexDirection:'column',gap:8,cursor:'pointer',boxSizing:'border-box',minHeight:150}}>
+              style={{flex:'0 0 132px',scrollSnapAlign:'start',scrollMarginLeft:20,borderTop:`2px solid ${col}`,padding:'12px 0 4px',display:'flex',flexDirection:'column',gap:8,cursor:'pointer',boxSizing:'border-box'}}>
               {w.rating>0?<RatingDot n={w.rating} size={44}/>
                 :<div style={{width:44,height:44,borderRadius:22,border:`1.5px dashed ${_alpha(col,0.7)}`,display:'flex',alignItems:'center',justifyContent:'center',color:col,fontSize:'20px',fontFamily:C.P,fontWeight:300,flexShrink:0}}>+</div>}
               <div style={{fontSize:14,fontWeight:600,color:T.ink,fontFamily:C.P,lineHeight:1.25,display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{WineDNA.shownName(w)}</div>
@@ -363,11 +354,11 @@ function HomeScreen({nav, showPro, isTablet}){
         {/* Your taste: the type they drink most as a headline and three scales, then the ways in */}
         {dna.types.length>0&&(()=>{ const t0=dna.types[0], p=t0.prof, col=T.lift(t0.col);
           const axes=(p.axes||[]).filter(k=>(!p.showAxis||p.showAxis(k))&&p.avg&&p.avg[k]!=null).slice(0,3);
-          return <Card style={{padding:0,overflow:'hidden'}}>
-          <div role="button" tabIndex={0} data-testid="home-taste" onClick={()=>{ UserPrefs.openDNA(t0.key); nav('profile'); }} style={{padding:'14px 14px 12px',cursor:'pointer',background:`radial-gradient(110% 100% at 0% 0%, ${_alpha(col,T.dark?0.22:0.08)}, transparent 65%)`}}>
+          return <div style={{borderTop:`1px solid ${T.line}`}}>
+          <div role="button" tabIndex={0} data-testid="home-taste" onClick={()=>{ UserPrefs.openDNA(t0.key); nav('profile'); }} style={{padding:'16px 0 16px',cursor:'pointer'}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
-              <span style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Your WineDNA</span>
-              <span style={{fontSize:15,fontWeight:600,color:T.lift(C.cr),fontFamily:C.P}}>Open →</span>
+              <span style={cap}>Your WineDNA</span>
+              <span style={{fontSize:14,fontWeight:600,color:T.lift(C.cr),fontFamily:C.P}}>Open →</span>
             </div>
             <div style={{...cap,marginTop:10,display:'flex',alignItems:'center',gap:6}}><span style={{width:8,height:8,borderRadius:4,background:col}}/>{t0.tab}{t0.best?` · best from ${t0.best.name}`:''}</div>
             <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em',marginTop:4}}>{t0.personality||t0.line}</div>
@@ -384,7 +375,7 @@ function HomeScreen({nav, showPro, isTablet}){
           {dna.pick&&row('explore','compass',C.cr,`Try next: ${dna.pick.style.name}`,`Explore Next · ${dna.pick.style.country}`,()=>{
             ExploreNext.markOpened(dna.pick.style.id); Handoff.styleExplore.set({id:dna.pick.style.id,typeKey:dna.pick.typeKey,label:dna.pick.typeLabel}); nav('style-explore'); })}
           {row('script','message',C.cr,`Your ${(WineDNA.NOUNS[t0.key]||['wine'])[0]} sommelier script`,'What to say when you order',()=>{ UserPrefs.openDNA(t0.key,'scripts'); nav('profile'); })}
-        </Card>; })()}
+        </div>; })()}
 
   </>;
   const cell=x=><div style={{display:'flex',flexDirection:'column',gap:12,minWidth:0}}>{x}</div>;
@@ -432,8 +423,8 @@ function HomeScreen({nav, showPro, isTablet}){
 
         {/* It opens on a sentence: what's waiting, said plainly (LearnNext.path). */}
         {allWines.length>0&&<HomePrompts items={prompts} onOpen={openPrompt}/>}
-        {/* Where they stand: level, XP to the next and their Mastery, in one card. */}
-        {allWines.length>0&&<Card style={{padding:14}}>
+        {/* Where they stand: level, XP to the next and their Mastery, on the page. */}
+        {allWines.length>0&&<Flat>
           <div onClick={()=>nav('learn')} role="button" data-testid="home-level" style={{cursor:'pointer'}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10}}>
               <span style={cap}>{lv.name}</span>
@@ -452,7 +443,7 @@ function HomeScreen({nav, showPro, isTablet}){
             <span style={{flex:1,minWidth:0,fontSize:14,color:T.ink,fontFamily:C.P}}>Your Mastery map{knowledge.gap?<span style={{color:T.mid}}> · biggest gap {knowledge.gap.label}</span>:null}</span>
             {isPro?<Icon n="chevron" sz={13} col={T.mid}/>:<ProBadge/>}
           </div>}
-        </Card>}
+        </Flat>}
         {wide&&allWines.length>=3?<WideColumns gap={16}>{cell(doNext)}{cell(done)}</WideColumns>:<>{doNext}{done}</>}
 
         <div style={{height:8}}/>

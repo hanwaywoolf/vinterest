@@ -274,3 +274,21 @@ test('Home\'s headline turns through things to do, typed out, each a tap into th
   await expect(page).not.toHaveURL(/#home$/);
   expect(['script', 'try', 'read', 'quiz']).toContain(key);
 });
+
+// Nothing Home says sits in a box (Carey, 29 Dec 2026): only controls and pictures keep an edge.
+test('Home has no boxes, and its XP opens the levels on the look picked', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await stubNetwork(context);
+  await page.goto(`${BASE}/?demo=1#home`);
+  await expect(page.getByTestId('home-level')).toBeVisible();
+  const boxed = await page.evaluate(() => ['home-level', 'home-taste', 'home-recent', 'home-path', 'home-bottle'].filter((id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return false;
+    for (let p = el, i = 0; p && i < 2; p = p.parentElement, i++) { const s = getComputedStyle(p); if (parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0) return true; } return false; }));
+  expect(boxed).toEqual([]);
+  await page.getByTestId('home-xp').click();
+  const sheet = page.getByTestId('level-sheet');
+  await expect(sheet).toContainText('Achievements');
+  await expect(sheet.locator('[data-testid="level-row"][aria-current="true"]')).toHaveCount(1);
+  expect(await sheet.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(18, 12, 14)');
+  await sheet.getByText('Take a quiz', { exact: true }).click();
+  await expect(page).toHaveURL(/#learn/);
+});

@@ -2,8 +2,8 @@
    what changed, as findings. Home's offer is a line that opens it. */
 function MonthOffer({nav,wines}){ const T=useTheme(); const r=React.useMemo(()=>TasteMonth.offer(wines),[wines]);
   if(!r) return null;
-  return <div data-testid="month-offer" role="button" onClick={()=>nav('month')} style={{display:'flex',alignItems:'center',gap:12,padding:'14px 0',borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,cursor:'pointer'}}>
-    <div style={{flex:1,minWidth:0}}><div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P}}>Your {r.month} in wine</div><div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:1}}>{r.bottles} bottles, and what they did to your taste</div></div><Icon n="chevron" sz={14} col={T.mid}/></div>;
+  return <div data-testid="month-offer" role="button" onClick={()=>nav('month')} style={{display:'flex',alignItems:'center',gap:12,padding:'16px 0',borderTop:`1px solid ${T.line}`,cursor:'pointer'}}>
+    <div style={{flex:1,minWidth:0}}><div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P}}>Your {r.month} in wine</div><div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:1}}>{r.bottles} bottles, and what they did to your taste</div></div><Icon n="chevron" sz={14} col={T.mid}/></div>;
 }
 function MonthScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
   const wines=React.useMemo(()=>WineHistory.getAll(),[]), months=React.useMemo(()=>TasteMonth.months(wines),[wines]);

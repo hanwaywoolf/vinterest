@@ -387,6 +387,18 @@ function Flat({children,style:s,onClick,first}){ const T=useTheme();
   const {padding,border,background,borderRadius,boxShadow,...rest}=s||{};
   return <div onClick={onClick} style={{borderTop:first?'none':`1px solid ${T.line}`,padding:first?'2px 0 16px':'16px 0',...rest}}>{children}</div>;
 }
+/* Something set apart on a page without a box (Carey, 29 Dec 2026): what it is, a line on why, one button and a
+   way to say no. Home's offers (an update, the year in wine, backing up) are all this. `data` puts test ids on them. */
+function Offer({title,text,cta,onGo,onNo,no='Not now',data={}}){ const T=useTheme();
+  return <div data-testid={data.box} style={{borderTop:`1px solid ${T.line}`,padding:'16px 0'}}>
+    <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{title}</div>
+    {text&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:4}}>{text}</div>}
+    <div style={{display:'flex',gap:16,alignItems:'center',marginTop:12}}>
+      <div data-testid={data.go}><Btn small primary onClick={onGo}>{cta}</Btn></div>
+      {onNo&&<span role="button" data-testid={data.no} onClick={onNo} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer',padding:'8px 0'}}>{no}</span>}
+    </div>
+  </div>;
+}
 /* The same thing as a style, for a page that writes its sections as plain divs (the grape, region,
    palate and trait pages): a hairline over it, its content on the page, no box. */
 const flatOf=T=>({borderTop:`1px solid ${T.line}`,padding:'18px 0',display:'flex',flexDirection:'column',gap:8});

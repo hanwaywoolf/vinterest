@@ -502,7 +502,7 @@ function _VinnyDemo({ ctl, bare }) {
       <div style={{ position: 'relative', padding: '62px 16px 0' }}>
         <VinnyBar field={field} hasText={!!typedQ} canSend={false} lit={!!typedQ && !sent} />
         <div style={{ opacity: sent ? 1 : 0, transform: sent ? 'none' : 'translateY(6px)', transition: 'opacity .35s, transform .35s' }}>
-          <VinnyAnswers turns={[{ q: v.q, a }]} />
+          <VinnyAnswers ground="#141013" turns={[{ q: v.q, a }]} />
         </div>
       </div>
     </div>

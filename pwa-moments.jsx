@@ -76,6 +76,46 @@ function MomentCard({m,more,onAct,onClose}){
   </div>;
 }
 
+/* Their level and achievements, from the XP on Home: where they are, large, the levels as rows between hairlines
+   (theirs with what's left to the next), then what they've done. On the look picked on Profile, like the edit sheet. */
+function LevelSheet({onClose,onQuiz}){ const T=useTheme();
+  const xd=XPSystem.get(), ev=xd.events||[], cur=XPSystem.getLevel(xd.total), next=XPSystem.nextLevel(xd.total), has=p=>ev.some(e=>e.startsWith(p));
+  const done=[
+    ['wine','Scan your first wine',xd.total>0||ev.includes('type_red')||ev.includes('type_white')],['star','Rate 10 wines',xd.totalRatings>=10],['flame','5 scans in one week',has('week5_')],
+    ['grape','First red wine',ev.includes('type_red')],['glass','First white wine',ev.includes('type_white')],['drop','First rosé wine',ev.includes('type_rosé')||ev.includes('type_rose')],['drop','First sparkling wine',ev.includes('type_sparkling')],
+    ['globe','Wines from 3 countries',ev.filter(e=>e.startsWith('country_')).length>=3],['leaf','Discover 5 grape varieties',(xd.grapesSeen||[]).length>=5],['trophy','Scan a rare bottle',has('rarity_')],
+    ['flame','3-answer quiz streak',has('streak')||Object.values(xd.quizStreaks||{}).some(v=>v>=3)],['book','Complete a quiz',Object.keys(xd.quizCompleted||{}).length>0]];
+  const cap={fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P}, n=done.filter(d=>d[2]).length;
+  return <div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.62)',zIndex:500,display:'flex',alignItems:'flex-end',justifyContent:'center',backdropFilter:'blur(4px)'}}>
+    <div data-testid="level-sheet" role="dialog" aria-label="Your level" onClick={e=>e.stopPropagation()} style={{background:T.dark?T.card:C.white,border:`1px solid ${T.line}`,borderTop:`2px solid ${T.lift(C.cr)}`,width:'calc(100% - 20px)',maxWidth:560,boxSizing:'border-box',marginBottom:'calc(10px + env(safe-area-inset-bottom,0px))',
+      maxHeight:'calc(100% - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',display:'flex',flexDirection:'column',animation:'vRise .3s cubic-bezier(.2,.7,.2,1)'}}>
+      <div style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',padding:'20px 20px 8px'}}>
+        <div style={cap}>Your level</div>
+        <div style={{fontSize:34,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.1,letterSpacing:'-0.02em',marginTop:6}}>{cur.name}</div>
+        <div style={{fontSize:15,color:T.mid,fontFamily:C.P,margin:'6px 0 20px'}}>{xd.total.toLocaleString()} XP{next?` · ${(next.min-xd.total).toLocaleString()} to ${next.name}`:''}</div>
+        {XPSystem.tierList(xd.total).map(lv=>{ const on=lv.name===cur.name, got=xd.total>=lv.min;
+          return <div key={lv.name} data-testid="level-row" aria-current={on?'true':undefined} style={{borderTop:`1px solid ${T.line}`,padding:'9px 0'}}>
+            <div style={{display:'flex',alignItems:'center',gap:12}}>
+              <Icon n={XPSystem.iconFor(lv)} sz={18} col={got?T.lift(C.cr):T.mid} style={{flexShrink:0}}/>
+              <span style={{flex:1,minWidth:0,fontSize:on?20:16,fontWeight:on?300:400,color:got?T.ink:T.mid,fontFamily:C.P}}>{lv.name}</span>
+              <span style={{...cap,color:on?T.green:T.mid}}>{on?'You':`${lv.min.toLocaleString()} XP`}</span>
+            </div>
+            {on&&next&&<div style={{height:3,background:T.line,marginTop:10}}><div style={{height:'100%',width:`${Math.round(XPSystem.levelProgress(xd.total)*100)}%`,background:T.green}}/></div>}
+          </div>; })}
+        <div style={{...cap,borderTop:`1px solid ${T.line}`,paddingTop:20,marginTop:4,display:'flex',justifyContent:'space-between'}}><span>Achievements</span><span>{n} of {done.length}</span></div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',columnGap:18,paddingTop:6}}>
+          {[...done].sort((a,b)=>b[2]-a[2]).map(([icon,label,ok])=><div key={label} aria-label={`${label}: ${ok?'done':'not yet'}`} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0'}}>
+            <Icon n={ok?'check':icon} sz={16} col={ok?T.green:T.mid} style={{flexShrink:0}}/><span style={{fontSize:14,color:ok?T.ink:T.mid,fontFamily:C.P,lineHeight:1.3}}>{label}</span></div>)}
+        </div>
+      </div>
+      <div style={{flexShrink:0,display:'flex',gap:10,padding:'14px 20px 16px',borderTop:`1px solid ${T.line}`}}>
+        <Btn full style={{flex:1,minWidth:0}} onClick={onClose}>Close</Btn>
+        <Btn primary full style={{flex:1,minWidth:0}} onClick={onQuiz}>Take a quiz</Btn>
+      </div>
+    </div>
+  </div>;
+}
+
 /* What's new (WhatsNew in pwa-whatsnew.js): a sheet over a calm screen, once, on the first open of
    a new version. Always the dark stage, like the moment cards. Each item can open what it's about
    (Show me); Got it, the backdrop or an item's button marks the version seen. */
@@ -93,12 +133,12 @@ function WhatsNewSheet({items,version,onOpen,onClose}){
         <div style={{width:40,height:4,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'0 auto 18px'}}/>
         <div style={{fontSize:13,fontWeight:700,color:pink,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>New in Vinterest {version}</div>
         <div style={{fontSize:26,fontWeight:800,color:'#fff',fontFamily:C.P,lineHeight:1.15,margin:'6px 0 16px'}}>Here's what's changed.</div>
-        <div style={{display:'flex',flexDirection:'column',gap:10}}>
-          {items.map((it,i)=><div key={i} data-testid="whats-new-item" style={{display:'flex',gap:12,padding:14,borderRadius:16,background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.1)',
+        <div style={{display:'flex',flexDirection:'column'}}>
+          {items.map((it,i)=><div key={i} data-testid="whats-new-item" style={{display:'flex',gap:14,padding:'16px 0',borderTop:'1px solid rgba(255,255,255,0.16)',
             animation:reduce?'none':`wnUp .45s cubic-bezier(.2,.7,.2,1) ${0.15+i*0.08}s both`}}>
-            <div style={{width:40,height:40,borderRadius:12,background:'rgba(224,90,116,0.16)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon n={it.icon||'star'} sz={19} col={pink}/></div>
+            <Icon n={it.icon||'star'} sz={20} col={pink} style={{flexShrink:0,marginTop:3}}/>
             <div style={{flex:1,minWidth:0}}>
-              <div style={{fontSize:16,fontWeight:700,color:'#fff',fontFamily:C.P,lineHeight:1.3}}>{it.title}</div>
+              <div style={{fontSize:20,fontWeight:300,color:'#fff',fontFamily:C.P,lineHeight:1.25}}>{it.title}</div>
               <div style={{fontSize:14,color:'rgba(255,255,255,0.72)',fontFamily:C.P,lineHeight:1.5,marginTop:3}}>{it.text}</div>
               {it.open&&<div role="button" data-testid="whats-new-open" onClick={()=>onOpen(it.open)} style={{display:'inline-block',marginTop:8,fontSize:14,fontWeight:700,color:pink,fontFamily:C.P,cursor:'pointer'}}>{it.open.label||'Show me'} →</div>}
             </div>
@@ -107,8 +147,8 @@ function WhatsNewSheet({items,version,onOpen,onClose}){
       </div>
       {/* Outside the scrolling list, so it's in reach however long the list or large the text. */}
       <div style={{position:'relative',flexShrink:0,padding:'12px 20px calc(env(safe-area-inset-bottom) + 16px)',borderTop:'1px solid rgba(255,255,255,0.08)'}}>
-        <div role="button" data-testid="whats-new-done" onClick={onClose} style={{padding:'14px',borderRadius:14,background:C.cr,textAlign:'center',cursor:'pointer'}}>
-          <span style={{fontSize:16,fontWeight:700,color:'#fff',fontFamily:C.P}}>Got it</span>
+        <div role="button" data-testid="whats-new-done" onClick={onClose} style={{padding:'15px',border:'1px solid rgba(255,255,255,0.85)',textAlign:'center',cursor:'pointer'}}>
+          <span style={{fontSize:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',color:'#fff',fontFamily:C.P}}>Got it</span>
         </div>
       </div>
     </div>

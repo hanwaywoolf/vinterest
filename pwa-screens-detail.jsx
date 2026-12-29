@@ -141,13 +141,14 @@ function WineDetailScreen({back,nav,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <DetailPrice wine={wine} nav={nav} showPro={showPro}/>
       </div>}
       </div>
-      {confirmDelete&&<div onClick={()=>setConfirmDelete(false)} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.5)',display:'flex',alignItems:'flex-end',zIndex:80}}>
-        <div onClick={e=>e.stopPropagation()} style={{background:T.dark?T.card:C.white,borderRadius:'22px 22px 0 0',width:'100%',padding:'22px 20px 28px',display:'flex',flexDirection:'column',gap:14}}>
-          <div style={{width:40,height:4,borderRadius:2,background:T.line,margin:'0 auto 4px'}}/>
-          <div style={{fontSize:19,fontWeight:800,color:T.ink,fontFamily:C.P,textAlign:'center'}}>Delete this scan?</div>
-          <div style={{fontSize:15,color:T.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>{wine?.name} will be permanently removed from your wine history, including any rating.</div>
-          <Btn full style={{background:cr,color:'#fff',border:'none'}} onClick={deleteWine}>Delete</Btn>
-          <Btn full onClick={()=>setConfirmDelete(false)}>Cancel</Btn>
+      {confirmDelete&&<div onClick={()=>setConfirmDelete(false)} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.62)',display:'flex',alignItems:'flex-end',justifyContent:'center',zIndex:80}}>
+        <div role="dialog" aria-label="Delete this scan?" onClick={e=>e.stopPropagation()} style={{background:T.dark?T.card:C.white,border:`1px solid ${T.line}`,borderTop:`2px solid ${T.tone.bad}`,width:'calc(100% - 20px)',maxWidth:520,boxSizing:'border-box',marginBottom:'calc(10px + env(safe-area-inset-bottom,0px))',padding:'20px'}}>
+          <div style={{fontSize:28,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em'}}>Delete this scan?</div>
+          <div style={{fontSize:15,color:T.mid,fontFamily:C.P,lineHeight:1.5,margin:'8px 0 18px'}}>{wine?.name} will be permanently removed from your wine history, including any rating.</div>
+          <div style={{display:'flex',gap:10}}>
+            <Btn full style={{flex:1,minWidth:0}} onClick={()=>setConfirmDelete(false)}>Cancel</Btn>
+            <Btn primary full style={{flex:1,minWidth:0}} onClick={deleteWine}>Delete</Btn>
+          </div>
         </div>
       </div>}
     </div>
@@ -273,10 +274,10 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
   const matchConfig=React.useMemo(()=>{
     const v=match?match.verdict:'unknown';
     // Rated: the match is what their other wines would have predicted, so it's labelled as that.
-    if(existingRating>0){ const blue=T.lift('#2563A8'); return {descriptor:'from your other wines',title:'What we\'d have predicted',bg:T.tint('#2563A8','#EEF6FF'),border:`1px solid ${_alpha(blue,0.25)}`,col:blue}; }
-    if(v==='hit'||v==='good') return {descriptor:match.label,title:'Why it should suit you',bg:T.greenBg,border:`1px solid ${T.green}25`,col:T.green};
-    if(v==='miss') return {descriptor:match.label,title:'Why it might not be for you',bg:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`,col:cr};
-    const blue=T.lift('#2563A8'); return {descriptor:match?match.label:null,title:'What to expect',bg:T.tint('#2563A8','#EEF6FF'),border:`1px solid ${_alpha(blue,0.25)}`,col:blue};
+    if(existingRating>0){ const blue=T.lift('#2563A8'); return {descriptor:'from your other wines',title:'What we\'d have predicted',col:blue}; }
+    if(v==='hit'||v==='good') return {descriptor:match.label,title:'Why it should suit you',col:T.green};
+    if(v==='miss') return {descriptor:match.label,title:'Why it might not be for you',col:cr};
+    const blue=T.lift('#2563A8'); return {descriptor:match?match.label:null,title:'What to expect',col:blue};
   },[match,T,existingRating]);
   function pairingIcon(text){
     const t=(text||'').toLowerCase();

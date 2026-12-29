@@ -27,14 +27,14 @@ function PodGlassCard({nav,wines}){ const T=useTheme(), cr=T.lift(C.cr);
   const go=auto=>{ PodGlass.autostart=auto&&o?o.period:null; nav('podglass'); };
   const cta=sm?'Listen':c.need==='signin'?'Sign in to generate it':job?'Generating…':c.recorded?'Listen':'Generate my PodGlass';
   const lines=sm?sm.summary:o.lines;
-  return <div data-testid="podglass-card" style={{borderTop:`1px solid ${T.line}`,borderBottom:`1px solid ${T.line}`,padding:'14px 0'}}>
+  return <div data-testid="podglass-card" style={{borderTop:`1px solid ${T.line}`,padding:'16px 0'}}>
     <style>{_POD_CSS}</style>
     <div style={{display:'flex',alignItems:'center',gap:10}}>
       <PodWave col={cr} live={!!job}/>
       <div style={{flex:1,fontSize:12,fontWeight:600,color:cr,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>PodGlass · {sm?'Sample episode':o.label}</div>
       <div style={{fontSize:12,color:T.mid,fontFamily:C.P}}>{sm?_podTime(sm.seconds):o.minutes}</div>
     </div>
-    <div style={{fontSize:19,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:8}}>{sm?'Wine, to listen to':'Your week in wine, to listen to'}</div>
+    <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:8}}>{sm?'Wine, to listen to':'Your week in wine, to listen to'}</div>
     <div data-testid="podglass-lines" style={{marginTop:8,display:'flex',flexDirection:'column',gap:4}}>
       {lines.map((l,i)=><div key={i} style={{display:'flex',gap:8,fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.4}}><span aria-hidden="true" style={{color:cr}}>·</span><span>{l}</span></div>)}
     </div>

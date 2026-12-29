@@ -9,8 +9,8 @@ function onRampProgress(){ return ON_RAMP.filter(a=>onRampDone(a.id)).length; }
 /* The article hero lines its text up with the body below it: ReadingLayout's text column is 760px,
    and on an iPad on its side the column and its side panel together are 760 + 344. */
 function _heroPad(size){ return `32px max(20px, calc((100% - ${size==='roomy'?1104:760}px) / 2)) 28px`; }
-/* Side panels for reading screens on an iPad (ReadingLayout): cards of context beside the text. */
-const _asideCardOf=T=>({background:T.glass,borderRadius:16,border:`1px solid ${T.line}`,padding:'14px 16px',display:'flex',flexDirection:'column',gap:8});
+/* Side panels for reading screens on an iPad (ReadingLayout): context beside the text, a hairline over each. */
+const _asideCardOf=T=>({borderTop:`1px solid ${T.line}`,padding:'14px 0',display:'flex',flexDirection:'column',gap:8});
 const _asideHead=t=><div style={{fontSize:12,fontWeight:700,color:C.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P}}>{t}</div>;
 function _AsideWines({wines,nav,title}){ const T=useTheme(), cr=T.lift(C.cr);
   if(!wines||!wines.length) return null;
@@ -163,17 +163,17 @@ function GuideScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         <ArticleHead icon="bolt" label={`Wine Skills · ${Guides.group(guide.group).label} · ${guide.readTime}`} title={guide.title} subtitle={guide.subtitle} wide={wide} size={size}/>
         <div style={{padding:'8px 20px 16px',display:'flex',flexDirection:'column'}}>
           <ReadingLayout aside={wide?<>
-            {personal&&<div style={{padding:'12px 14px',borderRadius:14,background:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`}}>
+            {personal&&<div style={{borderLeft:`2px solid ${cr}`,padding:'2px 0 2px 14px'}}>
             <div style={{fontSize:12,fontWeight:700,color:cr,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>For you</div>
             <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{personal}</div>
           </div>}
-          <div style={{background:passed?T.greenBg:T.crSoft,borderRadius:16,padding:'16px',border:`1px solid ${passed?T.green+'30':_alpha(cr,0.4)}`,display:'flex',flexDirection:'column',gap:10}}>
-            <div style={{fontSize:17,fontWeight:700,color:passed?T.green:cr,fontFamily:C.P}}>{passed?'You\'ve got this one':'Check yourself'}</div>
+          <div style={_asideCardOf(T)}>
+            <div style={{fontSize:22,fontWeight:300,color:passed?T.green:T.ink,fontFamily:C.P}}>{passed?'You\'ve got this one':'Check yourself'}</div>
             <div style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}>{passed?'Every question answered. It counts towards your Mastery.':`${p.total} quick questions on this guide${p.correct?` · ${p.correct}/${p.total} answered so far`:''}. Reading it and passing them counts towards your Mastery.`}</div>
             <Btn primary full onClick={check}>{passed?'Practise again':'Answer the questions'}</Btn>
             {!read&&<Btn full onClick={markRead}>Mark as read · +50 XP</Btn>}
           </div>
-          {guide.tryIt&&<div role="button" onClick={()=>{ markRead(); Guides.openTry(guide.tryIt,nav,showPro); }} style={{padding:'12px 14px',borderRadius:14,background:T.glass,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',gap:10,cursor:'pointer'}}>
+          {guide.tryIt&&<div role="button" onClick={()=>{ markRead(); Guides.openTry(guide.tryIt,nav,showPro); }} style={{padding:'14px 0',borderTop:`1px solid ${T.line}`,display:'flex',alignItems:'center',gap:10,cursor:'pointer'}}>
             <Icon n="bolt" sz={18} col={cr}/>
             <span style={{flex:1,fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Try it: {guide.tryIt.label}</span>
             <Icon n="chevron" sz={13} col={T.mid}/>
@@ -322,7 +322,7 @@ function GenArticleScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.c
         <div style={{padding:'8px 20px 16px',display:'flex',flexDirection:'column'}}>
           {/* On an iPad: why it's for them, their bottles it draws on and where to go deeper, beside the text. */}
           <ReadingLayout aside={wide?<>
-            <div style={{..._asideCardOf(T),background:T.crSoft,border:`1px solid ${_alpha(cr,0.4)}`}} data-testid="aside-why">{_asideHead('Why this is for you')}<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{forYou}</div></div>
+            <div style={{..._asideCardOf(T),borderTop:'none',borderLeft:`2px solid ${cr}`,padding:'2px 0 2px 14px'}} data-testid="aside-why">{_asideHead('Why this is for you')}<div style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{forYou}</div></div>
             <_AsideWines wines={ctx.bottles} nav={nav} title="Your bottles in this piece"/>
             <_AsideLinks links={links}/>
           </>:null}>
@@ -484,7 +484,7 @@ function GrapeScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr);
         </div>
       </div>
       <div style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
-        <div style={{...card,background:T.dark?T.soft:'#FBF8F3',padding:'10px 10px 6px'}}><GrapeSketch info={info} ink={T.dark?'rgba(255,255,255,0.88)':SKETCH_INK}/></div>
+        <div style={{...card,borderTop:'none',padding:'0 0 6px'}}><GrapeSketch info={info} ink={T.dark?'rgba(255,255,255,0.88)':SKETCH_INK}/></div>
 
         <div style={card} data-testid="grape-progress">
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
@@ -739,19 +739,19 @@ function PalateTraitScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr);
         </div>
       </div>
       <div style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:12}}>
-        <div data-testid="trait-hero" style={{...card,background:T.dark?T.soft:'#FBF8F3',flexDirection:'row',alignItems:'center',gap:14}}>
+        <div data-testid="trait-hero" style={{...card,borderTop:'none',paddingTop:6,flexDirection:'row',alignItems:'center',gap:18}}>
           <svg width="110" height="110" viewBox="-55 -55 110 110" aria-hidden="true" style={{flexShrink:0,overflow:'visible'}}>
             <circle r={R} fill="none" stroke={T.dark?'rgba(255,255,255,0.28)':SKETCH_PENCIL} strokeWidth="3.5" strokeDasharray="1 5" strokeLinecap="round"/>
             {t.score!=null&&<circle r={R} fill="none" stroke={ring} strokeWidth="6" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ*(1-t.score/100)} transform="rotate(-90)"/>}
             <g transform="scale(1.35)"><SketchTraitIcon id={t.id} ink={T.dark?'rgba(255,255,255,0.88)':SKETCH_INK}/></g>
           </svg>
           <div style={{display:'flex',flexDirection:'column',gap:2,minWidth:0}}>
-            <span style={{fontSize:34,fontWeight:800,color:t.score==null?T.mid:T.ink,fontFamily:C.P,lineHeight:1.05}}>{t.score==null?'–':`${t.score}%`}</span>
+            <span style={{fontSize:44,fontWeight:200,color:t.score==null?T.mid:T.ink,fontFamily:C.P,lineHeight:1.05}}>{t.score==null?'–':`${t.score}%`}</span>
             <span style={{fontSize:14,fontWeight:600,color:T.ink2,fontFamily:C.P}}>{t.score==null?'No Blind Calls yet':`${t.level} · ${t.n} call${t.n===1?'':'s'}`}</span>
             <span style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{t.score==null?`Your Blind Calls on ${t.name.toLowerCase()} will show here.`:`How close your calls come to the label on ${t.name.toLowerCase()}.`}</span>
           </div>
         </div>
-        {t.lean&&<div style={{...card,background:T.dark?T.amberBg:'#FFF4E0',border:'none'}}><span style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}><b>Your habit:</b> you tend to call {t.name.toLowerCase()} {t.lean} than the label's profile. Next time, try calling it a little {Palate.LEAN[t.id][0]===t.lean?Palate.LEAN[t.id][1]:Palate.LEAN[t.id][0]}.</span></div>}
+        {t.lean&&<div style={{...card,borderTop:'none',borderLeft:`2px solid ${T.amber}`,padding:'2px 0 2px 14px'}}><span style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.5}}><b>Your habit:</b> you tend to call {t.name.toLowerCase()} {t.lean} than the label's profile. Next time, try calling it a little {Palate.LEAN[t.id][0]===t.lean?Palate.LEAN[t.id][1]:Palate.LEAN[t.id][0]}.</span></div>}
 
         {head('What it is')}
         <div style={card}><span style={{fontSize:15,color:T.ink2,fontFamily:C.P,lineHeight:1.55}}>{t.what}</span></div>

@@ -31,7 +31,7 @@ function WritingWait({title='Writing something personalised for you…',sub,wine
   const tips=React.useMemo(()=>WineDeep.tidbits(wine),[wine&&wine.name,wine&&wine.vintage]);
   const [i,setI]=React.useState(0);
   React.useEffect(()=>{ if(tips.length<2||_reducedMotion()) return; const t=setInterval(()=>setI(x=>(x+1)%tips.length),WAIT_TIP_MS); return()=>clearInterval(t); },[tips.length]);
-  const T=typeof useTheme==='function'?useTheme():null, ink=T?T.ink:C.ink, ink2=T?T.ink2:C.ink2, mid=T?T.mid:C.mid, soft=T?T.soft:C.offWhite, line=T?T.line:C.line, pen=T&&T.dark?'rgba(255,255,255,0.9)':SKETCH_INK;
+  const T=typeof useTheme==='function'?useTheme():null, ink=T?T.ink:C.ink, ink2=T?T.ink2:C.ink2, mid=T?T.mid:C.mid, pen=T&&T.dark?'rgba(255,255,255,0.9)':SKETCH_INK;
   const c=T&&T.dark?T.lift(col||C.cr):(col||C.cr);
   if(slim) return <div data-testid="writing-wait" role="status" aria-live="polite" style={{display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',gap:6,padding:'6px 8px'}}>
     <style>{_WAIT_CSS}</style>
@@ -47,7 +47,7 @@ function WritingWait({title='Writing something personalised for you…',sub,wine
       <div style={{fontSize:compact?15:17,fontWeight:800,color:ink,fontFamily:C.P,lineHeight:1.3}}>{title}</div>
       {sub&&<div style={{fontSize:13,fontWeight:700,color:c,fontFamily:C.P,letterSpacing:'0.06em',textTransform:'uppercase',marginTop:4}}>{sub}</div>}
     </div>
-    {tips.length>0&&<div key={i} className="wt-tip" data-testid="writing-tip" style={{fontSize:14,color:ink2,fontFamily:C.P,lineHeight:1.5,maxWidth:340,padding:'10px 14px',borderRadius:12,background:soft,border:`1px solid ${line}`}}>
+    {tips.length>0&&<div key={i} className="wt-tip" data-testid="writing-tip" style={{fontSize:14,color:ink2,fontFamily:C.P,lineHeight:1.5,maxWidth:340,padding:'4px 0'}}>
       <span style={{fontWeight:700,color:mid,fontSize:12,letterSpacing:'0.08em',textTransform:'uppercase',display:'block',marginBottom:3}}>While you wait</span>{tips[i]}
     </div>}
   </div>;
