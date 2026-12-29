@@ -62,8 +62,9 @@ const TasteMonth = {
 
   /* The bell, once a month from the 1st. */
   notice(wines,now=Date.now()){ const id=this.latest(now), r=this.report(id,wines); return r?{id:'month:'+id,type:'content',title:`Your ${r.month} in wine is ready`,text:`${r.bottles} bottles, and what they did to your taste.`,link:{screen:'month'}}:null; },
-  /* Home offers it for the first WEEK days of a month, until it's opened. */
-  WEEK:7, SEEN:'vinterest_month_seen',
-  offer(wines,now=Date.now()){ return new Date(now).getDate()<=this.WEEK&&Store.get(this.SEEN)!==this.latest(now)?this.report(this.latest(now),wines):null; },
+  /* Home offers it until it's opened, whatever the day (Carey, 29 Dec 2026: offered for a month's first
+     week only, November's was never seen); after that it stays as a row under Home's WineDNA. */
+  SEEN:'vinterest_month_seen',
+  offer(wines,now=Date.now()){ return Store.get(this.SEEN)!==this.latest(now)?this.report(this.latest(now),wines):null; },
   seen(now=Date.now()){ Store.set(this.SEEN,this.latest(now)); },
 };

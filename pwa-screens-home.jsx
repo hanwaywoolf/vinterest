@@ -227,6 +227,47 @@ function HomePrompts({items,onOpen}){ const T=useTheme();
     </div>
   </div>; }
 
+/* Your WineDNA on Home: the type they drink most first, then every other type with enough ratings to
+   have one, in turn (Carey, 29 Dec 2026). The panels are laid on top of each other, so the block is as
+   tall as the tallest and nothing under it moves. A swipe or a tick picks one and stops the turning;
+   a still screen (reduced motion, tests) stays on the first. The sommelier script is the shown type's. */
+const HOME_TASTE_MS=5000;
+function HomeTaste({types,nav,cap,script,children}){ const T=useTheme();
+  const [at,setAt]=React.useState(0), [held,setHeld]=React.useState(false), n=types.length, i=Math.min(at,n-1), x0=React.useRef(null), swiped=React.useRef(false);
+  React.useEffect(()=>{ if(held||n<2||!Motion.on()) return; const t=setTimeout(()=>setAt((i+1)%n),HOME_TASTE_MS); return ()=>clearTimeout(t); },[i,held,n]);
+  const pick=k=>{ setHeld(true); setAt((k+n)%n); };
+  const open=()=>{ if(swiped.current){ swiped.current=false; return; } UserPrefs.openDNA(types[i].key); nav('profile'); };
+  const panel=(t,k)=>{ const p=t.prof, col=T.lift(t.col), on=k===i;
+    const axes=(p.axes||[]).filter(a=>(!p.showAxis||p.showAxis(a))&&p.avg&&p.avg[a]!=null).slice(0,3);
+    return <div key={t.key} data-testid="home-taste-type" data-type={t.key} data-on={on?'1':undefined} aria-hidden={on?undefined:true} style={{gridArea:'1 / 1',minWidth:0,opacity:on?1:0,visibility:on?'visible':'hidden',transition:Motion.on()?'opacity .5s ease, visibility .5s':'none'}}>
+      <div style={{...cap,marginTop:10,display:'flex',alignItems:'center',gap:6}}><span style={{width:8,height:8,borderRadius:4,background:col}}/>{t.tab}{t.best?` · best from ${t.best.name}`:''}</div>
+      <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em',marginTop:4}}>{t.personality||t.line}</div>
+      {axes.length>0&&<div style={{display:'flex',flexDirection:'column',gap:8,marginTop:12}}>
+        {axes.map(a=>{ const v=Math.max(0,Math.min(1,p.avg[a])), step=WineDNA.stepAt(v), word=(WineDNA.STEPS[a]||[])[step]||WineDNA.everyday(a,v);
+          return <div key={a} style={{display:'flex',alignItems:'center',gap:10}}>
+            <span style={{...cap,flex:'0 0 70px'}}>{(WineDNA.AXES[a]||{}).name||a}</span>
+            <div aria-hidden="true" style={{flex:1,height:2,background:T.line,position:'relative'}}><div data-grow="" style={{position:'absolute',left:0,top:0,bottom:0,width:`${v*100}%`,background:col}}/><span style={{position:'absolute',left:`${v*100}%`,top:-4,width:10,height:10,borderRadius:5,marginLeft:-5,background:col}}/></div>
+            <span style={{fontSize:13,color:T.ink,fontFamily:C.P,flex:'0 0 96px',textAlign:'right'}}>{word}</span>
+          </div>; })}
+      </div>}
+    </div>; };
+  return <>
+    <div role="button" tabIndex={0} data-testid="home-taste" onClick={open} style={{padding:'16px 0 16px',cursor:'pointer',touchAction:'pan-y'}}
+      onPointerDown={e=>{ x0.current=e.clientX; swiped.current=false; }} onPointerCancel={()=>{ x0.current=null; }}
+      onPointerUp={e=>{ const d=x0.current==null?0:e.clientX-x0.current; x0.current=null; if(n>1&&Math.abs(d)>40){ swiped.current=true; pick(i+(d<0?1:-1)); } }}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
+        <span style={cap}>Your WineDNA</span>
+        <span style={{fontSize:14,fontWeight:600,color:T.lift(C.cr),fontFamily:C.P}}>Open →</span>
+      </div>
+      <div style={{display:'grid'}}>{types.map(panel)}</div>
+      {n>1&&<div data-testid="home-taste-ticks" style={{display:'flex',gap:6,marginTop:8}}>
+        {types.map((t,k)=><span key={t.key} role="button" aria-label={`Your ${t.tab} WineDNA`} aria-pressed={k===i} onClick={e=>{ e.stopPropagation(); pick(k); }} style={{width:24,padding:'10px 0',cursor:'pointer'}}><span style={{display:'block',height:2,background:k===i?T.lift(t.col):T.line}}/></span>)}
+      </div>}
+    </div>
+    {children}
+    {script(types[i])}
+  </>; }
+
 function HomeScreen({nav, showPro, isTablet}){
   const wide=useWide();
   const T=useTheme(); // the appearance picked on Profile (Settings.theme), through pwa-app.jsx
@@ -264,7 +305,7 @@ function HomeScreen({nav, showPro, isTablet}){
   /* WineDNA at a glance: the types they drink most, and an Explore Next pick for the main one. */
   const dna=React.useMemo(()=>{
     const counts={}; allWines.filter(w=>WineDNA.chosen(w)).forEach(w=>{ const t=WineDNA._t(w.type); if(t) counts[t]=(counts[t]||0)+1; });
-    const types=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>{
+    const types=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k])=>{
       const label=ContentEngine._typeLabel(k), p=WineDNA.profile(k,allWines,label);
       const best=p.favourites.regions[0]||null;
       const tab=((typeof _TYPES!=='undefined'&&_TYPES.find(x=>x.key===k))||{}).tab||label;
@@ -351,30 +392,16 @@ function HomeScreen({nav, showPro, isTablet}){
           </div>
         </div>}
 
-        {/* Your taste: the type they drink most as a headline and three scales, then the ways in */}
-        {dna.types.length>0&&(()=>{ const t0=dna.types[0], p=t0.prof, col=T.lift(t0.col);
-          const axes=(p.axes||[]).filter(k=>(!p.showAxis||p.showAxis(k))&&p.avg&&p.avg[k]!=null).slice(0,3);
+        {/* Your taste, a type at a time (HomeTaste), then the ways in */}
+        {dna.types.length>0&&(()=>{ const turning=dna.types.filter((t,i)=>!i||t.prof.scored.length>=TasteMatch.MIN_SCORED), month=TasteMonth.months(allWines)[0];
           return <div style={{borderTop:`1px solid ${T.line}`}}>
-          <div role="button" tabIndex={0} data-testid="home-taste" onClick={()=>{ UserPrefs.openDNA(t0.key); nav('profile'); }} style={{padding:'16px 0 16px',cursor:'pointer'}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
-              <span style={cap}>Your WineDNA</span>
-              <span style={{fontSize:14,fontWeight:600,color:T.lift(C.cr),fontFamily:C.P}}>Open →</span>
-            </div>
-            <div style={{...cap,marginTop:10,display:'flex',alignItems:'center',gap:6}}><span style={{width:8,height:8,borderRadius:4,background:col}}/>{t0.tab}{t0.best?` · best from ${t0.best.name}`:''}</div>
-            <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em',marginTop:4}}>{t0.personality||t0.line}</div>
-            {axes.length>0&&<div style={{display:'flex',flexDirection:'column',gap:8,marginTop:12}}>
-              {axes.map(k=>{ const v=Math.max(0,Math.min(1,p.avg[k])), step=WineDNA.stepAt(v), word=(WineDNA.STEPS[k]||[])[step]||WineDNA.everyday(k,v);
-                return <div key={k} style={{display:'flex',alignItems:'center',gap:10}}>
-                  <span style={{...cap,flex:'0 0 70px'}}>{k}</span>
-                  <div aria-hidden="true" style={{flex:1,height:2,background:T.line,position:'relative'}}><div data-grow="" style={{position:'absolute',left:0,top:0,bottom:0,width:`${v*100}%`,background:col}}/><span style={{position:'absolute',left:`${v*100}%`,top:-4,width:10,height:10,borderRadius:5,marginLeft:-5,background:col}}/></div>
-                  <span style={{fontSize:13,color:T.ink,fontFamily:C.P,flex:'0 0 96px',textAlign:'right'}}>{word}</span>
-                </div>; })}
-            </div>}
-          </div>
-          {dna.types.slice(1).map(t=>row(t.key,'dot',t.col,t.tab,t.line,()=>{ UserPrefs.openDNA(t.key); nav('profile'); }))}
+          <HomeTaste types={turning} nav={nav} cap={cap}
+            script={t=>row('script','message',C.cr,`Your ${(WineDNA.NOUNS[t.key]||['wine'])[0]} sommelier script`,'What to say when you order',()=>{ UserPrefs.openDNA(t.key,'scripts'); nav('profile'); })}>
+          {dna.types.slice(0,3).filter(t=>!turning.includes(t)).map(t=>row(t.key,'dot',t.col,t.tab,t.line,()=>{ UserPrefs.openDNA(t.key); nav('profile'); }))}
           {dna.pick&&row('explore','compass',C.cr,`Try next: ${dna.pick.style.name}`,`Explore Next · ${dna.pick.style.country}`,()=>{
             ExploreNext.markOpened(dna.pick.style.id); Handoff.styleExplore.set({id:dna.pick.style.id,typeKey:dna.pick.typeKey,label:dna.pick.typeLabel}); nav('style-explore'); })}
-          {row('script','message',C.cr,`Your ${(WineDNA.NOUNS[t0.key]||['wine'])[0]} sommelier script`,'What to say when you order',()=>{ UserPrefs.openDNA(t0.key,'scripts'); nav('profile'); })}
+          {month&&!TasteMonth.offer(allWines)&&row('month','star',C.cr,`Your ${TasteMonth.name(month,false)} in wine`,'What the month did to your taste',()=>nav('month'))}
+          </HomeTaste>
         </div>; })()}
 
   </>;

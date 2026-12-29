@@ -231,6 +231,37 @@ test('Home is a path: a sentence, where they stand, numbered steps to the next l
   await expect(root(page)).toContainText(/How was it|Rate/);
 });
 
+test('Home\'s WineDNA turns through every type with enough ratings, a tick holds one, and last month\'s report is there until opened', async ({ page, context }) => {
+  await makeDeterministic(page);
+  await stubNetwork(context, { motion: 'real' });
+  await page.goto(`${BASE}/logo.png`); // the page's own clock, which the test pins
+  const at = await page.evaluate(() => { const d = new Date(Date.now()); return new Date(d.getFullYear(), d.getMonth() - 1, 12, 12).toISOString(); });
+  const w = (name, type, rating) => ({ name, vintage: 2020, type, region: 'Rioja', country: 'Spain', producer: 'Bodega ' + name, grapes: ['Tempranillo'], body: 0.6, tannins: 0.5, acidity: 0.55, sweetness: 0.05, rating, scan_intent: 'tasted', scanned_at: at, last_scanned: at });
+  const wines = [...['Alto', 'Brisa', 'Cumbre', 'Duna'].map((n) => w(n, 'red', 92)), ...['Eco', 'Faro', 'Gala'].map((n) => ({ ...w(n, 'white', 90), texture: 0.4 })), w('Hilo', 'sparkling', 88)];
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1' });
+  await page.goto(`${BASE}/#home`);
+  const on = page.locator('[data-testid="home-taste-type"][data-on]');
+  await expect(on).toHaveAttribute('data-type', 'red');
+  await expect(page.getByTestId('home-taste-type')).toHaveCount(2); // one rated sparkling isn't a WineDNA to turn to; it stays a row
+  const h = (await page.getByTestId('home-taste').boundingBox()).height;
+  await expect(on).toHaveAttribute('data-type', 'white', { timeout: 9000 }); // turns by itself
+  await expect(root(page)).toContainText('Your white sommelier script');
+  await expect(on).toContainText('Texture'); // a white's own trait, where labels gave a figure
+  expect((await page.getByTestId('home-taste').boundingBox()).height).toBe(h);
+  await page.getByLabel('Your Red WineDNA').click();
+  await expect(on).toHaveAttribute('data-type', 'red');
+  await page.waitForTimeout(5600);
+  await expect(on).toHaveAttribute('data-type', 'red'); // held
+  // Last month's report, offered whatever the day; opened once, it stays as a row.
+  const month = await page.evaluate(() => TasteMonth.name(TasteMonth.latest(), false));
+  await page.getByTestId('month-offer').click();
+  await expect(page.getByTestId('month-facts')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('month-offer')).toHaveCount(0);
+  await page.getByText(`Your ${month} in wine`, { exact: true }).click();
+  await expect(page.getByTestId('month-facts')).toBeVisible();
+});
+
 test('Home\'s headline turns through things to do, typed out, each a tap into the app', async ({ page, context }) => {
   await makeDeterministic(page);
   await stubNetwork(context, { motion: 'real' });
