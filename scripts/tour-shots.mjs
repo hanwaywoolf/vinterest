@@ -35,6 +35,9 @@ try {
   }, fixture.user.wines);
   // The app's own column, without the dark either side of it on a wide window.
   const shot = async (name) => {
+    // The strip behind a phone's status bar is drawn by the picture's own phone, so it's the stage's black here.
+    await page.evaluate(() => { const e = document.querySelector('[data-testid="status-strip"]'); if (e) e.style.background = '#0B0708'; });
+    await page.waitForTimeout(120);
     const r = await page.evaluate(() => { let e = document.querySelector('#root'); while (e.firstElementChild && e.getBoundingClientRect().width > 450) e = e.firstElementChild; const b = e.getBoundingClientRect(); return { x: Math.round(b.left), w: Math.round(b.width) }; });
     await page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 70, clip: { x: r.x, y: 0, width: r.w, height: 932 } });
     console.log(name);
@@ -78,11 +81,16 @@ try {
     await shot('course-2');
   }
   if (want('match')) {
-    await go('#identified', `(() => { const w = ${JSON.stringify(fixture.user.scanned)}; Handoff.openWine({ wine: { ...w, confidence: 'high' }, source: 'camera', tracked: false }); })()`);
+    // A wine list as read, with the drinker's match on every bottle: the results screen in the new look.
+    await go('#winelist', `Handoff.wineList.set({ demo: false, currency: 'GBP', wines: [
+      { name: 'Viña Ardanza Reserva', pr: 'La Rioja Alta', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2017, price: '68', grape: 'Tempranillo', style: '66601' },
+      { name: 'Ribera del Duero Crianza', pr: 'Emilio Moro', type: 'red', region: 'Ribera del Duero', country: 'Spain', vintage: 2021, price: '54', grape: 'Tempranillo', style: '77601' },
+      { name: 'Crozes-Hermitage', pr: 'Alain Graillot', type: 'red', region: 'Crozes-Hermitage', country: 'France', vintage: 2021, price: '62', grape: 'Syrah', style: '67601' },
+      { name: 'Chianti Classico', pr: 'Fontodi', type: 'red', region: 'Tuscany', country: 'Italy', vintage: 2020, price: '58', grape: 'Sangiovese', style: '57701' },
+      { name: 'Malbec', pr: 'Catena', type: 'red', region: 'Mendoza', country: 'Argentina', vintage: 2021, price: '44', grape: 'Malbec', style: '86501' },
+      { name: 'Beaujolais-Villages', pr: 'Louis Jadot', type: 'red', region: 'Beaujolais', country: 'France', vintage: 2022, price: '36', grape: 'Gamay', style: '32701' } ] })`);
     await page.waitForTimeout(1200);
     await shot('match-1');
-    const why = page.getByText(/^Why \d+%\?/).first();
-    if (await why.count()) { await why.click(); await page.waitForTimeout(600); await why.evaluate((e) => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(400); await shot('match-2'); }
   }
   await ctx.close();
 } finally { await browser.close(); if (server) server.kill(); }
