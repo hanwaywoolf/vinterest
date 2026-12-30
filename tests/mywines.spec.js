@@ -186,3 +186,25 @@ test('the history is read once until it changes, and what a caller does to its c
   });
   expect(r).toEqual([90, 77, true, 95, 0, 60, false]);
 });
+
+test("an unrated wine's Rate it brings the dial into view, and only a touch on the dial's arc sets a rating", async ({ context, page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await stubNetwork(context);
+  await page.goto('http://localhost:4173/logo.png');
+  await page.evaluate(() => { localStorage.setItem('vinterest_onboarded', '1'); localStorage.setItem('vinterest_wines', JSON.stringify([{ name: 'Hancock Rosé', producer: 'Hancock', type: 'rosé', region: 'McLaren Vale', country: 'Australia', grapes: ['Grenache'], body: 0.4, acidity: 0.6, rating: 0, scanned_at: new Date().toISOString() }])); });
+  await page.goto('http://localhost:4173/#mywines');
+  await page.locator('.mw-row').first().click();
+  const dial = page.getByRole('slider', { name: 'Rating' });
+  await expect(page.getByTestId('wine-hero-rating')).toContainText('Tap to rate');
+  await expect(dial).not.toBeInViewport({ ratio: 0.9 });
+  await page.getByTestId('wine-hero-rating').click();
+  await expect(dial).toBeInViewport({ ratio: 0.9 });
+  // The middle and the corners of the dial's box are the page's to scroll; the arc turns it.
+  expect(await dial.evaluate((d) => getComputedStyle(d).touchAction)).toBe('pan-y');
+  const b = await dial.boundingBox(), at = (x, y) => dial.evaluate((d, [x, y]) => { const o = { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: y };
+    d.dispatchEvent(new PointerEvent('pointerdown', o)); d.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x + 30, clientY: y + 20 })); d.dispatchEvent(new PointerEvent('pointerup', o)); }, [x, y]);
+  await at(b.x + b.width * 0.5, b.y + b.height * 0.58); await at(b.x + 4, b.y + 4); await at(b.x + b.width - 4, b.y + b.height - 4);
+  await expect(dial).toHaveAttribute('aria-valuetext', 'Not rated yet');
+  await page.mouse.click(b.x + b.width * 0.5, b.y + b.height * (104 - 76) / 180); // the top of the arc
+  await expect(dial).toHaveAttribute('aria-valuenow', /^7[4-6]$/);
+});
