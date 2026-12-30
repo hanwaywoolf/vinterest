@@ -16,6 +16,9 @@ internal page (https://internal.vinterest.team/).
 
 ## With every merge
 
+A merge of the consumer app alone (the app or vinterest.app, with nothing of Agency's or Teams' in it and no
+release notes) sends nothing: the notes and their reader are Agency's.
+
 Every merge of a pull request to `main` also emails the people in the `RELEASE_TO` variable (Martin), as its
 own job in the same workflow (`scripts/release-email.mjs`). It waits two minutes for Cloudflare to deploy, then
 sends:

@@ -68,6 +68,15 @@ export function appsOf(files) {
   return hit.length ? hit : [APPS[0]];
 }
 
+// A merge that is the consumer app's alone (the app or vinterest.app, with nothing of Agency's or Teams' and no release
+// notes) is not emailed: the notes and the reader are Agency's (Carey, 30 Dec 2026).
+const CONSUMER = ['The consumer app', 'The website'];
+export function consumerOnly(files) {
+  const fs_ = String(files || '').split('\n').map((f) => f.trim()).filter(Boolean);
+  const hit = APPS.filter((a) => fs_.some((f) => a.re.test(f)));
+  return hit.length > 0 && hit.every((a) => CONSUMER.includes(a.name));
+}
+
 export function compose(e, notesBefore, notesAfter) {
   const what = titleOf(e.RELEASE_COMMIT).replace(/^Agency\s*[:\-–]\s*/i, ''), pr = prOf(e.RELEASE_COMMIT);
   const apps = appsOf(e.RELEASE_FILES), main = apps[0], agency = apps.some((a) => a === APPS[0]);
@@ -100,7 +109,7 @@ export function compose(e, notesBefore, notesAfter) {
   });
   else h += `<p style="margin:0 0 14px;color:#55505a">No new release notes came with this merge.${latest ? ` The latest are from ${esc(latest.date)}.` : ''}</p>`;
   h += `<p style="margin:24px 0 0;color:#6b6b72;font-size:13px">Sent from Vinterest's build${pr ? ` (pull request ${pr})` : ''}. Reply to this email to answer.</p></div>`;
-  return { subject, text: t.join('\n'), html: h, posts: fresh.map((p) => p.id), apps: apps.map((a) => a.url) };
+  return { subject, text: t.join('\n'), html: h, posts: fresh.map((p) => p.id), apps: apps.map((a) => a.url), send: fresh.length > 0 || !consumerOnly(e.RELEASE_FILES) };
 }
 
 async function main() {
@@ -109,9 +118,10 @@ async function main() {
   const msg = compose(env, read(env.RELEASE_BEFORE), read(env.RELEASE_AFTER || 'site/teams/_internal-notes.html'));
   const to = (env.RELEASE_TO || '').split(',').map((s) => s.trim()).filter((s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s));
   if (dry) { console.log(JSON.stringify({ to: to.length, ...msg }, null, 1)); return; }
+  if (!msg.send) { console.log('The consumer app alone, with no release notes: nothing sent.'); return; }
   const missing = [!env.RESEND_API_KEY && 'the RESEND_API_KEY secret', !to.length && 'the RELEASE_TO variable'].filter(Boolean);
   if (missing.length) { console.log(`Nothing sent: ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not set (repository Settings, Secrets and variables, Actions).`); return; }
-  const { posts: _p, apps: _a, ...mail } = msg;
+  const { posts: _p, apps: _a, send: _s, ...mail } = msg;
   const res = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: env.RESEND_FROM || 'Vinterest <hello@vinterest.app>', to, ...(env.NOTIFY_REPLY_TO ? { reply_to: env.NOTIFY_REPLY_TO } : {}), ...mail }) });
   if (!res.ok) { console.error(`Resend refused it: ${res.status} ${(await res.text()).slice(0, 300)}`); process.exit(1); }
