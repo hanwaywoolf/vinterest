@@ -100,7 +100,7 @@ test('the monthly report: what moved, what was new, the surprise; free sees the 
     return { n: r.bottles, avg: r.avg, usual: r.usual, best: r.best.name, news: r.news.map((x) => x.name), moves: r.moves.length > 0, surprise: !!r.surprise, liked: r.liked && r.liked.n, months: TasteMonth.months().length, notice: TasteMonth.notice().link };
   });
   const r = await seed();
-  expect(r).toMatchObject({ n: 3, avg: 89, usual: 89, best: 'Light One', news: ['France', 'Beaujolais', 'Gamay'], moves: true, surprise: true, liked: 2, months: 2, notice: { screen: 'month' } });
+  expect(r).toMatchObject({ n: 3, avg: 89, usual: 89, best: 'Light One', news: ['France', 'Gamay'], moves: true, surprise: true, liked: 2, months: 2, notice: { screen: 'month' } });
   await page.goto(`${BASE}/?demo=1#month`);
   await expect(page.getByTestId('month-facts')).toContainText(/3\s*bottles/);
   await expect(page.getByTestId('month-pro')).toContainText('changed in your taste');
@@ -111,4 +111,20 @@ test('the monthly report: what moved, what was new, the surprise; free sees the 
   await expect(page.getByTestId('month-new')).toContainText('Beaujolais');
   await page.getByLabel('Earlier month').click();
   await expect(page.getByTestId('month-facts')).toContainText(/6\s*bottles/);
+});
+
+test('what was new in a month: no place called Unknown, a bottle told once, and nothing counted without being shown', async ({ context, page }) => {
+  await setup(context, page);
+  await page.evaluate(() => {
+    const now = new Date(), day = (back, d) => new Date(now.getFullYear(), now.getMonth() - back, d, 12).toISOString();
+    const mk = (name, at, o) => ({ name, producer: name, type: 'red', region: 'Rioja', country: 'Spain', grapes: ['Tempranillo'], vintage: 2019, rating: 90, times_consumed: 1, scanned_at: at, last_scanned: at, ...o });
+    WineHistory.save([1, 2, 3, 4].map((i) => mk('Old ' + 'ABCD'[i - 1] + 'xx', day(3, i))).concat([
+      mk('Lovely Malbec', day(1, 3), { region: 'Mendoza', country: 'Argentina', grapes: ['Malbec'] }), mk('Closer Villages', day(1, 4), { region: '', country: 'Unknown', producer: 'Unknown', grapes: ['Chardonnay'], type: 'white' }),
+      mk('Asti Red', day(1, 5), { region: 'Piedmont', country: 'Italy', grapes: ['Barbera'] })]));
+  });
+  await page.goto(`${BASE}/?demo=1#home`); await page.goto(`${BASE}/?demo=1#month`);
+  const box = page.getByTestId('month-new');
+  for (const t of ['Mendoza, Argentina', 'Your first wine from Argentina', 'Piedmont, Italy', 'Malbec', 'Barbera', 'Chardonnay']) await expect(box).toContainText(t);
+  await expect(box).not.toContainText(/unknown|more/i);
+  await expect(page.getByTestId('month-facts')).toContainText(/5\s*new to you/);
 });

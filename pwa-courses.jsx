@@ -2,7 +2,10 @@
 function openCourse(country,nav,ch){ Handoff.course.set({country,ch:ch||null}); nav('course'); }
 
 /* Learn's section: the courses that suit them first, then the exams. */
-function CoursesSection({zoneLabel,nav,showPro,wines}){ const T=useTheme();
+function CoursesSection(props){ const [ready,setReady]=React.useState(Courses._warm===true);
+  React.useEffect(()=>{ let on=true; if(!ready) Courses.warm(()=>{ if(on) setReady(true); }); return()=>{ on=false; }; },[]);
+  return ready?<_CoursesList {...props}/>:null; }
+function _CoursesList({zoneLabel,nav,showPro,wines}){ const T=useTheme();
   const list=React.useMemo(()=>Courses.list(wines),[wines]), exams=Exams.list(), now=Date.now();
   const done=<Icon n="check" sz={16} col={T.green}/>;
   return <>

@@ -296,6 +296,7 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
   </div>;
 }
 
+const MW_ROWS=30;
 function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the appearance picked on Profile
   const [swipeTip]=React.useState(()=>Device.winesTip());
   // Opened from a type's "See all" (WineDNA, Home): start on that type, sorted by score.
@@ -315,6 +316,10 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
   const counts=React.useMemo(()=>MyWines.counts(wines,type),[wines,type]);
   const list=React.useMemo(()=>MyWines.query(wines,{type,status,q,sort}),[wines,type,status,q,sort]);
   const groups=MyWines.groups(list,sort);
+  // The first MW_ROWS rows, and more as the foot comes near: drawing every row of a long history held the tab up.
+  const [rows,setRows]=React.useState(MW_ROWS); React.useEffect(()=>{ setRows(MW_ROWS); },[type,status,q,sort]);
+  let left=rows; const drawn=groups.map(gr=>{ const ws=gr.wines.slice(0,Math.max(0,left)); left-=ws.length; return {...gr,drawn:ws}; }).filter(gr=>gr.drawn.length);
+  const more=e=>{ const el=e.currentTarget; if(rows<list.length&&el.scrollTop+el.clientHeight>el.scrollHeight-1600) setRows(n=>n+MW_ROWS); };
   const filtered=type!=='all'||status||q;
 
   function open(w){ Handoff.openWine({demo:false,wine:w,existingRating:w.rating||0}); nav('detail'); }
@@ -381,7 +386,7 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
         </>}
       </div>
 
-      <div style={{flex:1,overflowY:'auto'}} onScroll={()=>{ if(openRow) setOpenRow(null); if(sortOpen) setSortOpen(false); }}>
+      <div style={{flex:1,overflowY:'auto'}} data-testid="mw-scroll" onScroll={e=>{ more(e); if(openRow) setOpenRow(null); if(sortOpen) setSortOpen(false); }}>
         {wines.length===0?(
           <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:'100%',padding:40,textAlign:'center',gap:12}}>
             <Icon n="wine" sz={40} col={T.mid}/>
@@ -397,14 +402,14 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
         ):(
           <div style={{paddingBottom:90}}>
             {!filtered&&<CellarLink wines={wines} nav={nav}/>}
-            {groups.map(gr=>(
+            {drawn.map(gr=>(
               <div key={gr.label||'all'}>
                 {gr.label&&<div data-testid="mw-month" style={{position:'sticky',top:0,zIndex:45,background:T.bg,padding:'16px 16px 8px',display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:10}}>
                   <span style={{fontSize:12,fontWeight:600,color:T.ink,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{gr.label}</span>
                   <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{MyWines.groupLine(gr.wines)}</span>
                 </div>}
                 <div data-rise="" style={{background:T.dark?'transparent':C.white,borderTop:`1px solid ${T.line}`}}>
-                  {gr.wines.map(w=><WineRow key={w.name+'|'+w.vintage} w={w} open={openRow===w} setOpen={setOpenRow}
+                  {gr.drawn.map(w=><WineRow key={w.name+'|'+w.vintage} w={w} open={openRow===w} setOpen={setOpenRow}
                     onOpen={open} onScore={score} onEdit={setEditing} onDelete={del}/>)}
                 </div>
               </div>

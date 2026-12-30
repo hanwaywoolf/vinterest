@@ -35,7 +35,8 @@ const TasteMonth = {
     const kinds=[['country',w=>[String(w.country||'').trim()]],['region',w=>[WineDNA.region(w)]],['grape',w=>(w.grapes_basis==='typical'?[]:(w.grapes||[]).slice(0,1)).map(g=>WineDNA.grape(g))]], out=[], used=new Set();
     kinds.forEach(([kind,of])=>{ const had=new Set(before.flatMap(of).filter(Boolean)), seen=new Set();
       ws.forEach(w=>of(w).filter(Boolean).forEach(n=>{ if(had.has(n)||seen.has(n)||used.has(n)) return; seen.add(n); used.add(n); out.push({kind,name:n,wine:w}); })); });
-    return out;
+    // A region and its country that arrived in one bottle are one line ("Mendoza, Argentina"), not the bottle told twice.
+    return out.filter(x=>{ if(x.kind!=='region') return true; const c=out.find(y=>y.kind==='country'&&y.wine===x.wine); if(!c) return true; c.label=`${x.name}, ${c.name}`; return false; });
   },
   /* A step moved on a WineDNA scale (WineDNA.STEPS) once this month's bottles of a type joined the ones before. */
   _moves(ws,before){
@@ -61,7 +62,7 @@ const TasteMonth = {
     const e=Object.entries(n).filter(([,k])=>k>1).sort((a,b)=>b[1]-a[1])[0]; return e?{name:e[0],n:e[1],of:top.length}:null; },
 
   /* The bell, once a month from the 1st. */
-  notice(wines,now=Date.now()){ const id=this.latest(now), r=this.report(id,wines); return r?{id:'month:'+id,type:'content',title:`Your ${r.month} in wine is ready`,text:`${r.bottles} bottles, and what they did to your taste.`,link:{screen:'month'}}:null; },
+  notice(wines,now=Date.now()){ const id=this.latest(now), n=this._of(id,wines||WineHistory.getAll()).length; return n>=this.MIN?{id:'month:'+id,type:'content',title:`Your ${this.name(id,false)} in wine is ready`,text:`${n} bottles, and what they did to your taste.`,link:{screen:'month'}}:null; },
   /* Home offers it until it's opened, whatever the day (Carey, 29 Dec 2026: offered for a month's first
      week only, November's was never seen); after that it stays as a row under Home's WineDNA. */
   SEEN:'vinterest_month_seen',

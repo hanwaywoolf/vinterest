@@ -227,8 +227,8 @@ function HomePrompts({items,onOpen}){ const T=useTheme();
     </div>
   </div>; }
 
-/* Your WineDNA on Home: the type they drink most first, then every other type with enough ratings to
-   have one, in turn (Carey, 29 Dec 2026). The panels are laid on top of each other, so the block is as
+/* Your WineDNA on Home: the type they drink most first, then every other type they have wines of, as
+   WineDNA has a tab for each, in turn (Carey, 30 Dec 2026). One panel has gone before the next comes in: crossfaded, their words ran together. The panels are laid on top of each other, so the block is as
    tall as the tallest and nothing under it moves. A swipe or a tick picks one and stops the turning;
    a still screen (reduced motion, tests) stays on the first. The sommelier script is the shown type's. */
 const HOME_TASTE_MS=5000;
@@ -239,7 +239,7 @@ function HomeTaste({types,nav,cap,script,children}){ const T=useTheme();
   const open=()=>{ if(swiped.current){ swiped.current=false; return; } UserPrefs.openDNA(types[i].key); nav('profile'); };
   const panel=(t,k)=>{ const p=t.prof, col=T.lift(t.col), on=k===i;
     const axes=(p.axes||[]).filter(a=>(!p.showAxis||p.showAxis(a))&&p.avg&&p.avg[a]!=null).slice(0,3);
-    return <div key={t.key} data-testid="home-taste-type" data-type={t.key} data-on={on?'1':undefined} aria-hidden={on?undefined:true} style={{gridArea:'1 / 1',minWidth:0,opacity:on?1:0,visibility:on?'visible':'hidden',transition:Motion.on()?'opacity .5s ease, visibility .5s':'none'}}>
+    return <div key={t.key} data-testid="home-taste-type" data-type={t.key} data-on={on?'1':undefined} aria-hidden={on?undefined:true} style={{gridArea:'1 / 1',minWidth:0,opacity:on?1:0,visibility:on?'visible':'hidden',transition:!Motion.on()?'none':on?'opacity .35s ease .22s, visibility 0s .22s':'opacity .2s ease, visibility 0s .2s'}}>
       <div style={{...cap,marginTop:10,display:'flex',alignItems:'center',gap:6}}><span style={{width:8,height:8,borderRadius:4,background:col}}/>{t.tab}{t.best?` · best from ${t.best.name}`:''}</div>
       <div style={{fontSize:24,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.15,letterSpacing:'-0.02em',marginTop:4}}>{t.personality||t.line}</div>
       {axes.length>0&&<div style={{display:'flex',flexDirection:'column',gap:8,marginTop:12}}>
@@ -268,6 +268,7 @@ function HomeTaste({types,nav,cap,script,children}){ const T=useTheme();
     {script(types[i])}
   </>; }
 
+const TRAVEL_BAR=28; // px
 function HomeScreen({nav, showPro, isTablet}){
   const wide=useWide();
   const T=useTheme(); // the appearance picked on Profile (Settings.theme), through pwa-app.jsx
@@ -393,11 +394,10 @@ function HomeScreen({nav, showPro, isTablet}){
         </div>}
 
         {/* Your taste, a type at a time (HomeTaste), then the ways in */}
-        {dna.types.length>0&&(()=>{ const turning=dna.types.filter((t,i)=>!i||t.prof.scored.length>=TasteMatch.MIN_SCORED), month=TasteMonth.months(allWines)[0];
+        {dna.types.length>0&&(()=>{ const month=TasteMonth.months(allWines)[0];
           return <div style={{borderTop:`1px solid ${T.line}`}}>
-          <HomeTaste types={turning} nav={nav} cap={cap}
+          <HomeTaste types={dna.types} nav={nav} cap={cap}
             script={t=>row('script','message',C.cr,`Your ${(WineDNA.NOUNS[t.key]||['wine'])[0]} sommelier script`,'What to say when you order',()=>{ UserPrefs.openDNA(t.key,'scripts'); nav('profile'); })}>
-          {dna.types.slice(0,3).filter(t=>!turning.includes(t)).map(t=>row(t.key,'dot',t.col,t.tab,t.line,()=>{ UserPrefs.openDNA(t.key); nav('profile'); }))}
           {dna.pick&&row('explore','compass',C.cr,`Try next: ${dna.pick.style.name}`,`Explore Next · ${dna.pick.style.country}`,()=>{
             ExploreNext.markOpened(dna.pick.style.id); Handoff.styleExplore.set({id:dna.pick.style.id,typeKey:dna.pick.typeKey,label:dna.pick.typeLabel}); nav('style-explore'); })}
           {month&&!TasteMonth.offer(allWines)&&row('month','star',C.cr,`Your ${TasteMonth.name(month,false)} in wine`,'What the month did to your taste',()=>nav('month'))}
@@ -408,6 +408,13 @@ function HomeScreen({nav, showPro, isTablet}){
   const cell=x=><div style={{display:'flex',flexDirection:'column',gap:12,minWidth:0}}>{x}</div>;
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg,position:'relative'}}>
+      {/* Travel Mode, one thin line at the very top (Carey, 30 Dec 2026). Its height is set, since the bell steps down by it (TRAVEL_BAR). */}
+      {travel&&<div data-testid="home-travel" role="button" aria-label={`Travel Mode is on: ${travel.country}, prices in ${travel.sym}`} onClick={()=>nav('account')}
+        style={{height:TRAVEL_BAR,boxSizing:'border-box',padding:'0 20px',display:'flex',alignItems:'center',gap:8,cursor:'pointer',flexShrink:0,background:_alpha(T.lift(C.cr),T.dark?0.24:0.12),borderBottom:`1px solid ${_alpha(T.lift(C.cr),0.4)}`}}>
+        <Icon n="compass" sz={13} col={T.ink}/>
+        <span style={{flex:1,minWidth:0,fontSize:'12px',fontWeight:500,color:T.ink,fontFamily:C.P,letterSpacing:'0.04em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Travel Mode · {travel.country} · prices in {travel.sym}</span>
+        <Icon n="chevron" sz={11} col={T.ink}/>
+      </div>}
       {/* The top of the stage glows in the colour of the type they drink most, as the story glows in the wine's. */}
       <div style={{background:`radial-gradient(ellipse at 50% -20%, ${_alpha(glow,T.dark?0.42:0.14)}, transparent 70%) ${T.dark?T.bg:C.white}`,flexShrink:0}}>
         <div style={{padding:'14px 20px 14px',paddingRight:'120px',display:'flex',alignItems:'center',gap:12}}>
@@ -433,13 +440,6 @@ function HomeScreen({nav, showPro, isTablet}){
         </div>
         <WineChatWidget wines={allWines} nav={nav} showPro={showPro}/>
       </div>
-
-      {travel&&(
-        <div onClick={()=>nav('account')} style={{background:C.cr,padding:'6px 20px',display:'flex',alignItems:'center',justifyContent:'center',gap:6,cursor:'pointer',flexShrink:0}}>
-          <Icon n="compass" sz={12} col="#fff"/>
-          <span style={{fontSize:12,fontWeight:600,color:'#fff',fontFamily:C.P}}>Travel Mode On · {travel.country}</span>
-        </div>
-      )}
 
       {/* Cards scroll up under the Vinny bar and fade into the header rather than being cut off
           at a hard edge. */}

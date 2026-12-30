@@ -635,13 +635,17 @@ function WineDNAScreen({nav,back,showPro}){
     const p=WineDNA.profile(tp.key,allWines,tp.label);
     const pct=allWines.length?Math.round(p.wines.length/allWines.length*100):0;
     const topNotes=_topNotes(p.wines,14);
-    const explore=ExploreNext.suggest(tp.key,allWines,tp.label);
     const topWines=[...p.scored].sort((a,b)=>b.rating-a.rating).slice(0,3);
-    const knows=TasteMatch.calibration(tp.key,allWines);
-    return{...tp,...p,col:T.lift(tp.col),pct,topNotes,noteClusters:_clusterNotes(topNotes),explore,topWines,knows};
+    const s={...tp,...p,col:T.lift(tp.col),pct,topNotes,noteClusters:_clusterNotes(topNotes),topWines};
+    // The two slow ones wait until their type is the one on screen.
+    const later=(k,f)=>Object.defineProperty(s,k,{configurable:true,enumerable:true,get(){ const v=f(); Object.defineProperty(s,k,{value:v,enumerable:true}); return v; }});
+    later('explore',()=>ExploreNext.suggest(tp.key,allWines,tp.label)); later('knows',()=>TasteMatch.calibration(tp.key,allWines));
+    return s;
   }),[sig]);
 
   const t=typeStats[typeIdx];
+  // The other types' slow parts, one at a time once this one is up, so moving to them doesn't wait.
+  React.useEffect(()=>{ const todo=typeStats.filter(x=>x!==t&&x.wines.length); let id=0; const step=()=>{ const x=todo.shift(); if(!x) return; try{ x.explore; x.knows; }catch(e){} id=setTimeout(step,150); }; id=setTimeout(step,900); return()=>clearTimeout(id); },[typeStats]);
   const visibleIdxs=typeStats.reduce((arr,ts,i)=>{ if(i<4||ts.wines.length>0) arr.push(i); return arr; },[]);
   // A type with no wines yet opens like any other: its tab says what to scan (as swiping there does).
   function pickType(i){ setTypeIdx(i); }

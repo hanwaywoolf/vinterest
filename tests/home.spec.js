@@ -105,10 +105,11 @@ test('Home is what next: Up next, Written for you, recent scans, WineDNA, knowle
   expect(errors).toEqual([]);
 });
 
-test('Home takes you straight there: a type row opens that tab, the script row opens Scripts', async ({ context, page }) => {
+test('Home takes you straight there: a type picked on the WineDNA panel opens that tab, the script row opens Scripts', async ({ context, page }) => {
   await demo(context, page, [], { vinterest_dna_collapsed_v1: JSON.stringify({ scripts: true }) });
   await page.goto(`${BASE}/?demo=1#home`);
-  await root(page).getByText('Rosé', { exact: true }).click();
+  await page.getByLabel('Your Rosé WineDNA').click();
+  await page.getByTestId('home-taste').click({ position: { x: 60, y: 60 } });
   await expect(root(page).getByText('Rosé', { exact: true }).first()).toHaveCSS('font-weight', '500');
 
   await page.goto(`${BASE}/?demo=1#home`);
@@ -231,7 +232,7 @@ test('Home is a path: a sentence, where they stand, numbered steps to the next l
   await expect(root(page)).toContainText(/How was it|Rate/);
 });
 
-test('Home\'s WineDNA turns through every type with enough ratings, a tick holds one, and last month\'s report is there until opened', async ({ page, context }) => {
+test('Home\'s WineDNA turns through every type they have, a tick holds one, and last month\'s report is there until opened', async ({ page, context }) => {
   await makeDeterministic(page);
   await stubNetwork(context, { motion: 'real' });
   await page.goto(`${BASE}/logo.png`); // the page's own clock, which the test pins
@@ -242,7 +243,7 @@ test('Home\'s WineDNA turns through every type with enough ratings, a tick holds
   await page.goto(`${BASE}/#home`);
   const on = page.locator('[data-testid="home-taste-type"][data-on]');
   await expect(on).toHaveAttribute('data-type', 'red');
-  await expect(page.getByTestId('home-taste-type')).toHaveCount(2); // one rated sparkling isn't a WineDNA to turn to; it stays a row
+  await expect(page.getByTestId('home-taste-type')).toHaveCount(3); // the one sparkling too: every type with a tab on WineDNA
   const h = (await page.getByTestId('home-taste').boundingBox()).height;
   await expect(on).toHaveAttribute('data-type', 'white', { timeout: 9000 }); // turns by itself
   await expect(root(page)).toContainText('Your white sommelier script');

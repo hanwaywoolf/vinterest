@@ -10,7 +10,18 @@ const _SIG_GRAIN = "url(\"data:image/svg+xml;utf8," + encodeURIComponent('<svg x
    has to be see-through for it; it takes no touches. `full` covers the whole screen (the hello). */
 function SignatureStage({ full, sig }){
   const s = sig || Signature.mine();
-  return <div aria-hidden="true" data-testid="signature-stage" style={{position:'absolute',left:0,right:0,top:0,height:full?'100%':'64%',pointerEvents:'none',zIndex:full?0:40,mixBlendMode:full?'normal':'screen',
+  return full ? <_StageFull s={s}/> : <_StageOver s={s}/>;
+}
+/* Over a screen the stage is one picture (colours, grain and the fade to nothing, drawn once): laid on as live layers,
+   a mask and a second blend for the grain, the phone redid all of them for every frame that moved under it. */
+function _StageOver({ s }){
+  const ref = React.useRef(null), key = JSON.stringify(s);
+  React.useLayoutEffect(()=>{ const c = ref.current; if (!c) return; const draw = ()=>{ const w = Math.round(c.clientWidth), h = Math.round(c.clientHeight); if (w && h && (c.width !== w || c.height !== h || c.dataset.k !== key)) { c.width = w; c.height = h; c.dataset.k = key; Signature.paint(c.getContext('2d'), w, h, s); } };
+    draw(); if (typeof ResizeObserver === 'undefined') return; const ro = new ResizeObserver(draw); ro.observe(c); return ()=>ro.disconnect(); }, [key]);
+  return <canvas ref={ref} aria-hidden="true" data-testid="signature-stage" style={{position:'absolute',left:0,top:0,width:'100%',height:'64%',pointerEvents:'none',zIndex:40,mixBlendMode:'screen'}}/>;
+}
+function _StageFull({ s }){
+  return <div aria-hidden="true" data-testid="signature-stage" style={{position:'absolute',left:0,right:0,top:0,height:'100%',pointerEvents:'none',zIndex:0,
     WebkitMaskImage:'linear-gradient(to bottom, #000 0%, #000 46%, transparent 100%)',maskImage:'linear-gradient(to bottom, #000 0%, #000 46%, transparent 100%)'}}>
     <div style={{position:'absolute',inset:0,background:Signature.css(s)}}/>
     <div style={{position:'absolute',inset:0,backgroundImage:_SIG_GRAIN,mixBlendMode:'overlay',opacity:0.5}}/>
@@ -64,18 +75,18 @@ function HelloScreen({ facts, onGo, onShare }){
       <div style={{fontSize:'104px',lineHeight:0.95,fontWeight:500,letterSpacing:'-0.06em'}}>again.</div>
     </div>}
     <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',padding:'calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 26px)',boxSizing:'border-box'}}>
-      <div className={a('sg-e0')} style={{...cap,display:'flex',justifyContent:'space-between',gap:12}}><span>Hello again</span><span>Your taste in {facts.label}</span></div>
+      <div className={a('sg-e0')} style={{...cap,display:'flex',justifyContent:'space-between',gap:12}}><span>Hello again</span><span>{facts.cap||`Your taste in ${facts.label}`}</span></div>
       <div style={{flex:1,minHeight:24}}/>
       <h1 data-testid="hello-title" className={a('sg-e1')} style={{margin:0,fontSize:long?'54px':'66px',lineHeight:1,fontWeight:200,letterSpacing:'-0.05em'}}>
         {words.length===2?<React.Fragment><span style={{display:'block'}}>{words[0]} &amp;</span><span style={{display:'block',fontWeight:500}}>{words[1]}.</span></React.Fragment>:<span style={{fontWeight:500}}>{facts.title}.</span>}
       </h1>
       <p data-testid="hello-line" className={a('sg-e2')} style={{margin:'18px 0 0',fontSize:18,lineHeight:1.42,fontWeight:300,maxWidth:330}}>{facts.line}</p>
-      <div style={{marginTop:30,display:'grid',gridTemplateColumns:'repeat(3, minmax(0, 1fr))',gap:12,borderTop:`1px solid ${rule}`,paddingTop:16}}>
+      {facts.figures.length>0&&<div style={{marginTop:30,display:'grid',gridTemplateColumns:'repeat(3, minmax(0, 1fr))',gap:12,borderTop:`1px solid ${rule}`,paddingTop:16}}>
         {facts.figures.map((f,i)=><div key={i} data-testid="hello-figure" className={a('sg-f'+i)}>
           <div style={{fontSize:'52px',lineHeight:1,fontWeight:200,letterSpacing:'-0.05em'}}>{f.n}</div>
           <div style={{...cap,marginTop:8,lineHeight:1.5}}>{f.label}</div>
         </div>)}
-      </div>
+      </div>}
       <div className={a('sg-cta')} style={{marginTop:34,display:'flex',gap:10}}>
         <div role="button" data-testid="hello-go" onClick={e=>{ e.stopPropagation(); onGo(); }} style={{flex:onShare?1.5:1,height:56,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${go}`,color:goInk,fontSize:'13px',fontWeight:500,letterSpacing:'0.16em',cursor:'pointer',boxSizing:'border-box'}}>LET'S GO</div>
         {onShare&&<div role="button" data-testid="hello-share" onClick={e=>{ e.stopPropagation(); onShare(); }} style={{flex:1,height:56,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${share}`,color:fg,fontSize:'13px',fontWeight:400,letterSpacing:'0.16em',cursor:'pointer',boxSizing:'border-box'}}>SHARE IT</div>}

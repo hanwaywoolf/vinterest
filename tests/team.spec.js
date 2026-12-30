@@ -764,6 +764,21 @@ test('the demo seeds staff at different stages of training', async ({ context, p
   }
 });
 
+// Two people added in the same millisecond with the same random part once shared an id, and the second replaced the first:
+// a demo opened without its buyer.
+test('two people added at the same moment are always two people', async ({ context, page }) => {
+  await stubNetwork(context);
+  await page.goto(`${BASE}/team/?seed=sample`);
+  await expect(page.getByTestId('team-state')).toBeVisible();
+  const r = await page.evaluate(() => {
+    const now = Date.now, rnd = Math.random, at = Date.now(), before = TeamLearn.people().length;
+    Date.now = () => at; Math.random = () => 0.5;
+    try { const ids = ['Ana', 'Ben', 'Cal'].map((n) => TeamLearn.addPerson(n, 'server')); return { ids: new Set(ids).size, added: TeamLearn.people().length - before }; }
+    finally { Date.now = now; Math.random = rnd; }
+  });
+  expect(r).toEqual({ ids: 3, added: 3 });
+});
+
 // A laptop that opened the demo before its training was written holds a stale Larkspur; the next
 // build's ?seed=demo replaces it, while a reload of the same build keeps what's there.
 test('?seed=demo replaces a Larkspur from an older build and keeps one from this build', async ({ context, page }) => {

@@ -159,3 +159,30 @@ test('a name saved with its year in it shows without the year; the year stays on
   ]);
   expect(names).toEqual(['Miloš Plavac', 'Château Example 1855 Grand Cru', 'Cuvée Réserve', 'Mâcon-Lugny', '2016']);
 });
+
+test('a long history: the first rows are drawn at once, the rest as the list is scrolled, and none is lost', async ({ context, page }) => {
+  await stubNetwork(context);
+  await page.goto('http://localhost:4173/logo.png');
+  await page.evaluate(() => { localStorage.setItem('vinterest_onboarded', '1'); localStorage.setItem('vinterest_wines', JSON.stringify(Array.from({ length: 95 }, (_, i) => ({ name: 'Bottle ' + String.fromCharCode(65 + (i % 26)) + 'qzx' + i, producer: 'House ' + i, vintage: 2018, type: 'red', region: 'Rioja', country: 'Spain', grapes: ['Tempranillo'], rating: 90, scanned_at: new Date(Date.now() - i * 864e5).toISOString() })))); });
+  await page.goto('http://localhost:4173/#mywines');
+  await expect(page.locator('.mw-row')).toHaveCount(30);
+  await expect.poll(async () => { await page.getByTestId('mw-scroll').evaluate((e) => { e.scrollTop = e.scrollHeight; }); return page.locator('.mw-row').count(); }).toBe(95);
+});
+
+test('the history is read once until it changes, and what a caller does to its copy stays its own', async ({ context, page }) => {
+  await stubNetwork(context);
+  await page.goto('http://localhost:4173/?demo=1#home');
+  await page.waitForFunction(() => typeof WineHistory !== 'undefined');
+  const r = await page.evaluate(() => {
+    WineHistory.save([{ name: 'Alto', vintage: 2018, type: 'red', rating: 90 }]);
+    const a = WineHistory.getAll(); a[0].rating = 10; const kept = WineHistory.getAll()[0].rating;
+    localStorage.setItem(WineHistory.KEY, JSON.stringify([{ name: 'Alto', vintage: 2018, type: 'red', rating: 77 }])); const changed = WineHistory.getAll()[0].rating;
+    const p1 = WineDNA.profile('red', WineHistory.getAll(), 'Reds'), p2 = WineDNA.profile('red', WineHistory.getAll(), 'Reds');
+    WineHistory.save([{ name: 'Alto', vintage: 2018, type: 'red', rating: 95 }]); const p3 = WineDNA.profile('red', WineHistory.getAll(), 'Reds');
+    // A copy someone changed is worked out afresh, and so is everything once a heart is added (stored apart from the wines).
+    const mine = WineHistory.getAll(); mine[0].rating = 60; const edited = WineDNA.profile('red', mine, 'Reds').scored[0].rating;
+    const q1 = WineDNA.profile('red', WineHistory.getAll(), 'Reds'); Favorites.toggle(WineHistory.getAll()[0]); const q2 = WineDNA.profile('red', WineHistory.getAll(), 'Reds');
+    return [kept, changed, p1 === p2, p3.scored[0].rating, WineDNA.profile('red', [], 'Reds').wines.length, edited, q1 === q2];
+  });
+  expect(r).toEqual([90, 77, true, 95, 0, 60, false]);
+});

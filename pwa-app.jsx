@@ -96,6 +96,10 @@ function App(){
   // A new phone starts in onboarding with 0 XP; signing in or restoring a file there brings their
   // XP down before Home opens, so read it again whenever the screen changes.
   React.useEffect(()=>{ setXpBadge(XPSystem.get()); },[screen]);
+  // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
+  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.helloFacts(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
+  React.useEffect(()=>{ const t=setTimeout(()=>{ try{ Courses.warm(); }catch(e){} },4000); return()=>clearTimeout(t); },[]); // Learn's course questions, made in the gaps
+  const closeHello=()=>{ Signature.markWelcomed(); setHello(null); };
   // How much detail screens show (DetailLevel): checked on calm screens, a moment's wait after
   // arriving, so a rise from a quiz or a scan is told on Home, Learn or another tab.
   const [whatsNew,setWhatsNew]=React.useState(null); // WhatsNewSheet's items while it's up
@@ -105,15 +109,12 @@ function App(){
       // What's new in this version (WhatsNew): once, on the first calm screen after an update.
       try{ if(!whatsNew&&!hello){ const items=WhatsNew.items(); if(items.length) setWhatsNew(items); } }catch(e){} },400);
     return()=>clearTimeout(t);
-  },[screen]);
-  // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
-  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.hello(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
-  const closeHello=()=>setHello(null);
+  },[screen,!!hello]); // and once the hello is closed, so what's new follows it on the same screen
   // The time away runs from when they left, and is checked again on coming back to an app that never closed.
   const calmRef=React.useRef(false); calmRef.current=MOMENT_SCREENS.includes(screen);
   React.useEffect(()=>{
     const seen=()=>{ try{
-      if(document.visibilityState==='visible'&&calmRef.current&&Settings.onboarded()&&Signature.helloDue(Date.now(),true)) setHello(Signature.hello());
+      if(document.visibilityState==='visible'&&calmRef.current&&Settings.onboarded()&&Signature.helloDue(Date.now(),true)) setHello(Signature.helloFacts());
       Signature.noteOpen(); }catch(e){} };
     document.addEventListener('visibilitychange',seen); return()=>document.removeEventListener('visibilitychange',seen);
   },[]);
@@ -146,13 +147,13 @@ function App(){
   // dark screen shows a white bar beneath it.
   const stripRef=React.useRef(null);
   React.useEffect(()=>{
-    let raf=0;
+    let raf=0, wait=0, lastBg='';
     const sync=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{
       const at=y=>{ let el=document.elementFromPoint(window.innerWidth/2,y);
         for(;el&&el!==document.documentElement;el=el.parentElement){ const b=getComputedStyle(el).backgroundColor; if(b&&b!=='transparent'&&!/,\s*0\)$/.test(b)) return b; }
         return ''; };
       const c=at(window.innerHeight-2);
-      if(c){ document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
+      if(c&&c!==lastBg){ lastBg=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
       // In the apps the page runs edge to edge (Android 16 enforces it, and setting the status bar's own
       // colour no longer works there), so the strip behind the clock is the shell's top padding. It's
       // brand crimson, as Chrome draws the web app's bar from its theme-color, never the shell's light
@@ -163,10 +164,13 @@ function App(){
         Platform.statusBar(hex,(0.299*r+0.587*g+0.114*b)<128); }
     }); };
     sync(); const t=setTimeout(sync,350);
-    const mo=new MutationObserver(sync); const root=document.getElementById('root');
+    // A redraw is looked at once it has settled, never per change: Home's typed headline changes the page every few
+    // milliseconds, and sampling the screen on each one was work on every frame (Carey, 30 Dec 2026: taps lagged).
+    const soon=()=>{ if(wait) return; wait=setTimeout(()=>{ wait=0; sync(); },300); };
+    const mo=new MutationObserver(soon); const root=document.getElementById('root');
     if(root) mo.observe(root,{childList:true,subtree:true});
     window.addEventListener('resize',sync);
-    return()=>{ clearTimeout(t); cancelAnimationFrame(raf); mo.disconnect(); window.removeEventListener('resize',sync); };
+    return()=>{ clearTimeout(t); clearTimeout(wait); cancelAnimationFrame(raf); mo.disconnect(); window.removeEventListener('resize',sync); };
   },[screen]);
 
   const [dataGen,setDataGen]=React.useState(0);
@@ -239,7 +243,7 @@ function App(){
       {sigStage&&<SignatureStage/>}
       {hello&&MOMENT_SCREENS.includes(screen)&&<HelloScreen facts={hello} onGo={closeHello} onShare={Wrapped.ready()?()=>{ closeHello(); nav('wrapped'); }:null}/>}
       {whatsNew&&MOMENT_SCREENS.includes(screen)&&<WhatsNewSheet items={whatsNew} version={WhatsNew.installed()} onOpen={openFromWhatsNew} onClose={closeWhatsNew}/>}
-      {screen==='home'&&<NoticeBell nav={nav} dark={darkChrome}/>}
+      {screen==='home'&&<NoticeBell nav={nav} dark={darkChrome} drop={Regional.travel()?TRAVEL_BAR:0}/>}
       {showXpBadge&&(
         <div onClick={()=>setShowXpOverlay(true)} style={{position:'absolute',top:'calc(env(safe-area-inset-top) + 15px)',right:14,zIndex:200,display:'flex',alignItems:'center',gap:5,padding:'5px 11px',borderRadius:20,background:darkChrome?'rgba(255,255,255,0.08)':C.crSoft,border:`1px solid ${darkChrome?'rgba(255,255,255,0.16)':C.crDim}`,cursor:'pointer',boxShadow:'0 1px 8px rgba(0,0,0,0.08)',pointerEvents:'auto'}}>
           <Icon n={XPSystem.iconFor(XPSystem.getLevel(xpBadge.total))} sz={16} col={darkChrome?'#E05A74':C.cr}/>

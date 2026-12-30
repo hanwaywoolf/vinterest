@@ -37,6 +37,8 @@ const Platform = {
   statusBar(color,dark){
     if(!this.native()) return;
     const SB=(window.VinterestNative||{}).StatusBar; if(!SB) return;
+    // Only when it changes: each is a call across to the phone, and this is asked after every redraw.
+    const k=(color||'')+'|'+(dark?1:0); if(k===this._bar) return; this._bar=k;
     try{ SB.setStyle({style:dark?'DARK':'LIGHT'}); }catch(e){}
     try{ if(color) SB.setBackgroundColor({color}); }catch(e){}
   },
@@ -66,8 +68,10 @@ const Platform = {
      Review), in the apps only. The store decides whether it actually shows (Apple: three times a year at
      most), so nothing can be told from the answer; ReviewAsk (pwa-userdata.js) decides when to ask. */
   // A tick from the phone (@capacitor/haptics, the apps only): light, good (saved, right) or bad (a miss).
+  // iPhone only: iOS follows the phone's own System Haptics setting, but on Android the plugin drives the motor itself,
+  // so it buzzed with vibration turned off (Carey, 30 Dec 2026).
   haptic(kind){
-    if(!this.native()) return;
+    if(!this.native()||this.name()!=='ios') return;
     const H=window.VinterestNative&&window.VinterestNative.Haptics; if(!H) return;
     try{ if(kind==='good'||kind==='bad') H.notification({type:kind==='good'?'SUCCESS':'WARNING'}).catch(()=>{}); else H.impact({style:'LIGHT'}).catch(()=>{}); }catch(e){}
   },

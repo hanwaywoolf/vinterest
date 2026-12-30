@@ -3,12 +3,12 @@
    read once opened. Nothing here is a reminder to scan unless it's been a while. */
 
 /* The bell in Home's header, with the unread count. */
-function NoticeBell({nav,dark}){
+function NoticeBell({nav,dark,drop=0}){ // drop: how far Home's header starts down, under the travel line
   const [n,setN]=React.useState(()=>Notices.unread());
   React.useEffect(()=>{ const h=()=>setN(Notices.unread()); window.addEventListener('vinterest:notices',h); window.addEventListener('vinterest:sync',h); return()=>{ window.removeEventListener('vinterest:notices',h); window.removeEventListener('vinterest:sync',h); }; },[]);
   const col=dark?'#fff':C.ink;
   return <div role="button" aria-label={`Notifications${n?`, ${n} unread`:''}`} data-testid="notice-bell" onClick={()=>nav('notices')}
-    style={{position:'absolute',top:'calc(env(safe-area-inset-top) + 13px)',right:14,zIndex:200,width:38,height:38,borderRadius:19,background:dark?'rgba(255,255,255,0.08)':C.crSoft,border:`1px solid ${dark?'rgba(255,255,255,0.16)':C.crDim}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',pointerEvents:'auto'}}>
+    style={{position:'absolute',top:`calc(env(safe-area-inset-top) + ${13+drop}px)`,right:14,zIndex:200,width:38,height:38,borderRadius:19,background:dark?'rgba(255,255,255,0.08)':C.crSoft,border:`1px solid ${dark?'rgba(255,255,255,0.16)':C.crDim}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',pointerEvents:'auto'}}>
     <Icon n="bell" sz={18} col={col}/>
     {n>0&&<span data-testid="notice-count" style={{position:'absolute',top:-4,right:-4,width:n>9?24:18,height:n>9?24:18,padding:0,borderRadius:n>9?12:9,background:dark?'#E05A74':C.cr,color:'#fff',fontSize:'11px',fontWeight:700,fontFamily:C.P,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',border:`2px solid ${dark?'#0E0E10':C.white}`}}>{n>9?'9+':n}</span>}
   </div>;
