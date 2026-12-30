@@ -1351,7 +1351,7 @@ function SwipeDeck({deck,ctx,idx,setIdx,go}){ const T=useTheme();
     else place(s.el,0,0,true);
   }
 
-  return <div className="sc-swipe" style={{flex:1,display:'flex',flexDirection:'column',padding:'0 0 14px',minHeight:0}}>
+  return <div className="sc-swipe" data-testid="deck" style={{flex:1,display:'flex',flexDirection:'column',padding:'0 0 calc(14px + env(safe-area-inset-bottom, 0px))',minHeight:0}}>{/* clear of the phone's gesture bar, which sat across the Next button's outline */}
     <div style={{position:'relative',flex:1,minHeight:0}}>
       {deck.map((c,i)=>{
         if(i<idx||i>idx+2) return null;
