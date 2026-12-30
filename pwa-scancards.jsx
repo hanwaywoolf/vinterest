@@ -1012,12 +1012,16 @@ function RatingDial({min,max=100,value,unset=false,onChange,col=C.cr,label='Rati
   // A tap lands the rating where the finger is; a drag then turns the dial by how far the finger
   // has gone round since, never by where it is: the angle is unwrapped, so passing the gap at the
   // bottom doesn't flip 100 to 50, and a finger near the centre (where a few pixels are a big angle)
-  // doesn't send it anywhere. A touch on the centre text starts a turn without landing first.
-  const DEAD=22;
-  function down(e){ if(e.button>0) return; e.stopPropagation(); try{ ref.current.setPointerCapture(e.pointerId); }catch(err){}
+  // doesn't send it anywhere. Only a touch on the arc itself starts it (within BAND of the line): anywhere else in
+  // its box, the middle and the corners, is the page's to scroll, since a finger passing over the dial on its way down
+  // the page once set a rating (Carey, 30 Dec 2026). The arc alone refuses the browser's panning (the path below).
+  const DEAD=22, BAND=26;
+  function down(e){ if(e.button>0) return;
     const p=polar(e.clientX,e.clientY);
+    if(Math.abs(p.dist-r)>BAND) return;
+    e.stopPropagation(); try{ ref.current.setPointerCapture(e.pointerId); }catch(err){}
     let start=unset?min:clamp(value);
-    if(p.dist>=DEAD){ let d=p.deg; if(d>135) d=d>157.5?A0:135; if(d<A0) d=d<-157.5?135:A0; start=degToVal(d); onChange(Math.round(start)); }
+    { let d=p.deg; if(d>135) d=d>157.5?A0:135; if(d<A0) d=d<-157.5?135:A0; start=degToVal(d); onChange(Math.round(start)); }
     drag.current={id:e.pointerId,last:p.deg,val:start};
   }
   function move(e){ const d=drag.current; if(!d||d.id!==e.pointerId) return; e.stopPropagation();
@@ -1040,7 +1044,7 @@ function RatingDial({min,max=100,value,unset=false,onChange,col=C.cr,label='Rati
   const x0=stops[0][0], x1=stops[stops.length-1][0];
   return <div ref={ref} role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={unset?undefined:value} aria-valuetext={unset?'Not rated yet':`${value}, ${lab}`} data-noswipe
     onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}
-    style={{position:'relative',width:size,height:size*0.9,margin:'0 auto',touchAction:'none',cursor:'pointer',userSelect:'none',WebkitUserSelect:'none',WebkitTapHighlightColor:'transparent'}}>
+    style={{position:'relative',width:size,height:size*0.9,margin:'0 auto',touchAction:'pan-y',userSelect:'none',WebkitUserSelect:'none',WebkitTapHighlightColor:'transparent'}}>
     <svg viewBox={`0 0 ${S} ${S*0.9}`} width={size} height={size*0.9} aria-hidden="true" style={{display:'block',overflow:'visible'}}>
       <defs><linearGradient id={gid} gradientUnits="userSpaceOnUse" x1={x0} y1="0" x2={x1} y2="0">
         {stops.map(([x,c],i)=><stop key={i} offset={((x-x0)/(x1-x0)).toFixed(3)} stopColor={c}/>)}
@@ -1049,12 +1053,13 @@ function RatingDial({min,max=100,value,unset=false,onChange,col=C.cr,label='Rati
       {!unset&&frac>0&&<path d={arc(A0,deg)} fill="none" stroke={`url(#${gid})`} strokeWidth="8" strokeLinecap="round"/>}
       {[80,90].map(p=>{ const a=A0+(p-min)/(max-min)*SWEEP, [x0,y0]=pt(a,r+8), [x1,y1]=pt(a,r+12);
         return <line key={p} x1={x0} y1={y0} x2={x1} y2={y1} stroke={T.mid} strokeOpacity="0.6" strokeWidth="1.5" strokeLinecap="round"/>; })}
+      <path d={arc(A0,135)} fill="none" stroke="#000" strokeOpacity="0" strokeWidth={BAND*2} strokeLinecap="round" pointerEvents="stroke" style={{touchAction:'none',cursor:'pointer'}}/>
       <circle cx={kx} cy={ky} r="9" fill={bandCol} stroke={T.card} strokeWidth="3" style={{filter:'drop-shadow(0 1px 3px rgba(0,0,0,0.35))'}}/>
     </svg>
     {/* The rating sits on the arc's centre (cy of the 200×180 drawing). */}
     <div style={{position:'absolute',left:0,right:0,top:`${(cy/(S*0.9))*100}%`,transform:'translateY(-50%)',textAlign:'center',pointerEvents:'none',fontFamily:C.P}}>
       {unset
-        ?<div style={{fontSize:'14px',fontWeight:600,color:T.mid,lineHeight:1.3,padding:'0 56px'}}>Turn the dial or tap a rating</div>
+        ?<div style={{fontSize:'14px',fontWeight:600,color:T.mid,lineHeight:1.3,padding:'0 56px'}}>Turn the dial or tap a rating above</div>
         :<><div style={{fontSize:'58px',fontWeight:800,color:bandCol,lineHeight:1,letterSpacing:'-0.03em'}}>{value}</div>
           <div style={{fontSize:'12px',fontWeight:700,color:T.mid,marginTop:6,letterSpacing:'0.1em',textTransform:'uppercase'}}>{lab}</div></>}
     </div>
@@ -1346,7 +1351,7 @@ function SwipeDeck({deck,ctx,idx,setIdx,go}){ const T=useTheme();
     else place(s.el,0,0,true);
   }
 
-  return <div className="sc-swipe" style={{flex:1,display:'flex',flexDirection:'column',padding:'0 0 14px',minHeight:0}}>
+  return <div className="sc-swipe" data-testid="deck" style={{flex:1,display:'flex',flexDirection:'column',padding:'0 0 calc(14px + env(safe-area-inset-bottom, 0px))',minHeight:0}}>{/* clear of the phone's gesture bar, which sat across the Next button's outline */}
     <div style={{position:'relative',flex:1,minHeight:0}}>
       {deck.map((c,i)=>{
         if(i<idx||i>idx+2) return null;

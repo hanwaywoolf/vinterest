@@ -182,6 +182,11 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
   const matchPct=match?match.pct:null;
   const [userRating,setUserRating]=React.useState(existingRating);
   const [showRatingUI,setShowRatingUI]=React.useState(existingRating===0);
+  // The hero's "Rate it" (or "Tap to change") shows the rating and brings it into view: on an unrated wine it was already
+  // showing further down, so the tap seemed to do nothing (Carey, 30 Dec 2026).
+  const rateRef=React.useRef(null), [rateJump,setRateJump]=React.useState(0);
+  const toRate=()=>{ setShowRatingUI(true); setSaved(false); setRateJump(n=>n+1); };
+  React.useEffect(()=>{ if(rateJump&&rateRef.current) rateRef.current.scrollIntoView({block:'start',behavior:Motion.on()?'smooth':'auto'}); },[rateJump]);
   const [saved,setSaved]=React.useState(existingRating>0);
   const [sliderAnimated,setSliderAnimated]=React.useState(false);
   React.useEffect(()=>{const t=setTimeout(()=>setSliderAnimated(true),80);return()=>clearTimeout(t);},[]);
@@ -291,7 +296,7 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
         const sub={fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35};
         return(
           <div style={{display:'flex'}}>
-            <div role="button" tabIndex={0} data-testid="wine-hero-rating" onClick={()=>{setShowRatingUI(true);setSaved(false);}} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setShowRatingUI(true); setSaved(false); } }}
+            <div role="button" tabIndex={0} data-testid="wine-hero-rating" onClick={toRate} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toRate(); } }}
               style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',gap:8,padding:'16px 10px 14px',cursor:'pointer'}}>
               {userRating>0?<RatingDot n={userRating} size={R}/>
                 :<div aria-hidden="true" style={{width:R,height:R,borderRadius:R/2,border:`1.5px dashed ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,color:T.mid,fontSize:'26px',fontFamily:C.P,fontWeight:300}}>+</div>}
@@ -323,7 +328,7 @@ function DetailMerged({wine,nav,showPro,existingRating=0,match}){ const T=useThe
       {/* Rating UI */}
       {showRatingUI&&(
         <Flat>
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P,marginBottom:12}}>Rate This Wine</div>
+          <div ref={rateRef} data-testid="wine-rate" style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P,marginBottom:12,scrollMarginTop:12}}>Rate This Wine</div>
           <div style={{display:'flex',gap:5,marginBottom:12}}>
             {ParkerScale.PRESETS.map(p=>(
               <div key={p} onClick={()=>handlePreset(p)} style={{flex:1,padding:'7px 2px',borderRadius:9,border:`1.5px solid ${userRating===p?tc:T.line}`,background:userRating===p?tc:'transparent',textAlign:'center',cursor:'pointer',transition:'all .15s'}}>

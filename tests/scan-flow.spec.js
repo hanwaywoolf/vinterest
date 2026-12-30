@@ -383,6 +383,10 @@ test('the deck: sliders move sliders, a flick turns the card, and it ends on rat
   // The tasting card: play Blind Call; dragging a slider changes the slider, not the card.
   await page.locator('#root div[style*="scaleX(-1)"]').click();
   await expect(root).toContainText('7 / 9');
+  // The Next button stays clear of the phone's gesture bar.
+  { const cdp = await context.newCDPSession(page); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 30, bottomMax: 30 } });
+    await expect.poll(async () => { const b = await page.getByLabel('Next card').boundingBox(); return page.viewportSize().height - (b.y + b.height); }).toBeGreaterThanOrEqual(30);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: {} }); }
   await root.getByText('Tasting it now? Play Blind Call').click();
   const slider = root.getByRole('slider').first();
   const s = await slider.boundingBox();
