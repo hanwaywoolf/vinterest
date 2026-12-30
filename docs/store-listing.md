@@ -69,7 +69,7 @@ sentences saying "charged to your Google Play account" and "Manage or cancel in 
 
 ## What's new in 2.0.0
 
-Both stores (Google Play allows 500 characters; this is 511), in the order the app's own announcement shows them:
+Both stores (Google Play allows 500 characters; this is 498), in the order the app's own announcement shows them:
 
     Vinterest 2.0 has a whole new look, in colours taken from the wines you choose.
 
@@ -78,7 +78,7 @@ Both stores (Google Play allows 500 characters; this is 511), in the order the a
     - Your cellar: count the bottles at home, see which to open first, and find one for dinner.
     - Country courses: twelve wine countries, a chapter a region. Pro adds exams with a certificate.
     - Better matching: the same match from a label, a shelf or a wine list.
-    - 19 more grapes and 8 more regions in the guide.
+    - 19 more grapes and 8 more regions.
 
 ## Before pasting
 
