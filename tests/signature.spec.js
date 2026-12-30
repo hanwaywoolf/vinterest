@@ -252,18 +252,20 @@ test('a white control goes hollow, a white shape stays filled', async ({ context
   expect(out).toEqual(['transparent', 'transparent', '#FFFFFF']);
 });
 
-test('the first open of 2.0.0 plays the splash for everyone who had the app, then what is new, and never again', async ({ context, page }) => {
+test('the first open of 2.0.0 opens on the tour of what is new, not the hello, and never again', async ({ context, page }) => {
   await user(context, page, { extra: { vinterest_welcome_seen: '1.11.8', vinterest_last_open: String(Date.parse('2026-06-15T11:59:00Z')) } });
   await context.addInitScript(() => { window.VINTEREST_HELLO = 'real'; delete window.VINTEREST_WHATSNEW; });
   await page.goto(`${BASE}/#home`);
-  await expect(page.getByTestId('hello-title')).toContainText('Velvety');
-  await expect(page.getByTestId('whats-new')).toHaveCount(0);
-  await page.getByTestId('hello-go').click();
+  await expect(page.getByTestId('tour-slide')).toContainText('Vinterest 2.0');
   await expect(page.getByTestId('hello')).toHaveCount(0);
-  await expect(page.getByTestId('whats-new')).toContainText('A whole new look');
+  await page.getByTestId('tour-skip').click();
+  await expect(page.getByTestId('whats-new')).toHaveCount(0);
+  await expect(page.getByTestId('hello')).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId('home-headline')).toBeVisible();
+  await page.waitForTimeout(700);
   await expect(page.getByTestId('hello')).toHaveCount(0);
+  await expect(page.getByTestId('whats-new')).toHaveCount(0);
 });
 
 for (const [who, wines, says, figures] of [['two rated wines', WINES.slice(0, 2), 'Rate 1 more and yours take over.', 3], ['no wines at all', [], 'in colours taken from the wines you choose.', 0]]) {

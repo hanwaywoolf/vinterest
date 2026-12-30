@@ -97,7 +97,7 @@ function App(){
   // XP down before Home opens, so read it again whenever the screen changes.
   React.useEffect(()=>{ setXpBadge(XPSystem.get()); },[screen]);
   // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
-  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.helloFacts(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
+  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()){ /* a release with a tour opens on the tour, not the hello (Carey, 30 Dec 2026) */ let tour=null; try{ tour=WhatsNew.tour(); }catch(e){} if(tour) Signature.markWelcomed(); else f=Signature.helloFacts(); } }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
   React.useEffect(()=>{ const t=setTimeout(()=>{ try{ Courses.warm(); }catch(e){} },4000); return()=>clearTimeout(t); },[]); // Learn's course questions, made in the gaps
   const closeHello=()=>{ Signature.markWelcomed(); setHello(null); };
   // How much detail screens show (DetailLevel): checked on calm screens, a moment's wait after

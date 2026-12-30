@@ -1,0 +1,88 @@
+// The pictures in the tour of a big release (WhatsNewTour, data/whats-new.json): the app's real screens for the
+// sample drinker, taken from the built app. Run after `npm run build`: node scripts/tour-shots.mjs [port] [only]
+// It serves dist/ itself unless a port is given. whatsnew/home-before.jpg is the one picture it doesn't take:
+// that is Home as it was before the redesign, built from commit 137786f. No call leaves the machine.
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'whatsnew');
+const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/onboarding-sample.json'), 'utf8'));
+let PORT = Number(process.argv[2]) || 0, server = null;
+const only = process.argv[3] || '';
+if (!PORT) { PORT = 4189; server = spawn('node', [path.join(ROOT, 'scripts/serve.mjs'), 'dist', String(PORT)], { cwd: ROOT, stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 1200)); }
+
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 520, height: 932 }, deviceScaleFactor: 1.5, serviceWorkers: 'block' });
+  await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+  await ctx.route(/\/(claude|podglass|shop-match|config|me)$/, (r) => r.fulfill({ contentType: 'application/json', body: '{"text":""}' }));
+  const page = await ctx.newPage();
+  // Room at the top for the drawn phone's island, as a real phone's status bar takes.
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 50, topMax: 50 } });
+  await page.addInitScript((wines) => {
+    window.VINTEREST_WHATSNEW = 'off'; window.VINTEREST_HELLO = 'off'; window.VINTEREST_MOTION = 'off'; window.VINTEREST_REVEAL = 'off';
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.clear();
+    const stamp = Date.now();
+    localStorage.setItem('vinterest_wines', JSON.stringify(wines.filter((w) => w.rating).map((w, i) => ({ ...w, scanned_at: new Date(stamp - i * 86400000 * 3).toISOString() }))));
+    Object.entries({ vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_currency: 'GBP', vinterest_detail_intro: '1', vinterest_welcome_seen: '2.0.0',
+      vinterest_wineDNA_unlock_seen: '1', vinterest_dna_welcome_seen: '1', vinterest_wrapped_dismissed: String(new Date().getFullYear()) }).forEach(([k, v]) => localStorage.setItem(k, v));
+  }, fixture.user.wines);
+  // The app's own column, without the dark either side of it on a wide window.
+  const shot = async (name) => {
+    const r = await page.evaluate(() => { let e = document.querySelector('#root'); while (e.firstElementChild && e.getBoundingClientRect().width > 450) e = e.firstElementChild; const b = e.getBoundingClientRect(); return { x: Math.round(b.left), w: Math.round(b.width) }; });
+    await page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 70, clip: { x: r.x, y: 0, width: r.w, height: 932 } });
+    console.log(name);
+  };
+  const go = async (hash, before) => { await page.evaluate(([h, b]) => { Entitlement.isPro = () => true; if (b) (0, eval)(b); location.hash = '#home'; setTimeout(() => { location.hash = h; }, 60); }, [hash, before || '']); await page.waitForTimeout(1600); };
+  const want = (k) => !only || only === k;
+  await page.goto(`http://localhost:${PORT}/#home`);
+  await page.waitForTimeout(11000); // Vinny's suggestion has typed and gone
+  if (want('home')) await shot('home-after');
+
+  if (want('cellar')) {
+    await go('#cellar', `(() => { const RACK = { 'Viña Ardanza Reserva': 2, 'Imperial Reserva': 3, 'Viña Tondonia Reserva': 1, 'Châteauneuf-du-Pape La Crau': 2, 'Catena Malbec': 4 };
+      WineHistory.getAll().forEach((w) => { if (RACK[w.name]) Cellar.set(w, RACK[w.name]); });
+      [{ name: 'Barolo Bussia', producer: 'Poderi Aldo Conterno', vintage: 2021, region: 'Barolo', country: 'Italy', type: 'red', grapes: ['Nebbiolo'], body: 0.78, tannins: 0.88, acidity: 0.74, n: 2 },
+       { name: 'Chablis', producer: 'William Fèvre', vintage: 2022, region: 'Chablis', country: 'France', type: 'white', grapes: ['Chardonnay'], body: 0.4, acidity: 0.8, texture: 0.3, n: 2 }]
+        .forEach(({ n, ...w }) => { WineHistory.track({ ...w, sweetness: 0.03, tasting_notes: [], confidence: 'high' }); const x = WineHistory.find(w); if (x) Cellar.set(x, n); }); })()`);
+    await shot('cellar-1');
+    const dinner = page.getByTestId('cellar-dinner');
+    await dinner.scrollIntoViewIfNeeded();
+    await dinner.getByText(/lamb/i).first().click().catch(() => {});
+    await page.waitForTimeout(900);
+    await dinner.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(400);
+    await shot('cellar-2');
+  }
+  if (want('pod')) {
+    // PodGlass needs an account and the server: here the real screen gets this week's episode as already recorded.
+    await go('#podglass', `(() => { const at = (n) => new Date(Date.now() - n * 7 * 864e5), wines = WineHistory.getAll();
+      const eps = [0, 1, 2, 3].map((n) => { const o = PodGlass.outline(wines, at(n)) || PodGlass.outline(wines, new Date()); return o && { period: o.period, title: o.title, summary: o.lines, seconds: [214, 198, 221, 206][n], script: PodGlass.sampleInfo().script, outline: o }; }).filter(Boolean);
+      window.__eps = eps; if (!eps.length) return;
+      PodGlass.card = () => ({ outline: eps[0].outline, need: null, recorded: true, count: eps.length });
+      PodGlass.open = (id) => Promise.resolve({ ...(eps.find((e) => e.period === id) || eps[0]), audio: 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=' });
+      PodGlass.cached = () => eps; PodGlass.plan = () => 'pro'; })()`);
+    await shot('pod-1');
+  }
+  if (want('course')) {
+    await go('#course', `(() => { Courses.chapters('Spain').slice(0, 3).forEach((c, i) => { const qs = Courses.pool('Spain', c.ch); Courses.markRead('Spain', c.ch); qs.slice(0, i < 2 ? qs.length : 2).forEach((q) => QuizMastery.recordAnswer(Courses.setId('Spain', c.ch), q.q, true)); });
+      Handoff.course.set({ country: 'Spain', ch: null }); })()`);
+    await shot('course-1');
+    await go('#course', `Handoff.course.set({ country: 'Spain', ch: 'Rioja' })`);
+    await shot('course-2');
+  }
+  if (want('match')) {
+    await go('#identified', `(() => { const w = ${JSON.stringify(fixture.user.scanned)}; Handoff.openWine({ wine: { ...w, confidence: 'high' }, source: 'camera', tracked: false }); })()`);
+    await page.waitForTimeout(1200);
+    await shot('match-1');
+    const why = page.getByText(/^Why \d+%\?/).first();
+    if (await why.count()) { await why.click(); await page.waitForTimeout(600); await why.evaluate((e) => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(400); await shot('match-2'); }
+  }
+  await ctx.close();
+} finally { await browser.close(); if (server) server.kill(); }
