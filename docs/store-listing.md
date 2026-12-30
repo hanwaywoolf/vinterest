@@ -22,7 +22,7 @@ wine, and shop links never change a match or the order of a list.
 
     scanner,label,sommelier,tasting,rating,journal,red,white,rose,grape,region,learn,pairing,cellar,quiz
 
-**Description** (4,000 max, 3,913 used)
+**Description** (4,000 max, 3,909 used)
 
     The wine app built just for you.
 
@@ -50,7 +50,7 @@ wine, and shop links never change a match or the order of a list.
 
     LISTEN TO PODGLASS: A short episode to listen to. Everyone gets a sample about wine itself; Pro gets a new one every week, made from the bottles you've scanned and rated.
 
-    COUNTRY COURSES: Study a wine country one region at a time, from France and Italy to Argentina and Australia. The first chapter of each is free. Pro adds the rest, and exams with a certificate to share.
+    COUNTRY COURSES: Study a wine country one region at a time, from France and Italy to Chile and Australia. The first chapter of each is free. Pro adds the rest, and exams with a certificate to share.
 
     YOUR MONTH IN WINE: What you drank last month and your bottle of the month. With Pro, what it changed in your taste.
 
