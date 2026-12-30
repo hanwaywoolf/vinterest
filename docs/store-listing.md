@@ -69,15 +69,16 @@ sentences saying "charged to your Google Play account" and "Manage or cancel in 
 
 ## What's new in 2.0.0
 
-Both stores (Google Play allows 500 characters):
+Both stores (Google Play allows 500 characters; this is 511), in the order the app's own announcement shows them:
 
-    Vinterest has a whole new look, in colours taken from the wines you choose.
+    Vinterest 2.0 has a whole new look, in colours taken from the wines you choose.
 
-    Also new:
-    - Your cellar: count the bottles at home, see which to open first, and find one to go with dinner.
-    - PodGlass: a short episode to listen to, and with Pro a new one every week about your own wines.
-    - Country courses, exams with a certificate, and your month in wine.
-    - 19 more grapes and 8 more regions in the guide, from Bierzo to the Bekaa Valley.
+    New in 2.0:
+    - PodGlass: a short episode about wine to listen to. With Pro, a new one every week about your own bottles.
+    - Your cellar: count the bottles at home, see which to open first, and find one for dinner.
+    - Country courses: twelve wine countries, a chapter a region. Pro adds exams with a certificate.
+    - Better matching: the same match from a label, a shelf or a wine list.
+    - 19 more grapes and 8 more regions in the guide.
 
 ## Before pasting
 
