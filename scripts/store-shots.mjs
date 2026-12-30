@@ -179,6 +179,8 @@ async function capture(dev) {
     // Hold the story still for the picture: the progress bar and any running pen strokes stop where they are.
     shots[s.id] = await page.screenshot({ type: 'png' });
   }
+  // The drinker's own Signature background, as the app draws it, for the banners.
+  shots.__sig = await page.evaluate(() => { try { return Signature.css(Signature.mine()); } catch (e) { return ''; } });
   await context.close();
   return shots;
 }
@@ -213,7 +215,8 @@ p{text-wrap:balance;font-size:${dev.sub}px;line-height:1.4;color:rgba(255,255,25
 }
 
 // Apple's creative assets in the store page's own look: the original banner (the logo, the kicker, the
-// headline and its line on the left; WineDNA, the match and Vinny fanned on the right), drawn at 3840 x 1646
+// headline and its line on the left; WineDNA, a shelf's matches and Vinny fanned on the right, all three on the
+// Signature stage, never the scan story's crimson one), drawn at 3840 x 1646
 // and scaled down as one picture until it fits what a phone shows: an iPhone upright shows only about the
 // middle 2470 of the header's 3840, and a search result card about the middle 2168 of its 3840. The background is
 // the app's Signature colours across the whole picture, and each phone is drawn whole in its own bezel. The product page header is 3840 x 1646 PNG, the search
@@ -242,15 +245,13 @@ async function creative(shots) {
     const bez = Math.round(11 * u), gap = Math.round(pw * 0.86), px = Math.round(AW * 0.485);
     const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/fonts/fonts.css"><style>
 html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;font-family:Poppins,sans-serif;color:#fff;background:#0B0708}
-/* The app's Signature stage for a red drinker, across the whole picture: crimson, violet and gold over black, so what
-   shows beyond the safe area on a wide screen is colour and never an empty margin. */
-.stage{position:absolute;inset:0;background:
-  radial-gradient(ellipse 38% 70% at 20% 22%,rgba(196,38,75,.95),transparent 70%),
-  radial-gradient(ellipse 34% 62% at 84% 74%,rgba(104,44,160,.9),transparent 70%),
-  radial-gradient(ellipse 26% 46% at 92% 4%,rgba(214,160,58,.75),transparent 70%),
-  radial-gradient(ellipse 30% 50% at 4% 96%,rgba(104,44,160,.55),transparent 70%),
-  radial-gradient(ellipse 46% 60% at 52% 50%,rgba(139,26,47,.55),transparent 72%),#0B0708}
-.stage:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,7,8,0) 55%,rgba(11,7,8,.55))}
+/* The app's own Signature stage for this drinker (Signature.css: their four colours where the app puts them), across
+   the whole picture, with the violet and gold carried on into the far corners so a wide screen shows colour and
+   never an empty margin. No crimson wash of ours over it. */
+.stage{position:absolute;inset:0;background:${shots.__sig ? shots.__sig + ',' : ''}
+  radial-gradient(40% 46% at 62% 108%,rgba(106,35,130,.8),transparent 100%),
+  radial-gradient(30% 34% at 30% 104%,rgba(247,174,63,.38),transparent 100%),
+  radial-gradient(34% 40% at 54% -6%,rgba(106,35,130,.55),transparent 100%),#0B0708}
 .art{position:absolute;left:${(W - AW) / 2 - Math.round(69 * c.scale)}px;top:${(H - AH) / 2}px;width:${AW}px;height:${AH}px;transform:scale(${c.scale});transform-origin:${c.origin || '50% 50%'}}
 .copy{position:absolute;left:${Math.round(AW * 0.085)}px;top:0;bottom:0;width:${Math.round(AW * 0.375)}px;display:flex;flex-direction:column;justify-content:center}
 .logo{height:${Math.round(50 * u)}px;width:auto;align-self:flex-start;margin-bottom:${Math.round(64 * u)}px;filter:brightness(0) invert(1)}
@@ -266,7 +267,7 @@ p{font-size:${Math.round(36 * u)}px;line-height:1.35;font-weight:300;color:rgba(
 ${process.env.STORE_SAFE ? `.safe{position:absolute;left:${sx}px;top:${sy}px;width:${c.safe.w}px;height:${c.safe.h}px;outline:4px dashed #0f0;z-index:9}` : ''}
 </style></head><body><div class="stage"></div><div class="art">
 <div class="copy"><img class="logo" src="${logo}"><div class="kick">Your taste. Nobody else's.</div><h1>The wine app built just for <b>you</b>.</h1><p>Scan any label and know if you'll love it, from your own ratings.</p><div class="rule"></div></div>
-${phone('dna', px, Math.round(96 * u), -7, 1, 'rgba(196,38,75,.45)')}${phone('vinny', px + 2 * gap, Math.round(96 * u), 7, 1, 'rgba(104,44,160,.5)')}${phone('match', px + gap, Math.round(60 * u), 0, 2, 'rgba(0,0,0,.5)')}
+${phone('dna', px, Math.round(96 * u), -7, 1, 'rgba(106,35,130,.45)')}${phone('vinny', px + 2 * gap, Math.round(96 * u), 7, 1, 'rgba(247,174,63,.3)')}${phone('shelf', px + gap, Math.round(60 * u), 0, 2, 'rgba(0,0,0,.5)')}
 </div><div class="safe"></div></body></html>`;
     fs.writeFileSync(path.join(ROOT, 'dist/_store-shot.html'), html);
     await page.goto(`http://localhost:${PORT}/_store-shot.html`);
