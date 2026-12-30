@@ -102,12 +102,13 @@ function App(){
   const closeHello=()=>{ Signature.markWelcomed(); setHello(null); };
   // How much detail screens show (DetailLevel): checked on calm screens, a moment's wait after
   // arriving, so a rise from a quiz or a scan is told on Home, Learn or another tab.
+  const tourAsked=React.useRef(false);
   const [whatsNew,setWhatsNew]=React.useState(null); // WhatsNewSheet's items while it's up
   React.useEffect(()=>{
     if(!Settings.onboarded()||!MOMENT_SCREENS.includes(screen)) return;
     const t=setTimeout(()=>{ try{ DetailLevel.check(); }catch(e){} try{ Notices.check(); }catch(e){}
       // What's new in this version (WhatsNew): once, on the first calm screen after an update.
-      try{ if(!whatsNew&&!hello){ const items=WhatsNew.items(); if(items.length) setWhatsNew(items); } }catch(e){} },400);
+      try{ if(!whatsNew&&!hello){ const tour=WhatsNew.tour()||(WhatsNew.asked()&&!tourAsked.current?WhatsNew.replay():null), items=WhatsNew.items(); tourAsked.current=true; if(tour) setWhatsNew({tour}); else if(items.length) setWhatsNew({items}); } }catch(e){} },400);
     return()=>clearTimeout(t);
   },[screen,!!hello]); // and once the hello is closed, so what's new follows it on the same screen
   // The time away runs from when they left, and is checked again on coming back to an app that never closed.
@@ -118,6 +119,8 @@ function App(){
       Signature.noteOpen(); }catch(e){} };
     document.addEventListener('visibilitychange',seen); return()=>document.removeEventListener('visibilitychange',seen);
   },[]);
+  // Profile's "See what's new" plays the tour again, on whatever screen is up.
+  React.useEffect(()=>{ const h=()=>{ const tour=WhatsNew.replay(); if(tour) setWhatsNew({tour,replay:true}); }; window.addEventListener('vinterest:tour',h); return()=>window.removeEventListener('vinterest:tour',h); },[]);
   const closeWhatsNew=()=>{ WhatsNew.markSeen(); setWhatsNew(null); };
   const openFromWhatsNew=o=>{ closeWhatsNew(); if(o.camera){ Handoff.cameraMode.set(o.camera); nav('camera'); } else if(o.screen) nav(o.screen); };
   const showXpBadge=!['home','notices','wrapped','podglass','cellar','course','exam','month','camera','search','onboarding','learn','quiz','article','gen-article','guide','identified','detail','mywines','profile','style-explore','winelist','account','settings','mastery-map','grape','region-page','palate-trait','dna-trait'].includes(screen);
@@ -242,7 +245,8 @@ function App(){
       {showNav&&<BottomNav active={screen} nav={nav} showPro={setProGate} dark={darkChrome}/>}
       {sigStage&&<SignatureStage/>}
       {hello&&MOMENT_SCREENS.includes(screen)&&<HelloScreen facts={hello} onGo={closeHello} onShare={Wrapped.ready()?()=>{ closeHello(); nav('wrapped'); }:null}/>}
-      {whatsNew&&MOMENT_SCREENS.includes(screen)&&<WhatsNewSheet items={whatsNew} version={WhatsNew.installed()} onOpen={openFromWhatsNew} onClose={closeWhatsNew}/>}
+      {whatsNew&&whatsNew.tour&&(whatsNew.replay||MOMENT_SCREENS.includes(screen))&&<WhatsNewTour slides={whatsNew.tour.slides} version={whatsNew.tour.v} onOpen={openFromWhatsNew} onClose={closeWhatsNew}/>}
+      {whatsNew&&whatsNew.items&&MOMENT_SCREENS.includes(screen)&&<WhatsNewSheet items={whatsNew.items} version={WhatsNew.installed()} onOpen={openFromWhatsNew} onClose={closeWhatsNew}/>}
       {screen==='home'&&<NoticeBell nav={nav} dark={darkChrome} drop={Regional.travel()?TRAVEL_BAR:0}/>}
       {showXpBadge&&(
         <div onClick={()=>setShowXpOverlay(true)} style={{position:'absolute',top:'calc(env(safe-area-inset-top) + 15px)',right:14,zIndex:200,display:'flex',alignItems:'center',gap:5,padding:'5px 11px',borderRadius:20,background:darkChrome?'rgba(255,255,255,0.08)':C.crSoft,border:`1px solid ${darkChrome?'rgba(255,255,255,0.16)':C.crDim}`,cursor:'pointer',boxShadow:'0 1px 8px rgba(0,0,0,0.08)',pointerEvents:'auto'}}>

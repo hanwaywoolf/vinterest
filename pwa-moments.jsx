@@ -116,6 +116,75 @@ function LevelSheet({onClose,onQuiz}){ const T=useTheme();
   </div>;
 }
 
+/* The tour of a big release (WhatsNew.tour, Carey, 30 Dec 2026: show off what 2.0 added, and let them skip it): one
+   feature a slide over the whole screen, on the dark stage in their own colours. A picture drawn in code, a headline and
+   two lines; Skip is always in the corner, a swipe or Next moves on, a slide's own button opens what it's about. Its
+   display type has set sizes (px strings); the words scroll if the reader's text size outgrows the space. */
+const _TOUR_CSS=`@keyframes tourIn{from{opacity:0;transform:translateX(var(--tour-from,24px))}to{opacity:1;transform:none}}@keyframes tourBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}@keyframes tourDraw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:var(--to)}}`;
+function _TourArt({art}){ const T=useTheme(), ink='#fff', dim='rgba(255,255,255,0.3)', cap={fontSize:'11px',fontWeight:500,letterSpacing:'0.14em',textTransform:'uppercase',color:'rgba(255,255,255,0.7)',fontFamily:C.P};
+  const still=!Motion.on(), col=k=>T.lift((typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[k])||C.cr);
+  if(art==='look'){ let sig=null; try{ sig=Signature.css(Signature.mine()); }catch(e){}
+    const looks=[['Signature',sig?`${sig}, #0B0708`:'linear-gradient(140deg,#8B1A2F,#5B2A6E 60%,#C46A2B)','#fff'],['Dark & neon','#0B0708','#fff'],['Paper white','#FBF8F3','#1A1416']];
+    return <div style={{display:'flex',gap:12,alignItems:'flex-end'}}>{looks.map(([n,bg,fg],i)=><div key={n} style={{width:i?84:104,textAlign:'center'}}>
+      <div style={{height:i?130:160,background:bg,border:`1px solid ${dim}`,padding:10,boxSizing:'border-box',display:'flex',flexDirection:'column',justifyContent:'space-between',textAlign:'left'}}>
+        <div style={{fontSize:'22px',fontWeight:200,color:fg,fontFamily:C.P,lineHeight:1}}>Aa</div>
+        <div><div style={{height:2,background:fg,opacity:0.8,width:'70%'}}/><div style={{height:2,background:fg,opacity:0.35,width:'45%',marginTop:6}}/></div>
+      </div><div style={{...cap,marginTop:8}}>{n}</div></div>)}</div>; }
+  if(art==='cellar'){ const rack=['red','white','red','','red','sparkling','','red','white','rose','red',''];
+    return <div style={{textAlign:'center'}}><div style={{display:'grid',gridTemplateColumns:'repeat(4,46px)',gap:10,justifyContent:'center'}}>{rack.map((k,i)=><div key={i} style={{width:46,height:46,borderRadius:23,boxSizing:'border-box',border:`1px solid ${k?col(k):dim}`,background:k?_alpha(col(k),i===4?0.9:0.28):'transparent',boxShadow:i===4?`0 0 0 4px ${_alpha(col('red'),0.25)}`:'none'}}/>)}</div>
+      <div style={{...cap,marginTop:14,color:ink}}>Open tonight</div></div>; }
+  if(art==='podglass'){ const bars=[.4,.7,.5,.9,.6,1,.45,.8,.55,.95,.5,.75,.4,.85,.6,.7,.45,.9,.5,.65];
+    return <div style={{display:'flex',alignItems:'center',gap:18}}>
+      <div style={{width:76,height:76,borderRadius:38,border:`1px solid ${ink}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><div style={{width:0,height:0,borderLeft:`22px solid ${ink}`,borderTop:'14px solid transparent',borderBottom:'14px solid transparent',marginLeft:6}}/></div>
+      <div style={{display:'flex',alignItems:'center',gap:4,height:84}}>{bars.map((b,i)=><span key={i} style={{width:3,height:`${b*100}%`,background:T.lift(C.cr),transformOrigin:'center',animation:still?'none':`tourBar ${0.9+(i%5)*0.17}s ease-in-out ${i*0.06}s infinite`}}/>)}</div></div>; }
+  if(art==='courses'){ const rows=[['France',5,3],['Italy',5,1],['Spain',4,0]];
+    return <div style={{width:250}}>{rows.map(([c,n,v],i)=><div key={c} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 0',borderTop:i?`1px solid ${dim}`:'none'}}>
+      <Flag country={c} size={26}/><div style={{flex:1,minWidth:0}}><div style={{fontSize:'18px',fontWeight:300,color:ink,fontFamily:C.P,marginBottom:7}}>{c}</div><SegMeter n={n} val={v} col={C.cr}/></div></div>)}
+      <div style={{...cap,marginTop:10,textAlign:'center',border:`1px solid ${dim}`,padding:'8px 0'}}>Certificate · passed</div></div>; }
+  if(art==='month'){ let r=null; try{ r=TasteMonth.report(TasteMonth.latest()); }catch(e){}
+    if(r&&r.avg!=null){ const fs=[[r.bottles,'bottles'],[r.avg,'average'],...(r.news.length?[[r.news.length,'new to you']]:[])];
+      return <div style={{textAlign:'center'}}><div style={{...cap,marginBottom:14,color:ink}}>Your {r.month}</div><div style={{display:'flex',gap:26,justifyContent:'center'}}>{fs.map(([v,l])=><div key={l}><div style={{fontSize:'52px',fontWeight:200,color:ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.04em'}}>{v}</div><div style={{...cap,marginTop:8}}>{l}</div></div>)}</div></div>; }
+    const hs=[.35,.5,.42,.66,.58,.9];
+    return <div style={{display:'flex',alignItems:'flex-end',gap:12,height:150}}>{hs.map((h,i)=><div key={i} style={{width:26,height:`${h*100}%`,background:i===5?T.lift(C.cr):'rgba(255,255,255,0.22)'}}/>)}</div>; }
+  // match: one ring, three ways in
+  const R=62, len=2*Math.PI*R;
+  return <div style={{textAlign:'center'}}><div style={{position:'relative',width:150,height:150,margin:'0 auto'}}>
+    <svg viewBox="0 0 150 150" width="150" height="150" aria-hidden="true"><circle cx="75" cy="75" r={R} fill="none" stroke={dim} strokeWidth="2"/>
+      <circle cx="75" cy="75" r={R} fill="none" stroke={T.green} strokeWidth="2.5" strokeLinecap="round" transform="rotate(-90 75 75)" strokeDasharray={len} style={{'--len':len,'--to':len*0.09,strokeDashoffset:len*0.09,animation:still?'none':'tourDraw 1.1s cubic-bezier(.2,.7,.2,1) .15s backwards'}}/></svg>
+    <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'40px',fontWeight:200,color:ink,fontFamily:C.P,letterSpacing:'-0.03em'}}>91<span style={{fontSize:'18px',marginLeft:2}}>%</span></div></div>
+    <div style={{display:'flex',gap:8,justifyContent:'center',marginTop:16}}>{['Label','Shelf','List'].map(x=><span key={x} style={{...cap,border:`1px solid ${dim}`,padding:'7px 12px'}}>{x}</span>)}</div></div>;
+}
+function WhatsNewTour({slides,version,onOpen,onClose}){
+  const [i,setI]=React.useState(0), [dir,setDir]=React.useState(1), n=slides.length, s=slides[Math.min(i,n-1)], last=i>=n-1, x0=React.useRef(null);
+  const go=d=>{ const to=Math.max(0,Math.min(n-1,i+d)); if(to===i) return; Motion.tick('light'); setDir(d); setI(to); };
+  React.useEffect(()=>{ const k=e=>{ if(e.key==='ArrowRight') go(1); else if(e.key==='ArrowLeft') go(-1); else if(e.key==='Escape') onClose(); }; window.addEventListener('keydown',k); return()=>window.removeEventListener('keydown',k); });
+  const major=String(version||'').replace(/\.0$/,''), still=!Motion.on();
+  let sig=null; try{ sig=Signature.mine(); }catch(e){}
+  const btn=(primary)=>({flex:1,minWidth:0,height:54,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',border:`1px solid ${primary?'rgba(255,255,255,0.85)':'rgba(255,255,255,0.32)'}`,color:'#fff',fontSize:'13px',fontWeight:500,letterSpacing:'0.14em',textTransform:'uppercase',fontFamily:C.P,cursor:'pointer',padding:'0 10px',textAlign:'center'});
+  return <DeckTheme.Provider value={_DECK_DARK}><div data-testid="whats-new" data-tour="1" role="dialog" aria-modal="true" aria-label={`What's new in Vinterest ${major}`}
+    onPointerDown={e=>{ x0.current=e.clientX; }} onPointerCancel={()=>{ x0.current=null; }} onPointerUp={e=>{ const d=x0.current==null?0:e.clientX-x0.current; x0.current=null; if(Math.abs(d)>48) go(d<0?1:-1); }}
+    style={{position:'absolute',inset:0,zIndex:450,background:'#0B0708',color:'#fff',fontFamily:C.P,overflow:'hidden',touchAction:'pan-y',display:'flex',flexDirection:'column',padding:'calc(env(safe-area-inset-top) + 18px) 24px calc(env(safe-area-inset-bottom) + 22px)',boxSizing:'border-box'}}>
+    <style>{_TOUR_CSS}</style>
+    {sig&&<div aria-hidden="true" style={{position:'absolute',inset:0,opacity:0.85}}><SignatureStage full sig={sig}/></div>}
+    <div style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
+      <span style={{fontSize:'13px',fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase'}}>New in Vinterest {major}</span>
+      <span role="button" data-testid="tour-skip" onClick={onClose} style={{fontSize:'13px',fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',padding:'8px 0 8px 14px',cursor:'pointer',color:'rgba(255,255,255,0.8)'}}>Skip</span>
+    </div>
+    <div data-testid="tour-dots" style={{position:'relative',display:'flex',gap:5,marginTop:12}}>{slides.map((x,k)=><span key={k} role="button" aria-label={`${k+1} of ${n}: ${x.title}`} aria-current={k===i||undefined} onClick={()=>{ setDir(k>i?1:-1); setI(k); }} style={{flex:1,padding:'8px 0',cursor:'pointer'}}><span style={{display:'block',height:2,background:k<=i?'#fff':'rgba(255,255,255,0.25)'}}/></span>)}</div>
+    <div key={i} data-testid="tour-slide" style={{position:'relative',flex:1,minHeight:0,display:'flex',flexDirection:'column','--tour-from':`${dir*28}px`,animation:still?'none':'tourIn .38s cubic-bezier(.2,.7,.2,1) both'}}>
+      <div aria-hidden="true" style={{flex:'1 1 0',minHeight:170,display:'flex',alignItems:'center',justifyContent:'center'}}><_TourArt art={s.art}/></div>
+      <div style={{flex:'0 1 auto',minHeight:0,overflowY:'auto'}}>
+        <h1 style={{margin:0,fontSize:'40px',lineHeight:1.05,fontWeight:200,letterSpacing:'-0.03em'}}>{s.title}</h1>
+        <p style={{margin:'14px 0 0',fontSize:17,lineHeight:1.45,fontWeight:300,color:'rgba(255,255,255,0.86)'}}>{s.text}</p>
+      </div>
+    </div>
+    <div style={{position:'relative',display:'flex',gap:10,marginTop:22}}>
+      {s.open&&<div role="button" data-testid="whats-new-open" onClick={()=>onOpen(s.open)} style={btn(false)}>{s.open.label||'Show me'}</div>}
+      <div role="button" data-testid={last?'whats-new-done':'tour-next'} onClick={last?onClose:()=>go(1)} style={btn(true)}>{last?'Start exploring':'Next'}</div>
+    </div>
+  </div></DeckTheme.Provider>;
+}
+
 /* What's new (WhatsNew in pwa-whatsnew.js): a sheet over a calm screen, once, on the first open of
    a new version. Always the dark stage, like the moment cards. Each item can open what it's about
    (Show me); Got it, the backdrop or an item's button marks the version seen. */

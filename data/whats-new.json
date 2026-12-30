@@ -1,5 +1,5 @@
 {
-  "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new.",
+  "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new. A version may also carry `tour`: full-screen slides (art, title, text, open) shown in place of the sheet for a big release.",
   "versions": [
     {
       "v": "2.0.0",
@@ -39,6 +39,58 @@
             "screen": "learn",
             "label": "See the courses"
           }
+        }
+      ],
+      "tour": [
+        {
+          "art": "look",
+          "title": "A whole new look.",
+          "text": "Every screen has been redrawn, in colours taken from the wines you choose. Prefer plain black or white? Pick your look on Profile.",
+          "open": {
+            "screen": "account",
+            "label": "Choose my look"
+          }
+        },
+        {
+          "art": "cellar",
+          "title": "Your cellar.",
+          "text": "Keep count of the bottles at home, see which to open first, and find one to go with dinner. Free for three wines, and all of them with Pro.",
+          "open": {
+            "screen": "cellar",
+            "label": "Start my cellar"
+          }
+        },
+        {
+          "art": "podglass",
+          "title": "PodGlass.",
+          "text": "A short episode about wine to listen to. With Pro there's a new one every week, made from the bottles you've scanned and rated.",
+          "open": {
+            "screen": "podglass",
+            "label": "Have a listen"
+          }
+        },
+        {
+          "art": "courses",
+          "title": "Courses and exams.",
+          "text": "Study a wine country one region at a time, with the first chapter free. Pro adds exams with a certificate to share.",
+          "open": {
+            "screen": "learn",
+            "label": "See the courses"
+          }
+        },
+        {
+          "art": "month",
+          "title": "Your month in wine.",
+          "text": "What you drank last month and your bottle of the month. With Pro, what it changed in your taste.",
+          "open": {
+            "screen": "month",
+            "label": "See my month"
+          }
+        },
+        {
+          "art": "match",
+          "title": "One wine, one match.",
+          "text": "A wine gets the same match whether you scan its label, a shelf or a wine list. And one bad bottle no longer sinks a whole grape."
         }
       ]
     },

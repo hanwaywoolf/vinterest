@@ -157,6 +157,9 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
         <div onClick={()=>{ if(window.confirm('Reset your XP and quiz progress? Your wines and WineDNA stay as they are.')){ XPSystem.reset(); window.dispatchEvent(new Event('vinterest:xp')); } }} style={{textAlign:'center',padding:'8px',cursor:'pointer'}}>
           <span style={{fontSize:13,color:T.mid,fontFamily:C.P,textDecoration:'underline'}}>Reset XP &amp; progress</span>
         </div>
+        {WhatsNew.replay()&&<div data-testid="tour-replay" role="button" onClick={()=>window.dispatchEvent(new Event('vinterest:tour'))} style={{textAlign:'center',padding:'8px',cursor:'pointer'}}>
+          <span style={{fontSize:13,color:T.mid,fontFamily:C.P,textDecoration:'underline'}}>See what's new in {WhatsNew.replay().v.replace(/\.0$/,'')}</span>
+        </div>}
         <div style={{height:8}}/>
       </div>
     </div>
