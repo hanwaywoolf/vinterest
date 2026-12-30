@@ -114,8 +114,8 @@ const TasteMatch = {
      miss of SURPRISE points or more): where their taste is moving, or where a wine broke their
      pattern. Nothing is stored; it's worked out from the wines as they are. */
   CAL_MIN:8, CAL_CLOSE:3, SURPRISE:5,
-  calibration(typeKey,allWines){
-    allWines=allWines||[];
+  calibration(typeKey,allWines){ return WineHistory.kept('cal|'+typeKey,allWines,()=>this._calibration(typeKey,allWines||[])); },
+  _calibration(typeKey,allWines){
     const scored=allWines.filter(w=>this._typeKey(w)===typeKey&&w.rating>0);
     if(scored.length<this.CAL_MIN) return {ready:false,n:scored.length,need:this.CAL_MIN-scored.length};
     const rows=scored.map(w=>{

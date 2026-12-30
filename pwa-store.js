@@ -7,6 +7,10 @@
 
    Reads and writes never throw: a private window, a full quota or blocked storage behaves like an
    empty store, the way each screen already treated it with its own try/catch. */
+/* A function of one string that remembers its answers (names folded, cleaned, split into words): a screen asks
+   for the same few hundred thousands of times. Emptied when it holds `max`. */
+const memoStr=(fn,max=6000)=>{ const m=new Map(); return function(x){ const k=typeof x==='string'?x:String(x||''); let v=m.get(k); if(v===undefined){ v=fn.call(this,k); if(m.size>=max) m.clear(); m.set(k,v); } return v; }; };
+
 const Store = {
   _subs:new Set(),
   _area(session){ try{ return session?window.sessionStorage:window.localStorage; }catch(e){ return null; } },

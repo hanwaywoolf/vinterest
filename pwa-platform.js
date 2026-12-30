@@ -66,8 +66,10 @@ const Platform = {
      Review), in the apps only. The store decides whether it actually shows (Apple: three times a year at
      most), so nothing can be told from the answer; ReviewAsk (pwa-userdata.js) decides when to ask. */
   // A tick from the phone (@capacitor/haptics, the apps only): light, good (saved, right) or bad (a miss).
+  // iPhone only: iOS follows the phone's own System Haptics setting, but on Android the plugin drives the motor itself,
+  // so it buzzed with vibration turned off (Carey, 30 Dec 2026).
   haptic(kind){
-    if(!this.native()) return;
+    if(!this.native()||this.name()!=='ios') return;
     const H=window.VinterestNative&&window.VinterestNative.Haptics; if(!H) return;
     try{ if(kind==='good'||kind==='bad') H.notification({type:kind==='good'?'SUCCESS':'WARNING'}).catch(()=>{}); else H.impact({style:'LIGHT'}).catch(()=>{}); }catch(e){}
   },

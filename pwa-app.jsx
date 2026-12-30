@@ -98,6 +98,7 @@ function App(){
   React.useEffect(()=>{ setXpBadge(XPSystem.get()); },[screen]);
   // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
   const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.helloFacts(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
+  React.useEffect(()=>{ const t=setTimeout(()=>{ try{ Courses.warm(); }catch(e){} },4000); return()=>clearTimeout(t); },[]); // Learn's course questions, made in the gaps
   const closeHello=()=>{ Signature.markWelcomed(); setHello(null); };
   // How much detail screens show (DetailLevel): checked on calm screens, a moment's wait after
   // arriving, so a rise from a quiz or a scan is told on Home, Learn or another tab.

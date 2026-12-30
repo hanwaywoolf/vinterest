@@ -90,7 +90,7 @@ const Courses = Object.assign(_accountStore('vinterest_courses_v1'), {
      The same every time (a seeded pick, so a question's text keys its progress), each with three wrong
      answers that are true of another place, nearest in length so the right one never stands out. */
   _seed(s){ let h=2166136261; for(const c of String(s)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h+=0x6D2B79F5; let t=h; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; },
-  _fold(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); },
+  _fold:memoStr(s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()),
   _says(text,name){ const t=this._fold(text); return this._fold(name).split(/[^a-z0-9]+/).filter(w=>w.length>3).some(w=>t.includes(w)); },
   _q(q,right,wrongs,fact){
     const rnd=this._seed(q+right), seen=new Set([this._fold(right)]);
@@ -107,6 +107,13 @@ const Courses = Object.assign(_accountStore('vinterest_courses_v1'), {
     return this._fold(t).split(/[^a-z]+/).some(x=>this._names.has(x)); },
   _pools:{},
   pool(country,ch){ const k=this.key(country,ch); return this._pools[k]||(this._pools[k]=ch===this.GLANCE?this._glanceQs(country):this._regionQs(country,ch)); },
+  /* Every chapter's questions made ahead, a chapter at a time with room for a tap between them: made all at once as Learn
+     opened they held the screen up. warm(cb) calls back when they're ready. */
+  _warm:null,
+  warm(cb){ if(this._warm===true){ if(cb) cb(); return; } if(this._warm){ if(cb) this._warm.push(cb); return; }
+    const wait=this._warm=cb?[cb]:[], todo=this.countries().flatMap(c=>[this.GLANCE,...this.regions(c)].map(ch=>[c,ch]));
+    const step=()=>{ const t=performance.now(); while(todo.length&&performance.now()-t<8) this.pool(...todo.shift()); if(todo.length) return void setTimeout(step,12); this._warm=true; wait.forEach(f=>f()); };
+    setTimeout(step,0); },
   _others(country,ch){ const all=Object.keys(KNOWLEDGE.regions).filter(r=>r!==ch); return [...all.filter(r=>this._of(r)===country),...all.filter(r=>this._of(r)!==country)]; },
   _canon(g){ const s=String(g).replace(/\s*\(.*\)/,'').trim(); return this._fold(WineDNA.grape(s)||s); },
   _glanceQs(country){

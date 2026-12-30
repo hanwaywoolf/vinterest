@@ -160,7 +160,7 @@ const WineDNA = {
   ],
   /* The flavour words that come up in at least two of these bottles' tasting notes, most first. */
   flavourWords(ws,max=3){
-    const kws=[...new Set(this.NOTE_CLUSTERS.flatMap(c=>c.kw))].sort((a,b)=>b.length-a.length), c={};
+    const kws=this._kws||(this._kws=[...new Set(this.NOTE_CLUSTERS.flatMap(c=>c.kw))].sort((a,b)=>b.length-a.length)), c={};
     ws.forEach(w=>{ const seen=new Set(); let t=(w.tasting_notes||[]).join(' ').toLowerCase();
       kws.forEach(k=>{ if(t.includes(k)){ seen.add(k); t=t.split(k).join(' '); } }); seen.forEach(k=>{ c[k]=(c[k]||0)+1; }); });
     return Object.entries(c).filter(([,n])=>n>=Math.min(2,ws.length)).sort((a,b)=>b[1]-a[1]).slice(0,max).map(([k])=>k);
@@ -195,16 +195,19 @@ const WineDNA = {
   // "(vintage unclear)"): the label reader's second guess once carried one into a saved name. A real
   // bracket (a cuvée, "(Magnum)") is kept.
   NAME_NOTE:/\s*\((?=[^)]*\b(?:vintage|year|possibly|probably|likely|maybe|unsure|uncertain|unclear|unknown|not sure|alternative|or similar)\b)[^)]*\)/gi,
-  plainName(n){ const out=String(n||'').replace(this.NAME_NOTE,'').replace(/\s{2,}/g,' ').trim(); return out||String(n||'').trim(); },
+  plainName:memoStr(function(n){ return n.replace(this.NAME_NOTE,'').replace(/\s{2,}/g,' ').trim()||n.trim(); }),
   /* A name said once (Carey, 28 Dec 2026: "Sassicaia Bolgheri Sassicaia" is just Sassicaia). The label
      reader sometimes runs the wine's name and its appellation together. Two cases are put right: a
      run of words said again straight after itself (two words or more, or one long one: Boga Boga is a real name), and the wine's own region or appellation inside
      the name when what's left over is already said by that appellation (Sassicaia + Bolgheri
      Sassicaia). A place that is the name's own (Chablis Premier Cru, Tignanello Toscana) stays, since
      what's left would not be the wine. */
-  tidyName(n,w){
+  tidyName(n,w){ const k=[n,w&&w.appellation,w&&w.sub_region,w&&w.region].join('\u0001'), m=this._tidy; let v=m.get(k); if(v===undefined){ v=this._tidyName(n,w); if(m.size>6000) m.clear(); m.set(k,v); } return v; },
+  _tidy:new Map(),
+  _foldName:memoStr(x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()),
+  _tidyName(n,w){
     let out=String(n||'').replace(/\s{2,}/g,' ').trim(); if(!out) return out;
-    const fold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const fold=this._foldName;
     // "X Y X Y" or "X X": the same run twice in a row.
     const ws=out.split(' ');
     for(let len=Math.floor(ws.length/2);len>=1;len--){ for(let i=0;i+2*len<=ws.length;i++){
@@ -373,7 +376,9 @@ const WineDNA = {
     for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return (h>>>0).toString(36); },
 
   /* Everything the tab shows for one wine type. */
-  profile(typeKey,allWines,label){
+  profile(typeKey,allWines,label){ const n=new Date();
+    return WineHistory.kept(['dna',typeKey,label,Regional.current().code,n.getMonth(),n.getDate()].join('|'),allWines,()=>this._profile(typeKey,allWines,label)); },
+  _profile(typeKey,allWines,label){
     const wines=allWines.filter(w=>this._t(w.type)===typeKey);
     const scored=wines.filter(w=>w.rating>0);
     const loved=scored.filter(w=>w.rating>=ParkerScale.LOVED);
@@ -757,13 +762,14 @@ const WineDNA = {
   },
 
   // How their choices are changing: bottles per period, and places/grapes new to them.
+  _fmt:{},
   journey(wines){
     const dated=wines.filter(w=>w.scanned_at||w.last_scanned).map(w=>({w,d:new Date(w.scanned_at||w.last_scanned)})).filter(x=>!isNaN(x.d)).sort((a,b)=>a.d-b.d);
     if(dated.length<3) return [];
     const span=(dated[dated.length-1].d-dated[0].d)/86400000;
     const g=span<=10?'day':span<=70?'week':span<=700?'month':'year';
     const key=d=>g==='day'?d.toISOString().slice(0,10):g==='week'?d.getFullYear()+'-'+Math.ceil(((d-new Date(d.getFullYear(),0,1))/86400000+1)/7):g==='month'?d.getFullYear()+'-'+d.getMonth():String(d.getFullYear());
-    const lab=d=>g==='year'?String(d.getFullYear()):g==='month'?d.toLocaleDateString('en',{month:'short',year:'2-digit'}):d.toLocaleDateString('en',{month:'short',day:'numeric'});
+    const lab=d=>g==='year'?String(d.getFullYear()):(this._fmt[g==='month'?'m':'d']||(this._fmt[g==='month'?'m':'d']=new Intl.DateTimeFormat('en',g==='month'?{month:'short',year:'2-digit'}:{month:'short',day:'numeric'}))).format(d); // kept: making one is slow
     const seenR=new Set(), seenG=new Set(), buckets=new Map();
     dated.forEach(({w,d})=>{
       const k=key(d); if(!buckets.has(k)) buckets.set(k,{label:lab(d),count:0,newRegions:[],newGrapes:[],scores:[]});

@@ -4,7 +4,18 @@ const WineHistory = {
   KEY: 'vinterest_wines',
   // Grapes are cleaned on the way out, so older scans saved as "Blend - likely Grenache, Syrah, or
   // Cinsault" read as real varieties everywhere (see WineDNA.cleanGrapes).
-  getAll(){
+  /* Read, cleaned and merged once for as long as what's stored is the same text; every caller gets its own copies, since
+     some change a wine and save the list back. Doing it all afresh on every call (7 to 21 times a screen) was most of
+     what made a tap slow with a long history (Carey, 30 Dec 2026). */
+  getAll(){ const raw=Store.get(this.KEY)||''; let c=this._read;
+    if(!c||c.raw!==raw){ const v=this._readAll(); c=this._read={raw:Store.get(this.KEY)||'',v}; }
+    const out=c.v.map(w=>({...w})); this._stamps.set(out,c); return out; },
+  /* Work worked out from the whole history (a type's WineDNA, how close the match has been) is kept until the history
+     changes: kept(name, list, fn) runs fn once per reading, and simply runs it for any other list of wines. */
+  _stamps:new WeakMap(),
+  kept(name,list,fn){ const c=list&&this._stamps.get(list); if(!c||c.v.length!==list.length) return fn();
+    const k=c.kept||(c.kept=new Map()); if(!k.has(name)) k.set(name,fn()); return k.get(name); },
+  _readAll(){
     let list; try{ list=Store.getJSON(this.KEY,[]).map(w=>WineDNA.cleanWine(w)); }catch(e){ return []; }
     // Two entries for the same bottle (same name and vintage, matching producer) become one.
     const merged=this._mergeDupes(list);
@@ -67,16 +78,18 @@ const WineHistory = {
   _STOP: new Set(['de','du','des','la','le','les','di','del','della','da','do','the','and','of','y','e','et','wine','vino','vin','wines','doc','docg','aoc','aop','igt','igp','doca','dop']),
   _tokens(...parts){
     const out=new Set();
-    parts.flat().filter(Boolean).forEach(p=>String(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-      .replace(/[^a-z0-9]+/g,' ').split(' ').forEach(t=>{ if(t&&!this._STOP.has(t)) out.add(t); }));
+    parts.flat().filter(Boolean).forEach(p=>this._words(p).forEach(t=>{ if(!this._STOP.has(t)) out.add(t); }));
     return out;
   },
+  _words:memoStr(p=>p.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(Boolean)),
   // "Biondi-Santi", "Biondi Santi" and "BiondiSanti" are one producer.
-  _squash(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); },
+  _squash:memoStr(s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')),
   _vintageKey(v){ return (!v||v===0||String(v).toUpperCase()==='NV')?'nv':String(v); },
   _t(w){ return (w.type||'').toLowerCase().replace('é','e'); },
   same(a,b){
     if(!a||!b) return false;
+    // Two different years are two wines whatever else agrees: said first, since it settles most pairs.
+    { const x=this._vintageKey(a.vintage), y=this._vintageKey(b.vintage); if(x!==y&&x!=='nv'&&y!=='nv') return false; }
     // A bracketed note the label reader left in a name ("… (different vintage)") is never part of it (WineDNA.plainName).
     // …nor is its own appellation run into it twice over (WineDNA.tidyName), so a rescan read as "Sassicaia" is the bottle saved as "Sassicaia Bolgheri Sassicaia".
     { const na=WineDNA.tidyName(WineDNA.plainName(a.name),a), nb=WineDNA.tidyName(WineDNA.plainName(b.name),b); if(na!==a.name) a={...a,name:na}; if(nb!==b.name) b={...b,name:nb}; }

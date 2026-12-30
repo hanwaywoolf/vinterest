@@ -10,7 +10,18 @@ const _SIG_GRAIN = "url(\"data:image/svg+xml;utf8," + encodeURIComponent('<svg x
    has to be see-through for it; it takes no touches. `full` covers the whole screen (the hello). */
 function SignatureStage({ full, sig }){
   const s = sig || Signature.mine();
-  return <div aria-hidden="true" data-testid="signature-stage" style={{position:'absolute',left:0,right:0,top:0,height:full?'100%':'64%',pointerEvents:'none',zIndex:full?0:40,mixBlendMode:full?'normal':'screen',
+  return full ? <_StageFull s={s}/> : <_StageOver s={s}/>;
+}
+/* Over a screen the stage is one picture (colours, grain and the fade to nothing, drawn once): laid on as live layers,
+   a mask and a second blend for the grain, the phone redid all of them for every frame that moved under it. */
+function _StageOver({ s }){
+  const ref = React.useRef(null), key = JSON.stringify(s);
+  React.useLayoutEffect(()=>{ const c = ref.current; if (!c) return; const draw = ()=>{ const w = Math.round(c.clientWidth), h = Math.round(c.clientHeight); if (w && h && (c.width !== w || c.height !== h || c.dataset.k !== key)) { c.width = w; c.height = h; c.dataset.k = key; Signature.paint(c.getContext('2d'), w, h, s); } };
+    draw(); if (typeof ResizeObserver === 'undefined') return; const ro = new ResizeObserver(draw); ro.observe(c); return ()=>ro.disconnect(); }, [key]);
+  return <canvas ref={ref} aria-hidden="true" data-testid="signature-stage" style={{position:'absolute',left:0,top:0,width:'100%',height:'64%',pointerEvents:'none',zIndex:40,mixBlendMode:'screen'}}/>;
+}
+function _StageFull({ s }){
+  return <div aria-hidden="true" data-testid="signature-stage" style={{position:'absolute',left:0,right:0,top:0,height:'100%',pointerEvents:'none',zIndex:0,
     WebkitMaskImage:'linear-gradient(to bottom, #000 0%, #000 46%, transparent 100%)',maskImage:'linear-gradient(to bottom, #000 0%, #000 46%, transparent 100%)'}}>
     <div style={{position:'absolute',inset:0,background:Signature.css(s)}}/>
     <div style={{position:'absolute',inset:0,backgroundImage:_SIG_GRAIN,mixBlendMode:'overlay',opacity:0.5}}/>

@@ -72,6 +72,21 @@ const Signature = {
       `radial-gradient(30% 24% at 2% 62%, ${this.rgba(s.d, 0.4)} 0%, ${this.rgba(s.d, 0)} 100%)`].join(',');
   },
 
+  /* The four fields of css(s) drawn on a canvas, with the grain laid into them and the whole fading out from 46% down. */
+  paint(x, w, h, s){
+    x.clearRect(0, 0, w, h);
+    [[30, 24, 2, 62, s.d, 0.4], [36, 26, 90, 4, s.c, s.flare], [52, 40, 92, 52, s.b, s.edge], [62, 46, 18, 14, s.a, s.depth]].forEach(([rx, ry, cx, cy, hex, a]) => {
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, this.rgba(hex, a)); g.addColorStop(1, this.rgba(hex, 0));
+      x.save(); x.translate(w * cx / 100, h * cy / 100); x.scale(w * rx / 100, h * ry / 100); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore();
+    });
+    const im = x.getImageData(0, 0, w, h), d = im.data; let r = 1;
+    for (let y = 0, i = 0; y < h; y++) { const t = y / h, fade = t < 0.46 ? 1 : (1 - t) / 0.54;
+      for (let k = 0; k < w; k++, i += 4) { r = (r * 16807) % 2147483647; const g = 0.0625 + 0.0625 * ((r & 255) + ((r >> 8) & 255)) / 255, a = d[i + 3] / 255, A = a + g * (1 - a);
+        for (let q = 0; q < 3; q++) d[i + q] = Math.min(255, (d[i + q] * a * (1 + g) + 255 * g * (1 - a)) / A); // white grain, thinnest over the colour
+        d[i + 3] = 255 * A * fade; } }
+    x.putImageData(im, 0, 0);
+  },
+
   /* The look's three rules for one element's style (see the head of this file). Returns the same
      object when nothing changes. */
   restyle(st){
