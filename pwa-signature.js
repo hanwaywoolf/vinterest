@@ -81,7 +81,7 @@ const Signature = {
     });
     const im = x.getImageData(0, 0, w, h), d = im.data; let r = 1;
     for (let y = 0, i = 0; y < h; y++) { const t = y / h, fade = t < 0.46 ? 1 : (1 - t) / 0.54;
-      for (let k = 0; k < w; k++, i += 4) { r = (r * 16807) % 2147483647; const g = 0.0625 + 0.0625 * ((r & 255) + ((r >> 8) & 255)) / 255, a = d[i + 3] / 255, A = a + g * (1 - a);
+      for (let k = 0; k < w; k++, i += 4) { r = (r * 16807) % 2147483647; const g = 0.018 + 0.022 * ((r & 255) + ((r >> 8) & 255)) / 255, /* a fine grain, only enough to keep the colours from banding */ a = d[i + 3] / 255, A = a + g * (1 - a);
         for (let q = 0; q < 3; q++) d[i + q] = Math.min(255, (d[i + q] * a * (1 + g) + 255 * g * (1 - a)) / A); // white grain, thinnest over the colour
         d[i + 3] = 255 * A * fade; } }
     x.putImageData(im, 0, 0);

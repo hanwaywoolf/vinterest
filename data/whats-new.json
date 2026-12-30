@@ -1,5 +1,5 @@
 {
-  "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new.",
+  "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new. A version may also carry `tour`: full-screen slides (art, title, text, open) shown in place of the sheet for a big release.",
   "versions": [
     {
       "v": "2.0.0",
@@ -39,6 +39,108 @@
             "screen": "learn",
             "label": "See the courses"
           }
+        }
+      ],
+      "tour": [
+        {
+          "art": "intro",
+          "kicker": "Introducing…",
+          "title": "Vinterest 2.0",
+          "text": "A new look, and four new things to try.",
+          "chips": [
+            "New look",
+            "PodGlass",
+            "Your cellar",
+            "Country courses",
+            "Better matching"
+          ]
+        },
+        {
+          "kicker": "Redesigned",
+          "title": "A whole new look.",
+          "shots": [
+            "home-before",
+            "home-after"
+          ],
+          "labels": [
+            "Before",
+            "Now"
+          ],
+          "alt": "The Home screen, before and now",
+          "points": [
+            "Colours taken from the wines you choose.",
+            "Home is one path, with what to do next first."
+          ],
+          "open": {
+            "screen": "account",
+            "label": "Choose my look"
+          }
+        },
+        {
+          "kicker": "New",
+          "title": "PodGlass.",
+          "shots": [
+            "pod-1"
+          ],
+          "alt": "PodGlass, playing this week's episode",
+          "points": [
+            "A short episode about wine, to listen to.",
+            "Free: the sample episode.",
+            "Pro: a new one every week, about your own bottles."
+          ],
+          "open": {
+            "screen": "podglass",
+            "label": "Have a listen"
+          }
+        },
+        {
+          "kicker": "New",
+          "title": "Your cellar.",
+          "shots": [
+            "cellar-1",
+            "cellar-2"
+          ],
+          "alt": "Your cellar: the bottle to open tonight, and one to go with roast lamb",
+          "points": [
+            "Count the bottles you have at home.",
+            "See which to open first, and one for dinner.",
+            "Free for three wines. Pro for all of them."
+          ],
+          "open": {
+            "screen": "cellar",
+            "label": "Start my cellar"
+          }
+        },
+        {
+          "kicker": "New",
+          "title": "Country courses.",
+          "shots": [
+            "course-1",
+            "course-2"
+          ],
+          "alt": "The course on Spain, and its chapter on Rioja",
+          "points": [
+            "Twelve wine countries, a chapter a region.",
+            "The first chapter of each is free.",
+            "Pro: exams, with a certificate to share."
+          ],
+          "open": {
+            "screen": "learn",
+            "label": "See the courses"
+          }
+        },
+        {
+          "kicker": "Improved",
+          "title": "Better matching.",
+          "shots": [
+            "match-1"
+          ],
+          "alt": "A scan's match, with the rating we expect",
+          "points": [
+            "The same match from a label, a shelf or a wine list.",
+            "One bad bottle no longer sinks a whole grape.",
+            "A tighter range for the rating we expect from you."
+          ]
         }
       ]
     },

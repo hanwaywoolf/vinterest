@@ -172,10 +172,35 @@ test('What\'s new shows once after an update, opens what it\'s about, and never 
   await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_wineDNA_unlock_seen: '1' });
   await stubNetwork(context, { whatsNew: 'real' });
   await page.goto(`${BASE}/#home`);
+  // 2.0.0 is a big release, so it's the tour: one feature a slide, Skip always there, and a slide's own button.
   const sheet = page.getByTestId('whats-new');
-  await expect(sheet).toContainText('New in Vinterest');
-  await expect(sheet).toContainText('A whole new look');
-  expect(await page.getByTestId('whats-new-item').count()).toBeGreaterThanOrEqual(2);
+  await expect(sheet).toContainText('New in Vinterest 2.0');
+  await expect(page.getByTestId('tour-slide')).toContainText('Introducing');
+  await expect(page.getByTestId('tour-slide')).toContainText('Vinterest 2.0');
+  const n = await page.getByTestId('tour-dots').locator('[role=button]').count();
+  expect(n).toBe(6);
+  await expect(page.getByTestId('tour-skip')).toBeVisible();
+  await page.getByTestId('tour-next').click();
+  // The look: Home before and after, both pictures in the build.
+  await expect(page.getByTestId('tour-slide')).toContainText('A whole new look.');
+  await expect(page.getByTestId('tour-phone')).toBeVisible();
+  await expect(page.getByTestId('tour-pick-1')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('tour-pick-0').click();
+  await expect(page.getByTestId('tour-pick-0')).toHaveAttribute('aria-selected', 'true');
+  expect(await page.getByTestId('tour-shot-home-after').evaluate((e) => e.style.clipPath)).toContain('100%');
+  expect(await page.locator('.tour-phone').evaluate((e) => parseFloat(getComputedStyle(e).borderRadius))).toBeGreaterThan(20);
+  // Every feature slide shows the app's own screen, and every picture is in the build.
+  const shots = await page.evaluate(() => WhatsNew.replay().slides.map((s) => s.shots || []));
+  expect(shots.filter((s) => s.length).length).toBe(5);
+  for (const f of shots.flat()) expect((await page.request.get(`${BASE}/whatsnew/${f}.jpg`)).status(), f).toBe(200);
+  // A swipe moves on and back; the last slide ends on Start exploring.
+  const box = await sheet.boundingBox(), swipe = async (from, to) => { await page.mouse.move(box.x + from, box.y + 300); await page.mouse.down(); await page.mouse.move(box.x + to, box.y + 300, { steps: 4 }); await page.mouse.up(); };
+  await swipe(300, 80); await expect(page.getByTestId('tour-slide')).toContainText('PodGlass.');
+  await swipe(80, 300); await swipe(80, 300); await expect(page.getByTestId('tour-slide')).toContainText('Vinterest 2.0');
+  for (const name of ['PodGlass.', 'Your cellar.', 'Country courses.', 'Better matching.']) { await page.getByTestId('tour-next').click(); if (name === 'PodGlass.') await page.getByTestId('tour-next').click(); await expect(page.getByTestId('tour-slide')).toContainText(name); }
+  await page.getByTestId('tour-dots').locator('[role=button]').last().click();
+  await expect(page.getByTestId('whats-new-done')).toContainText('Start exploring');
+  await page.getByTestId('tour-dots').locator('[role=button]').nth(1).click();
   // Show me opens what it's about (Profile, for the look), and the version counts as seen.
   await page.getByTestId('whats-new-open').first().click();
   await expect(sheet).toHaveCount(0);
@@ -194,6 +219,19 @@ test('What\'s new shows once after an update, opens what it\'s about, and never 
     return { again: again > 0, future, fresh, synced };
   });
   expect(out).toEqual({ again: true, future: false, fresh: 0, synced: false });
+  // Skip closes it for good; Profile plays it again on request.
+  await page.evaluate(() => Store.set(WhatsNew.KEY, '1.0.0'));
+  await page.goto(`${BASE}/#home`); await page.reload();
+  await page.getByTestId('tour-skip').click();
+  await expect(sheet).toHaveCount(0);
+  await page.reload(); await page.waitForTimeout(800);
+  await expect(sheet).toHaveCount(0);
+  await page.goto(`${BASE}/#account`);
+  await page.getByTestId('tour-replay').click();
+  await expect(page.getByTestId('tour-slide')).toContainText('Vinterest 2.0');
+  await page.setViewportSize({ width: 375, height: 667 });
+  for (let k = 0; k < 6; k++) { const d = page.getByTestId('tour-dots').locator('[role=button]').nth(k); if (!(await d.count())) break; await d.click();
+    expect(await page.evaluate(() => { const r = document.querySelector('[data-testid="whats-new"]'), b = r.getBoundingClientRect(); return [...r.querySelectorAll('h1,p,[role=button]')].every((x) => { const q = x.getBoundingClientRect(); return q.left >= b.left - 1 && q.right <= b.right + 1 && q.bottom <= b.bottom + 1; }); }), 'slide ' + k).toBe(true); }
 });
 
 // The redesign (Carey, 26 Dec 2026, direction C): Home is one path to their next level.
