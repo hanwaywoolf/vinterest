@@ -61,6 +61,15 @@ test('a post whose wording alone changed is not sent again, and a merge can name
   expect(m.posts).toEqual(['rn-2026-12-11']); expect(m.subject).toBe('Vinterest Agency: words'); expect(m.text).toContain('Already sent, reworded.');
 });
 
+test('a merge of the consumer app alone sends nothing; with Agency or Teams in it, or release notes, it does', () => {
+  const c = 'Merge pull request #218 from a/b\n\nThe 2.0 announcement';
+  expect(release({ RELEASE_COMMIT: c, RELEASE_FILES: 'pwa-moments.jsx\ndata/whats-new.json\ntests/home.spec.js\nCLAUDE.md\nsite/index.html' }, page(old), page(old)).send).toBe(false);
+  expect(release({ RELEASE_COMMIT: c, RELEASE_FILES: 'pwa-moments.jsx\nseller-match.js' }, page(old), page(old)).send).toBe(true);
+  expect(release({ RELEASE_COMMIT: c, RELEASE_FILES: 'pwa-moments.jsx\nteam-learn.js' }, page(old), page(old)).send).toBe(true);
+  const run = (env) => execFileSync('node', ['scripts/release-email.mjs'], { cwd: ROOT, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
+  expect(run({ RELEASE_COMMIT: c, RELEASE_FILES: 'pwa-moments.jsx', RELEASE_TO: 'm@example.com', RESEND_API_KEY: 'k', RELEASE_BEFORE: 'site/teams/_internal-notes.html' })).toContain('nothing sent');
+});
+
 test('a push to main that is not a merge sends nothing, and with no address nothing is sent', () => {
   const run = (env) => execFileSync('node', ['scripts/release-email.mjs'], { cwd: ROOT, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
   expect(run({ RELEASE_COMMIT: 'Fix a typo' })).toContain('Not a merge');
