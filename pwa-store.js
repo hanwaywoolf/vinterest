@@ -59,7 +59,10 @@ const Store = {
   /* A number that changes whenever a key is written, here or from another tab (the storage event), so a module can
      keep a parsed copy of a large value and know when it's stale without reading the text back on every call. */
   _gens:new Map(), _gAll:0,
-  _bump(key){ if(key==null) this._gAll++; else this._gens.set(key,(this._gens.get(key)||0)+1); },
+  _bump(key){ if(key==null) this._gAll++; else{ this._gens.set(key,(this._gens.get(key)||0)+1); if(!this.QUIET.test(key)) this._gens.set('*',(this._gens.get('*')||0)+1); } },
+  /* gen('*') changes with any write but these: the bell's records, sync's own notes, what a phone last showed, and
+     generated text kept to save a call. Nothing worked out from their wines reads them. */
+  QUIET:/^vinterest_(mywines_visits|mywines_view|notices|sync_v1|last_open|me|whatsnew_seen|welcome_seen|explore_seen|review_asked|update_dismissed|billing_config|remote_config|podglass_cache|readings|list_prices|article_secs|mastery_history|dna_v\d|scancards|deep_|vintage_|price_|shop_|quiz_variants|device_|dna_collapsed|dna_view|learn_|mastery_view|mastery_collapsed|grapes_seen|intro_)/,
   gen(key){ return this._gAll*1e9+(this._gens.get(key)||0); },
 };
 

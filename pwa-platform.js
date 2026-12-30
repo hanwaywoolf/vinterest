@@ -37,6 +37,8 @@ const Platform = {
   statusBar(color,dark){
     if(!this.native()) return;
     const SB=(window.VinterestNative||{}).StatusBar; if(!SB) return;
+    // Only when it changes: each is a call across to the phone, and this is asked after every redraw.
+    const k=(color||'')+'|'+(dark?1:0); if(k===this._bar) return; this._bar=k;
     try{ SB.setStyle({style:dark?'DARK':'LIGHT'}); }catch(e){}
     try{ if(color) SB.setBackgroundColor({color}); }catch(e){}
   },

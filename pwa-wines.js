@@ -13,8 +13,12 @@ const WineHistory = {
   /* Work worked out from the whole history (a type's WineDNA, how close the match has been) is kept until the history
      changes: kept(name, list, fn) runs fn once per reading, and simply runs it for any other list of wines. */
   _stamps:new WeakMap(),
-  kept(name,list,fn){ const c=list&&this._stamps.get(list); if(!c||c.v.length!==list.length) return fn();
-    const k=c.kept||(c.kept=new Map()); if(!k.has(name)) k.set(name,fn()); return k.get(name); },
+  kept(name,list,fn){ const c=list&&this._stamps.get(list); if(!c||c.v.length!==list.length||!list.every((w,i)=>this._asRead(w,c.v[i]))) return fn();
+    // …and until anything else that's stored changes (a heart, a Blind Call, where they buy), apart from what no answer reads.
+    const at=Store.gen('*'); if(c.at!==at){ c.at=at; c.kept=new Map(); }
+    const k=c.kept; if(!k.has(name)) k.set(name,fn()); return k.get(name); },
+  // A copy nobody has changed since it was handed out.
+  _asRead(w,o){ if(w===o) return true; const a=Object.keys(w); if(a.length!==Object.keys(o).length) return false; for(let i=0;i<a.length;i++) if(w[a[i]]!==o[a[i]]) return false; return true; },
   _readAll(){
     let list; try{ list=Store.getJSON(this.KEY,[]).map(w=>WineDNA.cleanWine(w)); }catch(e){ return []; }
     // Two entries for the same bottle (same name and vintage, matching producer) become one.

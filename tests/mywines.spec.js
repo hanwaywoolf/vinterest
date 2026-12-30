@@ -179,7 +179,10 @@ test('the history is read once until it changes, and what a caller does to its c
     localStorage.setItem(WineHistory.KEY, JSON.stringify([{ name: 'Alto', vintage: 2018, type: 'red', rating: 77 }])); const changed = WineHistory.getAll()[0].rating;
     const p1 = WineDNA.profile('red', WineHistory.getAll(), 'Reds'), p2 = WineDNA.profile('red', WineHistory.getAll(), 'Reds');
     WineHistory.save([{ name: 'Alto', vintage: 2018, type: 'red', rating: 95 }]); const p3 = WineDNA.profile('red', WineHistory.getAll(), 'Reds');
-    return [kept, changed, p1 === p2, p3.scored[0].rating, WineDNA.profile('red', [], 'Reds').wines.length];
+    // A copy someone changed is worked out afresh, and so is everything once a heart is added (stored apart from the wines).
+    const mine = WineHistory.getAll(); mine[0].rating = 60; const edited = WineDNA.profile('red', mine, 'Reds').scored[0].rating;
+    const q1 = WineDNA.profile('red', WineHistory.getAll(), 'Reds'); Favorites.toggle(WineHistory.getAll()[0]); const q2 = WineDNA.profile('red', WineHistory.getAll(), 'Reds');
+    return [kept, changed, p1 === p2, p3.scored[0].rating, WineDNA.profile('red', [], 'Reds').wines.length, edited, q1 === q2];
   });
-  expect(r).toEqual([90, 77, true, 95, 0]);
+  expect(r).toEqual([90, 77, true, 95, 0, 60, false]);
 });

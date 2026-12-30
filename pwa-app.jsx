@@ -147,13 +147,13 @@ function App(){
   // dark screen shows a white bar beneath it.
   const stripRef=React.useRef(null);
   React.useEffect(()=>{
-    let raf=0;
+    let raf=0, wait=0, lastBg='';
     const sync=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{
       const at=y=>{ let el=document.elementFromPoint(window.innerWidth/2,y);
         for(;el&&el!==document.documentElement;el=el.parentElement){ const b=getComputedStyle(el).backgroundColor; if(b&&b!=='transparent'&&!/,\s*0\)$/.test(b)) return b; }
         return ''; };
       const c=at(window.innerHeight-2);
-      if(c){ document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
+      if(c&&c!==lastBg){ lastBg=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
       // In the apps the page runs edge to edge (Android 16 enforces it, and setting the status bar's own
       // colour no longer works there), so the strip behind the clock is the shell's top padding. It's
       // brand crimson, as Chrome draws the web app's bar from its theme-color, never the shell's light
@@ -164,10 +164,13 @@ function App(){
         Platform.statusBar(hex,(0.299*r+0.587*g+0.114*b)<128); }
     }); };
     sync(); const t=setTimeout(sync,350);
-    const mo=new MutationObserver(sync); const root=document.getElementById('root');
+    // A redraw is looked at once it has settled, never per change: Home's typed headline changes the page every few
+    // milliseconds, and sampling the screen on each one was work on every frame (Carey, 30 Dec 2026: taps lagged).
+    const soon=()=>{ if(wait) return; wait=setTimeout(()=>{ wait=0; sync(); },300); };
+    const mo=new MutationObserver(soon); const root=document.getElementById('root');
     if(root) mo.observe(root,{childList:true,subtree:true});
     window.addEventListener('resize',sync);
-    return()=>{ clearTimeout(t); cancelAnimationFrame(raf); mo.disconnect(); window.removeEventListener('resize',sync); };
+    return()=>{ clearTimeout(t); clearTimeout(wait); cancelAnimationFrame(raf); mo.disconnect(); window.removeEventListener('resize',sync); };
   },[screen]);
 
   const [dataGen,setDataGen]=React.useState(0);
