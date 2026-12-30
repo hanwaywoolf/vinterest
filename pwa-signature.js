@@ -121,10 +121,27 @@ const Signature = {
      (`resumed`: a phone keeps an app for days without restarting it), after HELLO_GAP_DAYS away (or when the link asks
      for it with ?hello=1, to look at it), once there's a taste to show. Tests turn it off
      (window.VINTEREST_HELLO = 'off', helpers.stubNetwork) unless they pass { hello: 'real' }. */
+  /* The first open of a release that redraws the app (WELCOME) plays it for everyone who already had the app, whatever
+     they've rated and however lately they were here (Carey, 30 Dec 2026), then never again for that release. Someone new
+     has onboarding instead (Settings.setOnboarded marks it seen). With too few ratings to have a taste to show, the same
+     screen says what's new about the look (`welcome`). Which release was seen is this phone's own. */
+  WELCOME: '2.0.0', WELCOME_KEY: 'vinterest_welcome_seen',
+  welcomeDue(){ return !(typeof window !== 'undefined' && window.VINTEREST_HELLO === 'off') && Settings.onboarded() && Store.get(this.WELCOME_KEY) !== this.WELCOME; },
+  markWelcomed(){ Store.set(this.WELCOME_KEY, this.WELCOME); },
+  welcome(wines){
+    const all = (wines || WineHistory.getAll()).filter(w => WineDNA.chosen(w)), rated = all.filter(w => w.rating > 0), need = this.HELLO_MIN - rated.length;
+    const countries = new Set(all.map(w => String(w.country || '').trim()).filter(Boolean)).size, one = (n, a, b) => ({ n, label: n === 1 ? a : b });
+    return { cap: 'A new look', title: 'All new & all yours',
+      line: 'Every screen redrawn, in colours taken from the wines you choose.' + (all.length ? ` Rate ${need} more and yours take over.` : ''),
+      figures: [...(all.length ? [one(all.length, 'Bottle so far', 'Bottles so far')] : []), ...(rated.length ? [one(rated.length, 'Rating so far', 'Ratings so far')] : []), ...(countries ? [one(countries, 'Country so far', 'Countries so far')] : [])] };
+  },
+  /* What the hello shows: their taste, or on a new release's first open the welcome when there isn't one yet. */
+  helloFacts(){ return this.hello() || (this.welcomeDue() ? this.welcome() : null); },
   helloDue(now = Date.now(), resumed = false){
     if (typeof window !== 'undefined' && window.VINTEREST_HELLO === 'off') return false;
     let asked = false; if (!resumed) try { asked = /[?&]hello=1\b/.test(window.location.search); } catch (e) {}
     const last = Number(Store.get(this.OPEN_KEY)) || 0;
+    if (this.welcomeDue()) return true;
     return (asked || (last > 0 && now - last >= this.HELLO_GAP_DAYS * 86400000)) && !!this.hello();
   },
   noteOpen(now = Date.now()){ Store.set(this.OPEN_KEY, String(now)); },

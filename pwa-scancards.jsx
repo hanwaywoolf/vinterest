@@ -450,7 +450,15 @@ function _EditField({label,col,big,flex,...input}){ const T=useTheme(), [on,setO
   return <label style={{display:'block',flex,minWidth:0,cursor:'text',borderBottom:`1px solid ${on?col:T.line}`,padding:'12px 0 8px'}}>
     <span style={{display:'block',fontSize:12,fontWeight:600,color:on?T.ink:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P}}>{label}</span>
     <input aria-label={label} autoComplete="off" onFocus={()=>setOn(true)} onBlur={()=>setOn(false)} {...input}
-      style={{display:'block',width:'100%',minWidth:0,boxSizing:'border-box',border:'none',outline:'none',background:'transparent',padding:'4px 0 0',fontSize:big?22:17,fontWeight:big?300:400,color:T.ink,fontFamily:C.P}}/>
+      style={{display:'block',width:'100%',minWidth:0,boxSizing:'border-box',border:'none',outline:'none',background:'transparent',padding:'4px 0 0',fontSize:big?22:17,fontWeight:big?300:400,color:T.ink,fontFamily:C.P,colorScheme:T.dark?'dark':'light'}}/>
+  </label>;
+}
+/* The same field for a pick from a list (the phone's own picker). */
+function _EditSelect({label,children,...input}){ const T=useTheme();
+  return <label style={{display:'block',minWidth:0,cursor:'pointer',borderBottom:`1px solid ${T.line}`,padding:'12px 0 8px',position:'relative'}}>
+    <span style={{display:'block',fontSize:12,fontWeight:600,color:T.mid,letterSpacing:'0.12em',textTransform:'uppercase',fontFamily:C.P}}>{label}</span>
+    <select aria-label={label} {...input} style={{display:'block',width:'100%',minWidth:0,boxSizing:'border-box',border:'none',outline:'none',background:'transparent',padding:'4px 28px 0 0',fontSize:17,fontWeight:400,color:T.ink,fontFamily:C.P,appearance:'none',WebkitAppearance:'none',colorScheme:T.dark?'dark':'light'}}>{children}</select>
+    <span aria-hidden="true" style={{position:'absolute',right:2,bottom:12,display:'inline-flex',transform:'rotate(90deg)',pointerEvents:'none'}}><Icon n="chevron" sz={13} col={T.mid}/></span>
   </label>;
 }
 /* The sheet floats like the Pro sheet, on the screen's own stage (Carey, 29 Dec 2026: it was the last light, boxed one).
@@ -544,8 +552,8 @@ function ScanResult({wine,match,curr,scanData,existingRating,nav,showPro,view,se
   // Each section arrives a beat after the one above, the way the story's scenes do.
   const rise=i=>({animation:`scRise .5s cubic-bezier(.2,.7,.2,1) ${i*0.08}s both`});
   return <div style={{flex:1,minHeight:0,position:'relative',display:'flex',flexDirection:'column'}}>
-    {/* The stage glows in the wine type's colour, as the story does. */}
-    <div aria-hidden="true" style={{position:'absolute',top:-40,left:0,right:0,height:300,background:`radial-gradient(ellipse at 50% 0%, ${_alpha(typeCol,T.dark?0.42:0.14)}, transparent 68%)`,pointerEvents:'none',animation:'scFade 1s ease both'}}/>
+    {/* The stage glows in the wine type's colour, as the story does, from the very top: it reaches up behind the header (the screen clips it). */}
+    <div aria-hidden="true" style={{position:'absolute',top:-80,left:0,right:0,height:340,background:`radial-gradient(ellipse at 50% 0%, ${_alpha(typeCol,T.dark?0.42:0.14)}, transparent 68%)`,pointerEvents:'none',animation:'scFade 1s ease both'}}/>
     <div className="sc-scroll" style={{flex:1,overflowY:'auto',padding:'16px 16px 28px',display:'flex',flexDirection:'column',gap:12,position:'relative'}}>
     <div style={{padding:'6px 2px 2px',...rise(0)}}>
       <WineIdentity wine={wine}/>
@@ -758,7 +766,7 @@ function CardFace({card,ctx}){ const T=useTheme();
     const classic=(facts.classic||[]).filter(x=>!facts.isClassic||!TasteMatch._sameProducer(wine,{producer:x}));
     return <div style={page}>
       <H>{wine.producer||'The house'}</H>
-      <Deep f="house" fallback={facts.isClassic?`One of ${facts.region}'s classic houses.`:wine.producer?`A ${facts.region||wine.region||wine.country} producer.`:'The label didn\'t name a producer.'}/>
+      <Deep f="house" fallback={facts.isClassic?`One of ${facts.region}'s classic houses.`:!wine.producer?'The label didn\'t name a producer.':facts.region||wine.region||wine.country?`A producer from ${facts.region||wine.region||wine.country}.`:'The label doesn\'t say where this producer is.'}/>
       <FactLines rows={[[facts.isClassic?'Its classic neighbours':'Classic houses of '+(facts.region||'the region'),classic.length?classic.join(', '):null]]}/>
     </div>;
   }
@@ -768,7 +776,7 @@ function CardFace({card,ctx}){ const T=useTheme();
     return <div style={page}>
       <div style={{fontSize:y?64:32,fontWeight:200,color:T.ink,fontFamily:P,lineHeight:1,letterSpacing:'-0.04em'}}>{y||'Non-vintage'}</div>
       {w&&!(ctx.deepLoading&&w.source==='estimate')&&<DrinkLine w={w} col={card.accent}/>}
-      <Deep f="year" fallback={y?`The ${y} in ${facts.region||wine.region||wine.country}.`:'A blend of years, made to taste the same every time.'}/>
+      <Deep f="year" fallback={y?`The ${y}${facts.region||wine.region||wine.country?` in ${facts.region||wine.region||wine.country}`:' vintage'}.`:'A blend of years, made to taste the same every time.'}/>
       <FactLines rows={[[`The ${y} vintage`,y&&r&&r!=='Unknown'?r:null]]}/>
     </div>;
   }

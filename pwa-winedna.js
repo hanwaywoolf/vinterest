@@ -322,7 +322,11 @@ const WineDNA = {
      (ScanFlow.fillDetails). A label scan always gives the alcohol, so a red that really reads so is left alone. */
   STAND_IN:{body:0.75,tannins:0.7,acidity:0.6,sweetness:0.1},
   standIn(w){ return !!w&&Object.entries(this.STAND_IN).every(([k,v])=>w[k]===v)&&(!['red','orange','fortified'].includes(this._t(w.type))||!(w.abv>0)); },
+  /* A label reader sometimes writes "Unknown" or "Not stated" where a place or a producer should be empty. It's no
+     country: it was once counted as one, a first wine from "Unknown" in a month's report. */
+  NO_WORD:/^(?:unknown|unspecified|unclear|undisclosed|unidentified|undetermined|not (?:known|stated|specified|shown|visible|given|listed|legible|clear|available|indicated)|n\/?a|none|null|undefined|[?\-–—.]+)(?: (?:country|region|sub-?region|origin|appellation|producer|winery))?(?: on (?:the )?label)?\.?$/i,
   cleanWine(w){
+    if(w) ['country','region','sub_region','producer'].forEach(k=>{ if(typeof w[k]==='string'&&w[k]&&this.NO_WORD.test(w[k].trim())) w={...w,[k]:''}; });
     // The label reader's best years belong to the vintage it read (ScanFlow.peak).
     if(w&&w.peak&&typeof w.peak==='object'&&!w.peak.year&&+w.vintage>0) w={...w,peak:{...w.peak,year:+w.vintage}};
     if(this.standIn(w)) w={...w,body:null,tannins:null,acidity:null,sweetness:null};

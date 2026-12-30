@@ -14,7 +14,7 @@ async function user(context, page, { wines = WINES, extra = {} } = {}) {
   await stubNetwork(context);
   await makeDeterministic(page);
   await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_region: 'UK', vinterest_currency: 'GBP',
-    vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1', ...extra });
+    vinterest_prefs: JSON.stringify({ types: ['red'], budget: 'mid', experience: 'expert' }), vinterest_wines: JSON.stringify(wines), vinterest_dna_welcome_seen: '1', vinterest_welcome_seen: '2.0.0', ...extra });
 }
 
 test('a signature is worked out from the wines they choose: the palette of their top type, a second type as the fourth note', async ({ context, page }) => {
@@ -166,7 +166,7 @@ test('on/off settings are two square cells that still work as switches, in every
 test('the hello wears the look picked: their colours, plain black, or paper with ink', async ({ context, page }) => {
   for (const [look, ink] of [['dark', 'rgb(255, 255, 255)'], ['light', 'rgb(15, 15, 15)']]) {
     const p = await context.newPage();
-    await user(context, p, { extra: { vinterest_theme: look } });
+    await user(context, p, { extra: { vinterest_theme: look === 'dark' ? 'neon' : look } });
     await context.addInitScript(() => { window.VINTEREST_HELLO = 'real'; });
     await p.emulateMedia({ reducedMotion: 'reduce' });
     await p.goto(`${BASE}/?hello=1#home`);
@@ -250,4 +250,61 @@ test('a white control goes hollow, a white shape stays filled', async ({ context
   await page.goto(`${BASE}/?demo=1#home`);
   const out = await page.evaluate(() => { Signature.light = false; const r = (s) => Signature.restyle(s).background; return [r({ background: '#fff', color: '#000', padding: 8 }), r({ background: '#fff', padding: 8 }), r({ background: '#FFFFFF', height: 4, width: '40%' })]; });
   expect(out).toEqual(['transparent', 'transparent', '#FFFFFF']);
+});
+
+test('the first open of 2.0.0 plays the splash for everyone who had the app, then what is new, and never again', async ({ context, page }) => {
+  await user(context, page, { extra: { vinterest_welcome_seen: '1.11.8', vinterest_last_open: String(Date.parse('2026-06-15T11:59:00Z')) } });
+  await context.addInitScript(() => { window.VINTEREST_HELLO = 'real'; delete window.VINTEREST_WHATSNEW; });
+  await page.goto(`${BASE}/#home`);
+  await expect(page.getByTestId('hello-title')).toContainText('Velvety');
+  await expect(page.getByTestId('whats-new')).toHaveCount(0);
+  await page.getByTestId('hello-go').click();
+  await expect(page.getByTestId('hello')).toHaveCount(0);
+  await expect(page.getByTestId('whats-new')).toContainText('A whole new look');
+  await page.reload();
+  await expect(page.getByTestId('home-headline')).toBeVisible();
+  await expect(page.getByTestId('hello')).toHaveCount(0);
+});
+
+for (const [who, wines, says, figures] of [['two rated wines', WINES.slice(0, 2), 'Rate 1 more and yours take over.', 3], ['no wines at all', [], 'in colours taken from the wines you choose.', 0]]) {
+  test(`the 2.0.0 splash with ${who}: what is new about the look, never their taste`, async ({ context, page }) => {
+    await user(context, page, { wines, extra: { vinterest_welcome_seen: '1.11.8' } });
+    await context.addInitScript(() => { window.VINTEREST_HELLO = 'real'; });
+    await page.goto(`${BASE}/#home`);
+    await expect(page.getByTestId('hello-title')).toContainText(/All new &\s*all yours\./);
+    await expect(page.getByTestId('hello-line')).toContainText(says);
+    await expect(page.getByTestId('hello-figure')).toHaveCount(figures);
+    await expect(page.getByTestId('hello')).not.toContainText('undefined');
+  });
+}
+
+test('someone new has onboarding, not the splash', async ({ context, page }) => {
+  await user(context, page, { wines: [], extra: { vinterest_welcome_seen: '1.11.8' } });
+  await page.goto(`${BASE}/#home`);
+  expect(await page.evaluate(() => { delete window.VINTEREST_HELLO; Store.remove(Settings.ONBOARDED_KEY); const before = Signature.welcomeDue(); Settings.setOnboarded(); return [before, Signature.welcomeDue()]; })).toEqual([false, false]);
+});
+
+test("the old app's saved dark opens on Signature; a pick made here holds, and Paper white stays", async ({ context, page }) => {
+  await user(context, page);
+  await page.goto(`${BASE}/#home`);
+  expect(await page.evaluate(() => { const at = (v) => { Store.set(Settings.THEME_KEY, v); return Settings.look(); }; const old = [at('dark'), at('light')];
+    return [...old, ...['dark', 'light', 'signature'].map((l) => { Settings.setTheme(l); return Settings.look(); })]; })).toEqual(['signature', 'light', 'dark', 'light', 'signature']);
+});
+
+test('Travel Mode: a form on hairlines, and one thin line at the very top of Home with the bell under it', async ({ context, page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await user(context, page);
+  await page.goto(`${BASE}/#account`);
+  await page.getByTestId('travel-switch').click();
+  const form = page.getByTestId('travel-form');
+  await form.getByLabel('Where are you going?').fill('Australia');
+  await expect(form.getByLabel('Currency')).toHaveValue('AUD');
+  await form.getByLabel('Return date (optional)').fill('2027-01-01');
+  await form.getByText('Turn on Travel Mode').click();
+  await expect(page.getByTestId('travel-line')).toContainText("while you're in Australia. Turns off after 1 January 2027.");
+  await page.goto(`${BASE}/#home`);
+  const bar = page.getByTestId('home-travel');
+  await expect(bar).toContainText('Travel Mode · Australia · prices in A$');
+  const b = await bar.boundingBox(), bell = await page.getByTestId('notice-bell').boundingBox();
+  expect(b.y).toBe(0); expect(b.height).toBeLessThanOrEqual(30); expect(bell.y).toBeGreaterThan(b.y + b.height);
 });

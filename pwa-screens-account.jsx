@@ -92,62 +92,39 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
 
         <TextSizeControl/>
 
-        {/* Travel Mode */}
-        <Flat style={{padding:14,border:travel?`1.5px solid ${cr}`:`1px solid ${T.line}`}}>
-          <div style={{display:'flex',alignItems:'center',gap:10}}>
-            <div style={{width:38,height:38,borderRadius:19,background:travel?T.crSoft:T.soft,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-              <Icon n="compass" sz={19} col={travel?cr:T.mid}/>
-            </div>
-            <div style={{flex:1}}>
+        {/* Travel Mode: a setting like the ones above it, its form fields on hairlines as the edit sheet's are. */}
+        <div data-testid="travel-mode"><Flat style={{display:'flex',flexDirection:'column'}}>
+          <div style={{display:'flex',alignItems:'center',gap:12}}>
+            <div style={{flex:1,minWidth:0}}>
               <div style={{fontSize:16,fontWeight:700,color:T.ink,fontFamily:C.P}}>Travel Mode</div>
-              <div style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{travel?`On — ${travel.country} (${travel.code})`:'Temporarily price in a different currency'}</div>
+              <div data-testid="travel-line" style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45}}>{travel?`Prices in ${travel.sym} (${travel.code}) while you're in ${travel.country}. ${travel.until?`Turns off after ${_dayOf(travel.until)}.`:'On until you turn it off.'}`:'Shows prices in another currency while you\'re away.'}</div>
             </div>
             <OnOff on={!!travel} label="Travel Mode" testid="travel-switch" onFlip={()=>travel?disableTravel():setTravelEditing(e=>!e)}/>
           </div>
-          {travel&&(
-            <div style={{marginTop:10,paddingTop:10,borderTop:`1px solid ${T.line}`,fontSize:13,color:T.mid,fontFamily:C.P}}>
-              {travel.until?`Turns off automatically on ${travel.until}`:'On until you turn it off'} · prices show in {travel.sym}
-            </div>
-          )}
-          {!travel&&travelEditing&&(
-            <div style={{marginTop:12,paddingTop:12,borderTop:`1px solid ${T.line}`,display:'flex',flexDirection:'column',gap:10}}>
-              <div>
-                <div style={{fontSize:13,fontWeight:600,color:T.ink2,fontFamily:C.P,marginBottom:6}}>Where are you travelling to?</div>
-                <input value={travelForm.country} onChange={e=>setTravelForm(f=>({...f,country:e.target.value}))} placeholder="e.g. United States"
-                  style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',borderRadius:11,border:`1px solid ${T.line}`,background:T.glass,fontSize:15,fontFamily:C.P,color:T.ink,outline:'none'}}/>
-              </div>
-              <div>
-                <div style={{fontSize:13,fontWeight:600,color:T.ink2,fontFamily:C.P,marginBottom:6}}>Currency</div>
-                <select value={travelForm.code||(lookupCountryCurrency(travelForm.country)||{}).code||''} onChange={e=>setTravelForm(f=>({...f,code:e.target.value}))}
-                  style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',borderRadius:11,border:`1px solid ${T.line}`,background:T.glass,fontSize:15,fontFamily:C.P,color:T.ink,outline:'none',appearance:'none',WebkitAppearance:'none'}}>
-                  {CURRENCY_LIST.map(c=><option key={c.code} value={c.code}>{c.code} ({c.sym})</option>)}
-                </select>
-              </div>
-              <div>
-                <div style={{fontSize:13,fontWeight:600,color:T.ink2,fontFamily:C.P,marginBottom:6}}>Return date (optional)</div>
-                <input type="date" value={travelForm.until} onChange={e=>setTravelForm(f=>({...f,until:e.target.value}))}
-                  style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',borderRadius:11,border:`1px solid ${T.line}`,background:T.glass,fontSize:15,fontFamily:C.P,color:T.ink,outline:'none'}}/>
-                <div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginTop:5}}>Leave blank to turn it off manually.</div>
-              </div>
-              <Btn primary full onClick={enableTravel}>Enable Travel Mode</Btn>
-            </div>
-          )}
-        </Flat>
+          {!travel&&travelEditing&&(()=>{ const code=travelForm.code||(lookupCountryCurrency(travelForm.country)||{}).code||'', cr=T.lift(C.cr);
+            return <div data-testid="travel-form" style={{paddingTop:6}}>
+              <_EditField label="Where are you going?" col={cr} value={travelForm.country} onChange={e=>setTravelForm(f=>({...f,country:e.target.value}))} placeholder="e.g. Australia"/>
+              <_EditSelect label="Currency" value={code} onChange={e=>setTravelForm(f=>({...f,code:e.target.value}))}>
+                {!code&&<option value="">Pick one</option>}{CURRENCY_LIST.map(c=><option key={c.code} value={c.code}>{c.code} ({c.sym})</option>)}
+              </_EditSelect>
+              <_EditField label="Return date (optional)" col={cr} type="date" value={travelForm.until} onChange={e=>setTravelForm(f=>({...f,until:e.target.value}))}/>
+              <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,padding:'8px 0 14px'}}>Leave the date blank to turn it off yourself.</div>
+              <Btn primary full onClick={enableTravel}>Turn on Travel Mode</Btn>
+            </div>; })()}
+        </Flat></div>
 
         {/* Each preference says what it changes: only answers the app uses are asked or shown. */}
         <AccSection title="Where You Buy Wine" onEdit={()=>setEditSection(editSection==='loc'?null:'loc')} editing={editSection==='loc'}>
           {editSection==='loc'?(
             <div style={{display:'flex',flexDirection:'column',gap:10}}>
-              <select value={country} onChange={e=>setCountry(e.target.value)} aria-label="Country" style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',borderRadius:11,border:`1px solid ${T.line}`,background:T.glass,fontSize:15,fontFamily:C.P,color:T.ink,outline:'none',appearance:'none',WebkitAppearance:'none'}}>
+              <_EditSelect label="Country" value={country} onChange={e=>setCountry(e.target.value)}>
                 <option value="" disabled>Select country</option>
                 {UserPrefs.COUNTRIES.map(c=><option key={c.name} value={c.name}>{c.name}</option>)}
-              </select>
-              {(UserPrefs.country(country)||{}).stateLabel&&<input value={region} onChange={e=>setRegionField(e.target.value)} placeholder={`${UserPrefs.country(country).stateLabel} (optional)`}
-                style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',borderRadius:11,border:`1px solid ${T.line}`,background:T.glass,fontSize:15,fontFamily:C.P,color:T.ink,outline:'none'}}/>}
+              </_EditSelect>
+              {(UserPrefs.country(country)||{}).stateLabel&&<_EditField label={`${UserPrefs.country(country).stateLabel} (optional)`} col={T.lift(C.cr)} value={region} onChange={e=>setRegionField(e.target.value)}/>}
               {/* Ontario only: the city is where the LCBO lookup starts looking for stores with a bottle in stock. */}
               {UserPrefs.askCity(country,region)&&<div>
-                <input value={city} onChange={e=>setCity(e.target.value)} placeholder="City (optional)" aria-label="City" data-testid="loc-city"
-                  style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',borderRadius:11,border:`1px solid ${T.line}`,background:T.glass,fontSize:15,fontFamily:C.P,color:T.ink,outline:'none'}}/>
+                <_EditField label="City (optional)" col={T.lift(C.cr)} value={city} onChange={e=>setCity(e.target.value)} data-testid="loc-city"/>
                 <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:6,lineHeight:1.4}}>We use it to show the LCBO stores near you, and which have a bottle in stock.</div>
               </div>}
               <Btn primary full onClick={saveLocation}>Save</Btn>
@@ -306,6 +283,8 @@ Object.assign(window,{TextSizeControl,ThemeControl});
 /* Optional sign-in (Account, pwa-account.js): an email, then the 6-digit code Supabase emails.
    Nothing in the app needs it; signed in, Pro and the weekly fair-use limits are checked by the
    server, and (next) their wines back up to it. Hidden when the build has no sign-in configured. */
+/* A picked date ("2027-01-01") as words: "1 January 2027". */
+const _dayOf=d=>{ const [y,m,dd]=String(d||'').split('-').map(Number); return y&&m&&dd?`${dd} ${_MONTHS[m-1]} ${y}`:String(d||''); };
 /* The end of a promo-granted Pro, as a date ("12 January 2027"). */
 const _MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function _proUntil(iso){ const d=new Date(iso); if(isNaN(d)) return String(iso).slice(0,10); return `${d.getDate()} ${_MONTHS[d.getMonth()]} ${d.getFullYear()}`; }

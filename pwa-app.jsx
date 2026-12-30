@@ -96,6 +96,9 @@ function App(){
   // A new phone starts in onboarding with 0 XP; signing in or restoring a file there brings their
   // XP down before Home opens, so read it again whenever the screen changes.
   React.useEffect(()=>{ setXpBadge(XPSystem.get()); },[screen]);
+  // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
+  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.helloFacts(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
+  const closeHello=()=>{ Signature.markWelcomed(); setHello(null); };
   // How much detail screens show (DetailLevel): checked on calm screens, a moment's wait after
   // arriving, so a rise from a quiz or a scan is told on Home, Learn or another tab.
   const [whatsNew,setWhatsNew]=React.useState(null); // WhatsNewSheet's items while it's up
@@ -105,15 +108,12 @@ function App(){
       // What's new in this version (WhatsNew): once, on the first calm screen after an update.
       try{ if(!whatsNew&&!hello){ const items=WhatsNew.items(); if(items.length) setWhatsNew(items); } }catch(e){} },400);
     return()=>clearTimeout(t);
-  },[screen]);
-  // The hello (Signature.hello): on opening the app after a few days away, over Home, before anything that's waiting.
-  const [hello,setHello]=React.useState(()=>{ let f=null; try{ if(Settings.onboarded()&&Signature.helloDue()) f=Signature.hello(); }catch(e){} try{ Signature.noteOpen(); }catch(e){} return f; });
-  const closeHello=()=>setHello(null);
+  },[screen,!!hello]); // and once the hello is closed, so what's new follows it on the same screen
   // The time away runs from when they left, and is checked again on coming back to an app that never closed.
   const calmRef=React.useRef(false); calmRef.current=MOMENT_SCREENS.includes(screen);
   React.useEffect(()=>{
     const seen=()=>{ try{
-      if(document.visibilityState==='visible'&&calmRef.current&&Settings.onboarded()&&Signature.helloDue(Date.now(),true)) setHello(Signature.hello());
+      if(document.visibilityState==='visible'&&calmRef.current&&Settings.onboarded()&&Signature.helloDue(Date.now(),true)) setHello(Signature.helloFacts());
       Signature.noteOpen(); }catch(e){} };
     document.addEventListener('visibilitychange',seen); return()=>document.removeEventListener('visibilitychange',seen);
   },[]);
@@ -239,7 +239,7 @@ function App(){
       {sigStage&&<SignatureStage/>}
       {hello&&MOMENT_SCREENS.includes(screen)&&<HelloScreen facts={hello} onGo={closeHello} onShare={Wrapped.ready()?()=>{ closeHello(); nav('wrapped'); }:null}/>}
       {whatsNew&&MOMENT_SCREENS.includes(screen)&&<WhatsNewSheet items={whatsNew} version={WhatsNew.installed()} onOpen={openFromWhatsNew} onClose={closeWhatsNew}/>}
-      {screen==='home'&&<NoticeBell nav={nav} dark={darkChrome}/>}
+      {screen==='home'&&<NoticeBell nav={nav} dark={darkChrome} drop={Regional.travel()?TRAVEL_BAR:0}/>}
       {showXpBadge&&(
         <div onClick={()=>setShowXpOverlay(true)} style={{position:'absolute',top:'calc(env(safe-area-inset-top) + 15px)',right:14,zIndex:200,display:'flex',alignItems:'center',gap:5,padding:'5px 11px',borderRadius:20,background:darkChrome?'rgba(255,255,255,0.08)':C.crSoft,border:`1px solid ${darkChrome?'rgba(255,255,255,0.16)':C.crDim}`,cursor:'pointer',boxShadow:'0 1px 8px rgba(0,0,0,0.08)',pointerEvents:'auto'}}>
           <Icon n={XPSystem.iconFor(XPSystem.getLevel(xpBadge.total))} sz={16} col={darkChrome?'#E05A74':C.cr}/>

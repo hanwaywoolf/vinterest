@@ -35,7 +35,8 @@ const TasteMonth = {
     const kinds=[['country',w=>[String(w.country||'').trim()]],['region',w=>[WineDNA.region(w)]],['grape',w=>(w.grapes_basis==='typical'?[]:(w.grapes||[]).slice(0,1)).map(g=>WineDNA.grape(g))]], out=[], used=new Set();
     kinds.forEach(([kind,of])=>{ const had=new Set(before.flatMap(of).filter(Boolean)), seen=new Set();
       ws.forEach(w=>of(w).filter(Boolean).forEach(n=>{ if(had.has(n)||seen.has(n)||used.has(n)) return; seen.add(n); used.add(n); out.push({kind,name:n,wine:w}); })); });
-    return out;
+    // A region and its country that arrived in one bottle are one line ("Mendoza, Argentina"), not the bottle told twice.
+    return out.filter(x=>{ if(x.kind!=='region') return true; const c=out.find(y=>y.kind==='country'&&y.wine===x.wine); if(!c) return true; c.label=`${x.name}, ${c.name}`; return false; });
   },
   /* A step moved on a WineDNA scale (WineDNA.STEPS) once this month's bottles of a type joined the ones before. */
   _moves(ws,before){

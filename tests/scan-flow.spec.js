@@ -1324,3 +1324,11 @@ test('a wine list prices only its best five matches, the rest on a tap, up to a 
   await expect(check).toHaveCount(0); // ten taps used
   expect(prices()).toBe(15);
 });
+
+test('a place the label reader could not name is left blank, never "Unknown"', async ({ context, page }) => {
+  await stubNetwork(context);
+  await page.goto('http://localhost:4173/?demo=1#home');
+  await page.waitForFunction(() => typeof WineDNA !== 'undefined');
+  const r = await page.evaluate(() => ['Unknown', 'unknown region', 'Not stated on the label', 'N/A', 'Not Your Mother\'s Winery', 'None Such Cellars', 'Spain'].map((v) => WineDNA.cleanWine({ name: 'Fat & Sassy', country: v }).country));
+  expect(r).toEqual(['', '', '', '', "Not Your Mother's Winery", 'None Such Cellars', 'Spain']);
+});

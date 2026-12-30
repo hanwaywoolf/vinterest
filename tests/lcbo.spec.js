@@ -127,7 +127,7 @@ test('Profile asks for a city only in Ontario, and keeps it with the location', 
   const loc = root.locator('div', { hasText: /^Where You Buy Wine/ }).last();
   await loc.getByText('Edit', { exact: true }).click();
   await expect(root.getByTestId('loc-city')).toHaveCount(0);
-  await root.getByPlaceholder('Province (optional)').fill('ON');
+  await root.getByLabel('Province (optional)').fill('ON');
   await root.getByTestId('loc-city').fill('  Ottawa ');
   await root.getByText('Save', { exact: true }).click();
   await expect(root).toContainText('Ottawa, ON, Canada');
