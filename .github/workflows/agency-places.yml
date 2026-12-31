@@ -1,0 +1,37 @@
+# How Vinterest Agency reads every wine's place and grape (scripts/seller-places.mjs), on the catalogues and prospect
+# lists in the build and on every prospect in the shared space (agency_prospects). On demand (Actions → Agency places
+# → Run workflow) and on a claude/ branch commit whose message has [agency-places]. Secrets: SUPABASE_URL and
+# SUPABASE_FEEDS_KEY. The report is posted on the commit; nothing is written to the database.
+name: Agency places
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+jobs:
+  places:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[agency-places]')
+    runs-on: ubuntu-24.04 # Playwright 1.56 has no build for ubuntu-latest (26.04) yet
+    timeout-minutes: 20
+    permissions:
+      contents: write # to post the report as a comment on the commit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Read every wine
+        run: node scripts/seller-places.mjs --md
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_FEEDS_KEY: ${{ secrets.SUPABASE_FEEDS_KEY }}
+      - name: Post the report on the commit
+        if: always() && hashFiles('seller-places.md') != ''
+        run: |
+          node -e "const fs=require('fs');fs.writeFileSync('c.json',JSON.stringify({body:fs.readFileSync('seller-places.md','utf8').slice(0,60000)}))"
+          curl -sS -X POST -H "authorization: Bearer $GH_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -d @c.json > /dev/null
+        env:
+          GH_TOKEN: ${{ github.token }}

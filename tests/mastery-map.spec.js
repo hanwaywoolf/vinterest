@@ -223,7 +223,7 @@ test('a quiz round that completes a region marks the milestone on its result', a
   await page.goto(`${BASE}/#quiz`);
   for (let i = 0; i < 5; i++) {
     await root(page).getByText('Right', { exact: true }).first().click();
-    await root(page).getByText(/^(Next Question|See Results) →$/).click();
+    await root(page).getByText(/^(Next Question|See Results)$/).click();
   }
   await expect(page.getByTestId('milestone-moment')).toContainText('Your first region studied');
   await page.waitForTimeout(600);
@@ -244,7 +244,7 @@ async function grapeStudy(page) {
   });
 }
 
-test('the grape cluster: 50 berries in two fixed bunches, sized by mastery', async ({ context, page }) => {
+test('the grape cluster: 69 berries in two fixed bunches, sized by mastery', async ({ context, page }) => {
   await user(context, page);
   await page.goto(`${BASE}/#home`);
   await grapeStudy(page);
@@ -256,11 +256,11 @@ test('the grape cluster: 50 berries in two fixed bunches, sized by mastery', asy
       same: JSON.stringify(a.bunches.map((x) => x.grapes.map((g) => [g.name, g.x, g.y]))) === JSON.stringify(b.bunches.map((x) => x.grapes.map((g) => [g.name, g.x, g.y]))),
       tour: get('Touriga Nacional').skin, pink: [get('Pinot Grigio').skin, a.bunches[1].grapes.some((g) => g.name === 'Gewürztraminer')],
       tempranillo: get('Tempranillo'), chardonnay: get('Chardonnay'), riesling: get('Riesling'), malbec: get('Malbec').state,
-      big: KnowledgeMap.bunchSlots(300).slots.length, // the app shows 50; this only checks the layout has room to grow
+      big: KnowledgeMap.bunchSlots(300).slots.length, // the app shows 69; this only checks the layout has room to grow
     };
   });
-  expect(out.sizes).toEqual([['red', 27], ['white', 23]]);
-  expect(out.total).toBe(50);
+  expect(out.sizes).toEqual([['red', 36], ['white', 33]]);
+  expect(out.total).toBe(69);
   expect(out.same).toBe(true); // seeded: never reshuffles
   expect(out.tour).toBe('red');
   expect(out.pink).toEqual(['pink', true]);
@@ -280,7 +280,7 @@ test('the grape cluster on Mastery: labelled berries, a tap opens the grape page
   await page.goto(`${BASE}/#mastery-map`);
   const cluster = page.getByTestId('grape-cluster');
   await cluster.scrollIntoViewIfNeeded();
-  await expect(cluster.getByRole('button')).toHaveCount(50);
+  await expect(cluster.getByRole('button')).toHaveCount(69);
   await expect(cluster.getByRole('button', { name: 'Tempranillo, red grape: Confident, 70%' })).toBeVisible();
   await expect(cluster.getByRole('button', { name: /^Riesling, white grape: .*6 answers fading$/ })).toBeVisible();
   await expect(cluster.getByRole('button', { name: 'Malbec, red grape: not unlocked yet' })).toBeVisible();
@@ -295,7 +295,7 @@ test('the grape cluster on Mastery: labelled berries, a tap opens the grape page
   const prog = page.getByTestId('grape-progress');
   await expect(prog).toContainText('Confident · 70%');
   await expect(prog).toContainText("You've had 4 bottles of it; your best was Gran Reserva 904 (95)");
-  await expect(prog).toContainText('Take the Tempranillo quiz →');
+  await expect(prog).toContainText('Take the Tempranillo quiz');
   for (const t of ['Northern Spain, most likely Rioja', 'Ribera del Duero', 'Toro', 'In the winery', 'American oak']) await expect(root(page)).toContainText(t);
   await page.screenshot({ path: path.join(info.project.outputDir, 'grape-page.png') });
   await root(page).getByText('In the winery').scrollIntoViewIfNeeded();
@@ -320,12 +320,12 @@ test('grapes as a list, back lands on the grapes, and the page lists their own b
   const names = () => list.getByRole('button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').split(',')[0]));
   // Red first, most progress first; not-unlocked grapes last.
   const reds = await names();
-  expect(reds.length).toBe(27);
+  expect(reds.length).toBe(36);
   expect(reds[0]).toBe('Tempranillo');
   await expect(list.getByRole('button', { name: /^Tempranillo/ })).toContainText('70%');
   await page.getByTestId('grape-skin').getByRole('tab', { name: /^White/ }).click();
   const whites = await names();
-  expect(whites.length).toBe(23);
+  expect(whites.length).toBe(33);
   expect(Math.max(whites.indexOf('Riesling'), whites.indexOf('Chardonnay'))).toBeLessThan(whites.indexOf('Pinot Grigio'));
   expect(whites.indexOf('Pinot Grigio')).toBeLessThan(whites.indexOf('Viognier'));
   await page.screenshot({ path: path.join(info.project.outputDir, 'grape-list.png') });
@@ -384,7 +384,7 @@ test('Mastery sections: in order, fold to a summary, and stay folded next time',
   const head = (id) => page.locator(`section[data-section="${id}"] > [aria-expanded]`);
   await head('grapes').click();
   await expect(head('grapes')).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.getByTestId('summary-grapes')).toHaveText('3 of 50 grapes studied');
+  await expect(page.getByTestId('summary-grapes')).toHaveText('3 of 69 grapes studied');
   await expect(page.getByTestId('grape-cluster')).toHaveCount(0);
   await head('palate').click();
   await expect(page.getByTestId('summary-palate')).toHaveText('No Blind Calls yet');

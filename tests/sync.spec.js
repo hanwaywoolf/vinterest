@@ -245,7 +245,7 @@ test('Home offers a backup once there are a few wines, and not to someone signed
   await expect(root).toContainText('One step left: sign in to back up');
   await expect(out.getByLabel('Email address')).toBeVisible();
   await out.goBack();
-  await root.getByText('Not now').click();
+  await root.getByTestId('backup-dismiss').click();
   await expect(root).not.toContainText(/Keep your \d+ wines safe/);
   const signedIn = await phone(browser, server, { demo: true });
   await expect(signedIn.locator('#root')).toContainText('Recently scanned');

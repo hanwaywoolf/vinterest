@@ -1,0 +1,116 @@
+# Builds the Vinterest Teams iPhone app (its own app, bundle ID team.vinterest: docs/business.md,
+# Teams as its own app) on a GitHub Mac, signs it and uploads it to TestFlight, on demand (Actions →
+# Teams TestFlight → Run workflow). The same App Store Connect API key and team as the consumer app's
+# workflow (docs/testflight.md); the Teams app needs its own record in App Store Connect with the
+# bundle ID team.vinterest, made once by hand (docs/teams-store.md). Version: package.json's;
+# build number: this workflow's run number ×10 + attempt.
+name: Teams TestFlight
+on:
+  workflow_dispatch:
+concurrency:
+  group: teams-testflight
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          missing=""
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do [ -n "${!v}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::notice title=Teams TestFlight upload skipped::Not set up yet, missing:$missing. See docs/testflight.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+  testflight:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # App Store uploads must be built with a recent Xcode: use the newest one on the runner.
+      - name: Use the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/native.mjs ios --teams
+      - name: API key
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+      # Archived unsigned: automatic signing would first sign for development, which needs a
+      # registered iPhone ("Your team has no devices"). The upload step signs it for App Store
+      # distribution, creating the certificate and profile itself, and that needs no device.
+      - name: Archive (unsigned)
+        run: |
+          set -o pipefail
+          SIGN="CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO"
+          VERSION=$(node -p "require('./package.json').version")
+          BUILD=$(( ${{ github.run_number }} * 10 + ${{ github.run_attempt }} ))
+          echo "Vinterest Teams $VERSION ($BUILD)"
+          xcodebuild -project teams-app/ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/VinterestTeams.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" $SIGN \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            archive 2>&1 | tee "$RUNNER_TEMP/archive.log" || {
+            # Xcode's own error lines as annotations, so a failure says why on the run's summary
+            # (exit code 65 alone doesn't).
+            grep -E '(error|Error):' "$RUNNER_TEMP/archive.log" | sort -u | head -20 | while IFS= read -r l; do echo "::error title=Archive::$l"; done
+            exit 1; }
+      - name: Upload to TestFlight
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/VinterestTeams.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/export.log" || {
+            grep -E '(error|Error):' "$RUNNER_TEMP/export.log" | sort -u | head -20 | while IFS= read -r l; do echo "::error title=Upload::$l"; done
+            exit 1; }
+      # Internal testers get every processed build by themselves: automatic distribution on each
+      # internal group (made if there is none), through the same API key (scripts/testflight-groups.mjs).
+      - name: Give the build to internal testers
+        env:
+          APP_BUNDLE_ID: team.vinterest
+        run: node scripts/testflight-groups.mjs
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

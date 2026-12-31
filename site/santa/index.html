@@ -34,17 +34,26 @@ input{width:100%;min-height:46px;border:0;border-radius:12px;padding:8px 14px 4p
 #list{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#fff;color:#3d0913;border-radius:14px;box-shadow:0 10px 24px #0007;max-height:min(270px,40vh);overflow:auto;z-index:4}
 #list li{padding:9px 10px 6px;border-radius:9px;cursor:pointer;line-height:1.2}#list li small{font-size:14px;display:block;color:#6d4750}#list li[aria-selected=true]{background:#ffe3a0}#list li.none{cursor:default}
 #ans p{margin:0}#when{font-size:46px;line-height:1.05;font-weight:800;color:var(--gold);margin:4px 0!important}#when.w{font-size:32px}
-#hops{font-weight:800}#left{font-variant-numeric:tabular-nums}#ans button{margin-top:12px}
+#hops{font-weight:800}#who{text-wrap:balance}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#ans .row button{margin:0;padding-inline:15px}#ans .go{background:var(--gold)}
+#jobs{list-style:none;margin:10px 0 0;padding:0}#jobs button{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 6px;padding:6px 12px 4px;border-radius:12px;text-align:left;line-height:1.15}
+#jobs i{flex:none;width:24px;height:24px;margin-top:-2px;border:3px solid #b3142b;border-radius:8px;display:grid;place-items:center;font-style:normal;line-height:1;color:#fff}
+#jobs [aria-pressed=true]{background:#ffe3a0}#jobs [aria-pressed=true] i{background:#b3142b}
+#ready .row button{margin:0}#ready h2{font-size:24px;line-height:1.1;margin:0;font-weight:800}#ready p{margin:6px 0 0}
+#say{position:absolute;left:50%;top:104%;z-index:2;width:max-content;max-width:min(300px,76vw);transform:translateX(-50%) scale(.3);opacity:0;transition:.2s;background:#fff;color:#8d0f23;font-weight:800;font-size:20px;line-height:1.15;padding:12px 18px 9px;border-radius:20px;text-align:center;text-wrap:balance}
+#say::after{content:"";position:absolute;left:50%;bottom:99%;border:9px solid transparent;border-bottom-color:#fff;border-top:0;margin-left:-9px}
+.talk #say{opacity:1;transform:translateX(-50%) scale(var(--up,1))}
+#arm{transform-box:fill-box;transform-origin:5% 20%}.talk #arm{animation:wave .32s ease-in-out 7 alternate}@keyframes wave{from{transform:rotate(-50deg)}to{transform:rotate(-95deg)}}#left{font-variant-numeric:tabular-nums}
 footer{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px max(20px,calc(50vw - 600px)) 20px;background:linear-gradient(#05091400,#050914e6 65%);display:flex;gap:16px;align-items:flex-end;justify-content:space-between;pointer-events:none}footer button{pointer-events:auto;flex:none}
 #now{font-size:clamp(28px,4.2vw,50px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance}#next{margin:6px 0 0;font-variant-numeric:tabular-nums}
 #credit{font-size:13px;margin:6px 0 0;color:#c4cfe4}
-@media(max-width:700px){#card{left:12px;right:12px;top:12px;width:auto;padding:14px 16px}h1{font-size:21px;margin-bottom:8px}#when{font-size:38px}#ans button{margin-top:8px}footer{padding-inline:16px}}
+@media(max-width:700px){#card{left:12px;right:12px;top:12px;width:auto;padding:14px 16px}h1{font-size:21px;margin-bottom:8px}#when{font-size:38px}footer{padding-inline:16px}}
 @media(max-height:560px){h1{margin-bottom:6px}#card{padding-block:10px}#when{font-size:30px}}
-@media(prefers-reduced-motion:reduce){#bob,.la,.lb,.nose{animation:none}}
+@media(prefers-reduced-motion:reduce){.talk #arm,#bob,.la,.lb,.nose{animation:none}}
 </style></head><body>
-<p id="top">For parents wrapping presents late at night: <a href="/get" target="_blank" rel="noopener">vinterest.app/get</a></p>
+<p id="top">For parents wrapping presents late at night: <a href="/get" target="_blank" rel="noopener">vinterest.app/get</a> (wine app, 18+)</p>
 <div id="stage"><canvas id="earth" aria-hidden="true"></canvas><canvas id="g" role="img" aria-label="Globe locked on Santa. Drag to spin it, tap Santa to hear him."></canvas>
-<div id="sleigh"><div id="bob"><svg id="art" viewBox="0 0 480 200" aria-hidden="true">
+<div id="sleigh"><div id="say" role="status"></div><div id="bob"><svg id="art" viewBox="0 0 480 200" aria-hidden="true">
 <defs><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2394b"/><stop offset=".45" stop-color="#c30f2a"/><stop offset="1" stop-color="#6d0518"/></linearGradient>
 <linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#f2b632"/><stop offset="1" stop-color="#a8690f"/></linearGradient>
 <linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a55"/><stop offset=".55" stop-color="#96592c"/><stop offset="1" stop-color="#5b3216"/></linearGradient>
@@ -58,7 +67,7 @@ footer{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px max(20px
 <g transform="rotate(-14 30 40)"><rect x="14" y="26" width="24" height="26" rx="2" fill="#1f7a4d"/><path d="M26 26v26M14 38h24" stroke="#ffe08a" stroke-width="4"/><path d="M26 26q-10-12-11-3 2 4 11 3 9 1 11-3-1-9-11 3" fill="#ffe08a"/></g>
 <g transform="rotate(12 62 34)"><rect x="54" y="14" width="22" height="26" rx="2" fill="#3b66c9"/><path d="M65 14v26" stroke="#fff" stroke-width="4"/><path d="M65 14q-9-11-10-3 1 4 10 3 9 1 10-3-1-8-10 3" fill="#fff"/></g>
 <g><path d="M70 108C64 76 78 60 98 60C120 60 128 80 126 108Z" fill="url(#gR)"/><path d="M99 62q5 22 3 46" stroke="url(#gW)" stroke-width="9" fill="none"/>
-<g><path d="M106 74Q124 90 138 80" stroke="#a50c22" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M106 72Q124 86 136 78" stroke="#e52b40" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="137" cy="79" r="8.5" fill="url(#gW)"/><circle cx="146" cy="77" r="8" fill="#23262e"/></g>
+<g id="arm"><path d="M106 74Q124 90 138 80" stroke="#a50c22" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M106 72Q124 86 136 78" stroke="#e52b40" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="137" cy="79" r="8.5" fill="url(#gW)"/><circle cx="146" cy="77" r="8" fill="#23262e"/></g>
 <circle cx="100" cy="42" r="17" fill="url(#gK)"/><path d="M83 40C78 62 90 80 106 80C120 78 124 62 117 47C112 54 104 54 100 52C94 54 90 48 88 38Z" fill="url(#gW)"/>
 <path d="M90 66q6 8 14 8M96 60q6 8 13 6" fill="none" stroke="#b4c3d4" stroke-width="1.6"/><ellipse cx="108" cy="54" rx="4" ry="2" fill="#7a1420"/><path d="M96 51q8-6 13-1 5-4 10 1-5 5-10 2-6 4-13-2z" fill="#fff"/>
 <circle cx="113" cy="45" r="4.2" fill="#f0896f"/><circle cx="103" cy="46" r="4" fill="#f08a78" opacity=".6"/><circle cx="106" cy="39" r="2" fill="#23140e"/><circle cx="106.7" cy="38.3" r=".7" fill="#fff"/><path d="M101 34q5-3 9 0" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
@@ -68,10 +77,11 @@ footer{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px max(20px
 <path d="M58 126q10-14 20 0t20 0 20 0" fill="none" stroke="url(#gG)" stroke-width="3.4" stroke-linecap="round"/><path d="M36 100Q48 108 62 104L112 104Q126 104 134 96" stroke="url(#gW)" stroke-width="7" stroke-linecap="round" fill="none"/>
 <path d="M50 139L44 168M88 141V168M122 138L130 168" stroke="url(#gG)" stroke-width="5"/><path d="M12 162Q16 169 28 169H146C172 169 184 152 175 140C168 132 157 138 162 147" fill="none" stroke="#e8ad2e" stroke-width="6" stroke-linecap="round"/><path d="M24 167H146" stroke="#fff3b8" stroke-width="1.6"/>
 </svg></div></div><canvas id="snow" aria-hidden="true"></canvas>
-<div id="card"><form id="ask" autocomplete="off"><h1>When will Santa get to your house?</h1>
+<div id="card"><form id="ask" autocomplete="off"><h1 id="ask-h">When will Santa get to your house?</h1>
 <label for="kid">Child's name</label><input id="kid" maxlength="24" placeholder="First name">
 <label for="city">City or town</label><div id="pick"><input id="city" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" placeholder="Start typing"><ul id="list" role="listbox" hidden></ul></div></form>
-<div id="ans" hidden><p id="who"></p><p id="when"></p><p id="left"></p><p id="hops"></p><p id="yours"></p><button id="edit">Change name or city</button></div></div>
+<div id="ans" hidden><p id="who"></p><p id="when"></p><p id="left"></p><p id="hops"></p><p id="yours"></p><div class="row"><button id="jobs-open" class="go">Get ready</button><button id="share">Share</button><button id="edit">Change</button></div></div>
+<div id="ready" hidden><h2 id="ready-h"></h2><ul id="jobs"></ul><p id="ready-p" role="status"></p><div class="row"><button id="jobs-shut">Back to Santa</button></div></div></div>
 </div>
 <footer><div><p id="now" aria-live="polite">Finding Santa…</p><p id="next"></p><p id="credit">Imagery: NASA. Places: GeoNames, CC BY.</p></div><button id="zoom">Whole world</button></footer>
 <script src="/santa/d3.min.js"></script>
@@ -110,24 +120,24 @@ function wayTo(s){
   const d=due(),stops=R.slice(s.i+1,d.i+1).map(pt);if(d.on)stops.pop();
   return{line:[s.p,...stops,house.p],stops:stops.length};
 }
-const tm=(ms,z)=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZone:z});
+const tm=(ms,z)=>new Date(ms).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:z});
 const kid=()=>$('kid').value.trim();
 function answer(s){
   if(!house)return;
   const k=kid(),at=due().at,d=at-Date.now(),end=k?`, ${k}!`:'!';
   const here=d<=0&&d>-5*6e4,past=d<=-5*6e4,mine=Intl.DateTimeFormat().resolvedOptions().timeZone;
   $('when').classList.toggle('w',here||past);
-  set('who',past?house.full:here?`${house.full}, right now`:`Santa lands in ${house.full} at`);
+  set('who',past?house.full:here?`${house.full}, right now`:k?`Santa gets to ${k} in ${house.full} at`:`Santa lands in ${house.full} at`);
   set('when',here?"He's here!":past?'Presents delivered!':tm(at,house.z));
   set('left',here?`Eyes shut${end}`:past?`Merry Christmas${end}`:`on Christmas morning. That's in ${span(d)}. Be asleep by then${end}`);
   const way=wayTo(s);
-  set('hops',!way?'':way.stops?`${way.stops} ${way.stops===1?'stop':'stops'} to make before he gets to you.`:"You're next!");
+  set('hops',!way?'':way.stops?`${way.stops} ${way.stops===1?'stop':'stops'} to make before he gets to ${k||'you'}.`:k?`${k}, you're next!`:"You're next!");
   const other=!here&&!past&&tm(at,house.z)!==tm(at,mine);
-  set('yours',other?`On your clock: ${new Date(at).toLocaleString([],{weekday:'long',hour:'numeric',minute:'2-digit'})}.`:'');
+  set('yours',other?`On your clock: ${new Date(at).toLocaleString('en-AU',{weekday:'long',hour:'numeric',minute:'2-digit',hour12:true})}.`:'');
 }
 function words(){
-  const s=where(),n=R[Math.min(s.i+1,N-1)],eta=span(base()+n[3]*H-Date.now());
-  set('now',s.mode==='wait'?'Santa is loading the sleigh':s.mode==='home'?'Santa is home. Merry Christmas!':s.mode==='stop'?`Santa is in ${R[s.i][0]}!`:`Santa is flying to ${n[0]}`);
+  const s=where(),k=house?kid():'',n=R[Math.min(s.i+1,N-1)],hi=k?k+', ':'',eta=span(base()+n[3]*H-Date.now());
+  set('now',s.mode==='wait'?`${hi}Santa is loading the sleigh`:s.mode==='home'?`Santa is home. Merry Christmas${k?', '+k:''}!`:s.mode==='stop'?`${hi}Santa is in ${R[s.i][0]}!`:`${hi}Santa is flying to ${n[0]}`);
   set('next',s.mode==='wait'?`Take-off in ${span(base()+R[0][3]*H-Date.now())}`:s.mode==='home'?'The reindeer are fast asleep.':s.mode==='stop'?`Next is ${n[0]}, in ${eta}`:`Landing in ${eta}`);
   answer(s);
 }
@@ -207,7 +217,8 @@ function draw(){
   const mid=[-rot[0],-rot[1]],seen=p=>d3.geoDistance(p,mid)<1.5;
   R.forEach((q,i)=>{const p=pt(q);if(!seen(p))return;const [a,b]=proj(p),ok=i<=s.i&&s.mode!=='wait';x.beginPath();x.arc(a,b,ok?6:4,0,7);x.fillStyle=ok?'#ffd25e':'#e0233d';x.fill();x.strokeStyle='#3d0913';x.lineWidth=1;x.stroke()});
   if(house&&seen(house.p)){const HOME=house.p;const [a,b]=proj(HOME);x.beginPath();for(let k=0;k<10;k++){const q=k%2?5.5:13,w=k*Math.PI/5-Math.PI/2;x.lineTo(a+q*Math.cos(w),b+q*Math.sin(w))}x.closePath();x.fillStyle='#ffd25e';x.strokeStyle='#3d0913';x.lineWidth=2.5;x.stroke();x.fill();label(HOME,kid()||house.name,'#ffd25e')}
-  if(on&&!(house&&d3.geoDistance(house.p,pt(nx))<.02)&&seen(pt(nx)))label(pt(nx),nx[0].replace('the ',''),'#fff');
+  if(on&&!(shown&&shown.i===s.i+1&&Date.now()<shown.till)&&!(house&&d3.geoDistance(house.p,pt(nx))<.02)&&seen(pt(nx)))label(pt(nx),nx[0].replace('the ',''),'#fff');
+  if(shown&&Date.now()<shown.till&&seen(pt(R[shown.i]))){const q=R[shown.i],ms=base()+q[3]*H,z=stopZone(q);label(pt(q),`${q[0]}: ${ms<=Date.now()?'been, ':''}${z?tm(ms,z)+' there':tm(ms)}`,'#ffd25e')}
   const [a,b]=proj(s.p),e=$('sleigh'),w=e.offsetWidth;e.style.opacity=seen(s.p)?1:0;
   e.style.transform=`translate(${a-w/2}px,${b-w*.42}px) scale(${1-zoom*.4})`;
   if(on){const z=proj(d3.geoInterpolate(s.p,pt(nx))(.05)),dx=z[0]-a,dy=z[1]-b,steep=Math.abs(dx)<.35*Math.hypot(dx,dy),later=R[s.i+2],left=steep&&later?proj(d3.geoInterpolate(s.p,pt(later))(.05))[0]<a:dx<0,tilt=Math.max(-32,Math.min(32,Math.atan2(dy,Math.abs(dx))*57.3));tail=[a+(left?1:-1)*w*.45*(1-zoom*.4)*Math.cos(tilt/57.3),b-w*.21-w*.45*(1-zoom*.4)*Math.sin(tilt/57.3)+w*.06,left?1:-1];$('art').style.transform=`${left?'scaleX(-1) ':''}rotate(${tilt}deg)`}
@@ -234,7 +245,24 @@ $('zoom').onclick=()=>{if(world||view){world=false;view=null}else world=true;btn
 let grab=null;
 c.addEventListener('pointerdown',e=>{const r=proj.rotate();grab=[e.clientX,e.clientY,r[0],r[1]];c.setPointerCapture(e.pointerId)});
 c.addEventListener('pointermove',e=>{if(!grab||(!view&&Math.hypot(e.clientX-grab[0],e.clientY-grab[1])<5))return;const k=57/proj.scale();view=[grab[2]+(e.clientX-grab[0])*k,Math.max(-85,Math.min(85,grab[3]-(e.clientY-grab[1])*k))];btn();draw()});
-c.addEventListener('pointerup',()=>grab=null);
+c.addEventListener('pointerup',e=>{const g=grab;grab=null;if(g&&Math.hypot(e.clientX-g[0],e.clientY-g[1])<6)tap(e)});
+// ---- Tapping the map: Santa talks, a stop says when he's there ----
+let turn=0,hush;
+function talk(t){set('say',t);const e=$('sleigh');e.style.setProperty('--up',1/(1-zoom*.4));e.classList.remove('talk');void e.offsetWidth;e.classList.add('talk');clearTimeout(hush);hush=setTimeout(()=>e.classList.remove('talk'),4200)}
+function hello(){
+  const s=where(),k=house?kid():'',you=k||'you',hi=k?`Hello, ${k}!`:'Hello down there!',way=wayTo(s);
+  const l=s.mode==='wait'?[hi+" We're nearly ready to go.",'The reindeer are eating their carrots.']
+    :s.mode==='home'||(house&&!way)?[`Merry Christmas${k?', '+k:''}!`,`I hope you like your presents${k?', '+k:''}.`,'Time for a nap and a mince pie.']
+    :[hi,house?`I'm on my way to ${house.name}${k?', '+k:''}!`:'Tell me your name and your town!',`Rudolph says hello to ${you}!`,way&&way.stops>1?`Only ${way.stops} more stops, then it's ${k?k+"'s":'your'} turn!`:house?`${k?k+', are':'Are'} you tucked up in bed?`:'What a lovely night for flying!',`There's something in the sack for ${you}.`,`No peeking, ${k||'please'}!`];
+  talk(l[turn++%l.length]);
+}
+let shown=null;
+function tap(e){
+  const q=c.getBoundingClientRect(),X=e.clientX-q.left,Y=e.clientY-q.top,a=$('art').getBoundingClientRect(),v=proj.rotate(),mid=[-v[0],-v[1]];
+  let best=null;R.slice(1,-1).forEach((r,i)=>{if(d3.geoDistance(pt(r),mid)>1.45)return;const [x0,y0]=proj(pt(r)),d=Math.hypot(x0-X,y0-Y);if(d<22&&(!best||d<best.d))best={d,i:i+1}});
+  const onSanta=$('sleigh').style.opacity!=='0'&&e.clientX>a.left&&e.clientX<a.right&&e.clientY>a.top&&e.clientY<a.bottom;
+  if(best&&(best.d<12||!onSanta)){shown={i:best.i,till:Date.now()+6000};draw()}else if(onSanta)hello();
+}
 c.addEventListener('pointercancel',()=>grab=null);
 // ---- Name and city form ----
 const fold=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/ø/g,'o').replace(/ł/g,'l').replace(/[.'’ʻ]/g,'').replace(/[-,\s]+/g,' ').trim();
@@ -269,7 +297,28 @@ function choose(o){
   $('ask').hidden=true;$('ans').hidden=false;document.activeElement&&document.activeElement.blur();save();world=!!wayTo(where());view=null;btn();words();draw();go();
 }
 $('city').addEventListener('input',show);$('city').addEventListener('focus',()=>{if($('city').value)show()});
-$('kid').addEventListener('input',save);
+const ownName=()=>{const k=kid();set('ask-h',k?`When will Santa get to ${k}'s house?`:'When will Santa get to your house?')};
+$('kid').addEventListener('input',()=>{ownName();save()});
+// A stop's own clock comes from the nearest town in the list, once that has loaded
+const zones=new Map();
+function stopZone(q){if(!rows.length)return'';if(!zones.has(q)){let b=null,bd=9;for(const o of rows){const d=Math.abs(o.p[1]-q[1])+Math.abs(o.p[0]-q[2]);if(d<bd){bd=d;b=o}}zones.set(q,b&&bd<2?b.z:'')}return zones.get(q)}
+// ---- Getting ready: a bedtime list to tick, kept on this device for the year ----
+const JOBS=['Hang up the stocking','Leave a snack for Santa','Put out a carrot for Rudolph','Brush your teeth','Get into bed','Close your eyes'];
+let done=[];try{const v=JSON.parse(localStorage.getItem('santa-jobs')||'null');if(v&&v.year===base())done=v.done||[]}catch(e){}
+function jobs(){
+  const k=kid(),left=JOBS.length-done.length,ul=$('jobs');
+  set('ready-h',k?`Is ${k} ready for Santa?`:'Are you ready for Santa?');
+  set('ready-p',left?`${left} ${left===1?'thing':'things'} to go${k?', '+k:''}.`:`All ready${k?', '+k:''}! Santa's on his way.`);
+  if(!ul.children.length)JOBS.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button'),m=document.createElement('i');m.setAttribute('aria-hidden','true');b.type='button';b.append(m,t);li.append(b);ul.append(li);
+    b.onclick=()=>{done=done.includes(i)?done.filter(x=>x!==i):[...done,i];try{localStorage.setItem('santa-jobs',JSON.stringify({year:base(),done}))}catch(e){}jobs();if(done.length===JOBS.length)talk(`Well done${kid()?', '+kid():''}! See you soon!`)}});
+  [...ul.children].forEach((li,i)=>{const b=li.firstChild,y=done.includes(i);b.setAttribute('aria-pressed',y);b.firstChild.textContent=y?'✓':''});
+}
+$('jobs-open').onclick=()=>{jobs();$('ans').hidden=true;$('ready').hidden=false};
+$('jobs-shut').onclick=()=>{$('ready').hidden=true;$('ans').hidden=false};
+// Shares the page only: never the child's name or town
+$('share').onclick=async()=>{const url=location.origin+'/santa/',b=$('share');
+  try{if(navigator.share){await navigator.share({title:'Santa tracker',text:"Find out what time Santa gets to your house",url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(e){b.textContent='vinterest.app/santa'}setTimeout(()=>b.textContent='Share',2500)};
 $('city').addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(found.length){cur=(cur+(e.key==='ArrowDown'?1:-1)+found.length)%found.length;mark()}}
   else if(e.key==='Escape')$('list').hidden=true});
@@ -281,6 +330,7 @@ $('edit').onclick=()=>{$('ans').hidden=true;$('ask').hidden=false;$('city').valu
 let cities='loading';
 function restore(){try{const v=JSON.parse(localStorage.getItem('santa-house')||'null');if(v){const o=v.city&&rows.find(q=>q.l===v.city);if(o)choose(o)}}catch(e){}}
 try{const v=JSON.parse(localStorage.getItem('santa-house')||'null');if(v)$('kid').value=v.kid||''}catch(e){}
+ownName();
 const cs=document.createElement('script');cs.src='/santa/cities.js';
 cs.onload=()=>{rows=readRows();cities='ready';if($('city').value)show();else restore()};
 cs.onerror=()=>{cities='failed';if($('city').value)show()};document.body.append(cs);

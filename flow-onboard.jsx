@@ -124,7 +124,7 @@ function OnboardTaste({step,total,onBack,onDone,scanned}){ const T=useTheme(), c
     <div style={{flex:1,background:T.dark?`radial-gradient(ellipse 90% 40% at 50% -10%, ${C.cr}55, ${T.bg} 70%)`:C.bg,display:'flex',flexDirection:'column',overflow:'hidden'}}>
       <OnboardHeader step={step+q} total={total} onBack={q>0?()=>setQ(q-1):onBack} onSkip={()=>{ saveAll(answers); onDone(); }}/>
       <div style={{flex:1,overflowY:'auto',padding:'8px 22px 16px'}}>
-        {scanned&&q===0&&<div data-saved-note style={{display:'flex',alignItems:'center',gap:10,padding:'10px 12px',borderRadius:12,background:T.greenBg,border:`1px solid ${T.green}30`,opacity:savedNote?1:0,maxHeight:savedNote?120:0,marginBottom:savedNote?18:0,paddingTop:savedNote?10:0,paddingBottom:savedNote?10:0,overflow:'hidden',transition:'opacity .4s, max-height .4s .3s, margin .4s .3s, padding .4s .3s'}} aria-hidden={!savedNote}>
+        {scanned&&q===0&&<div data-saved-note style={{display:'flex',alignItems:'center',gap:10,opacity:savedNote?1:0,maxHeight:savedNote?120:0,marginBottom:savedNote?18:0,paddingTop:savedNote?10:0,paddingBottom:savedNote?10:0,overflow:'hidden',transition:'opacity .4s, max-height .4s .3s, margin .4s .3s, padding .4s .3s'}} aria-hidden={!savedNote}>
           <Icon n="check" sz={16} col={T.green}/>
           <span style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.4}}><b>{scanned.name}</b> is saved in My Wines.</span>
         </div>}
@@ -161,7 +161,7 @@ const _DETAIL_ADDS=[
 ];
 function DetailPreview({exp}){ const T=useTheme();
   const {t}=_dnaTab(), start=DetailLevel.base(exp);
-  return <div data-testid="detail-preview" data-level={DetailLevel.LEVELS[start]} style={{marginTop:18,padding:14,borderRadius:16,background:T.glass,border:`1px solid ${T.line}`,display:'flex',flexDirection:'column',gap:10}}>
+  return <div data-testid="detail-preview" data-level={DetailLevel.LEVELS[start]} style={{marginTop:18,padding:'16px 0 0',borderTop:`1px solid ${T.line}`,display:'flex',flexDirection:'column',gap:10}}>
     <div style={{fontSize:13,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.08em',textTransform:'uppercase'}}>What you'll see</div>
     <div inert="" aria-hidden="true" style={{pointerEvents:'none',display:'flex',flexDirection:'column',gap:8}}>
       <DnaTasteTiles t={t} nav={()=>{}}/>

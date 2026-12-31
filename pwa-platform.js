@@ -37,6 +37,8 @@ const Platform = {
   statusBar(color,dark){
     if(!this.native()) return;
     const SB=(window.VinterestNative||{}).StatusBar; if(!SB) return;
+    // Only when it changes: each is a call across to the phone, and this is asked after every redraw.
+    const k=(color||'')+'|'+(dark?1:0); if(k===this._bar) return; this._bar=k;
     try{ SB.setStyle({style:dark?'DARK':'LIGHT'}); }catch(e){}
     try{ if(color) SB.setBackgroundColor({color}); }catch(e){}
   },
@@ -65,6 +67,14 @@ const Platform = {
   /* The store's own "Enjoying Vinterest?" rating sheet (Apple's SKStoreReviewController, Google's In-App
      Review), in the apps only. The store decides whether it actually shows (Apple: three times a year at
      most), so nothing can be told from the answer; ReviewAsk (pwa-userdata.js) decides when to ask. */
+  // A tick from the phone (@capacitor/haptics, the apps only): light, good (saved, right) or bad (a miss).
+  // iPhone only: iOS follows the phone's own System Haptics setting, but on Android the plugin drives the motor itself,
+  // so it buzzed with vibration turned off (Carey, 30 Dec 2026).
+  haptic(kind){
+    if(!this.native()||this.name()!=='ios') return;
+    const H=window.VinterestNative&&window.VinterestNative.Haptics; if(!H) return;
+    try{ if(kind==='good'||kind==='bad') H.notification({type:kind==='good'?'SUCCESS':'WARNING'}).catch(()=>{}); else H.impact({style:'LIGHT'}).catch(()=>{}); }catch(e){}
+  },
   async requestReview(){
     const R=(window.VinterestNative||{}).AppReview;
     if(!this.native()||!R) return false;
@@ -82,5 +92,33 @@ const Platform = {
       if(navigator.share){ await navigator.share({title:'Vinterest',text,url}); return 'shared'; }
     }catch(e){ if(cancelled(e)) return 'cancelled'; }
     try{ await navigator.clipboard.writeText(text+' '+url); return 'copied'; }catch(e){ return 'failed'; }
+  },
+
+  /* Shares a picture (a PNG data URL) with a line of text: in the app it's written to the cache and
+     handed to the share sheet (Instagram, Messages, Save Image…); on a phone's browser the share
+     sheet takes the file where it can; anywhere else it downloads. Resolves 'shared', 'saved',
+     'cancelled' or 'failed'. */
+  async shareImage(name,dataUrl,text=''){
+    const cancelled=e=>/cancel|abort/i.test(String(e&&(e.name||'')+(e.message||'')||e));
+    const N=window.VinterestNative||{}, b64=String(dataUrl||'').split(',')[1]||'';
+    if(!b64) return 'failed';
+    if(this.native()){
+      if(!N.Filesystem||!N.Share) return 'failed';
+      try{
+        const r=await N.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});
+        await N.Share.share({title:'Vinterest',text,files:[r.uri]});
+        return 'shared';
+      }catch(e){ return cancelled(e)?'cancelled':'failed'; }
+    }
+    try{
+      const bin=atob(b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+      const file=new File([u8],name,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file],text}); return 'shared'; }catch(e){ if(cancelled(e)) return 'cancelled'; }
+      }
+      const url=URL.createObjectURL(file), a=document.createElement('a');
+      a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+      return 'saved';
+    }catch(e){ return 'failed'; }
   },
 };

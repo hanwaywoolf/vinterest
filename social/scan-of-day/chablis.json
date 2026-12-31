@@ -1,0 +1,190 @@
+{
+  "slug": "chablis",
+  "rating": 92,
+  "intro": [
+    {
+      "html": "A Chardonnay grown on an old <b>seabed</b>.",
+      "sub": "Chablis sits on Kimmeridgian limestone, packed with the fossils of tiny oysters. It's where the flinty, salty edge comes from.",
+      "hold": 5.5
+    },
+    {
+      "html": "From Chablis's biggest <b>Grand Cru</b> owner.",
+      "sub": "William Fèvre holds more of the Grand Cru slope than any other domaine.",
+      "hold": 5
+    }
+  ],
+  "wine": {
+    "name": "Chablis",
+    "confidence": "high",
+    "alternative": "",
+    "producer": "William Fèvre",
+    "vintage": 2023,
+    "region": "Chablis",
+    "sub_region": null,
+    "country": "France",
+    "type": "white",
+    "grapes": [
+      "Chardonnay"
+    ],
+    "blend": false,
+    "grapes_basis": "label",
+    "body": 0.5,
+    "tannins": null,
+    "acidity": 0.78,
+    "sweetness": 0.03,
+    "texture": 0.42,
+    "effervescence": null,
+    "abv": 12.5,
+    "tasting_notes": [
+      "Lemon",
+      "Green apple",
+      "Flint",
+      "Saline"
+    ],
+    "food_pairings": [
+      "Oysters",
+      "Grilled sole",
+      "Goat's cheese"
+    ],
+    "price_usd": 32,
+    "description": "Domaine William Fèvre's village Chablis: Chardonnay from the Kimmeridgian slopes around the town of Chablis."
+  },
+  "gen": {
+    "fact": "Chablis is all Chardonnay, but most of it sees little or no new oak, so it stays lean, citrusy and flinty.",
+    "talk": [
+      "Chablis is Burgundy's northern outpost, closer to Champagne than to the Côte de Beaune."
+    ]
+  },
+  "extraWines": [
+    {
+      "name": "Puligny-Montrachet",
+      "producer": "Domaine Leflaive",
+      "vintage": 2020,
+      "region": "Burgundy",
+      "country": "France",
+      "type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "grapes_basis": "label",
+      "body": 0.68,
+      "acidity": 0.66,
+      "sweetness": 0.03,
+      "texture": 0.62,
+      "tannins": null,
+      "tasting_notes": [
+        "Lemon",
+        "Hazelnut",
+        "Toasted oak"
+      ],
+      "rating": 94,
+      "price_usd": 110,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Russian River Chardonnay",
+      "producer": "Ramey",
+      "vintage": 2021,
+      "region": "Sonoma",
+      "country": "USA",
+      "type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "grapes_basis": "label",
+      "body": 0.74,
+      "acidity": 0.56,
+      "sweetness": 0.03,
+      "texture": 0.7,
+      "tannins": null,
+      "tasting_notes": [
+        "Peach",
+        "Butter",
+        "Vanilla"
+      ],
+      "rating": 91,
+      "price_usd": 50,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Chablis Premier Cru Montée de Tonnerre",
+      "producer": "William Fèvre",
+      "vintage": 2021,
+      "region": "Burgundy",
+      "country": "France",
+      "type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "grapes_basis": "label",
+      "body": 0.5,
+      "acidity": 0.8,
+      "sweetness": 0.03,
+      "texture": 0.4,
+      "tannins": null,
+      "tasting_notes": [
+        "Lemon",
+        "Green apple",
+        "Flint"
+      ],
+      "rating": 88,
+      "price_usd": 45,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Sancerre",
+      "producer": "Henri Bourgeois",
+      "vintage": 2023,
+      "region": "Loire Valley",
+      "country": "France",
+      "type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "grapes_basis": "label",
+      "body": 0.42,
+      "acidity": 0.82,
+      "sweetness": 0.03,
+      "texture": 0.3,
+      "tannins": null,
+      "tasting_notes": [
+        "Grapefruit",
+        "Gooseberry",
+        "Cut grass"
+      ],
+      "rating": 85,
+      "price_usd": 28,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Albariño",
+      "producer": "Pazo de Señoráns",
+      "vintage": 2023,
+      "region": "Rías Baixas",
+      "country": "Spain",
+      "type": "white",
+      "grapes": [
+        "Albariño"
+      ],
+      "grapes_basis": "label",
+      "body": 0.45,
+      "acidity": 0.76,
+      "sweetness": 0.03,
+      "texture": 0.35,
+      "tannins": null,
+      "tasting_notes": [
+        "Lemon",
+        "Peach",
+        "Saline"
+      ],
+      "rating": 86,
+      "price_usd": 25,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    }
+  ]
+}

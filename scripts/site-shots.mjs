@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'site/shots');
-const PORT = 4631;
+const PORT = Number(process.env.SHOTS_PORT) || 4631; // its own port each, so groups of shots can run side by side
 // name, the section whose phone shows it, which caption to hold, how long that screen takes to settle,
 // and (for a screen no section plays) the demo kind to put in that phone instead.
 const SHOTS = [

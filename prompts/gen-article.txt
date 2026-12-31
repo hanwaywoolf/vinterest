@@ -25,15 +25,16 @@ Voice rule: this reader has already shown the preference in question — they've
 Return ONLY valid JSON, no markdown:
 {
   "forYou": "One sentence, max 25 words, on what this piece will help them notice or choose next time, in terms of their own wines. The page already says \"{{because}}\", so don't repeat that wine's rating or start with 'because' or 'you rated'.",
+  "remember": ["Three short things to take away, each one plain sentence of at most 14 words, the last one about what to try or taste for next"],
   "sections": [
     {
       "term": "Key concept or subheading",
       "iconName": "one of: glass, grape, leaf, drop, flame, book, globe, compass, read, map",
       "plain": "One-line plain English summary of this concept",
       "detail": "2-3 sentences of clear, engaging explanation grounded in the retrieved facts above. Assume curious beginner.",
-      "examples": ["Specific example 1", "Specific example 2", "Specific example 3"]
+      "examples": ["Two or three short, concrete things: a bottle of theirs it shows up in, something to taste for, a name to look for on a label"]
     }
   ]
 }
 
-Include 3-5 sections. Each should teach something concrete and traceable to the retrieved facts. Make it feel personal and directly relevant to what this user already drinks. Return ONLY the JSON object.
+Include 3-5 sections, in the order a person would want them: what it is, why it tastes the way it does, how it shows in their own bottles, then "Your next bottle". Each should teach something concrete and traceable to the retrieved facts. Make it feel personal and directly relevant to what this user already drinks. Return ONLY the JSON object.

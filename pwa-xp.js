@@ -168,6 +168,23 @@ const XPSystem = {
           awards.push({label:'Answer refreshed',amount:A.question_refreshed||5});
           break;
 
+        // Wine Basics beyond the core (BasicsBank): a deeper question's first right answer pays a
+        // little, and each depth pays its bonus once when it's passed, so hours of play don't
+        // outrun the level curve the way 10 XP a question would.
+        case 'deep_correct':
+          d.total+=A.deep_correct||2;
+          awards.push({label:'New answer learned',amount:A.deep_correct||2});
+          break;
+        case 'depth_passed':
+          {const k='depth_'+r.topic+'_'+r.depth;
+          if(!d.quizCompleted) d.quizCompleted={};
+          if(!d.quizCompleted[k]){
+            const bonus=(A.depth_passed||{})[r.depth]||50;
+            d.quizCompleted[k]=bonus; d.total+=bonus;
+            awards.push({label:'Level passed!',amount:bonus,bonus:true});
+          }}
+          break;
+
         case 'quiz_complete':
           {const k=(r.quizKey||((r.topic||'')+'_'+(r.difficulty||'')));
           if(!d.quizCompleted) d.quizCompleted={};

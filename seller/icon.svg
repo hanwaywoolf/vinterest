@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Vinterest Agency's home-screen icon: the Vinterest mark on the console's black, AGENCY in its gold.
+       Drawn inside the middle 80% so a round or squircle mask never cuts it. npm run agency:icons renders it. -->
+  <defs>
+    <radialGradient id="grape" cx="0.36" cy="0.34" r="0.7">
+      <stop offset="0" stop-color="#DA93A3"/>
+      <stop offset="0.45" stop-color="#C85E77"/>
+      <stop offset="1" stop-color="#BD4E68"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#000000"/>
+  <g transform="translate(256 92) scale(0.72) translate(-255.5 -113)">
+    <path d="M114 113 H212 L255.5 298 L299.5 113 H397.5 L255.5 397 Z" fill="#FFFFFF"/>
+    <circle cx="255.5" cy="137.5" r="37.5" fill="url(#grape)"/>
+    <circle cx="210" cy="225" r="37" fill="url(#grape)"/>
+    <circle cx="301" cy="225" r="37" fill="url(#grape)"/>
+  </g>
+  <text x="256" y="395" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="54" letter-spacing="14" fill="#D4A84B">AGENCY</text>
+</svg>

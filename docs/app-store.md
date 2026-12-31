@@ -6,9 +6,11 @@ both together.
 
 ## App Information (General)
 
-- Name (30 characters, the store page's header and search result): Vinterest: Wine Built for You
-- Subtitle (30 characters, under the name in search): Label scanner matched to you
-- Google Play: the same app name; short description (80): Wine scanner matched to your taste. Scan a label, see if you'll love it.
+- Name (30 characters, the store page's header and search result): Vinterest: Wine Scanner (kept, since
+  the name counts most in search and "wine scanner" is what people type)
+- Subtitle (30 characters, under the name in search): The wine app built for you.
+- Google Play: the same app name; short description (80): The wine app built just for you. Scan any wine, see if you'll love it.
+- Google Play feature graphic: `play-feature-1024x500.png`, made with the header and search pictures.
 - Category: Food & Drink. Secondary: Education.
 - Content rights: Yes, it contains, shows or accesses third-party content, and Yes, we have the rights:
   the Shop tab shows a partner shop's bottle photo and prices from its product feed (Awin's terms) and
@@ -100,13 +102,18 @@ Description:
 > REMEMBER EVERYTHING YOU'VE TRIED
 > My Wines keeps every bottle with your rating, what you paid, where you had it and what you thought.
 >
+> YOUR CELLAR
+> Count the bottles you have at home and see which are ready to open and which to keep. Tell it what's for
+> dinner and it picks the bottle that goes best.
+>
 > HERE TO TEACH, NOT TO SELL
 > Vinterest doesn't sell wine. Shop links never change a match or the order of a list.
 >
 > VINTEREST PRO
 > Free includes 10 label scans and 2 shelf scans a month and five grapes and regions to study. Pro adds
 > wine list scanning in restaurants, shelf scanning whenever you like, more scans, every grape and region
-> you meet, and the full Mastery map. Pro is £4.99 a month or £34.99 a year (prices vary by country),
+> you meet, the full Mastery map, a personal PodGlass episode every week, a cellar for every wine you own
+> (free holds three), full country courses with exams, and what changed in your taste each month. Pro is £4.99 a month or £34.99 a year (prices vary by country),
 > charged to your Apple ID and renewing automatically unless cancelled at least 24 hours before the end of
 > the period. Manage or cancel in your Apple ID settings.
 >
@@ -123,7 +130,7 @@ Keywords (100, no spaces, none already in the name):
 - Marketing URL: https://vinterest.app/
 - Screenshots: `npm run store:shots` writes the iPhone with Dynamic Island, medium display (1206 x 2622,
   the slot App Store Connect asks for first), the large iPhone (1320 x 2868) and the 13" iPad
-  (2064 x 2752) sets to `store-shots/` from the real app; upload them in order, 1 to 9 (Shelf is 2, Quiz is 7).
+  (2064 x 2752) sets to `store-shots/` from the real app; upload them in order, 1 to 10 (Shelf is 2, the cellar 4, Quiz is 8; Google Play takes 8, so leave out 9 and 10).
 - Header and search pictures (App Information → Product Page Header and Search Results): `STORE_ONLY=creative npm run store:shots` writes `header-3840x1646.png` and `search-3840x2560.jpg` to Apple's spec, the words inside each safe area (`STORE_SAFE=1` outlines it).
 - App previews (videos): `npm run store:preview` (`scripts/app-preview.mjs`) records thirty seconds of the
   app alone at 886 x 1920, the size every iPhone slot takes. Apple wants H.264 with a sound track, which

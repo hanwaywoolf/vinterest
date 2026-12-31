@@ -52,8 +52,8 @@ async function answerQuiz(page, pick) {
     const options = root(page).locator('span:not(.vflag)', { hasText: /.+/ }).filter({ hasNotText: /^[A-D✓✗]$/ });
     if (right) await root(page).getByText(correctText, { exact: true }).first().click();
     else await options.filter({ hasNotText: correctText }).filter({ hasText: /\S{3,}/ }).nth(1).click();
-    const next = root(page).getByText(/^(Next Question|See Results) →$/);
-    const last = (await next.innerText()).startsWith('See Results');
+    const next = root(page).getByText(/^(Next Question|See Results)$/);
+    const last = /^see results/i.test(await next.innerText()); // the button is the app's own Btn, drawn in capitals
     await next.click();
     if (last) break;
   }
@@ -111,7 +111,7 @@ test('a region completes only when every question is answered correctly, then co
 
   await page.goto(`${BASE}/?demo=1#learn`);
   await expect(root(page).getByText(`${region} quiz`, { exact: true })).toHaveCount(0); // collapsed by default
-  await root(page).getByText(/^1 completed — show$/).last().click();
+  await root(page).getByText(/^Show 1 completed$/).last().click();
   await expect(root(page).getByText(`${region} quiz`, { exact: true })).toHaveCount(1);
   await root(page).getByText('Reset', { exact: true }).last().click();
   await expect(root(page).getByText(`${region} quiz`, { exact: true })).toHaveCount(1);
@@ -144,10 +144,10 @@ test('a Wine Basics topic draws from 16 questions, easy first, and completes onc
   await expect(root(page)).toContainText(/All \d+ questions answered correctly/);
 
   await page.goto(`${BASE}/?demo=1#learn`);
-  await root(page).getByText(/^1 completed — show$/).first().click();
+  await root(page).getByText(/^Show 1 completed$/).first().click();
   await expect(root(page).getByText(label, { exact: true })).toHaveCount(1);
   await root(page).getByText('Reset', { exact: true }).first().click();
-  await expect(root(page).getByText(/completed — show$/)).toHaveCount(0);
+  await expect(root(page).getByText(/completed$/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -357,7 +357,7 @@ test('every grape has facts for every quiz angle, and the prompt gets them all',
     const gaps = GRAPE_ALLOWLIST.flatMap((g) => fields.filter((f) => !(KNOWLEDGE.grapes[g] && KNOWLEDGE.grapes[g][f] && String(KNOWLEDGE.grapes[g][f]).length > 3)).map((f) => `${g}.${f}`));
     return { n: GRAPE_ALLOWLIST.length, gaps, line: grapeFactsText('Chardonnay') };
   });
-  expect(out.n).toBe(50);
+  expect(out.n).toBe(69);
   expect(out.gaps).toEqual([]);
   for (const l of ['Other names:', 'Climate:', 'Winemaking:', 'Food:', 'Ageing:', 'Compared with similar grapes:', 'In blends:']) expect(out.line).toContain(l);
 });

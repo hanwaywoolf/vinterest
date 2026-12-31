@@ -80,10 +80,10 @@ test('Learn offers the refresher; the quiz brings answers back, with a little XP
   await block.scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(info.project.outputDir, 'refreshers.png') });
   const xp0 = await page.evaluate(() => XPSystem.get().total);
-  await block.getByText('Refresh →').first().click();
+  await block.click();
   for (let i = 0; i < 5; i++) {
     await root(page).getByText('Right', { exact: true }).first().click();
-    await root(page).getByText(/^(Next Question|See Results) →$/).click();
+    await root(page).getByText(/^(Next Question|See Results)$/).click();
   }
   await expect(root(page)).toContainText('5 fading answers refreshed');
   await expect(root(page)).toContainText('1 more answer is fading');
@@ -110,12 +110,12 @@ test('a refresher asks the fact in another wording, alternating, and records aga
   expect(asked.length).toBe(1);
   expect(asked[0]).toContain('1. Rioja question 1?');
   expect(asked[0]).toContain('Classification:');
-  await page.getByTestId('refreshers').getByText('Refresh →').click();
+  await page.getByTestId('refreshers').click();
   const seen = [];
   for (let i = 0; i < 5; i++) {
     seen.push((await root(page).locator('div', { hasText: /\?$/ }).last().innerText()).trim());
     await root(page).getByText('Right', { exact: true }).first().click();
-    await root(page).getByText(/^(Next Question|See Results) →$/).click();
+    await root(page).getByText(/^(Next Question|See Results)$/).click();
   }
   expect(seen.every((t) => t.startsWith('Rioja variant'))).toBe(true);
   await expect(root(page)).toContainText('5 fading answers refreshed');

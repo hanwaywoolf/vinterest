@@ -114,6 +114,17 @@ const Shops={
   },
   // "£159", "£22.95": a shop's own price in its own currency.
   money(n,cur){ try{ return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'GBP',minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}).format(n); }catch(e){ return (cur||'')+' '+n; } },
+  /* The price range with the partner's own price inside it: the range comes from the web search or an estimate,
+     never the feed, so the bottle on sale below it could cost less than the "Budget end". Only the scanned
+     vintage in a 75cl bottle and the same currency counts (by the bottle, in a case); the typical price stays
+     as it was. Returns a copy: the cached price is never changed. */
+  widenRange(priceData,found,code){
+    const it=found&&found.exact, p=it&&+(it.perBottle||it.price);
+    if(!priceData||!(priceData.mid>0)||!(p>0)||it.sizeMl!==750||it.currency!==code) return priceData;
+    const low=priceData.low??priceData.mid, high=priceData.high??priceData.mid;
+    if(p>=low&&p<=high) return priceData;
+    return {...priceData,low:Math.min(low,Math.floor(p)),high:Math.max(high,Math.ceil(p))};
+  },
   // The Shop tab's "In shops now": the shops the live price search found the wine at.
   listings(priceData,placement){ return ((priceData&&priceData.shops)||[]).map(s=>({...s,...this.link(s.url,placement,s.sig),name:s.name})); },
   /* A real link click, not window.open with window features: installed apps hand a plain
@@ -273,6 +284,18 @@ function _fetchRetailEstimate(wine,curr){
   return search.then(found=>found&&found.mid>0?save(found)
     :_estimatePrice(wine,curr).then(d=>save(premium&&!(found&&found.pending)?{...d,searchedAt:Date.now()}:d)));
 }
+/* The shop price this phone already has for a wine, or null: never a call. */
+function cachedRetailEstimate(wine,curr){ return Cache.get(retailPriceCacheKey(wine,curr.code),null); }
+/* How many shop prices one wine list may look up (Carey, 29 Dec 2026: pricing all 51 wines of a list
+   cost more than reading it): the BEST matches on their own, then TAPS more, one a tap. The taps used
+   are kept for the visit, so leaving the list and coming back doesn't start them again. */
+const ListPrices={
+  BEST:5, TAPS:10, KEY:'vinterest_list_prices',
+  _id(wines){ let h=0; const s=(wines||[]).map(w=>(w.name||'')+'|'+(w.vintage||'')+'|'+(w.price||'')).join(';'); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return (h>>>0).toString(36); },
+  _used(wines){ const v=Cache.get(this.KEY,null,{session:true}); return v&&v.id===this._id(wines)?v.n||0:0; },
+  left(wines){ return Math.max(0,this.TAPS-this._used(wines)); },
+  spend(wines){ const n=this._used(wines); if(n>=this.TAPS) return false; Cache.set(this.KEY,{id:this._id(wines),n:n+1},{session:true}); return true; },
+};
 const SEARCH_MISS_RETRY_MS=7*24*3600*1000;
 function _estimatePrice(wine,curr){
   const prompt=

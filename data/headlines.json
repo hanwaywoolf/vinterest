@@ -1,0 +1,913 @@
+{
+"_about": "Every Written for you headline and subhead, written by hand, one per subject and kind of piece, so no two titles share a shape (Headlines in pwa-content-engine.js). regions: [first look, their bottles, the rules, from {B}]; grapes: [first meeting, the thread through {count} bottles, across its {places}].",
+"regions": {
+"Rioja": [
+["Red Fruit, Old Oak and Patience","Why Tempranillo from Rioja tastes of cherry, vanilla and time."],
+["Does Your Rioja Act Like Rioja?","The classic is cherry, leather and oak. Hold {yours} up to that."],
+["Crianza, Reserva, Gran Reserva: Who Waits Longest?","Two years, three or five: the aging words on a Rioja label."],
+["Ripe Fruit, Atlantic Breeze","Cool air keeps Rioja in balance. See how that lands after {B}."]
+],
+"Ribera del Duero": [
+["Tempranillo at Altitude","High plateau, hot days, cold nights: why Ribera del Duero comes out so dark."],
+["How Dark Is Your Ribera?","The textbook is dense and gripping. See where {yours} fit."],
+["Same Words as Rioja, Different Wine","Ribera del Duero borrows the aging ladder. The altitude changes the result."],
+["Up onto the Plateau","Thinner air and thicker skins: what Ribera del Duero adds to a taste for {B}."]
+],
+"Burgundy": [
+["Two Grapes, a Thousand Vineyards","Burgundy makes Pinot Noir and Chardonnay, then lets the plot do the talking."],
+["Is It Burgundy, or Just Pinot and Chardonnay?","What the place should add, checked against {yours}."],
+["The Vineyard Outranks the Winemaker","Grand Cru, Premier Cru, village, regional: how Burgundy sorts its land."],
+["Quieter, Cooler, Harder to Forget","Moving from {B} to Burgundy means less volume and more detail."]
+],
+"Bordeaux": [
+["One River, Two Kinds of Red","Gravel for Cabernet, clay for Merlot: how the banks of Bordeaux split."],
+["Which Bank Are You On?","Left Bank or Right: what {yours} say about your Bordeaux."],
+["What Happened in 1855","The classification that still sets the pecking order in Bordeaux."],
+["A Blend Where You Expected a Grape","Bordeaux mixes on purpose. Here's how that drinks after {B}."]
+],
+"Napa Valley": [
+["The Fog That Makes the Cabernet","Warm days, cool nights and why Napa reds taste so ripe and so polished."],
+["Big, Ripe and Yours?","Napa has a reputation for power. Test it on {yours}."],
+["Napa's Label Says Where, Not How","An AVA promises a place. Oak, ripeness and time are up to the winery."],
+["More Sun in the Glass","Riper fruit, more oak: what Napa does differently from {B}."]
+],
+"Piedmont": [
+["Pale in the Glass, Fierce on the Tongue","Nebbiolo from Piedmont's foggy hills looks gentle. It isn't."],
+["Tar, Roses and Your Own Bottles","The two smells everyone looks for in Piedmont, and whether {yours} have them."],
+["Barolo Waits 38 Months. Barbaresco Waits 26.","What Piedmont's two great names have to do before you can buy them."],
+["Meet a Red with Real Grip","Piedmont asks more of you than {B} does. Here's how to enjoy it."]
+],
+"Tuscany": [
+["Sour Cherry, Herbs and a Hillside","How Sangiovese became the taste of Tuscany."],
+["Would a Tuscan Recognize Your Bottle?","Bright, savory and made for food: line {yours} up with the classic."],
+["From Chianti to Brunello, by the Calendar","Two years or five: how Tuscany's rules turn one grape into several wines."],
+["The Red That Wants a Plate Beside It","More acidity, more herbs: how Tuscany shifts things after {B}."]
+],
+"Marlborough": [
+["The Loudest White in the World","Sun, cold nights and why Marlborough Sauvignon jumps out of the glass."],
+["Passionfruit or Cut Grass?","Two sides of Marlborough Sauvignon, and which one {yours} lean toward."],
+["The Label That Tells You to Drink Up","Marlborough has few rules on aging, for a good reason: freshness."],
+["Turn Up the Volume","Bright, green and direct: Marlborough after {B}."]
+],
+"Champagne": [
+["Why Grapes That Barely Ripen Taste This Good","The cold is what makes Champagne work."],
+["How Much Toast Is in Your Champagne?","Time on the yeast brings brioche. Look for it in {yours}."],
+["Fifteen Months in the Dark","What Champagne has to do before the cork, and what \"vintage\" adds."],
+["Bubbles with a Backbone","Longer aging and sharper acidity: Champagne for someone raised on {B}."]
+],
+"Loire Valley": [
+["One River, Every Kind of Wine","Flinty whites, leafy reds and Muscadet: a trip down the Loire."],
+["Flint, Citrus, Leaf: Tick Them Off","Three things the Loire is known for, checked against {yours}."],
+["Sancerre Is a Place, Not a Grape","How to read a Loire label when the grape goes unnamed."],
+["A Cooler Head","The Loire keeps things light and crisp. What that means coming from {B}."]
+],
+"Provence": [
+["The Palest Pink There Is","Why Provence rosé is so light in color and so dry to drink."],
+["Pale Doesn't Mean Plain","What good Provence rosé should taste of, and how {yours} compare to it."],
+["What Côtes de Provence Promises","A dry pink made for this summer, not the next."],
+["Dry, Pale and in No Hurry","Provence strips rosé back to basics. Taste it beside {B}."]
+],
+"Rhône Valley": [
+["Pepper Up North, Sunshine Down South","Syrah alone or a Grenache blend: the Rhône is two regions in one."],
+["Are Your Bottles North or South?","The clues that tell the two Rhônes apart, looked for in {yours}."],
+["The Name on the Bottle Is a Hill","Hermitage, Côte-Rôtie, Châteauneuf: how Rhône crus work."],
+["Add Black Pepper","The spice you'll notice first when you go from {B} to the Rhône."]
+],
+"Alsace": [
+["France, but the Grape Is on the Label","Alsace does it its own way, and the wines are drier than the bottles look."],
+["Perfume or Precision?","Alsace makes both. See which way {yours} go."],
+["51 Hillsides Worth Naming","What Grand Cru means in Alsace, one of France's few regions to print the grape."],
+["Behind the Mountain, Out of the Rain","The Vosges keep Alsace dry and its whites rich. Try that after {B}."]
+],
+"Beaujolais": [
+["The Red You Can Chill","Gamay, granite and why Beaujolais goes down so easily."],
+["Easygoing, or More Serious Than You Thought?","Beaujolais runs from juicy to age-worthy. Place {yours}."],
+["Ten Villages Too Proud to Say Beaujolais","Morgon, Fleurie and the rest: the crus that leave the region off the front."],
+["Less Tannin, More Juice","What drops away and what brightens when Beaujolais follows {B}."]
+],
+"Languedoc-Roussillon": [
+["The Bargain Shelf of the Mediterranean","Old vines, hot hills and why Languedoc overdelivers."],
+["Herbs, Heat and Your Bottles","The Languedoc signature is wild and sun-baked. Sniff for it in {yours}."],
+["AOC or Pays d'Oc?","One name follows the old rules, the other breaks them on purpose."],
+["Wilder, Warmer, Usually Cheaper","Why the Languedoc is an easy next step from {B}."]
+],
+"Chablis": [
+["Chardonnay with the Oak Turned Off","Cold, chalk and why Chablis tastes of lemon and oyster shell."],
+["Steel, Stone or a Touch of Cream?","Classic Chablis is lean. Check {yours} for the giveaway signs."],
+["Petit, Plain, Premier, Grand","Four steps up the hill, and what each one adds to a Chablis."],
+["Strip It Back","No butter, no vanilla: what Chablis leaves out, for anyone used to {B}."]
+],
+"Veneto": [
+["Drying Grapes in the Attic","How the Veneto turns light Valpolicella into mighty Amarone."],
+["Fresh Cherry or Dried Fig?","The Veneto makes both from one grape. Work out which {yours} lean toward."],
+["Ripasso, Amarone, Prosecco: Who's Who","The Veneto words worth knowing before you buy."],
+["Same Grape, Four Weights","From featherlight to huge: finding your place in the Veneto after {B}."]
+],
+"Sicily": [
+["Growing Wine on a Live Volcano","Etna's cool slopes, the hot coast and two very different Sicilian reds."],
+["Volcano or Beach?","Smoky and fine, or ripe and dark: sort {yours} into Sicily's two camps."],
+["Etna Has Its Own Rules","What the DOC names tell you about where on the island a bottle comes from."],
+["Sunshine with an Edge","Sicily is warm but rarely heavy. How that feels after {B}."]
+],
+"Puglia": [
+["Italy's Heel, Sun's Favorite","Jammy Primitivo, bitter-edged Negroamaro and the heat behind them."],
+["How Ripe Is Too Ripe?","Puglia likes it sweet-fruited and soft. See if {yours} agree with that."],
+["Manduria, Salento and What They Pour","The Puglian place names that tell you which grape is inside."],
+["Softer, Sweeter-Fruited, Stronger","Three changes to expect as you head from {B} to Puglia."]
+],
+"Abruzzo": [
+["A Weeknight Red with Manners","Dark plum, soft edges and a fair price: Montepulciano d'Abruzzo."],
+["Rustic in a Good Way?","Abruzzo should be dark, earthy and friendly. Put {yours} to the test."],
+["Montepulciano Isn't Always from Montepulciano","A grape, a town and one very common mix-up, untangled."],
+["Down from the Mountains","Apennine nights keep Abruzzo fresh. A gentle detour from {B}."]
+],
+"Friuli-Venezia Giulia": [
+["Where Italy Gets Serious About White","Alps on one side, sea on the other, and whites with real texture."],
+["More Than a Crisp White?","Friuli should have weight as well as freshness. Feel for both in {yours}."],
+["Collio on the Label Is a Good Sign","The hill names of Friuli, and what sets them apart from the plain."],
+["Whites with Shoulders","More body, more character: Friuli for someone who knows {B}."]
+],
+"Trentino-Alto Adige": [
+["Wine with a View of the Snow","Sunny days, cold nights and the crisp whites of the Italian Alps."],
+["Alpine Fresh, or Just Fresh?","What mountain air should do to a wine, looked for in {yours}."],
+["Why the Label Is in Two Languages","Alto Adige, Südtirol and how to read a bottle from the border."],
+["Take the Cable Car","Lighter air, sharper lines: what changes on the way up from {B}."]
+],
+"Campania": [
+["Grapes with Ancient Roots","Aglianico, Fiano and Greco have grown in Campania for centuries."],
+["Smoke, Honey or Tannin?","Campania's three calling cards. Find them in {yours}."],
+["Taurasi Makes You Wait Three Years","The strict rules on the south's sternest red, and the whites beside it."],
+["The Serious Side of Southern Italy","Campania is cooler and firmer than you'd guess. Compare it with {B}."]
+],
+"Umbria": [
+["The Landlocked Heart of Italy","No coast, no fuss, and a red with more tannin than almost any other."],
+["Gentle Sangiovese or Fierce Sagrantino?","Umbria pours both. Decide which side {yours} sit on."],
+["Thirty-Seven Months for One Grape","Why Montefalco Sagrantino needs so long before it's let out."],
+["Next Door to Tuscany, Half as Famous","What Umbria offers a {B} drinker who likes a find."]
+],
+"Priorat": [
+["Vines in Broken Slate","Steep terraces, tiny yields and why Priorat tastes so concentrated."],
+["Can You Taste the Stone?","Priorat is dark, warm and mineral. Look for all three in {yours}."],
+["One of Only Two","Spain gives its top rank to Rioja and Priorat alone. What that says on the label."],
+["Turn Everything Up but the Sweetness","More body, more alcohol, more rock: Priorat after {B}."]
+],
+"Rías Baixas": [
+["A White That Tastes of the Beach","Peach, salt and Atlantic rain in every glass of Albariño."],
+["Is There Salt in Your Albariño?","The seaside tang is the tell. Check {yours} for it."],
+["Rías Baixas Means Albariño, Almost Always","A short label to read, and why you should open it young."],
+["Swap the Hills for the Harbor","Fresher, saltier, ready for shellfish: Rías Baixas from {B}."]
+],
+"Jerez": [
+["The Driest Wine You've Been Avoiding","Sherry isn't all sweet. Start with a cold Fino."],
+["Salty, Nutty or Sweet?","Sherry comes in every shade between. Pin down {yours}."],
+["How a Solera Never Runs Out","Young wine topping up old: the system behind every bottle of Sherry."],
+["Nothing Else Tastes Like This","Yeast, sea air and years in cask. A leap from {B}, and worth it."]
+],
+"Penedès": [
+["Champagne's Method, Barcelona's Backyard","How Cava gets its bubbles, and why it costs so much less."],
+["Cava or Something Quieter?","Penedès does still wine too. See where {yours} belong."],
+["Nine Months, Eighteen, Thirty","What plain Cava, Reserva and Gran Reserva each had to sit through."],
+["Three Grapes You Can't Pronounce Yet","Macabeo, Xarel·lo and Parellada, introduced to a fan of {B}."]
+],
+"Rueda": [
+["Spain's Answer to Sauvignon Blanc","Fennel, citrus and a pleasantly bitter finish: say hello to Verdejo."],
+["Did You Catch the Almond at the End?","It's the mark of a good Rueda. Go back to {yours} and check."],
+["Verdejo Leads, Sauvignon Helps","What a Rueda label has to have in the bottle."],
+["Hot Days, Cold Nights, Crisp Whites","How a high plain keeps Rueda sharper than you'd expect, next to {B}."]
+],
+"Douro": [
+["The Valley Port Built","Schist terraces, fierce heat and the dry reds now stealing the show."],
+["Violets in a Very Hot Place","Douro reds hide a flower in all that fruit. Sniff {yours} again."],
+["Ruby, Tawny, Vintage, Dry","One valley, four kinds of bottle, and how the label tells you which."],
+["The Same Slopes as Port, Without the Sugar","Dark, floral and firm: the Douro for a {B} regular."]
+],
+"Vinho Verde": [
+["Green Is a Mood, Not a Color","Light, zippy and barely there on alcohol: what Vinho Verde is for."],
+["Is There a Prickle in Yours?","A little spritz is part of the charm. Think back to {yours}."],
+["Read the Grape, Skip the Gimmick","Alvarinho or Loureiro on a Vinho Verde label means a step up."],
+["Rain Makes It Refreshing","Portugal's wettest corner, for days when {B} feels like too much."]
+],
+"Alentejo": [
+["Cork Trees and Easy Reds","The warm Portuguese plain that makes soft, generous wine."],
+["Smooth by Nature","Alentejo reds rarely bite. Ask whether {yours} followed the script."],
+["DOC or Regional?","The two Alentejo labels, and why the looser one is often the more fun."],
+["All Sun, No Sharp Edges","What you gain in softness moving from {B} to the Alentejo."]
+],
+"Mosel": [
+["Slate Too Steep for a Tractor","Why Riesling from the Mosel tastes electric at so little alcohol."],
+["Sweet, but Did You Notice?","Mosel acidity hides the sugar. Taste {yours} with that in mind."],
+["Kabinett Is About Ripeness, Not Sweetness","The Mosel's ladder of words, from Kabinett to Trockenbeerenauslese."],
+["Half the Weight, Twice the Zing","The Mosel resets your palate after {B}."]
+],
+"Rheingau": [
+["Where the Rhine Turns to Face the Sun","A bend in the river, and the firm, stately Riesling it grows."],
+["Firmer Than You Remember?","Rheingau Riesling stands up straight. See if {yours} do too."],
+["Trocken Is the Word to Find","How to tell a dry Rheingau from a sweet one before you pull the cork."],
+["Riesling in a Suit","Drier, broader and more formal: how the Rheingau greets a {B} drinker."]
+],
+"Pfalz": [
+["Germany's Sunny Side","Warm enough for figs, dry enough for big-boned Riesling."],
+["A Fuller Riesling Than Most","The Pfalz trades nerve for flesh. Compare {yours}."],
+["A Pinot by Another Name","Spätburgunder, Weissburgunder and the other Pfalz label words to know."],
+["Riper Fruit, Same Backbone","Why the Pfalz is a soft landing for anyone arriving from {B}."]
+],
+"Wachau": [
+["Terraces above the Danube","Pepper, lime and stone: Austria's most dramatic whites."],
+["Spot the White Pepper","Grüner's signature spice, and whether it turned up in {yours}."],
+["Feather, Falcon, Lizard","Steinfeder, Federspiel, Smaragd: the Wachau's three weights, light to full."],
+["A White with a Peppermill","The Wachau adds spice where {B} doesn't. Here's why."]
+],
+"Tokaj": [
+["Mist, Mold and Liquid Gold","How autumn fog gave Hungary one of the world's great sweet wines."],
+["Honey, Then a Lightning Bolt","Tokaj is sweet with fierce acidity. Look for both in {yours}."],
+["Counting Puttonyos","The old Tokaj measure of sweetness, and what the label says now."],
+["Dessert with a Sharp Edge","Why Tokaj never cloys, explained for someone who drinks {B}."]
+],
+"Santorini": [
+["Vines Woven into Baskets","Wind, ash and almost no rain: how Assyrtiko survives on Santorini."],
+["Lemon, Salt and Volcano","The island's three notes. Count how many {yours} hit."],
+["Dry White or Vinsanto?","Two very different wines wear the Santorini name. How to tell which is which."],
+["An Island in Every Sip","Saltier and sharper than anything from {B}, and just as food-friendly."]
+],
+"Peloponnese": [
+["A Red for Agamemnon's Hills","Soft, spicy Agiorgitiko from Nemea, and the scented whites up the road."],
+["Velvet from Nemea, or Roses from Mantinia?","The Peloponnese has two moods. Match {yours} to one."],
+["Nemea, Mantinia, Patras","Three Greek place names that each point to a grape."],
+["New Names, Familiar Pleasures","Can't say Agiorgitiko? You'll still like it, coming from {B}."]
+],
+"Sonoma County": [
+["Napa's Laid-Back Neighbor","Fog, redwoods and room for Pinot, Zinfandel and everything between."],
+["Coast or Valley?","Cool and bright, or warm and ripe: decide which Sonoma {yours} came from."],
+["The Smaller the Name, the More It Tells You","Russian River, Alexander Valley and how Sonoma's AVAs nest."],
+["Many Climates, One County","How to find the corner of Sonoma that feels most like {B}."]
+],
+"Central Coast": [
+["The Pacific Has the Last Word","Why Santa Barbara Pinot is cool and Paso Robles reds are hot."],
+["Sea Breeze or Desert Heat?","The Central Coast has both. Look for the clues in {yours}."],
+["Paso, Santa Rita, Santa Lucia","Three Central Coast names, three quite different glasses."],
+["California, Two Ways","Pick the cool end or the warm end, depending on what you like about {B}."]
+],
+"Willamette Valley": [
+["Oregon's Bet on Pinot Noir","Rainy winters, dry summers and a red that whispers."],
+["Earthy, Bright or Both?","Willamette Pinot sits between two styles. Find where {yours} land."],
+["Look for the Hills","Dundee, Eola-Amity and why the smaller Oregon names are worth a second look."],
+["Red Wine, Volume Down","Silkier and lighter than most of what {B} pours: the Willamette's appeal."]
+],
+"Columbia Valley": [
+["Reds from the Desert","Little rain, long summer days and Washington's ripe, tidy Cabernet."],
+["Ripe but Still Fresh?","Washington's trick is having both. Check {yours} for it."],
+["One Name, Most of Washington's Vines","What Columbia Valley on a label does and doesn't tell you."],
+["Long Days, Dark Fruit","Extra hours of sun, and what they do to a red, compared with {B}."]
+],
+"Niagara Peninsula": [
+["Picked Frozen, Served Sweet","Icewine made Niagara famous. The dry Riesling deserves it too."],
+["Does Your Niagara Have the Lake in It?","Cool, crisp and lifted: what to look for in {yours}."],
+["What VQA Actually Guarantees","Three letters that say the grapes were grown and checked in Ontario."],
+["A Lake Instead of a Coast","How Niagara stays cool and keeps its snap, for a {B} fan."]
+],
+"Okanagan Valley": [
+["Canada's Desert in Bloom","Hot days, cold nights and lakeside reds you may never have tried."],
+["Big Fruit, Cool Nights","The Okanagan is generous and fresh at once. See if {yours} are both."],
+["BC VQA, Lake by Lake","How far south a vineyard sits tells you what's likely in the bottle."],
+["Head for the Valley with the Lake","Merlot with lift: the Okanagan as a change from {B}."]
+],
+"Maipo Valley": [
+["Cabernet at the Foot of the Andes","Mountain air, warm sun and Chile's most polished red."],
+["Mint, Blackcurrant, Mountain","The three marks of Maipo Cabernet. Hunt for them in {yours}."],
+["What DO Means in Chile","It names the valley. The rest is up to the producer, and here's how to choose."],
+["Classic Shape, Kinder Price","Why Maipo is a smart move for a {B} drinker watching the bill."]
+],
+"Casablanca Valley": [
+["Chile's Morning Fog","How a cold ocean gave a hot country crisp white wine."],
+["Cool Coast in the Glass?","Casablanca should taste of citrus and sea air. Try {yours} against that."],
+["Why the Valley Name Beats \"Chile\"","What Casablanca on a label promises that the country alone can't."],
+["Closer to the Ocean, Closer to the Bone","Leaner and brighter: Casablanca after a run of {B}."]
+],
+"Colchagua Valley": [
+["Carmenère's Second Home","Lost in France, found in Chile: the grape Colchagua made its own."],
+["Red Pepper on the Nose?","It's how Carmenère gives itself away. Check {yours}."],
+["Colchagua, Rapel and Which Is Bigger","One Chilean valley inside another, and what that says on the bottle."],
+["Plush, Dark, a Little Spicy","What warm Colchagua gives you that {B} might not."]
+],
+"Mendoza": [
+["Malbec Moved to the Mountains","Desert sun, snowmelt and the softest dark red you can buy."],
+["Smooth, Dark and Violet?","Mendoza Malbec has three jobs. Grade {yours} on each."],
+["The Higher the Vineyard, the Fresher the Wine","Luján de Cuyo, Uco and the Mendoza names worth paying for."],
+["Cold Nights, Soft Reds","What a mile of altitude does for Malbec, tasted beside {B}."]
+],
+"Barossa Valley": [
+["Some of the Oldest Shiraz Alive","Vines past their hundredth birthday, and the rich reds they still give."],
+["Bold Enough for Barossa?","Dark, dense and generous is the house style. Weigh {yours} against it."],
+["Barossa Shiraz, Eden Valley Riesling","One famous name, two neighbors, two wines that couldn't be less alike."],
+["Bring a Bigger Glass","Barossa turns the richness up a notch from {B}."]
+],
+"McLaren Vale": [
+["Shiraz with a Sea Breeze","Warm hills, a cool gulf and reds that stay soft."],
+["Chocolate, Plum and a Lick of Salt","What McLaren Vale tends to taste of, looked for in {yours}."],
+["No Aging Rules, Plenty of Old Vines","How to pick a McLaren Vale red when the label keeps quiet."],
+["Generous Without the Weight","The coast keeps McLaren Vale fresher than you'd think. Next to {B}, it shows."]
+],
+"Margaret River": [
+["Surf, Then Cabernet","Australia's far west coast makes some of its most graceful reds and whites."],
+["Elegant for an Australian?","Margaret River plays it cool. See whether {yours} did."],
+["The Quiet Label Out West","Few rules and a small region: what to look for on a Margaret River bottle."],
+["Poise over Power","Why Margaret River suits people who already like {B}."]
+],
+"Hunter Valley": [
+["The White That Gets Better by Doing Nothing","Young Hunter Semillon is all lemon. Give it ten years."],
+["Lemon Now, Toast Later","With Hunter Semillon, how old {yours} were changes everything."],
+["Low Alcohol, Long Life","What a vintage date tells you on a Hunter Valley label."],
+["Hot, Humid and Somehow Delicate","The Hunter breaks the rules of warm places. A surprise after {B}."]
+],
+"Coonawarra": [
+["A Strip of Red Dirt","The narrow band of terra rossa that grows Australia's stateliest Cabernet."],
+["Cassis and Mint, Present and Correct?","Two Coonawarra trademarks to look for in {yours}."],
+["The Soil Drew the Map","Why growers argued for years over where Coonawarra ends."],
+["Cooler Cabernet, Straighter Lines","How Coonawarra's restraint feels when you're used to {B}."]
+],
+"Heathcote": [
+["Red Earth Half a Billion Years Old","The ancient soil under Heathcote's deep, savory Shiraz."],
+["Savory Before Sweet","Good Heathcote Shiraz leans to spice over jam. Taste {yours} for it."],
+["A Small Name to Remember","Tucked in Victoria and light on rules: how to shop for Heathcote."],
+["Shiraz with the Wind Behind It","Southerly breezes keep Heathcote in check. Put it beside {B}."]
+],
+"Central Otago": [
+["Pinot Noir at the Bottom of the Map","Mountains, long autumns and the ripest cherry fruit in New Zealand."],
+["Wild Thyme and Dark Cherry","Two things Central Otago Pinot does best, checked in {yours}."],
+["Bannockburn, Gibbston, Bendigo","The small Otago names that hint at how ripe the Pinot will be."],
+["Pinot with Its Shoulders Back","Darker and bolder than you'd expect of the grape. Taste it after {B}."]
+],
+"Hawke's Bay": [
+["New Zealand's Red Side","Sunny gravels, Bordeaux blends and Syrah with a peppery streak."],
+["Not What You Expect from New Zealand","Hawke's Bay is about reds. See how well {yours} make the case."],
+["Gimblett Gravels, Explained","The old riverbed that Hawke's Bay prints on its best labels."],
+["Bordeaux Grapes, Pacific Light","Hawke's Bay keeps them fresh. How it compares with {B}."]
+],
+"Stellenbosch": [
+["Mountains, Sea and Serious Cabernet","South Africa's grandest wine town, and why reds love it there."],
+["Dark Fruit with a Savory Streak?","It's how Stellenbosch gives itself away. Check {yours}."],
+["Wine of Origin, in Plain Words","The South African seal, and what it vouches for."],
+["Halfway Between Old and New","Ripe like a warm country, firm like a cool one: Stellenbosch for {B} drinkers."]
+],
+"Swartland": [
+["Old Vines, New Rebels","How a wheat-farming district became South Africa's most talked-about."],
+["A Little Wild Around the Edges","Swartland wines are meant to be. See how wild {yours} are."],
+["What \"Old Vine\" Means Here","Bush vines, dry farming and the words worth finding on a Swartland label."],
+["Less Polish, More Character","What Swartland gives up, and gains, set against {B}."]
+],
+"Dalmatia": [
+["Reds from a Cliff above the Adriatic","Plavac Mali grows where you'd want a rope and a swim."],
+["Zinfandel's Croatian Child","Plavac Mali is family, and it shows. Look for the likeness in {yours}."],
+["Dingač, Postup and the Steep Bits","The two slopes to look for on a bottle from Dalmatia."],
+["Holiday Wine, Taken Seriously","Sun, salt and grip: the Dalmatian coast after {B}."]
+],
+"Franciacorta": [
+["Italy's Quiet Rival to Champagne","Same method, softer fizz, and a lake to keep things mild."],
+["Creamier Than You're Used To?","Franciacorta aims for silk. See how {yours} feel on the tongue."],
+["Satèn, Millesimato, Riserva","How many months each Franciacorta spends getting its bubbles."],
+["Bubbles in Italian","Rounder and riper: Franciacorta for a {B} regular."]
+],
+"England": [
+["Champagne's Chalk, England's Rain","The same white rock, a colder coast and some very sharp bubbles."],
+["Green Apple and Hedgerow","How English sparkling introduces itself, and whether {yours} did."],
+["Years on the Yeast, by Choice","The rules ask for nine months. Most English houses give far longer."],
+["The Coldest Bubbles Going","Bracing where {B} is gentler: why English fizz wakes you up."]
+],
+"Tasmania": [
+["Australia with a Coat On","The cool island behind the country's finest bubbles and lightest reds."],
+["Delicate Down Under","Tasmania is all lift and line. Look for it in {yours}."],
+["Up to Ten Years before Release","How long Tasmania's best sparkling rests, and how to spot it."],
+["Cool, Clean, a Long Way South","What an island at the edge of the map can show a {B} drinker."]
+],
+"Bierzo": [
+["Pilgrims Walk Through It, Drinkers Should Stop","Bierzo sits on the road to Santiago, and its slate hills grow a fragrant red called Mencía."],
+["Violets and Slate, or Something Else?","Hold {yours} up against what Bierzo does best."],
+["Village, Site, Vineyard","Bierzo now ranks its wines by place, much as Burgundy does."],
+["Turn Left at the Mountains","Leaving {B} for Bierzo means more perfume and more rain."]
+],
+"Calabria": [
+["The Tip of the Boot","Calabria makes pale, grippy reds on a coast the ancient Greeks once settled."],
+["Pale Red, Firm Handshake?","Check {yours} for the grip that gives Cirò away."],
+["Two Years for Riserva, Three for Classico","How long Cirò waits, and which word on the label tells you."],
+["Keep Driving South","{B} was the warm-up. Calabria is hotter, wilder and paler in the glass."]
+],
+"Lake Garda": [
+["White Wine with a Lake View","Lugana grows on clay at the foot of Garda and tastes of citrus and almond."],
+["Holiday White or Something to Keep?","{yours} could be either. Garda does both."],
+["One Year for Superiore, Two for Riserva","Lugana's label is short on words, and each one means time."],
+["Down to the Water","From {B} to the shore of Italy's biggest lake, for whites with a salty snap."]
+],
+"Lisboa": [
+["Wind, Waves and a Bargain","Lisbon's own vineyards run up the Atlantic coast, and prices haven't caught on."],
+["Did You Taste the Ocean?","{yours} came from a few miles behind the surf."],
+["Regional on the Label Isn't an Insult","Why so many good bottles near Lisbon skip the stricter DOC."],
+["A Day Trip from the Capital","{B} is one kind of lunch. Salt cod and a Lisboa white is another."]
+],
+"La Mancha": [
+["Don Quixote's Vineyard","Windmills, red earth and more vines than almost anywhere on the planet."],
+["Cheap and Cheerful, or Better Than That?","Give {yours} a fair hearing. The plateau has improved."],
+["Country Wine, Estate Wine, DO","Three kinds of label from the same enormous plain."],
+["Out onto the Plain","{B} has hills to hide in. La Mancha has nothing but sky."]
+],
+"Victoria": [
+["Everything Around Melbourne","Cool-climate Pinot an hour one way, sticky dark Muscat a few hours the other."],
+["Coast, Hills or Inland Heat?","Work out which Victoria {yours} came from."],
+["Look for the Smaller Name","A Victorian label tells you far more once it says Yarra, Macedon or Rutherglen."],
+["Pack a Sweater for Australia","Coming from {B}, the cool corners of Victoria may surprise you."]
+],
+"Bekaa Valley": [
+["Wine from Beside a Roman Temple","The Bekaa has a temple to Bacchus at Baalbek and vineyards a kilometer up."],
+["French Grapes, Lebanese Accent","Is there spice and dried fruit in {yours}?"],
+["No Rules, Just Names","Lebanon has no ranking to learn, so the estate on the label does the talking."],
+["East of {B}","Across the Mediterranean, where Cabernet meets Cinsault and mezze."]
+],
+"Latakia": [
+["The Estate That Kept Going Through a War","Bargylus was run from Beirut, with grape samples sent across the border by taxi."],
+["Hold On to This One","There aren't many people who can say they've had {yours}."],
+["An Old Mountain's Name on a New Label","Syria has no wine rules to read, just Bargylus and the hills it's named for."],
+["The Longest Jump on Your Map","Few journeys from {B} are stranger, or more worth it."]
+]
+},
+"grapes": {
+"Tempranillo": [
+["Spain's Early Riser","Tempranillo ripens ahead of the pack. Cherry, leather and tobacco follow."],
+["You Keep Coming Back to Spain","{count} bottles of Tempranillo in, a look at what's drawing you."],
+["Cherry Here, Blackberry There","One grape in {places}, and why it changes its clothes."]
+],
+"Cabernet Sauvignon": [
+["Thick Skin, Long Memory","Why Cabernet grips your gums and lasts for years."],
+["You Like a Red with Structure","{count} Cabernets say so. Here's what they share."],
+["The World's Best-Traveled Red","Cabernet in {places}: what stays put and what doesn't."]
+],
+"Pinot Noir": [
+["The Grape That Can't Keep a Secret","Thin-skinned and honest, Pinot Noir shows you exactly where it grew."],
+["Light on Its Feet, and on Your Shelf","{count} Pinots later, what you seem to love about them."],
+["Two Accents, One Pinot","Hushed or full-throated: how Pinot Noir speaks in {places}."]
+],
+"Chardonnay": [
+["The Blank Page of White Wine","Butter or citrus, oak or steel: with Chardonnay, the winemaker holds the pen."],
+["You're More of a Chardonnay Person Than You Think","{count} bottles in, and they may not taste alike."],
+["From Oyster Shell to Butterscotch","How Chardonnay stretches between {places}."]
+],
+"Sauvignon Blanc": [
+["Why This White Smells of Cut Grass","One compound, a lot of gooseberry, and the zing in Sauvignon Blanc."],
+["Your Go-To for Something Sharp","What {count} bottles of Sauvignon Blanc say about how you like your whites."],
+["Flinty or Tropical?","Sauvignon Blanc takes sides in {places}."]
+],
+"Nebbiolo": [
+["Don't Trust the Color","Nebbiolo pours pale and hits hard: tar, roses and a wall of tannin."],
+["You've Got Patience","{count} Nebbiolos suggest you don't mind a red that takes its time."],
+["A Homebody with Few Addresses","Nebbiolo in {places}, and why it hardly travels."]
+],
+"Grenache": [
+["Sunshine You Can Drink","Strawberry, white pepper and warmth: Grenache likes it hot."],
+["The Soft Spot in Your Collection","Grenache is in {count} of your bottles. It's easy to see why."],
+["Garnacha, Grenache, Same Grape","How it shifts from rosé to blockbuster across {places}."]
+],
+"Syrah": [
+["Peppercorns in the Glass","It's a real compound, not your imagination. Meet Syrah."],
+["There's a Pattern, and It's Peppery","{count} bottles of Syrah, and the savory streak running through them."],
+["Syrah or Shiraz? Ask the Weather","Smoky in one place, jammy in another: {places}."]
+],
+"Riesling": [
+["The White That Can Outlive You","Lime when young, honey and petrol when old, and always that acidity."],
+["You've Cracked the Riesling Code","{count} bottles in, you know what most people are missing."],
+["Bone Dry to Dessert","Riesling's whole range, by way of {places}."]
+],
+"Merlot": [
+["Better Than the Movie Said","Plum, cocoa and soft edges: Merlot deserves a fair hearing."],
+["Smooth Is a Preference","And you've picked it {count} times. What Merlot gives you."],
+["Famous on the Right Bank, Easygoing Elsewhere","Merlot's double life, starting in {places}."]
+],
+"Malbec": [
+["France Lost Interest. Argentina Didn't.","How Malbec found its best self halfway round the world."],
+["Dark, Soft, Reliable","Three words for the {count} Malbecs you've picked so far."],
+["Rough at Home, Smooth Abroad","Malbec in {places}: two characters, one grape."]
+],
+"Zinfandel": [
+["Ripe, Riper, Raisin","One bunch can hold all three. It's why Zinfandel tastes so jammy."],
+["You Don't Do Shy Wines","{count} bottles of Zinfandel make the case."],
+["California by Way of Croatia","Zinfandel's long journey, and how it tastes in {places}."]
+],
+"Sangiovese": [
+["Built for Tomato Sauce","High acid, sour cherry, dried herbs: Sangiovese was made for dinner."],
+["Dinner at Yours Must Be Good","{count} Sangioveses so far, the most food-friendly red in Italy."],
+["A Grape of Many Aliases","Brunello, Chianti, Morellino: Sangiovese across {places}."]
+],
+"Cabernet Franc": [
+["The Parent Nobody Mentions","Cabernet Franc gave us Cabernet Sauvignon. It's the leafier, lighter one."],
+["A Taste for the Leafy Side","Red pepper and violets keep turning up in {count} of your bottles."],
+["Star or Supporting Act","Cabernet Franc plays both, across {places}."]
+],
+"Petit Verdot": [
+["A Little Goes a Long Way","Inky, floral and tannic: why Petit Verdot comes in small doses."],
+["The Dark One in Your Blends","Petit Verdot has slipped into {count} of your bottles."],
+["When the Seasoning Becomes the Dish","Petit Verdot is a pinch in {places}. Now and then it's bottled alone."]
+],
+"Carignan": [
+["Unloved Until It Got Old","Young Carignan is rough. Give the vines sixty years."],
+["An Old-Vine Habit","{count} bottles with Carignan in them, and what they have in common."],
+["The Grape Growers Nearly Pulled Up","Carignan's comeback in {places}."]
+],
+"Mourvèdre": [
+["Needs Heat, Smells of Leather","The dark, meaty grape that gives southern blends their backbone."],
+["You Like It a Bit Wild","Mourvèdre is lurking in {count} of your bottles."],
+["Monastrell in Spain, Mataro Down Under","Mourvèdre's many names, and its flavors in {places}."]
+],
+"Barbera": [
+["All the Juice, None of the Grip","Barbera is Italy's best answer to pizza night."],
+["Acidity Is Your Friend","{count} Barberas say you like a red that makes your mouth water."],
+["What to Drink While the Barolo Ages","Everyday Barbera, at home in {places}."]
+],
+"Gamay": [
+["Put This Red in the Fridge","Strawberry, cherry and hardly any tannin: Gamay is at its best cool."],
+["The Joy of a Light Red","You've found it {count} times. Why Gamay works."],
+["More Than Nouveau","Gamay gets serious in the best corners of {places}."]
+],
+"Montepulciano": [
+["The Grape with a Town's Name and No Connection","Dark, plummy Montepulciano, minus the confusion."],
+["Your Kind of Rustic","{count} bottles of Montepulciano, and the earthy streak you keep choosing."],
+["East Coast Italian","Why Montepulciano belongs to the Adriatic side, from {places}."]
+],
+"Primitivo": [
+["Zinfandel's Italian Passport","Same DNA, different sun: fig, spice and southern warmth."],
+["Warm-Weather Drinking","Primitivo shows up in {count} of your bottles, whatever the season."],
+["The Heel of the Boot, in a Glass","What the heat of {places} does for Primitivo."]
+],
+"Touriga Nacional": [
+["Small Berries, Enormous Flavor","The violet-scented grape at the heart of Port."],
+["Portugal Has Your Number","Touriga Nacional is behind {count} of your bottles."],
+["Fortified Then, Dry Now","How Touriga Nacional found a second career in {places}."]
+],
+"Carmenère": [
+["The Grape That Hid for a Century","Everyone in Chile thought it was Merlot. It wasn't."],
+["You Like Your Reds a Little Green","In a good way: {count} Carmenères and their pepper streak."],
+["Gone from Bordeaux, Thriving in the Sun","Carmenère's new life in {places}."]
+],
+"Pinotage": [
+["A Cross Between Delicate and Tough","Pinot Noir met Cinsault in 1925. South Africa got Pinotage."],
+["On the Side of the Underdog","{count} Pinotages in, you've made up your own mind."],
+["Smoke, Berries and Second Chances","Pinotage from {places}, and how styles have changed."]
+],
+"Petite Sirah": [
+["There's Nothing Petite About It","Ink-dark, peppery and tannic, and not the same as Syrah."],
+["Go Dark or Go Home","Petite Sirah turns up in {count} of your bottles."],
+["Dr. Durif's Accidental Star","Bred in France, adopted in {places}."]
+],
+"Aglianico": [
+["The Barolo of the South","Smoke, tar and tannin from Italy's ankle."],
+["You Can Handle a Serious Red","{count} Aglianicos is proof enough."],
+["Volcanoes Suit It","Aglianico across {places}, and what the soil adds."]
+],
+"Corvina": [
+["Fresh Cherry That Learned to Dry Off","How one light grape makes both Valpolicella and Amarone."],
+["You Keep Landing Near Verona","Corvina is the thread through {count} of your bottles."],
+["Four Wines from One Grape","Valpolicella, Ripasso, Amarone, Recioto: how Corvina does it."]
+],
+"Cinsault": [
+["The Quiet One in the Blend","Pale, soft and strawberry-scented: what Cinsault does for rosé."],
+["You've Been Drinking This Without Knowing","Cinsault is tucked into {count} of your bottles."],
+["From Pink to Proper Red","Cinsault steps forward in {places}."]
+],
+"Pinot Grigio": [
+["A Pink-Skinned Grape Making White Wine","Pear, citrus and a surprise in the vineyard."],
+["Crisp, Simple, Yours","What {count} bottles of Pinot Grigio say about an easy evening."],
+["Grigio or Gris?","Same grape, different ambitions, in {places}."]
+],
+"Viognier": [
+["An Orchard in a Glass","Apricot, honeysuckle and a full, soft body: Viognier isn't subtle."],
+["You Go for Perfume","{count} Viogniers in, and it's not hard to smell why."],
+["Nearly Gone by the 1960s","How Viognier came back from the brink in {places}."]
+],
+"Gewürztraminer": [
+["Lychee, Roses and a Hard Name to Spell","The most recognizable smell in white wine."],
+["You Like a White That Makes an Entrance","{count} Gewürztraminers say so."],
+["Spice Route","Gewürz means spice in German. Why {places} suits it so well."]
+],
+"Chenin Blanc": [
+["One Grape, Every Sweetness","Dry, sparkling, honeyed: Chenin Blanc does the lot."],
+["The Shape-Shifter You Keep Choosing","{count} bottles of Chenin, and maybe no two alike."],
+["Two Homes, Half a World Apart","Chenin Blanc in {places}."]
+],
+"Albariño": [
+["Peaches at the Seaside","Why Albariño tastes of stone fruit and salt."],
+["Your Seafood White","You've reached for Albariño {count} times. Here's what it does so well."],
+["Alvarinho across the River","Albariño in Spain, Alvarinho in Portugal, and what shifts in between."]
+],
+"Grüner Veltliner": [
+["The White with Pepper Already On It","Lime, lentil and spice: Austria's favorite grape."],
+["Beyond the Usual Whites","{count} Grüners in, you've gone further than most."],
+["Porch Wine to Cellar Wine","How Grüner Veltliner goes from everyday to age-worthy in {places}."]
+],
+"Muscat": [
+["It Tastes of Grapes. Really.","Almost no other wine does. The scent of Muscat, explained."],
+["A Weakness for Flowers","Muscat's perfume runs through {count} of your bottles."],
+["Fizzy, Dry, Fortified, Sweet","Muscat wears four outfits in {places}."]
+],
+"Sémillon": [
+["Wax, Lemon and a Long Wait","A shy grape in youth that turns to honey and toast."],
+["The Partner You Keep Meeting","Sémillon sits beside Sauvignon in {count} of your bottles."],
+["Sweet in France, Lean in Australia","Sémillon's split personality in {places}."]
+],
+"Vermentino": [
+["Bottled Sea Air","Citrus, herbs and a bitter almond finish."],
+["Ready for the Beach","{count} Vermentinos suggest you know what goes with grilled fish."],
+["An Island Hopper's Grape","Vermentino around {places}."]
+],
+"Verdejo": [
+["Fennel, Lime, Almond","Verdejo's three-step finish, and why Spain drinks so much of it."],
+["Tapas-Bar Taste","{count} Verdejos in, you're ordering like a local."],
+["Oxidized Then, Crisp Now","How Verdejo changed its style in {places}."]
+],
+"Torrontés": [
+["Smells Sweet, Drinks Dry","The trick Argentina's white plays on everyone the first time."],
+["You Weren't Fooled Twice","{count} bottles of Torrontés, and still that flowery surprise."],
+["Flowers at High Altitude","Torrontés from {places}, and why height helps."]
+],
+"Marsanne": [
+["A White with the Weight of a Red","Nutty, broad and low in acid: Marsanne is a big one."],
+["Weight over Zip","{count} bottles with Marsanne in them, and a preference for texture."],
+["Hermitage Has a White Side","Marsanne in {places}, where it makes whites to keep."]
+],
+"Roussanne": [
+["Pear, Honey and a Cup of Herbal Tea","The fragrant half of the Rhône's white duo."],
+["The Scent in Your Rhône Whites","Roussanne is lifting {count} of your bottles."],
+["Fussy to Grow, Worth the Trouble","Why growers in {places} put up with Roussanne."]
+],
+"Assyrtiko": [
+["Acid That Survives the Heat","Lemon, salt and smoke from a volcanic island."],
+["Bring on the Bracing Ones","{count} Assyrtikos, and not a soft one among them."],
+["Home Is a Volcano","Why {places} makes Assyrtiko taste the way it does."]
+],
+"Furmint": [
+["Two Lives, One Hungarian Grape","Smoky and dry, or sweet as honey: Furmint does both."],
+["A Find Worth Repeating","Furmint has made it into {count} of your bottles."],
+["Beyond the Sweet Stuff","Furmint's dry side, and where to find it: {places}."]
+],
+"Garganega": [
+["Soave Has a Grape, and This Is It","Almond, blossom and quiet charm."],
+["Subtle Suits You","You've picked Garganega {count} times. Listen closely and there's a lot there."],
+["Flat Land or Volcanic Hill?","In {places}, where Garganega grows is what you taste."]
+],
+"Fiano": [
+["Honey and Hazelnuts, Hold the Sugar","Fiano is rich, dry and better with a few years on it."],
+["Southern Whites Have Got You","{count} bottles of Fiano, and a taste for texture."],
+["Older Than Rome, Newly Popular","Fiano from {places} spent centuries in the shade. Not any more."]
+],
+"Pinot Blanc": [
+["The Pinot That Doesn't Make a Fuss","Apple, citrus and an easy way with food."],
+["Happy to Keep It Simple","{count} Pinot Blancs, and nothing to prove."],
+["Weissburgunder, Pinot Bianco, Same Thing","Follow Pinot Blanc through {places}."]
+],
+"Melon de Bourgogne": [
+["The Oyster's Best Friend","You know it as Muscadet: lean, salty and quietly good."],
+["Muscadet Is Becoming a Habit","{count} bottles of it, and probably some shellfish."],
+["Thrown Out of Burgundy, Saved by a Frost","How Melon found its way to {places}."]
+],
+"Trebbiano": [
+["Italy's Most-Planted White, and Its Least Noticed","Neutral, crisp and in more bottles than you'd guess."],
+["Hiding in Plain Sight","Trebbiano is in {count} of your bottles."],
+["Plain in the Glass, Precious in the Barrel","Trebbiano pours simple whites all over {places}, and it's behind Cognac too."]
+],
+"Xinomavro": [
+["Tomato Leaf and Olives, in a Red","Its name means \"sour black\". The wine is lovelier than that."],
+["Greek Reds, on Repeat","{count} Xinomavros in, you're well ahead of the crowd."],
+["Pale, Fierce, Northern","Xinomavro's home is {places}, in the cooler north of Greece."]
+],
+"Zweigelt": [
+["Austria's Cherry Pie","Juicy, peppery and lovely with a slight chill."],
+["Picnic Red, Confirmed","{count} Zweigelts in, you know what to pack."],
+["A Century Young","Bred in 1922, and now the most-planted red in {places}."]
+],
+"Mencía": [
+["Spain's Cool, Green Corner in a Glass","Mencía is cherries, violets and slate, from hills that look more like Wales than La Mancha."],
+["Fragrance over Force","{count} Mencías in, and you clearly like a red you can smell from across the table."],
+["Slate on Both Sides of the Border","Your Mencía has taken you to {places}. Portugal grows it too, as Jaen."]
+],
+"Graciano": [
+["Rioja's Secret Ingredient","A splash of Graciano gives a Gran Reserva its perfume and its nerve."],
+["The Name in the Small Print","{count} of your bottles lean on Graciano. Here's what it's doing in there."],
+["Rarely Alone, Always Useful","What Graciano adds in {places}, a few percent at a time."]
+],
+"Macabeo": [
+["Fizz in Catalonia, Oak in Rioja","Macabeo goes into Cava under one name and white Rioja under another."],
+["Quiet Whites Seem to Suit You","{count} bottles with Macabeo in them: apples, almonds and nothing shouting."],
+["Macabeo Here, Viura There","Same grape, new name at the border. Your bottles come from {places}."]
+],
+"Grenache Blanc": [
+["The Red Grape That Turned White","Grenache lost its color one day in Spain, and growers kept the vine."],
+["Pear over Lemon","{count} bottles of Grenache Blanc say you'd rather have weight than zip."],
+["Following the Sun Around the Mediterranean","From {places}: soft, ripe whites made where it's really hot."]
+],
+"Clairette": [
+["Southern France's Old Soft-Spoken White","Clairette was here long before Chardonnay was fashionable."],
+["The Fennel Note You Keep Finding","It turned up in {count} of your bottles, usually in good company."],
+["Still in the South, Sparkling in the Drôme","What Clairette does in {places}, with bubbles and without."]
+],
+"Pinot Meunier": [
+["Champagne's Third Name on the List","Meunier means miller, for leaves that look dusted with flour."],
+["The Friendly Part of Your Champagne","{count} of your bottles owe some of their easy fruit to Meunier."],
+["Off the Bench","Growers in {places} now bottle the understudy by itself."]
+],
+"Plavac Mali": [
+["Zinfandel's Tougher Child","Plavac Mali kept the ripe fruit and added serious tannin."],
+["You Keep Going Back to the Adriatic","{count} bottles of Plavac Mali is more than most people manage in a lifetime."],
+["Little Blue, Steep Hill","The slope matters as much as the grape in {places}."]
+],
+"Babić": [
+["Vines Behind a Thousand Stone Walls","Babić grows in tiny walled plots near Primošten, in ground that looks like rubble."],
+["Off the Tourist Trail","{count} Babićs. Most visitors to Croatia never get past the first."],
+["A Grape That Stayed Home","Outside {places} you'll struggle to find it at all."]
+],
+"Roditis": [
+["Pink Skin, White Wine, Blue Sea","Roditis is the lemony white in half the tavernas in Greece."],
+["Your Taverna White","{count} bottles of Roditis, and probably as many plates of squid."],
+["Higher Up, Fresher in the Glass","Altitude makes the difference to Roditis in {places}."]
+],
+"Gaglioppo": [
+["Looks Like Rosé, Grips Like Barolo","Gaglioppo is Calabria's pale red with a surprising bite."],
+["The Toe of Italy Has You Hooked","{count} Gaglioppos, and not one of them easy to pronounce."],
+["Ancient Coast, Pale Red","Where Gaglioppo grows in {places}, and why heat doesn't make it dark."]
+],
+"Castelão": [
+["The Everyday Red of Portugal's South","Castelão is berries, herbs and a rough edge that sardines sort out."],
+["You've Found Portugal's House Red","{count} bottles in, Castelão is starting to look like a habit."],
+["Happiest in Sand","It gets serious in the sandy soils near the coast. Yours are from {places}."]
+],
+"Canaiolo": [
+["The Soft Voice in Chianti","Canaiolo's old job is taking the edges off Sangiovese."],
+["Someone Is Smoothing Your Chianti","{count} of your bottles have Canaiolo working in the background."],
+["What the Tuscans Used to Dry on Mats","An old trick from {places}, and the grape that made it work."]
+],
+"Mammolo": [
+["A Grape Named After Violets","Mammolo is in the blend for one reason, and you can smell it."],
+["That Floral Note Has a Name","Mammolo is hiding in {count} of your bottles."],
+["A Pinch of Perfume","Winemakers in {places} use Mammolo the way cooks use saffron."]
+],
+"Timorasso": [
+["Saved by One Stubborn Winemaker","Walter Massa kept Timorasso going when its neighbors had pulled it up."],
+["You Know a White Worth Keeping","{count} Timorassos. Try holding one back for five years."],
+["A Barolo Drinker's White","Honey, stone and staying power, from {places}."]
+],
+"Trebbiano Spoletino": [
+["Forget What You Know About Trebbiano","This one comes from Spoleto, and it tastes of something."],
+["Sage, Salt and a Long Finish","{count} Trebbiano Spoletinos, from a grape hardly anyone outside Umbria pours."],
+["White Wine in Sagrantino Country","What growers in {places} drink before the big reds come out."]
+],
+"Verdicchio": [
+["The Almond at the End of the Sip","Verdicchio is lemon first, then a nutty bitterness that asks for seafood."],
+["Bitter Almond Is Growing on You","{count} bottles from the Verdicchio family and counting."],
+["One Family, a Lake and a Coast","Call it Turbiana by the water at Garda. Yours come from {places}."]
+],
+"Carricante": [
+["Lemon, Salt and Lava","Carricante grows high on Etna and tastes like it."],
+["Altitude Agrees with You","{count} Carricantes suggest you like your whites cold, sharp and stony."],
+["The Side of the Volcano That Gets the Rain","Carricante's story in {places} is all about height."]
+],
+"Catarratto": [
+["Sicily Is Covered in It","Catarratto is the island's workhorse white, and it's finally getting some respect."],
+["You've Been Drinking Sicily's Backbone","Catarratto turns up in {count} of your bottles, often unannounced."],
+["From Marsala Barrels to a Tuesday Night","A plain grape with an interesting past in {places}."]
+],
+"Grechetto": [
+["Orvieto's Muscle","Grechetto is the grape that gives a light Umbrian white something to chew on."],
+["White Wine You Can Almost Chew","{count} bottles, one hill-town grape."],
+["Two Vines Hiding Behind One Name","Todi's Grechetto isn't Orvieto's. Yours are from {places}."]
+]
+},
+"styles": {
+"etna_rosso": ["Smoke from a Live Volcano","Etna Rosso is pale, fine and faintly ashy. Find out if it's your kind of red."],
+"aglianico": ["Pack Some Patience for Taurasi","Tar, plum and big tannins from the hills above Naples."],
+"northern_rhone_syrah": ["Olives, Pepper and Something Smoked","The Northern Rhône is where Syrah turns savory."],
+"douro_red": ["Port's Dry Twin","Same valley, same grapes, no sugar: meet the red Douro."],
+"cru_beaujolais": ["Ten Villages, One Joyful Grape","Cru Beaujolais has the ease of a light red and a little more to say."],
+"barbera": ["The Red That Loves Red Sauce","Bright, juicy Barbera, and how to spot a good one."],
+"mencia": ["Spain's Best-Kept Red","Violets, pepper and slate: Mencía from Bierzo is fresher than you'd guess."],
+"uco_malbec": ["Malbec with Its Head in the Clouds","Up in the Uco Valley, plush fruit meets cold nights."],
+"loire_cab_franc": ["Pencil Shavings and Raspberries","It sounds odd. In a glass of Chinon it's wonderful."],
+"gruner": ["A Squeeze of Lime, a Twist of Pepper","Grüner Veltliner is the white to order when you're bored of whites."],
+"assyrtiko": ["White Wine, Sea Salt, Flint","What Santorini puts in a glass, and what to eat with it."],
+"albarino": ["What to Pour with Shrimp","Albariño from Rías Baixas: peachy, zesty and touched with salt."],
+"chenin": ["Baked Apple and Honey, Yet Dry","Vouvray keeps you guessing. How to read the label before you buy."],
+"chablis": ["Oyster Shells Underfoot","The fossil-filled soil that gives Chablis its chalky snap."],
+"dry_riesling": ["Riesling for People Who Say They Don't Like Riesling","Look for the word Trocken and taste what you've been missing."],
+"viognier": ["Smell This One Before You Sip","Apricot and honeysuckle in stereo: Viognier from Condrieu and beyond."],
+"tavel": ["A Rosé for the Main Course","Tavel makes nothing but pink, and makes it with muscle."],
+"bandol_rose": ["Rosé You Can Lay Down","Bandol has the herbs, the salt and the staying power."],
+"navarra_rosado": ["Watermelon Season","Bright, fruity rosado from Navarra, at a friendly price."],
+"cerasuolo": ["Somewhere between Pink and Red","Cerasuolo d'Abruzzo is cherry-colored, savory and great with pizza."],
+"cremant": ["Champagne Taste, Weekday Budget","Crémant is made the same way, just not in the same place."],
+"franciacorta": ["Toast to the Lakes","Franciacorta is creamy, almondy and worth asking for by name."],
+"english_sparkling": ["Bubbles from the Chalk Downs","Crisp apple and high spirits from Sussex, Kent and Hampshire."],
+"cava_reserva": ["The Toasty End of Cava","Skip the cheapest bottle. The word Reserva is where it gets good."],
+"pet_nat": ["Cloudy with a Chance of Fizz","Pét-nat is bubbly's scruffy ancestor, and a lot of fun."],
+"georgian_qvevri": ["Eight Thousand Years in a Clay Jar","Amber wine from Georgia, and how to make friends with it."],
+"ramato": ["Copper-Colored Pinot Grigio","Ramato is the gentle way in to wines made on their skins."],
+"ribolla": ["White Wine That Thinks It's Red","Ribolla Gialla with grip, herbs and dried apricot."],
+"sauternes": ["The Mold Worth Paying For","Noble rot, marmalade and why Sauternes loves blue cheese."],
+"tokaji": ["Six Puttonyos and a Slice of Tart","Tokaji Aszú is intensely sweet and never heavy."],
+"auslese": ["Sweet at a Feather's Weight","Riesling Auslese has honey, lime and very little alcohol."],
+"moscato_asti": ["Dessert in a Glass, and Barely Boozy","Moscato d'Asti: peach, blossom and the softest fizz."],
+"fino": ["Ice Cold, Bone Dry, with Olives","Why Fino and Manzanilla are the best appetizer you're not pouring."],
+"amontillado": ["Hazelnuts with Nothing Sweet about Them","Amontillado starts life under yeast and finishes in the open air."],
+"tawny": ["Ten Years in Wood","Fig, caramel and walnut: tawny Port, slightly chilled."],
+"madeira": ["The Wine You Can't Ruin","Madeira has already survived heat and air. Open it and take your time."],
+"ribera_del_duero": ["Rioja's Darker Neighbor","Blackberry, licorice and grip from Spain's high plateau."],
+"priorat": ["Big Red, Broken Rock","Priorat pours black cherry over slate. Here's how to find one you'll love."],
+"xinomavro": ["If You Like Barolo, Go to Greece","Pale, firm Xinomavro from Naoussa costs a lot less."],
+"valpolicella_ripasso": ["Amarone's Leftovers, Your Gain","How a second pass over dried grapes makes Ripasso so generous."],
+"central_otago_pinot": ["Pinot from the Edge of the World","Dark cherry and wild thyme from New Zealand's mountains."],
+"saint_emilion": ["Bordeaux Without the Wait","Plush, plummy Saint-Émilion is ready sooner than its neighbors."],
+"chilean_carmenere": ["Paprika in a Wine Glass","Chilean Carmenère brings the spice. Bring the grill."],
+"nero_davola": ["Black Cherry, Straight from the Sun","Nero d'Avola is Sicily at its most generous."],
+"zweigelt": ["A Red for the Ice Bucket","Light, peppery Zweigelt is made for warm evenings."],
+"soave": ["Give Soave Another Chance","The Classico hills are nothing like the cheap stuff you remember."],
+"godello": ["The Chardonnay Lover's Secret","Godello has the weight, the freshness and a much smaller fan club."],
+"vermentino": ["Grilled Fish and a View","Herbs, lime and a salty finish: Vermentino from Sardinia."],
+"alsace_pinot_gris": ["Pinot Grigio, All Grown Up","In Alsace the same grape turns rich, smoky and a little spicy."],
+"fiano_avellino": ["Hazelnut, Honey, Hillside","Fiano di Avellino is the southern Italian white with something to say."],
+"hunter_semillon": ["Tastes of Toast, Never Touched Oak","How ten quiet years turn Hunter Semillon golden."]
+},
+"type": {
+"red": ["Your First Red, and What That Grip Is","Skins, tannin and why reds feel different in your mouth."],
+"white": ["Your First White: Follow the Acid","No tannin to lean on, so freshness does the work."],
+"rose": ["Your First Rosé: Red Grapes in a Hurry","A few hours on the skins makes all the color you see."],
+"sparkling": ["Your First Sparkling: Where the Fizz Hides","Tank or bottle, and why it changes the price and the taste."],
+"orange": ["Your First Orange Wine: Don't Expect Fruit Juice","White grapes, made like a red. Tea, apricot and a bit of grip."],
+"dessert": ["Your First Sweet Wine Needs a Sharp Side","Why the good ones never taste like syrup."],
+"fortified": ["Your First Fortified Wine: Small Glass, Big Flavor","What a splash of spirit does to a wine, and how to pour it."]
+},
+"trait": {
+"body": ["Your Thing with Big Wines","Weight comes from sun, ripeness and alcohol. How it steers your ratings."],
+"tannins": ["You and Tannin: A Closer Look","That drying grip divides people. Your ratings have taken a side."],
+"acidity": ["What Makes Your Mouth Water","Acidity runs through the wines you rate. Here's where it comes from."],
+"sweetness": ["How Sweet Do You Like It?","A little sugar goes a long way, and your ratings notice."]
+},
+"contradiction": {
+"body": ["The {rating} That Broke Your Pattern on Body","{wine} isn't your usual weight. You loved it anyway."],
+"tannins": ["The {rating} You Didn't See Coming","{wine} sits outside your usual tannin range. What made it work?"]
+},
+"descriptor": {
+"vanilla": ["There's No Vanilla in Your Vanilla","It came from an oak barrel. Here's how."],
+"coconut": ["Coconut Means American Oak","The surest clue in wine tasting, and where you'll meet it next."],
+"butter": ["How Wine Gets Buttery","One acid turns into a softer one, and popcorn appears."],
+"petrol": ["Gasoline, but Make It Lovely","The odd smell in older Riesling is a good sign."],
+"smoke": ["Where There's Smoke, There's a Barrel","Or a volcano. Two ways wine ends up smelling of fire."],
+"leather": ["The Smell of a Red Growing Old","Leather takes years. What it tells you about a bottle."],
+"green pepper": ["A Bell Pepper in Your Wine Glass","The compound behind it, and the grapes that carry it."],
+"tropical fruit": ["Mango That Was Never There","How fermentation conjures up the tropics."],
+"honey": ["Honey Without the Bees","Noble rot or simple age: two roads to one smell."],
+"brioche": ["Why Good Bubbles Smell Like a Bakery","Spent yeast and time, and nothing else."]
+},
+"concept": [
+["{x}, Untangled","The quiz caught you on this one. Two minutes and you'll have it."],
+["One More Look at {x}","It trips up most people. Here's the plain version."],
+["{x} in Plain Words","A quick way to make it stick before the next quiz."],
+["What They Meant by {x}","You missed it once. You won't miss it twice."],
+["So That's {x}","The short explanation, with an example you can taste."]
+],
+"producer": [
+["Beyond the First Bottle of {x}","You've had {count}. How a house builds a range, from everyday to top of the line."],
+["{x}: Who's Behind Your Repeat Order?","{count} bottles in, it's time to know how their wines step up."],
+["What Else Does {x} Pour?","You've tried {count}. How to read the rest of a producer's range."],
+["You and {x} Are Getting Serious","{count} bottles so far. Where to go next in the lineup."],
+["The {x} Family Tree","Entry wine, flagship and what sits between, now you've had {count}."]
+],
+"region_intro": [
+["A First Look at {x}","{sub}"],
+["Getting Your Bearings in {x}","{sub}"],
+["{x}, Off the Usual Map","{sub}"],
+["What Grows in {x}","{sub}"]
+],
+"region_palate": [
+["What Your Bottles Say about {x}","{sub}"],
+["Is This What {x} Tastes Like?","{sub}"],
+["{x}, According to You","{sub}"]
+],
+"region_rules": [
+["Reading a Label from {x}","{sub}"],
+["What {x} Promises on the Bottle","{sub}"],
+["The Small Print in {x}","{sub}"]
+],
+"region_beyond": [
+["{B} Taught You Well. Next, {x}","{sub}"],
+["A Short Hop to {x}","{sub}"],
+["Now Try {x}","{sub}"]
+],
+"grape_intro": [
+["{x}: A Quick Introduction","{sub}"],
+["Say Hello to {x}","{sub}"],
+["What {x} Brings to the Table","{sub}"],
+["Who Is {x}?","{sub}"]
+],
+"grape_thread": [
+["{x} Is Following You","{sub}"],
+["You Have a Soft Spot for {x}","{sub}"],
+["The {x} Habit","{sub}"]
+],
+"grape_deep": [
+["{x} on the Move","{sub}"],
+["{x}, Here and There","{sub}"],
+["Where You Plant {x} Matters","{sub}"]
+]
+}

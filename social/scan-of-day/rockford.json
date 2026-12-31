@@ -1,0 +1,111 @@
+{
+  "slug": "rockford",
+  "rating": 96,
+  "intro": [
+    {
+      "html": "Made on machines from the <b>1800s.</b>",
+      "sub": "Rockford still makes its Shiraz with a 19th-century basket press and open-top fermenters. Nothing about it is fast.",
+      "hold": 5.5
+    },
+    {
+      "html": "From the Barossa's <b>old vines.</b>",
+      "sub": "The fruit comes from dozens of small family growers, many farming dry-grown vines older than they are.",
+      "hold": 5
+    }
+  ],
+  "wine": {
+    "name": "Basket Press Shiraz",
+    "confidence": "high",
+    "alternative": "",
+    "producer": "Rockford",
+    "vintage": 2018,
+    "region": "Barossa Valley",
+    "sub_region": null,
+    "country": "Australia",
+    "type": "red",
+    "grapes": [
+      "Shiraz"
+    ],
+    "blend": false,
+    "grapes_basis": "label",
+    "body": 0.82,
+    "tannins": 0.62,
+    "acidity": 0.48,
+    "sweetness": 0.04,
+    "texture": null,
+    "effervescence": null,
+    "abv": 14.5,
+    "tasting_notes": [
+      "Blackberry",
+      "Dark plum",
+      "Dark chocolate",
+      "Black pepper",
+      "Leather"
+    ],
+    "food_pairings": [
+      "Chargrilled steak",
+      "Slow-cooked lamb shoulder",
+      "Aged cheddar"
+    ],
+    "price_usd": 60,
+    "description": "Rockford's flagship: old-vine Barossa Shiraz from small family growers, made the traditional way in Tanunda and built to age."
+  },
+  "gen": {
+    "fact": "The Barossa never had phylloxera, the vine pest that wiped out Europe's vineyards, so Shiraz vines from the 1840s still bear fruit there.",
+    "talk": [
+      "Rockford presses this in a 19th-century basket press, which is where the name comes from."
+    ]
+  },
+  "extraWines": [
+    {
+      "name": "Bin 28 Kalimna Shiraz",
+      "producer": "Penfolds",
+      "vintage": 2019,
+      "region": "Barossa Valley",
+      "country": "Australia",
+      "type": "red",
+      "grapes": [
+        "Shiraz"
+      ],
+      "grapes_basis": "label",
+      "body": 0.8,
+      "tannins": 0.6,
+      "acidity": 0.48,
+      "sweetness": 0.04,
+      "tasting_notes": [
+        "Blackberry",
+        "Dark chocolate",
+        "Vanilla"
+      ],
+      "rating": 93,
+      "price_usd": 32,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Woodcutter's Shiraz",
+      "producer": "Torbreck",
+      "vintage": 2020,
+      "region": "Barossa Valley",
+      "country": "Australia",
+      "type": "red",
+      "grapes": [
+        "Shiraz"
+      ],
+      "grapes_basis": "label",
+      "body": 0.78,
+      "tannins": 0.56,
+      "acidity": 0.5,
+      "sweetness": 0.04,
+      "tasting_notes": [
+        "Blackberry",
+        "Dark plum",
+        "Black pepper"
+      ],
+      "rating": 92,
+      "price_usd": 24,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    }
+  ]
+}

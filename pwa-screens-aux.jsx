@@ -237,13 +237,16 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
   const ref=React.useRef(null), g=React.useRef(null), moved=React.useRef(false);
   const ACTIONS=144;
   const col=T.lift((typeof _TYPE_COLORS!=='undefined'&&_TYPE_COLORS[MyWines.type(w)])||C.cr);
-  const saved=MyWines.isSaved(w), fav=Favorites.has(w), flag=Regions.wineFlag(w), price=MyWines.price(w);
+  const saved=MyWines.isSaved(w), fav=Favorites.has(w), flag=Regions.wineFlag(w);
   const actionsRef=React.useRef(null);
   // The Edit/Delete buttons are hidden until the row moves, so they never tint the row's edges.
   function place(x,anim){
     const el=ref.current; if(!el) return;
-    el.style.transition=anim?'transform .22s ease':'none'; el.style.transform=`translateX(${x}px)`;
-    if(actionsRef.current){ if(x<0) actionsRef.current.style.visibility='visible'; else if(!anim) actionsRef.current.style.visibility='hidden'; else setTimeout(()=>{ if(actionsRef.current&&ref.current&&ref.current.style.transform==='translateX(0px)') actionsRef.current.style.visibility='hidden'; },230); }
+    // At rest the row has no transform: one would make it its own layer, and the rating's circle
+    // (RatingDot) couldn't rise above the Signature stage's lightening.
+    el.style.transition=anim?'transform .22s ease':'none'; el.style.transform=x===0&&!anim?'none':`translateX(${x}px)`;
+    if(x===0&&anim) setTimeout(()=>{ if(ref.current&&ref.current.style.transform==='translateX(0px)') ref.current.style.transform='none'; },240);
+    if(actionsRef.current){ if(x<0) actionsRef.current.style.visibility='visible'; else if(!anim) actionsRef.current.style.visibility='hidden'; else setTimeout(()=>{ if(actionsRef.current&&ref.current&&/^(none|translateX\(0px\))$/.test(ref.current.style.transform)) actionsRef.current.style.visibility='hidden'; },230); }
   }
   React.useEffect(()=>{ place(open?-ACTIONS:0,true); },[open]);
   function down(e){ if(e.button>0||(e.target.closest&&e.target.closest('button,[data-noswipe]'))) return; g.current={id:e.pointerId,x:e.clientX,y:e.clientY,base:open?-ACTIONS:0,drag:false,dx:0}; moved.current=false; }
@@ -266,36 +269,36 @@ function WineRow({w,open,setOpen,onOpen,onScore,onEdit,onDelete}){ const T=useTh
       <button onClick={()=>{ setOpen(null); onDelete(w); }} aria-label="Delete" style={{flex:1,border:'none',background:'#B04A3A',color:'#fff',fontFamily:C.P,fontSize:13,fontWeight:700,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,cursor:'pointer'}}><Icon n="trash" sz={18} col="#fff"/>Delete</button>
     </div>
     <div ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={tap}
-      style={{position:'relative',background:T.dark?T.card:C.white,display:'flex',alignItems:'center',gap:12,padding:'12px 16px 12px 14px',cursor:'pointer',userSelect:'none',WebkitUserSelect:'none'}}>
-      {/* The wine-type strip sits in from the screen edge, where a phone case can hide it. */}
-      <div style={{width:6,alignSelf:'stretch',borderRadius:3,background:col,flexShrink:0}}/>
+      style={{position:'relative',background:T.dark?T.bg:C.white,display:'flex',alignItems:'center',gap:14,padding:'10px 16px',cursor:'pointer',userSelect:'none',WebkitUserSelect:'none'}}>
+      {/* The rating leads (direction C, 27 Dec 2026: a row is read from what they thought of it), with the
+          country's flag on it as on a Written for you row; an unrated bottle has a dashed ring in its type's colour. */}
+      <div style={{position:'relative',width:44,height:44,flexShrink:0}}>
+        {w.rating>0?<RatingDot n={w.rating} size={44}/>
+          :<span aria-hidden="true" style={{width:44,height:44,borderRadius:22,border:`1.5px dashed ${col}`,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box'}}>{saved?<Icon n="bookmark" sz={16} col={col}/>:<span style={{fontSize:'17px',color:col,fontFamily:C.P}}>?</span>}</span>}
+        {flag&&<span aria-hidden="true" className="vflag" style={{position:'absolute',right:-5,bottom:-4,zIndex:42,fontSize:'16px',lineHeight:1,filter:'drop-shadow(0 0 2px rgba(0,0,0,0.55))'}}>{flag}</span>}
+      </div>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{display:'flex',alignItems:'center',gap:6}}>
-          {saved&&<Icon n="bookmark" sz={14} col={T.mid}/>}
-          <div style={{fontSize:16,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{WineDNA.shownName(w)}</div>
-        </div>
-        {/* Favourite (the heart on the wine's screen), the country's flag, then producer · region · year. */}
-        <div style={{display:'flex',alignItems:'center',gap:5,marginTop:1,minWidth:0}}>
-          {fav&&<svg viewBox="0 0 20 20" width={13} height={13} role="img" aria-label="Favourite" style={{flexShrink:0}}><path d="M10 16.5C10 16.5 3 12 3 7.5C3 5 5 3.2 7.2 3.2c1.5 0 2.5 1 2.8 1.8.3-.8 1.3-1.8 2.8-1.8C15 3.2 17 5 17 7.5c0 4.5-7 9-7 9z" fill={cr}/></svg>}
-          {flag&&<span aria-hidden="true" style={{fontSize:13,lineHeight:1,flexShrink:0}}>{flag}</span>}
-          <div style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>{MyWines.subline(w)}</div>
-        </div>
+        {/* Its lead grape in its wine's colour (the strip down the edge said only the colour). */}
+        <span data-testid="mw-lead" style={{display:'flex',alignItems:'center',gap:6,fontSize:12,fontWeight:600,color:col,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
+          {fav&&<svg viewBox="0 0 20 20" width={12} height={12} role="img" aria-label="Favourite" style={{flexShrink:0}}><path d="M10 16.5C10 16.5 3 12 3 7.5C3 5 5 3.2 7.2 3.2c1.5 0 2.5 1 2.8 1.8.3-.8 1.3-1.8 2.8-1.8C15 3.2 17 5 17 7.5c0 4.5-7 9-7 9z" fill={cr}/></svg>}
+          {MyWines.lead(w)}</span>
+        <div style={{fontSize:17,fontWeight:600,color:T.ink,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',lineHeight:1.25,marginTop:1}}>{WineDNA.shownName(w)}</div>
+        <div style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0,marginTop:1}}>{MyWines.subline(w)}</div>
       </div>
       {w.times_consumed>1&&<span style={{fontSize:13,color:T.mid,fontFamily:C.P,flexShrink:0}}>×{w.times_consumed}</span>}
-      {/* The score (or Saved / Score it), with the price under it: what they paid, else the average. */}
-      <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:2,flexShrink:0}}>
-        {w.rating>0
-          ?<span style={{minWidth:34,textAlign:'right',fontSize:17,fontWeight:800,color:T.tone[MyWines.scoreTone(w.rating)],fontFamily:C.P}}>{w.rating}</span>
-          :saved
-            ?<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P}}>Saved</span>
-            :<button onClick={e=>{ e.stopPropagation(); onScore(w); }} style={{border:`1px solid ${_alpha(cr,0.4)}`,background:T.crSoft,color:T.ink,borderRadius:20,padding:'5px 11px',fontSize:13,fontWeight:700,fontFamily:C.P,cursor:'pointer'}}>Rate it</button>}
-        {price&&<span className="mw-price" aria-label={price.label} style={{fontSize:13,color:price.paid?T.ink:T.mid,fontWeight:price.paid?600:400,fontFamily:C.P,whiteSpace:'nowrap'}}>{price.text}</span>}
-      </div>
+      {/* Saved, or Rate it, with no price (Carey, 20 Dec 2026); a rated bottle needs nothing here. */}
+      {!(w.rating>0)&&<div style={{flexShrink:0}}>
+        {saved||Cellar.unopened(w)
+          ?<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P}}>{saved?'Saved':'In cellar'}</span>
+          :<button onClick={e=>{ e.stopPropagation(); onScore(w); }} style={{border:`1px solid ${_alpha(cr,0.5)}`,background:'transparent',color:T.ink,borderRadius:0,padding:'7px 11px',fontSize:12,fontWeight:600,letterSpacing:'0.1em',textTransform:'uppercase',fontFamily:C.P,cursor:'pointer'}}>Rate it</button>}
+      </div>}
     </div>
   </div>;
 }
 
+const MW_ROWS=30;
 function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the appearance picked on Profile
+  const [swipeTip]=React.useState(()=>Device.winesTip());
   // Opened from a type's "See all" (WineDNA, Home): start on that type, sorted by score.
   const [entry]=React.useState(()=>Handoff.myWinesView.take());
   const [type,setType]=React.useState(entry.type||'all');
@@ -313,6 +316,10 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
   const counts=React.useMemo(()=>MyWines.counts(wines,type),[wines,type]);
   const list=React.useMemo(()=>MyWines.query(wines,{type,status,q,sort}),[wines,type,status,q,sort]);
   const groups=MyWines.groups(list,sort);
+  // The first MW_ROWS rows, and more as the foot comes near: drawing every row of a long history held the tab up.
+  const [rows,setRows]=React.useState(MW_ROWS); React.useEffect(()=>{ setRows(MW_ROWS); },[type,status,q,sort]);
+  let left=rows; const drawn=groups.map(gr=>{ const ws=gr.wines.slice(0,Math.max(0,left)); left-=ws.length; return {...gr,drawn:ws}; }).filter(gr=>gr.drawn.length);
+  const more=e=>{ const el=e.currentTarget; if(rows<list.length&&el.scrollTop+el.clientHeight>el.scrollHeight-1600) setRows(n=>n+MW_ROWS); };
   const filtered=type!=='all'||status||q;
 
   function open(w){ Handoff.openWine({demo:false,wine:w,existingRating:w.rating||0}); nav('detail'); }
@@ -323,10 +330,11 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
     setUndo({w,index}); clearTimeout(undoTimer.current); undoTimer.current=setTimeout(()=>setUndo(null),5000);
   }
   function saveEdit(patch){ WineHistory.update(editing.name,editing.vintage,patch); setEditing(null); setVersion(v=>v+1); }
-  // A lit chip is its wine colour (lifted on the dark stage), or ink: white on dark, black on light.
-  const chip=(active,col)=>{ const c=col?T.lift(col):(T.dark?'#fff':C.ink);
+  // A lit chip is outlined in its wine colour (lifted on the dark stage), or ink, over a wash of it:
+  // never a filled block, in any look (Carey, 25 Dec 2026).
+  const chip=(active,col)=>{ const c=col?T.lift(col):(T.dark?'#FFFFFF':C.ink);
     return {flexShrink:0,display:'inline-flex',alignItems:'center',gap:6,padding:'7px 12px',borderRadius:20,cursor:'pointer',
-      border:`1.5px solid ${active?c:T.line}`,background:active?c:(T.dark?T.soft:C.white),color:active?(T.dark&&!col?'#0F0F0F':'#fff'):T.ink2,fontSize:14,fontWeight:600,fontFamily:C.P,whiteSpace:'nowrap'}; };
+      border:`1.5px solid ${active?c:T.line}`,background:active?_alpha(c,T.dark?0.2:0.08):(T.dark?T.soft:C.white),color:active?T.ink:T.ink2,fontSize:14,fontWeight:600,fontFamily:C.P,whiteSpace:'nowrap'}; };
   const sortLabel=(MyWines.SORTS.find(s=>s.id===sort)||{}).label;
 
   return(
@@ -338,8 +346,7 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
             <Icon n="back" sz={16} col={T.ink}/>
           </div>
           <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:19,fontWeight:700,color:T.ink,fontFamily:C.P}}>My Wines</div>
-            <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.35}}>{MyWines.summary(list)}</div>
+            <div style={{fontSize:22,fontWeight:800,color:T.ink,fontFamily:C.P,letterSpacing:'-0.3px'}}>My Wines</div>
           </div>
           <div style={{position:'relative',flexShrink:0}}>
             <div onClick={()=>setSortOpen(o=>!o)} role="button" aria-label="Sort" style={{display:'flex',alignItems:'center',gap:6,padding:'7px 11px',borderRadius:10,border:`1px solid ${T.line}`,background:T.soft,cursor:'pointer'}}>
@@ -351,6 +358,13 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
           </div>
         </div>
         {wines.length>0&&<>
+          {/* The list at a glance, as figures (they follow the filters), in place of the summary sentence. */}
+          <div data-testid="mw-glance" aria-label={MyWines.summary(list)} style={{display:'flex',gap:6,marginTop:12}}>
+            {MyWines.glance(list).map((g,i)=><div key={i} style={{flex:1,minWidth:0,borderLeft:i?`1px solid ${T.line}`:'none',paddingLeft:i?10:0}}>
+              <div style={{fontSize:'26px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1,letterSpacing:'-0.02em'}}>{g.v}</div>
+              <div style={{fontSize:12,color:T.mid,fontFamily:C.P,marginTop:3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{g.l}</div>
+            </div>)}
+          </div>
           <div style={{display:'flex',alignItems:'center',gap:8,marginTop:12,padding:'9px 12px',borderRadius:12,background:T.soft,border:`1px solid ${T.line}`}}>
             <Icon n="search" sz={17} col={T.mid}/>
             <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search wine, producer, grape, region" aria-label="Search your wines"
@@ -372,7 +386,7 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
         </>}
       </div>
 
-      <div style={{flex:1,overflowY:'auto'}} onScroll={()=>{ if(openRow) setOpenRow(null); if(sortOpen) setSortOpen(false); }}>
+      <div style={{flex:1,overflowY:'auto'}} data-testid="mw-scroll" onScroll={e=>{ more(e); if(openRow) setOpenRow(null); if(sortOpen) setSortOpen(false); }}>
         {wines.length===0?(
           <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:'100%',padding:40,textAlign:'center',gap:12}}>
             <Icon n="wine" sz={40} col={T.mid}/>
@@ -387,16 +401,20 @@ function MyWinesScreen({nav,back}){ const T=useTheme(), cr=T.lift(C.cr); // the 
           </div>
         ):(
           <div style={{paddingBottom:90}}>
-            {groups.map(gr=>(
+            {!filtered&&<CellarLink wines={wines} nav={nav}/>}
+            {drawn.map(gr=>(
               <div key={gr.label||'all'}>
-                {gr.label&&<div style={{position:'sticky',top:0,zIndex:2,background:T.bg,padding:'14px 16px 6px',fontSize:13,fontWeight:700,color:T.mid,fontFamily:C.P,letterSpacing:'0.06em',textTransform:'uppercase'}}>{gr.label}</div>}
-                <div style={{background:T.dark?'transparent':C.white,borderTop:`1px solid ${T.line}`}}>
-                  {gr.wines.map(w=><WineRow key={w.name+'|'+w.vintage} w={w} open={openRow===w} setOpen={setOpenRow}
+                {gr.label&&<div data-testid="mw-month" style={{position:'sticky',top:0,zIndex:45,background:T.bg,padding:'16px 16px 8px',display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:10}}>
+                  <span style={{fontSize:12,fontWeight:600,color:T.ink,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{gr.label}</span>
+                  <span style={{fontSize:13,color:T.mid,fontFamily:C.P}}>{MyWines.groupLine(gr.wines)}</span>
+                </div>}
+                <div data-rise="" style={{background:T.dark?'transparent':C.white,borderTop:`1px solid ${T.line}`}}>
+                  {gr.drawn.map(w=><WineRow key={w.name+'|'+w.vintage} w={w} open={openRow===w} setOpen={setOpenRow}
                     onOpen={open} onScore={score} onEdit={setEditing} onDelete={del}/>)}
                 </div>
               </div>
             ))}
-            {list.length>3&&!filtered&&<div style={{textAlign:'center',fontSize:13,color:T.mid,fontFamily:C.P,padding:'14px 0'}}>Swipe a wine left to edit or delete it.</div>}
+            {swipeTip&&list.length>3&&!filtered&&<div style={{textAlign:'center',fontSize:13,color:T.mid,fontFamily:C.P,padding:'14px 0'}}>Swipe a wine left to edit or delete it.</div>}
           </div>
         )}
       </div>
@@ -559,7 +577,7 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
   // this week's limit, can't reach it) is never the photo's fault, so only a list Claude couldn't
   // read says to reframe the page.
   const failure=(()=>{
-    const retry={cta:'Try Again',icon:'camera',act:()=>nav('camera')};
+    const retry={cta:'Try Again',icon:'camera',act:()=>{ Handoff.cameraMode.set(data.shelf?'shelf':'list'); nav('camera'); }};
     if(shelf){
       if(data.code==='fair_use'||data.code==='rate_limited') return {title:'Shelf scanning is paused for now',body:data.reason,...retry};
       if(/reach the wine-ID service/.test(data.reason||'')) return {title:'Couldn’t reach Vinterest',body:'Check your connection, then try again.',...retry};
@@ -598,27 +616,6 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
     return tiers;
   }
 
-  // Real per-wine retail estimates — same source of truth as the Detail screen's Price tab
-  // (shared cache key), fetched lazily so the badge is only ever as accurate as that lookup.
-  const [retailMap,setRetailMap]=React.useState({});
-  React.useEffect(()=>{
-    let cancelled=false;
-    const curr={sym:{GBP:'£',USD:'$',CAD:'CA$',AUD:'A$',NZD:'NZ$',EUR:'€'}[listCurrency]||listCurrency,label:listCurrency,code:listCurrency};
-    (async()=>{
-      for(let i=0;i<wines.length;i++){
-        if(cancelled) return;
-        const w=wines[i];
-        if(shelf||!w||!w.price) continue; // a shelf's price is the shop's own: nothing to compare it with
-        try{
-          const d=await fetchRetailEstimate(w,curr);
-          if(cancelled) return;
-          if(d&&d.mid!=null) setRetailMap(m=>({...m,[i]:d.mid}));
-        }catch(e){}
-      }
-    })();
-    return ()=>{cancelled=true;};
-  },[data.wines]);
-
   // Value vs. typical retail — parse the printed list price and compare to the fetched retail estimate
   function valueInfo(w,i){
     const est=retailMap[i];
@@ -631,161 +628,143 @@ function WineListScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift(C.cr)
     const listNum=bottleMatch?Number(bottleMatch[1]):(anyNums?Number(anyNums[anyNums.length-1]):NaN);
     if(!listNum||!est) return null;
     const ratio=listNum/est;
-    if(ratio<=2) return {label:'Good Value',col:T.green,bg:T.greenBg,ratio};
-    if(ratio<=3) return {label:'Fair Markup',col:T.amber,bg:T.amberBg,ratio};
-    return {label:'Marked Up',col:T.tone.bad,bg:'#F7E4E0',ratio};
+    if(ratio<=2) return {label:'Good value',col:T.green,ratio};
+    if(ratio<=3) return {label:'Fair markup',col:T.amber,ratio};
+    return {label:'Marked up',col:T.tone.bad,ratio};
   }
 
   // TasteMatch, the same engine as the scan result and detail screen. Each list entry carries
   // Claude's rough style estimate and main grape; without enough scored history it's "too early".
+  // Each is settled first against the bottle in My Wines or the reading kept from an earlier scan
+  // (WineReadings), so a wine gets the match here that its label gives it.
+  const [read]=React.useState(()=>WineReadings.settle(wines.map(w=>TasteMatch.fromListEntry(w)),shelf?'shelf':'list'));
   const [matches]=React.useState(()=>{
     const all=WineHistory.getAll(), cache={};
-    return wines.map(w=>TasteMatch.assess(TasteMatch.fromListEntry(w),all,cache));
+    return read.map(x=>TasteMatch.assess(x.wine,all,cache));
   });
 
   const [sortMode,setSortMode]=React.useState(shelf?'match':'list'); // 'list' | 'match'
   const [typeFilter,setTypeFilter]=React.useState(null); // null = all
-  const types=['red','white','rosé','sparkling'];
+  // Only the types that are on this list, each with its count.
+  const tKey=w=>WineDNA._t(w.type)||'red', typeN={};
+  wines.forEach(w=>{ typeN[tKey(w)]=(typeN[tKey(w)]||0)+1; });
+  const types=_MW_TYPES.filter(([k])=>typeN[k]);
 
   // A bottle they've already rated (the same wine and year) shows that rating, not the match, and
   // one they rated 90+ goes to the top of the match sort as their own pick (TasteMatch.ratedOf).
-  const [ratedOf]=React.useState(()=>wines.map(w=>TasteMatch.ratedOf(TasteMatch.fromListEntry(w))));
+  const [ratedOf]=React.useState(()=>read.map(x=>(x.existing&&x.existing.rating>0)?x.existing.rating:0));
   const indexed=wines.map((w,i)=>({w,i,m:matches[i],r:ratedOf[i]}));
   const sortKey=x=>x.r>=ParkerScale.LOVED?200+x.r:((x.m&&x.m.pct)??-1);
-  const filtered=typeFilter?indexed.filter(x=>(x.w.type||'red').toLowerCase().replace('é','e')===typeFilter.replace('é','e')):indexed;
+  const filtered=typeFilter?indexed.filter(x=>tKey(x.w)===typeFilter):indexed;
   const shown=sortMode==='match'?[...filtered].sort((a,b)=>sortKey(b)-sortKey(a)):filtered;
+  /* Shop prices, for the value label (the same lookup and cache as the Shop tab). Each new one is a
+     billed call, so a list never prices itself from end to end (ListPrices): the best matches are
+     looked up, and any other wine when its "Check the shop price" is tapped, up to a limit a list.
+     Anything this phone already knows shows for nothing. */
+  const priceCurr=React.useMemo(()=>({sym:{GBP:'£',USD:'$',CAD:'CA$',AUD:'A$',NZD:'NZ$',EUR:'€'}[listCurrency]||listCurrency,label:listCurrency,code:listCurrency}),[listCurrency]);
+  const priced=w=>!shelf&&parsePriceTiers(w.price).length>0; // a shelf's price is the shop's own: nothing to compare it with
+  const [retailMap,setRetailMap]=React.useState(()=>{ const m={}; wines.forEach((w,i)=>{ if(!priced(w)) return; const d=cachedRetailEstimate(read[i].wine,priceCurr); if(d&&d.mid!=null) m[i]=d.mid; }); return m; });
+  const [checking,setChecking]=React.useState({}); // row -> 'on' while it's looked up, 'none' when nothing was found
+  const [tapsLeft,setTapsLeft]=React.useState(()=>ListPrices.left(data.wines));
+  const alive=React.useRef(true); React.useEffect(()=>{ alive.current=true; return ()=>{ alive.current=false; }; },[]);
+  const lookUp=i=>{
+    setChecking(c=>({...c,[i]:'on'}));
+    return fetchRetailEstimate(read[i].wine,priceCurr).catch(()=>null).then(d=>{
+      if(!alive.current) return;
+      const mid=d&&d.mid>0?d.mid:null; if(mid) setRetailMap(m=>({...m,[i]:mid}));
+      setChecking(c=>({...c,[i]:mid?null:'none'}));
+    });
+  };
+  React.useEffect(()=>{ (async()=>{
+    const first=indexed.filter(x=>priced(x.w)&&!x.r&&x.m&&x.m.pct!=null).sort((a,b)=>sortKey(b)-sortKey(a)).slice(0,ListPrices.BEST);
+    for(const x of first){ if(!alive.current) return; if(retailMap[x.i]==null) await lookUp(x.i); }
+  })(); },[data.wines]);
+  const checkPrice=i=>{ if(checking[i]||!ListPrices.spend(data.wines)) return; setTapsLeft(ListPrices.left(data.wines)); lookUp(i); };
   const toneCol={good:T.green,neutral:T.amber,bad:T.tone.bad};
-  // The shelf's best bottle for them: the highest match, named only when it's at least a good bet.
-  const best=shelf?indexed.filter(x=>x.r>=ParkerScale.LOVED||(!x.r&&x.m&&x.m.pct!=null&&x.m.pct>=TasteMatch.GOOD_FROM)).sort((a,b)=>sortKey(b)-sortKey(a))[0]:null;
+  // The shelf's or the list's best bottle for them: the highest match, named only when it's at least a good bet.
+  const best=indexed.filter(x=>x.r>=ParkerScale.LOVED||(!x.r&&x.m&&x.m.pct!=null&&x.m.pct>=TasteMatch.GOOD_FROM)).sort((a,b)=>sortKey(b)-sortKey(a))[0]||null;
   const anyMatch=indexed.some(x=>x.m&&x.m.pct!=null);
 
   return(
     <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:T.bg}}>
-      {/* Header */}
-      <div style={{background:cr,padding:'14px 20px',display:'flex',alignItems:'center',gap:12,flexShrink:0}}>
-        <div onClick={back} style={{width:34,height:34,borderRadius:17,background:'rgba(255,255,255,0.2)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
-          <Icon n="back" sz={16} col="#fff"/>
+      <div style={{padding:'14px 16px 12px',display:'flex',alignItems:'center',gap:12,flexShrink:0}}>
+        <div onClick={back} role="button" aria-label="Back" style={{width:34,height:34,borderRadius:17,background:T.soft,border:`1px solid ${T.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',flexShrink:0}}>
+          <Icon n="back" sz={16} col={T.ink}/>
         </div>
-        <div style={{flex:1}}>
-          <div style={{fontSize:19,fontWeight:700,color:'#fff',fontFamily:C.P}}>{shelf?'On This Shelf':'Wine List Results'}</div>
-          <div style={{fontSize:15,color:'rgba(255,255,255,0.65)',fontFamily:C.P}}>{shelf?`${wines.length} wine${wines.length===1?'':'s'} read · matched to your taste`:`${wines.length} wines · prices in ${listCurrency} · match scores included`}</div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.15}}>{shelf?'On This Shelf':'Wine List Results'}</div>
+          {wines.length>0&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2}}>{wines.length} wine{wines.length===1?'':'s'}{shelf?' read · matched to your taste':` · prices in ${listCurrency}`}</div>}
         </div>
-        <div onClick={()=>nav('camera')} style={{padding:'6px 14px',borderRadius:20,background:'rgba(255,255,255,0.18)',cursor:'pointer'}}>
-          <span style={{fontSize:16,fontWeight:600,color:'#fff',fontFamily:C.P}}>Rescan</span>
-        </div>
+        {!isDemo&&<Btn small onClick={()=>{ Handoff.cameraMode.set(shelf?'shelf':'list'); nav('camera'); }}>Rescan</Btn>}
       </div>
 
       {isDemo&&(
-        <div style={{background:'#FFF3CD',borderBottom:'1px solid #FFE082',padding:'10px 16px',display:'flex',alignItems:'flex-start',gap:10,flexShrink:0}}>
-          <span style={{fontSize:19,flexShrink:0}}>⚠️</span>
-          <div style={{flex:1}}>
-            <div style={{fontSize:16,fontWeight:600,color:'#7A5200',fontFamily:C.P}}>{failure.title}</div>
-            {failure.body&&<div style={{fontSize:14,color:'#7A5200',fontFamily:C.P,marginTop:2,lineHeight:1.45}}>{failure.body}</div>}
-            <div onClick={failure.act} style={{marginTop:6,display:'inline-flex',alignItems:'center',gap:5,padding:'6px 14px',borderRadius:20,background:'#8B1A2F',cursor:'pointer'}}>
-              <Icon n={failure.icon} sz={12} col="#fff"/>
-              <span style={{fontSize:15,fontWeight:700,color:'#fff',fontFamily:C.P}}>{failure.cta}</span>
-            </div>
+        <div data-testid="list-failed" style={{borderBottom:`1px solid ${T.line}`,borderLeft:`3px solid ${T.amber}`,padding:'16px 16px 18px',flexShrink:0}}>
+          <div style={{fontSize:'24px',fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.2}}>{failure.title}</div>
+          {failure.body&&<div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginTop:6,lineHeight:1.45}}>{failure.body}</div>}
+          <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>
+            <Btn primary small onClick={failure.act}>{failure.cta}</Btn>
+            <Btn small onClick={()=>nav('home')}>Close</Btn>
           </div>
         </div>
       )}
 
-      {/* Sort + filter controls */}
-      <div style={{padding:'10px 16px 0',display:'flex',flexDirection:'column',gap:8,flexShrink:0}}>
-        <div style={{display:'flex',gap:6}}>
-          {[{k:'list',l:shelf?'Shelf Order':'List Order'},{k:'match',l:'Match Rate'}].map(o=>(
-            <div key={o.k} onClick={()=>setSortMode(o.k)} style={{flex:1,textAlign:'center',padding:'8px 6px',borderRadius:10,border:`1.5px solid ${sortMode===o.k?cr:T.line}`,background:sortMode===o.k?cr:'transparent',cursor:'pointer'}}>
-              <span style={{fontSize:15,fontWeight:600,color:sortMode===o.k?'#fff':T.mid,fontFamily:C.P}}>Sort: {o.l}</span>
-            </div>
-          ))}
+      {/* Two bordered cells for the order, as the sommelier script's controls; then the types on it. */}
+      {wines.length>0&&<div style={{padding:'0 16px 12px',display:'flex',flexDirection:'column',gap:10,flexShrink:0,borderBottom:`1px solid ${T.line}`}}>
+        <div role="tablist" aria-label="Order" style={{display:'flex',border:`1px solid ${T.line}`}}>
+          {[{k:'match',l:'Best match'},{k:'list',l:shelf?'Shelf order':'List order'}].map((o,i)=>{ const on=sortMode===o.k;
+            return <div key={o.k} role="tab" aria-selected={on} onClick={()=>setSortMode(o.k)} style={{flex:1,textAlign:'center',padding:'10px 6px',cursor:'pointer',borderLeft:i?`1px solid ${T.line}`:'none',background:on?_alpha(cr,T.dark?0.22:0.08):'transparent',fontSize:14,fontWeight:500,color:on?T.ink:T.mid,fontFamily:C.P}}>{o.l}</div>; })}
         </div>
-        <div style={{display:'flex',gap:6,overflowX:'auto'}}>
-          <div onClick={()=>setTypeFilter(null)} style={{flexShrink:0,padding:'6px 12px',borderRadius:20,border:`1.5px solid ${!typeFilter?T.ink:T.line}`,background:!typeFilter?T.ink:'transparent',cursor:'pointer'}}>
-            <span style={{fontSize:14,fontWeight:600,color:!typeFilter?T.bg:T.mid,fontFamily:C.P,textTransform:'capitalize'}}>All Types</span>
-          </div>
-          {types.map(t=>{
-            const active=typeFilter===t;
-            const col=colFor(t);
-            return(
-              <div key={t} onClick={()=>setTypeFilter(active?null:t)} style={{flexShrink:0,padding:'6px 12px',borderRadius:20,border:`1.5px solid ${active?col:T.line}`,background:active?col:'transparent',cursor:'pointer'}}>
-                <span style={{fontSize:14,fontWeight:600,color:active?'#fff':T.mid,fontFamily:C.P,textTransform:'capitalize'}}>{t}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+        {types.length>1&&<div className="sc-scroll" style={{display:'flex',gap:8,overflowX:'auto'}}>
+          {[[null,'All'],...types].map(([k,l])=>{ const on=typeFilter===k, col=k?colFor(k):T.ink, n=k?typeN[k]:wines.length;
+            return <div key={l} role="button" aria-pressed={on} onClick={()=>setTypeFilter(on?null:k)} style={{flexShrink:0,display:'inline-flex',alignItems:'center',gap:6,padding:'6px 11px',border:`1px solid ${on?col:T.line}`,background:on&&k?_alpha(col,T.dark?0.2:0.08):'transparent',cursor:'pointer',fontSize:14,fontWeight:500,color:on?T.ink:T.mid,fontFamily:C.P}}>
+              {k&&<span aria-hidden="true" style={{width:8,height:8,borderRadius:4,background:col}}/>}{l} <span style={{color:T.mid}}>{n}</span></div>; })}
+        </div>}
+      </div>}
 
-      <div style={{flex:1,overflowY:'auto'}}>
-<div style={{padding:'12px 16px',display:'flex',flexDirection:'column',gap:8}}>
-        <div style={{fontSize:15,fontWeight:600,color:T.mid,letterSpacing:'0.08em',textTransform:'uppercase',fontFamily:C.P,marginBottom:2}}>{sortMode==='match'?'Sorted by Match Rate':shelf?'Left to Right':'Wine List Order'}</div>
-        {shelf&&!isDemo&&data.unread>0&&<div data-testid="shelf-unread" style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.45,padding:'9px 12px',borderRadius:10,background:T.amberBg,border:`1px solid ${T.amber}40`}}>{data.unread===1?'1 other bottle was':`${data.unread} other bottles were`} too small or turned away to read. Move closer and scan again to include {data.unread===1?'it':'them'}.</div>}
-        {shelf&&wines.length>0&&!anyMatch&&<div data-testid="shelf-early" style={{fontSize:14,color:T.ink2,fontFamily:C.P,lineHeight:1.45,padding:'9px 12px',borderRadius:10,background:T.glass,border:`1px solid ${T.line}`}}>Too early for a match on these. Once you've rated {TasteMatch.MIN_SCORED} wines of a type, every bottle of that type on a shelf comes with one.</div>}
-        {shown.map(({w,i,m,r})=>{
-          const col=colFor(w.type);
-          const val=valueInfo(w,i);
-          const mCol=m&&m.pct!=null?toneCol[m.tone]:T.mid;
-          const bottle=(parsePriceTiers(w.price).find(t=>t.label==='Bottle')||parsePriceTiers(w.price)[0]||{}).value;
+      <div style={{flex:1,overflowY:'auto',padding:'0 16px 24px'}}>
+        {shelf&&!isDemo&&data.unread>0&&<div data-testid="shelf-unread" style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,padding:'12px 0'}}>{data.unread===1?'1 other bottle was':`${data.unread} other bottles were`} too small or turned away to read. Move closer and scan again to include {data.unread===1?'it':'them'}.</div>}
+        {shelf&&wines.length>0&&!anyMatch&&<div data-testid="shelf-early" style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,padding:'12px 0'}}>Too early for a match on these. Once you've rated {TasteMatch.MIN_SCORED} wines of a type, every bottle of that type on a shelf comes with one.</div>}
+        {/* A row is read from what we think of it for them: the match large on the left (their own rating
+            circle when they've had it), then the grape, the name, and the verdict with its one reason. */}
+        <div data-rise="">{shown.map(({w,i,m,r},at)=>{
+          const col=colFor(w.type), val=valueInfo(w,i), pct=m&&m.pct!=null?m.pct:null, top=best&&best.i===i;
+          const tiers=w.price?parsePriceTiers(w.price):[], bottle=(tiers.find(t=>t.label==='Bottle')||tiers[0]||{}).value;
+          const grape=w.grape||(w.grapes||[])[0], place=[w.region,w.country].filter(Boolean).filter((x,k,a)=>a.indexOf(x)===k).join(' · ');
+          const flag=Regions.wineFlag(w);
           return(
-            <Card key={i} style={{padding:12,cursor:'pointer',...(best&&best.i===i?{border:`1.5px solid ${T.green}`}:{})}} onClick={()=>{
+            <div key={i} role="button" data-testid="list-row" onClick={()=>{
               // A wine picked from a list is a look, not a purchase: it's saved as a shelf check.
-              const {style,grape,...rest}=TasteMatch.fromListEntry(w);
+              const {style,grape,...rest}=read[i].wine;
               Handoff.openWine({demo:false,source:'list',wine:rest,listPrice:bottle?Number(bottle):null,listCurrency});
               nav('identified');
-            }}>
-              <div style={{display:'flex',gap:12,alignItems:'flex-start'}}>
-                <div style={{width:42,height:56,borderRadius:8,background:col+'15',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',border:`1px solid ${col}25`}}>
-                  <Icon n="wine" sz={18} col={col}/>
-                </div>
-                <div style={{flex:1,minWidth:0}}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:6}}>
-                    <div style={{fontSize:17,fontWeight:700,color:T.ink,fontFamily:C.P,lineHeight:1.2,flex:1}}>{WineDNA.shownName(w)}</div>
-                    {r>0
-                      ?<div data-testid="list-rated" style={{display:'inline-flex',alignItems:'center',padding:'3px 8px',borderRadius:7,background:T.tone[ParkerScale.tone(r)]+'14',flexShrink:0}}>
-                        <span style={{fontSize:14,fontWeight:700,color:T.tone[ParkerScale.tone(r)],fontFamily:C.P}}>You rated {r}</span>
-                      </div>
-                    :m&&m.pct!=null
-                      ?<div style={{display:'inline-flex',alignItems:'center',padding:'3px 8px',borderRadius:7,background:mCol+'14',flexShrink:0}}>
-                        <span style={{fontSize:16,fontWeight:700,color:mCol,fontFamily:C.P}}>{m.pct}%</span>
-                      </div>
-                      :<span style={{fontSize:13,fontWeight:600,color:T.mid,fontFamily:C.P,flexShrink:0}}>{m&&m.verdict==='early'?'Too early':'No read'}</span>}
-                  </div>
-                  <div style={{fontSize:15,color:T.mid,fontFamily:C.P,marginTop:2}}>
-                    {[w.region,w.country].filter(Boolean).join(' · ')}{w.vintage?` · ${w.vintage}`:''}
-                  </div>
-                  {best&&best.i===i&&<div data-testid="shelf-best" style={{fontSize:14,fontWeight:700,color:T.green,fontFamily:C.P,marginTop:3}}>{r?'Your pick on this shelf: you loved it':'Your best match on this shelf'}</div>}
-                  {r>0&&<div style={{fontSize:14,fontWeight:600,color:T.tone[ParkerScale.tone(r)],fontFamily:C.P,marginTop:3}}>{ParkerScale.label(r)}{m&&m.expected!=null?<span style={{fontWeight:400,color:T.mid}}> · we'd have expected about {m.expected}</span>:null}</div>}
-                  {!r&&m&&m.pct!=null&&<div style={{fontSize:14,fontWeight:600,color:mCol,fontFamily:C.P,marginTop:3}}>{m.label}{m.confidence==='low'?' · rough guess':''}</div>}
-                  {!r&&m&&m.reasons[0]&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,marginTop:2,lineHeight:1.4}}>{m.reasons[0].text}</div>}
-                  {m&&!m.reasons[0]&&m.style&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,marginTop:2,lineHeight:1.4}}>{m.style}</div>}
-                  <div style={{display:'flex',gap:5,marginTop:6,alignItems:'center',flexWrap:'wrap'}}>
-                    <Pill sm style={{background:col+'12',color:col,border:`1px solid ${col}25`,textTransform:'capitalize'}}>{w.type||'Red'}</Pill>
-                    {(w.grape||w.grapes?.[0])&&<Pill sm>{w.grape||w.grapes[0]}</Pill>}
-                    {val&&<span style={{fontSize:12,fontWeight:700,color:val.col,background:val.bg,borderRadius:6,padding:'2px 7px'}}>{val.label} · {val.ratio.toFixed(1)}x bottle</span>}
-                  </div>
-                  {w.price&&(()=>{
-                    const tiers=parsePriceTiers(w.price);
-                    return(
-                      <div style={{display:'flex',alignItems:'baseline',gap:12,marginTop:7,paddingTop:7,borderTop:`1px solid ${T.line}`}}>
-                        {tiers.map((t,ti)=>{
-                          const isBottle=t.label==='Bottle'||tiers.length===1;
-                          return(
-                            <div key={ti} style={{display:'flex',alignItems:'baseline',gap:4}}>
-                              {t.label&&<span style={{fontSize:11,fontWeight:600,color:T.mid,fontFamily:C.P,textTransform:'uppercase',letterSpacing:'0.04em'}}>{t.label}</span>}
-                              <span style={{fontSize:isBottle?16:14,fontWeight:isBottle?700:500,color:isBottle?T.ink:T.ink2,fontFamily:C.P}}>{currSym}{t.value}</span>
-                            </div>
-                          );
-                        })}
-                        <span style={{fontSize:12,color:T.mid,fontFamily:C.P,marginLeft:'auto'}}>{listCurrency}</span>
-                      </div>
-                    );
-                  })()}
-                </div>
+            }} style={{display:'flex',gap:14,padding:'16px 0',borderTop:at?`1px solid ${T.line}`:'none',cursor:'pointer'}}>
+              <div style={{width:62,flexShrink:0,paddingTop:2}}>
+                {r>0?<RatingDot n={r} size={48}/>
+                  :pct!=null?<div style={{fontFamily:C.P,color:toneCol[m.tone],lineHeight:1,letterSpacing:'-0.03em',fontSize:'36px',fontWeight:200}}>{pct}<span style={{fontSize:'15px'}}>%</span></div>
+                  :<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.25}}>{m&&m.verdict==='early'?'Too early':'No read'}</div>}
               </div>
-            </Card>
+              <div style={{flex:1,minWidth:0}}>
+                {top&&<div data-testid="shelf-best" style={{fontSize:13,fontWeight:500,color:T.green,fontFamily:C.P,marginBottom:4}}>{r?`Your pick on this ${shelf?'shelf':'list'}: you loved it`:`Your best match on this ${shelf?'shelf':'list'}`}</div>}
+                <div data-testid="list-grape" style={{fontSize:12,fontWeight:600,color:col,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{grape?WineDNA.grape(grape):(_MW_TYPES.find(([k])=>k===tKey(w))||[,'Wine'])[1]}</div>
+                <div style={{fontSize:17,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,marginTop:2}}>{WineDNA.shownName(w)}</div>
+                <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:2,lineHeight:1.4}}>{flag&&<span className="vflag" aria-hidden="true" style={{marginRight:6}}>{flag}</span>}{place}{w.vintage?` · ${w.vintage}`:''}</div>
+                {r>0&&<div style={{fontSize:14,fontFamily:C.P,marginTop:6,lineHeight:1.4,color:T.mid}}><span data-testid="list-rated" style={{fontWeight:500,color:T.tone[ParkerScale.tone(r)]}}>You rated {r}</span> · {ParkerScale.label(r)}{m&&m.expected!=null?` · we'd have expected about ${m.expected}`:''}</div>}
+                {!r&&pct!=null&&<div style={{fontSize:14,fontWeight:500,color:toneCol[m.tone],fontFamily:C.P,marginTop:6}}>{m.label}{m.confidence==='low'?' · rough guess':''}</div>}
+                {!r&&m&&m.reasons[0]&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,marginTop:2,lineHeight:1.4}}>{m.reasons[0].text}</div>}
+                {m&&!m.reasons[0]&&m.style&&<div style={{fontSize:13,color:T.ink2,fontFamily:C.P,marginTop:4,lineHeight:1.4}}>{m.style}</div>}
+                {tiers.length>0&&<div style={{display:'flex',alignItems:'baseline',flexWrap:'wrap',gap:'2px 14px',marginTop:8,fontFamily:C.P}}>
+                  {tiers.map((t,ti)=><span key={ti} style={{fontSize:15,color:t.label==='Bottle'||tiers.length===1?T.ink:T.ink2}}>{t.label&&tiers.length>1&&<span style={{fontSize:13,color:T.mid}}>{t.label} </span>}{currSym}{t.value}</span>)}
+                  {!val&&priced(w)&&checking[i]==='on'&&<span style={{fontSize:13,color:T.mid}}>Checking the shop price…</span>}
+                  {!val&&priced(w)&&checking[i]==='none'&&<span style={{fontSize:13,color:T.mid}}>No shop price found</span>}
+                  {!val&&priced(w)&&!checking[i]&&retailMap[i]==null&&tapsLeft>0&&<span role="button" data-testid="list-check-price" onClick={e=>{ e.stopPropagation(); checkPrice(i); }} style={{fontSize:13,fontWeight:500,color:T.lift(C.cr),cursor:'pointer',padding:'6px 0'}}>Check the shop price →</span>}
+                  {val&&<span style={{fontSize:13,color:val.col}}>{val.label} · {val.ratio.toFixed(1)}× the shop price</span>}
+                </div>}
+              </div>
+            </div>
           );
-        })}
-        <div style={{height:8}}/>
+        })}</div>
       </div>
-</div>
     </div>
   );
 }

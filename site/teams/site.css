@@ -630,7 +630,7 @@ html.dlg-open, html.dlg-open body { overflow: hidden; }
 }
 
 /* The list as bottles (data-cellar): one mark per wine in price order, coloured by kind; a row of filters lights
-   the ones poured by the glass, the bottle-only ones, or the dearest, and dims the rest. Sits on a dark band. */
+   the ones poured by the glass, the bottle-only ones, or the most expensive, and dims the rest. Sits on a dark band. */
 .cellar { color: #fff; }
 .cellar-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .cellar-tabs button { font: inherit; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; padding: 6px 12px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }

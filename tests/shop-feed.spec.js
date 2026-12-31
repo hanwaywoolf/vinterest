@@ -43,9 +43,9 @@ test('the feed job reads vintages, cases, half bottles and marketplace sellers, 
   expect(parseCsv('a,b\n"x, ""y""",2\n')).toEqual([{ a: 'x, "y"', b: '2' }]);
 });
 
-async function match(bodies, env = {}) {
+async function match(bodies, env = {}, extra = []) {
   const { toRow } = await feeds();
-  const table = FEED.map((x) => toRow('winebuyers', x, 't'));
+  const table = [...FEED.map((x) => toRow('winebuyers', x, 't')), ...extra.map(([shop, x]) => toRow(shop, x, 't'))].filter(Boolean);
   const copy = path.join(require('node:os').tmpdir(), `worker-shop-${process.pid}-${Date.now()}.mjs`);
   fs.copyFileSync(path.join(ROOT, '_worker.js'), copy);
   const worker = (await import(pathToFileURL(copy).href)).default;
@@ -98,6 +98,25 @@ test('Muga Reserva is never its Rosado, Prado Enea or a white Muga; Viña Ardanz
   expect(out[3].items).toEqual([]);
 });
 
+// Two partners with feeds (Winebuyers and 8wines): both are asked; the one with the scanned vintage wins, then the
+// lower price a bottle, never who pays more.
+test('with two partners, the scanned vintage first, then the lower price', async () => {
+  const eight = (id, name, price) => ['8wines', { aw_product_id: 'e' + id, product_name: name, search_price: String(price), currency: 'GBP', merchant_category: 'Wine > Red Wine',
+    brand_name: '8wines', merchant_deep_link: `https://www.8wines.com/products/e${id}` }];
+  const { out, calls } = await match([{ wine: { ...TIG, vintage: 2021 } }, { wine: { ...TIG, vintage: 2020 } }, { wine: { name: 'Muga Reserva', producer: 'Bodegas Muga', vintage: 2020, region: 'Rioja', country: 'Spain', type: 'red' } }], {},
+    [eight(1, 'Antinori Tignanello 2021', 149), eight(2, 'Antinori Tignanello 2020', 155), eight(3, 'Bodegas Muga Reserva 2019', 22)]);
+  expect(calls.length).toBeGreaterThanOrEqual(2);
+  // 8wines has the 2021 for less than Winebuyers' 159.
+  expect(out[0].shop).toEqual({ id: '8wines', name: '8wines' });
+  expect(out[0].exact).toMatchObject({ vintage: 2021, price: 149 });
+  // Only 8wines has a 2020.
+  expect(out[1].shop.id).toBe('8wines');
+  expect(out[1].exact).toMatchObject({ vintage: 2020 });
+  // Winebuyers has the 2020 Muga; 8wines only a 2019, cheaper, which doesn't beat the scanned vintage.
+  expect(out[2].shop.id).toBe('winebuyers');
+  expect(out[2].exact).toMatchObject({ vintage: 2020 });
+});
+
 test('no feed shop for the country, or no database: nothing, and no lookup', async () => {
   const us = await match([{ country: 'us', wine: { ...TIG, vintage: 2021 } }]);
   expect(us.out[0]).toEqual({ items: [] });
@@ -143,4 +162,45 @@ test('the Shop tab shows the bottle at Winebuyers with Buy, through /go with Awi
   expect(u.pathname).toBe('/go');
   expect(u.searchParams.get('p')).toBe('buy');
   expect(u.searchParams.get('u')).toBe('https://winebuyers.com/en_GB/products/p1');
+});
+
+// The range is the search's or an estimate; the partner's price for that very bottle is never left outside it.
+test('the price range takes in the partner\'s price for the scanned vintage, and nothing else', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_wineDNA_unlock_seen: '1' });
+  await stubNetwork(context, { claudeText: (b) => (b.purpose === 'price' ? JSON.stringify({ low: 110, mid: 125, high: 140, currency: 'GBP', tier: 'luxury', note: 'Test.' }) : '') });
+  const exact = { ...FOUND.others[0], price: 85.14, perBottle: 85.14 };
+  await context.route('**/shop-match', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...FOUND, vintage: 2021, exact, items: [exact] }) }));
+  const wine = { ...TIG, vintage: 2021, rating: 94 };
+  await page.goto(`${BASE}/#home`);
+  const out = await page.evaluate((x) => {
+    const p = { low: 110, mid: 125, high: 140 }, r = (e, code = 'GBP') => { const w = Shops.widenRange(p, e && { exact: e }, code); return [w.low, w.mid, w.high]; };
+    return { under: r(x), over: r({ ...x, perBottle: 150.5 }), inside: r({ ...x, perBottle: 120 }), half: r({ ...x, sizeMl: 375 }), otherMoney: r(x, 'CAD'), otherYears: r(null), kept: p };
+  }, exact);
+  expect(out).toEqual({ under: [85, 125, 140], over: [110, 125, 151], inside: [110, 125, 140], half: [110, 125, 140], otherMoney: [110, 125, 140], otherYears: [110, 125, 140], kept: { low: 110, mid: 125, high: 140 } });
+  await page.evaluate((w) => { WineHistory.save([w]); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w })); }, wine);
+  await page.goto(`${BASE}/?d=1#detail`);
+  const root = page.locator('#root');
+  await root.getByText('Shop', { exact: true }).click();
+  await expect(root.getByTestId('shop-bottle')).toContainText('£85.14');
+  await expect(root.getByTestId('shop-price')).toContainText('£125');
+  await expect(root).toContainText('£85Budget end'); await expect(root).toContainText('£140Premium end');
+});
+
+test('the bottle at 8wines: no "Find it at Winebuyers" under it', async ({ context, page }) => {
+  await makeDeterministic(page);
+  await seedLocalStorage(page, { vinterest_onboarded: '1', vinterest_age_ok: '1', vinterest_region: 'uk', vinterest_wineDNA_unlock_seen: '1' });
+  await stubNetwork(context, { claudeText: () => '' });
+  const at8 = { ...FOUND, shop: { id: '8wines', name: '8wines' } };
+  await context.route('**/shop-match', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(at8) }));
+  const wine = { ...TIG, vintage: 2019, rating: 94 };
+  await page.goto(`${BASE}/#home`);
+  await page.evaluate((w) => { WineHistory.save([w]); sessionStorage.setItem('vinterest_scan_result', JSON.stringify({ wine: w })); }, wine);
+  await page.goto(`${BASE}/?d=1#detail`);
+  const root = page.locator('#root');
+  await root.getByText('Shop', { exact: true }).click();
+  await expect(root.getByTestId('shop-bottle')).toContainText('At 8wines');
+  // The partner's Buy button is the way to buy it: no second button to another shop's search.
+  await expect(root.getByText(/^Find it/)).toHaveCount(0);
+  await expect(root.getByText('Partner', { exact: true })).toHaveCount(1);
 });

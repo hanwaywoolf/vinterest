@@ -4,7 +4,22 @@ const WineHistory = {
   KEY: 'vinterest_wines',
   // Grapes are cleaned on the way out, so older scans saved as "Blend - likely Grenache, Syrah, or
   // Cinsault" read as real varieties everywhere (see WineDNA.cleanGrapes).
-  getAll(){
+  /* Read, cleaned and merged once for as long as what's stored is the same text; every caller gets its own copies, since
+     some change a wine and save the list back. Doing it all afresh on every call (7 to 21 times a screen) was most of
+     what made a tap slow with a long history (Carey, 30 Dec 2026). */
+  getAll(){ const raw=Store.get(this.KEY)||''; let c=this._read;
+    if(!c||c.raw!==raw){ const v=this._readAll(); c=this._read={raw:Store.get(this.KEY)||'',v}; }
+    const out=c.v.map(w=>({...w})); this._stamps.set(out,c); return out; },
+  /* Work worked out from the whole history (a type's WineDNA, how close the match has been) is kept until the history
+     changes: kept(name, list, fn) runs fn once per reading, and simply runs it for any other list of wines. */
+  _stamps:new WeakMap(),
+  kept(name,list,fn){ const c=list&&this._stamps.get(list); if(!c||c.v.length!==list.length||!list.every((w,i)=>this._asRead(w,c.v[i]))) return fn();
+    // …and until anything else that's stored changes (a heart, a Blind Call, where they buy), apart from what no answer reads.
+    const at=Store.gen('*'); if(c.at!==at){ c.at=at; c.kept=new Map(); }
+    const k=c.kept; if(!k.has(name)) k.set(name,fn()); return k.get(name); },
+  // A copy nobody has changed since it was handed out.
+  _asRead(w,o){ if(w===o) return true; const a=Object.keys(w); if(a.length!==Object.keys(o).length) return false; for(let i=0;i<a.length;i++) if(w[a[i]]!==o[a[i]]) return false; return true; },
+  _readAll(){
     let list; try{ list=Store.getJSON(this.KEY,[]).map(w=>WineDNA.cleanWine(w)); }catch(e){ return []; }
     // Two entries for the same bottle (same name and vintage, matching producer) become one.
     const merged=this._mergeDupes(list);
@@ -28,6 +43,12 @@ const WineHistory = {
       if(!nv(w)) return;
       const dated=out.map((d,j)=>j).filter(j=>!drop.has(j)&&!nv(out[j])&&this.same(out[j],w));
       if(dated.length!==1) return;
+      // Two ratings that differ are two bottles, so neither rating is lost to the other; and a
+      // bottle whose year (or none) was picked in a search (`year_picked`, saved by track/add from
+      // the searched wine's `exact_year`) is never folded either way: the fold is for a camera scan
+      // that missed the year, not for a year someone chose.
+      if(w.rating>0&&out[dated[0]].rating>0&&w.rating!==out[dated[0]].rating) return;
+      if(w.year_picked||out[dated[0]].year_picked) return;
       const j=dated[0], newer=i<j;
       out[j]={...(newer?this._merge(w,out[j]):this._merge(out[j],w)),vintage:out[j].vintage};
       drop.add(i);
@@ -37,6 +58,7 @@ const WineHistory = {
   /* One entry from two: the newer one's filled-in fields win, the score is the higher one, the
      scan dates span both, and a "Save for later" doesn't override tasting it or scoring it. */
   _merge(a,b){
+    a=WineDNA.cleanWine(a); b=WineDNA.cleanWine(b); // stand-in style figures never win over real ones
     const filled=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null&&v!==''&&v!==0));
     const m={...b,...filled(a)};
     m.rating=Math.max(a.rating||0,b.rating||0);
@@ -47,6 +69,8 @@ const WineHistory = {
     if(a.scan_intent!==b.scan_intent&&[a.scan_intent,b.scan_intent].includes('checking')) m.scan_intent=a.scan_intent==='checking'?b.scan_intent:a.scan_intent;
     if(m.rating>0&&m.scan_intent==='checking') m.scan_intent='tasted';
     if(a.buy_again||b.buy_again) m.buy_again=true;
+    // How many are at home (Cellar): the count changed last, never the higher one, so a bottle opened stays opened.
+    if(a.cellar||b.cellar) m.cellar=((a.cellar||{}).at||0)>=((b.cellar||{}).at||0)?a.cellar||b.cellar:b.cellar||a.cellar;
     return m;
   },
   save(wines){ Store.setJSON(this.KEY, wines.slice(0,500)); },
@@ -58,16 +82,21 @@ const WineHistory = {
   _STOP: new Set(['de','du','des','la','le','les','di','del','della','da','do','the','and','of','y','e','et','wine','vino','vin','wines','doc','docg','aoc','aop','igt','igp','doca','dop']),
   _tokens(...parts){
     const out=new Set();
-    parts.flat().filter(Boolean).forEach(p=>String(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-      .replace(/[^a-z0-9]+/g,' ').split(' ').forEach(t=>{ if(t&&!this._STOP.has(t)) out.add(t); }));
+    parts.flat().filter(Boolean).forEach(p=>this._words(p).forEach(t=>{ if(!this._STOP.has(t)) out.add(t); }));
     return out;
   },
+  _words:memoStr(p=>p.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(Boolean)),
   // "Biondi-Santi", "Biondi Santi" and "BiondiSanti" are one producer.
-  _squash(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); },
+  _squash:memoStr(s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')),
   _vintageKey(v){ return (!v||v===0||String(v).toUpperCase()==='NV')?'nv':String(v); },
   _t(w){ return (w.type||'').toLowerCase().replace('é','e'); },
   same(a,b){
     if(!a||!b) return false;
+    // Two different years are two wines whatever else agrees: said first, since it settles most pairs.
+    { const x=this._vintageKey(a.vintage), y=this._vintageKey(b.vintage); if(x!==y&&x!=='nv'&&y!=='nv') return false; }
+    // A bracketed note the label reader left in a name ("… (different vintage)") is never part of it (WineDNA.plainName).
+    // …nor is its own appellation run into it twice over (WineDNA.tidyName), so a rescan read as "Sassicaia" is the bottle saved as "Sassicaia Bolgheri Sassicaia".
+    { const na=WineDNA.tidyName(WineDNA.plainName(a.name),a), nb=WineDNA.tidyName(WineDNA.plainName(b.name),b); if(na!==a.name) a={...a,name:na}; if(nb!==b.name) b={...b,name:nb}; }
     const pa=this._tokens(a.producer), pb=this._tokens(b.producer);
     if(pa.size&&pb.size&&![...pa].some(t=>pb.has(t))){
       const sa=this._squash(a.producer), sb=this._squash(b.producer);
@@ -78,13 +107,18 @@ const WineHistory = {
     // year: ScanFlow.resolve); two different years stay two wines.
     const va=this._vintageKey(a.vintage), vb=this._vintageKey(b.vintage);
     if(va!==vb&&va!=='nv'&&vb!=='nv') return false;
+    // A wine found by name (WineSearch) has the year they chose, or none on purpose: it's only the
+    // saved bottle of that same year, never a yearless entry standing in for any year. The flag
+    // lives on the searched wine only; track and add drop it before saving.
+    if((a.exact_year||b.exact_year)&&va!==vb) return false;
     if(this._t(a)&&this._t(b)&&this._t(a)!==this._t(b)) return false;
     // A year inside the name ("Viña Ardanza Reserva 2020") isn't part of the name; a tier word
     // (Reserva, Crianza…) that only one reading has is forgiven, since a label read sometimes
     // drops it, but Reserva and Gran Reserva stay two wines.
     const na=this._nameTokens(a.name), nb=this._nameTokens(b.name);
     if(![...na].some(t=>nb.has(t))) return false;
-    const ctx=w=>this._tokens(w.name,w.producer,w.region,w.sub_region,w.country,w.grapes||[]);
+    // Its colour is part of what it is: "Whispering Angel" and a list's "Whispering Angel Rosé" are one wine.
+    const ctx=w=>this._tokens(w.name,w.producer,w.region,w.sub_region,w.country,w.type,w.grapes||[]);
     const ca=ctx(a), cb=ctx(b);
     const tierA=[...na].some(t=>this._TIER.has(t)), tierB=[...nb].some(t=>this._TIER.has(t));
     const ok=(from,to,tierOther)=>[...from].every(t=>to.has(t)||(this._TIER.has(t)&&!tierOther));
@@ -121,7 +155,7 @@ const WineHistory = {
       if(!(Date.now()-last<this.SAME_OCCASION_MS)) wines[idx].times_consumed = (wines[idx].times_consumed||1) + 1;
       wines[idx].last_scanned = now;
     } else {
-      wines.unshift({...wine, rating:0, times_consumed:1, scanned_at:now, last_scanned:now});
+      const {exact_year,...keep}=wine; wines.unshift({...keep, ...(exact_year?{year_picked:true}:{}), rating:0, times_consumed:1, scanned_at:now, last_scanned:now});
     }
     this.save(wines);
   },
@@ -135,7 +169,7 @@ const WineHistory = {
       // another scan, so times_consumed stays put. Only track() counts scans.
       if(rating>0) wines[idx].rating = rating;
     } else {
-      wines.unshift({...wine, rating:rating||0, times_consumed:1, scanned_at:now, last_scanned:now});
+      const {exact_year,...keep}=wine; wines.unshift({...keep, ...(exact_year?{year_picked:true}:{}), rating:rating||0, times_consumed:1, scanned_at:now, last_scanned:now});
     }
     this.save(wines);
     if(rating>0){ try{ GrapeUnlocks.unlockViaRating((wine.grapes||[])[0]); }catch(e){} }
@@ -158,9 +192,12 @@ const WineHistory = {
   },
   /* What the user noticed when they drank it: tasted[axis] is -1 / 0 / 1 against the label
      estimate (lighter / as expected / fuller, and so on), price_paid {amount, code}, buy_again,
-     and where_had (where they drank it: shown on the wine, searched in My Wines, told to Vinny). */
-  setTasting(name, vintage, {tasted, price_paid, buy_again, where_had}={}){
+     where_had (where they drank it: shown on the wine, searched in My Wines, told to Vinny) and
+     had_at, the kind of place ('home', 'restaurant', 'bar', 'friend'): a price paid at a restaurant
+     or bar is a wine-list price, which sets the sommelier script's wine-list budget instead of the shop one. */
+  setTasting(name, vintage, {tasted, price_paid, buy_again, where_had, had_at}={}){
     const patch={};
+    if(had_at!==undefined) patch.had_at=had_at;
     if(where_had!==undefined) patch.where_had=where_had;
     if(tasted) patch.tasted=tasted;
     if(price_paid!==undefined) patch.price_paid=price_paid;
@@ -174,7 +211,7 @@ const WineHistory = {
     const wines=this.getAll();
     const age=w=>now-new Date(w.last_scanned||w.scanned_at||0).getTime();
     return {
-      toScore:wines.filter(w=>!(w.rating>0)&&((w.scan_intent==='tasting'||w.scan_intent==='tasted')||w.bought===true)),
+      toScore:wines.filter(w=>!(w.rating>0)&&!Cellar.unopened(w)&&((w.scan_intent==='tasting'||w.scan_intent==='tasted')||w.bought===true)),
       toAsk:wines.filter(w=>!(w.rating>0)&&w.scan_intent==='checking'&&w.bought==null&&age(w)>=3*3600*1000),
     };
   },

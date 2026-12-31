@@ -94,16 +94,26 @@ const Settings = {
   ONBOARDED_KEY:'vinterest_onboarded', REGION_KEY:'vinterest_region', CURRENCY_KEY:'vinterest_currency',
   SCRIPT_LENGTH_KEY:'vinterest_script_length', SCANCARD_STYLE_KEY:'vinterest_scancard_style', THEME_KEY:'vinterest_theme',
   onboarded(){ return !!Store.get(this.ONBOARDED_KEY); },
-  setOnboarded(){ Store.set(this.ONBOARDED_KEY,'1'); if(typeof WhatsNew!=='undefined') WhatsNew.markSeen(); }, // someone new isn't told what's "new"
+  setOnboarded(){ Store.set(this.ONBOARDED_KEY,'1'); if(typeof WhatsNew!=='undefined') WhatsNew.markSeen(); if(typeof Signature!=='undefined') Signature.markWelcomed(); }, // someone new isn't told what's "new"
   region(){ return Store.get(this.REGION_KEY); },
   currency(){ return Store.get(this.CURRENCY_KEY); },
   /* Appearance: 'dark' (the story's stage, the default) or 'light'. Picked on Profile (ThemeControl);
      every screen that has moved onto the stage reads it through DeckTheme (pwa-app.jsx). */
-  theme(){ return Store.get(this.THEME_KEY)==='light'?'light':'dark'; },
-  setTheme(t){ Store.set(this.THEME_KEY,t==='light'?'light':'dark'); try{ window.dispatchEvent(new Event('vinterest:theme')); }catch(e){} },
+  theme(){ return this.look()==='light'?'light':'dark'; },
+  /* The look within that (Carey, 20 Dec 2026): 'signature' (the dark stage under their own taste's
+     colours, the default), 'dark' (Dark & neon: the same stage and type without those colours) or
+     'light' (Paper white). Every look takes the thin type and square edges (Signature.restyle).
+     Dark & neon is stored as 'neon': a stored 'dark' is from before 2.0.0, when it was the only dark look, so it opens
+     on Signature (Carey, 30 Dec 2026: the update hadn't switched their phone over). Paper white stays as picked. */
+  look(){ const v=Store.get(this.THEME_KEY); return v==='light'?'light':v==='neon'?'dark':'signature'; },
+  setTheme(t){ Store.set(this.THEME_KEY,t==='light'?'light':t==='dark'?'neon':'signature'); try{ window.dispatchEvent(new Event('vinterest:theme')); }catch(e){} },
   /* How long sommelier scripts run: 'short' | 'long'. */
   scriptLength(){ return Store.get(this.SCRIPT_LENGTH_KEY)||'long'; },
   setScriptLength(len){ Store.set(this.SCRIPT_LENGTH_KEY,len); },
+  /* Where the sommelier script's budget is for: 'list' (a restaurant's wine list, the default) or 'shop'. */
+  SCRIPT_PLACE_KEY:'vinterest_script_place',
+  scriptPlace(){ return Store.get(this.SCRIPT_PLACE_KEY)==='shop'?'shop':'list'; },
+  setScriptPlace(p){ Store.set(this.SCRIPT_PLACE_KEY,p==='shop'?'shop':'list'); },
   /* Scan cards as a swipe deck or a list (set from the preview panel). */
   scancardStyle(){ return Store.get(this.SCANCARD_STYLE_KEY)||'deck'; },
 };
@@ -134,6 +144,9 @@ const Device = {
   forceMobile(){ return Store.get(this.FORCE_MOBILE_KEY)==='1'; },
   dnaCollapsed(){ return Store.getJSON(this.DNA_COLLAPSE_KEY,null); },
   setDnaCollapsed(v){ Store.setJSON(this.DNA_COLLAPSE_KEY,v); },
+  // Which of WineDNA's three views this phone last had open (taste, buy, know).
+  dnaView(){ const v=Store.get('vinterest_dna_view'); return v==='buy'||v==='know'?v:'taste'; },
+  setDnaView(v){ Store.set('vinterest_dna_view',v); },
   /* Each grape's score when Mastery's grape cluster was last seen on this phone, so the berries
      grow from there to today's size. */
   GRAPES_SEEN_KEY:'vinterest_grape_cluster_seen',
@@ -154,6 +167,11 @@ const Device = {
   setLearnSkills(id){ Store.set(this.LEARN_SKILLS_KEY,id); },
   /* How Learn's grapes were last shown on this phone: {filter: 'all'|'progress'|'done'|'locked', grid: bool}. */
   LEARN_GRAPES_KEY:'vinterest_learn_grapes_v1',
+  // Learn's section explanations and My Wines' swipe tip show on the first few visits only (this phone).
+  INTRO_VISITS:3,
+  _visits(key){ const n=(parseInt(Store.get(key),10)||0)+1; Store.set(key,String(n)); return n<=this.INTRO_VISITS; },
+  learnIntro(){ return this._visits('vinterest_learn_visits'); },
+  winesTip(){ return this._visits('vinterest_mywines_visits'); },
   learnGrapes(){ const v=Store.getJSON(this.LEARN_GRAPES_KEY,{}); return v&&typeof v==='object'?v:{}; },
   setLearnGrapes(patch){ Store.setJSON(this.LEARN_GRAPES_KEY,{...this.learnGrapes(),...patch}); },
 };
@@ -225,6 +243,10 @@ const Handoff = {
   get quiz(){ return this._j('vinterest_quiz_config2'); },
   get genArticle(){ return this._j('vinterest_gen_article'); },
   get guide(){ return this._s('vinterest_guide'); },
+  /* A country course (CourseScreen): {country, ch}, ch being the chapter open to read. */
+  get course(){ return this._j('vinterest_course'); },
+  /* The exam to open (ExamScreen), by its id (Exams). */
+  get exam(){ return this._s('vinterest_exam'); },
   /* The grape whose page (GrapeScreen) to open. */
   get grapePage(){ return this._s('vinterest_grape_page'); },
   /* The region whose page (RegionPageScreen) to open. */

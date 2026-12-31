@@ -17,6 +17,43 @@ function grapeFactsText(name){
 try{ ARTICLE_ARCHETYPES=_loadJSON('data/archetypes.json')||[]; }catch(e){ console.error('[Vinterest] archetypes.json failed to load — the Learn shelf will stay empty until it is deployed.',e); }
 try{ TRIGGERS=_loadJSON('data/triggers.json')||[]; }catch(e){ console.error('[Vinterest] triggers.json failed to load — the Learn shelf will stay empty until it is deployed.',e); }
 
+/* Headlines: the title and subhead of every Written for you piece (Carey, 28 Dec 2026: "Get to Know
+   Chardonnay" over "Get to Know Riesling" read as a machine filling a form). data/headlines.json holds
+   one of each, written by hand, for every subject and kind of piece: a region's first look, their
+   bottles beside it, its rules, and arriving there from another; a grape's first meeting, the thread
+   through their bottles, its places; every Explore Next style, tasting word, trait and wine type. No
+   Claude call. A subject the guide lacks takes one of a few shapes, the next one each time so two on a
+   shelf never share it. A title may leave its subject out, since the row above it names it (`subject`). */
+let HEADLINES={};
+try{ HEADLINES=_loadJSON('data/headlines.json')||{}; }catch(e){ console.error('[Vinterest] headlines.json failed to load',e); }
+const Headlines={
+  REGION:{new_region_intro:0,palate_vs_textbook:1,region_rules:2,beyond_region:3}, GRAPE:{grape_unlock_intro:0,grape_thread:1,grape_deep_dive:2},
+  LOOSE:{new_region_intro:'region_intro',palate_vs_textbook:'region_palate',region_rules:'region_rules',beyond_region:'region_beyond',grape_unlock_intro:'grape_intro',grape_thread:'grape_thread',grape_deep_dive:'grape_deep',blind_spot_concept:'concept',producer_gap:'producer'},
+  TRAITS:{'Full-Bodied':'body',Tannic:'tannins','High-Acid':'acidity',Sweet:'sweetness'},
+  VERBS:{are:'is',were:'was',have:'has',do:'does',go:'goes'},
+  // "your 3 bottles measure", "your bottle measures".
+  _yours(t,n){ t=t.split('{yours}').join(n===1?'your bottle':n>1?`your ${n} bottles`:'your bottles');
+    return n===1?t.replace(/your bottle (are|were|have|do|go|fit|compare|lean|land|agree|sit|belong|hit|make|feel|say)\b/g,(m,v)=>'your bottle '+(this.VERBS[v]||v+'s')):t; },
+  subject(slots){ const s=slots||{}; return s.style||s.grape||s.region||s.producer||s.descriptor||s.conceptLabel||(s.type?`${s.type} wine`:null)||null; },
+  /* {title, subtitle} for a piece; `nth` is how many of its kind come before it on the shelf, `sub` the plain subhead. */
+  of(kind,slots,{nth=0,bottles=0,sub=''}={}){
+    const s=slots||{}, H=HEADLINES, key=o=>o||{}; let x=null, name=this.subject(s);
+    if(kind in this.REGION) x=(key(H.regions)[s.region]||[])[this.REGION[kind]];
+    else if(kind in this.GRAPE) x=(key(H.grapes)[s.grape]||[])[this.GRAPE[kind]];
+    else if(kind==='explore_style_intro') x=key(H.styles)[(EXPLORE_STYLES.find(e=>e.name===s.style)||{}).id];
+    else if(kind==='new_type_entry') x=key(H.type)[WineDNA._t(s.type)];
+    else if(kind==='trait_signature_piece') x=key(H.trait)[this.TRAITS[s.trait]];
+    else if(kind==='contradiction_piece') x=key(H.contradiction)[this.TRAITS[s.trait]];
+    else if(kind==='flavor_signature') x=key(H.descriptor)[String(s.descriptor||'').toLowerCase()];
+    const loose=!x&&H[this.LOOSE[kind]]; if(loose) x=loose[nth%loose.length];
+    if(!x) return null;
+    const places=(((KNOWLEDGE.grapes||{})[s.grape]||{}).famousIn||[]).slice(0,3).map(p=>p.replace(/\s*\(.*?\)/g,'')).map(p=>/Valley$|Rhône$|^(Douro|Dão|Languedoc|Mosel|Veneto|Wachau)$/.test(p)&&!/^Napa|^Hunter/.test(p)?'the '+p:p);
+    const up=t=>t.charAt(0).toUpperCase()+t.slice(1), fill=t=>up(this._yours(t,bottles).split('{B}').join(s.regionB?(/Valley$|Peninsula$|Coast$/.test(s.regionB)&&!/^(Napa|Hunter|Sonoma)/.test(s.regionB)||/^(Douro|Mosel|Veneto|Wachau|Pfalz|Rheingau|Peloponnese|Alentejo)$/.test(s.regionB)?'the ':'')+s.regionB:'the wines you know').split('{x}').join(name||'').split('{sub}').join(sub).split('{count}').join(s.count||bottles||'').split('{rating}').join(s.rating||'').split('{wine}').join(s.wineName||'This one')
+      .split('{places}').join(places.length>1?places.slice(0,-1).join(', ')+' and '+places[places.length-1]:places[0]||''));
+    return {title:fill(x[0]),subtitle:fill(x[1])||sub};
+  },
+};
+
 const ExposureLedger = Object.assign(_accountStore('vinterest_exposure_v1'), {
   fresh(){ return {keys:{}}; },
   has(key){ return !!this.get().keys[key]; },
@@ -36,7 +73,11 @@ const RegionQuizLedger = Object.assign(_accountStore('vinterest_region_quiz_v1')
    each region's name and aliases ("Rioja Alta" → Rioja, "Châteauneuf-du-Pape" → Rhône Valley).
    null when none match: there are no checked facts to teach from. */
 const Regions = {
-  _norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); },
+  // "St. Julien" and "Saint-Julien" are one place: a label abbreviates Saint and Sainte, the guide spells them out.
+  _norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\bst\b/g,'saint').replace(/\bste\b/g,'sainte'); },
+  // Places whose names hold another region's alias and are not in it: Porto Santo is Madeira's island, not the Douro;
+  // Saint-Julien-en-Saint-Alban is a Rhône village, not Bordeaux's Saint-Julien.
+  _NOT:['porto santo','saint julien en saint alban'],
   _index:null,
   index(){
     if(this._index) return this._index;
@@ -49,7 +90,7 @@ const Regions = {
   _match(text){
     const k=String(text||'');
     if(this._matched.has(k)) return this._matched.get(k);
-    const x=' '+this._norm(text)+' ';
+    let x=' '+this._norm(text)+' '; this._NOT.forEach(n=>{ x=x.split(' '+n+' ').join(' '); });
     const hit=x.trim()===''?null:this.index().find(e=>x.includes(' '+e.t+' '));
     const key=hit?hit.key:null;
     if(this._matched.size>5000) this._matched.clear();
@@ -60,7 +101,7 @@ const Regions = {
   /* The region's country flag (emoji), for colour on region quizzes. '' when unknown. */
   ISO:{'Spain':'ES','France':'FR','USA':'US','United States':'US','United States of America':'US','Italy':'IT','New Zealand':'NZ','Portugal':'PT','Germany':'DE','Austria':'AT',
     'Hungary':'HU','Greece':'GR','Canada':'CA','Chile':'CL','Argentina':'AR','Australia':'AU','South Africa':'ZA','Croatia':'HR',
-    'England':'GB','United Kingdom':'GB','UK':'GB','Wales':'GB','Switzerland':'CH','Slovenia':'SI','Georgia':'GE','Lebanon':'LB','Israel':'IL',
+    'England':'GB','United Kingdom':'GB','UK':'GB','Wales':'GB','Switzerland':'CH','Slovenia':'SI','Georgia':'GE','Lebanon':'LB','Syria':'SY','Israel':'IL',
     'Uruguay':'UY','Brazil':'BR','Mexico':'MX','Romania':'RO','Moldova':'MD','Bulgaria':'BG','Serbia':'RS','Czech Republic':'CZ','Czechia':'CZ',
     'Slovakia':'SK','Turkey':'TR','Cyprus':'CY','Luxembourg':'LU','Belgium':'BE','Netherlands':'NL','Denmark':'DK','Sweden':'SE','China':'CN',
     'Japan':'JP','India':'IN','Armenia':'AM','North Macedonia':'MK','Montenegro':'ME','Bosnia and Herzegovina':'BA','Ukraine':'UA','Morocco':'MA'},
@@ -82,6 +123,19 @@ const Regions = {
    it, where they stand with it in Mastery, and every bottle of theirs from it (WineDNA.region, so
    a Châteauneuf-du-Pape counts for the Rhône), best score first. Like GrapeInfo for a grape. */
 const RegionInfo = {
+  // Whether the guide has the region: a rule, row or link only offers a region's own page when it does.
+  listed(name){ return !!(name&&typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions&&KNOWLEDGE.regions[name]); },
+  /* A region the guide doesn't have yet (one of their label regions, grouped by WineDNA.region): no facts, quiz
+     or pin, only their own bottles from it, best first, and the country those bottles name. The region's page
+     shows this instead of a dead end, so a link to it from anywhere still lands on something real. */
+  unlisted(name,wines){
+    wines=wines||WineHistory.getAll();
+    const when=w=>new Date(w.last_scanned||w.scanned_at||0).getTime()||0;
+    const mine=wines.filter(w=>WineDNA.region(w)===name).sort((a,b)=>(b.rating||0)-(a.rating||0)||when(b)-when(a));
+    const scored=mine.filter(w=>w.rating>0);
+    const country=(mine.find(w=>w.country)||{}).country||'';
+    return {name,country,mine:{count:mine.length,wines:mine,scored:scored.length,avg:scored.length?Math.round(scored.reduce((a,w)=>a+w.rating,0)/scored.length):null}};
+  },
   get(name,wines){
     const K=typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions&&KNOWLEDGE.regions[name];
     if(!K) return null;
@@ -271,7 +325,7 @@ const SommelierScript = {
   WAIT_MS:35000,
   // The script is cached until the wines behind it change: a new scan, a score, a price paid
   // or a "buy again" all write a new one (a script written at scan time used to outlive the score).
-  key(length,typeKey,sig,code){ return `vinterest_script_${length}_${typeKey}_${sig}_${code}_v5`; },
+  key(length,typeKey,sig,code){ return `vinterest_script_${length}_${typeKey}_${sig}_${code}_v6`; },
   sig(wines){
     const extra=wines.map(w=>`${(w.price_paid&&w.price_paid.amount)||''}|${w.buy_again?1:0}|${w.price_usd||''}|${(w.shop_price&&w.shop_price.amount)||''}`).join(';');
     let h=0; for(let i=0;i<extra.length;i++) h=(h*31+extra.charCodeAt(i))|0;
@@ -283,11 +337,21 @@ const SommelierScript = {
      shelf checks they didn't buy and wines they scored below 80 (a bottle they didn't enjoy isn't
      a budget to aim for). One priced wine gives "around £90"; more give the middle half of their
      prices. Only with no priced wine at all does the usual spend from onboarding stand in. */
-  budget(wines,rc){
-    const ps=wines.filter(w=>WineDNA.chosen(w)&&!(w.rating>0&&w.rating<ParkerScale.DISLIKED))
-      .map(w=>WineDNA.priceOf(w,rc)).filter(p=>p>0).sort((a,b)=>a-b);
-    const step=v=>v<50?5:v<200?10:50;
-    if(!ps.length){ const b=UserPrefs.budget(rc); return !b?null:b.max==null?`${rc.base}${b.min} and up ${rc.code}`:b.min===0?`under ${rc.base}${b.max} ${rc.code}`:`${rc.base}${b.min}–${rc.base}${b.max} ${rc.code}`; }
+  /* Their prices for these wines, cheapest first, leaving out shelf checks they didn't buy and
+     wines rated under 80. `place` 'shop' is what the bottles cost in a shop: what they paid, unless
+     they paid it on a wine list (WineDNA.hadOut), then the shop price or label estimate. 'out' is
+     only what they paid on a wine list. */
+  _prices(wines,rc,place){
+    const ok=wines.filter(w=>WineDNA.chosen(w)&&!(w.rating>0&&w.rating<ParkerScale.DISLIKED));
+    const ps=place==='out'
+      ?ok.filter(w=>WineDNA.hadOut(w)&&w.price_paid&&w.price_paid.amount>0).map(w=>WineDNA.priceOf(w,rc))
+      :ok.map(w=>WineDNA.shopPriceOf(w,rc));
+    return ps.filter(p=>p>0).sort((a,b)=>a-b);
+  },
+  _step(v){ return v<50?5:v<200?10:50; },
+  // One price gives "around £90"; more give the middle half of their prices, rounded outward.
+  _range(ps,rc){
+    const step=this._step;
     if(ps.length===1){ const v=Math.max(step(ps[0]),Math.round(ps[0]/step(ps[0]))*step(ps[0])); return `around ${rc.base}${v} ${rc.code}`; }
     const at=q=>ps[Math.min(ps.length-1,Math.max(0,Math.round(q*(ps.length-1))))];
     const lo=Math.max(step(at(0.25)),Math.floor(at(0.25)/step(at(0.25)))*step(at(0.25)));
@@ -295,10 +359,70 @@ const SommelierScript = {
     if(hi<=lo) hi=lo+step(lo);
     return `${rc.base}${lo}–${rc.base}${hi} ${rc.code}`;
   },
-  cached(length,typeKey,wines){ return Store.get(this.key(length,typeKey,this.sig(wines),Regional.current().code)); },
-  // Calls onReady(text) once the script exists (immediately if cached), or onReady(null, error) on failure.
+  _prefRange(b,rc){ return !b?null:b.max==null?`${rc.base}${b.min} and up ${rc.code}`:b.min===0?`under ${rc.base}${b.max} ${rc.code}`:`${rc.base}${b.min}–${rc.base}${b.max} ${rc.code}`; },
+  /* The typical spend for these wines in a shop, in local currency, rounded to friendly steps. Their own
+     wines come first: what they paid where they said (not on a wine list), otherwise the shop price the
+     Price tab found (shop_price), otherwise the label's rough estimate. Only with no priced wine at all
+     does the usual spend from onboarding stand in. Value, the guides and the articles read this one. */
+  budget(wines,rc){
+    const ps=this._prices(wines,rc,'shop');
+    return ps.length?this._range(ps,rc):this._prefRange(UserPrefs.budget(rc),rc);
+  },
+  /* What the same bottles cost on a restaurant's wine list: the multiple of the shop price restaurants
+     usually charge, highest on cheap bottles and lowest on expensive ones ([shop price in USD, multiple],
+     straight lines between). Canada's shop prices (the LCBO's) already carry most of the tax, so its
+     restaurants charge a smaller multiple of them. An estimate, and the script's note says so. */
+  LIST_MARKUP:{ default:[[0,3.2],[20,3],[50,2.5],[120,2],[400,1.7]], CAD:[[0,2.4],[20,2.2],[50,1.9],[120,1.7],[400,1.5]] },
+  toList(price,rc){
+    const curve=this.LIST_MARKUP[rc.code]||this.LIST_MARKUP.default, usd=price/(USD_FX[rc.code]||1);
+    let x=curve[curve.length-1][1];
+    for(let i=1;i<curve.length;i++){ const [a,ma]=curve[i-1],[b,mb]=curve[i]; if(usd<=b){ x=ma+(mb-ma)*Math.max(0,usd-a)/(b-a); break; } }
+    return price*x;
+  },
+  // Bottles they've had out with a price paid, before their own list prices take over from the markup.
+  OUT_MIN:2,
+  /* The wine-list budget: what they've paid on wine lists once there are OUT_MIN such bottles, else
+     their shop prices raised by toList, else their onboarding spend raised the same way.
+     {text, from: 'out'|'markup'|'prefs', n, shop}. */
+  listBudget(wines,rc){
+    const out=this._prices(wines,rc,'out');
+    if(out.length>=this.OUT_MIN) return {text:this._range(out,rc),from:'out',n:out.length};
+    const ps=this._prices(wines,rc,'shop');
+    if(ps.length) return {text:this._range(ps.map(p=>this.toList(p,rc)).sort((a,b)=>a-b),rc),from:'markup',shop:this._range(ps,rc)};
+    const b=UserPrefs.budget(rc); if(!b) return null;
+    const up=v=>{ const l=this.toList(v,rc), st=this._step(l); return Math.round(l/st)*st; };
+    return {text:this._prefRange({min:b.min?up(b.min):0,max:b.max==null?null:up(b.max)},rc),from:'prefs',shop:this._prefRange(b,rc)};
+  },
+  /* Where the script is for: 'list' (a restaurant's wine list, the default) or 'shop'. Picked above the
+     script and kept as a setting. */
+  place(){ return Settings.scriptPlace(); },
+  // The budget the script says, for the place picked, and one line saying where the figure comes from.
+  spend(wines,rc,place){
+    place=place||this.place();
+    if(place==='shop'){ const b=this.budget(wines,rc); return b?{text:b,note:'From what your bottles cost in shops.'}:null; }
+    const l=this.listBudget(wines,rc); if(!l) return null;
+    const note=l.from==='out'?`From the ${l.n} bottles you've paid for on wine lists.`
+      :`Your usual ${l.shop.replace(/ [A-Z]{3}$/,'')} in shops, at a restaurant's usual markup.`;
+    return {text:l.text,note};
+  },
+  // Both figures, for Vinny and the article brief: "£20–£30 GBP in shops, about £55–£80 GBP on a wine list".
+  spendLine(wines,rc){
+    const s=this.budget(wines,rc), l=this.listBudget(wines,rc);
+    return s&&l?`${s} in shops, ${l.from==='out'?'':'about '}${l.text} on a wine list`:s;
+  },
+  // The script is written with a {{budget}} gap; the phone fills it for the place picked, so switching costs no call.
+  BUDGET_RE:/\{\{\s*budget\s*\}\}/gi,
+  fill(text,wines,rc,place){
+    if(!text) return text;
+    const s=this.spend(wines,rc||Regional.current(),place);
+    return text.replace(this.BUDGET_RE,s?s.text:'my usual budget');
+  },
+  cached(length,typeKey,wines){ return this.fill(Store.get(this.key(length,typeKey,this.sig(wines),Regional.current().code)),wines); },
+  // Calls onReady(text) once the script exists (immediately if cached), with its budget filled in for the
+  // place picked, or onReady(null, error) on failure.
   get(length,typeKey,label,wines,onReady){
     const rc=Regional.current();
+    const ready=onReady; onReady=(t,e)=>ready(t?this.fill(t,wines,rc):t,e);
     const sig=this.sig(wines);
     const kLong=this.key('long',typeKey,sig,rc.code), kShort=this.key('short',typeKey,sig,rc.code);
     const want=length==='short'?kShort:kLong;
@@ -322,17 +446,16 @@ const SommelierScript = {
       const ranked=[...wines].sort((a,b)=>(b.buy_again?1:0)-(a.buy_again?1:0)||(b.rating||0)-(a.rating||0));
       const clean=v=>String(v||'').replace(/[\u0000-\u001f"“”]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70); // a stray quote or line break in a label shouldn't reach the prompt
       const wineList=ranked.slice(0,8).map(w=>`${clean(w.name)}${w.vintage>0?' '+w.vintage:''} from ${clean(w.region||w.country)||'unknown'}${w.rating?' (rated '+w.rating+'/100)':''}${w.buy_again?', would buy again':''}`).join('; ');
-      const budget=this.budget(wines,rc);
-      const budgetInst=budget
-        ?`Include my typical budget, written exactly as "${budget}" — do not change the numbers, symbol or currency code.`
+      const budgetInst=this.spend(wines,rc,'shop')
+        ?'Include my typical budget: where the amount goes, write exactly {{budget}} (an amount is filled in later, for a wine list or a shop), e.g. "somewhere around {{budget}}". Never write a number, price or currency yourself.'
         :'Do not mention a budget or price.';
-      return ask(`I've scanned these ${label.toLowerCase()} wines: ${wineList}. Based ONLY on the wines I've chosen and their regions, write a 2 sentences max natural first-person sommelier script I could say to a restaurant sommelier. Reflect my apparent style and preferred regions. ${budgetInst} Return ONLY the script text in double quotes — nothing else.`)
+      return ask(`I've scanned these ${label.toLowerCase()} wines: ${wineList}. Based ONLY on the wines I've chosen and their regions, write a 2 sentences max natural first-person script I could say to a sommelier at a restaurant or to the staff in a wine shop, so never mention a list, menu, restaurant or shop. Reflect my apparent style and preferred regions. ${budgetInst} Return ONLY the script text in double quotes — nothing else.`)
         .then(t=>{ Store.set(kLong,t); return t; });
     };
     makeLong()
       .then(longText=>{
         if(length!=='short') return longText;
-        return ask(`Condense this sommelier script into ONE ultra-concise sentence (under 20 words), keeping the SAME style, regions and budget — copy any budget range exactly as written, never change or invent one. Script: ${longText} Return ONLY the condensed script text in double quotes — nothing else.`)
+        return ask(`Condense this sommelier script into ONE ultra-concise sentence (under 20 words), keeping the SAME style, regions and budget: keep {{budget}} exactly as written if it's there, never write a number or price of your own, and never mention a list, menu, restaurant or shop. Script: ${longText} Return ONLY the condensed script text in double quotes — nothing else.`)
           .then(t=>{ Store.set(kShort,t); return t; });
       })
       .then(done)
@@ -399,7 +522,7 @@ const ExploreNext = {
     const sharedAxis=(notable.length?notable:diffs).sort((a,b)=>a.d-b.d)[0];
     const shares=sharedAxis?this.AXES[sharedAxis.k][this._level(sharedAxis.u)]:null;
     // The user's best-rated bottle that actually shows the shared trait, as a concrete example.
-    const ex=sharedAxis&&[...dna.wines].filter(w=>w.rating>0&&typeof w[sharedAxis.k]==='number'&&this._level(w[sharedAxis.k])===this._level(sharedAxis.u)).sort((a,b)=>b.rating-a.rating)[0];
+    const exs=!sharedAxis?[]:[...dna.wines].filter(w=>w.rating>0&&typeof w[sharedAxis.k]==='number'&&this._level(w[sharedAxis.k])===this._level(sharedAxis.u)).sort((a,b)=>b.rating-a.rating).slice(0,8), ex=exs[0];
     const has=(list,val)=>list.some(x=>x.includes(val)||val.includes(x));
     const bridge=(style.bridge.grapes||[]).find(g=>has(dna.topGrapes,g))||(style.bridge.regions||[]).find(r=>has(dna.topRegions,r))||null;
     const low=style.grapes.some(g=>dna.lowGrapes.has(g.toLowerCase())||dna.lowGrapes.has(String(WineDNA.grape(g)||g).toLowerCase()))||(style.match||[]).some(m=>[...dna.lowRegions].some(r=>r.includes(m)));
@@ -407,11 +530,14 @@ const ExploreNext = {
     const lbl=label.toLowerCase();
     const why=[
       shares
-        ?`${style.name} has the ${shares.replace(/^(a |an )/,'')} you go for in your ${lbl}${ex?` (think ${ex.name}, which you rated ${ex.rating})`:''}, and brings ${style.adds}.`
+        ?`${style.name} has the ${shares.replace(/^(a |an )/,'')} you go for in your ${lbl}${ex?` (think ${WineDNA.shownName(ex)}, which you rated ${ex.rating})`:''}, and brings ${style.adds}.`
         :`${style.name} brings ${style.adds}, a new corner of ${lbl} for your map.`,
       bridge?`A natural next step if you enjoy ${this._cap(bridge)}.`:''
     ].filter(Boolean).join(' ');
-    return {style,score,low,shares,bridge:bridge&&this._cap(bridge),why};
+    // For the style's own page: the bottle of theirs it follows from, and the style beside the
+    // wines they rate best, trait by trait ({k, you, it}).
+    const side=axes.map(k=>({k,you:dna.avg[k],it:style.profile[k]}));
+    return {style,score,low,shares,sharedKey:sharedAxis?sharedAxis.k:null,ex:ex||null,exs,side,bridge:bridge&&this._cap(bridge),why};
   },
   /* "Explore Next is ready": the moment a wine type reaches READY_AT wines and has picks to
      show, celebrated once per type in WineDNA. (It replaced "WineDNA unlocked", which marked a
@@ -480,7 +606,7 @@ const ExploreNext = {
     const L=style.learn;
     const stub={
       id:'ev_explore_'+id, archetypeId:archetype.id, iconName:archetype.iconName, readTime:archetype.readTime,
-      title:ContentEngine.fillTpl(archetype.titleTpl,slots), subtitle:ContentEngine.fillTpl(archetype.subtitleTpl,slots),
+      ...ContentEngine.headline(archetype,slots,[],0),
       brief:archetype.brief, slots,
       facts:`${style.name} — ${style.region}, ${style.country}. Grapes: ${style.grapes.join(', ')}. Taste: ${L.taste} Why it tastes that way: ${L.why} On the label: ${L.label}`
     };
@@ -653,8 +779,7 @@ const ContentEngine = {
       archetypeId:archetype.id,
       iconName:archetype.iconName,
       readTime:archetype.readTime,
-      title:this.fillTpl(archetype.titleTpl,slots),
-      subtitle:this.fillTpl(archetype.subtitleTpl,slots),
+      ...this.headline(archetype,slots,wines,this._nth(archetype.id)),
       brief:archetype.brief,
       slots,
       facts:this.retrieveFacts(archetype,slots)
@@ -706,7 +831,14 @@ const ContentEngine = {
     return /\{\{/.test(out)?out.replace(/[,:—-]?\s*[^,:—-]*\{\{[^}]*\}\}[^,:—-]*/g,'').trim():out;
   },
 
-  buildStub(archetype, ev, wines, slots){
+  _nth(id,before){ if(!before){ try{ before=JSON.parse(Store.get('vinterest_gen_stubs')||'[]')||[]; }catch(e){ before=[]; } } return before.filter(s=>s.archetypeId===id).length; },
+  /* A piece's title and subhead (Headlines), or its kind's plain template if there's nothing written for it. */
+  headline(archetype,slots,wines,nth){
+    const sub=this.subtitleFor(archetype,slots,wines);
+    return Headlines.of(archetype.id,slots,{nth,sub,bottles:this._related(slots,wines||[]).length})||{title:this.fillTpl(archetype.titleTpl,slots),subtitle:sub};
+  },
+
+  buildStub(archetype, ev, wines, slots, before){
     slots=slots||this.buildSlots(ev,wines);
     return {
       id:'ev_'+ev.key.replace(/[^a-z0-9]+/gi,'_')+'_'+archetype.id,
@@ -714,8 +846,7 @@ const ContentEngine = {
       iconName:archetype.iconName,
       readTime:archetype.readTime,
       series:archetype.series||null,
-      title:this.fillTpl(archetype.titleTpl,slots),
-      subtitle:this.subtitleFor(archetype,slots,wines),
+      ...this.headline(archetype,slots,wines,this._nth(archetype.id,before)),
       brief:archetype.brief,
       slots,
       facts:this.retrieveFacts(archetype,slots)
@@ -741,8 +872,7 @@ const ContentEngine = {
           stub.slots.country=match?match.country:KNOWLEDGE.regions[stub.slots.region]?.country;
         }
       });
-      const title=this.fillTpl(archetype.titleTpl,stub.slots);
-      const subtitle=this.subtitleFor(archetype,stub.slots,wines);
+      const {title,subtitle}=this.headline(archetype,stub.slots,wines,this._nth(archetype.id,stubs.slice(0,i)));
       const series=archetype.series||null;
       if(title!==stub.title||subtitle!==stub.subtitle||series!==(stub.series||null)){ stub.title=title; stub.subtitle=subtitle; stub.series=series; changed=true; }
     });
@@ -801,10 +931,12 @@ const ContentEngine = {
     const r=s.region&&(Regions.resolve({region:s.region})||s.region), region=r&&typeof KNOWLEDGE!=='undefined'&&KNOWLEDGE.regions&&KNOWLEDGE.regions[r]?r:null;
     return {bottles,grape,region};
   },
+  /* The bottle of theirs a piece is written from (the one `because` names), for its rating circle. */
+  becauseWine(stub,wines){ return this._related((stub&&stub.slots)||{},wines||WineHistory.getAll())[0]||null; },
   because(stub,wines){
     const s=(stub&&stub.slots)||{};
     const w=this._related(s,wines||WineHistory.getAll())[0];
-    if(w) return w.rating>0?`Because you gave ${w.name} ${/^(8|11|18)/.test(String(w.rating))?'an':'a'} ${w.rating}`:`Because you scanned ${w.name}`;
+    if(w) return w.rating>0?`Because you gave ${WineDNA.shownName(w)} ${/^(8|11|18)/.test(String(w.rating))?'an':'a'} ${w.rating}`:`Because you scanned ${WineDNA.shownName(w)}`;
     if(s.grape) return `Because you unlocked ${s.grape}`;
     if(s.region) return `Because you unlocked ${s.region}`;
     if(s.conceptLabel) return 'Because a quiz question caught you out';
@@ -873,7 +1005,7 @@ const ContentEngine = {
       const p=WineDNA.profile(k,wines,this._typeLabel(k));
       if(!p.wines.length) return false;
       out.push(`${heading||`Their WineDNA for ${p.label.toLowerCase()}`}:\n`+WineDNA.summaryFacts(p));
-      const budget=SommelierScript.budget(p.wines,rc); if(budget) out.push(`What they usually spend on ${p.label.toLowerCase()}: ${budget}.`);
+      const budget=SommelierScript.spendLine(p.wines,rc); if(budget) out.push(`What they usually spend on ${p.label.toLowerCase()}: ${budget}.`);
       return true;
     };
     if(typeKey&&!dna(typeKey)) out.push(`They haven't had any ${this._typeLabel(typeKey).toLowerCase()} yet, so there's no WineDNA for it.`);

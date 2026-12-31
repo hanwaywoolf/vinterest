@@ -1,7 +1,7 @@
 /* Vinterest PWA — Shared tokens, icons, primitives */
 
 const C = {
-  cr:'#8B1A2F', crL:'#B02440', crDim:'rgba(139,26,47,0.13)', crSoft:'rgba(139,26,47,0.07)',
+  cr:'#8B1A2F', crDeep:'#5E1121', crL:'#B02440', crDim:'rgba(139,26,47,0.13)', crSoft:'rgba(139,26,47,0.07)',
   ink:'#0F0F0F', ink2:'#3A3A3A', mid:'#8A8A8A', line:'#E8E8E8',
   bg:'#FAFAFA', white:'#FFFFFF', offWhite:'#F5F3F0',
   green:'#1E7B4B', greenBg:'#EAF7F0', amber:'#B06C00', amberBg:'#FFF4E0',
@@ -22,6 +22,55 @@ function Flag({wine,region,country,size=15,style}){
 }
 /* A Parker score's colour, the same everywhere: green 90+, amber 80-89, red below 80 (ParkerScale.tone). */
 const _SCORE_COL={good:C.green,neutral:C.amber,bad:'#B04A3A'};
+/* A rating as a filled circle with its figure in white (ParkerScale.fill), on Home and My Wines. It sits
+   above the Signature stage (z-index 40), whose lightening would turn the deep greens grey. */
+// A rating circle sits above the Signature stage (zIndex 41); a sticky header that a list of them scrolls under
+// sits above that (45: WineDNA's view tabs, Learn's chips, My Wines' month headings).
+function RatingDot({n,size=36}){
+  return <span data-testid="rating-dot" data-pop="" aria-label={`Rated ${n}`} style={{position:'relative',zIndex:41,width:size,height:size,borderRadius:size/2,background:ParkerScale.fill(n),color:'#FFFFFF',display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:`${Math.round(size*0.42)}px`,fontWeight:600,fontFamily:C.P,letterSpacing:'-0.02em',lineHeight:1}}>{n}</span>;
+}
+/* BottleRow: one of their bottles in a list, the same everywhere one is listed (Carey, 28 Dec 2026: the grape
+   page still wrote ratings as bare numbers): My Wines' rating circle with the bottle's flag on it, a dashed
+   ring while unrated, then its name and a line under it. */
+function BottleRow({wine:w,onOpen,first,sub,right,size=40,year}){ const T=useTheme();
+  const flag=typeof Regions!=='undefined'?Regions.wineFlag(w):null, cut={overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'};
+  return <div data-testid="bottle-row" role="button" tabIndex={0} onClick={onOpen} onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }}
+    style={{display:'flex',alignItems:'center',gap:14,padding:'11px 0',borderTop:first?'none':`1px solid ${T.line}`,cursor:'pointer',minWidth:0}}>
+    <div style={{position:'relative',width:size,height:size,flexShrink:0}}>
+      {w.rating>0?<RatingDot n={w.rating} size={size}/>:<span aria-label="Not rated" style={{width:size,height:size,borderRadius:size/2,border:`1.5px dashed ${T.mid}`,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',fontSize:'16px',color:T.mid,fontFamily:C.P}}>?</span>}
+      {flag&&<span aria-hidden="true" className="vflag" style={{position:'absolute',right:-5,bottom:-4,zIndex:42,fontSize:'15px',lineHeight:1,filter:'drop-shadow(0 0 2px rgba(0,0,0,0.55))'}}>{flag}</span>}
+    </div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:16,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.25,...cut}}>{year?WineDNA.nameYear(w):WineDNA.shownName(w)}</div>
+      {sub&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:1,...cut}}>{sub}</div>}
+    </div>
+    {right}
+    <Icon n="chevron" sz={13} col={T.mid}/>
+  </div>;
+}
+/* An on/off setting as two square cells, OFF and ON, the chosen one lit (Carey, 25 Dec 2026: the sliding
+   switches lost their shape under the square look and read as a pink block). It is still a switch to a
+   screen reader and the keyboard; a tap anywhere on it flips it. */
+function OnOff({on,onFlip,label,busy,testid}){
+  const T=typeof useTheme==='function'?useTheme():null, dark=!!(T&&T.dark);
+  const cr=T&&T.lift?T.lift(C.cr):C.cr, line=T?T.line:C.line, mid=T?T.mid:C.mid;
+  const cell=lit=>({padding:'9px 0',width:46,textAlign:'center',fontSize:'13px',fontWeight:500,letterSpacing:'0.12em',fontFamily:C.P,lineHeight:1,boxSizing:'border-box',transition:'background .15s, color .15s'});
+  return <div role="switch" aria-checked={!!on} aria-label={label} tabIndex={0} data-testid={testid} onClick={()=>{ Motion.tick('light'); onFlip(); }}
+    onKeyDown={e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onFlip(); } }}
+    style={{display:'inline-flex',flexShrink:0,border:`1px solid ${on?cr:line}`,cursor:'pointer',opacity:busy?0.6:1,userSelect:'none'}}>
+    <span aria-hidden="true" style={{...cell(!on),color:on?mid:(T?T.ink:C.ink),background:on?'transparent':(dark?'rgba(255,255,255,0.10)':'rgba(26,20,22,0.07)'),opacity:on?0.55:1}}>OFF</span>
+    <span aria-hidden="true" style={{...cell(on),color:on?cr:mid,background:on?_alpha(cr,dark?0.22:0.10):'transparent',opacity:on?1:0.55,borderLeft:`1px solid ${on?cr:line}`}}>ON</span>
+  </div>;
+}
+/* A figure that counts up to its value as it arrives (Motion, pwa-motion.js); still when motion is off. */
+function CountUp({to,ms=650,format}){
+  const n=Number(to)||0, f=format||(v=>String(Math.round(v)));
+  const [v,setV]=React.useState(()=>Motion.on()?0:n);
+  React.useEffect(()=>{ if(!Motion.on()){ setV(n); return; }
+    let raf, t0=null; const step=t=>{ if(t0==null) t0=t; const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3); setV(n*e); if(k<1) raf=requestAnimationFrame(step); };
+    raf=requestAnimationFrame(step); return ()=>cancelAnimationFrame(raf); },[n]);
+  return <span aria-label={f(n)}>{f(v)}</span>;
+}
 function scoreCol(score){ return _SCORE_COL[ParkerScale.tone(score)]; }
 /* "Partner" beside a link that earns Vinterest a commission (Shops.link), so it's never hidden. */
 /* Said in words wherever shop links are (the Price tab, "House" Wines), since a tooltip never
@@ -117,7 +166,10 @@ function Icon({n,sz=20,col=C.ink,style:s}){
    five tabs share the width of a small phone, and a wrapped label pushes the whole bar up. */
 function BottomNav({active, nav, showPro, dark}){
   // Under a dark screen (Home, the scan story) the bar is dark too, so the screen runs to the edge.
-  const bg=dark?'#161618':C.white, line=dark?'rgba(255,255,255,0.14)':C.line, on=dark?'#E05A74':C.cr, off=dark?'rgba(255,255,255,0.62)':C.mid;
+  // Signature (pwa-signature.js): the bar is the stage's black, the tab they're on white, labels small spaced capitals, Scan the raised crimson circle, larger than the other tabs.
+  const sig=dark&&typeof Signature!=='undefined'&&Signature.active, look=typeof Signature!=='undefined'&&Signature.active; // look: every Appearance takes the capitals
+  const bg=sig?Signature.BG:dark?'#161618':C.white, line=dark?'rgba(255,255,255,0.14)':C.line, on=sig?'#FFFFFF':dark?'#E05A74':C.cr, off=dark?'rgba(255,255,255,0.62)':C.mid;
+  const lab=look?{fontSize:'13px',letterSpacing:'0.03em',textTransform:'uppercase'}:{fontSize:'13px'};
   const homeActive=active==='home'||active==='scan';
   const cellarActive=active==='mywines';
   const learnActive=active==='learn'||active==='quiz'||active==='article';
@@ -126,31 +178,31 @@ function BottomNav({active, nav, showPro, dark}){
     <div style={{flexShrink:0,position:'relative',zIndex:50,overflow:'visible'}}>
       <div style={{display:'flex',background:bg,borderTop:`1px solid ${line}`,zIndex:100,overflow:'visible'}}>
         {/* Home */}
-        <div onClick={()=>nav('home')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
+        <div onClick={()=>{ Motion.tick('light'); nav('home'); }} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="home" sz={22} col={homeActive?on:off}/>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:homeActive?600:400,color:homeActive?on:off,fontFamily:C.P}}>Home</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:homeActive?600:400,color:homeActive?on:off,fontFamily:C.P}}>Home</span>
         </div>
         {/* My Wines */}
-        <div onClick={()=>nav('mywines')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
+        <div onClick={()=>{ Motion.tick('light'); nav('mywines'); }} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="wine" sz={22} col={cellarActive?on:off}/>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:cellarActive?600:400,color:cellarActive?on:off,fontFamily:C.P}}>My Wines</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:cellarActive?600:400,color:cellarActive?on:off,fontFamily:C.P}}>My Wines</span>
         </div>
-        {/* Scan FAB */}
-        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',paddingBottom:'max(env(safe-area-inset-bottom,9px),9px)'}} onClick={()=>nav('camera')}>
+        {/* Scan FAB: raised and larger than the other tabs, on every stage */}
+        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',paddingBottom:'max(env(safe-area-inset-bottom,9px),9px)'}} onClick={()=>{ Motion.tick('light'); nav('camera'); }}>
           <div style={{width:54,height:54,borderRadius:27,background:C.cr,display:'flex',alignItems:'center',justifyContent:'center',marginTop:-20,boxShadow:`0 4px 22px ${C.cr}60`,border:`3px solid ${bg}`}}>
             <Icon n="camera" sz={22} col="#fff"/>
           </div>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:600,color:on,fontFamily:C.P,marginTop:3}}>Scan</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:600,color:on,fontFamily:C.P,marginTop:3}}>Scan</span>
         </div>
         {/* Learn */}
-        <div onClick={()=>nav('learn')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
+        <div onClick={()=>{ Motion.tick('light'); nav('learn'); }} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="book" sz={22} col={learnActive?on:off}/>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:learnActive?600:400,color:learnActive?on:off,fontFamily:C.P}}>Learn</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:learnActive?600:400,color:learnActive?on:off,fontFamily:C.P}}>Learn</span>
         </div>
         {/* WineDNA */}
-        <div onClick={()=>nav('profile')} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
+        <div onClick={()=>{ Motion.tick('light'); nav('profile'); }} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',padding:'9px 0 max(env(safe-area-inset-bottom,9px),9px)'}}>
           <Icon n="brain" sz={22} col={profileActive?on:off}/>
-          <span style={{fontSize:'13px',whiteSpace:'nowrap',fontWeight:profileActive?600:400,color:profileActive?on:off,fontFamily:C.P}}>WineDNA</span>
+          <span style={{...lab,whiteSpace:'nowrap',fontWeight:profileActive?600:400,color:profileActive?on:off,fontFamily:C.P}}>WineDNA</span>
         </div>
       </div>
     </div>
@@ -246,70 +298,67 @@ function SideNav({active,nav,showPro,xpBadge,onXpClick}){
   );
 }
 
+/* The Pro tag: small gold capitals in a hairline, never a filled block (Carey, 28 Dec 2026). */
 function ProBadge({style:s}){
+  const T=typeof useTheme==='function'?useTheme():null, gold=_proGold(!!(T&&T.dark));
   return(
-    <span style={{display:'inline-flex',alignItems:'center',padding:'2px 7px',borderRadius:8,background:'linear-gradient(135deg,#9B5E00,#C4870A)',fontSize:12,fontWeight:700,color:'#fff',fontFamily:C.P,letterSpacing:'0.05em',flexShrink:0,...s}}>PRO</span>
+    <span style={{display:'inline-flex',alignItems:'center',padding:'1px 6px',border:`1px solid ${gold}`,fontSize:12,fontWeight:500,color:gold,fontFamily:C.P,letterSpacing:'0.12em',flexShrink:0,...s}}>PRO</span>
   );
 }
+const _proGold=dark=>dark?'#F2B84B':'#8A5500';
 
+/* The Pro sheet's colours: a solid dark sheet on the consumer app's dark looks (a white sheet there was
+   turned see-through by the Signature rules, over the page behind it), the light sheet everywhere else. */
+function _proPalette(){
+  const dark=typeof Signature!=='undefined'&&Signature.active&&!Signature.light;
+  return dark?{dark:true,white:'#151012',edge:'1px solid rgba(255,255,255,0.18)',ink:'#FFFFFF',ink2:'rgba(255,255,255,0.88)',mid:'rgba(255,255,255,0.68)',line:'rgba(255,255,255,0.22)',cr:'#F06A86',green:'#7FD3A6',greenBg:'rgba(127,211,166,0.16)'}
+    :{dark:false,white:C.white,edge:'none',ink:C.ink,ink2:C.ink2,mid:C.mid,line:C.line,cr:C.cr,green:C.green,greenBg:C.greenBg};
+}
+/* The Pro sheet: what they reached for, large, what Pro adds as lines between hairlines, then the way in
+   (ProBuy in the apps). No emoji, badge or filled button (Carey, 28 Dec 2026); `P` is a solid sheet in every look. */
 function ProGate({feature,onClose}){
   const FEAT={
-    'wine-list':{icon:'📋',title:'Wine List Scanning',desc:'Snap any restaurant menu and get instant match scores for every bottle.',bullets:['Scan full wine lists in seconds','AI ranks every wine by your taste profile','Works at any restaurant worldwide']},
-    'shelf-scan':{icon:'🛒',title:`That's your ${Entitlement.FREE_SHELF} free shelf scans this month`,desc:`They come back on 1 ${Entitlement.scansBackOn()}. Pro scans any shelf, and every bottle on it comes with your match.`,bullets:['Scan any shelf and see which bottle suits you','Wine list scanning at restaurants','Every bottle you open, every month']},
-    'unlimited-scans':{icon:'📷',title:'Keep scanning',desc:`Free includes ${Entitlement.FREE_SCANS} label scans a month. Pro scans every bottle you open.`,bullets:['Every bottle you open, every month','Wine list scanning at restaurants','Every grape and region you meet']},
-    'scan-limit':{icon:'📷',title:`That's your ${Entitlement.FREE_SCANS} free scans this month`,desc:`They come back on 1 ${Entitlement.scansBackOn()}. Pro scans every bottle you open, and whole wine lists too.`,bullets:['Every bottle you open, every month','Wine list scanning at restaurants','Every grape and region you meet']},
-    'taste-depth':{icon:'🎭',title:'Full Taste Profile',desc:'Unlock your complete taste breakdown across all wine types.',bullets:['Whites, Rosé & Sparkling profiles','Personalised sommelier scripts for each','Full food pairing analysis']},
-    'grape-library':{icon:'🍇',title:'Every Grape',desc:`You've unlocked your ${typeof FREE_GRAPE_CAP!=='undefined'?FREE_GRAPE_CAP:5} free grapes. Pro opens all 50.`,bullets:['A quiz and article for every grape you meet','Learn what each grape tastes like, and why','New grapes unlock the moment you scan them']},
-    'mastery-map':{icon:'🏆',title:'Your Mastery',desc:'See how rounded your wine knowledge is, built from what you\'ve read and the quizzes you\'ve passed.',bullets:['A rating for every wine type, region, grape and skill','Your strongest areas and your biggest gaps','The next thing to read or pass in each one']},
-    'regions':{icon:'🗺️',title:'Every Region',desc:`You've unlocked your ${typeof FREE_REGION_CAP!=='undefined'?FREE_REGION_CAP:5} free regions. Pro opens every region you scan.`,bullets:['Region quizzes and articles for every wine you scan','How each place shapes the wine in your glass','Personalised pieces on the regions you drink']},
-    'upgrade':{icon:'🍷',title:'Vinterest Pro',desc:'Everything in Vinterest, with nothing held back.',bullets:['Wine list scanning, and more scans each week','Every grape and region you meet, with quizzes and articles','Your full Mastery map and every wine type in WineDNA']},
-    'expert-quiz':{icon:'🎓',title:'Expert Quizzes',desc:'Advanced wine knowledge questions with bigger XP rewards.',bullets:['WSET-inspired question sets','200 XP per completed quiz','Unlock Expert badge on your profile']},
+    'wine-list':{title:'Wine list scanning',desc:'Photograph the list and see which bottles suit you before the waiter comes back.',bullets:['Your match beside every wine on the list','What each bottle costs in a shop, next to the list price','Shelf scans too, every month']},
+    'shelf-scan':{title:`That's your ${Entitlement.FREE_SHELF} free shelf scans this month`,desc:`They come back on 1 ${Entitlement.scansBackOn()}. Pro scans any shelf, and every bottle on it comes with your match.`,bullets:['Scan any shelf and see which bottle suits you','Wine list scanning at restaurants','Every bottle you open, every month']},
+    'unlimited-scans':{title:'Keep scanning',desc:`Free includes ${Entitlement.FREE_SCANS} label scans a month. Pro scans every bottle you open.`,bullets:['Every bottle you open, every month','Wine list scanning at restaurants','Every grape and region you meet']},
+    'scan-limit':{title:`That's your ${Entitlement.FREE_SCANS} free scans this month`,desc:`They come back on 1 ${Entitlement.scansBackOn()}. Pro scans every bottle you open, and whole wine lists too.`,bullets:['Every bottle you open, every month','Wine list scanning at restaurants','Every grape and region you meet']},
+    'grape-library':{title:'Every grape',desc:`You've unlocked your ${typeof FREE_GRAPE_CAP!=='undefined'?FREE_GRAPE_CAP:5} free grapes. Pro opens all ${GRAPE_ALLOWLIST.length}.`,bullets:['A quiz and article for every grape you meet','Learn what each grape tastes like, and why','New grapes unlock the moment you scan them']},
+    'podglass':{title:'Your PodGlass, every Monday',desc:'A short episode about your own wines, to listen to. The sample is the same for everyone; with Pro each week\'s is yours.',bullets:['Your week\'s bottles and ratings, talked through','What your WineDNA says to reach for next','A guide taught for the ear, three to four minutes','Every episode you generate saved to listen to again']},
+    'mastery-map':{title:'Your Mastery',desc:'See how rounded your wine knowledge is, built from what you\'ve read and the quizzes you\'ve passed.',bullets:['A rating for every wine type, region, grape and skill','Your strongest areas and your biggest gaps','The next thing to read or pass in each one']},
+    'regions':{title:'Every region',desc:`You've unlocked your ${typeof FREE_REGION_CAP!=='undefined'?FREE_REGION_CAP:5} free regions. Pro opens every region you scan.`,bullets:['Region quizzes and articles for every wine you scan','How each place shapes the wine in your glass','Personalised pieces on the regions you drink']},
+    'cellar':{title:'Your whole cellar',desc:`Free holds ${Cellar.FREE_WINES} wines. Pro holds every bottle you have at home.`,bullets:['When each bottle is ready, and which to open first','Tonight\'s bottle, picked from your own ratings','A note when a bottle reaches its best years']},
+    'courses':{title:'Country courses',desc:'A whole country in one course, starting with the places you drink from. The first chapter of each is free.',bullets:['Twelve countries, a chapter for every region','What grows there, the label words and the houses to know','An exam at the end, with a certificate to share']},
+    'exams':{title:'Exams, with a certificate',desc:'Twenty questions against the clock, marked at the end.',bullets:['An exam for every Wine Basics topic and country course','The hardest questions we have, asked nowhere else','A certificate with your name on it']},
+    'month':{title:'Your monthly taste report',desc:'What a month of bottles did to your taste, ready on the 1st.',bullets:['Where your wines moved, and which way','What was new to you, and what you thought of it','The bottle that surprised us most','Every month before it, to look back on']},
+    'upgrade':{title:'Everything in Vinterest',desc:'Nothing held back, and more of it written about you.',bullets:['Wine list scanning, and every bottle and shelf you scan','Your whole cellar, and when to open each bottle','Your own PodGlass every Monday','Every grape and region you meet, with quizzes and articles','Country courses, exams and your full Mastery map','A taste report every month']},
   };
-  const f=FEAT[feature]||FEAT['wine-list'];
+  const f=FEAT[feature]||FEAT['upgrade'], P=_proPalette(), gold=_proGold(P.dark);
+  const quiet={fontSize:15,fontFamily:C.P,cursor:'pointer',padding:'6px 0'};
   return(
+    <DeckTheme.Provider value={P.dark?_DECK_DARK:_DECK_LIGHT}>
     <div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.62)',zIndex:600,display:'flex',alignItems:'flex-end',backdropFilter:'blur(4px)'}}>
-      {/* A floating card, rounded all round with a gap below, so its end is plain to see, kept clear of the notch; it
+      {/* A floating sheet with a gap below, so its end is plain to see, kept clear of the notch; it
           scrolls inside when a small phone at large text can't fit it. */}
-      <div data-sheet="pro" onClick={e=>e.stopPropagation()} style={{background:C.white,borderRadius:22,width:'calc(100% - 20px)',margin:'0 10px calc(10px + env(safe-area-inset-bottom,0px))',maxHeight:'calc(100% - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',overflowY:'auto',boxSizing:'border-box',paddingBottom:12,boxShadow:'0 10px 40px rgba(0,0,0,0.25)',animation:'slideUp .3s cubic-bezier(.34,1.2,.64,1)'}}>
-        <div style={{display:'flex',justifyContent:'center',padding:'10px 0 0'}}>
-          <div style={{width:36,height:4,borderRadius:2,background:C.line}}/>
+      <div data-sheet="pro" onClick={e=>e.stopPropagation()} style={{background:P.white,border:P.edge==='none'?`1px solid ${P.line}`:P.edge,borderTop:`2px solid ${gold}`,width:'calc(100% - 20px)',margin:'0 10px calc(10px + env(safe-area-inset-bottom,0px))',maxHeight:'calc(100% - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',overflowY:'auto',boxSizing:'border-box',padding:'20px 22px 14px',animation:'su .3s cubic-bezier(.34,1.1,.64,1)'}}>
+        <div style={{fontSize:12,fontWeight:500,color:gold,fontFamily:C.P,letterSpacing:'0.16em',textTransform:'uppercase'}}>Vinterest Pro</div>
+        <div style={{fontSize:30,fontWeight:200,color:P.ink,fontFamily:C.P,lineHeight:1.12,letterSpacing:'-0.02em',marginTop:10}}>{f.title}</div>
+        <div style={{fontSize:15,color:P.mid,fontFamily:C.P,lineHeight:1.45,marginTop:8}}>{f.desc}</div>
+        <div style={{margin:'16px 0 18px',borderBottom:`1px solid ${P.line}`}}>
+          {f.bullets.map((b,i)=><div key={i} style={{borderTop:`1px solid ${P.line}`,padding:'11px 0',fontSize:15,color:P.ink2,fontFamily:C.P,lineHeight:1.35}}>{b}</div>)}
         </div>
-        <div style={{textAlign:'center',padding:'4px 0 2px'}}>
-          <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 14px',borderRadius:20,background:'linear-gradient(135deg,#9B5E00,#C4870A)'}}>
-            <span style={{fontSize:15,fontWeight:700,color:'#fff',fontFamily:C.P,letterSpacing:'0.08em'}}>VINTEREST PRO</span>
-          </span>
-        </div>
-        <div style={{padding:'4px 22px 4px',display:'flex',flexDirection:'column',gap:9}}>
-          <div style={{textAlign:'center'}}>
-            <div style={{fontSize:30,lineHeight:1.1,marginBottom:4}}>{f.icon}</div>
-            <div style={{fontSize:22,fontWeight:800,color:C.ink,fontFamily:C.P,lineHeight:1.2,marginBottom:4}}>{f.title}</div>
-            <div style={{fontSize:16,color:C.mid,fontFamily:C.P,lineHeight:1.4}}>{f.desc}</div>
-          </div>
-          <div style={{display:'flex',flexDirection:'column',gap:6}}>
-            {f.bullets.map((b,i)=>(
-              <div key={i} style={{display:'flex',alignItems:'center',gap:10}}>
-                <div style={{width:20,height:20,borderRadius:10,background:C.greenBg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                  <Icon n="check" sz={12} col={C.green}/>
-                </div>
-                <span style={{fontSize:16,color:C.ink2,fontFamily:C.P,lineHeight:1.35}}>{b}</span>
-              </div>
-            ))}
-          </div>
-          {typeof Billing!=='undefined'&&Billing.available()?<ProBuy onClose={onClose}/>:Account.signedIn()?<div style={{fontSize:14,color:C.mid,fontFamily:C.P,textAlign:'center',lineHeight:1.5}}>You're signed in, so Pro goes on your account. It isn't on sale yet: we'll let you know when it is.</div>:
-          <div onClick={()=>{Entitlement.startPro();onClose();}}
-            style={{background:`linear-gradient(135deg,${C.cr},${C.crL})`,borderRadius:14,padding:'15px',textAlign:'center',cursor:'pointer',boxShadow:`0 6px 28px ${C.cr}45`,marginTop:2}}>
-            <div style={{fontSize:18,fontWeight:700,color:'#fff',fontFamily:C.P}}>Upgrade to Pro</div>
-            <div style={{fontSize:15,color:'rgba(255,255,255,0.68)',fontFamily:C.P,marginTop:2}}>£3.99/month · Cancel anytime</div>
-          </div>}
-          <div style={{display:'flex',justifyContent:'center',gap:18,paddingBottom:4}}>
-            <span onClick={onClose} style={{fontSize:16,color:C.mid,fontFamily:C.P,cursor:'pointer'}}>Maybe later</span>
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          {typeof Billing!=='undefined'&&Billing.available()?<ProBuy onClose={onClose}/>:Account.signedIn()?<div style={{fontSize:14,color:P.mid,fontFamily:C.P,lineHeight:1.5}}>You're signed in, so Pro goes on your account. It isn't on sale yet: we'll let you know when it is.</div>:
+          <div role="button" onClick={()=>{Entitlement.startPro();onClose();}}><Btn primary full>Upgrade to Pro</Btn></div>}
+          <div style={{display:'flex',justifyContent:'space-between',gap:18}}>
+            <span role="button" onClick={onClose} style={{...quiet,color:P.mid}}>Maybe later</span>
             {/* A reviewer's or tester's code: Profile opens on the code field (sign-in first if need be). */}
-            {typeof Account!=='undefined'&&Account.available()&&<span onClick={()=>{ Handoff.accountIntent.set('promo'); onClose(); window.location.hash='#account'; window.dispatchEvent(new Event('vinterest:promo')); }}
-              style={{fontSize:16,fontWeight:600,color:C.cr,fontFamily:C.P,cursor:'pointer'}}>Have a promo code?</span>}
+            {typeof Account!=='undefined'&&Account.available()&&<span role="button" onClick={()=>{ Handoff.accountIntent.set('promo'); onClose(); window.location.hash='#account'; window.dispatchEvent(new Event('vinterest:promo')); }}
+              style={{...quiet,color:P.cr}}>Have a promo code?</span>}
           </div>
         </div>
       </div>
     </div>
+    </DeckTheme.Provider>
   );
 }
 
@@ -330,21 +379,51 @@ function Pill({children,active,sm,style:s}){
 }
 function Prog({val=0.5,col,h=4,style:s}){
   const T=typeof useTheme==='function'?useTheme():null;
-  return <div style={{height:h,borderRadius:h,background:T&&T.dark?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.07)',overflow:'hidden',...s}}><div style={{height:'100%',width:`${Math.min(1,val)*100}%`,borderRadius:h,background:col||C.cr}}/></div>;
+  return <div style={{height:h,borderRadius:h,background:T&&T.dark?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.07)',overflow:'hidden',...s}}><div style={{height:'100%',width:`${Math.min(1,val)*100}%`,borderRadius:h,background:col||C.cr}} data-grow=""/></div>;
 }
+/* A section with no box (Carey, 26 Dec 2026, direction C: content sits on the page between hairlines, never in
+   stacked cards): a rule above it and the page's own width. It takes a Card's style and drops what made the box. */
+function Flat({children,style:s,onClick,first}){ const T=useTheme();
+  const {padding,border,background,borderRadius,boxShadow,...rest}=s||{};
+  return <div onClick={onClick} style={{borderTop:first?'none':`1px solid ${T.line}`,padding:first?'2px 0 16px':'16px 0',...rest}}>{children}</div>;
+}
+/* Something set apart on a page without a box (Carey, 29 Dec 2026): what it is, a line on why, one button and a
+   way to say no. Home's offers (an update, the year in wine, backing up) are all this. `data` puts test ids on them. */
+function Offer({title,text,cta,onGo,onNo,no='Not now',data={}}){ const T=useTheme();
+  return <div data-testid={data.box} style={{borderTop:`1px solid ${T.line}`,padding:'16px 0'}}>
+    <div style={{fontSize:20,fontWeight:300,color:T.ink,fontFamily:C.P,lineHeight:1.25}}>{title}</div>
+    {text&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.5,marginTop:4}}>{text}</div>}
+    <div style={{display:'flex',gap:16,alignItems:'center',marginTop:12}}>
+      <div data-testid={data.go}><Btn small primary onClick={onGo}>{cta}</Btn></div>
+      {onNo&&<span role="button" data-testid={data.no} onClick={onNo} style={{fontSize:14,color:T.mid,fontFamily:C.P,cursor:'pointer',padding:'8px 0'}}>{no}</span>}
+    </div>
+  </div>;
+}
+/* The same thing as a style, for a page that writes its sections as plain divs (the grape, region,
+   palate and trait pages): a hairline over it, its content on the page, no box. */
+const flatOf=T=>({borderTop:`1px solid ${T.line}`,padding:'18px 0',display:'flex',flexDirection:'column',gap:8});
 function Card({children,style:s,onClick}){
   // On a dark stage (DeckTheme, pwa-scancards.jsx: the scan story, its deck, the scan result and
   // Home) a card is glass: a faint wash with a hairline, no shadow.
   const T=typeof useTheme==='function'?useTheme():null, dark=!!(T&&T.dark);
   // Vinterest Teams' own look (`T.flat`, set by team-app.jsx; never the consumer app): square, a hairline, barely a wash.
   if(T&&T.flat) return <div onClick={onClick} style={{background:'rgba(255,255,255,0.035)',border:`1px solid ${T.line}`,borderRadius:0,padding:14,...s}}>{children}</div>;
-  return <div onClick={onClick} style={dark?{background:T.soft,border:`1px solid ${T.line}`,borderRadius:16,padding:14,...s}:{background:C.white,borderRadius:16,padding:14,boxShadow:'0 1px 4px rgba(0,0,0,0.06)',...s}}>{children}</div>;
+  // Paper white with the Signature rules on: a white card with a hairline and no shadow, as glass is on the dark stage.
+  const paper=!dark&&typeof Signature!=='undefined'&&Signature.active;
+  return <div onClick={onClick} style={dark?{background:T.soft,border:`1px solid ${T.line}`,borderRadius:16,padding:14,...s}:paper?{background:C.white,border:`1px solid ${C.line}`,padding:14,...s}:{background:C.white,borderRadius:16,padding:14,boxShadow:'0 1px 4px rgba(0,0,0,0.06)',...s}}>{children}</div>;
 }
 function Btn({children,primary,full,small,style:s,onClick}){
   // On the scan story's dark stage (DeckTheme, pwa-scancards.jsx) a plain button is a dark glass pill.
   const T=typeof useTheme==='function'?useTheme():null, dark=!!(T&&T.dark);
   // In Teams' look a button is the Teams button (TeamBtn in team-screens.jsx): square, hollow, spaced capitals.
   if(T&&T.flat&&typeof TeamBtn==='function') return <TeamBtn primary={primary} small={small} onClick={onClick} style={{...(full?{display:'flex',width:'100%'}:{}),...s}}>{children}</TeamBtn>;
+  // Signature (the dark stage): square, spaced capitals, never a filled block; the main one a brighter hairline.
+  // A caller's own fill (a wine colour, a shadow) becomes the outline's colour: no button is a filled block.
+  const sg=typeof Signature!=='undefined'&&Signature.active, own=sg&&s&&typeof s.background==='string'&&/^#/.test(s.background)?s.background:null;
+  if(sg&&s){ const {background:_b,boxShadow:_s,color:_c,borderRadius:_r,border:_o,...rest}=s; s=rest; }
+  if(dark&&sg) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:own?_alpha(T.lift(own),0.14):'transparent',color:'#fff',border:`1px solid ${own?T.lift(own):primary?'rgba(255,255,255,0.85)':'rgba(255,255,255,0.32)'}`,fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
+  // The same button on Paper white: crimson hairline and capitals for the main one, an ink hairline for the rest.
+  if(!dark&&sg) return <div onClick={onClick} style={{padding:small?'10px 16px':'16px 22px',background:own?_alpha(own,0.07):'transparent',color:primary?C.cr:C.ink,border:`1px solid ${own||(primary?C.cr:'rgba(26,20,22,0.3)')}`,fontFamily:C.P,fontSize:small?12:13,fontWeight:500,letterSpacing:'0.16em',textTransform:'uppercase',textAlign:'center',width:full?'100%':'auto',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
   return <div onClick={onClick} style={{padding:small?'8px 14px':'12px 20px',borderRadius:12,background:primary?C.cr:dark?T.soft:C.white,color:primary?inkOn(C.cr):dark?T.ink:C.ink,border:primary?'none':`1px solid ${dark?T.line:C.line}`,fontFamily:C.P,fontSize:small?13:15,fontWeight:600,textAlign:'center',width:full?'100%':'auto',boxShadow:primary?`0 4px 16px ${C.cr}40`:'none',cursor:'pointer',boxSizing:'border-box',...s}}>{children}</div>;
 }
 
@@ -368,3 +447,83 @@ class ScreenErrorBoundary extends React.Component{
 }
 
 Object.assign(window,{C,Icon,BottomNav,SideNav,Pill,Prog,Card,Btn,ScreenErrorBoundary,WineHistory,ProBadge,ProGate,calcMatchScore,Regional,FindOnline,CURRENCY_LIST,lookupCountryCurrency,fetchRetailEstimate,retailPriceCacheKey,PRICE_SEARCH_FROM_USD});
+
+/* The path's pieces (Carey, 26 Dec 2026, direction C: one way of saying "what next" and "what we found"
+   on Home, Learn and WineDNA, in place of boxes of small rows).
+   PathStep: one numbered step on a line running down the page: a node (filled for the first), a small
+   capitals label in the step's colour, the title, one line of why, and a button on the first only.
+   Kinds: rate, quiz, read, scan, reach, skip, try, more, goal. */
+function PathStep({n,kind,label,title,why,meta,first,last,cta,onOpen,testid,mark,extra}){ const T=useTheme();
+  const col={rate:T.lift(C.cr),scan:T.lift(C.cr),try:T.lift(C.cr),quiz:T.ink,read:T.dark?T.lift(C.amber):'#8A5500',reach:T.green,goal:T.green,skip:T.tone.bad,more:T.mid}[kind]||T.lift(C.cr);
+  const tap=!!onOpen;
+  return <div role={tap?'button':undefined} tabIndex={tap?0:undefined} data-testid={testid||'path-step'} data-kind={kind} {...(extra||{})}
+    onClick={onOpen} onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }):undefined}
+    style={{display:'flex',gap:14,position:'relative',paddingBottom:last?0:20,cursor:tap?'pointer':'default'}}>
+    {!last&&<div aria-hidden="true" style={{position:'absolute',left:14,top:30,bottom:0,width:1.5,background:T.line}}/>}
+    <div aria-hidden="true" style={{width:30,height:30,borderRadius:15,border:`1.5px ${kind==='rate'?'dashed':'solid'} ${col}`,background:first?col:T.bg,color:first?inkOn(col):col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',fontWeight:500,fontFamily:C.P,flexShrink:0,position:'relative',boxSizing:'border-box'}}>{mark||n}</div>
+    <div style={{flex:1,minWidth:0,paddingTop:(label||meta)?2:4}}>
+      {(label||meta)&&<div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'baseline'}}>
+        <span style={{fontSize:12,fontWeight:600,color:col,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'}}>{label}</span>
+        {meta&&<span style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{meta}</span>}
+      </div>}
+      <div style={{fontSize:first?20:16,fontWeight:first?300:500,color:T.ink,fontFamily:C.P,lineHeight:1.22,marginTop:(label||meta)?2:0}}>{title}</div>
+      {why&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:2,display:'-webkit-box',WebkitLineClamp:first?3:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{why}</div>}
+      {first&&cta&&<div style={{marginTop:10}}><Btn primary small>{cta}</Btn></div>}
+    </div>
+  </div>;
+}
+/* Finding: one thing the app worked out, as a large light figure beside a sentence, its evidence and
+   (optionally) the bottles behind it. A hairline above each but the first. */
+function Finding({fig,col,title,body,foot,onOpen,testid,first,wide}){ const T=useTheme();
+  const tap=!!onOpen;
+  return <div data-testid={testid||'finding'} role={tap?'button':undefined} tabIndex={tap?0:undefined} onClick={onOpen}
+    onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }):undefined}
+    style={{borderTop:first?'none':`1px solid ${T.line}`,padding:first?'0 0 14px':'14px 0',display:'flex',gap:12,cursor:tap?'pointer':'default'}}>
+    <div style={{flex:`0 0 ${wide||70}px`,fontSize:String(fig).length>4?'30px':'42px',fontWeight:200,lineHeight:0.95,letterSpacing:'-0.03em',fontFamily:C.P,color:col||T.ink,paddingTop:String(fig).length>4?5:0}}>{fig}</div>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:18,fontWeight:500,color:T.ink,fontFamily:C.P,lineHeight:1.22}}>{title}</div>
+      {body&&<div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:3}}>{body}</div>}
+      {foot&&<div style={{display:'flex',gap:6,alignItems:'center',marginTop:9,minWidth:0}}>{foot}</div>}
+    </div>
+  </div>;
+}
+/* ReadRow: a Written for you piece, set like the rest of the app (Carey, 28 Dec 2026: the green disc, bold
+   title and colored reason read as the old look): what it's about and how long, the title large and
+   light, a line on what it covers, then the bottle it was written from as its evidence. */
+function ReadRow({stub,wine,because,locked,done,onOpen,first,col}){ const T=useTheme(), cr=col?T.lift(col):T.lift(C.cr);
+  const s=stub.slots||{}, place=s.region||s.regionB, flag=typeof Regions==='undefined'?null:wine?Regions.wineFlag(wine):place?Regions.nameFlag(place):null; // the bottle's own flag: it sits beside its name
+  // The row names its subject, since a headline doesn't have to (Headlines).
+  const kind=(typeof Headlines!=='undefined'&&Headlines.subject(s))||'For you';
+  const tap=!!onOpen, cap={fontSize:12,fontWeight:600,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase'};
+  return <div role={tap?'button':undefined} tabIndex={tap?0:undefined} data-testid="shelf-row" onClick={onOpen}
+    onKeyDown={tap?(e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(); } }):undefined}
+    style={{padding:done?'12px 0':first?'4px 0 18px':'18px 0',borderTop:first?'none':`1px solid ${T.line}`,cursor:tap?'pointer':'default',minWidth:0,opacity:done?0.75:1}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10}}>
+      <span style={{...cap,color:done?T.mid:cr}}>{kind}</span>{locked?<ProBadge/>:done?<Icon n="check" sz={14} col={T.green}/>:<span style={{fontSize:13,color:T.mid,fontFamily:C.P,whiteSpace:'nowrap'}}>{stub.readTime}</span>}
+    </div>
+    <div style={{fontSize:done?18:24,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.18,letterSpacing:'-0.01em',marginTop:4}}>{stub.title}</div>
+    {!done&&stub.subtitle&&<div style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.45,marginTop:4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{stub.subtitle}</div>}
+    {!done&&because&&<div style={{display:'flex',alignItems:'center',gap:10,marginTop:11,minWidth:0}}>
+      {wine&&wine.rating>0&&<RatingDot n={wine.rating} size={28}/>}
+      <span style={{flex:1,minWidth:0,fontSize:13,color:T.ink2,fontFamily:C.P,lineHeight:1.4}}>{flag&&<span aria-hidden="true" className="vflag" style={{marginRight:6}}>{flag}</span>}{because}</span></div>}
+  </div>;
+}
+/* SegMeter: progress in the steps it is really made of (levels, rounds, chapters), drawn as WineDNA's
+   scale is: full ones soft, the one being worked on lit and filled as far as they've got. */
+function SegMeter({n,val,col}){ const T=useTheme(), c=T.lift(col), v=Math.max(0,Math.min(n,val||0)), at=Math.floor(v), full=v>=n;
+  return <div aria-hidden="true" data-testid="seg-meter" style={{display:'flex',gap:n>8?3:4}}>{Array.from({length:n},(_,i)=>{ const f=i<at?1:i===at?v-at:0;
+    return <div key={i} style={{flex:1,height:5,background:T.dark?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.09)'}}><div data-grow="1" style={{height:'100%',width:`${Math.round(f*100)}%`,background:i<at&&!full?_alpha(c,0.55):c,boxShadow:i===at&&f>0&&T.dark?`0 0 8px ${_alpha(c,0.7)}`:'none'}}/></div>; })}</div>;
+}
+/* LearnRow: a set to study on Learn (a topic, a region, a guide, a course), one row for all of them: the
+   title large and light, what's owed or its state on the right, its meter, then one line under it. */
+function LearnRow({title,flag,cap,right,segs,line,lineId,col,dim,onOpen,testid,first}){ const T=useTheme();
+  return <div data-testid={testid} role="button" tabIndex={0} onClick={onOpen} onKeyDown={e=>{ if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); onOpen(); } }}
+    style={{padding:'16px 0',borderTop:first?'none':`1px solid ${T.line}`,cursor:'pointer',opacity:dim?0.7:1,minWidth:0}}>
+    {cap&&<div style={{fontSize:12,fontWeight:600,color:T.mid,fontFamily:C.P,letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:3}}>{cap}</div>}
+    <div style={{display:'flex',alignItems:'center',gap:12}}>
+      {flag}<div style={{flex:1,minWidth:0,fontSize:22,fontWeight:200,color:T.ink,fontFamily:C.P,lineHeight:1.2,letterSpacing:'-0.01em'}}>{title}</div>
+      <div style={{flexShrink:0,display:'flex',alignItems:'center'}}>{right||<Icon n="chevron" sz={13} col={T.mid}/>}</div></div>
+    {segs&&segs.n>0&&<div style={{marginTop:11}}><SegMeter n={segs.n} val={segs.val} col={col||C.cr}/></div>}
+    {line&&<div data-testid={lineId} style={{fontSize:14,color:T.mid,fontFamily:C.P,lineHeight:1.4,marginTop:segs&&segs.n>0?8:3}}>{line}</div>}
+  </div>;
+}

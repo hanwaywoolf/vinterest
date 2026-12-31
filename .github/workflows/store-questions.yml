@@ -1,0 +1,47 @@
+# Loads Vinterest Store's shared bank of training questions into Supabase (scripts/retail-questions-load.mjs), and
+# tops it up where someone is near the end of what a course holds (scripts/retail-questions.mjs --top-up, billed: it
+# has the deployed Worker write and check new questions). On demand (Actions → Store questions → Run workflow, with
+# "top up" ticked to write more first) and on a claude/ branch commit whose message has [store-questions] (loads) or
+# [store-questions-report] (only says what would be loaded). Secrets: SUPABASE_URL and SUPABASE_FEEDS_KEY. The result
+# is posted on the commit.
+name: Store questions
+on:
+  workflow_dispatch:
+    inputs:
+      top_up:
+        description: Write more questions where someone is near the end (billed)
+        type: boolean
+        default: false
+  push:
+    branches: ['claude/**']
+jobs:
+  load:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[store-questions]') || contains(github.event.head_commit.message, '[store-questions-report]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # to post the result as a comment on the commit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Load the bank
+        run: node scripts/retail-questions-load.mjs ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[store-questions-report]')) && '--report' || '--sync' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_FEEDS_KEY: ${{ secrets.SUPABASE_FEEDS_KEY }}
+      - name: Write more where someone is near the end
+        if: github.event_name == 'workflow_dispatch' && inputs.top_up
+        run: node scripts/retail-questions.mjs --top-up
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_FEEDS_KEY: ${{ secrets.SUPABASE_FEEDS_KEY }}
+      - name: Post the result on the commit
+        if: always() && hashFiles('store-questions-report.md') != ''
+        run: |
+          node -e "const fs=require('fs');fs.writeFileSync('c.json',JSON.stringify({body:fs.readFileSync('store-questions-report.md','utf8').slice(0,60000)}))"
+          curl -sS -X POST -H "authorization: Bearer $GH_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -d @c.json > /dev/null
+        env:
+          GH_TOKEN: ${{ github.token }}

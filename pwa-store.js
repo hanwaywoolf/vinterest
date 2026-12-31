@@ -7,6 +7,10 @@
 
    Reads and writes never throw: a private window, a full quota or blocked storage behaves like an
    empty store, the way each screen already treated it with its own try/catch. */
+/* A function of one string that remembers its answers (names folded, cleaned, split into words): a screen asks
+   for the same few hundred thousands of times. Emptied when it holds `max`. */
+const memoStr=(fn,max=6000)=>{ const m=new Map(); return function(x){ const k=typeof x==='string'?x:String(x||''); let v=m.get(k); if(v===undefined){ v=fn.call(this,k); if(m.size>=max) m.clear(); m.set(k,v); } return v; }; };
+
 const Store = {
   _subs:new Set(),
   _area(session){ try{ return session?window.sessionStorage:window.localStorage; }catch(e){ return null; } },
@@ -55,7 +59,10 @@ const Store = {
   /* A number that changes whenever a key is written, here or from another tab (the storage event), so a module can
      keep a parsed copy of a large value and know when it's stale without reading the text back on every call. */
   _gens:new Map(), _gAll:0,
-  _bump(key){ if(key==null) this._gAll++; else this._gens.set(key,(this._gens.get(key)||0)+1); },
+  _bump(key){ if(key==null) this._gAll++; else{ this._gens.set(key,(this._gens.get(key)||0)+1); if(!this.QUIET.test(key)) this._gens.set('*',(this._gens.get('*')||0)+1); } },
+  /* gen('*') changes with any write but these: the bell's records, sync's own notes, what a phone last showed, and
+     generated text kept to save a call. Nothing worked out from their wines reads them. */
+  QUIET:/^vinterest_(mywines_visits|mywines_view|notices|sync_v1|last_open|me|whatsnew_seen|welcome_seen|explore_seen|review_asked|update_dismissed|billing_config|remote_config|podglass_cache|readings|list_prices|article_secs|mastery_history|dna_v\d|scancards|deep_|vintage_|price_|shop_|quiz_variants|device_|dna_collapsed|dna_view|learn_|mastery_view|mastery_collapsed|grapes_seen|intro_)/,
   gen(key){ return this._gAll*1e9+(this._gens.get(key)||0); },
 };
 

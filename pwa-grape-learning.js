@@ -10,7 +10,7 @@ const FREE_GRAPE_CAP = 5;
 /* Primary wine-style association per grape, for color-coding in the Learn tab's grape tiles —
    matches the type keys _TYPE_COLORS (pwa-screens-wineiq.jsx) already uses. A grape can make more
    than one style (Grenache rosé, Chardonnay sparkling); this is its single best-known default, not
-   an exhaustive list. Sparkling and orange aren't styles any of these 50 grapes are most famous
+   an exhaustive list. Sparkling and orange aren't styles any of these grapes are most famous
    for on their own, so neither appears here. */
 const GRAPE_TYPES = {
   'Cabernet Sauvignon':'red','Merlot':'red','Pinot Noir':'red','Syrah':'red','Malbec':'red',
@@ -19,6 +19,8 @@ const GRAPE_TYPES = {
   'Gamay':'red','Montepulciano':'red','Primitivo':'red','Touriga Nacional':'fortified',
   'Carmenère':'red','Pinotage':'red','Petite Sirah':'red','Aglianico':'red','Corvina':'red',
   'Cinsault':'red','Xinomavro':'red','Zweigelt':'red',
+  'Mencía':'red','Graciano':'red','Pinot Meunier':'red','Plavac Mali':'red','Babić':'red','Gaglioppo':'red','Castelão':'red','Canaiolo':'red','Mammolo':'red',
+  'Macabeo':'white','Grenache Blanc':'white','Clairette':'white','Roditis':'white','Timorasso':'white','Trebbiano Spoletino':'white','Verdicchio':'white','Carricante':'white','Catarratto':'white','Grechetto':'white',
   'Chardonnay':'white','Sauvignon Blanc':'white','Riesling':'white','Pinot Grigio':'white',
   'Viognier':'white','Gewürztraminer':'white','Chenin Blanc':'white','Albariño':'white',
   'Grüner Veltliner':'white','Sémillon':'white','Vermentino':'white','Verdejo':'white',
@@ -31,7 +33,7 @@ function grapeTypeColor(grape){ return (_TYPE_COLORS&&_TYPE_COLORS[GRAPE_TYPES[g
 /* The colour of a grape's skin, which isn't always its wine's: Touriga Nacional is a red grape
    made into Port, Muscat and Furmint white grapes made sweet, and Pinot Grigio and
    Gewürztraminer have pink-grey skins. Mastery's grape cluster draws each berry in it. */
-const GRAPE_PINK_SKINS=new Set(['Pinot Grigio','Gewürztraminer']);
+const GRAPE_PINK_SKINS=new Set(['Pinot Grigio','Gewürztraminer','Roditis']);
 function grapeSkin(grape){ const t=GRAPE_TYPES[grape]; return GRAPE_PINK_SKINS.has(grape)?'pink':t==='red'||t==='fortified'?'red':'white'; }
 
 /* A grape's own page (GrapeScreen): everything data/knowledge.json knows about it (profile,

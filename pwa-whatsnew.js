@@ -22,5 +22,10 @@ const WhatsNew = {
   },
   /* What the sheet lists: every item of the pending versions, newest version first. */
   items(){ return this.pending().reduce((a,e)=>a.concat(e.items.map(i=>({...i,v:e.v}))),[]); },
+  /* A big release shows a tour in place of the sheet (WhatsNewTour): the slides of the newest pending version that has
+     them. replay() is the installed version's (or the newest before it), for "See what's new" on Profile and ?tour=1. */
+  tour(){ const e=this.pending().find(x=>Array.isArray(x.tour)&&x.tour.length); return e?{v:e.v,slides:e.tour}:null; },
+  replay(){ const have=this.installed(); const e=this._data().find(x=>Array.isArray(x.tour)&&x.tour.length&&(!have||!AppUpdate.older(have,x.v))); return e?{v:e.v,slides:e.tour}:null; },
+  asked(){ try{ return /[?&]tour=1\b/.test(window.location.search); }catch(e){ return false; } },
   markSeen(){ const v=this.installed(); if(v) Store.set(this.KEY,v); },
 };

@@ -98,7 +98,7 @@ test('what the answers change: price fallbacks, spend on the scan result, Learn 
   // Experts get their Learn shelf without the beginner on-ramp first.
   await page.evaluate(() => localStorage.setItem('vinterest_gen_stubs', JSON.stringify([{ id: 'ev_x', archetypeId: 'region_rules', readTime: '3 min', title: 'The Rules Behind Rioja', subtitle: 'x', slots: { region: 'Rioja' } }])));
   await page.goto(`${BASE}/?demo=1#learn`);
-  await expect(page.locator('#root')).toContainText('The Rules Behind Rioja');
+  await expect(page.locator('#root')).toContainText('Crianza, Reserva, Gran Reserva: Who Waits Longest?');
   // The profile shows only what's used, each with what it changes.
   await page.goto(`${BASE}/?demo=1#account`);
   const root = page.locator('#root');
@@ -137,7 +137,7 @@ test('the first scan tells the bottle\'s story and shows what Vinterest will do 
   // The last card: the WineDNA meter, the first score, then on to the questions.
   await root.getByText('90', { exact: true }).click();
   await root.getByText('Save rating').click();
-  await expect(root).toContainText('Rated 90 · Outstanding');
+  await expect(root).toContainText('90OutstandingSaved to My Wines');
   await root.getByText('Continue', { exact: true }).click();
   await expect(root).toContainText('Minuty Prestige Rosé is saved in My Wines.');
   expect(await page.evaluate(() => WineHistory.getAll()[0].rating)).toBe(90);
@@ -148,7 +148,7 @@ test('the first scan tells the bottle\'s story and shows what Vinterest will do 
   await page.locator('#root svg').first().click();
   await expect(root).toContainText('Your first bottle');
   for (let i = 0; i < 12 && !(await root.getByText('9 / 9', { exact: true }).isVisible()); i++) await next();
-  await expect(root).toContainText('Rated 90 · Outstanding');
+  await expect(root).toContainText('90OutstandingSaved to My Wines');
   await expect(root).not.toContainText('How was it?');
   await root.getByText('Continue', { exact: true }).click();
   await expect(root).toContainText('What do you usually drink?');
@@ -206,7 +206,7 @@ test('the welcome previews are pictures of the sample user: described, not tappa
   expect(alts[2]).toContain('Steak tonight. What should I look for?');
   // Vinny's answer is Vinny's own, asked once for the sample user, not written for the slide.
   expect(await page.evaluate(() => _WELCOME_SAMPLE.slides.vinny[0].source)).toBe('vinny');
-  expect(alts[3]).toContain('From Rioja to Rhône Valley');
+  expect(alts[3]).toContain('on the Rhône Valley: "Add Black Pepper"');
   const inside = await previews.evaluateAll((els) => els.map((e) => ({ hidden: e.firstChild.getAttribute('aria-hidden'), inert: e.firstChild.hasAttribute('inert'), pe: getComputedStyle(e.firstChild).pointerEvents, text: e.innerText })));
   for (const p of inside) {
     expect(p).toMatchObject({ hidden: 'true', inert: true, pe: 'none' });

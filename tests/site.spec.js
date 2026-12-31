@@ -205,7 +205,7 @@ test.describe('desktop', () => {
       await expect(card).toContainText('I gravitate toward traditional Rioja', { timeout: 15000 });
       await page.waitForTimeout(1500);   // the demo's own tap on Short has landed
       await expect(card).toContainText('I gravitate toward traditional Rioja');
-      await expect(card).not.toContainText('Writing…');
+      await expect(card).not.toContainText('Writing what to say');
     }
   });
 
@@ -357,7 +357,7 @@ test.describe('desktop', () => {
       await expect(phone.locator('[role="slider"][aria-label="Rating"]')).toHaveAttribute('aria-valuenow', /^(90|91|92)$/, { timeout: 2500 });
     }).toPass({ timeout: 25000 });
     await jump(page, 'scan', 6);
-    await expect(phone).toContainText(/Rated 9[0-2]/, { timeout: 8000 });
+    await expect(phone.locator('[data-testid="rated-moment"]')).toContainText(/9[0-2]Outstanding/, { timeout: 8000 });
     // The three quick answers fill in as the caption plays.
     await expect(phone).toContainText('On your Buy again list', { timeout: 10000 });
     await expect(phone.locator('input[aria-label="What you paid"]')).toHaveValue('30', { timeout: 10000 });
@@ -371,7 +371,7 @@ test.describe('desktop', () => {
     await expect(phone).toContainText('How was it?', { timeout: 10000 });
     // A saved rating stays in that demo: the WineDNA demo still counts the sample user's own bottles.
     await jump(page, 'scan', 6);
-    await expect(phone).toContainText(/Rated 9[0-2]/, { timeout: 10000 });
+    await expect(phone.locator('[data-testid="rated-moment"]')).toContainText(/9[0-2]Outstanding/, { timeout: 10000 });
     await show(page, 'winedna');
     await expect(page.locator('#winedna .phone-app')).toContainText('12 bottles scanned');
   });
@@ -459,6 +459,41 @@ test.describe('desktop', () => {
     }
   });
 
+  test('Pro plays its six parts on the app\'s real screens', async ({ page }) => {
+    const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(BASE + '/');
+    await show(page, 'pro');
+    const phone = page.locator('#pro .phone-app');
+    await expect(phone.getByTestId('cellar-tonight')).toContainText('Open tonight');
+    await jump(page, 'pro', 1);
+    await expect(phone.getByTestId('dinner-result')).toContainText('lamb');
+    await jump(page, 'pro', 2);
+    await expect(phone.getByTestId('podglass-play')).toHaveAttribute('aria-label', 'Pause', { timeout: 10000 });   // running, muted
+    expect(await phone.locator('audio').evaluate((a) => a.muted)).toBe(true);
+    await jump(page, 'pro', 3);
+    await expect(phone.locator('[data-layer="course"]')).toContainText('Ribera del Duero');
+    await expect(phone.getByTestId('podglass-play')).toHaveAttribute('aria-label', 'Play');   // it stops when its part is left
+    // The exam starts afresh each time its part is chosen, though the app allows one try a day.
+    for (let i = 0; i < 2; i++) { await jump(page, 'pro', 4); await expect(phone.getByTestId('exam-question')).toBeVisible({ timeout: 15000 }); await jump(page, 'pro', 5); }
+    await expect(phone.getByTestId('exam-certificate')).toHaveCount(1);
+    await expect(phone.locator('[data-layer="month"]')).toContainText('Bottle of the month');
+    expect(errors).toEqual([]);
+  });
+
+  test('Free and Pro says what the app itself allows', async ({ page }) => {
+    await page.goto(BASE + '/');
+    await show(page, 'pro');
+    await expect(page.locator('#pro .phone-app > *')).toHaveCount(1);
+    const app = await page.evaluate(() => ({ scans: Entitlement.FREE_SCANS, shelf: Entitlement.FREE_SHELF, cellar: Cellar.FREE_WINES, grapes: FREE_GRAPE_CAP, regions: FREE_REGION_CAP, courses: Courses.countries().length }));
+    const free = (name) => page.locator('#plans tbody tr', { hasText: name }).locator('td').first();
+    await expect(free('Label scans')).toHaveText(`${app.scans} a month`);
+    await expect(free('Shop shelf scans')).toHaveText(`${app.shelf} a month`);
+    await expect(free('Your cellar')).toContainText(`${app.cellar} wines`);
+    expect(app.regions).toBe(app.grapes);
+    await expect(free('Grapes and regions')).toHaveText(`${app.grapes} of each`);
+    await expect(free('Country courses')).toContainText(`all ${app.courses}`);
+  });
+
   test('the demos never touch the visitor\'s storage or call out', async ({ page }) => {
     const calls = [];
     page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE || /claude|supabase/.test(u.pathname)) calls.push(r.url()); });
@@ -483,7 +518,7 @@ test.describe('desktop', () => {
 
 // Nothing in a demo section may be cut off, whatever the window: the text and the phone stay inside
 // the section, and the caption text stays clear of the header.
-const FITS = ['scan', 'learn-wine', 'winedna', 'vinny', 'learn', 'mastery', 'my-wines'];
+const FITS = ['scan', 'learn-wine', 'winedna', 'vinny', 'learn', 'mastery', 'my-wines', 'pro'];
 async function fits(page, id) {
   await show(page, id);
   await page.waitForTimeout(300);
@@ -960,5 +995,139 @@ test.describe('the sign-up Worker', () => {
     try { for (let i = 0; i < 8; i++) statuses.push((await handleBeta(post(good, { 'cf-connecting-ip': '4.4.4.4' }), env)).status); } finally { globalThis.fetch = realFetch; }
     expect(statuses.slice(0, 6)).toEqual([200, 200, 200, 200, 200, 200]);
     expect(statuses[7]).toBe(429);
+  });
+});
+
+// The ads' download-link form (/app-link/): first name and email, one email with the store links, and
+// requests older than 90 days deleted as the privacy notice says.
+test.describe('the download-link form', () => {
+  const post = (body, headers = {}) => new Request('https://vinterest.app/api/app-link', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://vinterest.app', ...headers }, body: JSON.stringify(body) });
+  const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SECRET_KEY: 'secret', RESEND_API_KEY: 're_test' };
+
+  test('saves the name and email, emails the store links once, and deletes old requests', async () => {
+    const { handleAppLink } = await load();
+    const realFetch = globalThis.fetch;
+    const calls = [];
+    let inserted = true;
+    globalThis.fetch = async (url, init) => {
+      calls.push({ url: String(url), init });
+      if (String(url).includes('supabase') && init.method === 'POST') return new Response(JSON.stringify(inserted ? [{ email: 'ada@example.com' }] : []), { status: 201 });
+      return new Response('{}', { status: 200 });
+    };
+    try {
+      let res = await handleAppLink(post({ first_name: ' Ada ', email: ' Ada@Example.COM ', source: { utm_source: 'TikTok', utm_campaign: 'match' } }, { 'cf-connecting-ip': '5.5.5.1' }), env);
+      expect(res.status).toBe(200);
+      const save = calls.find((c) => c.url.startsWith('https://x.supabase.co/rest/v1/app_link_requests?on_conflict=email') && c.init.method === 'POST');
+      expect(JSON.parse(save.init.body)).toEqual({ first_name: 'Ada', email: 'ada@example.com', utm_source: 'tiktok', utm_campaign: 'match' });
+      expect(save.init.headers.prefer).toContain('ignore-duplicates');
+      const del = calls.find((c) => c.init.method === 'DELETE');
+      expect(del.url).toMatch(/app_link_requests\?created_at=lt\./);
+      const mail = JSON.parse(calls.find((c) => c.url === 'https://api.resend.com/emails').init.body);
+      expect(mail.to).toEqual(['ada@example.com']);
+      expect(mail.subject).toBe('Your Vinterest download link');
+      for (const link of ['https://apps.apple.com/app/id6819741453', 'https://play.google.com/store/apps/details?id=app.vinterest']) { expect(mail.text).toContain(link); expect(mail.html).toContain(link); }
+      // Asking again with the same address sends nothing more.
+      calls.length = 0; inserted = false;
+      res = await handleAppLink(post({ first_name: 'Ada', email: 'ada@example.com' }, { 'cf-connecting-ip': '5.5.5.2' }), env);
+      expect(res.status).toBe(200);
+      expect(calls.some((c) => c.url.includes('resend'))).toBe(false);
+      // A missing name or a bad address is refused before anything is saved.
+      calls.length = 0;
+      expect((await handleAppLink(post({ first_name: '', email: 'a@b.co' }, { 'cf-connecting-ip': '5.5.5.3' }), env)).status).toBe(400);
+      expect((await handleAppLink(post({ first_name: 'Ada', email: 'nope' }, { 'cf-connecting-ip': '5.5.5.4' }), env)).status).toBe(400);
+      expect(calls).toHaveLength(0);
+    } finally { globalThis.fetch = realFetch; }
+  });
+
+  test('the page sends the form and shows the store buttons, is kept out of search, and isn\'t linked from the site', async ({ page }) => {
+    const sent = [];
+    await page.route('**/api/app-link', (r) => { sent.push(JSON.parse(r.request().postData())); r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
+    await page.goto(`${BASE}/app-link/?utm_source=tiktok&utm_campaign=learn`);
+    expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
+    await expect(page.locator('a[href="/privacy/"]')).toBeVisible();
+    await page.fill('#first', 'Ada');
+    await page.fill('#email', 'ada@example.com');
+    await page.click('#go');
+    await expect(page.getByText('Check your inbox')).toBeVisible();
+    await expect(page.locator('.stores a').first()).toHaveAttribute('href', /apps\.apple\.com/);
+    expect(sent[0]).toMatchObject({ first_name: 'Ada', email: 'ada@example.com', source: { utm_source: 'tiktok', utm_campaign: 'learn' } });
+    await page.goto(`${BASE}/`);
+    expect(await page.locator('a[href*="app-link"]').count()).toBe(0);
+    expect(await (await page.request.get(`${BASE}/sitemap.xml`)).text()).not.toContain('app-link');
+  });
+});
+
+test.describe('The Santa tracker (/santa/)', () => {
+  const open = async (page, at) => {
+    await page.clock.setFixedTime(new Date(at));
+    await page.goto(`${BASE}/santa/`);
+  };
+  const ask = async (page, name, city) => {
+    await page.getByLabel("Child's name").fill(name);
+    await page.getByLabel('City or town').fill(city);
+    await page.getByRole('option').first().click();
+  };
+
+  test('says where Santa is and when he lands in a city, keeps the name on the device, and calls nobody else', async ({ page }) => {
+    const errors = [], away = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (r) => { if (/^http/.test(r.url()) && (new URL(r.url()).origin !== BASE || /Mia/.test(r.url() + (r.postData() || '')))) away.push(r.url()); });
+    await open(page, '2026-12-24T12:40:00Z');
+    await expect(page.locator('#now')).toHaveText('Santa is flying to Sydney');
+    await ask(page, 'Mia', 'london');
+    await expect(page.locator('#who')).toHaveText('Santa gets to Mia in London, United Kingdom at');
+    await expect(page.locator('#when')).toHaveText('12:00 am');
+    await expect(page.locator('#left')).toContainText('Be asleep by then, Mia!');
+    await page.reload();
+    await expect(page.locator('#left')).toContainText('Mia');
+    expect(errors).toEqual([]);
+    expect(away).toEqual([]);
+  });
+
+  test('shows the route to the child: how many stops first, and a way back to following him', async ({ page }) => {
+    await open(page, '2026-12-24T12:40:00Z');
+    await ask(page, 'Mia', 'brisbane');
+    await expect(page.locator('#hops')).toHaveText('3 stops to make before he gets to Mia.');
+    await expect(page.locator('#zoom')).toHaveText('Follow Santa');
+    await page.locator('#zoom').click();
+    await expect(page.locator('#zoom')).toHaveText('Show the route');
+    await page.getByRole('button', { name: 'Change' }).click();
+    await ask(page, 'Mia', 'sydney');
+    await expect(page.locator('#hops')).toHaveText("Mia, you're next!");
+  });
+
+  test('uses the name throughout, answers a tap, and keeps the bedtime list', async ({ page }) => {
+    await open(page, '2026-12-24T12:40:00Z');
+    await page.getByLabel("Child's name").fill('Mia');
+    await expect(page.locator('#ask-h')).toHaveText("When will Santa get to Mia's house?");
+    await ask(page, 'Mia', 'brisbane');
+    await expect(page.locator('#now')).toHaveText('Mia, Santa is flying to Sydney');
+    await page.locator('#zoom').click();
+    await page.waitForTimeout(1500);
+    const box = await page.locator('#art').boundingBox();
+    await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.25);
+    await expect(page.locator('#say')).toHaveText('Hello, Mia!');
+    await page.getByRole('button', { name: 'Get ready' }).click();
+    await expect(page.locator('#ready-h')).toHaveText('Is Mia ready for Santa?');
+    await page.getByRole('button', { name: 'Brush your teeth' }).click();
+    await expect(page.locator('#ready-p')).toHaveText('5 things to go, Mia.');
+    await page.reload();
+    await page.getByRole('button', { name: 'Get ready' }).click();
+    await expect(page.getByRole('button', { name: 'Brush your teeth' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('says he has been once he has, and what to do about a town it does not know', async ({ page }) => {
+    await open(page, '2026-12-25T06:00:00Z');
+    await page.getByLabel('City or town').fill('zzzz');
+    await expect(page.locator('#list')).toContainText("Can't find that one");
+    await ask(page, 'Mia', 'sydney');
+    await expect(page.locator('#when')).toHaveText('Presents delivered!');
+  });
+
+  test('the parents\' link goes to /get', async ({ page }) => {
+    await open(page, '2026-12-24T12:40:00Z');
+    await expect(page.locator('#top')).toContainText('For parents wrapping presents late at night');
+    await expect(page.locator('#top')).toContainText('wine app, 18+');
+    await expect(page.locator('#top a')).toHaveAttribute('href', '/get');
   });
 });

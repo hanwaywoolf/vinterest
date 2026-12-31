@@ -1,0 +1,12 @@
+{
+  "slug": "904",
+  "rating": 93,
+  "wine": { "name": "Gran Reserva 904", "confidence": "high", "alternative": "", "producer": "La Rioja Alta", "vintage": 2015,
+    "region": "Rioja", "sub_region": "Rioja Alta", "country": "Spain", "type": "red",
+    "grapes": ["Tempranillo", "Graciano"], "grape_shares": { "Tempranillo": 90, "Graciano": 10 }, "blend": true, "grapes_basis": "known",
+    "body": 0.72, "tannins": 0.6, "acidity": 0.66, "sweetness": 0.04, "texture": null, "effervescence": null, "abv": 14,
+    "tasting_notes": ["dried cherry", "tobacco", "vanilla", "leather"], "food_pairings": ["Roast lamb", "Game", "Aged Manchego"],
+    "price_usd": 75, "description": "La Rioja Alta's Gran Reserva 904, about four years in American oak." },
+  "gen": { "fact": "The 904 is named for 1904, the year La Rioja Alta merged with Bodegas Ardanza.",
+    "talk": ["La Rioja Alta makes its own American oak barrels, and the 904 spends about four years in them before it's bottled."] }
+}

@@ -64,7 +64,7 @@ terms: commission rate, cookie length, and whether they allow app traffic and de
 When a shop approves you, its **advertiser ID** (the "mid") is on its programme page. Check it
 matches that shop's `awinMid` and set `"joined": true`. Links go through Awin only for shops with
 `joined`: an Awin link to a shop that hasn't approved you can land on Awin's error page instead
-of the shop. Approved so far: Winebuyers (publisher ID 3114171 is set). Winebuyers' search is switched on, so "Find it for me" in the UK goes to its search through Awin.
+of the shop. Approved so far: Winebuyers and 8wines (106707; its search address hasn't been checked yet, so it's left blank and "Find it for me" stays with Winebuyers) (publisher ID 3114171 is set). Winebuyers' search is switched on, so "Find it for me" in the UK goes to its search through Awin.
 
 ## 3. Check the shop's search link, then switch it on
 
@@ -121,7 +121,7 @@ one of those means a second link format in `Shops.link` (`pwa-regional.js`).
 
 A shop that publishes a product feed on Awin (Toolbox → Create-a-Feed) lets the Shop tab show the
 very bottle: its photo, vintage and price, and "Buy at <shop>" straight to its page (through `/go`,
-placement `buy`, with the Awin tracking). Winebuyers' feed is on.
+placement `buy`, with the Awin tracking). Winebuyers' and 8wines' feeds are on (8wines' once its secret `AWIN_FEED_8WINES` is in). `/shop-match` asks every switched-on partner with a feed for the country and shows one: the one with the scanned vintage, then the lower price a bottle; never who pays more.
 
 1. In Create-a-Feed, pick the shop under an advertiser-based feed (its "AWIN CSV" datafeed), then
    CSV, comma, gzip, with "Include Adult Content" ticked (alcohol is adult content). Copy the

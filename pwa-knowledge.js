@@ -368,6 +368,8 @@ const Milestones = {
     Store.setJSON(this.KEY,s);
     return first?[]:fresh;
   },
+  /* One earned outside Mastery (an exam passed), kept the same way. */
+  earn(m,now=Date.now()){ const s=this.seen()||{}; if(s[m.id]) return false; s[m.id]={at:now,title:m.title,icon:m.icon}; Store.setJSON(this.KEY,s); return true; },
   /* What they've reached, newest first, with when (0: before milestones were kept). */
   list(){
     const s=this.seen()||{};

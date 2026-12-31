@@ -2,9 +2,9 @@
  "venue": "Thistle & Rye",
  "agency": "Copperline Wine Agency",
  "counts": {
-  "openings": 21,
-  "answered": 19,
-  "fits": 23,
+  "openings": 20,
+  "answered": 18,
+  "fits": 22,
   "ruled": 11,
   "listings": 47,
   "short": 8
@@ -85,7 +85,6 @@
   "Prosecco is the only sparkling by the glass",
   "3 desserts, one sweet pour",
   "Barolo starts at $210",
-  "Domaine Gilles Morand Sancerre 2019 is past its best",
   "Italian list, no red from Sicily",
   "Italian list, no white from Abruzzo",
   "French list, no red from Languedoc-Roussillon",
@@ -213,12 +212,12 @@
  "kpis": [
   [
    "Openings",
-   "19 of 21",
+   "18 of 20",
    "found on their list and menu that we can answer"
   ],
   [
    "Bottles that fit",
-   "23",
+   "22",
    "of 47 listings; 11 can't go on this list"
   ],
   [

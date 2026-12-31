@@ -1,0 +1,12 @@
+You are a Master of Wine checking quiz questions before they are published. For each numbered question below, answer it yourself from your own knowledge, then judge it. You are not told which option the writer meant.
+
+For each question return:
+- "pick": the zero-based index of the option you are confident is right, or -1 if you are not sure or none is right.
+- "sound": true only if ALL of these hold: exactly one option is right and no other could be defended by an expert; the fact tested is well established and not something that changes over time; the wrong options are real and plausible; nothing in the wording gives the answer away; the explanation given ("why") is accurate.
+- "note": a few words on what is wrong when "sound" is false, else "".
+
+Be strict: when in doubt, "sound" is false.
+
+{{questions}}
+
+Return ONLY valid JSON, no markdown: [{"n":1,"pick":0,"sound":true,"note":""}, ...] with one entry per question, in order.

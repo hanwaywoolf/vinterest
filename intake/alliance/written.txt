@@ -1,0 +1,1071 @@
+# Ours, per wine of the price list: heading|name as printed|producer|type|region|place|grapes|body|acid|tannin|sweet (1-5, estimates)|flavours
+ABEL MENDOZA|Blanco 5 Varietals|Abel Mendoza|white|Rioja||Viura, Malvasia, Garnacha Blanca, Tempranillo Blanco, Torrontés|3|3|1|1|white peach, citrus, herbs, almond
+ABEL MENDOZA|Chardonnay|Castillo de Enériz|white|Navarra||Chardonnay|3|3|1|1|apple, citrus, melon, vanilla
+ABEL MENDOZA|Garnacha Blanca|Abel Mendoza|white|Rioja||Garnacha Blanca|3|3|1|1|pear, herbs, white flowers, fennel
+ABEL MENDOZA|Garnacha Rosé|Castillo de Enériz|rosé|Navarra||Garnacha|2|3|1|1|strawberry, raspberry, watermelon, citrus
+ABEL MENDOZA|Graciano Grano a Grano|Abel Mendoza|red|Rioja||Graciano|4|4|4|1|blackberry, violet, spice, mineral
+ABEL MENDOZA|Jarrarte Blanco|Abel Mendoza|white|Rioja||Viura, Malvasia, Garnacha Blanca|3|3|1|1|peach, citrus, white flowers, almond
+ABEL MENDOZA|Jarrarte Tinto Joven|Abel Mendoza|red|Rioja||Tempranillo|3|3|3|1|red cherry, plum, violet, spice
+ABEL MENDOZA|Jarrarte Tinto Oak Aged|Abel Mendoza|red|Rioja||Tempranillo|4|3|3|1|black cherry, vanilla, plum, spice
+ABEL MENDOZA|Malvasia|Abel Mendoza|white|Rioja||Malvasia|3|3|1|1|apricot, citrus, herbs, almond
+ABEL MENDOZA|Reserva|Castillo de Enériz|red|Navarra||Tempranillo, Cabernet Sauvignon, Merlot|4|3|4|1|blackberry, vanilla, cedar, spice
+ABEL MENDOZA|Selección Personal|Abel Mendoza|red|Rioja||Tempranillo, Graciano, Garnacha, Mazuelo|4|3|4|1|black cherry, plum, vanilla, cocoa
+ABEL MENDOZA|Suelos Oak Aged|Abel Mendoza|red|Rioja||Tempranillo|4|3|4|1|blackberry, vanilla, tobacco, spice
+ABEL MENDOZA|Tempranillo Blanco|Abel Mendoza|white|Rioja||Tempranillo Blanco|3|3|1|1|white peach, tropical fruit, citrus, herbs
+ABEL MENDOZA|Tempranillo Grano a Grano|Abel Mendoza|red|Rioja||Tempranillo|4|3|4|1|black plum, blackberry, vanilla, leather
+ABEL MENDOZA|Viura|Abel Mendoza|white|Rioja||Viura|3|3|1|1|apple, citrus, white flowers, almond
+ADEGA DE REDONDO|Porta da Ravessa Branco Reserva, DOC|Adega de Redondo|white|Alentejo|Redondo|Antão Vaz, Arinto, Roupeiro|3|3|1|1|tropical fruit, citrus, peach, herbs
+ADEGA DE REDONDO|Porta da Ravessa Tinto Reserva|Adega de Redondo|red|Alentejo|Redondo|Aragonez, Trincadeira, Alicante Bouschet|4|3|4|1|blackberry, plum, vanilla, spice
+ADEGA DE REDONDO|Porta da Ravessa Tinto, DOC|Adega de Redondo|red|Alentejo|Redondo|Aragonez, Trincadeira, Alicante Bouschet|3|3|3|1|black cherry, plum, spice, cocoa
+ADEGA DE REDONDO|Terras Lusas Branco, Vinho Regional Alentejano|Adega de Redondo|white|Alentejo||Antão Vaz, Roupeiro, Arinto|2|3|1|1|citrus, peach, melon, white flowers
+ADEGA DE REDONDO|Terras Lusas Rosé, Vinho Regional Alentejano|Adega de Redondo|rosé|Alentejo||Aragonez, Syrah|2|3|1|1|strawberry, raspberry, cherry, citrus
+ADEGA DE REDONDO|Terras Lusas Tinto, Vinho Regional Alentejano|Adega de Redondo|red|Alentejo||Aragonez, Trincadeira, Syrah|3|3|3|1|red cherry, plum, spice, pepper
+ADEGA PONTE DA BOGA|Albariño|Adega Ponte da Boga|white|Galicia|Ribeira Sacra|Albariño|3|4|1|1|peach, citrus, saline, white flowers
+ADEGA PONTE DA BOGA|Godello|Adega Ponte da Boga|white|Galicia|Ribeira Sacra|Godello|3|4|1|1|pear, citrus, fennel, mineral
+ADEGA PONTE DA BOGA|Mencía|Adega Ponte da Boga|red|Galicia|Ribeira Sacra|Mencía|3|4|3|1|red cherry, raspberry, violet, pepper
+ADEGA PONTE DA BOGA|Pizarras Y Esquistos|Adega Ponte da Boga|red|Galicia|Ribeira Sacra|Mencía, Garnacha, Merenzao|4|4|3|1|blackberry, graphite, violet, mineral
+AI GALERA|Mistico|Ai Galera|white|Alentejo||Arinto, Antão Vaz|2|4|1|1|citrus, green apple, mineral, floral
+AI GALERA|Poetico|Ai Galera|red|Alentejo||Aragonez, Trincadeira|3|3|3|1|red berries, plum, spice, herbs
+ALEMANY I CORRIÓ|Cargol Treu Vi|Alemany i Corrió|white|Catalonia|Penedès|Xarel·lo|3|4|1|1|citrus, apple, herbs, saline
+ALEMANY I CORRIÓ|Pas Curtei|Alemany i Corrió|red|Catalonia|Penedès|Sumoll, Cabernet Sauvignon, Merlot|4|3|4|1|black cherry, plum, spice, cedar
+ALEMANY I CORRIÓ|Principia Mathematica|Alemany i Corrió|white|Catalonia|Penedès|Xarel·lo|3|4|1|1|lemon, white peach, fennel, mineral
+ALEMANY I CORRIÓ|Sot Lefriec|Alemany i Corrió|red|Catalonia|Penedès|Sumoll, Garnacha, Merlot|4|3|4|1|dark plum, blackberry, spice, balsamic
+ALOE TREE|Chenin Blanc|Aloe Tree|white|Western Cape||Chenin Blanc|3|3|1|1|guava, pear, citrus, honeysuckle
+ALOE TREE|Shiraz|Aloe Tree|red|Western Cape||Shiraz|3|3|3|1|blackberry, plum, pepper, spice
+ANTOINE SANZAY|Saumur Blanc, Les Essarts|Antoine Sanzay|white|Loire Valley|Saumur|Chenin Blanc|3|4|1|1|quince, apple, citrus, chalk
+ANTOINE SANZAY|Saumur Blanc, Les Salles Martin|Antoine Sanzay|white|Loire Valley|Saumur|Chenin Blanc|3|4|1|1|ripe pear, quince, honey, mineral
+ANTOINE SANZAY|Saumur Champigny Rouge, La Paterne|Antoine Sanzay|red|Loire Valley|Saumur-Champigny|Cabernet Franc|3|4|3|1|raspberry, blackcurrant, pepper, graphite
+ANTOINE SANZAY|Saumur Champigny Rouge, Les Poyeux|Antoine Sanzay|red|Loire Valley|Saumur-Champigny|Cabernet Franc|3|4|3|1|red cherry, blackcurrant, pencil lead, violet
+ARTELIUM|Chardonnay|Artelium|white|England|Sussex|Chardonnay|3|4|1|1|apple, citrus, hazelnut, cream
+ARTELIUM|Curators Cuvée|Artelium|sparkling|England|Sussex|Chardonnay, Pinot Noir, Pinot Meunier|3|5|1|2|green apple, brioche, citrus, toast
+ARTELIUM|Makers Rosé|Artelium|sparkling|England|Sussex|Pinot Noir, Chardonnay, Pinot Meunier|3|5|1|2|strawberry, raspberry, citrus, brioche
+ARTELIUM|Pinot Gris|Artelium|white|England|Sussex|Pinot Gris|3|3|1|2|pear, peach, apple, spice
+ARTELIUM|Pinot Noir|Artelium|red|England|Sussex|Pinot Noir|2|4|2|1|red cherry, raspberry, earth, spice
+ARTELIUM|Pinot Noir, Reserve|Artelium|red|England|Sussex|Pinot Noir|3|4|2|1|cherry, raspberry, oak, forest floor
+AUGUST KESSELER|Assmannshäusen Pinot Noir VDP Ortswein|August Kesseler|red|Rheingau|Assmannshausen|Pinot Noir|3|3|2|1|cherry, raspberry, spice, earth
+AUGUST KESSELER|Riesling, Lorcher Schlossberg VDP Erste Lage|August Kesseler|white|Rheingau|Lorch|Riesling|3|5|1|2|lime, peach, slate, apple
+AUGUST KESSELER|Riesling, Rüdesheim Trocken VDP Ortswein|August Kesseler|white|Rheingau|Rüdesheim|Riesling|3|5|1|2|lime, green apple, peach, slate
+AUGUST KESSELER|The Daily August Pinot Noir VDP Gutswein|August Kesseler|red|Rheingau||Pinot Noir|2|3|2|1|red cherry, strawberry, spice, earth
+AUGUST KESSELER|The Daily August Riesling VDP Gutswein|August Kesseler|white|Rheingau||Riesling|2|4|1|2|lime, green apple, peach, mineral
+AZIENDA AGRICOLA MONTEZOVO|Amarone Della Valpolicella|Montezovo|red|Veneto|Amarone della Valpolicella|Corvina, Corvinone, Rondinella|5|3|4|2|dried cherry, raisin, chocolate, spice
+AZIENDA AGRICOLA MONTEZOVO|Montebaldo Bardolino, DOC|Montezovo|red|Veneto|Bardolino|Corvina, Rondinella, Molinara|2|3|2|1|cherry, strawberry, white pepper, herbs
+AZIENDA AGRICOLA MONTEZOVO|Soave, DOC|Montezovo|white|Veneto|Soave|Garganega|2|3|1|1|almond, pear, citrus, white flowers
+AZIENDA AGRICOLA MONTEZOVO|Valpolicella, DOC|Montezovo|red|Veneto|Valpolicella|Corvina, Corvinone, Rondinella|3|3|2|1|cherry, plum, spice, herbs
+BABALÙ|Bianco, Vino d’Italia|Babalù|white|Italy||Trebbiano, Garganega|2|3|1|1|citrus, apple, white flowers, almond
+BABALÙ|Rosso, Vino d’Italia|Babalù|red|Italy||Sangiovese, Merlot|3|3|3|1|cherry, plum, spice, herbs
+BAGLIO GIBELLINA|Frappato, IGT|Baglio Gibellina|red|Sicily||Frappato|2|3|2|1|strawberry, red cherry, pomegranate, pepper
+BAGLIO GIBELLINA|Miraggio Sicilia Riserva, DOC|Baglio Gibellina|red|Sicily||Nero d'Avola, Syrah|4|3|4|1|black cherry, plum, spice, vanilla
+BAGLIO GIBELLINA|Sogno del Sud Grillo, IGT|Baglio Gibellina|white|Sicily||Grillo|3|4|1|1|citrus, peach, herbs, saline
+BAGLIO GIBELLINA|Sogno del Sud Merlot, DOC|Baglio Gibellina|red|Sicily||Merlot|3|3|3|1|plum, blackberry, cocoa, spice
+BAGLIO GIBELLINA|Sogno del Sud Nero d’Avola, DOC|Baglio Gibellina|red|Sicily||Nero d'Avola|3|3|3|1|black cherry, plum, spice, pepper
+BAGLIO GIBELLINA|U. Passimiento Bianco, DOC|Baglio Gibellina|white|Sicily||Grillo, Catarratto|3|3|1|1|citrus, peach, herbs, almond
+BAGLIO GIBELLINA|U. Passimiento, DOC|Baglio Gibellina|red|Sicily||Nero d'Avola, Merlot|4|3|3|2|ripe plum, black cherry, vanilla, spice
+BELLA MODELLA|Prosecco DOC, Spumante|Bella Modella|sparkling|Veneto|Prosecco|Glera|2|4|1|2|green apple, pear, citrus, white flowers
+BEPPE MORCHETTA|Bianco|Beppe Morchetta|white|Italy||Trebbiano, Garganega|2|3|1|1|citrus, apple, white flowers, almond
+BEPPE MORCHETTA|Rosso|Beppe Morchetta|red|Italy||Sangiovese, Montepulciano|3|3|3|1|cherry, plum, spice, herbs
+BEPPE MORCHETTA|Vino Spumante|Beppe Morchetta|sparkling|Italy||Glera|2|4|1|2|apple, pear, citrus, white flowers
+BIB)|DOC Barbera, Le Tane|Le Tane|red|Piedmont||Barbera|3|4|2|1|cherry, plum, violet, spice
+BIB)|DOC Barbera, Le Tane (5L BIB)|Le Tane|red|Piedmont||Barbera|3|4|2|1|cherry, plum, violet, spice
+BODEGA CUATRO RAYAS|Longverdejo, Gran Vino de Rueda|Cuatro Rayas|white|Rueda||Verdejo|3|4|1|1|citrus, fennel, peach, herbs
+BODEGA CUATRO RAYAS|Vendimia Nocturna Sauvignon Blanc|Cuatro Rayas|white|Rueda||Sauvignon Blanc|3|4|1|1|grapefruit, passion fruit, herbs, citrus
+BODEGA CUATRO RAYAS|Viñedos Centenarios Verdejo|Cuatro Rayas|white|Rueda||Verdejo|3|4|1|1|peach, citrus, fennel, almond
+BODEGAS ALCEÑO|El Blanco de Lela del Mar|Bodegas Alceño|white|Jumilla||Sauvignon Blanc, Macabeo|2|4|1|1|citrus, green apple, herbs, white flowers
+BODEGAS ALCEÑO|El Tinto de Lela del Mar|Bodegas Alceño|red|Jumilla||Monastrell, Syrah|3|3|3|1|black cherry, plum, spice, herbs
+BODEGAS ALCEÑO|Ribera Del Segura, Sauvignon Blanc|Bodegas Alceño|white|Murcia|Ribera del Segura|Sauvignon Blanc|2|4|1|1|grapefruit, passion fruit, citrus, herbs
+BODEGAS ALTO MONCAYO|Baramblanc|Alto Moncayo|white|Campo de Borja||Garnacha Blanca|3|3|1|1|white peach, pear, herbs, mineral
+BODEGAS ALTO MONCAYO|Barambán|Alto Moncayo|red|Campo de Borja||Garnacha|5|3|4|1|black cherry, plum, vanilla, spice
+BODEGAS ALTO MONCAYO|Veratón|Alto Moncayo|red|Campo de Borja||Garnacha|5|3|4|1|blackberry, black cherry, cocoa, spice
+BODEGAS ALTOLANDON|Con Altura Pét-Nat|Bodegas Altolandon|sparkling|Manchuela||Chardonnay|2|4|1|2|apple, citrus, yeast, white flowers
+BODEGAS ALTOLANDON|Doña Leo|Bodegas Altolandon|white|Manchuela||Chardonnay, Sauvignon Blanc|3|3|1|1|citrus, peach, tropical fruit, herbs
+BODEGAS ALTOLANDON|Dulce Enero Ice Wine|Bodegas Altolandon|sweet|Manchuela||Chardonnay|4|4|1|5|honey, apricot, peach, citrus
+BODEGAS ALTOLANDON|Enblanco de Altolandon|Bodegas Altolandon|white|Manchuela||Chardonnay, Sauvignon Blanc|3|3|1|1|citrus, peach, apple, herbs
+BODEGAS ALTOLANDON|Mil Historias Bobal|Bodegas Altolandon|red|Manchuela||Bobal|3|4|3|1|black cherry, plum, violet, spice
+BODEGAS ALTOLANDON|Mil Historias Malbec|Bodegas Altolandon|red|Manchuela||Malbec|4|3|3|1|blackberry, plum, violet, spice
+BODEGAS AMAREN|60 Tempranillo|Bodegas Amaren|red|Rioja|Rioja Alavesa|Tempranillo|4|3|4|1|black cherry, plum, vanilla, spice
+BODEGAS AMAREN|Blanco|Bodegas Amaren|white|Rioja|Rioja Alavesa|Viura, Malvasia|3|3|1|1|citrus, apple, white flowers, almond
+BODEGAS AMAREN|Blanco Barrel Fermented|Bodegas Amaren|white|Rioja|Rioja Alavesa|Viura, Malvasia, Garnacha Blanca|3|3|1|1|peach, vanilla, citrus, toast
+BODEGAS AMAREN|Carraquintana|Bodegas Amaren|red|Rioja|Rioja Alavesa|Tempranillo|4|3|4|1|blackberry, vanilla, cedar, spice
+BODEGAS AMAREN|El Cristo De Samaniego|Bodegas Amaren|red|Rioja|Rioja Alavesa|Tempranillo|4|3|4|1|black cherry, plum, vanilla, cocoa
+BODEGAS AMAREN|Malvasia|Bodegas Amaren|white|Rioja|Rioja Alavesa|Malvasia|3|3|1|1|apricot, citrus, herbs, almond
+BODEGAS AMAREN|Selección de Viñedos|Bodegas Amaren|red|Rioja|Rioja Alavesa|Tempranillo, Graciano|4|3|4|1|blackberry, plum, vanilla, tobacco
+BODEGAS AMAREN|Tempranillo Reserva|Bodegas Amaren|red|Rioja|Rioja Alavesa|Tempranillo|4|3|4|1|plum, vanilla, leather, spice
+BODEGAS AMAREN|Ángeles de Amaren|Bodegas Amaren|red|Rioja|Rioja Alavesa|Tempranillo, Graciano|5|3|4|1|blackberry, black cherry, cocoa, spice
+BODEGAS ANGOSTO|La Tribuna|Bodegas Angosto|red|Valencia||Garnacha, Tempranillo, Monastrell|4|3|3|1|black cherry, plum, spice, herbs
+BODEGAS ANTÍDOTO|Antídoto|Bodegas Antídoto|red|Ribera del Duero||Tempranillo|4|3|4|1|black cherry, plum, mineral, spice
+BODEGAS BARBADILLO|Patinegro|Bodegas Barbadillo|white|Andalucía|Cádiz|Palomino|2|3|1|1|citrus, apple, saline, herbs
+BODEGAS BARBADILLO|Sábalo|Bodegas Barbadillo|white|Andalucía|Cádiz|Palomino|2|3|1|1|citrus, apple, saline, white flowers
+BODEGAS BERNABELEVA|Camino De Navaherreros Blanco|Bodegas Bernabeleva|white|Madrid|Vinos de Madrid|Albillo, Garnacha Blanca|3|3|1|1|peach, citrus, white flowers, herbs
+BODEGAS BERNABELEVA|Camino de Navaherreros Tinto|Bodegas Bernabeleva|red|Madrid|Vinos de Madrid|Garnacha|4|3|3|1|red cherry, plum, spice, herbs
+BODEGAS BERNABELEVA|Manchomuelas Vino de parcela|Bodegas Bernabeleva|red|Madrid|Vinos de Madrid|Garnacha|3|4|3|1|red cherry, raspberry, mineral, herbs
+BODEGAS BERNABELEVA|Navaherreros Blanco de Bernabeleva|Bodegas Bernabeleva|white|Madrid|Vinos de Madrid|Albillo|3|4|1|1|peach, citrus, mineral, almond
+BODEGAS BERNABELEVA|Navaherreros Garnacha de Bernabeleva|Bodegas Bernabeleva|red|Madrid|Vinos de Madrid|Garnacha|4|3|3|1|cherry, plum, spice, herbs
+BODEGAS CONTRERAS RUIZ|Clavellina Rosado|Bodegas Contreras Ruiz|rosé|Andalucía|Condado de Huelva|Tempranillo, Syrah|2|3|1|1|strawberry, raspberry, citrus, floral
+BODEGAS CONTRERAS RUIZ|Viña Barradero Blanco|Bodegas Contreras Ruiz|white|Andalucía|Condado de Huelva|Zalema|2|3|1|1|citrus, apple, herbs, saline
+BODEGAS DOMINIO DE CAIR|Cair Cuvée|Dominio de Cair|red|Ribera del Duero||Tempranillo|4|3|4|1|black cherry, plum, vanilla, spice
+BODEGAS DOMINIO DE CAIR|Cair Seleccion de la Aquilera|Dominio de Cair|red|Ribera del Duero||Tempranillo|4|3|4|1|blackberry, plum, cedar, spice
+BODEGAS DOMINIO DE CAIR|Tierras de Cair|Dominio de Cair|red|Ribera del Duero||Tempranillo|4|3|3|1|black cherry, plum, vanilla, spice
+BODEGAS EMILIO MORO|El Zarzal|Emilio Moro|red|Bierzo||Mencía|3|4|3|1|red cherry, violet, spice, mineral
+BODEGAS EMILIO MORO|Emilio Moro|Emilio Moro|red|Ribera del Duero||Tempranillo|4|3|4|1|black cherry, plum, vanilla, spice
+BODEGAS EMILIO MORO|Finca Resalso|Emilio Moro|red|Ribera del Duero||Tempranillo|4|3|3|1|black cherry, plum, spice, cocoa
+BODEGAS EMILIO MORO|La Revelía|Emilio Moro|white|Bierzo||Godello|3|4|1|1|pear, citrus, mineral, fennel
+BODEGAS EMILIO MORO|Malleolus|Emilio Moro|red|Ribera del Duero||Tempranillo|5|3|5|1|blackberry, cassis, cedar, graphite
+BODEGAS EMILIO MORO|Malleolus de Sanchomartin|Emilio Moro|red|Ribera del Duero||Tempranillo|5|3|5|1|blackberry, cassis, cocoa, mineral
+BODEGAS EMILIO MORO|Malleolus de Valderramiro|Emilio Moro|red|Ribera del Duero||Tempranillo|5|3|5|1|black plum, blackberry, spice, graphite
+BODEGAS EMILIO MORO|Polvorete|Emilio Moro|red|Bierzo||Mencía|3|4|3|1|cherry, raspberry, violet, mineral
+BODEGAS GRATIAS|Arroba|Bodegas Gratias|white|Manchuela||Albillo, Macabeo|2|4|1|1|citrus, apple, herbs, mineral
+BODEGAS GRATIAS|Got|Bodegas Gratias|red|Manchuela||Garnacha, Bobal|4|3|3|1|red cherry, plum, spice, herbs
+BODEGAS GRATIAS|Sol|Bodegas Gratias|white|Manchuela||Albillo, Macabeo|3|3|1|1|peach, citrus, white flowers, almond
+BODEGAS GRATIAS|Soy Arenas|Bodegas Gratias|red|Manchuela||Garnacha, Bobal|4|3|4|1|black cherry, plum, spice, mineral
+BODEGAS GRATIAS|Vino Ancestral Blanco|Bodegas Gratias|sparkling|Manchuela||Albillo, Macabeo|2|4|1|1|apple, citrus, yeast, white flowers
+BODEGAS GRATIAS|Vino Ancestral Rosado|Bodegas Gratias|sparkling|Manchuela||Bobal, Garnacha|2|4|1|1|strawberry, raspberry, citrus, yeast
+BODEGAS GRATIAS|¿y tu de quién eres?|Bodegas Gratias|white|Manchuela||Albillo, Macabeo|2|4|1|1|citrus, apple, herbs, mineral
+BODEGAS GUTIÉRREZ COLOSIA|Amontillado|Gutiérrez Colosía|fortified|Andalucía|Jerez|Palomino|4|3|1|1|hazelnut, dried orange peel, caramel, saline
+BODEGAS GUTIÉRREZ COLOSIA|Fino|Gutiérrez Colosía|fortified|Andalucía|Jerez|Palomino|3|4|1|1|almond, saline, green apple, yeast
+BODEGAS GUTIÉRREZ COLOSIA|Oloroso|Gutiérrez Colosía|fortified|Andalucía|Jerez|Palomino|4|3|1|1|walnut, dried fig, caramel, tobacco
+BODEGAS GUTIÉRREZ COLOSIA|Pedro Ximenez|Gutiérrez Colosía|fortified|Andalucía|Jerez|Pedro Ximénez|5|2|1|5|raisin, fig, molasses, chocolate
+BODEGAS GUTIÉRREZ COLOSIA|Pedro Ximénez|Gutiérrez Colosía|fortified|Andalucía|Jerez|Pedro Ximénez|5|2|1|5|raisin, fig, molasses, chocolate
+BODEGAS LUIS CAÑAS|Blanco|Luis Cañas|white|Rioja|Rioja Alavesa|Viura, Malvasia|3|3|1|1|citrus, apple, white flowers, almond
+BODEGAS LUIS CAÑAS|Blanco Viñas Viejas|Luis Cañas|white|Rioja|Rioja Alavesa|Viura, Malvasia, Garnacha Blanca|3|3|1|1|peach, citrus, honey, almond
+BODEGAS LUIS CAÑAS|Crianza|Luis Cañas|red|Rioja|Rioja Alavesa|Tempranillo, Graciano|4|3|3|1|black cherry, plum, vanilla, spice
+BODEGAS LUIS CAÑAS|Finca El Palacio|Luis Cañas|red|Rioja|Rioja Alavesa|Tempranillo, Graciano|5|3|4|1|blackberry, plum, vanilla, cocoa
+BODEGAS LUIS CAÑAS|Gran Reserva|Luis Cañas|red|Rioja|Rioja Alavesa|Tempranillo, Graciano|4|3|4|1|plum, leather, tobacco, vanilla
+BODEGAS LUIS CAÑAS|Reserva|Luis Cañas|red|Rioja|Rioja Alavesa|Tempranillo, Graciano|4|3|4|1|black cherry, vanilla, cedar, spice
+BODEGAS LUIS CAÑAS|Reserva Selección de la Familia|Luis Cañas|red|Rioja|Rioja Alavesa|Tempranillo, Graciano|5|3|4|1|blackberry, plum, cocoa, vanilla
+BODEGAS MANZANOS|Blanco|Bodegas Manzanos|white|Rioja||Viura|3|3|1|1|citrus, apple, white flowers, almond
+BODEGAS MANZANOS|Blanco Fermentado en Barrica|Bodegas Manzanos|white|Rioja||Viura|3|3|1|1|peach, vanilla, citrus, toast
+BODEGAS MANZANOS|Blanco Viñas Viejas|Bodegas Manzanos|white|Rioja||Viura|3|3|1|1|white peach, fennel, almond, dried herbs
+BODEGAS MANZANOS|Crianza|Bodegas Manzanos|red|Rioja||Tempranillo|3|3|3|1|red cherry, vanilla, tobacco, spice
+BODEGAS MANZANOS|Graciano|Bodegas Manzanos|red|Rioja||Graciano|4|4|4|1|blackberry, violet, black pepper, plum
+BODEGAS MANZANOS|Gran Reserva|Bodegas Manzanos|red|Rioja||Tempranillo, Graciano|4|3|4|1|dried cherry, leather, cedar, vanilla
+BODEGAS MANZANOS|Reserva|Bodegas Manzanos|red|Rioja||Tempranillo, Graciano|4|3|3|1|red plum, cedar, tobacco, vanilla
+BODEGAS MANZANOS|Rosado|Bodegas Manzanos|rosé|Rioja||Tempranillo, Garnacha|2|3|1|1|strawberry, raspberry, watermelon, floral
+BODEGAS MANZANOS|Tempranillo|Bodegas Manzanos|red|Rioja||Tempranillo|4|3|3|1|blackberry, cherry, liquorice, spice
+BODEGAS MANZANOS|Tempranillo Blanco|Bodegas Manzanos|white|Rioja||Tempranillo Blanco|3|3|1|1|pear, citrus, tropical fruit, white blossom
+BODEGAS PISUERGA|Aguazul, Verdejo Organic|Bodegas Pisuerga|white|Rueda||Verdejo|3|4|1|1|grapefruit, fennel, green apple, herbs
+BODEGAS SUMARROCA|Cava Brut Reserva Rosado Organic|Bodegas Sumarroca|sparkling|Penedès|Cava|Pinot Noir, Garnacha|3|4|1|2|wild strawberry, red cherry, brioche, citrus
+BODEGAS SUMARROCA|Cava Gran Reserva Organic Brut Nature|Bodegas Sumarroca|sparkling|Penedès|Cava|Macabeo, Xarel·lo, Parellada|3|4|1|1|green apple, toast, almond, citrus
+BODEGAS SUMARROCA|Cava Letargia Gran Reserva|Bodegas Sumarroca|sparkling|Penedès|Cava|Macabeo, Xarel·lo, Parellada|3|4|1|1|baked apple, brioche, hazelnut, lemon
+BODEGAS SUMARROCA|Cava Núria Claverol Homenatge|Bodegas Sumarroca|sparkling|Penedès|Cava|Xarel·lo, Macabeo, Parellada|3|4|1|1|ripe pear, brioche, almond, citrus peel
+BODEGAS SUMARROCA|Cava Núria Claverol, Finca Moli Coloma, Gran Reserva Rosé|Bodegas Sumarroca|sparkling|Penedès|Cava|Pinot Noir, Garnacha|3|4|1|1|red berries, brioche, cream, citrus
+BODEGAS SUMARROCA|Cava Reserva Brut Organic|Bodegas Sumarroca|sparkling|Penedès|Cava|Macabeo, Xarel·lo, Parellada|3|4|1|1|green apple, lemon, toast, white flowers
+BODEGAS XIMÉNEZ-SPÍNOLA|Exceptional Harvest|Bodegas Ximénez-Spínola|sweet|Jerez||Pedro Ximénez|4|3|1|5|raisin, fig, honey, toffee
+BODEGAS XIMÉNEZ-SPÍNOLA|Fermentacion Lenta|Bodegas Ximénez-Spínola|white|Jerez||Pedro Ximénez|4|3|1|1|almond, dried apple, chamomile, saline
+BODEGAS XIMÉNEZ-SPÍNOLA|I Think Amontillado|Equipo Navazos|fortified|Montilla-Moriles|Montilla-Moriles|Pedro Ximénez|3|4|1|1|hazelnut, orange peel, saline, dried apricot
+BODEGAS XIMÉNEZ-SPÍNOLA|Jerez Seco Serie 2 PX Palo Cortado|Bodegas Ximénez-Spínola|fortified|Jerez|Jerez|Pedro Ximénez|4|4|1|1|walnut, orange peel, caramel, spice
+BODEGAS XIMÉNEZ-SPÍNOLA|La Bota No 116 Oloroso “Montilla”|Equipo Navazos|fortified|Montilla-Moriles|Montilla-Moriles|Pedro Ximénez|4|3|1|1|walnut, dried fig, leather, toasted nuts
+BODEGAS XIMÉNEZ-SPÍNOLA|La Bota No 117 Amontillado “Navazos”|Equipo Navazos|fortified|Montilla-Moriles|Montilla-Moriles|Pedro Ximénez|3|4|1|1|hazelnut, dried orange, saline, tobacco
+BODEGAS XIMÉNEZ-SPÍNOLA|La Bota No 124 Fino “Un fino que va para Amontillado”|Equipo Navazos|fortified|Montilla-Moriles|Montilla-Moriles|Pedro Ximénez|3|4|1|1|almond, bread dough, saline, chamomile
+BODEGAS XIMÉNEZ-SPÍNOLA|La Bota No 125 Amontillado|Equipo Navazos|fortified|Montilla-Moriles|Montilla-Moriles|Pedro Ximénez|4|4|1|1|walnut, toffee, orange peel, spice
+BODEGAS XIMÉNEZ-SPÍNOLA|PX Delicado (50Cl.)|Bodegas Ximénez-Spínola|sweet|Jerez||Pedro Ximénez|4|2|1|5|raisin, fig, molasses, dried date
+BODEGAS XIMÉNEZ-SPÍNOLA|PX Old Harvest Solera 1964|Bodegas Ximénez-Spínola|fortified|Jerez||Pedro Ximénez|5|3|1|4|raisin, fig, coffee, treacle
+BODEGAS XIMÉNEZ-SPÍNOLA|Pedro Ximénez Solera 1918|Bodegas Ximénez-Spínola|fortified|Jerez||Pedro Ximénez|5|3|1|5|molasses, dried fig, coffee, dark chocolate
+BODEGAS XIMÉNEZ-SPÍNOLA|Pedro Ximénez Vintage|Bodegas Ximénez-Spínola|sweet|Jerez||Pedro Ximénez|5|3|1|5|raisin, date, honey, toffee
+BODEGAS Y VIÑEDOS MERAYO|Godello|Bodegas y Viñedos Merayo|white|Bierzo||Godello|3|4|1|1|pear, citrus, fennel, mineral
+BODEGAS Y VIÑEDOS MERAYO|Las Tres Filas Mencia|Bodegas y Viñedos Merayo|red|Bierzo||Mencía|4|4|3|1|blackberry, violet, graphite, spice
+BODEGAS Y VIÑEDOS MERAYO|Merayo Mencia|Bodegas y Viñedos Merayo|red|Bierzo||Mencía|3|4|3|1|red cherry, raspberry, violet, herbs
+BODEGAS Y VIÑEDOS TINEDO|Cala No.1|Bodegas y Viñedos Tinedo|red|Castilla y León||Tempranillo, Garnacha|4|3|3|1|black cherry, plum, spice, vanilla
+BODEGAS Y VIÑEDOS TINEDO|Ja! By Tinedo|Bodegas y Viñedos Tinedo|red|Castilla y León||Tempranillo, Garnacha|3|3|2|1|red cherry, raspberry, spice, liquorice
+BOUCHIÉ CHATELLIER|Pouilly Fumé, Argile á S|Bouchié-Chatellier|white|Loire Valley|Pouilly-Fumé|Sauvignon Blanc|3|4|1|1|gooseberry, grapefruit, flint, citrus
+BOUZA DO REI|Lagar de Bouza Albariño|Bouza do Rei|white|Rías Baixas||Albariño|3|4|1|1|peach, citrus, saline, white flowers
+BRENDAN STATER-WEST|Saumur Blanc|Brendan Stater-West|white|Loire Valley|Saumur|Chenin Blanc|3|4|1|1|quince, green apple, chamomile, wet stone
+BRENDAN STATER-WEST|Saumur Blanc, Brézé|Brendan Stater-West|white|Loire Valley|Saumur|Chenin Blanc|3|4|1|1|quince, apple, honeycomb, mineral
+BRENDAN STATER-WEST|Saumur Blanc, L’Ardillon|Brendan Stater-West|white|Loire Valley|Saumur|Chenin Blanc|3|4|1|1|pear, lemon, beeswax, flint
+BRENDAN STATER-WEST|Saumur Rouge|Brendan Stater-West|red|Loire Valley|Saumur|Cabernet Franc|3|4|2|1|raspberry, pencil shavings, green pepper, violet
+BRENDAN STATER-WEST|Saumur Rouge, La Ripaille|Brendan Stater-West|red|Loire Valley|Saumur|Cabernet Franc|3|4|2|1|red currant, graphite, herbs, violet
+BRUMA DEL ESTRECHO DE MARIN|Finca CQ|Bruma del Estrecho de Marín|red|Jumilla||Monastrell, Syrah|5|3|4|1|blackberry, black plum, liquorice, spice
+BRUMA DEL ESTRECHO DE MARIN|Paraje Las Encebras|Bruma del Estrecho de Marín|red|Jumilla||Monastrell, Garnacha|3|3|2|1|red cherry, raspberry, herbs, spice
+BRUMA DEL ESTRECHO DE MARIN|Paraje Marin|Bruma del Estrecho de Marín|red|Jumilla||Monastrell|4|3|3|1|blackberry, dark cherry, thyme, pepper
+BRUMA DEL ESTRECHO DE MARIN|Parcela Vereda|Bruma del Estrecho de Marín|red|Jumilla||Monastrell|5|3|4|1|black plum, liquorice, dark chocolate, spice
+BRUNO MURCIANO|Las Blancas|Bruno Murciano|white|Valencia||Merseguera, Malvasía|3|3|1|1|peach, citrus, white flowers, herbs
+BRUNO MURCIANO|L’Alegria|Bruno Murciano|red|Valencia||Bobal|3|3|2|1|red cherry, plum, spice, herbs
+BRUNO MURCIANO|Utiel-Requena, El Sueño|Bruno Murciano|red|Valencia|Utiel-Requena|Bobal|4|3|3|1|blackberry, plum, violet, spice
+BRUNO MURCIANO|Utiel-Requena, Parajes del Cabriel|Bruno Murciano|red|Valencia|Utiel-Requena|Bobal|3|3|2|1|red cherry, raspberry, herbs, floral
+BRUNO MURCIANO|Valencia Blanco Seco Pieles Doradas|Bruno Murciano|orange|Valencia||Moscatel|3|3|2|1|apricot, orange peel, tea, honeysuckle
+BRUWER VINTNERS|Haarlem To Hope|Bruwer Vintners|white|Western Cape||Chenin Blanc|3|4|1|1|pear, citrus, honey, stone fruit
+BRUWER VINTNERS|Liberté Pinotage|Bruwer Vintners|red|Western Cape||Pinotage|4|3|3|1|blackberry, plum, banana, spice
+BRUWER VINTNERS|Lone Wolf Cinsault|Bruwer Vintners|red|Western Cape||Cinsault|2|3|2|1|red cherry, raspberry, violet, spice
+BRUWER VINTNERS|Methode Ancestrale|Bruwer Vintners|sparkling|Western Cape||Chenin Blanc|2|4|1|1|green apple, lemon, yeast, pear
+BY THISTLEDOWN|Greco Fiano Zibibbo, Riverland|Thistledown|white|South Australia|Riverland|Greco, Fiano, Zibibbo|3|3|1|1|apricot, citrus, orange blossom, herbs
+BY THISTLEDOWN|Nero Montepulciano, Aglianico, Riverland|Thistledown|red|South Australia|Riverland|Nero d'Avola, Montepulciano, Aglianico|4|3|3|1|black cherry, plum, tar, spice
+BY THISTLEDOWN|The Courtesan Riesling, Clare Valley|Thistledown|white|South Australia|Clare Valley|Riesling|2|5|1|1|lime, lemon zest, green apple, mineral
+BY THISTLEDOWN|The Opportunist Shiraz, South Australia|Thistledown|red|South Australia||Shiraz|4|3|3|1|blackberry, black pepper, plum, spice
+BY THISTLEDOWN|The Pugilist Cabernet Sauvignon, Langhorne Creek|Thistledown|red|South Australia|Langhorne Creek|Cabernet Sauvignon|4|3|4|1|blackcurrant, mint, cedar, dark chocolate
+BY THISTLEDOWN|The Unforgettable Grenache, Shiraz, Mataro, South Australia|Thistledown|red|South Australia||Grenache, Shiraz, Mourvèdre|4|3|3|1|raspberry, black plum, spice, pepper
+CAL BATLLET-MARC RIPOLL|Gratallops 5 Partides|Cal Batllet|red|Priorat|Gratallops|Garnacha, Cariñena, Syrah|4|3|4|1|black cherry, liquorice, slate, spice
+CAL BATLLET-MARC RIPOLL|Gratallops Escanyavella|Cal Batllet|red|Priorat|Gratallops|Garnacha, Cariñena|3|3|3|1|red cherry, herbs, slate, spice
+CAL BATLLET-MARC RIPOLL|Gratallops Llum d’Alena|Cal Batllet|red|Priorat|Gratallops|Garnacha, Cariñena|5|3|4|1|black cherry, liquorice, graphite, dark chocolate
+CAL BATLLET-MARC RIPOLL|Gratallops d’Iatra|Cal Batllet|red|Priorat|Gratallops|Garnacha, Cariñena|5|3|4|1|blackberry, liquorice, slate, black pepper
+CARLOS LUCAS VINHOS|Cota 700, DOC|Carlos Lucas Vinhos|red|Dão||Touriga Nacional, Tinta Roriz, Alfrocheiro|3|3|3|1|red cherry, blackberry, violet, spice
+CARLOS LUCAS VINHOS|Vinha Do Reino, ‘A river runs through it’|Carlos Lucas Vinhos|red|Douro||Touriga Nacional, Touriga Franca, Tinta Roriz|4|3|3|1|black cherry, violet, plum, spice
+CASA DEL ARCO|Blanco|Casa del Arco|white|Castilla-La Mancha||Airén, Sauvignon Blanc|2|3|1|1|citrus, green apple, white flowers, herbs
+CASA DEL ARCO|Tinto|Casa del Arco|red|Castilla-La Mancha||Tempranillo|3|3|2|1|red cherry, plum, spice, vanilla
+CASA MARIN|Pinot Noir, Litoral Vineyard|Casa Marín|red|San Antonio Valley|Lo Abarca|Pinot Noir|3|4|2|1|red cherry, raspberry, earth, spice
+CASA MARIN|Riesling Miramar Vineyard|Casa Marín|white|San Antonio Valley|Lo Abarca|Riesling|2|5|1|2|lime, green apple, petrol, mineral
+CASA MARIN|Sauvignon Blanc, Cipreses Vineyard|Casa Marín|white|San Antonio Valley|Lo Abarca|Sauvignon Blanc|3|5|1|1|grapefruit, gooseberry, lime, herbs
+CASA MARIN|Sauvignon Gris, Estero Vineyard|Casa Marín|white|San Antonio Valley|Lo Abarca|Sauvignon Gris|3|4|1|1|white peach, citrus, honeysuckle, herbs
+CASCINA ADELAIDE|Barolo, 4 Vigne, DOCG|Cascina Adelaide|red|Piedmont|Barolo|Nebbiolo|4|4|5|1|cherry, rose, tar, liquorice
+CASCINA ADELAIDE|Barolo, Baudana, DOCG|Cascina Adelaide|red|Piedmont|Barolo|Nebbiolo|4|4|5|1|cherry, rose, tar, truffle
+CASCINA ADELAIDE|Barolo, Bussia, DOCG|Cascina Adelaide|red|Piedmont|Barolo|Nebbiolo|4|4|5|1|red cherry, rose, tar, spice
+CASCINA ADELAIDE|Barolo, Cannubi, DOCG|Cascina Adelaide|red|Piedmont|Barolo|Nebbiolo|4|4|4|1|red cherry, violet, tar, liquorice
+CASCINA ADELAIDE|Barolo, DOCG|Cascina Adelaide|red|Piedmont|Barolo|Nebbiolo|4|4|5|1|cherry, rose, tar, dried herbs
+CASCINA ADELAIDE|Barolo, Fossati, DOCG|Cascina Adelaide|red|Piedmont|Barolo|Nebbiolo|4|4|5|1|cherry, rose, tar, leather
+CASCINA ADELAIDE|Dolcetto di Diano d’Alba, DOCG|Cascina Adelaide|red|Piedmont|Dolcetto di Diano d'Alba|Dolcetto|3|3|3|1|black cherry, plum, almond, liquorice
+CASCINA ADELAIDE|Langhe Nebbiolo, DOC|Cascina Adelaide|red|Piedmont|Langhe|Nebbiolo|3|4|4|1|red cherry, rose, tar, spice
+CASTELLO DI MELETO|Chianti Classico DOCG|Castello di Meleto|red|Tuscany|Chianti Classico|Sangiovese|3|4|3|1|sour cherry, violet, leather, herbs
+CASTELLO DI MELETO|Chianti Classico Gran Selezione|Castello di Meleto|red|Tuscany|Chianti Classico|Sangiovese|4|4|4|1|black cherry, violet, leather, cedar
+CASTELLO DI MELETO|Chianti Classico Riserva DOCG|Castello di Meleto|red|Tuscany|Chianti Classico|Sangiovese|4|4|4|1|sour cherry, tobacco, leather, spice
+CASTILLO DEL MORO|Tempranillo Rosado|Castillo del Moro|rosé|Castilla-La Mancha||Tempranillo|2|3|1|1|strawberry, raspberry, floral, citrus
+CASTILLO DEL MORO|Tempranillo, Syrah|Castillo del Moro|red|Castilla-La Mancha||Tempranillo, Syrah|3|3|2|1|red cherry, plum, pepper, spice
+CASTILLO DEL MORO|Viura, Sauvignon Blanc|Castillo del Moro|white|Castilla-La Mancha||Viura, Sauvignon Blanc|2|3|1|1|citrus, green apple, herbs, white flowers
+CAVE DE RIBEAUVILLÉ|Gewürztraminer|Cave de Ribeauvillé|white|Alsace||Gewürztraminer|4|2|1|2|lychee, rose petal, ginger, spice
+CAVE DE RIBEAUVILLÉ|Pinot Blanc|Cave de Ribeauvillé|white|Alsace||Pinot Blanc|3|3|1|1|apple, pear, almond, white flowers
+CAVE DE RIBEAUVILLÉ|Pinot Noir|Cave de Ribeauvillé|red|Alsace||Pinot Noir|2|3|2|1|red cherry, strawberry, earth, spice
+CAVE DE RIBEAUVILLÉ|Riesling|Cave de Ribeauvillé|white|Alsace||Riesling|2|5|1|1|lime, green apple, petrol, mineral
+CELLER DE CAPÇANES|Cabrida|Celler de Capçanes|red|Montsant||Garnacha|4|3|4|1|black cherry, plum, liquorice, spice
+CELLER DE CAPÇANES|Cap Sentit Orange|Celler de Capçanes|orange|Catalunya||Macabeo, Garnacha Blanca|3|3|2|1|orange peel, apricot, tea, herbs
+CELLER DE CAPÇANES|Mas Collet|Celler de Capçanes|red|Montsant||Garnacha, Cariñena, Tempranillo, Syrah|4|3|3|1|black cherry, plum, spice, liquorice
+CELLER DE CAPÇANES|Mas Donis Negre|Celler de Capçanes|red|Montsant||Garnacha, Syrah|3|3|3|1|red cherry, plum, pepper, herbs
+CELLER DE CAPÇANES|Mas Donis Rosat|Celler de Capçanes|rosé|Montsant||Garnacha|2|3|1|1|strawberry, raspberry, citrus, floral
+CELLER DE CAPÇANES|Pansal del Calàs|Celler de Capçanes|sweet|Montsant||Garnacha, Cariñena|4|3|3|5|black cherry, fig, chocolate, spice
+CELLER DE CAPÇANES|Sense Cap Blanc|Celler de Capçanes|white|Catalunya||Macabeo, Garnacha Blanca|3|3|1|1|peach, citrus, white flowers, herbs
+CENTELLEO|Tempranillo, Syrah|Centelleo|red|Castilla-La Mancha||Tempranillo, Syrah|3|3|2|1|red cherry, plum, pepper, spice
+CENTELLEO|Viura, Moscatel, Sauvignon Blanc|Centelleo|white|Castilla-La Mancha||Viura, Moscatel, Sauvignon Blanc|2|3|1|1|citrus, grape, white flowers, herbs
+CHAI DE LA DIVE|Saumur Champigny|Chai de la Dive|red|Loire Valley|Saumur-Champigny|Cabernet Franc|3|4|3|1|raspberry, pencil shavings, violet, herbs
+CHAI DE LA DIVE|Saumur Les Moulins Blanc|Chai de la Dive|white|Loire Valley|Saumur|Chenin Blanc|3|4|1|1|quince, apple, chamomile, mineral
+CHAI DE LA DIVE|Saumur Les Moulins Rouge|Chai de la Dive|red|Loire Valley|Saumur|Cabernet Franc|2|4|2|1|red currant, raspberry, green pepper, violet
+CHAMPAGNE ANDRÉ ROGER|Grande Réserve, Grand Cru|André Roger|sparkling|Champagne|Bouzy|Pinot Noir, Chardonnay|4|4|1|1|brioche, red apple, hazelnut, citrus
+CHAMPAGNE JEAN DE VILLARÉ|Grande Réserve Brut|Jean de Villaré|sparkling|Champagne||Pinot Noir, Chardonnay, Meunier|3|4|1|1|green apple, brioche, citrus, almond
+CHAMPAGNE JEAN DE VILLARÉ|Millésime Brut|Jean de Villaré|sparkling|Champagne||Pinot Noir, Chardonnay, Meunier|4|4|1|1|baked apple, brioche, honey, citrus
+CHAMPAGNE PAUL LEBRUN|Blanc De Blancs Brut Nature, Aline La Nature|Paul Lebrun|sparkling|Champagne|Côte des Blancs|Chardonnay|3|5|1|1|lemon, chalk, green apple, brioche
+CHAMPAGNE PAUL LEBRUN|Blanc De Blancs Brut, L’Irremplaçable|Paul Lebrun|sparkling|Champagne|Côte des Blancs|Chardonnay|3|5|1|1|lemon, white peach, brioche, chalk
+CHAMPAGNE PAUL LEBRUN|Blanc De Blancs Extra Brut, Jules|Paul Lebrun|sparkling|Champagne|Côte des Blancs|Chardonnay|3|5|1|1|lemon, chalk, pear, brioche
+CHAMPAGNE PIERRE MIGNON|Brut Prestige|Pierre Mignon|sparkling|Champagne|Vallée de la Marne|Meunier, Pinot Noir, Chardonnay|3|4|1|1|red apple, brioche, citrus, almond
+CHAMPAGNE PIERRE MIGNON|Brut Rosé|Pierre Mignon|sparkling|Champagne|Vallée de la Marne|Meunier, Pinot Noir, Chardonnay|3|4|1|1|strawberry, raspberry, brioche, citrus
+CHAMPAGNE PIERRE MIGNON|Grande Réserve, Premier Cru|Pierre Mignon|sparkling|Champagne|Vallée de la Marne|Meunier, Pinot Noir, Chardonnay|4|4|1|1|baked apple, brioche, hazelnut, honey
+CHANZY|Bourgogne, Hautes Côtes De 2022 13 Beaune Blanc|Domaine Chanzy|white|Burgundy|Hautes-Côtes de Beaune|Chardonnay|3|4|1|1|green apple, citrus, hazelnut, mineral
+CHANZY|Bourgogne, Hautes Côtes De Beaune Rouge|Domaine Chanzy|red|Burgundy|Hautes-Côtes de Beaune|Pinot Noir|3|4|2|1|red cherry, raspberry, earth, spice
+CHANZY|Maranges, 1er Cru La Fussière|Domaine Chanzy|red|Burgundy|Maranges|Pinot Noir|3|4|3|1|red cherry, blackberry, earth, spice
+CHANZY|Puligny Montrachet, 1er Cru La Garenne|Domaine Chanzy|white|Burgundy|Puligny-Montrachet|Chardonnay|4|4|1|1|pear, hazelnut, citrus, flint
+CHANZY|Puligny Montrachet, Les Reuchaux|Domaine Chanzy|white|Burgundy|Puligny-Montrachet|Chardonnay|4|4|1|1|white peach, hazelnut, lemon, flint
+CHRIS RINGLAND|CR Barossa Shiraz|Chris Ringland|red|Barossa Valley||Shiraz|5|3|4|1|blackberry, dark chocolate, liquorice, spice
+CHRIS RINGLAND|North Barossa Shiraz|Chris Ringland|red|Barossa Valley|North Barossa|Shiraz|5|3|5|1|blackberry, blueberry, dark chocolate, spice
+CHRIS RINGLAND|Reservation Barossa Shiraz|Chris Ringland|red|Barossa Valley||Shiraz|5|3|5|1|black plum, dark chocolate, liquorice, mocha
+CHRIS RINGLAND|Solita Nebbiolo, Adelaide Hills|Chris Ringland|red|Adelaide Hills||Nebbiolo|3|4|4|1|red cherry, rose, tar, dried herbs
+CHRISTOPHE CORDIER|Mâcon, Terroir de Lamartine|Christophe Cordier|white|Burgundy|Mâcon|Chardonnay|4|3|1|1|ripe pear, citrus, hazelnut, honey
+CHRISTOPHE CORDIER|Pouilly Fuissé 1er Cru, Vers Cras|Christophe Cordier|white|Burgundy|Pouilly-Fuissé|Chardonnay|4|4|1|1|white peach, hazelnut, citrus, flint
+CHRISTOPHE CORDIER|Pouilly-Fuissé, Terroir de Pouilly|Christophe Cordier|white|Burgundy|Pouilly-Fuissé|Chardonnay|4|4|1|1|pear, citrus, hazelnut, mineral
+CHRISTOPHE CORDIER|Saint-Véran|Christophe Cordier|white|Burgundy|Saint-Véran|Chardonnay|3|4|1|1|pear, citrus, white flowers, mineral
+CHÂTEAU DE PLAISANCE|Anjou Blanc, Ronceray|Château de Plaisance|white|Loire Valley|Anjou|Chenin Blanc|3|4|1|1|quince, apple, chamomile, mineral
+CHÂTEAU DE PLAISANCE|Anjou Rouge, Sur la Butte|Château de Plaisance|red|Loire Valley|Anjou|Cabernet Franc|3|4|2|1|raspberry, pencil shavings, violet, herbs
+CHÂTEAU DE PLAISANCE|Chenin Blanc, Vin de France|Château de Plaisance|white|Loire Valley||Chenin Blanc|2|4|1|1|green apple, lemon, pear, chamomile
+CHÂTEAU DE PLAISANCE|Côteaux du Layon|Château de Plaisance|sweet|Loire Valley|Coteaux du Layon|Chenin Blanc|3|4|1|4|honey, apricot, quince, orange peel
+CHÂTEAU DE PLAISANCE|Côteaux du Layon 1er Cru, Chaume|Château de Plaisance|sweet|Loire Valley|Chaume|Chenin Blanc|4|4|1|5|honey, apricot, quince, candied orange
+CHÂTEAU DE PLAISANCE|Madame de Rayne, Sauternes|Château Rayne Vigneau|sweet|Bordeaux|Sauternes|Sémillon, Sauvignon Blanc|4|3|1|5|apricot, honey, orange peel, saffron
+CHÂTEAU DE PLAISANCE|Savennières|Château de Plaisance|white|Loire Valley|Savennières|Chenin Blanc|4|5|1|1|quince, chamomile, beeswax, mineral
+CHÂTEAU KA|Fleur de Ka|Château Ka|red|Bekaa Valley||Syrah, Cabernet Sauvignon, Cinsault|4|3|3|1|black cherry, plum, spice, herbs
+CHÂTEAU KA|Source Blanche|Château Ka|white|Bekaa Valley||Chardonnay, Viognier, Sauvignon Blanc|3|3|1|1|peach, citrus, white flowers, herbs
+CHÂTEAU KA|Source de Rouge|Château Ka|red|Bekaa Valley||Cinsault, Grenache, Syrah|3|3|2|1|red cherry, plum, herbs, spice
+CHÂTEAU LAMOTHE-CISSAC|Château Lamothe-Cissac|Château Lamothe-Cissac|red|Bordeaux|Haut-Médoc|Cabernet Sauvignon, Merlot, Petit Verdot|4|3|4|1|blackcurrant, cedar, graphite, tobacco
+CHÂTEAU L’ ESCARELLE|Château L’Escarelle|Château L'Escarelle|rosé|Provence|Coteaux Varois en Provence|Grenache, Cinsault, Syrah|2|4|1|1|strawberry, grapefruit, white peach, herbs
+CHÂTEAU L’ ESCARELLE|Les Deux Anges|Château L'Escarelle|red|Provence|Coteaux Varois en Provence|Syrah, Grenache, Cabernet Sauvignon|4|3|3|1|black cherry, garrigue, pepper, plum
+CHÂTEAU L’ ESCARELLE|Palm Par L’Escarelle, IGP Méditerranée|Château L'Escarelle|rosé|Provence|Méditerranée|Grenache, Cinsault, Syrah|2|4|1|1|strawberry, peach, citrus, white flowers
+CHÂTEAU L’ESCARELLE|Château L’Escarelle|Château L'Escarelle|rosé|Provence|Coteaux Varois en Provence|Grenache, Cinsault, Syrah|2|4|1|1|red berries, grapefruit, herbs, peach
+CHÂTEAU L’ESCARELLE|Les Deux Anges|Château L'Escarelle|red|Provence|Coteaux Varois en Provence|Syrah, Grenache, Cabernet Sauvignon|4|3|3|1|black cherry, garrigue, pepper, plum
+CHÂTEAU L’ESCARELLE|Palm Par Blanc, IGP Méditerranée|Château L'Escarelle|white|Provence|Méditerranée|Vermentino, Sauvignon Blanc|2|4|1|1|citrus, white peach, herbs, fennel
+CHÂTEAU L’ESCARELLE|Palm Par L’Escarelle, IGP Méditerranée|Château L'Escarelle|rosé|Provence|Méditerranée|Grenache, Cinsault, Syrah|2|4|1|1|strawberry, peach, citrus, white flowers
+CHÂTEAU PONZAC|Cahors, Maintenant ou Jamais|Château Ponzac|red|South West France|Cahors|Malbec|3|3|3|1|blackberry, plum, violet, fresh herbs
+CHÂTEAU PONZAC|Château Ponzac, Cahors|Château Ponzac|red|South West France|Cahors|Malbec, Merlot|4|3|4|1|blackberry, black plum, tobacco, spice
+CHÂTEAU TREYTINS|Château Treytins|Château Treytins|red|Bordeaux|Lalande-de-Pomerol|Merlot, Cabernet Franc|4|3|3|1|plum, black cherry, cedar, truffle
+CHÂTEAU TRONQUOY LALANDE|Château Tronquoy Lalande|Château Tronquoy Lalande|red|Bordeaux|Saint-Estèphe|Merlot, Cabernet Sauvignon, Petit Verdot|4|3|4|1|blackcurrant, cedar, graphite, tobacco
+CIELO E TERRA|Lessini Durello, DOC|Cielo e Terra|sparkling|Veneto|Lessini Durello|Durella|2|5|1|1|green apple, lemon, almond, minerals
+CIELO E TERRA|Merlot, Colli Berici, IGT|Cielo e Terra|red|Veneto|Colli Berici|Merlot|3|3|3|1|plum, black cherry, violet, spice
+CIELO E TERRA|Pinot Grigio Bio, Delle Venezie|Cielo e Terra|white|Veneto|Delle Venezie|Pinot Grigio|2|3|1|1|pear, green apple, citrus, almond
+CIELO E TERRA|Pinot Grigio Rosé, DOC Venezie|Cielo e Terra|rosé|Veneto|Delle Venezie|Pinot Grigio|2|3|1|1|strawberry, pink grapefruit, pear, rose petal
+CIELO E TERRA|Pinot Grigio, DOC Venezie|Cielo e Terra|white|Veneto|Delle Venezie|Pinot Grigio|2|3|1|1|pear, green apple, citrus, almond
+CIELO E TERRA|Prosecco DOC, Extra Dry Spumante Biologico|Cielo e Terra|sparkling|Veneto|Prosecco|Glera|2|4|1|2|green apple, pear, white flowers, citrus
+CIELO E TERRA|Prosecco DOC, Frizzante|Cielo e Terra|sparkling|Veneto|Prosecco|Glera|2|4|1|2|green apple, pear, white flowers, lemon
+CIELO E TERRA|Prosecco DOC, Rosé|Cielo e Terra|sparkling|Veneto|Prosecco Rosé|Glera, Pinot Noir|2|4|1|2|strawberry, raspberry, pear, white flowers
+CIELO E TERRA|Prosecco DOC, Spumante d’Oro|Cielo e Terra|sparkling|Veneto|Prosecco|Glera|2|4|1|2|green apple, pear, peach, white flowers
+CIELO E TERRA|Sauvignon Blanc, Veneto IGT|Cielo e Terra|white|Veneto|Veneto|Sauvignon Blanc|2|4|1|1|gooseberry, grapefruit, elderflower, lime
+CIELO E TERRA|Valpolicella Ripasso, DOC|Cielo e Terra|red|Veneto|Valpolicella Ripasso|Corvina, Corvinone, Rondinella|4|3|3|1|black cherry, dried fruit, spice, cocoa
+CINCO FINCAS|Malbec|Cinco Fincas|red|Mendoza|Mendoza|Malbec|4|3|3|1|blackberry, plum, violet, vanilla
+CRAMELE RECAS|Chardonnay|Cramele Recaș|white|Banat|Recaș|Chardonnay|3|3|1|1|green apple, pear, citrus, vanilla
+CRAMELE RECAS|Feteascã Regalã|Cramele Recaș|white|Banat|Recaș|Fetească Regală|2|3|1|1|white flowers, pear, citrus, honeysuckle
+CRAMELE RECAS|Fetească Neagră|Cramele Recaș|red|Banat|Recaș|Fetească Neagră|4|3|3|1|black cherry, plum, spice, tobacco
+CRAMELE RECAS|Merlot|Cramele Recaș|red|Banat|Recaș|Merlot|3|3|2|1|plum, black cherry, cocoa, spice
+CRAMELE RECAS|Orange|Cramele Recaș|orange|Banat|Recaș|Fetească Regală, Sauvignon Blanc|3|3|3|1|dried apricot, orange peel, tea, honey
+CRAMELE RECAS|Organic Natural Red|Cramele Recaș|red|Banat|Recaș|Fetească Neagră, Cabernet Sauvignon, Merlot|4|3|3|1|blackberry, black cherry, spice, earth
+CRAMELE RECAS|Pinot Grigio Feteasca Alba|Cramele Recaș|white|Banat|Recaș|Pinot Grigio, Fetească Albă|2|3|1|1|pear, apple, citrus, white flowers
+CRAMELE RECAS|Pinot Noir|Cramele Recaș|red|Banat|Recaș|Pinot Noir|2|3|2|1|red cherry, raspberry, earth, spice
+CRAMELE RECAS|Pinot Rosé|Cramele Recaș|rosé|Banat|Recaș|Pinot Noir|2|3|1|1|strawberry, raspberry, cherry, rose petal
+CRAMELE RECAS|Rosé|Cramele Recaș|rosé|Banat|Recaș|Merlot, Pinot Noir|2|3|1|2|strawberry, raspberry, peach, cherry
+CRAMELE RECAS|Sauvignon Blanc|Cramele Recaș|white|Banat|Recaș|Sauvignon Blanc|2|4|1|1|gooseberry, grapefruit, lime, grass
+CRAMELE RECAS|Syrah|Cramele Recaș|red|Banat|Recaș|Syrah|4|3|3|1|blackberry, black pepper, plum, smoke
+CROCUS|La Roche Mère|Crocus|red|South West France|Cahors|Malbec|5|3|4|1|blackberry, black plum, violet, graphite
+CROCUS|Le Calcifère|Crocus|red|South West France|Cahors|Malbec|5|3|4|1|blackberry, black plum, licorice, minerals
+CROCUS|L’Atelier|Crocus|red|South West France|Cahors|Malbec|4|3|3|1|blackberry, plum, violet, spice
+DEALTO RIOJA Y MÁS|Blanco Orgánico|Dealto Rioja y Más|white|Castilla-La Mancha|Castilla|Macabeo, Airén|2|3|1|1|green apple, citrus, white flowers, pear
+DEALTO RIOJA Y MÁS|Organic Field Blend Red|Dealto Rioja y Más|red|Castilla-La Mancha|Castilla|Garnacha, Tempranillo|4|3|3|1|black cherry, plum, spice, herbs
+DEALTO RIOJA Y MÁS|Organic Field Blend White|Dealto Rioja y Más|white|Castilla-La Mancha|Castilla|Viura, Verdejo|2|3|1|1|citrus, pear, white flowers, herbs
+DEALTO RIOJA Y MÁS|Reserva|Dealto Rioja y Más|red|Rioja|Rioja|Tempranillo, Graciano|4|3|3|1|red cherry, vanilla, leather, dried herbs
+DEALTO RIOJA Y MÁS|Rioja|Dealto Rioja y Más|red|Rioja|Rioja|Tempranillo, Garnacha|3|3|3|1|red cherry, strawberry, vanilla, spice
+DEALTO RIOJA Y MÁS|Tinto Orgánico|Dealto Rioja y Más|red|Castilla-La Mancha|Castilla|Tempranillo, Garnacha|3|3|3|1|red cherry, plum, spice, herbs
+DELAFORCE|Curious & Ancient, 20 Year Old Tawny Port|Delaforce|fortified|Douro|Douro|Touriga Nacional, Touriga Franca, Tinta Roriz|4|3|2|4|toffee, dried fig, roasted nuts, orange peel
+DELAFORCE|Fine Ruby Port|Delaforce|fortified|Douro|Douro|Touriga Franca, Tinta Roriz, Tinta Barroca|4|3|3|4|blackberry, cherry, plum, chocolate
+DELAFORCE|Fine White Port|Delaforce|fortified|Douro|Douro|Malvasia Fina, Viosinho, Gouveio|3|3|1|4|apricot, honey, almond, orange blossom
+DELAFORCE|His Eminence’s Choice, 10 Year Old Tawny Port|Delaforce|fortified|Douro|Douro|Touriga Nacional, Touriga Franca, Tinta Roriz|4|3|2|4|toffee, caramel, dried fruit, hazelnut
+DELAFORCE|LBV|Delaforce|fortified|Douro|Douro|Touriga Nacional, Touriga Franca, Tinta Roriz|5|3|4|4|blackberry, plum, dark chocolate, spice
+DELAFORCE|Vintage Port|Delaforce|fortified|Douro|Douro|Touriga Nacional, Touriga Franca, Tinta Roriz|5|3|5|4|blackberry, violet, dark chocolate, spice
+DOC|Nau, Cannonau di Sardegna, DOC|Doc|red|Sardinia|Cannonau di Sardegna|Cannonau|4|3|3|1|black cherry, plum, Mediterranean herbs, spice
+DOC|Verdicchio di Castelli di Jesi Classico Superiore, Salmàgina|Doc|white|Marche|Castelli di Jesi Classico Superiore|Verdicchio|3|4|1|1|lemon, almond, white peach, herbs
+DOC|é Rosato Isola dei Nuraghi, IGT|Doc|rosé|Sardinia|Isola dei Nuraghi|Cannonau, Monica|2|3|1|1|strawberry, cherry, citrus, herbs
+DOCG|Altopiano Montepulciano d’Abruzzo, DOP|Docg|red|Abruzzo|Montepulciano d'Abruzzo|Montepulciano|4|3|3|1|black cherry, plum, spice, licorice
+DOCG|Altopiano Rosso, Biologico, Terre di Chieti IGT|Docg|red|Abruzzo|Terre di Chieti|Montepulciano|3|3|3|1|black cherry, plum, herbs, pepper
+DOCG|Amarone Della Valpolicella|Docg|red|Veneto|Amarone della Valpolicella|Corvina, Corvinone, Rondinella|5|3|4|2|dried cherry, raisin, chocolate, spice
+DOCG|Amarone della Valpolicella, Léon, DOCG (Yellow Label)|Docg|red|Veneto|Amarone della Valpolicella|Corvina, Corvinone, Rondinella|5|3|4|2|dried cherry, raisin, chocolate, tobacco
+DOCG|Casadonna Pecorino, Terre Aquilane IGP|Casadonna|white|Abruzzo|Terre Aquilane|Pecorino|3|4|1|1|white peach, citrus, herbs, almond
+DOCG|Montepulciano d’Abruzzo Biologico, DOP|Docg|red|Abruzzo|Montepulciano d'Abruzzo|Montepulciano|4|3|3|1|black cherry, plum, spice, licorice
+DOCG|Parabuio, IGT Toscana Rosso|Docg|red|Tuscany|Toscana|Sangiovese, Merlot, Cabernet Sauvignon|4|3|3|1|black cherry, plum, tobacco, spice
+DOCG|Pecorino, Biologico, Terre d’Abruzzo IGT|Docg|white|Abruzzo|Terre d'Abruzzo|Pecorino|3|4|1|1|white peach, citrus, herbs, almond
+DOCG|Pinot Grigio Rosé, Terre d’Abruzzo IGT|Docg|rosé|Abruzzo|Terre d'Abruzzo|Pinot Grigio|2|3|1|1|strawberry, pink grapefruit, pear, rose petal
+DOCG|Pinot Grigio, Terre d’Abruzzo IGT|Docg|white|Abruzzo|Terre d'Abruzzo|Pinot Grigio|2|3|1|1|pear, green apple, citrus, almond
+DOCG|Trebbiano Pinot Grigio, Terre d’Abruzzo IGT|Docg|white|Abruzzo|Terre d'Abruzzo|Trebbiano, Pinot Grigio|2|3|1|1|pear, lemon, almond, white flowers
+DOCG|Vigna Casi, Chianti Classico Gran Selezione DOCG|Docg|red|Tuscany|Chianti Classico Gran Selezione|Sangiovese|4|4|4|1|sour cherry, plum, leather, tobacco
+DOMAINE ALARY|Cairanne Blanc, L’Estévenas|Domaine Alary|white|Rhône Valley|Cairanne|Grenache Blanc, Clairette, Roussanne, Marsanne|4|3|1|1|white peach, pear, honeysuckle, almond
+DOMAINE ALARY|Cairanne Rouge, L’Estévenas|Domaine Alary|red|Rhône Valley|Cairanne|Grenache, Syrah, Mourvèdre|5|3|4|1|black cherry, blackberry, garrigue, pepper
+DOMAINE ALARY|Cairanne Rouge, Tradition|Domaine Alary|red|Rhône Valley|Cairanne|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, raspberry, garrigue, spice
+DOMAINE ALARY|Côtes du Rhône Blanc, La Gerbaude|Domaine Alary|white|Rhône Valley|Côtes du Rhône|Grenache Blanc, Clairette, Viognier|3|3|1|1|white peach, pear, floral, almond
+DOMAINE ALARY|Côtes du Rhône Rouge, La Gerbaude|Domaine Alary|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, raspberry, pepper, garrigue
+DOMAINE ALBERT BICHOT|Puligny Montrachet|Domaine Albert Bichot|white|Burgundy|Puligny-Montrachet|Chardonnay|4|4|1|1|lemon, hazelnut, white flowers, minerals
+DOMAINE BACHEY LEGROS|Chassagne Montrachet Blanc 1er Cru, Morgeot Le Petit Clos Vieilles Vignes|Domaine Bachey-Legros|white|Burgundy|Chassagne-Montrachet 1er Cru|Chardonnay|4|4|1|1|lemon curd, hazelnut, butter, flint
+DOMAINE BACHEY LEGROS|Chassagne-Montrachet Blanc|Domaine Bachey-Legros|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|lemon, hazelnut, butter, white flowers
+DOMAINE BACHEY LEGROS|Maranges Blanc|Domaine Bachey-Legros|white|Burgundy|Maranges|Chardonnay|3|4|1|1|lemon, apple, hazelnut, minerals
+DOMAINE BACHEY LEGROS|Santenay Blanc, En Charron|Domaine Bachey-Legros|white|Burgundy|Santenay|Chardonnay|3|4|1|1|lemon, pear, hazelnut, minerals
+DOMAINE BERNARD DEFAIX|Chablis|Domaine Bernard Defaix|white|Burgundy|Chablis|Chardonnay|3|4|1|1|lemon, green apple, oyster shell, minerals
+DOMAINE BERNARD DEFAIX|Chablis 1er Cru, Côte de Léchet|Domaine Bernard Defaix|white|Burgundy|Chablis 1er Cru|Chardonnay|3|5|1|1|lemon, green apple, flint, oyster shell
+DOMAINE BERNARD DEFAIX|Chablis Grand Cru, Vaudésir|Domaine Bernard Defaix|white|Burgundy|Chablis Grand Cru|Chardonnay|4|5|1|1|lemon, white flowers, flint, minerals
+DOMAINE BERNARD DEFAIX|Chablis Sans Soufre|Domaine Bernard Defaix|white|Burgundy|Chablis|Chardonnay|3|4|1|1|lemon, green apple, chalk, minerals
+DOMAINE BERTHET-BONDET|Château Chalon|Domaine Berthet-Bondet|white|Jura|Château-Chalon|Savagnin|4|5|1|1|walnut, curry spice, almond, dried apple
+DOMAINE BERTHET-BONDET|Côtes du Jura Savagnier|Domaine Berthet-Bondet|white|Jura|Côtes du Jura|Savagnin|3|5|1|1|green apple, walnut, lemon, minerals
+DOMAINE BERTHET-BONDET|Côtes du Jura Tradition|Domaine Berthet-Bondet|white|Jura|Côtes du Jura|Chardonnay, Savagnin|4|4|1|1|walnut, apple, almond, spice
+DOMAINE BESSON|Chablis|Domaine Besson|white|Burgundy|Chablis|Chardonnay|3|4|1|1|lemon, green apple, oyster shell, minerals
+DOMAINE BESSON|Chablis 1er Cru Montmains|Domaine Besson|white|Burgundy|Chablis 1er Cru Montmains|Chardonnay|3|5|1|1|lemon, green apple, flint, minerals
+DOMAINE BESSON|Chablis 1er Cru Vaillons|Domaine Besson|white|Burgundy|Chablis 1er Cru Vaillons|Chardonnay|3|5|1|1|lemon, white flowers, chalk, minerals
+DOMAINE BESSON|Chablis Grand Cru Les Clos|Domaine Besson|white|Burgundy|Chablis Grand Cru Les Clos|Chardonnay|4|5|1|1|lemon, flint, oyster shell, hazelnut
+DOMAINE BESSON|Grand Cru Vaudesir|Domaine Besson|white|Burgundy|Chablis Grand Cru Vaudésir|Chardonnay|4|5|1|1|lemon, white flowers, flint, minerals
+DOMAINE BESSON|Petit Chablis|Domaine Besson|white|Burgundy|Petit Chablis|Chardonnay|2|4|1|1|lemon, green apple, chalk, white flowers
+DOMAINE BONNIGAL-BODET|Génésis|Domaine Bonnigal-Bodet|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|5|1|2|quince, lemon, honey, chalk
+DOMAINE BONNIGAL-BODET|Les Séminées|Domaine Bonnigal-Bodet|sweet|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|4|4|1|4|honey, quince, apricot, beeswax
+DOMAINE BONNIGAL-BODET|Montlouis, Clos de la Frelonnerie|Domaine Bonnigal-Bodet|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|5|1|2|quince, apple, chalk, honey
+DOMAINE BONNIGAL-BODET|Touraine Amboise Sec, Le Clocher|Domaine Bonnigal-Bodet|white|Loire Valley|Touraine Amboise|Chenin Blanc|3|5|1|2|quince, apple, honey, lemon
+DOMAINE BONNIGAL-BODET|Touraine Amboise Sec, Les Beauvoirs|Domaine Bonnigal-Bodet|white|Loire Valley|Touraine Amboise|Chenin Blanc|3|5|1|1|apple, quince, lemon, chalk
+DOMAINE BONNIGAL-BODET|Touraine Blanc|Domaine Bonnigal-Bodet|white|Loire Valley|Touraine|Sauvignon Blanc|2|4|1|1|gooseberry, grapefruit, grass, citrus
+DOMAINE BRUNO COLIN|Chassagne-Montrachet Blanc|Domaine Bruno Colin|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|lemon, hazelnut, white flowers, butter
+DOMAINE BRUNO COLIN|Chassagne-Montrachet Blanc 1er Cru, Les Chaumees|Domaine Bruno Colin|white|Burgundy|Chassagne-Montrachet 1er Cru|Chardonnay|4|4|1|1|lemon curd, hazelnut, flint, butter
+DOMAINE BRUNO COLIN|Chassagne-Montrachet Rouge Vieilles Vignes|Domaine Bruno Colin|red|Burgundy|Chassagne-Montrachet|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+DOMAINE BRUNO COLIN|St-Aubin Blanc 1er Cru, Le Charmois|Domaine Bruno Colin|white|Burgundy|Saint-Aubin 1er Cru|Chardonnay|3|4|1|1|lemon, apple, hazelnut, minerals
+DOMAINE CAPMARTIN|Agrumes & Caetera, AOP Pacherenc du Vic Bilh|Domaine Capmartin|white|South West France|Pacherenc du Vic-Bilh|Petit Manseng, Gros Manseng|3|4|1|2|grapefruit, pineapple, mango, honey
+DOMAINE CAPMARTIN|Cosmique, IGP Côtes de Gascogne|Domaine Capmartin|white|South West France|Côtes de Gascogne|Colombard, Gros Manseng, Ugni Blanc|2|4|1|1|grapefruit, passion fruit, citrus, white flowers
+DOMAINE CAPMARTIN|Cuvée de Couvent, AOP Madiran|Domaine Capmartin|red|South West France|Madiran|Tannat, Cabernet Franc|5|3|5|1|blackberry, black plum, spice, tobacco
+DOMAINE CAPMARTIN|Lou Piaf, IGP Côtes de Gascogne|Domaine Capmartin|white|South West France|Côtes de Gascogne|Gros Manseng, Colombard|2|4|1|1|citrus, pineapple, white flowers, peach
+DOMAINE CAPMARTIN|Pimpant Rouge, IGP Côtes de Gascogne|Domaine Capmartin|red|South West France|Côtes de Gascogne|Tannat, Cabernet Franc|3|3|3|1|blackberry, cherry, herbs, spice
+DOMAINE CAPMARTIN|Tannat, AOP Madiran|Domaine Capmartin|red|South West France|Madiran|Tannat|5|3|5|1|blackberry, black plum, tar, spice
+DOMAINE CHATZIVARITIS|Goumenissa PDO|Domaine Chatzivaritis|red|Macedonia|Goumenissa|Xinomavro, Negoska|4|4|4|1|sour cherry, tomato leaf, dried herbs, spice
+DOMAINE CHATZIVARITIS|MInimus (PGI- Slopes of Paiko), Assyrtiko|Domaine Chatzivaritis|white|Macedonia|Slopes of Paiko|Assyrtiko|3|5|1|1|lemon, white peach, saline, minerals
+DOMAINE CHATZIVARITIS|Migma Petnat Rosé|Domaine Chatzivaritis|sparkling|Macedonia|Macedonia|Xinomavro|2|4|1|1|strawberry, cherry, citrus, yeast
+DOMAINE CHATZIVARITIS|Migma Petnat White|Domaine Chatzivaritis|sparkling|Macedonia|Macedonia|Assyrtiko, Malagousia|2|5|1|1|lemon, green apple, white flowers, yeast
+DOMAINE CHATZIVARITIS|Mosaic Red (PGI- Slopes of Paiko)|Domaine Chatzivaritis|red|Macedonia|Slopes of Paiko|Xinomavro, Merlot|4|3|3|1|red cherry, plum, dried herbs, spice
+DOMAINE CHATZIVARITIS|Mosaic White (PGI- Slopes of Paiko)|Domaine Chatzivaritis|white|Macedonia|Slopes of Paiko|Malagousia, Assyrtiko|3|4|1|1|peach, citrus, jasmine, herbs
+DOMAINE CHATZIVARITIS|miniMus (PGI- Slopes of Paiko), Xinomavro|Domaine Chatzivaritis|red|Macedonia|Slopes of Paiko|Xinomavro|3|4|3|1|red cherry, tomato leaf, herbs, spice
+DOMAINE CONFURON-COTETIDOT|Gevrey-Chambertin 1er Cru, Petite Chapelle|Domaine Confuron-Cotetidot|red|Burgundy|Gevrey-Chambertin 1er Cru|Pinot Noir|4|4|4|1|black cherry, plum, earth, spice
+DOMAINE CONFURON-COTETIDOT|Mazis-Chambertin Grand Cru|Domaine Confuron-Cotetidot|red|Burgundy|Mazis-Chambertin Grand Cru|Pinot Noir|5|4|4|1|black cherry, violet, earth, spice
+DOMAINE CONFURON-COTETIDOT|Nuits-St-Georges 1er Cru, Vignes Rondes|Domaine Confuron-Cotetidot|red|Burgundy|Nuits-Saint-Georges 1er Cru|Pinot Noir|4|4|4|1|black cherry, plum, earth, leather
+DOMAINE CONFURON-COTETIDOT|Vosne Romanée 1er Cru, Suchots|Domaine Confuron-Cotetidot|red|Burgundy|Vosne-Romanée 1er Cru|Pinot Noir|4|4|3|1|red cherry, rose petal, spice, earth
+DOMAINE DARVIOT-PERRIN|Chassagne-Montrachet Blanc, 1er Cru Blanchot Dessus|Domaine Darviot-Perrin|white|Burgundy|Chassagne-Montrachet 1er Cru|Chardonnay|4|4|1|1|lemon curd, hazelnut, butter, flint
+DOMAINE DARVIOT-PERRIN|Chassagne-Montrachet Blanc, La Bergerie|Domaine Darviot-Perrin|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|lemon, hazelnut, white flowers, butter
+DOMAINE DARVIOT-PERRIN|Chassagne-Montrachet Rouge, 1er Cru Les Bondues|Domaine Darviot-Perrin|red|Burgundy|Chassagne-Montrachet 1er Cru|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+DOMAINE DARVIOT-PERRIN|Meursault, 1er Cru Charmes|Domaine Darviot-Perrin|white|Burgundy|Meursault 1er Cru|Chardonnay|4|4|1|1|hazelnut, lemon curd, butter, flint
+DOMAINE DARVIOT-PERRIN|Meursault, 1er Cru Genevrières|Domaine Darviot-Perrin|white|Burgundy|Meursault 1er Cru|Chardonnay|4|4|1|1|hazelnut, lemon curd, butter, minerals
+DOMAINE DARVIOT-PERRIN|Meursault, Clos de La Velle|Domaine Darviot-Perrin|white|Burgundy|Meursault|Chardonnay|4|4|1|1|hazelnut, lemon, butter, white flowers
+DOMAINE DARVIOT-PERRIN|Volnay, 1er Cru Santenots|Domaine Darviot-Perrin|red|Burgundy|Volnay 1er Cru|Pinot Noir|3|4|3|1|red cherry, violet, spice, earth
+DOMAINE DE BONSERINE|Condrieu|Domaine de Bonserine|white|Rhône Valley|Condrieu|Viognier|4|3|1|1|apricot, peach, honeysuckle, spice
+DOMAINE DE BONSERINE|Côte-Rôtie, La Sarrasine|Domaine de Bonserine|red|Rhône Valley|Côte-Rôtie|Syrah, Viognier|4|3|3|1|blackberry, violet, black pepper, smoke
+DOMAINE DE COLETTE|Beaujolais Villages Blanc|Domaine de Colette|white|Beaujolais|Beaujolais-Villages|Chardonnay|3|4|1|1|lemon, pear, white flowers, hazelnut
+DOMAINE DE COLETTE|Beaujolais Villages Rouge|Domaine de Colette|red|Beaujolais|Beaujolais-Villages|Gamay|2|3|2|1|red cherry, raspberry, violet, pepper
+DOMAINE DE COLETTE|Fleurie|Domaine de Colette|red|Beaujolais|Fleurie|Gamay|3|3|2|1|red cherry, violet, raspberry, peony
+DOMAINE DE COLETTE|Morgon|Domaine de Colette|red|Beaujolais|Morgon|Gamay|3|3|3|1|black cherry, plum, spice, earth
+DOMAINE DE COLETTE|Moulin-à-Vent, Le Mont|Domaine de Colette|red|Beaujolais|Moulin-à-Vent|Gamay|4|3|3|1|black cherry, plum, violet, spice
+DOMAINE DE COLETTE|Regnié|Domaine de Colette|red|Beaujolais|Régnié|Gamay|3|3|2|1|red cherry, raspberry, pepper, earth
+DOMAINE DE COURCEL|Bourgogne Pinot Noir|Domaine de Courcel|red|Burgundy|Bourgogne|Pinot Noir|3|3|2|1|red cherry, raspberry, earth, spice
+DOMAINE DE COURCEL|Pommard, Vaumuriens|Domaine de Courcel|red|Burgundy|Pommard 1er Cru|Pinot Noir|4|4|4|1|black cherry, plum, earth, spice
+DOMAINE DE FONDRÈCHE|Altineo Blanc|Domaine de Fondrèche|white|Rhône Valley|Ventoux|Grenache Blanc, Roussanne, Clairette, Bourboulenc|3|3|1|1|white peach, pear, white flowers, almond
+DOMAINE DE FONDRÈCHE|Altineo Rouge|Domaine de Fondrèche|red|Rhône Valley|Ventoux|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, blackberry, garrigue, pepper
+DOMAINE DE FONDRÈCHE|Il était une Fois Rouge|Domaine de Fondrèche|red|Rhône Valley|Ventoux|Grenache, Syrah, Carignan|4|3|3|1|black cherry, plum, garrigue, spice
+DOMAINE DE FONDRÈCHE|Le Mas, Nouveauté Ventoux Rouge|Domaine de Fondrèche|red|Rhône Valley|Ventoux|Grenache, Syrah, Mourvèdre, Carignan|4|3|3|1|black cherry, garrigue, black pepper, liquorice
+DOMAINE DE FONDRÈCHE|Ventoux Blanc|Domaine de Fondrèche|white|Rhône Valley|Ventoux|Grenache Blanc, Roussanne, Clairette, Bourboulenc|3|3|1|1|white peach, fennel, almond, citrus
+DOMAINE DE FONDRÈCHE|Ventoux Rosé|Domaine de Fondrèche|rosé|Rhône Valley|Ventoux|Grenache, Cinsault, Syrah|2|3|1|1|strawberry, watermelon, peach, herbs
+DOMAINE DE FONDRÈCHE|Ventoux Rouge|Domaine de Fondrèche|red|Rhône Valley|Ventoux|Grenache, Syrah, Mourvèdre, Carignan|4|3|3|1|blackberry, black pepper, thyme, plum
+DOMAINE DE FUSSIACUS|Mâcon-Fuissé|Domaine de Fussiacus|white|Burgundy|Mâcon-Fuissé|Chardonnay|3|3|1|1|ripe pear, citrus, white flowers, hazelnut
+DOMAINE DE FUSSIACUS|St-Véran|Domaine de Fussiacus|white|Burgundy|Saint-Véran|Chardonnay|3|3|1|1|lemon, white peach, mineral, almond
+DOMAINE DE LA COUVETTE|Beaujolais Blanc-Chardonnay|Domaine de la Couvette|white|Beaujolais|Beaujolais Blanc|Chardonnay|2|3|1|1|green apple, lemon, white blossom, chalk
+DOMAINE DE LA COUVETTE|Organic Beaujolais Rouge|Domaine de la Couvette|red|Beaujolais|Beaujolais|Gamay|2|3|2|1|red cherry, raspberry, violet, pepper
+DOMAINE DE LA GRANDE BAUQUIÈRE|B Création|Domaine de la Grande Bauquière|red|Languedoc-Roussillon||Grenache, Syrah, Carignan|3|3|2|1|red cherry, garrigue, spice, plum
+DOMAINE DE LA GRANDE BAUQUIÈRE|Moment Inattendu|Domaine de la Grande Bauquière|red|Languedoc-Roussillon||Grenache, Cinsault, Carignan|3|3|2|1|red berries, herbs, pepper, cherry
+DOMAINE DE LA VIEILLE JULIENNE|Ceci est un flacon du Vin de France|Domaine de la Vieille Julienne|red|Rhône Valley||Grenache, Syrah|4|3|3|1|black cherry, garrigue, pepper, plum
+DOMAINE DE LA VIEILLE JULIENNE|Châteauneuf-du-Pape Rouge, Les Hauts Lieux|Domaine de la Vieille Julienne|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Mourvèdre, Syrah, Cinsault|5|3|4|1|dark cherry, kirsch, garrigue, leather, spice
+DOMAINE DE LA VIEILLE JULIENNE|Châteauneuf-du-Pape Rouge, Les Trois Sources|Domaine de la Vieille Julienne|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Mourvèdre, Syrah, Cinsault|5|3|4|1|black cherry, dried herbs, liquorice, pepper
+DOMAINE DE LA VIEILLE JULIENNE|Châteauneuf-du-Pape, les Petites Parcelles Rouge|Domaine de la Vieille Julienne|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Mourvèdre, Syrah|5|3|4|1|kirsch, garrigue, spice, dark plum
+DOMAINE DE LA VIEILLE JULIENNE|Côtes du Rhône Rouge, Lieu Dit Clavin|Domaine de la Vieille Julienne|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah, Cinsault|4|3|3|1|red cherry, garrigue, pepper, raspberry
+DOMAINE DE MONTREDON|Carignan Blanc, Vielles Vignes, Vin de France|Domaine de Montredon|white|Languedoc-Roussillon|Côtes Catalanes|Carignan Blanc|3|4|1|1|white peach, citrus, herbs, mineral
+DOMAINE DE MONTREDON|Carignan Noir, Vielles Vignes, IGP Côtes Catalanes|Domaine de Montredon|red|Languedoc-Roussillon|Côtes Catalanes|Carignan|4|3|3|1|dark cherry, garrigue, spice, blackberry
+DOMAINE DE MONTREDON|Corral d’En Pi, AOP Collioure Rouge|Domaine de Montredon|red|Languedoc-Roussillon|Collioure|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, schist, herbs, pepper
+DOMAINE DE MONTREDON|First Contact, IGP Côtes Catalanes|Domaine de Montredon|red|Languedoc-Roussillon|Côtes Catalanes|Grenache, Carignan|2|3|1|1|red cherry, raspberry, pepper, juicy fruit
+DOMAINE DE MONTREDON|Grenache Blanc, IGP Côtes Catalanes|Domaine de Montredon|white|Languedoc-Roussillon|Côtes Catalanes|Grenache Blanc|3|3|1|1|white peach, fennel, citrus, almond
+DOMAINE DE MONTREDON|Grenache Noir, IGP Pays d’Oc|Domaine de Montredon|red|Languedoc-Roussillon|Pays d'Oc|Grenache|3|3|2|1|red cherry, strawberry, garrigue, pepper
+DOMAINE DE MONTREDON|Grenache Rosé, IGP Pays d’Oc|Domaine de Montredon|rosé|Languedoc-Roussillon|Pays d'Oc|Grenache|2|3|1|1|strawberry, watermelon, peach, herbs
+DOMAINE DE MONTREDON|Light Speed Grenache Noir, IGP Côtes Catalanes|Domaine de Montredon|red|Languedoc-Roussillon|Côtes Catalanes|Grenache|2|3|1|1|raspberry, red cherry, pepper, light spice
+DOMAINE DE MONTREDON|Lledoner Pelut, IGP Côtes Catalanes|Domaine de Montredon|red|Languedoc-Roussillon|Côtes Catalanes|Grenache Gris, Grenache|3|3|2|1|red cherry, herbs, spice, strawberry
+DOMAINE DE MONTREDON|L’Ombra de Queribus, AOP Organic Côtes du Roussillon Villages|Domaine de Montredon|red|Languedoc-Roussillon|Côtes du Roussillon Villages|Grenache, Syrah, Carignan, Mourvèdre|4|3|3|1|black cherry, garrigue, pepper, blackberry
+DOMAINE DE MONTREDON|Picpoul de Pinet|Domaine de Montredon|white|Languedoc-Roussillon|Picpoul de Pinet|Picpoul|2|4|1|1|lemon, green apple, saline, white flowers
+DOMAINE DE MONTREDON|Soleilla, AOP Maury Sec Rouge|Domaine de Montredon|red|Languedoc-Roussillon|Maury|Grenache, Carignan|4|3|3|1|black cherry, schist, spice, dark plum
+DOMAINE DE PALLUS|Chinon Rouge, Cabernet Franc|Domaine de Pallus|red|Loire Valley|Chinon|Cabernet Franc|3|4|3|1|raspberry, green pepper, graphite, violet
+DOMAINE DE PALLUS|Chinon, Le Clos de Pallus|Domaine de Pallus|red|Loire Valley|Chinon|Cabernet Franc|4|4|4|1|blackcurrant, graphite, tobacco, violet
+DOMAINE DE PALLUS|Chinon, Pensées de Pallus|Domaine de Pallus|red|Loire Valley|Chinon|Cabernet Franc|3|4|3|1|raspberry, pencil shavings, violet, red currant
+DOMAINE DE SUREMAIN|Bourgogne Chardonnay, Les Fortunés|Domaine de Suremain|white|Burgundy|Bourgogne|Chardonnay|3|4|1|1|lemon, green apple, white flowers, butter
+DOMAINE DE SUREMAIN|Bourgogne Pinot Noir, Les Fortunés|Domaine de Suremain|red|Burgundy|Bourgogne|Pinot Noir|2|3|2|1|red cherry, raspberry, earth, violet
+DOMAINE DE SUREMAIN|Bouzeron Blanc, Clos de la Fortune-Monopole|Domaine de Suremain|white|Burgundy|Bouzeron|Aligoté|2|5|1|1|lemon, green apple, white flowers, mineral
+DOMAINE DE SUREMAIN|Bouzeron, Les Trois|Domaine de Suremain|white|Burgundy|Bouzeron|Aligoté|2|5|1|1|lemon, apple, chalk, citrus zest
+DOMAINE DE SUREMAIN|Mercurey Blanc 1er Cru, En Sazenay|Domaine de Suremain|white|Burgundy|Mercurey|Chardonnay|3|4|1|1|pear, hazelnut, citrus, toasted oak
+DOMAINE DE SUREMAIN|Mercurey Blanc, Clos Les Bussières-Monopole|Domaine de Suremain|white|Burgundy|Mercurey|Chardonnay|3|4|1|1|white peach, citrus, almond, flint
+DOMAINE DE SUREMAIN|Mercurey Rouge|Domaine de Suremain|red|Burgundy|Mercurey|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+DOMAINE DE SUREMAIN|Mercurey Rouge 1er Cru|Domaine de Suremain|red|Burgundy|Mercurey|Pinot Noir|3|3|3|1|red cherry, strawberry, forest floor, spice
+DOMAINE DE SUREMAIN|Mercurey Rouge 1er Cru, La Bondue|Domaine de Suremain|red|Burgundy|Mercurey|Pinot Noir|3|3|3|1|dark cherry, violet, earth, spice
+DOMAINE DE SUREMAIN|Mercurey Rouge, Le Bois Cassien|Domaine de Suremain|red|Burgundy|Mercurey|Pinot Noir|3|3|3|1|red cherry, raspberry, spice, earth
+DOMAINE DE SUREMAIN|Rully Rouge, Clos De Bellecroix|Domaine de Suremain|red|Burgundy|Rully|Pinot Noir|3|3|3|1|red cherry, strawberry, earth, light oak
+DOMAINE DES BAUMARD|Crémant de Loire Blanc, Carte Turquoise|Domaine des Baumard|sparkling|Loire Valley|Crémant de Loire|Chenin Blanc, Chardonnay, Cabernet Franc|3|4|1|2|green apple, quince, brioche, citrus
+DOMAINE DES BAUMARD|Crémant de Loire Rosé, Carte Corail|Domaine des Baumard|sparkling|Loire Valley|Crémant de Loire|Cabernet Franc, Cabernet Sauvignon, Pinot Noir|3|4|1|2|strawberry, red cherry, brioche, raspberry
+DOMAINE DES BAUMARD|Côteaux du Layon, Carte d’Or|Domaine des Baumard|sweet|Loire Valley|Coteaux du Layon|Chenin Blanc|3|4|1|4|honey, quince, apricot, orange peel
+DOMAINE DES BAUMARD|Quarts de Chaumes|Domaine des Baumard|sweet|Loire Valley|Quarts de Chaumes|Chenin Blanc|4|4|1|5|honey, candied orange, apricot, beeswax
+DOMAINE DES BAUMARD|Savennières|Domaine des Baumard|white|Loire Valley|Savennières|Chenin Blanc|3|5|1|1|quince, chamomile, wet stone, lemon
+DOMAINE DES BAUMARD|Savennières, Clos St Yves|Domaine des Baumard|white|Loire Valley|Savennières|Chenin Blanc|4|5|1|1|quince, honey, wet stone, almond
+DOMAINE DES BAUMARD|Savennières, Clos du Papillon|Domaine des Baumard|white|Loire Valley|Savennières|Chenin Blanc|4|5|1|2|ripe quince, honey, chamomile, mineral
+DOMAINE DES HERBAUGES|Muscadet Sur Lie, Côtes de Grandlieu, La Roche Blanche|Domaine des Herbauges|white|Loire Valley|Muscadet Côtes de Grandlieu|Melon de Bourgogne|2|4|1|1|lemon, sea spray, green apple, yeast
+DOMAINE DU CLOS FRANTIN|Chambertin Grand Cru|Domaine du Clos Frantin|red|Burgundy|Chambertin Grand Cru|Pinot Noir|4|4|4|1|black cherry, violet, truffle, spice
+DOMAINE DU PAVILLON|Corton Charlemagne Grand Cru|Domaine du Pavillon|white|Burgundy|Corton-Charlemagne Grand Cru|Chardonnay|4|4|1|1|toasted hazelnut, lemon, flint, ripe pear
+DOMAINE DU PAVILLON|Meursault 1er Cru, Les Charmes|Domaine du Pavillon|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, butter, white peach, toasted oak
+DOMAINE FERNAND & LAURENT PILLOT|Beaune 1er Cru, Boucherottes|Domaine Fernand & Laurent Pillot|red|Burgundy|Beaune|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+DOMAINE FERNAND & LAURENT PILLOT|Chassagne-Montrachet 1er Cru Blanc, Les Champgains|Domaine Fernand & Laurent Pillot|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|hazelnut, white peach, lemon, flint
+DOMAINE FERNAND & LAURENT PILLOT|Chassagne-Montrachet 1er Cru Rouge, Morgeot|Domaine Fernand & Laurent Pillot|red|Burgundy|Chassagne-Montrachet|Pinot Noir|3|3|3|1|red cherry, strawberry, earth, spice
+DOMAINE FERNAND & LAURENT PILLOT|Pommard, Tavannes|Domaine Fernand & Laurent Pillot|red|Burgundy|Pommard|Pinot Noir|4|3|4|1|dark cherry, plum, earth, spice
+DOMAINE FERNAND & LAURENT PILLOT|St-Aubin 1er Cru Blanc, Sentier du Clou|Domaine Fernand & Laurent Pillot|white|Burgundy|Saint-Aubin|Chardonnay|3|4|1|1|citrus, white peach, hazelnut, flint
+DOMAINE FERNAND & LAURENT PILLOT|Volnay|Domaine Fernand & Laurent Pillot|red|Burgundy|Volnay|Pinot Noir|3|3|3|1|red cherry, violet, raspberry, silky spice
+DOMAINE FICHET|Bourgogne, Pinot Noir|Domaine Fichet|red|Burgundy|Bourgogne|Pinot Noir|2|3|2|1|red cherry, raspberry, earth, violet
+DOMAINE FICHET|Mâcon-Burgy, Nathan & Valentin|Domaine Fichet|white|Burgundy|Mâcon-Burgy|Chardonnay|3|3|1|1|pear, citrus, white flowers, almond
+DOMAINE FICHET|Mâcon-Villages|Domaine Fichet|white|Burgundy|Mâcon-Villages|Chardonnay|3|3|1|1|ripe pear, lemon, white flowers, butter
+DOMAINE FRANÇOIS CROCHET|Sancerre Blanc|Domaine François Crochet|white|Loire Valley|Sancerre|Sauvignon Blanc|2|4|1|1|grapefruit, gooseberry, flint, lemon
+DOMAINE FRANÇOIS CROCHET|Sancerre Blanc, Chêne Marchand|Domaine François Crochet|white|Loire Valley|Sancerre|Sauvignon Blanc|3|4|1|1|grapefruit, flint, white peach, herbs
+DOMAINE FRANÇOIS CROCHET|Sancerre Blanc, Les Amoureuses|Domaine François Crochet|white|Loire Valley|Sancerre|Sauvignon Blanc|3|4|1|1|citrus, flint, ripe pear, minerals
+DOMAINE FRANÇOIS CROCHET|Sancerre Rosé|Domaine François Crochet|rosé|Loire Valley|Sancerre|Pinot Noir|2|4|1|1|strawberry, redcurrant, citrus, floral
+DOMAINE FRANÇOIS CROCHET|Sancerre Rouge|Domaine François Crochet|red|Loire Valley|Sancerre|Pinot Noir|3|3|2|1|red cherry, raspberry, earth, spice
+DOMAINE FRANÇOIS CROCHET|Sancerre Rouge, Réserve de Marcigoué|Domaine François Crochet|red|Loire Valley|Sancerre|Pinot Noir|4|3|3|1|dark cherry, spice, earth, plum
+DOMAINE GARDIÉS|Côtes Catalanes Rouge, On s’en Fish|Domaine Gardiés|red|Languedoc-Roussillon|Côtes Catalanes|Grenache, Syrah, Carignan|4|3|3|1|black cherry, garrigue, pepper, plum
+DOMAINE GARDIÉS|Côtes du Roussillon Blanc, Clos des Vignes|Domaine Gardiés|white|Languedoc-Roussillon|Côtes du Roussillon|Grenache Blanc, Macabeu, Marsanne|3|3|1|1|white peach, almond, fennel, citrus
+DOMAINE GARDIÉS|Côtes du Roussillon Blanc, Les Glacières|Domaine Gardiés|white|Languedoc-Roussillon|Côtes du Roussillon|Grenache Blanc, Macabeu, Vermentino|3|3|1|1|citrus, white peach, herbs, mineral
+DOMAINE GARDIÉS|Côtes du Roussillon Villages Rouge, Les Milleres|Domaine Gardiés|red|Languedoc-Roussillon|Côtes du Roussillon Villages|Grenache, Syrah, Carignan, Mourvèdre|4|3|3|1|black cherry, garrigue, spice, blackberry
+DOMAINE GARDIÉS|Rivesaltes Ambré|Domaine Gardiés|fortified|Languedoc-Roussillon|Rivesaltes|Grenache Blanc, Macabeu, Grenache Gris|4|3|1|4|dried apricot, walnut, caramel, orange peel
+DOMAINE GEORGES DESCOMBES|Morgon|Domaine Georges Descombes|red|Beaujolais|Morgon|Gamay|3|3|3|1|dark cherry, violet, mineral, spice
+DOMAINE GEORGES LIGNIER|Chambolle-Musigny|Domaine Georges Lignier|red|Burgundy|Chambolle-Musigny|Pinot Noir|3|3|3|1|red cherry, violet, raspberry, spice
+DOMAINE GEORGES LIGNIER|Clos-St-Denis Rouge Grand Cru|Domaine Georges Lignier|red|Burgundy|Clos-Saint-Denis Grand Cru|Pinot Noir|4|4|4|1|black cherry, violet, earth, spice
+DOMAINE GEORGES LIGNIER|Gevrey-Chambertin 1er Cru, Combottes|Domaine Georges Lignier|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|4|1|dark cherry, plum, earth, spice
+DOMAINE GILLES GAUDRON|Vouvray Brut, Blanc de Chenin|Domaine Gilles Gaudron|sparkling|Loire Valley|Vouvray|Chenin Blanc|3|4|1|2|green apple, quince, honey, brioche
+DOMAINE GILLES GAUDRON|Vouvray Demi-Sec, Les Pierres Rousses|Domaine Gilles Gaudron|white|Loire Valley|Vouvray|Chenin Blanc|3|4|1|3|quince, honey, apple, lemon
+DOMAINE GILLES GAUDRON|Vouvray Sec, Les Vaux Louis|Domaine Gilles Gaudron|white|Loire Valley|Vouvray|Chenin Blanc|3|5|1|1|quince, green apple, lemon, chalk
+DOMAINE GRAND VENEUR|Châteauneuf-du-Pape Blanc, La Fontiane|Domaine Grand Veneur|white|Rhône Valley|Châteauneuf-du-Pape|Roussanne, Clairette, Grenache Blanc, Bourboulenc|4|3|1|1|white peach, almond, fennel, honey
+DOMAINE GRAND VENEUR|Châteauneuf-du-Pape Rouge, Le Miocene|Domaine Grand Veneur|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Syrah, Mourvèdre|5|3|4|1|black cherry, kirsch, garrigue, liquorice
+DOMAINE GRAND VENEUR|Châteauneuf-du-Pape Rouge, Les Origines|Domaine Grand Veneur|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Syrah, Mourvèdre, Cinsault|4|3|4|1|dark cherry, garrigue, spice, plum
+DOMAINE GRAND VENEUR|Châteauneuf-du-Pape Rouge, Vieilles Vignes|Domaine Grand Veneur|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Mourvèdre, Syrah|5|3|4|1|kirsch, black cherry, leather, spice
+DOMAINE GRAND VENEUR|Côtes du Rhône Blanc|Domaine Grand Veneur|white|Rhône Valley|Côtes du Rhône|Grenache Blanc, Viognier, Roussanne, Clairette|3|3|1|1|white peach, apricot, citrus, almond
+DOMAINE GRAND VENEUR|Côtes du Rhône Blanc, ‘Les Champauvins’ Blanc de Viognier|Domaine Grand Veneur|white|Rhône Valley|Côtes du Rhône|Viognier|3|2|1|1|apricot, peach, white flowers, honeysuckle
+DOMAINE GRAND VENEUR|Côtes du Rhône Rouge|Domaine Grand Veneur|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, garrigue, pepper, plum
+DOMAINE GUIBERTEAU|Saumur Blanc|Domaine Guiberteau|white|Loire Valley|Saumur|Chenin Blanc|3|5|1|1|quince, lemon, chalk, green apple
+DOMAINE GUIBERTEAU|Saumur Rouge|Domaine Guiberteau|red|Loire Valley|Saumur|Cabernet Franc|3|4|3|1|raspberry, graphite, violet, red currant
+DOMAINE HENRI GOUGES|Côtes de Nuits Villages|Domaine Henri Gouges|red|Burgundy|Côtes de Nuits-Villages|Pinot Noir|3|3|3|1|red cherry, earth, raspberry, spice
+DOMAINE HENRI GOUGES|Montagny 1er Cru|Domaine Henri Gouges|white|Burgundy|Montagny|Chardonnay|3|4|1|1|lemon, white peach, hazelnut, mineral
+DOMAINE JAEGER-DEFAIX|Rully 1er Cru Blanc, Mont-Palais|Domaine Jaeger-Defaix|white|Burgundy|Rully|Chardonnay|3|4|1|1|white peach, hazelnut, citrus, flint
+DOMAINE JAEGER-DEFAIX|Rully 1er Cru Rouge, Clos du Chapitre|Domaine Jaeger-Defaix|red|Burgundy|Rully|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+DOMAINE JAEGER-DEFAIX|Rully Rouge|Domaine Jaeger-Defaix|red|Burgundy|Rully|Pinot Noir|3|3|2|1|red cherry, strawberry, earth, light oak
+DOMAINE JEAN CHAUVENET|Vosne Romanée, Aux Ravioles|Domaine Jean Chauvenet|red|Burgundy|Vosne-Romanée|Pinot Noir|3|3|3|1|red cherry, violet, spice, earth
+DOMAINE JEAN PERRIER ET FILS|Abymes, Jacquère|Domaine Jean Perrier et Fils|white|Savoie|Abymes|Jacquère|1|4|1|1|lemon, green apple, white flowers, mineral
+DOMAINE JEAN PERRIER ET FILS|Chignin Bergeron, Roussanne|Domaine Jean Perrier et Fils|white|Savoie|Chignin-Bergeron|Roussanne|4|3|1|1|apricot, almond, white peach, honey
+DOMAINE JEAN PERRIER ET FILS|Château Jaron, AOC Bordeaux|Château Jaron|red|Bordeaux|Bordeaux|Merlot, Cabernet Sauvignon, Cabernet Franc|4|3|3|1|blackcurrant, plum, cedar, vanilla
+DOMAINE JEAN PERRIER ET FILS|Château Penin, AOC Bordeaux Supérieur, Rouge Tradition|Château Penin|red|Bordeaux|Bordeaux Supérieur|Merlot, Cabernet Sauvignon, Cabernet Franc|4|3|3|1|blackcurrant, plum, cedar, tobacco
+DOMAINE JEAN PERRIER ET FILS|Château Roquefort Blanc|Château Roquefort|white|Bordeaux|Entre-Deux-Mers|Sauvignon Blanc, Sémillon, Muscadelle|2|4|1|1|grapefruit, gooseberry, lemon, grass
+DOMAINE JEAN PERRIER ET FILS|Comte de Gironde, AOC Bordeaux|Comte de Gironde|red|Bordeaux|Bordeaux|Merlot, Cabernet Sauvignon|3|3|3|1|blackcurrant, plum, cedar, spice
+DOMAINE JEAN PERRIER ET FILS|Crémant de Savoie|Domaine Jean Perrier et Fils|sparkling|Savoie|Crémant de Savoie|Jacquère, Altesse, Chardonnay|2|4|1|2|green apple, lemon, white flowers, brioche
+DOMAINE JEAN PERRIER ET FILS|Pinot Noir|Domaine Jean Perrier et Fils|red|Savoie||Pinot Noir|2|3|2|1|red cherry, raspberry, earth, violet
+DOMAINE JEAN-PAUL PICARD|Sancerre Blanc|Domaine Jean-Paul Picard|white|Loire Valley|Sancerre|Sauvignon Blanc|2|4|1|1|grapefruit, lemon, gooseberry, flint
+DOMAINE JEAN-PAUL PICARD|Sancerre Rosé|Domaine Jean-Paul Picard|rosé|Loire Valley|Sancerre|Pinot Noir|2|4|1|1|strawberry, redcurrant, citrus, floral
+DOMAINE JEAN-PHILIPPE FICHET|Bourgogne Blanc Côte d’Or|Domaine Jean-Philippe Fichet|white|Burgundy|Bourgogne|Chardonnay|3|3|1|1|pear, lemon, hazelnut, white flowers
+DOMAINE JEAN-PHILIPPE FICHET|Bourgogne Rouge|Domaine Jean-Philippe Fichet|red|Burgundy|Bourgogne|Pinot Noir|2|3|2|1|red cherry, raspberry, earth, violet
+DOMAINE JEAN-PHILIPPE FICHET|Chassagne-Montrachet Blanc|Domaine Jean-Philippe Fichet|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|hazelnut, white peach, lemon, butter
+DOMAINE JEAN-PHILIPPE FICHET|Meursault|Domaine Jean-Philippe Fichet|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, butter, ripe pear, toasted oak
+DOMAINE JEAN-PHILIPPE FICHET|Meursault, Gruyaches|Domaine Jean-Philippe Fichet|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, ripe pear, butter, flint
+DOMAINE JEAN-PHILIPPE FICHET|Meursault, Le Meix Sous Le Château|Domaine Jean-Philippe Fichet|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, white peach, butter, toasted oak
+DOMAINE JEAN-PHILIPPE FICHET|Monthélie Blanc|Domaine Jean-Philippe Fichet|white|Burgundy|Monthélie|Chardonnay|3|3|1|1|pear, citrus, hazelnut, white flowers
+DOMAINE JEAN-PHILIPPE FICHET|Puligny-Montrachet 1er Cru, Referts|Domaine Jean-Philippe Fichet|white|Burgundy|Puligny-Montrachet|Chardonnay|4|4|1|1|white peach, hazelnut, lemon, flint
+DOMAINE JUSTIN GIRARDIN|Bourgogne Pinot Noir|Domaine Justin Girardin|red|Burgundy|Bourgogne|Pinot Noir|2|3|2|1|red cherry, raspberry, earth, violet
+DOMAINE JUSTIN GIRARDIN|Santenay Blanc, Les Terrasses de Bievaux|Domaine Justin Girardin|white|Burgundy|Santenay|Chardonnay|3|3|1|1|pear, citrus, hazelnut, white flowers
+DOMAINE JUSTIN GIRARDIN|Santenay Rouge Vieilles Vignes|Domaine Justin Girardin|red|Burgundy|Santenay|Pinot Noir|3|3|3|1|dark cherry, plum, earth, spice
+DOMAINE KLUR|Cuvée Meow, Crémant d’Alsace, Sans Soufre|Domaine Klur|sparkling|Alsace|Crémant d'Alsace|Pinot Blanc, Auxerrois, Pinot Gris|2|4|1|1|green apple, lemon, brioche, white flowers
+DOMAINE KLUR|Gentil de Katz|Domaine Klur|white|Alsace||Pinot Blanc, Sylvaner, Riesling, Muscat|2|3|1|1|white flowers, citrus, pear, mineral
+DOMAINE KLUR|Le Katz Noisette, Gewürztraminer|Domaine Klur|white|Alsace||Gewürztraminer|3|2|1|2|lychee, rose petal, ginger, apricot
+DOMAINE KLUR|Les Katz Le Capitaine, Riesling Sec|Domaine Klur|white|Alsace||Riesling|2|4|1|1|lemon, lime, green apple, wet stone
+DOMAINE LE FAY D’HOMME|Muscadet Selection Terre de Gabbro|Domaine Le Fay d'Homme|white|Loire Valley|Muscadet Sèvre et Maine|Melon de Bourgogne|3|4|1|1|lemon, sea salt, pear, yeast
+DOMAINE LE FAY D’HOMME|Muscadet, Clos de la Févrie Orthogneiss|Domaine Le Fay d'Homme|white|Loire Valley|Muscadet Sèvre et Maine|Melon de Bourgogne|3|4|1|1|lemon, saline, pear, mineral
+DOMAINE LE FAY D’HOMME|Muscadet, Fief Seigneur Gneiss|Domaine Le Fay d'Homme|white|Loire Valley|Muscadet Sèvre et Maine|Melon de Bourgogne|3|4|1|1|lemon, saline, pear, flint
+DOMAINE LE FAY D’HOMME|Muscadet, Fief des Coteaux Gabbro|Domaine Le Fay d'Homme|white|Loire Valley|Muscadet Sèvre et Maine|Melon de Bourgogne|3|4|1|1|lemon, green apple, saline, mineral
+DOMAINE LE FAY D’HOMME|Muscadet, Terre de Gabbro Concrete Egg|Domaine Le Fay d'Homme|white|Loire Valley|Muscadet Sèvre et Maine|Melon de Bourgogne|3|4|1|1|lemon, saline, pear, chalk
+DOMAINE LE FAY D’HOMME|Muscadet, Terre de Gneiss Amphora|Domaine Le Fay d'Homme|white|Loire Valley|Muscadet Sèvre et Maine|Melon de Bourgogne|3|4|1|1|lemon, saline, ripe pear, mineral
+DOMAINE LE FAY D’HOMME|Muscadet-Sèvre et Maine|Domaine Le Fay d'Homme|white|Loire Valley|Muscadet Sèvre et Maine|Melon de Bourgogne|2|4|1|1|lemon, green apple, sea spray, yeast
+DOMAINE LE FAY D’HOMME|Terre de Gabbro|Domaine Le Fay d'Homme|white|Loire Valley|Muscadet Sèvre et Maine|Melon de Bourgogne|3|4|1|1|lemon, saline, pear, mineral
+DOMAINE LES VIEUX MURS|Pouilly-Fuissé|Domaine Les Vieux Murs|white|Burgundy|Pouilly-Fuissé|Chardonnay|4|3|1|1|ripe pear, lemon, hazelnut, butter
+DOMAINE LONG-DEPAQUIT|Chablis 1er Cru, Vaucopins|Domaine Long-Depaquit|white|Burgundy|Chablis|Chardonnay|3|4|1|1|lemon, green apple, oyster shell, flint
+DOMAINE MARC ROY|Bourgogne Rouge|Domaine Marc Roy|red|Burgundy|Bourgogne|Pinot Noir|2|3|2|1|red cherry, raspberry, earth, violet
+DOMAINE MARC ROY|Gevrey Chambertin Vieilles Vignes|Domaine Marc Roy|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|4|1|dark cherry, plum, earth, spice
+DOMAINE MARC ROY|Gevrey-Chambertin, La Justice|Domaine Marc Roy|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|4|1|black cherry, violet, earth, spice
+DOMAINE MARC ROY|Marsannay Blanc, Les Champs Perdrix|Domaine Marc Roy|white|Burgundy|Marsannay|Chardonnay|3|4|1|1|citrus, white peach, hazelnut, flint
+DOMAINE MARC ROY|Vosne Romanée, La Croix Blanche|Domaine Marc Roy|red|Burgundy|Vosne-Romanée|Pinot Noir|3|3|3|1|red cherry, violet, spice, earth
+DOMAINE MICHAUT FRÈRES|12.5|Domaine Michaut Frères|white|Burgundy|Chablis|Chardonnay|3|4|1|1|lemon, green apple, flint, oyster shell
+DOMAINE MICHAUT FRÈRES|Chablis|Domaine Michaut Frères|white|Burgundy|Chablis|Chardonnay|3|4|1|1|lemon, green apple, flint, oyster shell
+DOMAINE MICHAUT FRÈRES|Chablis 1er Cru, Beauroy|Domaine Michaut Frères|white|Burgundy|Chablis 1er Cru Beauroy|Chardonnay|3|4|1|1|lemon, white peach, chalk, oyster shell
+DOMAINE MICHAUT FRÈRES|Chablis 1er Cru, Vau-ligneau|Domaine Michaut Frères|white|Burgundy|Chablis 1er Cru Vaulignot|Chardonnay|3|4|1|1|citrus, green apple, minerality, white flowers
+DOMAINE MOREAU-NAUDET|Chablis|Domaine Moreau-Naudet|white|Burgundy|Chablis|Chardonnay|3|4|1|1|lemon, green apple, flint, chalk
+DOMAINE MOREAU-NAUDET|Chablis 1er Cru, Forêts|Domaine Moreau-Naudet|white|Burgundy|Chablis 1er Cru Forêts|Chardonnay|3|4|1|1|lemon, white peach, flint, saline
+DOMAINE MOREAU-NAUDET|Chablis 1er Cru, Montmains|Domaine Moreau-Naudet|white|Burgundy|Chablis 1er Cru Montmains|Chardonnay|4|4|1|1|lemon curd, white peach, chalk, almond
+DOMAINE MOREAU-NAUDET|Chablis Grand Cru, Valmur|Domaine Moreau-Naudet|white|Burgundy|Chablis Grand Cru Valmur|Chardonnay|4|4|1|1|lemon, pear, wet stone, hazelnut
+DOMAINE MOREAU-NAUDET|Chablis Vieilles Vignes, Pargues|Domaine Moreau-Naudet|white|Burgundy|Chablis|Chardonnay|3|4|1|1|lemon, green apple, flint, chalk
+DOMAINE NICOLAS ROSSIGNOL|Pommard 1er cru, Les Charmots|Domaine Nicolas Rossignol|red|Burgundy|Pommard 1er Cru|Pinot Noir|4|3|3|1|dark cherry, plum, earth, spice
+DOMAINE NICOLAS ROSSIGNOL|Pommard Les Noizons|Domaine Nicolas Rossignol|red|Burgundy|Pommard|Pinot Noir|4|3|3|1|dark cherry, blackberry, earth, spice
+DOMAINE NICOLAS ROSSIGNOL|Pommard, Les Vignots|Domaine Nicolas Rossignol|red|Burgundy|Pommard|Pinot Noir|4|3|3|1|dark cherry, plum, earth, violet
+DOMAINE NICOLAS ROSSIGNOL|Savigny 1er Cru, Les Fourneaux|Domaine Nicolas Rossignol|red|Burgundy|Savigny-lès-Beaune 1er Cru|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+DOMAINE NICOLAS ROSSIGNOL|Savigny-Les-Beaune|Domaine Nicolas Rossignol|red|Burgundy|Savigny-lès-Beaune|Pinot Noir|3|3|2|1|red cherry, raspberry, forest floor, spice
+DOMAINE NICOLAS ROSSIGNOL|Volnay|Domaine Nicolas Rossignol|red|Burgundy|Volnay|Pinot Noir|3|3|2|1|red cherry, violet, silky, spice
+DOMAINE NICOLAS ROSSIGNOL|Volnay 1er Cru, Les Mitans|Domaine Nicolas Rossignol|red|Burgundy|Volnay 1er Cru|Pinot Noir|3|3|3|1|red cherry, violet, raspberry, spice
+DOMAINE PATRICK JAVILLIER|Bourgogne Blanc, Cuvée des Forgets|Domaine Patrick Javillier|white|Burgundy|Bourgogne|Chardonnay|3|3|1|1|lemon, white flowers, hazelnut, toast
+DOMAINE PATRICK JAVILLIER|Meursault, Les Tillets|Domaine Patrick Javillier|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, lemon curd, butter, toasted oak
+DOMAINE PATRICK VAUVY|Rosé de Touraine|Domaine Patrick Vauvy|rosé|Loire Valley|Touraine|Gamay, Pineau d'Aunis|2|3|1|1|strawberry, red currant, white pepper, citrus
+DOMAINE PATRICK VAUVY|Sauvignon de Touraine|Domaine Patrick Vauvy|white|Loire Valley|Touraine|Sauvignon Blanc|2|4|1|1|gooseberry, grapefruit, grass, citrus
+DOMAINE PHILIPPE BOUZEREAU|Auxey Duresses Blanc, Les Boutonniers|Domaine Philippe Bouzereau|white|Burgundy|Auxey-Duresses|Chardonnay|3|3|1|1|apple, hazelnut, lemon, butter
+DOMAINE PHILIPPE BOUZEREAU|Chassagne-Montrachet Blanc|Domaine Philippe Bouzereau|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|3|1|1|hazelnut, ripe pear, butter, citrus
+DOMAINE PHILIPPE BOUZEREAU|Meursault 1er Cru, Charmes|Domaine Philippe Bouzereau|white|Burgundy|Meursault 1er Cru Charmes|Chardonnay|4|3|1|1|hazelnut, lemon curd, brioche, white flowers
+DOMAINE PHILIPPE BOUZEREAU|Meursault 1er Cru, Genevrieres|Domaine Philippe Bouzereau|white|Burgundy|Meursault 1er Cru Genevrières|Chardonnay|4|4|1|1|citrus, hazelnut, mineral, toast
+DOMAINE PHILIPPE BOUZEREAU|Meursault, Grands Charrons|Domaine Philippe Bouzereau|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, butter, pear, toasted oak
+DOMAINE PHILIPPE BOUZEREAU|Meursault, Les Narvaux|Domaine Philippe Bouzereau|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, lemon, flint, butter
+DOMAINE PHILIPPE BOUZEREAU|Meursault, Vieux Clos du Château de Citeaux|Domaine Philippe Bouzereau|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, baked apple, butter, toast
+DOMAINE PHILIPPE CHAVY|Bourgogne Chardonnay|Domaine Philippe Chavy|white|Burgundy|Bourgogne|Chardonnay|3|3|1|1|lemon, green apple, white flowers, hazelnut
+DOMAINE PHILIPPE CHAVY|Meursault|Domaine Philippe Chavy|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, lemon curd, butter, minerality
+DOMAINE PHILIPPE CHAVY|Meursault 1er Cru, Les Charmes|Domaine Philippe Chavy|white|Burgundy|Meursault 1er Cru Charmes|Chardonnay|4|3|1|1|hazelnut, ripe pear, brioche, citrus
+DOMAINE PHILIPPE CHAVY|Meursault, Les Narvaux|Domaine Philippe Chavy|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, lemon, flint, butter
+DOMAINE PHILIPPE CHAVY|Puligny Mongtrachet 1er Cru, Les Folatieres|Domaine Philippe Chavy|white|Burgundy|Puligny-Montrachet 1er Cru Les Folatières|Chardonnay|4|4|1|1|citrus, white flowers, hazelnut, mineral
+DOMAINE PHILIPPE CHAVY|Puligny Montrachet 1er Cru, Pucelles|Domaine Philippe Chavy|white|Burgundy|Puligny-Montrachet 1er Cru Les Pucelles|Chardonnay|4|4|1|1|lemon, white peach, hazelnut, chalk
+DOMAINE PHILIPPE CHAVY|Puligny Montrachet, Les Corvees des Vignes|Domaine Philippe Chavy|white|Burgundy|Puligny-Montrachet|Chardonnay|3|4|1|1|lemon, white flowers, hazelnut, flint
+DOMAINE PIERRE MARCHAND|Pouilly Fumé, Les Loges|Domaine Pierre Marchand|white|Loire Valley|Pouilly-Fumé|Sauvignon Blanc|3|4|1|1|gooseberry, grapefruit, flint, citrus
+DOMAINE RAPET PÈRE ET FILS|Chorey-les-Beaune|Domaine Rapet Père et Fils|red|Burgundy|Chorey-lès-Beaune|Pinot Noir|3|3|2|1|red cherry, strawberry, earth, spice
+DOMAINE RAPET PÈRE ET FILS|Pernand Vergelesses Rouge 1er Cru, Les Vergelesses|Domaine Rapet Père et Fils|red|Burgundy|Pernand-Vergelesses 1er Cru|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+DOMAINE RAPET PÈRE ET FILS|Pernand Vergelesses Rouge, Les Belles Filles|Domaine Rapet Père et Fils|red|Burgundy|Pernand-Vergelesses|Pinot Noir|3|3|2|1|red cherry, raspberry, violet, earth
+DOMAINE REVERDY DUCROUX|Sancerre Blanc, Moulin les Lys|Domaine Reverdy Ducroux|white|Loire Valley|Sancerre|Sauvignon Blanc|3|4|1|1|grapefruit, gooseberry, flint, lemon
+DOMAINE ROBERT CHEVILLON|Nuits St Georges Vieilles Vignes|Domaine Robert Chevillon|red|Burgundy|Nuits-Saint-Georges|Pinot Noir|4|3|3|1|dark cherry, blackberry, earth, spice
+DOMAINE ROBERT CHEVILLON|Nuits-St-Georges 1er Cru, Les Chaignots|Domaine Robert Chevillon|red|Burgundy|Nuits-Saint-Georges 1er Cru Les Chaignots|Pinot Noir|4|3|4|1|black cherry, plum, earth, spice
+DOMAINE ROBERT CHEVILLON|Nuits-St-Georges 1er Cru, Les Perrières|Domaine Robert Chevillon|red|Burgundy|Nuits-Saint-Georges 1er Cru Les Perrières|Pinot Noir|4|3|4|1|black cherry, violet, earth, spice
+DOMAINE ROBERT CHEVILLON|Nuits-St-Georges 1er Cru, Les Vaucrains|Domaine Robert Chevillon|red|Burgundy|Nuits-Saint-Georges 1er Cru Les Vaucrains|Pinot Noir|4|3|4|1|black cherry, plum, game, spice
+DOMAINE ROSSIGNOL-TRAPET|Beaune 1er Cru, Teurons|Domaine Rossignol-Trapet|red|Burgundy|Beaune 1er Cru|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+DOMAINE ROSSIGNOL-TRAPET|Gevrey-Chambertin Vieilles Vignes|Domaine Rossignol-Trapet|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|3|1|dark cherry, blackberry, earth, spice
+DOMAINE SANTA DUC|Châteauneuf-du-Pape Blanc, Vieilles Vignes|Eric Texier|white|Rhône Valley|Châteauneuf-du-Pape|Grenache Blanc, Clairette, Roussanne, Bourboulenc|4|3|1|1|white peach, herbs, almond, lemon
+DOMAINE SANTA DUC|Châteauneuf-du-Pape Rouge|Eric Texier|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Syrah, Mourvèdre|4|3|3|1|red cherry, garrigue, pepper, spice
+DOMAINE SANTA DUC|Châteauneuf-du-Pape Rouge, Habemus Papam|Domaine Santa Duc|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Syrah, Mourvèdre|5|3|4|1|black cherry, garrigue, pepper, leather
+DOMAINE SANTA DUC|Côtes du Rhône Blanc, Le Serre du Rieu|Domaine Santa Duc|white|Rhône Valley|Côtes du Rhône|Grenache Blanc, Clairette, Roussanne|3|3|1|1|white peach, herbs, citrus, almond
+DOMAINE SANTA DUC|Côtes du Rhône Rouge, Les Quatre Terres|Domaine Santa Duc|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, pepper, garrigue, plum
+DOMAINE SANTA DUC|Gigondas, Aux Lieux Dits|Domaine Santa Duc|red|Rhône Valley|Gigondas|Grenache, Syrah, Mourvèdre|4|3|4|1|black cherry, garrigue, pepper, licorice
+DOMAINE SANTA DUC|Gigondas, Les Hautes Garrigues|Domaine Santa Duc|red|Rhône Valley|Gigondas|Grenache, Syrah, Mourvèdre|5|3|4|1|black cherry, garrigue, pepper, leather
+DOMAINE SANTA DUC|St Julien-en-St Alban|Eric Texier|red|Rhône Valley|Saint-Julien-en-Saint-Alban|Syrah|3|3|3|1|blackberry, black pepper, violet, olive
+DOMAINE SÉBASTIEN GIROUX|Pouilly Fuissé|Domaine Sébastien Giroux|white|Burgundy|Pouilly-Fuissé|Chardonnay|4|3|1|1|ripe pear, lemon, hazelnut, butter
+DOMAINE SÉBASTIEN GIROUX|Pouilly Fuissé, Les Raidillons|Domaine Sébastien Giroux|white|Burgundy|Pouilly-Fuissé|Chardonnay|4|3|1|1|ripe pear, citrus, hazelnut, flint
+DOMAINE TAUPENOT-MERME|Chambolle-Musigny|Domaine Taupenot-Merme|red|Burgundy|Chambolle-Musigny|Pinot Noir|3|3|3|1|red cherry, raspberry, violet, spice
+DOMAINE TAUPENOT-MERME|Chambolle-Musigny 1er Cru, Combe d’Orveau|Domaine Taupenot-Merme|red|Burgundy|Chambolle-Musigny 1er Cru|Pinot Noir|3|3|3|1|red cherry, violet, raspberry, spice
+DOMAINE TAUPENOT-MERME|Charmes-Chambertin Grand Cru|Domaine Taupenot-Merme|red|Burgundy|Charmes-Chambertin Grand Cru|Pinot Noir|4|3|4|1|black cherry, violet, spice, earth
+DOMAINE TAUPENOT-MERME|Corton Grand Cru, Le Rognet|Domaine Taupenot-Merme|red|Burgundy|Corton Grand Cru|Pinot Noir|4|3|4|1|black cherry, plum, earth, spice
+DOMAINE TAUPENOT-MERME|Gevrey Chambertin|Domaine Taupenot-Merme|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|3|1|dark cherry, blackberry, earth, spice
+DOMAINE TAUPENOT-MERME|Mazoyeres-Chambertin Grand Cru|Domaine Taupenot-Merme|red|Burgundy|Mazoyères-Chambertin Grand Cru|Pinot Noir|4|3|4|1|black cherry, violet, earth, spice
+DOMAINE TAUPENOT-MERME|Saint-Romain Blanc|Domaine Taupenot-Merme|white|Burgundy|Saint-Romain|Chardonnay|3|4|1|1|lemon, green apple, hazelnut, flint
+DOMAINE TORTOCHOT|Gevrey-Chambertin 1er Cru, Le Champeaux|Domaine Tortochot|red|Burgundy|Gevrey-Chambertin 1er Cru|Pinot Noir|4|3|4|1|dark cherry, plum, earth, spice
+DOMAINE TORTOCHOT|Gevrey-Chambertin Vieilles Vignes|Domaine Tortochot|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|3|1|dark cherry, blackberry, earth, spice
+DOMAINE TORTOCHOT|Gevrey-Chambertin, Champerrier Vieilles Vignes|Domaine Tortochot|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|3|1|dark cherry, blackberry, earth, spice
+DOMAINE TORTOCHOT|Gevrey-Chambertin, Les Corvées|Domaine Tortochot|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|3|1|dark cherry, plum, earth, spice
+DOMAINE TORTOCHOT|Gevrey-Chambertin, Les Jeunes Rois|Domaine Tortochot|red|Burgundy|Gevrey-Chambertin|Pinot Noir|4|3|3|1|dark cherry, blackberry, earth, spice
+DOMAINE VACHERON|Sancerre Blanc|Domaine Vacheron|white|Loire Valley|Sancerre|Sauvignon Blanc|3|4|1|1|grapefruit, gooseberry, flint, lemon
+DOMAINE VINCENT LATOUR|Meursault Cuvée Saint Jean|Domaine Vincent Latour|white|Burgundy|Meursault|Chardonnay|4|3|1|1|hazelnut, lemon curd, butter, toasted oak
+DOP|Altopiano Bianco, Biologico, Terre d’Abruzzo IGT|Dop|white|Abruzzo||Trebbiano d'Abruzzo, Pecorino|3|3|1|1|lemon, white peach, almond, herbs
+DOP|Pecorino, Biologico, Tullum|Dop|white|Abruzzo|Tullum|Pecorino|4|3|1|1|white peach, herbs, citrus, almond
+EARTHSONG|Dillon’s Point Single Vineyard Sauvignon Blanc|Earthsong|white|Marlborough||Sauvignon Blanc|3|4|1|1|passion fruit, grapefruit, gooseberry, herbs
+EL CAMARÓN|Albariño|El Camarón|white|Rías Baixas||Albariño|3|4|1|1|peach, citrus, saline, white flowers
+ENIRA|Enira|Enira|red|Thracian Valley|Bessa Valley|Merlot, Syrah, Cabernet Sauvignon, Petit Verdot|4|3|3|1|blackberry, plum, spice, vanilla
+ENIRA|Enira Reserva|Enira|red|Thracian Valley|Bessa Valley|Merlot, Syrah, Cabernet Sauvignon, Petit Verdot|5|3|4|1|blackberry, black cherry, spice, cedar
+ENIRA|Enira White|Enira|white|Thracian Valley|Bessa Valley|Chardonnay, Viognier|3|3|1|1|peach, citrus, white flowers, vanilla
+ENTERO|Old Vine Macabeo|Entero|white|Castilla-La Mancha|Manchuela|Macabeo|3|3|1|1|citrus, apple, white flowers, almond
+ENTRE CIEL ET MER|Vermentino, IGP Pays d’Oc|Entre Ciel et Mer|white|Languedoc-Roussillon|Pays d'Oc|Vermentino|2|3|1|1|lime, white peach, herbs, saline
+ENTRE LES VENTS|Côtes du Rhône Blanc, Les Franciones|Entre les Vents|white|Rhône Valley|Côtes du Rhône|Grenache Blanc, Viognier, Roussanne|3|3|1|1|white peach, apricot, herbs, almond
+ENTRE LES VENTS|Côtes du Rhône Rouge|Entre les Vents|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah|3|3|2|1|red cherry, raspberry, pepper, herbs
+ENTRE LES VENTS|Côtes du Rhône Villages Rouge, Sainte Cécile|Entre les Vents|red|Rhône Valley|Côtes du Rhône Villages|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, pepper, garrigue, plum
+EQUIPO NAVAZOS|Colet Navazos Brut Nature, DO Vino Espumoso de Calidad|Equipo Navazos|sparkling|Catalonia|Penedès|Xarel·lo, Macabeo, Parellada|3|4|1|1|green apple, lemon, brioche, almond
+EQUIPO NAVAZOS|Colet Navazos Reserva Brut Nature, Vino de España|Equipo Navazos|sparkling|Catalonia|Penedès|Xarel·lo, Macabeo, Parellada|3|4|1|1|baked apple, brioche, almond, citrus
+EQUIPO NAVAZOS|La Bota No 111 Manzanilla “Florpower” MMXVIII|Equipo Navazos|fortified|Andalucía|Sanlúcar de Barrameda|Palomino|3|4|1|1|almond, green apple, chamomile, saline
+EQUIPO NAVAZOS|La Bota No 119 Florpower|Equipo Navazos|white|Andalucía|Sanlúcar de Barrameda|Palomino|3|4|1|1|almond, chamomile, green apple, saline
+EQUIPO NAVAZOS|Navazos Niepoort|Equipo Navazos|white|Andalucía|Jerez|Palomino|3|4|1|1|almond, chamomile, citrus, saline
+ERIC TEXIER|Adèle, Vin de France|Eric Texier|white|Rhône Valley||Marsanne, Roussanne|3|3|1|1|white peach, citrus, almond, white flowers
+ERIC TEXIER|Brézème Blanc|Eric Texier|white|Rhône Valley|Brézème|Roussanne|4|3|1|1|apricot, honeysuckle, almond, herbs
+ERIC TEXIER|Brézème Rouge|Eric Texier|red|Rhône Valley|Brézème|Syrah|3|3|3|1|blackberry, black pepper, violet, olive
+ERIC TEXIER|Chat Fou, Vin de France|Eric Texier|red|Rhône Valley||Grenache, Syrah|2|3|2|1|red cherry, raspberry, pepper, herbs
+ESPINOS Y CARDOS|Merlot Reserva|Espinos y Cardos|red|Central Valley||Merlot|3|3|3|1|plum, black cherry, chocolate, spice
+ESPINOS Y CARDOS|Sauvignon Blanc Reserva|Espinos y Cardos|white|Central Valley||Sauvignon Blanc|2|4|1|1|grapefruit, gooseberry, lime, herbs
+FABRIZIO VELLA|Bianco Biologico, IGP|Fabrizio Vella|white|Sicily||Catarratto, Grillo, Inzolia|2|3|1|1|citrus, white peach, almond, herbs
+FABRIZIO VELLA|Catarratto, IGP|Fabrizio Vella|white|Sicily||Catarratto|3|3|1|1|citrus, white peach, almond, herbs
+FABRIZIO VELLA|Rosso Biologico, IGT|Fabrizio Vella|red|Sicily||Nero d'Avola, Frappato|3|3|2|1|black cherry, plum, spice, herbs
+FAMILLE MORIN|Cuvée Caroline, Picpoul de Pinet|Famille Morin|white|Languedoc-Roussillon|Picpoul de Pinet|Picpoul|2|4|1|1|lemon, green apple, saline, white flowers
+FEUDO ANTICO|Altopiano Trebbiano d’Abruzzo|Feudo Antico|white|Abruzzo||Trebbiano d'Abruzzo|2|3|1|1|lemon, green apple, almond, white flowers
+FRAGAS DO LECER|Fraga do Corvo, Godello|Fragas do Lecer|white|Galicia|Monterrei|Godello|3|4|1|1|citrus, white peach, fennel, mineral
+FRAGAS DO LECER|Fraga do Corvo, Mencia|Fragas do Lecer|red|Galicia|Monterrei|Mencía|3|3|2|1|red cherry, blackberry, violet, herbs
+FRANÇOIS CHIDAINE|Moelleux, Vin de France|François Chidaine|sweet|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|4|1|4|quince, honey, apricot, lemon
+FRANÇOIS CHIDAINE|Montlouis Demi Sec, Clos Habert|François Chidaine|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|4|1|3|quince, honey, apple, lemon
+FRANÇOIS CHIDAINE|Montlouis Sec, Clos du Beuil|François Chidaine|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|4|1|1|quince, green apple, chalk, lemon
+FRANÇOIS CHIDAINE|Montlouis Sec, Les Bournais|François Chidaine|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|4|1|1|quince, green apple, lemon, wet stone
+FRANÇOIS CHIDAINE|Montlouis Sec, Les Choisilles|François Chidaine|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|4|1|1|quince, apple, lemon, chalk
+FRANÇOIS CHIDAINE|Montlouis Sec, Les Grillonieres by Alice Chidaine|François Chidaine|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|4|1|1|quince, pear, lemon, chalk
+FRANÇOIS CHIDAINE|Montlouis Tendre, Les Tuffeaux|François Chidaine|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|4|1|3|quince, honey, apricot, lemon
+FRANÇOIS CHIDAINE|Montlouis, Clos Habert Tendre|François Chidaine|white|Loire Valley|Montlouis-sur-Loire|Chenin Blanc|3|4|1|3|quince, honey, apple, lemon
+FRANÇOIS CHIDAINE|Vin de France Sec, Les Argiles|François Chidaine|white|Loire Valley||Chenin Blanc|3|4|1|1|quince, green apple, chalk, lemon
+FRANÇOIS CHIDAINE|Vouvray, Les Bournais Sec, Vin de France|François Chidaine|white|Loire Valley|Vouvray|Chenin Blanc|3|4|1|1|quince, green apple, lemon, chalk
+FRANÇOIS VILLARD|Condrieu DePoncins|François Villard|white|Rhône Valley|Condrieu|Viognier|4|2|1|1|apricot, peach, honeysuckle, white flowers
+FRANÇOIS VILLARD|Condrieu, Terrasses du Palat|François Villard|white|Rhône Valley|Condrieu|Viognier|4|2|1|1|apricot, peach, honeysuckle, almond
+FRANÇOIS VILLARD|Crozes-Hermitage Blanc, Cour de Récré|François Villard|white|Rhône Valley|Crozes-Hermitage|Marsanne, Roussanne|3|3|1|1|white peach, almond, herbs, citrus
+FRANÇOIS VILLARD|Crozes-Hermitage Rouge, Certitude|François Villard|red|Rhône Valley|Crozes-Hermitage|Syrah|3|3|3|1|blackberry, black pepper, violet, olive
+FRANÇOIS VILLARD|Côte-Rôtie, Le Gallet Blanc|François Villard|white|Rhône Valley||Viognier, Roussanne, Marsanne|3|3|1|1|white peach, apricot, herbs, almond
+FRANÇOIS VILLARD|La Sirene Blanche, IGP Collines Rhodaniennes|François Villard|white|Rhône Valley||Viognier, Roussanne|3|3|1|1|apricot, white peach, honeysuckle, almond
+FRANÇOIS VILLARD|L’Appel Des Serines, IGP Collines Rhodaniennes|François Villard|red|Rhône Valley||Syrah|3|3|3|1|blackberry, black pepper, violet, olive
+FRANÇOIS VILLARD|Marsanne-Roussanne, Les Contours de Mairlant|François Villard|white|Rhône Valley||Marsanne, Roussanne|3|3|1|1|white peach, almond, herbs, citrus
+FRANÇOIS VILLARD|Saint Joseph Rouge, Poivre et Sol|François Villard|red|Rhône Valley|Saint-Joseph|Syrah|3|3|3|1|blackberry, black pepper, violet, smoke
+FRANÇOIS VILLARD|Saint Péray, Version|François Villard|white|Rhône Valley|Saint-Péray|Marsanne, Roussanne|4|3|1|1|white peach, almond, honey, herbs
+FRANÇOIS VILLARD|Viognier, Les Contours de Deponcins IGP|François Villard|white|Rhône Valley||Viognier|3|2|1|1|apricot, peach, honeysuckle, citrus
+FUNKSTILLE|Blaufränkisch, Burgenland|Funkstille|red|Burgenland||Blaufränkisch|3|4|3|1|black cherry, blackberry, pepper, herbs
+FUNKSTILLE|Grüner Veltliner|Funkstille|white|Niederösterreich||Grüner Veltliner|2|4|1|1|green apple, white pepper, lime, herbs
+FUNKSTILLE|Riesling|Funkstille|white|Niederösterreich||Riesling|2|5|1|1|lime, green apple, peach, mineral
+FUNKSTILLE|Skin Contact|Funkstille|orange|Niederösterreich||Grüner Veltliner, Welschriesling|3|3|2|1|apricot, orange peel, herbs, tea
+FUNKSTILLE|Zweigelt|Funkstille|red|Niederösterreich||Zweigelt|2|3|2|1|sour cherry, raspberry, pepper, herbs
+FUNKSTILLE|Zweigelt Rosé|Funkstille|rosé|Niederösterreich||Zweigelt|2|4|1|1|strawberry, red currant, watermelon, citrus
+GATITO LOCO|Blanco, Organic|Gatito Loco|white|Rioja|Rioja|Viura|2|3|1|1|lemon, green apple, white flowers, herbs
+GATITO LOCO|Tinto, Organic|Gatito Loco|red|Rioja|Rioja|Tempranillo, Garnacha|3|3|3|1|red cherry, plum, vanilla, spice
+GAVALAS WINERY|Aidani (PGI Cyclades)|Gavalas Winery|white|Santorini||Aidani|3|3|1|1|citrus, jasmine, peach, mineral
+GAVALAS WINERY|Enalia (PDO Santorini)|Gavalas Winery|white|Santorini|Santorini|Assyrtiko|4|5|1|1|lemon, lime, saline, mineral
+GAVALAS WINERY|Posta (Wines of Greece)|Gavalas Winery|white|Santorini||Assyrtiko, Aidani, Athiri|3|4|1|1|citrus, white peach, saline, mineral
+GAVALAS WINERY|Santorini Natural Ferment (PDO Santorini)|Gavalas Winery|white|Santorini|Santorini|Assyrtiko|4|5|1|1|lemon, saline, stone fruit, mineral
+GIAVI|Prosecco Superiore Brut Nature, Rive Di Ogliano, Conegliano Valdobbiadene DOCG|Giavi|sparkling|Veneto|Conegliano Valdobbiadene|Glera|2|4|1|1|green apple, pear, white flowers, citrus
+GIAVI|Prosecco Superiore Brut Nature, Sui Lieviti Conegliano Valdobbiadene DOCG|Giavi|sparkling|Veneto|Conegliano Valdobbiadene|Glera|2|4|1|1|green apple, pear, yeast, citrus
+GIAVI|Prosecco Superiore Brut, Conegliano Valdobbiadene DOCG|Giavi|sparkling|Veneto|Conegliano Valdobbiadene|Glera|2|4|1|2|green apple, pear, white blossom, citrus
+GIAVI|Prosecco Superiore Extra Dry, Conegliano Valdobbiadene DOCG|Giavi|sparkling|Veneto|Conegliano Valdobbiadene|Glera|2|4|1|3|ripe pear, peach, white flowers, apple
+GRANDES PAGOS GALLEGOS|Ribeiro Blanco V|Grandes Pagos Gallegos|white|Ribeiro||Treixadura, Godello, Albariño, Loureiro|3|4|1|1|peach, white flowers, citrus, stone fruit
+GRANDES PAGOS GALLEGOS|Rosal|Grandes Pagos Gallegos|white|Rías Baixas|O Rosal|Albariño, Loureiro, Caíño Blanco|3|4|1|1|peach, lemon zest, white flowers, saline
+GRANDES PAGOS GALLEGOS|Turonia|Grandes Pagos Gallegos|white|Rías Baixas|O Rosal|Albariño|3|5|1|1|grapefruit, peach, lemon, saline minerality
+GUILLAUME GONNET|Cairanne, Le Brave|Guillaume Gonnet|red|Rhône Valley|Cairanne|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, garrigue, black pepper, plum
+GUILLAUME GONNET|Châteauneuf-du-Pape Blanc, Belle Amie|Guillaume Gonnet|white|Rhône Valley|Châteauneuf-du-Pape|Grenache Blanc, Clairette, Roussanne, Bourboulenc|4|3|1|1|white peach, almond, fennel, honeysuckle
+GUILLAUME GONNET|Châteauneuf-du-Pape Rouge, Bel Ami|Guillaume Gonnet|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Syrah, Mourvèdre|5|3|4|1|black cherry, kirsch, garrigue, liquorice
+GUILLAUME GONNET|Côtes du Rhône Blanc, Le Revêur|Guillaume Gonnet|white|Rhône Valley|Côtes du Rhône|Grenache Blanc, Viognier, Marsanne, Roussanne|3|3|1|1|white peach, apricot, white flowers, almond
+GUILLAUME GONNET|Côtes du Rhône Rouge, Le Revêur|Guillaume Gonnet|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah|4|3|3|1|red cherry, raspberry, pepper, herbs
+GUILLAUME GONNET|Côtes du Rhône Villages Rouge, Le Hardi|Guillaume Gonnet|red|Rhône Valley|Côtes du Rhône Villages|Grenache, Syrah, Mourvèdre|4|3|3|1|blackberry, plum, black pepper, garrigue
+GUILLAUME GONNET|Lirac Rouge, Le Virtuose|Guillaume Gonnet|red|Rhône Valley|Lirac|Grenache, Syrah, Mourvèdre, Carignan|4|3|3|1|black cherry, blackberry, spice, garrigue
+GUILLAUME GONNET|Muscat de Beaumes de Venise|Guillaume Gonnet|fortified|Rhône Valley|Muscat de Beaumes de Venise|Muscat Blanc à Petits Grains|4|3|1|5|orange blossom, apricot, honey, grape
+GUILLAUME GONNET|Tavel Rosé, La Nymphe|Guillaume Gonnet|rosé|Rhône Valley|Tavel|Grenache, Cinsault, Clairette, Syrah|3|3|1|1|strawberry, red cherry, dried herbs, white pepper
+HEADLANDS COVE|White Zinfandel|Headlands Cove|rosé|California||Zinfandel|2|3|1|3|strawberry, watermelon, raspberry, candy
+IGT|Enigma Apassimento, Rubicone|Enigma|red|Emilia-Romagna|Rubicone|Sangiovese, Merlot, Cabernet Sauvignon|5|3|4|2|dried cherry, plum, chocolate, spice
+IL BORGHETTO|Bilaccio, IGP|Il Borghetto|red|Puglia||Primitivo, Negroamaro, Nero di Troia|4|3|3|2|black cherry, plum, spice, dried fruit
+IL BORGHETTO|Clante, IGP|Il Borghetto|red|Puglia||Primitivo, Negroamaro, Nero di Troia|4|3|3|2|blackberry, plum, vanilla, spice
+IL BORGHETTO|Montedesassi, IGP|Il Borghetto|red|Puglia||Primitivo, Negroamaro, Nero di Troia|4|3|3|2|black cherry, plum, pepper, cocoa
+IL BORGHETTO|Monty, IGP|Il Borghetto|red|Puglia||Primitivo, Negroamaro, Nero di Troia|4|3|3|2|ripe plum, blackberry, spice, chocolate
+ILATIUM MORINI|Amarone della Valpolicella, Léon|Ilatium Morini|red|Veneto|Amarone della Valpolicella|Corvina, Corvinone, Rondinella|5|3|4|2|dried cherry, raisin, chocolate, spice
+ILATIUM MORINI|Soave, DOC|Ilatium Morini|white|Veneto|Soave|Garganega, Trebbiano di Soave|2|3|1|1|almond, pear, white flowers, lemon
+ILATIUM MORINI|Soave, Le Calle, DOC|Ilatium Morini|white|Veneto|Soave Classico|Garganega|3|3|1|1|almond, white peach, lemon, mineral
+ILATIUM MORINI|Valpolicella Ripasso Superiore, Ciliegi, DOC|Ilatium Morini|red|Veneto|Valpolicella Ripasso Superiore|Corvina, Corvinone, Rondinella|4|3|3|2|black cherry, dried fruit, spice, cocoa
+ILATIUM MORINI|Valpolicella Superiore, Campo Prognai, DOC|Ilatium Morini|red|Veneto|Valpolicella Superiore|Corvina, Corvinone, Rondinella|4|3|3|1|cherry, plum, spice, almond
+ILATIUM MORINI|Valpolicella, DOC|Ilatium Morini|red|Veneto|Valpolicella|Corvina, Corvinone, Rondinella|2|4|2|1|sour cherry, red berries, almond, herbs
+INDÓMITA|Cabernet Sauvignon, Central Valley|Indómita|red|Central Valley||Cabernet Sauvignon|3|3|3|1|blackcurrant, plum, green pepper, spice
+INDÓMITA|Cabernet Sauvignon, Maipo|Indómita|red|Maipo Valley||Cabernet Sauvignon|4|3|4|1|blackcurrant, cedar, mint, vanilla
+INDÓMITA|Carménère, Central Valley|Indómita|red|Central Valley||Carménère|3|3|3|1|red pepper, plum, blackberry, spice
+INDÓMITA|Carménère, Maipo|Indómita|red|Maipo Valley||Carménère|4|3|3|1|dark plum, black pepper, red pepper, cocoa
+INDÓMITA|Chardonnay, Casablanca|Indómita|white|Casablanca Valley||Chardonnay|4|3|1|1|ripe peach, toasted oak, butter, citrus
+INDÓMITA|Chardonnay, Central Valley|Indómita|white|Central Valley||Chardonnay|3|3|1|1|apple, peach, citrus, light vanilla
+INDÓMITA|Gran Reserva País, Itata|Indómita|red|Itata Valley||País|2|4|2|1|red cherry, cranberry, earth, herbs
+INDÓMITA|Merlot, Central Valley|Indómita|red|Central Valley||Merlot|3|2|2|1|plum, black cherry, chocolate, soft spice
+INDÓMITA|Merlot, Maipo|Indómita|red|Maipo Valley||Merlot|4|3|3|1|plum, blackberry, cocoa, vanilla
+INDÓMITA|Pinot Noir, Casablanca|Indómita|red|Casablanca Valley||Pinot Noir|2|4|2|1|red cherry, raspberry, earth, spice
+INDÓMITA|Riesling, Bio Bio|Indómita|white|Bío Bío Valley||Riesling|2|5|1|2|lime, green apple, white flowers, mineral
+INDÓMITA|Sauvignon Blanc, Casablanca|Indómita|white|Casablanca Valley||Sauvignon Blanc|2|5|1|1|grapefruit, gooseberry, lime, herbs
+INDÓMITA|Sauvignon Blanc, Central Valley|Indómita|white|Central Valley||Sauvignon Blanc|2|4|1|1|lime, passion fruit, green apple, grass
+INDÓMITA|Viognier Gran Reserva, Bio Bio|Indómita|white|Bío Bío Valley||Viognier|4|2|1|1|apricot, peach, honeysuckle, ginger
+IONA|Elgin Highlands Chardonnay|Iona|white|Elgin||Chardonnay|3|4|1|1|lemon, green apple, hazelnut, mineral
+IONA|Elgin Highlands Pinot Noir|Iona|red|Elgin||Pinot Noir|3|4|2|1|red cherry, raspberry, earth, spice
+IONA|Elgin Highlands Sauvignon Blanc|Iona|white|Elgin||Sauvignon Blanc|3|5|1|1|passion fruit, gooseberry, lime, flint
+IONA|Elgin Highlands Wild Ferment Sauvignon Blanc|Iona|white|Elgin||Sauvignon Blanc|3|4|1|1|gooseberry, grapefruit, flint, cream
+IONA|Fynbos Single Vineyard Chardonnay|Iona|white|Elgin||Chardonnay|4|4|1|1|lemon curd, toasted almond, pear, flint
+IONA|Kloof Single Vineyard Chardonnay|Iona|white|Elgin||Chardonnay|4|4|1|1|citrus, hazelnut, ripe pear, minerality
+IONA|Mr P Knows Pinot Noir|Iona|red|Elgin||Pinot Noir|3|4|2|1|cherry, cranberry, forest floor, spice
+IONA|Sophie Te’Blanche Sauvignon Blanc|Iona|white|Elgin||Sauvignon Blanc|3|5|1|1|gooseberry, lime, passion fruit, flint
+JEAN BAPTISTE JESSIAUME|Beaune Blanc, Clos de Lulunne|Domaine Jean-Baptiste Jessiaume|white|Burgundy|Beaune|Chardonnay|4|4|1|1|lemon, hazelnut, white flowers, flint
+JEAN BAPTISTE JESSIAUME|Bougogne Haute Côte de Beaune Blanc, Les Falaises|Domaine Jean-Baptiste Jessiaume|white|Burgundy|Hautes-Côtes de Beaune|Chardonnay|3|4|1|1|green apple, lemon, white flowers, mineral
+JEAN BAPTISTE JESSIAUME|Chassagne-Montrachet Blanc|Domaine Jean-Baptiste Jessiaume|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|hazelnut, ripe pear, butter, flint
+JEAN BAPTISTE JESSIAUME|Saint Aubin Blanc|Domaine Jean-Baptiste Jessiaume|white|Burgundy|Saint-Aubin|Chardonnay|3|4|1|1|citrus, hazelnut, apple, minerality
+JEAN-MARC GRUSSAUTE|Jurançon Moëlleux, Au Capceu|Camin Larredya|sweet|South West France|Jurançon|Petit Manseng, Gros Manseng|4|4|1|5|candied pineapple, apricot, honey, spice
+JEAN-MARC GRUSSAUTE|Jurançon Moëlleux, Les Grains des Copains|Camin Larredya|sweet|South West France|Jurançon|Petit Manseng, Gros Manseng|4|4|1|5|mango, apricot, honey, citrus peel
+JEAN-MARC GRUSSAUTE|Jurançon Sec, La Part Davant|Camin Larredya|white|South West France|Jurançon|Gros Manseng, Petit Manseng|4|4|1|1|pineapple, grapefruit, white flowers, spice
+KUKUPA|Sauvignon Blanc|Kukupa|white|Marlborough||Sauvignon Blanc|3|5|1|1|passion fruit, grapefruit, gooseberry, lime
+LA BASTIDE BLANCHE|Bandol Blanc|La Bastide Blanche|white|Provence|Bandol|Clairette, Ugni Blanc, Bourboulenc|3|3|1|1|white peach, citrus, fennel, white flowers
+LA BASTIDE BLANCHE|Bandol Rosé|La Bastide Blanche|rosé|Provence|Bandol|Mourvèdre, Grenache, Cinsault|3|3|1|1|red berries, peach, herbs, citrus
+LA BASTIDE BLANCHE|Bandol Rouge|La Bastide Blanche|red|Provence|Bandol|Mourvèdre, Grenache, Cinsault|4|3|4|1|blackberry, black pepper, garrigue, leather
+LA BASTIDE BLANCHE|Bandol Rouge, Fontanéou|La Bastide Blanche|red|Provence|Bandol|Mourvèdre, Grenache|5|3|4|1|black fruit, liquorice, garrigue, leather
+LA CAISSE|Blanc, Vin de France|La Caisse|white|Languedoc-Roussillon||Grenache Blanc, Chardonnay|2|3|1|1|citrus, pear, white flowers, apple
+LA CAISSE|Rouge, Vin de France|La Caisse|red|Languedoc-Roussillon||Grenache, Syrah|3|2|2|1|red cherry, plum, pepper, herbs
+LA FARRA|Prosecco Valdobbiadene Superiore DOCG Brut|La Farra|sparkling|Veneto|Valdobbiadene|Glera|2|4|1|2|green apple, pear, white flowers, citrus
+LA FARRA|Treviso DOC Brut|La Farra|sparkling|Veneto|Treviso|Glera|2|4|1|2|apple, pear, citrus, white flowers
+LA GUARDIENSE|Calvese, Falanghina, Sannio DOP|La Guardiense|white|Campania|Sannio|Falanghina|3|4|1|1|pear, citrus, white flowers, almond
+LA GUARDIENSE|Coste Del Duca, Aglianico, DOP|La Guardiense|red|Campania|Sannio|Aglianico|4|4|4|1|black cherry, plum, spice, leather
+LA VITA SOCIALE|Prosecco DOC, Spumante|La Vita Sociale|sparkling|Veneto|Prosecco|Glera|2|4|1|2|green apple, pear, citrus, white flowers
+LAMÉ-DELISLE-BOUCARD|Bourgueil Cuvée Prestige|Lamé-Delisle-Boucard|red|Loire Valley|Bourgueil|Cabernet Franc|3|4|3|1|raspberry, blackcurrant, green pepper, violet
+LARGESSE|Merlot, IGP Pays d’Oc|Largesse|red|Languedoc-Roussillon|Pays d'Oc|Merlot|3|2|2|1|plum, black cherry, chocolate, soft spice
+LARGESSE|Sauvignon Blanc-Colombard, IGP Côtes de Gascogne|Largesse|white|South West France|Côtes de Gascogne|Sauvignon Blanc, Colombard|2|4|1|1|grapefruit, passion fruit, citrus, grass
+LAURENT TRIBUT|Chablis|Laurent Tribut|white|Burgundy|Chablis|Chardonnay|3|4|1|1|green apple, lemon, oyster shell, flint
+LAURENT TRIBUT|Chablis 1er Cru, Beauroy|Laurent Tribut|white|Burgundy|Chablis 1er Cru|Chardonnay|4|4|1|1|lemon, white peach, chalk, flint
+LE CHIANTIGIANE|Baccio, Chianti Riserva, DOCG|Le Chiantigiane|red|Tuscany|Chianti|Sangiovese|3|4|4|1|sour cherry, dried herbs, leather, tomato leaf
+LE CHIANTIGIANE|Loggia del Conte, Chianti, DOCG|Le Chiantigiane|red|Tuscany|Chianti|Sangiovese|3|4|3|1|sour cherry, plum, violet, herbs
+LE CHIANTIGIANE|Loggio del Sole, Rosso Tuscano Governo All’Uso, Toscana IGT|Le Chiantigiane|red|Tuscany||Sangiovese, Merlot|3|3|3|1|red cherry, plum, spice, herbs
+LE CHIANTIGIANE|Loggio del Sole, Vermentino, Toscana IGT|Le Chiantigiane|white|Tuscany||Vermentino|2|3|1|1|lemon, green apple, almond, herbs
+LE CLOS DU CAILLOU|Châteauneuf-du-Pape Blanc, Les Safres|Clos du Caillou|white|Rhône Valley|Châteauneuf-du-Pape|Roussanne, Clairette, Grenache Blanc, Bourboulenc|4|3|1|1|white peach, almond, honeysuckle, fennel
+LE CLOS DU CAILLOU|Châteauneuf-du-Pape Rouge, Les Safres|Clos du Caillou|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Syrah, Mourvèdre|5|3|4|1|black cherry, garrigue, liquorice, pepper
+LE CLOS DU CAILLOU|Châteauneuf-du-Pâpe Rouge, Le Mas|Clos du Caillou|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Mourvèdre, Syrah|5|3|4|1|kirsch, garrigue, black pepper, leather
+LE CLOS DU CAILLOU|Côtes du Rhône Blanc, Bouquet des Garrigues|Clos du Caillou|white|Rhône Valley|Côtes du Rhône|Grenache Blanc, Viognier, Roussanne, Clairette|3|3|1|1|white peach, apricot, white flowers, herbs
+LE CLOS DU CAILLOU|Côtes du Rhône Blanc, Le Caillou|Clos du Caillou|white|Rhône Valley|Côtes du Rhône|Grenache Blanc, Roussanne, Clairette|3|3|1|1|peach, almond, white flowers, citrus
+LE CLOS DU CAILLOU|Côtes du Rhône Rouge, Bouquet des Garrigues|Clos du Caillou|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah, Mourvèdre|4|3|3|1|red cherry, blackberry, garrigue, pepper
+LE CLOS DU CAILLOU|Côtes du Rhône Rouge, Le Caillou|Clos du Caillou|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, plum, pepper, herbs
+LES BEAUX BRINS|Ventoux Rouge|Les Beaux Brins|red|Rhône Valley|Ventoux|Grenache, Syrah, Carignan|4|3|3|1|black cherry, blackberry, pepper, garrigue
+LO & BEHOLD|Chenin Blanc-Viognier|Lo & Behold|white|Swartland||Chenin Blanc, Viognier|3|3|1|1|apricot, pear, white flowers, honey
+LO & BEHOLD|Shiraz-Mourvèdre-Carignan|Lo & Behold|red|Swartland||Shiraz, Mourvèdre, Carignan|4|3|3|1|blackberry, black pepper, plum, herbs
+LUIS MARIN|Magnífico Tempranillo|Luis Marin|red|Cariñena||Tempranillo|4|3|3|1|black cherry, plum, vanilla, spice
+LUIS MARIN|Vida Essentia Garnacha|Luis Marin|red|Cariñena||Garnacha|4|3|3|1|red cherry, raspberry, spice, herbs
+MABIS|Amarone della Valpolicella Classico, DOCG|Biscardo|red|Veneto|Amarone della Valpolicella Classico|Corvina, Corvinone, Rondinella|5|3|4|2|dried cherry, raisin, chocolate, spice
+MABIS|Bianco di Custoza, DOC|Biscardo|white|Veneto|Bianco di Custoza|Garganega, Trebbiano Toscano, Cortese|2|3|1|1|citrus, white flowers, almond, apple
+MABIS|Lugana, DOC|Biscardo|white|Lombardy|Lugana|Turbiana|3|4|1|1|lemon, almond, white flowers, peach
+MABIS|Negroamaro, Salento, IGT|Casato di Melzi|red|Puglia|Salento|Negroamaro|4|3|3|1|black cherry, plum, dried herbs, spice
+MABIS|Neropasso, IGT|Biscardo|red|Veneto||Corvina, Merlot, Cabernet Sauvignon|4|3|3|2|dried cherry, plum, chocolate, spice
+MABIS|Oropasso, IGT|Biscardo|white|Veneto||Garganega, Chardonnay|3|3|1|2|ripe peach, apricot, honey, almond
+MABIS|Primitivo, Salento, IGT|Casato di Melzi|red|Puglia|Salento|Primitivo|4|3|3|2|ripe plum, blackberry, fig, spice
+MABIS|Prosecco DOC, Frizzante|Biscardo|sparkling|Veneto|Prosecco|Glera|2|4|1|2|green apple, pear, citrus, white flowers
+MABIS|Prosecco DOC, Spumante Millesimato|Biscardo|sparkling|Veneto|Prosecco|Glera|2|4|1|2|green apple, pear, peach, white flowers
+MABIS|Prosecco DOC, Spumante Millesimato Rosé|Biscardo|sparkling|Veneto|Prosecco|Glera, Pinot Noir|2|4|1|2|wild strawberry, pear, rose petal, citrus
+MABIS|Ripasso Valpolicella Classico Superiore, DOC|Biscardo|red|Veneto|Valpolicella Ripasso Classico Superiore|Corvina, Corvinone, Rondinella|4|3|3|2|black cherry, dried fruit, spice, cocoa
+MABIS|Rosapasso, IGT|Biscardo|rosé|Veneto||Corvina, Merlot|2|3|1|2|strawberry, raspberry, cherry, rose petal
+MABIS|Salice Salentino Riserva, DOC|Casato di Melzi|red|Puglia|Salice Salentino|Negroamaro, Malvasia Nera|4|3|3|1|black cherry, plum, leather, spice
+MABIS|Soave Classico, DOC|Biscardo|white|Veneto|Soave Classico|Garganega, Trebbiano di Soave|3|3|1|1|almond, white peach, lemon, mineral
+MABIS|Uvam, Pinot Grigio, DOC|Biscardo|white|Veneto||Pinot Grigio|2|3|1|1|pear, green apple, citrus, almond
+MAISON ANTECH|Blanquette de Limoux Brut Nature, Cuvée Françoise|Maison Antech|sparkling|Languedoc-Roussillon|Limoux|Mauzac, Chardonnay, Chenin Blanc|2|4|1|1|green apple, quince, brioche, lemon
+MAISON ANTECH|Blanquette de Limoux Brut, Cuvée Françoise|Maison Antech|sparkling|Languedoc-Roussillon|Limoux|Mauzac, Chardonnay, Chenin Blanc|2|4|1|2|green apple, quince, brioche, white flowers
+MAISON ANTECH|Crémant De Limoux Rosé, Cuvée Françoise|Maison Antech|sparkling|Languedoc-Roussillon|Limoux|Chardonnay, Chenin Blanc, Pinot Noir|2|4|1|2|wild strawberry, red cherry, brioche, citrus
+MAISON ANTECH|Crémant De Limoux, Cuvée Françoise|Maison Antech|sparkling|Languedoc-Roussillon|Limoux|Chardonnay, Chenin Blanc, Pinot Noir|2|4|1|2|green apple, pear, brioche, citrus
+MAJELLA|Cabernet Sauvignon|Majella|red|Coonawarra||Cabernet Sauvignon|4|3|4|1|blackcurrant, mint, cedar, dark chocolate
+MAJELLA|Sparkling Shiraz|Majella|sparkling|Coonawarra||Shiraz|4|3|3|3|blackberry, plum, spice, dark chocolate
+MAJELLA|The Musician Cabernet, Shiraz|Majella|red|Coonawarra||Cabernet Sauvignon, Shiraz|4|3|4|1|blackcurrant, blackberry, mint, spice
+MAN MEETS MOUNTAIN|Malbec|Man Meets Mountain|red|Mendoza||Malbec|4|3|3|1|blackberry, plum, violet, vanilla
+MANOS NEGRAS|Artesano Malbec, Paraje Altamira, Uco Valley, Mendoza|Manos Negras|red|Mendoza|Uco Valley|Malbec|5|3|4|1|blackberry, violet, plum, graphite
+MANOS NEGRAS|Chardonnay, Los Arboles, Mendoza|Manos Negras|white|Mendoza||Chardonnay|3|3|1|1|peach, pear, citrus, light oak
+MANOS NEGRAS|Malbec, Maipu|Manos Negras|red|Mendoza|Maipú|Malbec|4|3|3|1|blackberry, plum, violet, spice
+MANOS NEGRAS|Malbec, Valle de Uco, Mendoza|Manos Negras|red|Mendoza|Uco Valley|Malbec|4|3|3|1|blackberry, plum, violet, cocoa
+MANOS NEGRAS|Pinot Noir, Uco Valley, Mendoza|Manos Negras|red|Mendoza|Uco Valley|Pinot Noir|2|4|2|1|red cherry, raspberry, earth, spice
+MANOS NEGRAS|Red Soil Select, Pinot Noir, Uco Valley, Mendoza|Manos Negras|red|Mendoza|Uco Valley|Pinot Noir|3|4|2|1|red cherry, strawberry, spice, earth
+MANOS NEGRAS|Stone Soil Select Malbec, Paraje Altamira, Uco Valley, Mendoza|Manos Negras|red|Mendoza|Uco Valley|Malbec|5|3|4|1|blackberry, violet, graphite, mineral
+MANOS NEGRAS|Torrontes, Salta|Manos Negras|white|Salta||Torrontés|2|3|1|1|rose petal, peach, lychee, citrus
+MAS OLIVIER|Faugères Blanc|Mas Olivier|white|Languedoc-Roussillon|Faugères|Grenache Blanc, Roussanne, Vermentino|3|3|1|1|white peach, fennel, almond, white flowers
+MAS OLIVIER|Faugères Rouge|Mas Olivier|red|Languedoc-Roussillon|Faugères|Syrah, Grenache, Carignan, Mourvèdre|4|3|3|1|blackberry, garrigue, black pepper, plum
+MAYFLY|Sauvignon Blanc|Mayfly|white|Marlborough||Sauvignon Blanc|3|5|1|1|passion fruit, grapefruit, gooseberry, lime
+MAÇANITA VINHOS|Douro Branco Reserva, DOP|Maçanita Vinhos|white|Douro||Viosinho, Rabigato, Arinto, Gouveio|3|4|1|1|citrus, stone fruit, white flowers, minerality
+MAÇANITA VINHOS|Douro Branco, DOP|Maçanita Vinhos|white|Douro||Viosinho, Rabigato, Arinto, Gouveio|3|4|1|1|lemon, peach, white flowers, mineral
+MAÇANITA VINHOS|Douro Tinto Reserva|Maçanita Vinhos|red|Douro||Touriga Franca, Touriga Nacional, Tinta Roriz|4|3|4|1|blackberry, violet, plum, spice
+MAÇANITA VINHOS|Douro Tinto, DOP|Maçanita Vinhos|red|Douro||Touriga Franca, Touriga Nacional, Tinta Roriz|4|3|3|1|black cherry, plum, violet, spice
+MAÇANITA VINHOS|Os Caniveis Branco Vinhas Velhas|Maçanita Vinhos|white|Douro||Field blend of old-vine white varieties|3|4|1|1|citrus, white peach, herbs, mineral
+MAÇANITA VINHOS|Os Caniveis Tinto Vinhas Velhas|Maçanita Vinhos|red|Douro||Field blend of old-vine red varieties|3|4|3|1|red cherry, blackberry, violet, herbs
+MAÇANITA VINHOS|Touriga Nacional Rosé|Maçanita Vinhos|rosé|Douro||Touriga Nacional|2|4|1|1|strawberry, raspberry, rose petal, citrus
+MAÇANITA VINHOS|Touriga Nacional, Cima Corgo|Maçanita Vinhos|red|Douro|Cima Corgo|Touriga Nacional|4|3|4|1|blackberry, violet, plum, bergamot
+MA’D MOSER|MM5 Furmint Dry|Ma'D Moser|white|Tokaj||Furmint|3|5|1|1|green apple, lemon, pear, flint
+MA’D MOSER|MM55 Furmint Dry|Ma'D Moser|white|Tokaj||Furmint|4|5|1|1|ripe pear, citrus, honey, smoky minerality
+MA’D MOSER|MM555 Tokaji Azsu 6 Puttonyos|Ma'D Moser|sweet|Tokaj|Tokaji Aszú|Furmint, Hárslevelű, Muscat|4|5|1|5|apricot, honey, orange peel, marmalade
+MMXXII|I Think Manzanilla En Rama|MMXXII|fortified|Andalucía|Sanlúcar de Barrameda|Palomino|3|3|1|1|almond, saline, green olive, yeast
+MMXXII|La Bota No 113 Manzanilla “Navazos”|Equipo Navazos|fortified|Andalucía|Manzanilla de Sanlúcar|Palomino|3|3|1|1|almond, saline, chamomile, yeast
+MMXXII|La Bota No 118 Palo Cortado “Pata de Gallina”|Equipo Navazos|fortified|Andalucía|Jerez|Palomino|4|3|1|1|hazelnut, walnut, toffee, orange peel
+MMXXII|La Bota No 120 Manzanilla Pasada|Equipo Navazos|fortified|Andalucía|Manzanilla de Sanlúcar|Palomino|3|3|1|1|almond, saline, dried apple, nutty
+MMXXII|La Bota No 123 Vermut Seco Dry|Equipo Navazos|fortified|Andalucía|Jerez|Palomino|3|3|1|1|herbal, citrus peel, spice, saline
+MMXXII|La Bota No 130 Manzanilla Pasada|Equipo Navazos|fortified|Andalucía|Manzanilla de Sanlúcar|Palomino|3|3|1|1|almond, saline, dried apple, nutty
+MMXXII|La Bota No 131 Manzanilla de Florpower MMXXI Equipo Navazos Sherry|Equipo Navazos|fortified|Andalucía|Manzanilla de Sanlúcar|Palomino|3|3|1|1|almond, flor yeast, chamomile, saline
+MMXXII|La Bota No 135 Fino “Chiclana”|Equipo Navazos|fortified|Andalucía|Chiclana de la Frontera|Palomino|3|3|1|1|almond, yeast, green apple, saline
+MONTE ANTICO|Toscana IGT|Monte Antico|red|Tuscany||Sangiovese, Merlot, Cabernet Sauvignon|3|3|3|1|cherry, plum, spice, vanilla
+MORA & MEMO|Tino, Vermentino di Sardegna|Mora & Memo|white|Sardinia|Vermentino di Sardegna|Vermentino|2|3|1|1|lemon, white peach, herbs, saline
+MOUNT EDWARD|Gamay|Mount Edward|red|Central Otago||Gamay|2|3|2|1|red cherry, raspberry, violet, pepper
+MOUNT EDWARD|Morrison Vineyard Pinot Noir|Mount Edward|red|Central Otago|Bannockburn|Pinot Noir|3|3|2|1|dark cherry, plum, spice, forest floor
+MOUNT EDWARD|Pinot Noir|Mount Edward|red|Central Otago||Pinot Noir|3|3|2|1|cherry, raspberry, thyme, spice
+MOUNT EDWARD|Riesling|Mount Edward|white|Central Otago||Riesling|2|4|1|2|lime, green apple, peach, mineral
+MOUNT EDWARD|Ted Pinot Noir|Mount Edward|red|Central Otago||Pinot Noir|3|3|3|1|black cherry, plum, spice, earth
+ODDBIRD NO ALCOHOL WINE|Blanc De Blancs, Languedoc Roussillon, France|Oddbird|sparkling|Languedoc-Roussillon||Chardonnay|2|4|1|2|green apple, citrus, pear, brioche
+ODDBIRD NO ALCOHOL WINE|GSM, Saint-Chinian, France|Oddbird|red|Languedoc-Roussillon|Saint-Chinian|Grenache, Syrah, Mourvèdre|2|3|2|1|red berries, plum, pepper, herbs
+ODDBIRD NO ALCOHOL WINE|Low Intervention Organic White No.2, Alsace, France|Oddbird|white|Alsace||Muscat, Riesling|2|3|1|2|peach, lychee, citrus, floral
+ODDBIRD NO ALCOHOL WINE|Sparkling Rosé, Languedoc Roussillon, France|Oddbird|sparkling|Languedoc-Roussillon||Syrah, Grenache|2|4|1|2|strawberry, raspberry, red apple, floral
+ODDBIRD NO ALCOHOL WINE|Spumante, Veneto, Italy|Oddbird|sparkling|Veneto||Glera|2|4|1|2|pear, green apple, white blossom, citrus
+OLIVIER CAZENAVE ET CHÂTEAU|Aux Plantes, Grand Cru|Olivier Cazenave|red|Bordeaux|Saint-Émilion Grand Cru|Merlot, Cabernet Franc|4|3|3|1|plum, blackberry, cedar, tobacco
+OLIVIER CAZENAVE ET CHÂTEAU|Bel a Ciao, Vin Orange, IGP Atlantique|Olivier Cazenave|orange|Bordeaux||Sauvignon Gris, Sémillon, Muscadelle|3|3|3|1|dried apricot, orange peel, tea, honey
+OLIVIER CAZENAVE ET CHÂTEAU|Château Grand-Puy Ducasse 5ème Cru Classé|Château Grand-Puy Ducasse|red|Bordeaux|Pauillac|Cabernet Sauvignon, Merlot, Cabernet Franc|5|4|4|1|blackcurrant, cedar, graphite, tobacco
+OLIVIER CAZENAVE ET CHÂTEAU|Château La Tour Baladoz|Château La Tour Baladoz|red|Bordeaux|Saint-Émilion Grand Cru|Merlot, Cabernet Franc|4|3|3|1|plum, blackberry, cocoa, cedar
+OLIVIER CAZENAVE ET CHÂTEAU|Château Lamothe-Cissac|Château Lamothe-Cissac|red|Bordeaux|Haut-Médoc|Cabernet Sauvignon, Merlot|4|3|4|1|blackcurrant, cedar, pencil shavings, tobacco
+OLIVIER CAZENAVE ET CHÂTEAU|Château Minvielle Blanc, AOC Bordeaux|Château Minvielle|white|Bordeaux||Sauvignon Blanc, Sémillon|2|4|1|1|grapefruit, lemon, white peach, herbs
+OLIVIER CAZENAVE ET CHÂTEAU|Château Minvielle Rouge, AOC Bordeaux Superieur|Château Minvielle|red|Bordeaux|Bordeaux Supérieur|Merlot, Cabernet Sauvignon|4|3|3|1|blackberry, plum, vanilla, spice
+OLIVIER CAZENAVE ET CHÂTEAU|Château Soussans|Château Soussans|red|Bordeaux|Margaux|Merlot, Cabernet Sauvignon, Petit Verdot|4|3|4|1|blackcurrant, violet, cedar, spice
+OLIVIER CAZENAVE ET CHÂTEAU|Château Treytins|Château Treytins|red|Bordeaux|Montagne-Saint-Émilion|Merlot, Cabernet Franc|4|3|3|1|plum, blackberry, cocoa, spice
+OLIVIER CAZENAVE ET CHÂTEAU|Château Tronquoy Lalande|Château Tronquoy-Lalande|red|Bordeaux|Saint-Estèphe|Merlot, Cabernet Sauvignon, Petit Verdot|4|3|4|1|blackcurrant, plum, cedar, tobacco
+OLIVIER CAZENAVE ET CHÂTEAU|Château de Ferrand Grand Cru Classé|Château de Ferrand|red|Bordeaux|Saint-Émilion Grand Cru|Merlot, Cabernet Franc, Cabernet Sauvignon|4|3|4|1|plum, blackcurrant, cedar, vanilla
+OLIVIER CAZENAVE ET CHÂTEAU|Château de Garraud|Château de Garraud|red|Bordeaux|Lalande-de-Pomerol|Merlot, Cabernet Franc|4|3|3|1|plum, black cherry, cocoa, spice
+OLIVIER CAZENAVE ET CHÂTEAU|Château du Glana|Château du Glana|red|Bordeaux|Saint-Julien|Cabernet Sauvignon, Merlot|4|3|4|1|blackcurrant, cedar, graphite, tobacco
+OLIVIER CAZENAVE ET CHÂTEAU|Château le Bruilleau|Château le Bruilleau|red|Bordeaux|Pessac-Léognan|Cabernet Sauvignon, Merlot|4|3|4|1|blackcurrant, cedar, smoke, tobacco
+OLIVIER CAZENAVE ET CHÂTEAU|Clos de Canton des Ormeaux|Clos de Canton des Ormeaux|red|Bordeaux||Merlot, Cabernet Sauvignon|4|3|3|1|plum, blackberry, vanilla, spice
+OLIVIER CAZENAVE ET CHÂTEAU|Franc de Bel, Solera Cabernet Franc, Vin de France|Olivier Cazenave|red|Bordeaux||Cabernet Franc|3|3|3|1|raspberry, blackcurrant, pencil lead, herbs
+OLIVIER CAZENAVE ET CHÂTEAU|Madame de Rayne, Sauternes|Madame de Rayne|sweet|Bordeaux|Sauternes|Sémillon, Sauvignon Blanc|4|3|1|5|apricot, honey, marmalade, vanilla
+OLIVIER LEFLAIVE|Beaune Blanc, Clos des Monsnières|Olivier Leflaive|white|Burgundy|Beaune|Chardonnay|3|4|1|1|lemon, white flowers, hazelnut, mineral
+OLIVIER LEFLAIVE|Bourgogne Blanc, Oncle Vincent|Olivier Leflaive|white|Burgundy|Bourgogne|Chardonnay|3|4|1|1|green apple, lemon, white flowers, butter
+OLIVIER LEFLAIVE|Chassagne-Montrachet Blanc, Houillères|Olivier Leflaive|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|ripe pear, hazelnut, butter, mineral
+OLIVIER LEFLAIVE|Puligny-Montrachet 1er Cru, Champ Gain|Olivier Leflaive|white|Burgundy|Puligny-Montrachet 1er Cru|Chardonnay|4|4|1|1|citrus, white flowers, hazelnut, flint
+OLIVIER LEFLAIVE|Puligny-Montrachet 1er Cru, Folatières|Olivier Leflaive|white|Burgundy|Puligny-Montrachet 1er Cru|Chardonnay|4|4|1|1|lemon, almond, white peach, mineral
+ONE CHAIN VINEYARDS|The Googly Chardonnay|One Chain Vineyards|white|South Australia||Chardonnay|3|3|1|1|peach, citrus, melon, vanilla
+ONE CHAIN VINEYARDS|The Wrong Un Shiraz, Cabernet|One Chain Vineyards|red|South Australia||Shiraz, Cabernet Sauvignon|4|3|3|1|blackberry, plum, mint, spice
+ORÉE SAUVAGE|Merlot, IGP Pays d’Oc|Orée Sauvage|red|Languedoc-Roussillon|Pays d'Oc|Merlot|3|2|2|1|plum, blackberry, cherry, spice
+ORÉE SAUVAGE|Sauvignon Blanc, IGP Pays d’Oc|Orée Sauvage|white|Languedoc-Roussillon|Pays d'Oc|Sauvignon Blanc|2|4|1|1|grapefruit, gooseberry, lime, grass
+PALAZZO DEL MARE|Catarratto, IGT|Palazzo del Mare|white|Sicily||Catarratto|2|3|1|1|lemon, white peach, almond, herbs
+PALAZZO DEL MARE|Rosso, IGP|Palazzo del Mare|red|Sicily||Nero d'Avola|3|3|2|1|black cherry, plum, spice, herbs
+PASCAL & NICOLAS REVERDY|Sancerre Blanc, La Grand Rue|Pascal & Nicolas Reverdy|white|Loire Valley|Sancerre|Sauvignon Blanc|3|4|1|1|grapefruit, flint, white peach, citrus
+PASCAL & NICOLAS REVERDY|Sancerre Blanc, Terre de Maimbray|Pascal & Nicolas Reverdy|white|Loire Valley|Sancerre|Sauvignon Blanc|2|4|1|1|grapefruit, lemon, gooseberry, flint
+PASCAL & NICOLAS REVERDY|Sancerre Rosé, Terre de Maimbray|Pascal & Nicolas Reverdy|rosé|Loire Valley|Sancerre|Pinot Noir|2|4|1|1|strawberry, redcurrant, citrus, floral
+PASCAL & NICOLAS REVERDY|Sancerre Rouge, Terre de Maimbray|Pascal & Nicolas Reverdy|red|Loire Valley|Sancerre|Pinot Noir|3|3|2|1|red cherry, raspberry, earth, spice
+PAUL HOBBS|Cabernet Sauvignon, Napa Valley|Crossbarn by Paul Hobbs|red|Napa Valley||Cabernet Sauvignon|4|3|4|1|blackcurrant, cassis, cedar, vanilla
+PAUL HOBBS|Chardonnay, Russian River|Paul Hobbs|white|Sonoma|Russian River Valley|Chardonnay|4|3|1|1|ripe pear, citrus, toasted oak, butter
+PAUL HOBBS|Chardonnay, Sonoma Coast|Crossbarn by Paul Hobbs|white|Sonoma|Sonoma Coast|Chardonnay|3|3|1|1|green apple, citrus, vanilla, butter
+PAUL HOBBS|Pinot Noir, Russian River|Paul Hobbs|red|Sonoma|Russian River Valley|Pinot Noir|3|3|2|1|black cherry, cola, spice, earth
+PAUL HOBBS|Pinot Noir, Sonoma Coast|Crossbarn by Paul Hobbs|red|Sonoma|Sonoma Coast|Pinot Noir|3|3|2|1|red cherry, raspberry, spice, cola
+PAZO SEÑORANS|Albariño|Pazo Señorans|white|Rías Baixas||Albariño|3|4|1|1|peach, citrus, white flowers, saline
+PAZO SEÑORANS|Albariño Colección|Pazo Señorans|white|Rías Baixas||Albariño|3|4|1|1|peach, lemon, herbs, mineral
+PAZO SEÑORANS|Albariño Selección de Añada|Pazo Señorans|white|Rías Baixas||Albariño|4|4|1|1|ripe peach, honey, almond, mineral
+PAZO SEÑORANS|Albariño Tras Los Muros|Pazo Señorans|white|Rías Baixas||Albariño|3|4|1|1|citrus, stone fruit, saline, herbs
+PEPE MENDOZA|Blanco|Pepe Mendoza|white|Valencia|Alicante|Moscatel de Alejandría, Macabeo|2|3|1|2|orange blossom, peach, citrus, grape
+PEPE MENDOZA|El Veneno|Pepe Mendoza|red|Valencia|Alicante|Monastrell, Garnacha|3|3|3|1|black cherry, plum, herbs, spice
+PEPE MENDOZA|Giró de Abargues|Pepe Mendoza|red|Valencia|Alicante|Garnacha|3|3|2|1|red cherry, raspberry, herbs, spice
+PEPE MENDOZA|Pureza Ánfora, Moscatel de Alejandría|Pepe Mendoza|orange|Valencia|Alicante|Moscatel de Alejandría|3|3|2|2|orange peel, apricot, floral, tea
+PEPE MENDOZA|Tinto|Pepe Mendoza|red|Valencia|Alicante|Monastrell, Garnacha Tintorera|3|3|3|1|blackberry, plum, herbs, pepper
+PERELADA|5 Finques|Perelada|red|Catalonia|Empordà|Garnacha, Cabernet Sauvignon, Syrah|4|3|3|1|blackberry, plum, spice, vanilla
+PERELADA|Colet Navazos Brut Nature, DO Vino Espumoso de Calidad|Colet|sparkling|Catalonia|Penedès|Xarel·lo, Macabeo, Parellada|3|4|1|1|green apple, brioche, almond, citrus
+PERELADA|Colet Navazos Reserva Brut Nature, Vino de España|Colet|sparkling|Catalonia|Penedès|Xarel·lo, Macabeo, Parellada|3|4|1|1|baked apple, brioche, hazelnut, citrus
+PERELADA|Finca La Garriga|Perelada|red|Catalonia|Empordà|Garnacha, Cabernet Sauvignon, Syrah|4|3|3|1|blackberry, plum, spice, herbs
+PERELADA|Gran Claustro Cava Brut Nature Gran Reserva|Perelada|sparkling|Catalonia|Cava|Macabeo, Xarel·lo, Parellada|3|4|1|1|green apple, brioche, almond, citrus
+PERELADA|Només Garnatxa Blanca|Perelada|white|Catalonia|Empordà|Garnacha Blanca|3|3|1|1|peach, citrus, fennel, almond
+PERELADA|Només Garnatxa Negra|Perelada|red|Catalonia|Empordà|Garnacha|4|3|3|1|red cherry, plum, herbs, spice
+PERELADA|Stars Brut Nature Reserva Organic|Perelada|sparkling|Catalonia|Cava|Macabeo, Xarel·lo, Parellada|3|4|1|1|green apple, lemon, brioche, almond
+PERELADA|Stars Brut Reserva|Perelada|sparkling|Catalonia|Cava|Macabeo, Xarel·lo, Parellada|3|4|1|2|green apple, pear, citrus, brioche
+PERELADA|Stars Touch of Rosé|Perelada|sparkling|Catalonia|Cava|Garnacha, Pinot Noir|2|4|1|2|strawberry, raspberry, citrus, floral
+PHILIPPE ALLIET|Chinon Blanc|Philippe Alliet|white|Loire Valley|Chinon|Chenin Blanc|3|4|1|1|quince, citrus, honey, mineral
+PHILIPPE ALLIET|Chinon Rouge|Philippe Alliet|red|Loire Valley|Chinon|Cabernet Franc|3|3|3|1|raspberry, blackcurrant, pepper, herbs
+PHILIPPE ALLIET|Chinon Rouge, Coteau de Noiré|Philippe Alliet|red|Loire Valley|Chinon|Cabernet Franc|4|3|3|1|blackcurrant, raspberry, graphite, spice
+PHILIPPE ALLIET|Chinon Rouge, L’Huisserie|Philippe Alliet|red|Loire Valley|Chinon|Cabernet Franc|4|3|3|1|blackcurrant, raspberry, pencil lead, violet
+PHILIPPE ALLIET|Chinon Rouge, Vieilles Vignes|Philippe Alliet|red|Loire Valley|Chinon|Cabernet Franc|4|3|4|1|blackcurrant, graphite, tobacco, spice
+PIEKENIERSKLOOF|Cinsault|Piekenierskloof|red|Western Cape|Piekenierskloof|Cinsault|3|3|2|1|red cherry, raspberry, herbs, pepper
+PIEKENIERSKLOOF|Grenache Blanc|Piekenierskloof|white|Western Cape|Piekenierskloof|Grenache Blanc|3|3|1|1|peach, citrus, fennel, almond
+PIEKENIERSKLOOF|Old Vine Samson Straw Wine|Piekenierskloof|sweet|Western Cape|Piekenierskloof|Cinsault|4|3|1|5|dried apricot, raisin, caramel, orange peel
+PIERRE ET PAPA|Red, IGP Pays d’Oc|Pierre et Papa|red|Languedoc-Roussillon|Pays d'Oc|Merlot, Syrah|2|2|2|1|red berries, plum, pepper, herbs
+PIERRE ET PAPA|Rosé, IGP Pays d’Oc|Pierre et Papa|rosé|Languedoc-Roussillon|Pays d'Oc|Grenache, Syrah|2|3|1|1|strawberry, raspberry, citrus, floral
+PIERRE ET PAPA|White, IGP Pays d’Oc|Pierre et Papa|white|Languedoc-Roussillon|Pays d'Oc|Sauvignon Blanc, Colombard|2|3|1|1|citrus, white peach, herbs, floral
+PILTON CIDER|Pilton|Pilton Cider|sparkling|Somerset||Cider apples|2|3|1|2|apple, orchard fruit, citrus, tannic bite
+PILTON CIDER|Pomme Pomme|Pilton Cider|sparkling|Somerset||Cider apples|2|3|1|2|red apple, orchard fruit, floral, citrus
+PILTON CIDER|Stray Dog Cafe|Pilton Cider|sparkling|Somerset||Cider apples|2|3|1|2|apple, orchard fruit, spice, citrus
+PLOU ET FILS|Pierre de Tuffeau Blanc de Blancs, Brut Nature|Plou et Fils|sparkling|Loire Valley|Touraine|Chenin Blanc|3|4|1|1|green apple, quince, brioche, citrus
+PRADIO|Enigma Apassimento, Rubicone|Pradio|red|Emilia-Romagna|Rubicone|Sangiovese, Merlot|5|3|4|2|dried cherry, plum, raisin, spice
+PRADIO|Passaparola, Prosecco DOC, Spumante|Pradio|sparkling|Veneto|Prosecco|Glera|2|4|1|2|pear, green apple, white blossom, citrus
+PRADIO|Priara, Pinot Grigio, DOC|Pradio|white|Friuli-Venezia Giulia||Pinot Grigio|2|3|1|1|pear, green apple, citrus, almond
+PRADIO|VG Bianco, IGT|Pradio|white|Friuli-Venezia Giulia||Pinot Grigio, Chardonnay|2|3|1|1|pear, citrus, white peach, floral
+PRADIO|VG Rosso, IGT|Pradio|red|Friuli-Venezia Giulia||Merlot, Refosco|3|3|2|1|plum, cherry, spice, herbs
+PRODUTTORI DEL GAVI|Biologico, Gavi DOCG del Comune di Gavi|Produttori del Gavi|white|Piedmont|Gavi|Cortese|2|4|1|1|lemon, green apple, almond, mineral
+PRODUTTORI DEL GAVI|Il Forte, Gavi DOCG|Produttori del Gavi|white|Piedmont|Gavi|Cortese|3|4|1|1|lemon, white peach, almond, mineral
+PRODUTTORI DEL GAVI|Mille951, Gavi DOCG del Comune di Gavi|Produttori del Gavi|white|Piedmont|Gavi|Cortese|3|4|1|1|citrus, white peach, almond, flint
+PRODUTTORI DI MANDURIA|Acid Crab Negroamaro, IGT|Produttori di Manduria|red|Puglia||Negroamaro|3|3|3|1|black cherry, plum, spice, earth
+PRODUTTORI DI MANDURIA|Aka Charme Rosato Spumante Brut, IGT|Produttori di Manduria|sparkling|Puglia||Primitivo|2|4|1|2|strawberry, raspberry, citrus, floral
+PRODUTTORI DI MANDURIA|Aka, Primitvo Rosato, IGT|Produttori di Manduria|rosé|Puglia||Primitivo|2|3|1|1|strawberry, cherry, citrus, floral
+PRODUTTORI DI MANDURIA|Alice, Verdeca, IGT|Produttori di Manduria|white|Puglia||Verdeca|2|3|1|1|citrus, white peach, almond, herbs
+PRODUTTORI DI MANDURIA|Electric Bee, Primitivo, IGT|Produttori di Manduria|red|Puglia||Primitivo|4|3|3|2|blackberry, plum, vanilla, spice
+PRODUTTORI DI MANDURIA|Elegia, Primitivo di Manduria Riserva, DOC|Produttori di Manduria|red|Puglia|Primitivo di Manduria|Primitivo|5|3|4|2|dried plum, blackberry, chocolate, spice
+PRODUTTORI DI MANDURIA|Lirica, DOC|Produttori di Manduria|red|Puglia|Primitivo di Manduria|Primitivo|5|3|4|2|blackberry, plum, vanilla, spice
+PRODUTTORI DI MANDURIA|Primitivo, IGT|Produttori di Manduria|red|Puglia||Primitivo|4|3|3|2|blackberry, plum, cherry, spice
+PRODUTTORI DI MANDURIA|Sangiovese, IGT|Produttori di Manduria|red|Puglia||Sangiovese|3|3|3|1|cherry, plum, herbs, spice
+PRODUTTORI DI MANDURIA|Sonnetto, DOC|Produttori di Manduria|sweet|Puglia|Primitivo di Manduria|Primitivo|5|3|3|4|raisin, dried fig, chocolate, spice
+PRODUTTORI DI MANDURIA|Trebbiano, IGT|Produttori di Manduria|white|Puglia||Trebbiano|2|3|1|1|lemon, green apple, almond, herbs
+PRODUTTORI DI MANDURIA|Zin, Fiano, IGT|Produttori di Manduria|white|Puglia||Fiano|3|3|1|1|pear, citrus, hazelnut, herbs
+QUINTA DA ALORNA|Branco Colheita Tardia Late Harvest, DO|Quinta da Alorna|sweet|Tejo||Fernão Pires, Arinto|3|3|1|5|apricot, honey, orange peel, floral
+QUINTA DA ALORNA|Touriga Nacional, DOC|Quinta da Alorna|red|Tejo||Touriga Nacional|4|3|3|1|blackberry, violet, plum, spice
+QUINTA DA ALORNA|Verdelho, DOC|Quinta da Alorna|white|Tejo||Verdelho|2|4|1|1|citrus, tropical fruit, peach, floral
+QUINTA DAS CARVALHAS|Carvalhas Branco, DOC|Quinta das Carvalhas|white|Douro||Viosinho, Gouveio, Rabigato|3|3|1|1|citrus, white peach, almond, herbs
+QUINTA DAS CARVALHAS|Carvalhas Vinhas Velhas, DOC|Quinta das Carvalhas|red|Douro||Touriga Franca, Touriga Nacional, Tinta Roriz|4|3|4|1|blackberry, plum, violet, spice
+QUINTA DAS CARVALHAS|Quinta da Carvalhas Tinto, DOC|Quinta das Carvalhas|red|Douro||Touriga Franca, Touriga Nacional, Tinta Roriz|4|3|3|1|blackberry, plum, violet, herbs
+QUINTA DE CIDRÔ|Alvarinho|Quinta de Cidrô|white|Douro||Alvarinho|3|4|1|1|peach, citrus, white flowers, mineral
+QUINTAS DO HOMEM|Vale de Homem Loureiro, Pét-Nat, Vinho de Mesa|Quintas do Homem|sparkling|Vinho Verde||Loureiro|2|4|1|1|citrus, green apple, floral, yeast
+QUINTAS DO HOMEM|Vale do Homem Alvarinho, Vinho Verde DOC|Quintas do Homem|white|Vinho Verde||Alvarinho|3|4|1|1|peach, citrus, white flowers, mineral
+QUINTAS DO HOMEM|Vale do Homem Arinto, Vinho Verde DOC|Quintas do Homem|white|Vinho Verde||Arinto|2|5|1|1|lemon, green apple, lime, mineral
+QUINTAS DO HOMEM|Vale do Homem Branco, Vinho Verde DOC|Quintas do Homem|white|Vinho Verde||Loureiro, Arinto, Azal|2|4|1|1|citrus, green apple, floral, saline
+QUINTAS DO HOMEM|Vale do Homem Loureiro, Vinho Verde DOC|Quintas do Homem|white|Vinho Verde||Loureiro|2|4|1|1|lemon, white blossom, peach, herbs
+QUINTAS DO HOMEM|Vale do Homem Rosé, Vinho Verde DOC|Quintas do Homem|rosé|Vinho Verde||Vinhão, Espadeiro|2|4|1|1|strawberry, raspberry, citrus, floral
+QUINTAS DO HOMEM|Vale do Homem Wild Ferment, IGP Vinho Regional Minho|Quintas do Homem|white|Minho||Alvarinho, Loureiro|3|4|1|1|peach, citrus, yeast, mineral
+QUPÉ|Chardonnay, Central Coast, Santa Barbara County|Qupé|white|California|Central Coast|Chardonnay|3|3|1|1|green apple, citrus, pear, vanilla
+QUPÉ|Syrah, Santa Barbara County|Qupé|red|California|Santa Barbara County|Syrah|4|3|3|1|blackberry, pepper, plum, smoke
+RAATS FAMILY WINES|Dolomite Cabernet Franc|Raats Family Wines|red|Stellenbosch||Cabernet Franc|4|3|3|1|raspberry, blackcurrant, graphite, herbs
+RAATS FAMILY WINES|Eden High Density Cabernet Franc|Raats Family Wines|red|Stellenbosch||Cabernet Franc|3|4|3|1|raspberry, redcurrant, pencil lead, herbs
+RAATS FAMILY WINES|Eden High Density Chenin Blanc|Raats Family Wines|white|Stellenbosch||Chenin Blanc|3|4|1|1|quince, citrus, honeysuckle, mineral
+RAATS FAMILY WINES|Family Reserve Cabernet Franc|Raats Family Wines|red|Stellenbosch||Cabernet Franc|4|3|3|1|blackcurrant, raspberry, graphite, tobacco
+RAATS FAMILY WINES|MR De Compostella|Raats Family Wines|red|Stellenbosch||Cabernet Franc, Merlot, Cabernet Sauvignon, Malbec, Petit Verdot|5|3|4|1|blackcurrant, plum, cedar, tobacco
+RAATS FAMILY WINES|MR Vesperi|Raats Family Wines|white|Stellenbosch||Sauvignon Blanc, Sémillon|3|4|1|1|citrus, fig, beeswax, mineral
+RAATS FAMILY WINES|Old Vine Chenin Blanc|Raats Family Wines|white|Stellenbosch||Chenin Blanc|4|4|1|1|quince, honey, citrus, almond
+RAATS FAMILY WINES|Original Chenin Blanc|Raats Family Wines|white|Stellenbosch||Chenin Blanc|3|4|1|1|apple, citrus, quince, floral
+RAATS FAMILY WINES|Red Jasper|Raats Family Wines|red|Stellenbosch||Cabernet Sauvignon, Merlot, Cabernet Franc|4|3|3|1|blackcurrant, plum, cedar, spice
+RALLO AZIENDA AGRICOLA|AV01 Catarratto Orange, IGP|Rallo|orange|Sicily||Catarratto|3|3|2|1|dried apricot, orange peel, honey, tea leaf
+RALLO AZIENDA AGRICOLA|Beleda, Cataratto, DOP|Rallo|white|Sicily|Alcamo|Catarratto|2|4|1|1|lemon, almond, white flowers, sea salt
+RALLO AZIENDA AGRICOLA|Bianco Maggiore, Grillo, DOC|Rallo|white|Sicily|Alcamo|Grillo|3|3|1|1|citrus, white peach, herbs, almond
+RALLO AZIENDA AGRICOLA|Catarratto, IGP|Rallo|white|Sicily||Catarratto|2|4|1|1|lemon, green apple, white flowers, mineral
+RALLO AZIENDA AGRICOLA|Evro, Insolia, DOP|Rallo|white|Sicily|Alcamo|Insolia|3|3|1|1|ripe pear, almond, citrus, white blossom
+RALLO AZIENDA AGRICOLA|Il Principe, Nero d’Avola, IGP|Rallo|red|Sicily||Nero d'Avola|3|3|3|1|black cherry, plum, black pepper, liquorice
+RALLO AZIENDA AGRICOLA|La Clarissa, Syrah, DOP|Rallo|red|Sicily||Syrah|4|3|3|1|blackberry, black pepper, violet, spice
+RALLO AZIENDA AGRICOLA|La Maggiore Petillant, Pét-Nat|Rallo|sparkling|Sicily||Catarratto, Grillo|2|4|1|1|lemon, green apple, yeast, white flowers
+RALLO AZIENDA AGRICOLA|La Maggiore Petillant, Pét-Nat, IGP|Rallo|sparkling|Sicily||Catarratto, Grillo|2|4|1|1|lemon, green apple, yeast, white flowers
+RALLO AZIENDA AGRICOLA|Marsala Mille Semi Secco, DOP|Rallo|fortified|Sicily|Marsala|Grillo, Catarratto, Inzolia|4|3|1|3|walnut, dried fig, caramel, orange peel
+RALLO AZIENDA AGRICOLA|Passito di Pantelleria, DOP|Rallo|sweet|Sicily|Pantelleria|Zibibbo|4|3|1|5|apricot, honey, orange peel, dried fig
+RALLO AZIENDA AGRICOLA|Regnante, Perricone, DOP|Rallo|red|Sicily||Perricone|3|3|3|1|red cherry, black pepper, herbs, plum
+RALLO AZIENDA AGRICOLA|Soleras 20yr Old Marsala, DOP|Rallo|fortified|Sicily|Marsala|Grillo, Catarratto, Inzolia|4|3|1|4|walnut, dried fig, tobacco, caramel
+RIECINE|Chianti Classico Riserva, DOCG|Riecine|red|Tuscany|Chianti Classico|Sangiovese|4|4|4|1|sour cherry, leather, dried herbs, tobacco
+RIECINE|Chianti Classico, DOCG|Riecine|red|Tuscany|Chianti Classico|Sangiovese|3|4|3|1|sour cherry, violet, dried herbs, earth
+RIECINE|Riecine La Gioia, IGT|Riecine|red|Tuscany||Sangiovese, Merlot|4|3|3|1|dark cherry, plum, spice, cocoa
+RIECINE|Riecine di Riecine, IGT|Riecine|red|Tuscany||Sangiovese|4|4|4|1|black cherry, violet, leather, cedar
+RIECINE|Vigna Gittori Chianti Classico Gran Selezione, DOCG|Riecine|red|Tuscany|Chianti Classico|Sangiovese|4|4|4|1|sour cherry, iris, tobacco, forest floor
+ROEBUCK ESTATES|Blanc De Noirs|Roebuck Estates|sparkling|Sussex||Pinot Noir, Pinot Meunier|3|4|1|1|red apple, brioche, strawberry, citrus
+ROEBUCK ESTATES|Classic Cuvée|Roebuck Estates|sparkling|Sussex||Chardonnay, Pinot Noir, Pinot Meunier|3|4|1|1|green apple, brioche, lemon, toast
+ROEBUCK ESTATES|Rare Expressions No. 96|Roebuck Estates|sparkling|Sussex||Chardonnay, Pinot Noir, Pinot Meunier|3|4|1|1|baked apple, brioche, hazelnut, citrus
+ROEBUCK ESTATES|Rosé de Noirs|Roebuck Estates|sparkling|Sussex||Pinot Noir, Pinot Meunier|3|4|1|1|wild strawberry, cherry, brioche, citrus
+SAN POLINO|Brunello Di Montalcino Helichrysum, DOCG|San Polino|red|Tuscany|Brunello di Montalcino|Sangiovese|4|4|4|1|sour cherry, dried herbs, leather, tobacco
+SAN POLINO|Brunello Di Montalcino Riserva|San Polino|red|Tuscany|Brunello di Montalcino|Sangiovese|5|4|5|1|dark cherry, leather, tobacco, spice
+SAN POLINO|Brunello Di Montalcino, DOCG|San Polino|red|Tuscany|Brunello di Montalcino|Sangiovese|4|4|4|1|sour cherry, leather, dried herbs, tobacco
+SAN POLINO|Rosso Di Montalcino, DOC|San Polino|red|Tuscany|Rosso di Montalcino|Sangiovese|3|4|3|1|red cherry, violet, dried herbs, earth
+SANTUARIO|Malbec, Valle de Uco|Santuario|red|Mendoza|Uco Valley|Malbec|4|3|3|1|blackberry, plum, violet, spice
+STELLA BELLA WINES|Cabernet Sauvignon|Stella Bella Wines|red|Margaret River||Cabernet Sauvignon|4|3|4|1|blackcurrant, cedar, mint, graphite
+STELLA BELLA WINES|Cabernet, Merlot|Stella Bella Wines|red|Margaret River||Cabernet Sauvignon, Merlot|4|3|3|1|blackcurrant, plum, cedar, tobacco
+STELLA BELLA WINES|Chardonnay|Stella Bella Wines|white|Margaret River||Chardonnay|3|3|1|1|white peach, grapefruit, toasted nuts, cream
+STELLA BELLA WINES|Pink Muscat|Stella Bella Wines|rosé|Margaret River||Muscat|2|3|1|5|lychee, rose petal, peach, orange blossom
+STELLA BELLA WINES|Sauvignon Blanc, Semillon|Stella Bella Wines|white|Margaret River||Sauvignon Blanc, Semillon|4|3|1|1|gooseberry, lemon curd, toasty oak, lime
+STELLA BELLA WINES|Semillon, Sauvignon Blanc|Stella Bella Wines|white|Margaret River||Semillon, Sauvignon Blanc|3|4|1|1|lemon, gooseberry, lime, grass
+STELLA BELLA WINES|Shiraz|Stella Bella Wines|red|Margaret River||Shiraz|4|3|3|1|blackberry, black pepper, plum, spice
+TEGERNSEERHOF|Grüner Veltliner Federspiel, Dürnstein|Tegernseerhof|white|Wachau|Dürnstein|Grüner Veltliner|3|4|1|1|white pepper, green apple, citrus, herbs
+TEGERNSEERHOF|Grüner Veltliner Smaragd, Bergdistel|Tegernseerhof|white|Wachau|Bergdistel|Grüner Veltliner|4|4|1|1|white pepper, yellow apple, citrus peel, mineral
+TEGERNSEERHOF|Grüner Veltliner Smaragd, Ried Schütt|Tegernseerhof|white|Wachau|Ried Schütt|Grüner Veltliner|4|4|1|1|white pepper, ripe pear, lime, stone
+TEGERNSEERHOF|Riesling Federspiel, Dürnstein|Tegernseerhof|white|Wachau|Dürnstein|Riesling|3|4|1|1|lime, apricot, peach, mineral
+TEGERNSEERHOF|Riesling Smaragd, Loibenberg|Tegernseerhof|white|Wachau|Loibenberg|Riesling|4|4|1|1|apricot, lime, peach, slate
+TEGERNSEERHOF|Riesling Smaragd, Ried Kellerberg|Tegernseerhof|white|Wachau|Kellerberg|Riesling|4|5|1|1|lime, apricot, grapefruit, wet stone
+TENUTA OLIM BAUDA|Barbera d’Asti Superiore, Le Rocchette, DOCG|Tenuta Olim Bauda|red|Piedmont|Barbera d'Asti|Barbera|4|5|3|1|black cherry, plum, violet, spice
+TENUTA OLIM BAUDA|Barbera d’Asti, La Villa, DOCG|Tenuta Olim Bauda|red|Piedmont|Barbera d'Asti|Barbera|3|5|2|1|sour cherry, blackberry, violet, liquorice
+TENUTA OLIM BAUDA|Centive, Moscato d’Asti DOCG|Tenuta Olim Bauda|sparkling|Piedmont|Moscato d'Asti|Moscato|2|3|1|5|peach, grape, orange blossom, honey
+TENUTA OLIM BAUDA|Chardonnay, I Boschi, DOC|Tenuta Olim Bauda|white|Piedmont||Chardonnay|3|3|1|1|yellow apple, pear, citrus, butter
+TENUTA OLIM BAUDA|Gavi del Comune di Gavi, DOCG|Tenuta Olim Bauda|white|Piedmont|Gavi di Gavi|Cortese|3|4|1|1|lemon, green apple, almond, mineral
+TENUTA OLIM BAUDA|Gavi, DOCG|Tenuta Olim Bauda|white|Piedmont|Gavi|Cortese|2|4|1|1|lemon, green apple, almond, white flowers
+TENUTA OLIM BAUDA|Nebbiolo d’Alba, DOC|Tenuta Olim Bauda|red|Piedmont|Nebbiolo d'Alba|Nebbiolo|4|4|4|1|red cherry, rose, tar, dried herbs
+TENUTA OLIM BAUDA|Nizza Riserva, DOCG|Tenuta Olim Bauda|red|Piedmont|Nizza|Barbera|5|4|4|1|black cherry, plum, spice, vanilla
+TENUTA SETTE PONTI|Crognolo IGT|Tenuta Sette Ponti|red|Tuscany||Sangiovese, Merlot, Cabernet Sauvignon|4|3|3|1|black cherry, plum, spice, leather
+TENUTA SETTE PONTI|Oreno IGT|Tenuta Sette Ponti|red|Tuscany||Merlot, Cabernet Sauvignon, Petit Verdot|5|3|4|1|blackberry, plum, cocoa, cedar
+TENUTE BOSCO|Piano dei Daini, Etna Bianco DOC|Tenute Bosco|white|Sicily|Etna|Carricante, Catarratto|3|4|1|1|lemon, white flowers, mineral, almond
+TENUTE BOSCO|Piano dei Daini, Etna Rosso DOC|Tenute Bosco|red|Sicily|Etna|Nerello Mascalese, Nerello Cappuccio|3|4|3|1|red cherry, wild herbs, smoke, volcanic mineral
+TERRES FIDÈLES|Blanc, Vin de France|Terres Fidèles|white|Languedoc-Roussillon||Chardonnay, Sauvignon Blanc|2|3|1|1|citrus, green apple, white peach, herbs
+TERRES FIDÈLES|Cabernet Franc, Vieilles Vignes, IGP Pays d’Oc|Terres Fidèles|red|Languedoc-Roussillon|Pays d'Oc|Cabernet Franc|3|3|3|1|raspberry, green pepper, violet, graphite
+TERRES FIDÈLES|Carignan, Vieilles Vignes, IGP Côtes Catalanes|Terres Fidèles|red|Languedoc-Roussillon|Côtes Catalanes|Carignan|4|3|3|1|black cherry, garrigue, spice, plum
+TERRES FIDÈLES|Chardonnay, IGP Haute Vallée de L’Aude|Terres Fidèles|white|Languedoc-Roussillon|Haute Vallée de l'Aude|Chardonnay|3|3|1|1|green apple, lemon, pear, hazelnut
+TERRES FIDÈLES|Cinq Pétales, Cinsault Rosé, IGP Pays d’Oc|Terres Fidèles|rosé|Languedoc-Roussillon|Pays d'Oc|Cinsault|2|3|1|1|strawberry, peach, rose petal, citrus
+TERRES FIDÈLES|Malbec, Vieilles Vignes, IGP Pays d’Oc|Terres Fidèles|red|Languedoc-Roussillon|Pays d'Oc|Malbec|4|3|3|1|blackberry, plum, violet, spice
+TERRES FIDÈLES|Pinot Noir, IGP Haute Vallée de L’Aude|Terres Fidèles|red|Languedoc-Roussillon|Haute Vallée de l'Aude|Pinot Noir|2|3|2|1|red cherry, raspberry, earth, spice
+TERRES FIDÈLES|Reserve Chardonnay, IGP Haute Vallée de L’Aude|Terres Fidèles|white|Languedoc-Roussillon|Haute Vallée de l'Aude|Chardonnay|4|3|1|1|ripe pear, toasted nuts, butter, citrus
+TERRES FIDÈLES|Reserve Pinot Noir, IGP Haute Vallée de L’Aude|Terres Fidèles|red|Languedoc-Roussillon|Haute Vallée de l'Aude|Pinot Noir|3|3|2|1|red cherry, raspberry, spice, vanilla
+TERRES FIDÈLES|Rosé, Vieilles Vignes, IGP Pays d’Oc|Terres Fidèles|rosé|Languedoc-Roussillon|Pays d'Oc|Grenache, Cinsault, Syrah|2|3|1|1|strawberry, raspberry, peach, citrus
+TERRES FIDÈLES|Rosé, Vin de France|Terres Fidèles|rosé|Languedoc-Roussillon||Grenache, Cinsault|2|3|1|1|strawberry, red cherry, citrus, white flowers
+TERRES FIDÈLES|Rouge, Vin de France|Terres Fidèles|red|Languedoc-Roussillon||Merlot, Grenache, Syrah|3|3|2|1|red cherry, plum, pepper, herbs
+TERRES FIDÈLES|Viognier, Vieilles Vignes, IGP Pays d’Oc|Terres Fidèles|white|Languedoc-Roussillon|Pays d'Oc|Viognier|3|2|1|1|peach, apricot, white flowers, honeysuckle
+THISTLEDOWN|Bachelor’s Block Single Site Shiraz, Ebenezer, Barossa Valley|Thistledown|red|Barossa Valley|Ebenezer|Shiraz|5|3|4|1|blackberry, dark chocolate, black pepper, liquorice
+THISTLEDOWN|Cunning Plan Shiraz, McLaren Vale|Thistledown|red|McLaren Vale||Shiraz|5|3|4|1|blackberry, dark chocolate, plum, spice
+THISTLEDOWN|Fool On The Hill Grenache, Eden Valley|Thistledown|red|Barossa Valley|Eden Valley|Grenache|4|3|3|1|raspberry, red cherry, spice, dried herbs
+THISTLEDOWN|Gorgeous Grenache Rosé, South Australia|Thistledown|rosé|South Australia||Grenache|2|3|1|1|strawberry, watermelon, raspberry, citrus
+THISTLEDOWN|Gorgeous Grenache White, South Australia|Thistledown|white|South Australia||Grenache Blanc|3|3|1|1|white peach, pear, citrus, almond
+THISTLEDOWN|Gorgeous Grenache, South Australia|Thistledown|red|South Australia||Grenache|3|3|2|1|raspberry, red cherry, spice, pepper
+THISTLEDOWN|Gorgeous Old Vine Shiraz, South Australia|Thistledown|red|South Australia||Shiraz|4|3|3|1|blackberry, plum, black pepper, spice
+THISTLEDOWN|Sands of Time Single Vineyard Old Vine Grenache, Blewitt Springs, McLaren Vale|Thistledown|red|McLaren Vale|Blewitt Springs|Grenache|4|3|3|1|raspberry, red cherry, dried herbs, spice
+THISTLEDOWN|Sands of Time Single Vineyard Old Vine Grenache, Clarendon, McLaren Vale|Thistledown|red|McLaren Vale|Clarendon|Grenache|4|3|3|1|red cherry, raspberry, spice, earth
+THISTLEDOWN|She’s Electric Single Vineyard Old Vine Grenache, McLaren Vale|Thistledown|red|McLaren Vale||Grenache|4|3|3|1|raspberry, red cherry, spice, dried herbs
+THISTLEDOWN|Suilven Chardonnay, Adelaide Hills|Thistledown|white|Adelaide Hills||Chardonnay|3|4|1|1|grapefruit, white peach, flint, cream
+THISTLEDOWN|The Great Escape Chardonnay, McLaren Vale|Thistledown|white|McLaren Vale||Chardonnay|3|3|1|1|white peach, citrus, toasted nuts, cream
+THISTLEDOWN|The Vagabond Old Vine Grenache, Blewitt Springs, McLaren Vale|Thistledown|red|McLaren Vale|Blewitt Springs|Grenache|4|3|3|1|raspberry, red cherry, spice, dried herbs
+THISTLEDOWN|This Charming Man Single Vineyard Old Vine Grenache, Blewitt Springs, McLaren Vale|Thistledown|red|McLaren Vale|Blewitt Springs|Grenache|4|3|3|1|raspberry, red cherry, spice, dried herbs
+THISTLEDOWN|This Charming Man Single Vineyard Old Vine Grenache, Clarendon, McLaren Vale|Thistledown|red|McLaren Vale|Clarendon|Grenache|4|3|3|1|red cherry, raspberry, spice, earth
+THISTLEDOWN|Thorny Devil Grenache, McLaren Vale|Thistledown|red|McLaren Vale||Grenache|4|3|3|1|raspberry, red cherry, pepper, dried herbs
+THISTLEDOWN|Walking With Kings Roussanne-Grenache Blanc, South Australia|Thistledown|white|South Australia||Roussanne, Grenache Blanc|3|3|1|1|white peach, pear, honeysuckle, almond
+THISTLEDOWN|Where Eagles Dare Single Vineyard Shiraz, Eden Valley, Barossa|Thistledown|red|Barossa Valley|Eden Valley|Shiraz|4|3|4|1|blackberry, black pepper, violet, spice
+THOMAS MOREY|Bourgogne Blanc|Thomas Morey|white|Burgundy|Bourgogne|Chardonnay|3|4|1|1|lemon, green apple, hazelnut, flint
+THOMAS MOREY|Bâtard-Montrachet Grand Cru|Thomas Morey|white|Burgundy|Bâtard-Montrachet|Chardonnay|5|4|1|1|ripe pear, hazelnut, butter, mineral
+THOMAS MOREY|Chassagne-Montrachet Blanc 1er Cru, Embrazées|Thomas Morey|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|white peach, hazelnut, citrus, flint
+THOMAS MOREY|Chassagne-Montrachet Blanc 1er Cru, Morgeot|Thomas Morey|white|Burgundy|Chassagne-Montrachet|Chardonnay|4|4|1|1|ripe pear, hazelnut, lemon, flint
+THOMAS MOREY|Chassagne-Montrachet Rouge Vieilles Vignes|Thomas Morey|red|Burgundy|Chassagne-Montrachet|Pinot Noir|3|3|3|1|red cherry, raspberry, earth, spice
+THOMAS MOREY|Santenay Rouge, Vieilles Vignes|Thomas Morey|red|Burgundy|Santenay|Pinot Noir|3|3|3|1|red cherry, raspberry, forest floor, spice
+TORNATORE|Etna Bianco DOC|Tornatore|white|Sicily|Etna|Carricante, Catarratto|3|4|1|1|lemon, white flowers, mineral, almond
+TORNATORE|Etna Rosso DOC|Tornatore|red|Sicily|Etna|Nerello Mascalese, Nerello Cappuccio|3|4|3|1|red cherry, wild herbs, smoke, mineral
+VENEUR|Châteauneuf-du-Pape Rouge, Le Miocene|Domaine Veneur|red|Rhône Valley|Châteauneuf-du-Pape|Grenache, Syrah, Mourvèdre|4|3|3|1|black cherry, garrigue, pepper, liquorice
+VENEUR|Côtes du Rhône Rouge|Domaine Veneur|red|Rhône Valley|Côtes du Rhône|Grenache, Syrah|3|3|3|1|red cherry, blackberry, pepper, garrigue
+VIGNERONS DE FLORENSAC|Ornezon, Picpoul de Pinet|Vignerons de Florensac|white|Languedoc-Roussillon|Picpoul de Pinet|Piquepoul Blanc|2|4|1|1|lemon, green apple, sea salt, white flowers
+VIGNERONS DE FLORENSAC|Pique & Mixe Piquepoul-Terret, IGP Côtes De Thau Blanc|Vignerons de Florensac|white|Languedoc-Roussillon|Côtes de Thau|Piquepoul Blanc, Terret Blanc|2|4|1|1|lemon, lime, green apple, saline
+VIGNERONS DE FLORENSAC|Sparkling Pique & Mixe Piquepoul Terret, Vin de France|Vignerons de Florensac|sparkling|Languedoc-Roussillon||Piquepoul Blanc, Terret Blanc|2|4|1|2|lemon, green apple, white flowers, brioche
+VINCHIO VAGLIO|DOC Cortese, Montecroce|Vinchio Vaglio|white|Piedmont||Cortese|2|4|1|1|lemon, green apple, almond, white flowers
+VINCHIO VAGLIO|DOC Cortese, Montecroce (5L|Vinchio Vaglio|white|Piedmont||Cortese|2|4|1|1|lemon, green apple, almond, white flowers
+VINICOLA DEL PRIORAT|Mas Dels Frares|Vinicola del Priorat|red|Priorat|Priorat|Garnacha, Carignan, Syrah|4|3|4|1|black cherry, liquorice, slate, spice
+VIÑA COBOS|Cabernet Sauvignon|Viña Cobos|red|Mendoza|Luján de Cuyo|Cabernet Sauvignon|4|3|4|1|blackcurrant, plum, cedar, mint
+VIÑA COBOS|Cabernet Sauvignon, Luján de Cuyo|Viña Cobos|red|Mendoza|Luján de Cuyo|Cabernet Sauvignon|5|3|4|1|blackcurrant, cedar, dark chocolate, tobacco
+VIÑA COBOS|Chardonnay|Viña Cobos|white|Mendoza||Chardonnay|3|3|1|1|ripe pear, peach, butter, toasted nuts
+VIÑA COBOS|Chardonnay, Mendoza|Viña Cobos|white|Mendoza||Chardonnay|4|4|1|1|white peach, citrus, toasted nuts, cream
+VIÑA COBOS|Hobbs Estate Malbec Cobos|Viña Cobos|red|Mendoza|Luján de Cuyo|Malbec|5|3|4|1|blackberry, plum, violet, dark chocolate
+VIÑA COBOS|Malbec|Viña Cobos|red|Mendoza||Malbec|4|3|3|1|blackberry, plum, violet, spice
+VIÑA COBOS|Malbec, Luján de Cuyo|Viña Cobos|red|Mendoza|Luján de Cuyo|Malbec|5|3|4|1|blackberry, plum, violet, dark chocolate
+VIÑA COBOS|Malbec, Mendoza|Viña Cobos|red|Mendoza||Malbec|5|3|4|1|blackberry, black plum, violet, cocoa
+VIÑA COBOS|Malbec, Valle de Uco|Viña Cobos|red|Mendoza|Uco Valley|Malbec|4|3|4|1|blackberry, violet, plum, spice
+VIÑA ELENA|Familia Pacheco Organic|Viña Elena|red|Jumilla|Jumilla|Monastrell|4|3|3|1|blackberry, plum, dried herbs, spice
+WAIPARA|Pinot Gris|Waipara Hills|white|Canterbury|Waipara|Pinot Gris|3|3|1|2|pear, apple, honeysuckle, spice
+WAIPARA|Pinot Noir|Waipara Hills|red|Canterbury|Waipara|Pinot Noir|3|3|2|1|red cherry, raspberry, spice, earth
+WAIPARA|Sauvignon Blanc|Waipara Hills|white|Marlborough||Sauvignon Blanc|2|4|1|1|passion fruit, grapefruit, gooseberry, lime
+WEINGUT KARTHÄUSERHOF|Karthäuserhof Brut, VDP Sekt|Weingut Karthäuserhof|sparkling|Mosel|Ruwer|Riesling, Pinot Blanc|2|5|1|1|green apple, lemon, brioche, mineral
+WEINGUT KARTHÄUSERHOF|Riesling Dry, Eitelsbacher, Alte Reben, VDP Ortswein|Weingut Karthäuserhof|white|Mosel|Ruwer|Riesling|3|5|1|1|lime, green apple, peach, slate
+WEINGUT KARTHÄUSERHOF|Riesling Dry, Schieferkristall, VDP Gutswein|Weingut Karthäuserhof|white|Mosel|Ruwer|Riesling|2|5|1|1|lime, green apple, lemon, slate
+WEINGUT KARTHÄUSERHOF|Riesling Dry, VDP Grosses Gewächs|Weingut Karthäuserhof|white|Mosel|Karthäuserhofberg|Riesling|4|5|1|1|lime, apricot, peach, slate
+WEINGUT KARTHÄUSERHOF|Riesling Spätlese, VDP Grosse Lage [RS: 67.4 g/l]|Weingut Karthäuserhof|white|Mosel|Karthäuserhofberg|Riesling|3|5|1|5|apricot, peach, honey, lime
+WEINGUT MAX FERDINAND RICHTER|Estate Riesling, QbA|Weingut Max Ferdinand Richter|white|Mosel||Riesling|2|5|1|3|lime, green apple, peach, slate
+WEINGUT MAX FERDINAND RICHTER|Riesling Kabinett, Brauneberger Juffer, QmP|Weingut Max Ferdinand Richter|white|Mosel|Brauneberg|Riesling|2|5|1|3|peach, green apple, lime, slate
+WEINGUT MAX FERDINAND RICHTER|Riesling Kabinett, Erdener Treppchen, Qmp|Weingut Max Ferdinand Richter|white|Mosel|Erden|Riesling|2|5|1|3|peach, apricot, lime, slate
+WEINGUT MAX FERDINAND RICHTER|Riesling Signature Edition, QbA|Weingut Max Ferdinand Richter|white|Mosel||Riesling|2|5|1|2|lime, green apple, peach, mineral
+WEINGUT MAX FERDINAND RICHTER|Riesling Spätlese, Graacher Himmelreich, QmP|Weingut Max Ferdinand Richter|white|Mosel|Graach|Riesling|3|5|1|5|apricot, peach, honey, lime
+WEINGUT MAX FERDINAND RICHTER|Riesling Spätlese, Mülheimer Helenenkloster, QmP|Weingut Max Ferdinand Richter|white|Mosel|Mülheim|Riesling|3|5|1|5|apricot, peach, honey, lime
+WEINGUT MAX FERDINAND RICHTER|Sekt-Extra Dry|Weingut Max Ferdinand Richter|sparkling|Mosel||Riesling|2|5|1|2|green apple, lemon, peach, brioche
+WHITE & SEA|Colombard, Sauvignon Blanc, IGP Côtes de Gascogne|White & Sea|white|South West France|Côtes de Gascogne|Colombard, Sauvignon Blanc|2|4|1|1|grapefruit, passion fruit, lemon, green apple
+WILDMAN WINE|Astro Bunny Pét-Nat|Wildman Wine|sparkling|South Australia||Chardonnay, Pinot Gris|2|4|1|1|lemon, green apple, yeast, citrus
+WILDMAN WINE|Piggy Pop Pét-Nat|Wildman Wine|sparkling|South Australia||Pinot Noir, Chardonnay|2|4|1|1|strawberry, citrus, yeast, green apple
+WINES OF BROCHA|One Man Band Red, Brocha Vineyard|Wines of Brocha|red|Western Cape||Shiraz, Grenache, Mourvèdre|4|3|3|1|blackberry, black pepper, plum, garrigue
+WINES OF BROCHA|Solace, Brocha Vineyard|Wines of Brocha|red|Western Cape||Shiraz, Grenache|4|3|3|1|blackberry, red cherry, pepper, spice
+ZACCAGNINI|Verdicchio dei Castelli di Jesi Classico, Castello, DOC|Zaccagnini|white|Marche|Verdicchio dei Castelli di Jesi|Verdicchio|3|4|1|1|lemon, green apple, almond, herbs
+ZACCAGNINI|Verdicchio di Castelli di Jesi Classico Superiore, Segnavento|Zaccagnini|white|Marche|Verdicchio dei Castelli di Jesi|Verdicchio|4|4|1|1|ripe pear, almond, lemon, herbs

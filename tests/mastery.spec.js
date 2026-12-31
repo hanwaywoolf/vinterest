@@ -25,7 +25,7 @@ async function passGuide(page, id) {
       const opt = root(page).getByText(text, { exact: true });
       if (await opt.count()) { await opt.first().click(); break; }
     }
-    await root(page).getByText(/^(Next Question|See Results) →$/).click();
+    await root(page).getByText(/^(Next Question|See Results)$/).click();
   }
 }
 

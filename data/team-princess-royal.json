@@ -11670,7 +11670,7 @@
      "acc": [
       "Pure £14, Etoile £16",
       "The Pure is £2 a glass cheaper",
-      "The Etoile is £2 a glass dearer"
+      "The Etoile is £2 a glass more expensive"
      ],
      "why": "Both are Mirabeau rosés from Provence poured by the glass, so the price is the quickest way to tell a guest the difference.",
      "id": "w-mirabeau-pure#5"
@@ -13669,7 +13669,7 @@
       "Its firm tannin, the grippy drying feel from red wine, cuts the preserved lemon",
       "Its rich, oaky vanilla flavour brings out the dill and the lemon"
      ],
-     "why": "The Etoile is the dearest rosé we pour by the glass, and a pale, dry Provence rosé is a natural match for delicate, herby raw fish.",
+     "why": "The Etoile is the most expensive rosé we pour by the glass, and a pale, dry Provence rosé is a natural match for delicate, herby raw fish.",
      "id": "w-mirabeau-etoile#4"
     },
     {
@@ -13678,10 +13678,10 @@
      "ans": "The Etoile is £16 a glass, the Pure £14",
      "acc": [
       "Etoile £16, Pure £14",
-      "The Etoile is £2 a glass dearer",
+      "The Etoile is £2 a glass more expensive",
       "The Pure is £2 a glass cheaper"
      ],
-     "why": "Both are Mirabeau rosés by the glass, but the Etoile is the dearer one at £16 a glass and £65 a bottle.",
+     "why": "Both are Mirabeau rosés by the glass, but the Etoile is the more expensive one at £16 a glass and £65 a bottle.",
      "id": "w-mirabeau-etoile#5"
     }
    ],

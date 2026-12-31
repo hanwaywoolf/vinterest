@@ -303,13 +303,13 @@
   },
   "slides": {
     "match": {
-      "pct": 74,
+      "pct": 72,
       "tone": "good",
       "label": "A good bet",
       "expected": 88,
       "expectedLabel": "Very good",
       "bar": 87,
-      "sd": 3,
+      "sd": 3.4,
       "reasons": [
         {
           "tone": "good",
@@ -398,8 +398,8 @@
     },
     "article": {
       "id": "sample",
-      "title": "From Rioja to Rhône Valley",
-      "subtitle": "You know Rioja. Here's what changes in Rhône Valley",
+      "title": "Add Black Pepper",
+      "subtitle": "The spice you'll notice first when you go from Rioja to the Rhône.",
       "iconName": "globe",
       "readTime": "3 min",
       "series": null,
@@ -448,7 +448,7 @@
           "reads": 0
         }
       ],
-      "detail": "4 of 50 unlocked · 3 studied"
+      "detail": "4 of 69 unlocked · 3 studied"
     },
     "vinny": [
       {

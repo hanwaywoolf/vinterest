@@ -65,11 +65,13 @@ const CLAUDE_PURPOSE_LIMITS = {
   match_explain: 4096,     // pwa-screens-detail.jsx — "why this wine matches you"
   vintage_info: 4096,      // pwa-screens-detail.jsx — vintage quality + drinking window
   education: 4096,         // pwa-screens-detail.jsx — grape/vocabulary deep-dive
+  wine_search: 3072,       // pwa-search.js WineSearch.find — a bottle typed by name: up to 5 real wines it may mean (prompts/wine-search.txt)
   wine_details: 1024,      // pwa-scan.js ScanFlow.fillDetails — tasting notes, pairings and grapes for a
                             // wine saved from a wine list (prompts/wine-details.txt), once per wine
   wine_qa: 300,            // pwa-vinny.js — "Ask Vinny" wine Q&A (prompts/vinny.txt). Answers are
                             // up to 3 short sentences (~60 words); this caps it well above that,
                             // as a backstop if the model ever ignores the length instruction.
+  podglass_script: 4096,   // pwa-podglass.js PodGlass.record — the week's or month's episode, written to be listened to (prompts/podglass.txt)
   sommelier_script: 4096,  // pwa-screens-home.jsx / pwa-screens-aux.jsx / pwa-screens-wineiq.jsx
   learn_article: 4096,     // pwa-screens-learn.jsx — generated learning article body
   winedna_summary: 4096,   // pwa-screens-wineiq.jsx — Wine DNA personality summary
@@ -89,8 +91,26 @@ const CLAUDE_PURPOSE_LIMITS = {
   team_special: 4096,      // team-shift.js TeamShift.read — tonight's specials from a photo of the chef's board or a typed note, each paired from the list (prompts/team-special.txt)
   // Vinterest Agency (seller-*.js, docs/seller.md), open while it's a prototype like the team purposes:
   seller_ask: 900,         // seller-ask.js SellerAsk.ask — Ask Vinny in Seller: a quick answer for a rep mid-visit, from what we hold (prompts/seller-ask.txt)
+  seller_pairing: 8192,    // seller-pair.js SellerPairCheck.review — Vinny's second opinion on a pitch's pairings, good/fair/poor/clash (prompts/seller-pairing.txt)
+  seller_dna: 1500,        // seller-dna.js SellerDNA.write — Vinny's read of how a prospect buys, from its list and menu (prompts/seller-dna.txt)
+  seller_story: 2000,      // seller-practice.js SellerStory.write — a wine's story for the rep to learn: the house, the year, the place, how it's made, selling points (prompts/seller-story.txt)
+  seller_buyer: 900,       // seller-practice.js SellerPractice.reply — the buyer role-play: the buyer's next line, or the close and the rep's mark (prompts/seller-buyer.txt)
+  seller_read: 16384,      // seller-intake.js SellerIntake.read — a prospect's wine list, menu or cocktail list (PDF or photo) -> its wines, dishes or cocktails as printed
   seller_prospect: 8192,   // seller-prospect.js SellerProspect.analyse — Seller's own reading of a prospect's printed list and menu: a style and shop price per wine, the list's pours for each dish (prompts/seller-prospect-*.txt)
+  seller_wine: 8192,       // seller-vinny.js SellerVinny.write — the brief's pieces about the wine and the food (the wine, at the table, dish lines), on the quick model (prompts/seller-brief.txt)
   seller_brief: 12288,     // seller-vinny.js SellerVinny.write — the visit brief's words for one prospect: each opening, each shortlisted bottle's pitch, dish lines and objections (prompts/seller-brief.txt)
+  // Vinterest Store (retail-*.js, docs/store.md), open while it's a prototype like the team purposes:
+  basics_questions: 8192,  // scripts/basics-questions.mjs — a batch of Wine Basics questions for one topic and depth, written for the bank in data/quiz-deep.json (prompts/basics-questions.txt)
+  basics_check: 4096,      // scripts/basics-questions.mjs — a second reader answers each written question blind and says whether it is sound (prompts/basics-qcheck.txt)
+  retail_read: 8192,       // scripts/retail-read.mjs — Vinny's reading of a wholesale catalogue's wines from their names: colour, grapes, region, style, flavours and what sells it (prompts/retail-read.txt)
+  retail_questions: 8192,  // scripts/retail-questions.mjs — training questions for a kind of wine at one depth, for the shared bank (prompts/retail-questions.txt)
+  retail_qcheck: 4096,     // scripts/retail-questions.mjs — those questions answered blind by a second reader, so one with a second right answer or a wrong fact is left out (prompts/retail-qcheck.txt)
+  // Ginterest (gin-*.js, docs/ginterest.md), a gin companion at /gin/, called only from the Worker's own /gin-api (handleGin):
+  gin_label: 4096,         // handleGin label — a photo of a gin bottle or label -> the gin, its flavour profile and perfect serve (prompts/gin-label.txt)
+  gin_shelf: 12288,        // handleGin shelf — a photo of several bottles -> each gin whose label can be read (prompts/gin-shelf.txt)
+  gin_bottle: 900,         // handleGin bottle — how a named gin's bottle looks, for the app to draw (prompts/gin-bottle.txt)
+  gin_menu: 12288,          // handleGin menu — a photo of a bar's drinks menu -> every gin on it and every gin cocktail, with prices as printed (prompts/gin-menu.txt)
+  gin_search: 3072,        // handleGin search and barcode — a gin typed by name, or named by a barcode's product -> the real gin it means (prompts/gin-search.txt)
   team_dishes: 12288       // team-data.js TeamData.writeDishCards — a dish in a sentence, its likely allergens for the kitchen to confirm, changes, what guests ask (prompts/team-dish-cards.txt)
 };
 
@@ -101,10 +121,15 @@ const CLAUDE_PURPOSE_LIMITS = {
    make the quiz banks' wrong answers any less obvious; the quiz prompts' own rule about them does. Refusal
    fallbacks are on, so a request their safety classifier declines is answered by another model
    in the same call instead of coming back empty. Earlier models get nothing extra. */
-const PURPOSE_EFFORT = { seller_brief: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
-function modelOptions(model, purpose, env) {
+const PURPOSE_EFFORT = { retail_questions: "medium", retail_qcheck: "medium", podglass_script: "medium", basics_questions: "medium", basics_check: "medium", seller_pairing: "medium", seller_dna: "medium", seller_story: "medium", seller_brief: "medium", seller_wine: "medium", seller_prospect: "medium", team_buyer: "medium", team_plan: "medium", team_special: "medium", team_cards: "medium", team_cocktails: "medium", team_dishes: "medium", team_fix: "medium", team_review: "medium", team_pairings: "medium", grape_quiz: "medium", region_quiz: "medium", quiz_variants: "medium", learn_article: "medium", winedna_summary: "medium", sommelier_script: "medium", wine_deep: "medium" };
+// `lean` (a seller call marked so: npm run seller:brief -- --lean) asks for low effort, to measure what a brief costs
+// and reads like without the thinking. A request can only ever lower the effort, never raise it.
+function modelOptions(model, purpose, env, lean) {
+  // Claude Haiku 5.5 thinks by default and the thinking is billed as output: a menu read used its whole 8,192-token
+  // cap for 700 tokens of answer. Copying wines out of text needs none, so it is off (accepted at effort high or below).
+  if (/^claude-haiku-5/.test(model)) return { body: { thinking: { type: "disabled" }, output_config: { effort: "low" } }, betas: [] };
   if (!/^claude-(sonnet|opus|fable)-5/.test(model)) return { body: {}, betas: [] };
-  const effort = env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
+  const effort = lean && /^seller_/.test(purpose) ? "low" : env.CLAUDE_EFFORT || PURPOSE_EFFORT[purpose] || "low";
   const body = { output_config: { effort } }, betas = [];
   if (/^claude-sonnet-5-5/.test(model) && env.CLAUDE_THINKING !== "on") body.thinking = { type: "between_tools" };
   if (/^claude-(sonnet-5-5|opus-5|fable-5-1)/.test(model)) { body.fallbacks = "default"; betas.push("server-side-fallback-2026-07-01"); }
@@ -142,14 +167,31 @@ function cacheSplit(messages) {
 // is written by TEAM_DRAFT_MODEL, default Claude Sonnet 5.5, whatever TEAM_MODEL says. It can only make a call
 // cheaper, so the request may ask for it; the model itself still never comes from the request.
 const TEAM_DRAFT_DEFAULT = "claude-sonnet-5-5";
+// What each of Ginterest's functions reads on when no variable says otherwise: the quick model for text and single
+// labels, the stronger one for a shelf of bottles and for a label's second look (GIN_LABEL_BACKUP_MODEL; "off" for none).
+const GIN_MODEL_DEFAULTS = { gin_label: "claude-haiku-5-5", gin_shelf: "claude-sonnet-5-5", gin_menu: "claude-sonnet-5-5", gin_search: "claude-haiku-5-5", gin_bottle: "claude-haiku-5-5" };
+const GIN_LABEL_BACKUP_DEFAULT = "claude-sonnet-5-5";
+const GIN_MODEL_VARS = { gin_label: "GIN_LABEL_MODEL", gin_shelf: "GIN_SHELF_MODEL", gin_menu: "GIN_MENU_MODEL", gin_search: "GIN_SEARCH_MODEL", gin_bottle: "GIN_BOTTLE_MODEL" };
 function modelFor(purpose, env, draft) {
   if (draft && /^team_/.test(purpose)) return env.TEAM_DRAFT_MODEL || TEAM_DRAFT_DEFAULT;
   if (draft && /^seller_/.test(purpose)) return env.SELLER_DRAFT_MODEL || env.TEAM_DRAFT_MODEL || TEAM_DRAFT_DEFAULT;
   if (env.TEAM_MODEL && /^team_/.test(purpose)) return env.TEAM_MODEL;
   // Ask Vinny in Seller is answered mid-meeting, so it runs on the quick model unless SELLER_ASK_MODEL says otherwise.
-  if (purpose === "seller_ask") return env.SELLER_ASK_MODEL || TEAM_DRAFT_DEFAULT;
+  if (purpose === "seller_ask" || purpose === "seller_buyer") return env.SELLER_ASK_MODEL || TEAM_DRAFT_DEFAULT;
+  // Reading an uploaded list is copying what is printed: the quick model, unless SELLER_READ_MODEL says otherwise.
+  // The brief's pieces about the wine and the food were preferred from the quick model (Carey's ballot, 28 Nov 2026).
+  if (purpose === "seller_wine") return env.SELLER_WINE_MODEL || TEAM_DRAFT_DEFAULT;
+  if (purpose === "seller_read") return env.SELLER_READ_MODEL || TEAM_DRAFT_DEFAULT;
+  // Vinterest Store reads a catalogue on the quick model unless RETAIL_READ_MODEL says otherwise.
+  if (purpose === "retail_read") return env.RETAIL_READ_MODEL || TEAM_DRAFT_DEFAULT;
+  // The training bank's questions are written and checked on the quick model unless RETAIL_QUESTIONS_MODEL says otherwise.
+  if (purpose === "retail_questions" || purpose === "retail_qcheck") return env.RETAIL_QUESTIONS_MODEL || TEAM_DRAFT_DEFAULT;
   // Seller writes on its own model when SELLER_MODEL is set, else on the team's.
   if (/^seller_/.test(purpose) && (env.SELLER_MODEL || env.TEAM_MODEL)) return env.SELLER_MODEL || env.TEAM_MODEL;
+  // Ginterest's readings run on their own models, so their cost is set apart from the wine app's: one variable per
+  // function (GIN_MODEL_VARS), else GIN_MODEL for all of them (docs/ginterest-store.md "Which model reads what").
+  // With none set, the mix in GIN_MODEL_DEFAULTS (Carey, 24 Dec 2026: try it on the live site).
+  if (/^gin_/.test(purpose)) return env[GIN_MODEL_VARS[purpose]] || env.GIN_MODEL || GIN_MODEL_DEFAULTS[purpose] || env.CLAUDE_MODEL || "claude-sonnet-4-6";
   return env.CLAUDE_MODEL || "claude-sonnet-4-6";
 }
 
@@ -159,18 +201,25 @@ function modelFor(purpose, env, draft) {
 const THINKING_DOUBLED = { seller_brief: 1, seller_prospect: 1, team_list: 1, team_menu: 1, team_cards: 1, team_cocktails: 1, team_pairings: 1, team_fix: 1, team_review: 1, team_dishes: 1, team_special: 1, team_plan: 1, team_buyer: 1 };
 // The short team answers (a guest's line with its choices, Ask Vinny, a marked answer) were sized for a model that
 // doesn't think: on Opus the thinking used the whole cap and the answer came back cut off mid-JSON. They get room.
-const THINKING_FLOOR = { seller_ask: 4096, team_vinny: 4096, team_guest: 4096, team_grade: 2048 };
+const THINKING_FLOOR = { seller_dna: 6144, seller_story: 6144, seller_ask: 4096, seller_buyer: 4096, team_vinny: 4096, team_guest: 4096, team_grade: 2048 };
 function thinkingCap(model, purpose, cap) {
   if (!/^claude-(opus|fable)-5/.test(model)) return cap;
   if (THINKING_DOUBLED[purpose]) return cap * 2;
   return Math.max(cap, THINKING_FLOOR[purpose] || 0);
 }
 
+const GIN_HOSTS = new Set(["gintrest.com", "ginterest.app"]); // Ginterest's own domains (docs/ginterest.md "Domains")
 const ALLOWED_ORIGINS = [
   "https://vinterest.app",
   "https://test.vinterest.app", // the web app's test address (a custom domain on the vinterest Pages project)
   "https://vinterest.pages.dev",
   "https://demo.vinterest.team", // the teams demo (serveTeamDemo), a custom domain on this project
+  "https://vinterest.store", // Vinterest Store (docs/store.md), a custom domain on this project whose root opens /store/
+  "https://www.vinterest.store",
+  "https://gintrest.com", // Ginterest (docs/ginterest.md), custom domains on this project whose root opens /gin/
+  "https://www.gintrest.com",
+  "https://ginterest.app",
+  "https://www.ginterest.app",
   "capacitor://localhost",
   "https://localhost"
 ];
@@ -249,6 +298,21 @@ export default {
       return Response.redirect(new URL("/team/" + url.search, url).toString(), 302);
     }
     // Vinterest Agency was Vinterest Seller, at /seller/, until 28 Nov 2026: an old link is sent on.
+    // vinterest.store is Vinterest Store: its root opens the app, and www goes to the bare domain.
+    if (url.hostname === "www.vinterest.store") return Response.redirect(`https://vinterest.store${url.pathname}${url.search}`, 301);
+    if (url.hostname === "vinterest.store" && (url.pathname === "/" || url.pathname === "/index.html")) return Response.redirect(`${url.origin}/store/${url.search}`, 302);
+    // gintrest.com and ginterest.app are Ginterest: the root is its website, and www goes to the bare domain.
+    if (GIN_HOSTS.has(url.hostname.replace(/^www\./, ""))) {
+      if (url.hostname.startsWith("www.")) return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
+      // Their root is the website (dist/ginterest/, docs/ginterest.md "The website"), served in place; the app is at
+      // /gin/ on both. (gintrest.com's root opened the app until 27 Dec 2026, when Carey put the site there too.)
+      // GIN_SITE_HOST names one domain as the site's home, and the other's root then goes to it.
+      if (url.pathname === "/" || url.pathname === "/index.html") {
+        const host = url.hostname.replace(/^www\./, "");
+        if (env.GIN_SITE_HOST && env.GIN_SITE_HOST !== host && GIN_HOSTS.has(env.GIN_SITE_HOST)) return Response.redirect(`https://${env.GIN_SITE_HOST}/`, 302);
+        return env.ASSETS.fetch(new Request(new URL("/ginterest/", url.origin), request));
+      }
+    }
     if (url.pathname === "/seller" || url.pathname.startsWith("/seller/")) return Response.redirect(`${url.origin}/agency/${url.pathname.slice(8)}${url.search}`, 302);
     if (url.pathname === "/me") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -323,10 +387,35 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleLcbo(request, env);
     }
+    if (url.pathname === "/podglass") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      return handlePodglass(request, env);
+    }
     if (url.pathname === "/tts") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleTts(request, env, ctx);
+    }
+    if (url.pathname === "/agency-fetch") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleAgencyFetch(request, env);
+    }
+    if (url.pathname === "/gin-api") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleGin(request, env);
+    }
+    if (url.pathname === "/store-api") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleStore(request, env);
+    }
+    if (url.pathname === "/agency-api") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleAgency(request, env);
     }
     if (url.pathname === "/team-super") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -361,6 +450,37 @@ export default {
       headers.set("Content-Type", "application/javascript");
       headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
       headers.set("Service-Worker-Allowed", "/");
+      return new Response(res.body, { status: res.status, headers });
+    }
+
+    // Vinterest Agency added to a phone's home screen must open on the latest deploy: the page, its bundle, manifest and
+    // version are never served from a cache (seller/index.html checks version.json when the app comes back on screen).
+    // Vinterest Store (docs/store.md) is served the same way: the page never from a cache, its hashed bundle kept.
+    if (url.pathname === "/store" || url.pathname.startsWith("/store/")) {
+      if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
+      const headers = new Headers(res.headers);
+      headers.set("Cache-Control", url.pathname.endsWith("/retail.js") && url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-store, must-revalidate");
+      return new Response(res.body, { status: res.status, headers });
+    }
+    // Ginterest (docs/ginterest.md) the same way: the page never from a cache, its hashed bundle and stylesheet kept.
+    if (url.pathname === "/gin" || url.pathname.startsWith("/gin/")) {
+      if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
+      const headers = new Headers(res.headers);
+      headers.set("Cache-Control", /\/gin\.(js|css)$/.test(url.pathname) && url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-store, must-revalidate");
+      if (url.pathname.endsWith(".webmanifest")) headers.set("Content-Type", "application/manifest+json");
+      return new Response(res.body, { status: res.status, headers });
+    }
+    if (url.pathname === "/agency" || url.pathname.startsWith("/agency/")) {
+      if (/\.(png|svg|jpe?g|webp)$/.test(url.pathname)) return res;
+      const headers = new Headers(res.headers);
+      // The bundle is named by its hash (seller.js?v=…), so it can be kept for good: a fresh page names the next one.
+      // Sent no-store it was 2.3MB again on every open of the home-screen app.
+      if (url.pathname.endsWith("/seller.js") && url.searchParams.get("v")) {
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+        return new Response(res.body, { status: res.status, headers });
+      }
+      headers.set("Cache-Control", "no-store, must-revalidate");
+      if (url.pathname.endsWith(".webmanifest")) headers.set("Content-Type", "application/manifest+json");
       return new Response(res.body, { status: res.status, headers });
     }
 
@@ -439,6 +559,1050 @@ async function handleTeamSuper(request, env) {
   return diff === 0 ? json(200, { ok: true }) : json(403, { ok: false, error: "Not recognised." });
 }
 
+/* Vinterest Agency's shared prospects (seller-cloud.js, docs/seller.md "Prospects on the server"): one workspace behind
+   a username and password, the AGENCY_USERS secret, a JSON object of {"username": "password"} set in Cloudflare
+   (Production and Preview) and never in this repository; with no secret, or no database, the route is a 404. Each
+   prospect is a row of agency_prospects (supabase/migrations/0012), read and written with the server key. One POST
+   route, `op`: login, list, save (the prospect whole, and its brief when the call carries one), remove. Everyone who
+   can sign in sees every prospect: an agency's own account, seeing only its own, is still to come. */
+const AGENCY_TIERS = ["volume", "value", "estate", "premium", "icon"];
+/* Critics' scores and awards for one wine, by one web search (the /agency-api op acclaim_find). The prompt is
+   written here from the wine's fields, never by the client. What comes back is kept only when it names a critic or
+   competition on ACCLAIM_KNOWN (a shop's own "95 points" never counts), is for this wine's year, and points at a
+   page the search really returned. A record is good for ACCLAIM_FRESH_MS, then a new brief may look again. */
+const ACCLAIM_FRESH_MS = 180 * 86400000, ACCLAIM_MAX_TOKENS = 1500, ACCLAIM_UPSTREAM_MS = 45000;
+const ACCLAIM_KNOWN = /\b(wine spectator|wine advocate|robert parker|parker|james suckling|suckling|decanter( world wine awards)?|vinous|antonio galloni|wine enthusiast|jancis robinson|jeb dunnuck|wine (&|and) spirits|falstaff|gambero rosso|gu[ií]a pe[nñ][ií]n|pe[nñ][ií]n|tim atkin|platter'?s?|halliday|bob campbell|winealign|wine align|iwsc|international wine (&|and) spirit competition|iwc|international wine challenge|concours mondial( de bruxelles)?|mundus vini|wine access|natalie maclean|bibenda|doctor wine|veronelli|luca maroni|la revue du vin de france|rvf|bettane ?(\+|&|et) ?desseauve|guide hachette)\b/i;
+function acclaimClean(items, content, vintage) {
+  const hosts = new Set();
+  for (const b of content || []) { const rs = b && b.type === "web_search_tool_result" && Array.isArray(b.content) ? b.content : []; for (const r of rs) { try { hosts.add(new URL(r.url).host.replace(/^www\./, "")); } catch (e) {} } }
+  const out = [];
+  for (const x of Array.isArray(items) ? items : []) {
+    if (!x || typeof x !== "object") continue;
+    const by = _clean(x.by, 60); if (!by || !ACCLAIM_KNOWN.test(by)) continue;
+    let u; try { u = new URL(String(x.url)); } catch (e) { continue; }
+    if (u.protocol !== "https:" || !hosts.has(u.host.replace(/^www\./, ""))) continue;
+    const v = String(x.vintage || "").trim(); if (vintage ? v !== vintage : /^(19|20)\d{2}$/.test(v)) continue;
+    const n = Number(x.points), points = n >= 80 && n <= 100 ? String(Math.round(n)) : n >= 14 && n <= 20 ? String(Math.round(n * 2) / 2) : "", award = _clean(x.award, 80);
+    if (!points && !award) continue;
+    if (out.some((o) => o.by.toLowerCase() === by.toLowerCase())) continue;
+    out.push({ by, ...(points ? { points } : {}), ...(award ? { award } : {}), ...(/^(19|20)\d{2}$/.test(String(x.year || "")) ? { year: String(x.year) } : {}), url: u.href.slice(0, 500) });
+    if (out.length === 4) break;
+  }
+  return out;
+}
+async function acclaimSearch(w, env) {
+  const model = env.ACCLAIM_MODEL || env.PRICE_MODEL || "claude-sonnet-4-6", tool = { type: "web_search_20250305", name: "web_search", max_uses: 2 };
+  const vintage = /^(19|20)\d{2}$/.test(String(w.vintage || "")) ? String(w.vintage) : "";
+  const prompt =
+    `Find critics' scores and competition awards for this exact wine${vintage ? " and vintage" : ""}.\n` +
+    `Wine: ${_clean(w.producer)} ${_clean(w.name)} ${vintage || "(non-vintage)"}. ${_clean(w.appellation)} ${_clean(w.region)}, ${_clean(w.country, 40)}. Type: ${_clean(w.type, 20)}.\n` +
+    `Count only a score from a named wine critic or publication (Wine Spectator, Wine Advocate, James Suckling, Decanter, Vinous, Wine Enthusiast, Jancis Robinson, Jeb Dunnuck, Falstaff, Gambero Rosso, Guía Peñín, Tim Atkin, Halliday, WineAlign and the like) or a medal or trophy from a named competition (Decanter World Wine Awards, IWSC, International Wine Challenge, Concours Mondial de Bruxelles, Mundus Vini). ` +
+    `Never a shop's own rating, a crowd rating (Vivino, CellarTracker) or a score for another wine of the same house. ${vintage ? `Only the ${vintage} vintage: a score for another year does not count.` : "It has no vintage, so only scores given to the non-vintage wine."} Each one needs the page you found it on.\n` +
+    `Return ONLY JSON, no markdown: {"found":true,"items":[{"by":"the critic, publication or competition","points":NUMBER or null,"award":"e.g. Gold medal" or null,"vintage":"${vintage || "NV"}","year":"the year of the competition, or null","url":"the page you found it on"}]}\n` +
+    `If you find none you are sure of, return {"found":false}.`;
+  const messages = [{ role: "user", content: prompt }], abort = new AbortController(), timer = setTimeout(() => abort.abort(), ACCLAIM_UPSTREAM_MS);
+  const usage = { model, input: 0, output: 0, searches: 0 };
+  try {
+    let data = null;
+    for (let turn = 0; turn < 2; turn++) {
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: abort.signal,
+        headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({ model, max_tokens: ACCLAIM_MAX_TOKENS, messages, tools: [tool] }) });
+      data = await r.json();
+      if (!r.ok) return { error: true };
+      const u = data.usage || {}; usage.input += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); usage.output += u.output_tokens || 0;
+      usage.searches += (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
+      if (data.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: data.content });
+    }
+    const text = (data.content || []).filter((x) => x.type === "text").map((x) => x.text).join(""), s = text.indexOf("{"), e = text.lastIndexOf("}");
+    let parsed = null; try { parsed = s >= 0 && e > s ? JSON.parse(text.slice(s, e + 1)) : null; } catch (err) {}
+    return { items: parsed && parsed.found !== false ? acclaimClean(parsed.items, data.content, vintage) : [], usage };
+  } catch (e) { return { error: true }; } finally { clearTimeout(timer); }
+}
+// A prospect's lists as read: Langdon Hall's 1,898 wines came to 0.9MB, so this leaves room for a list twice that and its brief.
+const AGENCY_MAX_BYTES = 6 * 1024 * 1024, AGENCY_ID_RE = /^p-[a-z0-9-]{1,80}$/;
+const AGENCY_CATALOGUE_MAX = 20000; // the most listings one market's catalogue is read to
+function agencyUsers(env) { try { const j = JSON.parse(env.AGENCY_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
+function agencyUser(request, users) {
+  const m = /^Basic\s+([A-Za-z0-9+/=]+)$/i.exec(request.headers.get("authorization") || ""); if (!m) return null;
+  let text = ""; try { text = new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch (e) { return null; }
+  const at = text.indexOf(":"); if (at < 1) return null;
+  const name = text.slice(0, at).trim().toLowerCase(), pass = text.slice(at + 1), same = (a, b) => { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ b.charCodeAt(i); return d === 0; };
+  // Every stored password is compared, so a wrong name takes as long as a wrong password.
+  let who = null; for (const [u, p] of Object.entries(users)) if (same(pass, p) && u.toLowerCase() === name) who = u.toLowerCase();
+  return who;
+}
+/* Vinterest Agency reads a prospect's own website (seller-intake.js, docs/seller.md "A web address"): POST
+   /agency-fetch {url} fetches ONE public page or file for the rep and hands back what a reader needs: a page as its
+   visible text and its links (so the app can find the wine list, the menu and the cocktail list), a PDF or a picture
+   as the file itself. It is not a proxy for anything else: only http(s) on the default port to a named public host
+   (never an IP address, localhost or an internal name), each redirect checked the same way, the site's robots.txt
+   honoured, a size cap, a time limit, and the caller's origin and rate checked as for /claude. Nothing is stored. */
+const AGENCY_UA = "VinterestAgency/1.0 (+https://vinterest.agency; reads a restaurant's public menu for a wine rep)";
+const FETCH_MAX_PAGE = 1500000, FETCH_MAX_FILE = 12 * 1024 * 1024, FETCH_TEXT = 60000, FETCH_LINKS = 250, FETCH_MS = 12000, FETCH_HOPS = 5;
+function publicUrl(raw, base) {
+  let u; try { u = new URL(String(raw || "").trim(), base); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.port || u.username || u.password) return null;
+  const h = u.hostname.toLowerCase();
+  if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || /(^|\.)(localhost|local|internal|lan|home|corp|test|invalid|example)$/.test(h)) return null;
+  u.hash = ""; return u;
+}
+const _ent = (t) => String(t).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&eacute;/g, "é").replace(/&egrave;/g, "è").replace(/&ndash;|&mdash;/g, "-").replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(Number(n)); } catch (e) { return " "; } }).replace(/&#x([0-9a-f]+);/gi, (m, n) => { try { return String.fromCodePoint(parseInt(n, 16)); } catch (e) { return " "; } });
+/* A page as a reader would see it: its title, its visible text line by line, and where its links go. */
+function pageParts(html, base) {
+  const title = _ent((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const body = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template|head)\b[\s\S]*?<\/\1>/gi, " ");
+  const links = [], seen = new Map(), add = (href, text) => { const u = publicUrl(_ent(href), base); if (!u) return; const t = _ent(String(text || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120);
+    // A page linked twice under different words keeps both ("Dine" and, to a part of the same page, "Menus"): the words are how the app tells what a page is.
+    if (seen.has(u.href)) { const l = seen.get(u.href); if (t && !l.text.toLowerCase().includes(t.toLowerCase()) && l.text.length + t.length < 120) l.text = (l.text + " " + t).trim(); return; }
+    if (links.length >= FETCH_LINKS) return; const l = { href: u.href, text: t }; seen.set(u.href, l); links.push(l); };
+  body.replace(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (m, h, t) => { add(h, t || (/(?:aria-label|title)\s*=\s*["']([^"']+)["']/i.exec(m) || [])[1]); return m; });
+  body.replace(/<(?:iframe|embed|object)\b[^>]*?(?:src|data)\s*=\s*["']([^"']+)["']/gi, (m, h) => { add(h, "embedded"); return m; });
+  const text = _ent(body.replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/section|\/article|\/dt|\/dd)\b[^>]*>/gi, "\n").replace(/<\/(td|th|span)>/gi, " ").replace(/<[^>]+>/g, " ")).split("\n").map((l) => l.replace(/[ \t ]+/g, " ").trim()).filter(Boolean).join("\n").slice(0, FETCH_TEXT);
+  return { title, text, links };
+}
+/* Whether the site's robots.txt lets a general reader have this path (the `*` group, or one naming us). */
+function robotsAllow(txt, path) {
+  let on = false, mine = false; const rules = [];
+  String(txt || "").split(/\r?\n/).forEach((line) => { const m = /^\s*([A-Za-z-]+)\s*:\s*(.*?)\s*(?:#.*)?$/.exec(line); if (!m) return; const k = m[1].toLowerCase(), v = m[2];
+    if (k === "user-agent") { const a = v.toLowerCase(); on = a === "*" || a.includes("vinterest"); if (a.includes("vinterest")) mine = true; return; }
+    if (on && (k === "disallow" || k === "allow") && v) rules.push({ allow: k === "allow", v }); });
+  let best = null; rules.forEach((r) => { const re = new RegExp("^" + r.v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$")); if (re.test(path) && (!best || r.v.length > best.v.length)) best = r; });
+  return !best || best.allow;
+}
+async function fetchPublic(u, accept) {
+  for (let hop = 0; hop < FETCH_HOPS; hop++) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), FETCH_MS);
+    let r; try { r = await fetch(u.href, { redirect: "manual", signal: ctl.signal, headers: { "user-agent": AGENCY_UA, accept: accept || "text/html,application/pdf,image/*;q=0.9,*/*;q=0.5", "accept-language": "en" } }); } finally { clearTimeout(t); }
+    if (r.status >= 300 && r.status < 400 && r.headers.get("location")) { const next = publicUrl(r.headers.get("location"), u.href); if (!next) return { bad: true }; u = next; continue; }
+    return { r, u };
+  }
+  return { bad: true };
+}
+/* A page a site draws in the browser comes back from a plain fetch as an empty shell (BlueBlood Steakhouse's menu,
+   8 Dec 2026). Where the Cloudflare pair is set (CF_ACCOUNT_ID, and CF_BROWSER_TOKEN, an API token with Browser
+   Rendering - Edit), such a page is opened in Cloudflare's headless browser and read as it was drawn. Only ever a
+   fallback for a page that came back with nothing, after robots.txt has said yes; without the pair nothing changes. */
+const RENDER_UNDER = 200, RENDER_MS = 28000;
+/* Cloudflare's browser opens only so many pages a minute, and the site reader asks for several in a row (BlueBlood's
+   menu, wine list and sitemap pages, 14 Dec 2026, failed as often as they opened). A busy answer (429, or a 5xx) is
+   waited out once, for its Retry-After up to RENDER_WAIT_MS, and tried again. */
+const RENDER_TRIES = 2, RENDER_WAIT_MS = 8000;
+async function renderPage(env, u) {
+  let d = null;
+  for (let n = 0; n < RENDER_TRIES; n++) {
+    d = await renderOnce(env, u);
+    if (!d.busy || n === RENDER_TRIES - 1) break;
+    await new Promise(ok => setTimeout(ok, Math.min(RENDER_WAIT_MS, d.wait || RENDER_WAIT_MS)));
+  }
+  const { busy, wait, ...out } = d; return out;
+}
+async function renderOnce(env, u) {
+  if (!env || !env.CF_ACCOUNT_ID || !env.CF_BROWSER_TOKEN) return { why: "unset" };
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), RENDER_MS);
+  try {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(String(env.CF_ACCOUNT_ID).trim())}/browser-rendering/content`, { method: "POST", signal: ctl.signal,
+      headers: { authorization: "Bearer " + String(env.CF_BROWSER_TOKEN).trim(), "content-type": "application/json" },
+      body: JSON.stringify({ url: u.href, rejectResourceTypes: ["image", "media", "font"], gotoOptions: { waitUntil: "networkidle2", timeout: 20000 } }) });
+    if (!r.ok) return { why: "status_" + r.status, busy: r.status === 429 || r.status >= 500, wait: (Number(r.headers.get("retry-after")) || 0) * 1000 };
+    const j = await r.json(), res = j && j.result, html = typeof res === "string" ? res : res && (res.html || res.content);
+    if (!j || j.success === false || typeof html !== "string") return { why: "answer" };
+    const fin = publicUrl((j.meta && j.meta.finalUrl) || (res && res.meta && res.meta.finalUrl) || "", u.href);
+    return { html: html.slice(0, FETCH_MAX_PAGE), u: fin || u, ms: Number(r.headers.get("x-browser-ms-used")) || 0 };
+  } catch (e) { return { why: e && e.name === "AbortError" ? "timeout" : "unreachable" }; } finally { clearTimeout(t); }
+}
+async function handleAgencyFetch(request, env) {
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  let b = null; try { b = JSON.parse((await request.text()).slice(0, 4000)); } catch (e) {}
+  const raw = b && typeof b.url === "string" ? b.url.trim() : "", start = publicUrl(/^[a-z]+:\/\//i.test(raw) ? raw : "https://" + raw);
+  if (!raw || !start) return json(400, { error: "That doesn't look like a website's address.", code: "bad_url" });
+  const cant = (why, code, status) => json(status || 502, { error: why, code });
+  try {
+    // The site's own word on being read by a program, where it gives one.
+    if (!b.file) { try { const rb = await fetchPublic(new URL("/robots.txt", start.href), "text/plain"); if (rb.r && rb.r.ok && /text/.test(rb.r.headers.get("content-type") || "") && !robotsAllow((await rb.r.text()).slice(0, 200000), start.pathname + start.search)) return cant("This site asks not to be read by a program. Upload the file instead.", "robots", 403); } catch (e) {} }
+    const got = await fetchPublic(start);
+    if (got.bad) return cant("That address led somewhere we can't follow.", "redirect");
+    const { r, u } = got, type = (r.headers.get("content-type") || "").toLowerCase(), len = Number(r.headers.get("content-length")) || 0;
+    if (r.status === 401 || r.status === 403) return cant("The site wouldn't let us in. Upload the file instead.", "refused");
+    if (!r.ok) return cant(r.status === 404 ? "There's no page at that address." : "The site didn't answer properly.", "status_" + r.status);
+    const isPdf = /pdf/.test(type) || /\.pdf($|\?)/i.test(u.pathname), isImg = /^image\/(jpe?g|png|webp)/.test(type);
+    if (isPdf || isImg) {
+      if (len > FETCH_MAX_FILE) return cant("That file is too large to read from the web. Download it and upload it instead.", "too_large", 413);
+      const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length > FETCH_MAX_FILE) return cant("That file is too large to read from the web. Download it and upload it instead.", "too_large", 413);
+      let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      const name = decodeURIComponent(u.pathname.split("/").pop() || "").slice(0, 80) || (isPdf ? "file.pdf" : "picture");
+      return json(200, { kind: isPdf ? "pdf" : "image", url: u.href, name, type: isPdf ? "application/pdf" : type.split(";")[0], data: btoa(bin), size: buf.length });
+    }
+    if (!/html|text\/plain|xml/.test(type)) return cant("That address isn't a page or a file we can read.", "type");
+    if (len > FETCH_MAX_PAGE) return cant("That page is too large to read.", "too_large", 413);
+    const html = (await r.text()).slice(0, FETCH_MAX_PAGE), parts = /html|xml/.test(type) || /<html|<body|<div/i.test(html) ? pageParts(html, u.href) : { title: "", text: html.slice(0, FETCH_TEXT), links: [] };
+    // Nothing to read but scripts: the page is drawn in the browser, so it is opened in one where that is set up.
+    if (parts.text.trim().length < RENDER_UNDER && /<script\b/i.test(html)) {
+      const d = await renderPage(env, u);
+      if (d && d.html) { const drawn = pageParts(d.html, d.u.href); if (drawn.text.trim().length > parts.text.trim().length) return json(200, { kind: "page", url: d.u.href, host: d.u.hostname.replace(/^www\./, ""), ...drawn, rendered: true, ...(env.AGENCY_COSTS === "0" ? {} : { browserMs: d.ms }) }); }
+      return json(200, { kind: "page", url: u.href, host: u.hostname.replace(/^www\./, ""), ...parts, scripted: true, renderWhy: (d && d.why) || "empty" }); // why the browser gave nothing: unset, status_NNN, answer, timeout, unreachable, empty
+    }
+    return json(200, { kind: "page", url: u.href, host: u.hostname.replace(/^www\./, ""), ...parts });
+  } catch (e) {
+    return cant(e && e.name === "AbortError" ? "The site took too long to answer." : "The site couldn't be reached.", "unreachable");
+  }
+}
+
+/* Whose briefs a prospect's brief holds, for the index: "" for the main agency's own, then each other agency's id. */
+function agencyBriefKeys(brief) {
+  if (!brief) return [];
+  const others = brief.others && typeof brief.others === "object" && !Array.isArray(brief.others) ? Object.keys(brief.others).slice(0, 20) : [];
+  return [...(brief.venue ? [""] : []), ...others];
+}
+
+/* A note left in feedback is emailed to whoever reads it (Carey, 15 Dec 2026: an email to me when Martin leaves
+   feedback): the note, who left it and where, and a link. To FEEDBACK_TO (default carey@vinterest.app), never for a
+   note that person left themselves, and only where RESEND_API_KEY is set; a failure never fails the save. */
+export function feedbackEmail(env, n) {
+  const to = String(env.FEEDBACK_TO || "carey@vinterest.app").split(",").map((x) => x.trim()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x) && x.split("@")[0].toLowerCase() !== String(n.who || "").toLowerCase());
+  if (!to.length) return null;
+  const e = (x) => String(x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const name = String(n.who || "Someone").replace(/^./, (c) => c.toUpperCase()), where = (n.where || []).filter(([, v]) => v);
+  const place = (where.find(([k]) => k === "Tab") || where[0] || [])[1], link = /^https:\/\//.test(n.link || "") ? n.link : "https://vinterest.pages.dev/agency/";
+  const subject = `${name} left a note${place ? ` on ${place}` : ""}`.slice(0, 160);
+  const text = `${name} left a note${n.product ? ` in ${n.product}` : ""}:\n\n${n.note}\n\n${where.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nSee it here: ${link}`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#15110A;max-width:620px"><p style="margin:0 0 12px">${e(name)} left a note${n.product ? ` in ${e(n.product)}` : ""}:</p><blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #8B1A2F;background:#f6f2ee;white-space:pre-wrap">${e(n.note)}</blockquote>${where.length ? `<table style="font-size:14px;margin:0 0 16px;border-collapse:collapse">${where.map(([k, v]) => `<tr><td style="padding:2px 14px 2px 0;color:#6b6b72;vertical-align:top">${e(k)}</td><td style="padding:2px 0">${e(v)}</td></tr>`).join("")}</table>` : ""}<p style="margin:0"><a href="${e(link)}" style="display:inline-block;padding:11px 18px;background:#8B1A2F;color:#fff;text-decoration:none;font-weight:bold">See it</a></p></div>`;
+  return { to, subject, text, html };
+}
+async function sendFeedbackEmail(env, n) {
+  const msg = env.RESEND_API_KEY ? feedbackEmail(env, n) : null; if (!msg) return;
+  try { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ from: env.RESEND_FROM || "Vinterest <hello@vinterest.app>", ...msg }) });
+    if (!r.ok) console.warn("Resend refused a feedback email:", r.status); } catch (err) { console.warn("Resend couldn't be reached:", err && err.message); }
+}
+/* Vinterest Store's own space (docs/store.md "The store on the server"): POST /store-api keeps a store and the wines
+   it carries in Supabase (retail_stores, retail_range; migration 0024, row-level security on with no policy, so only
+   this Worker's server key reaches them). Behind the same sign-ins as Agency's shared space (AGENCY_USERS) while
+   there is one demo store: everyone who can sign in sees and edits it. A retailer's own account, seeing only its own
+   store, comes before a second store uses it. Ops: login (who, and the store), range (every wine the store carries),
+   set (one wine: carried or not, with its count, what the store pays and what it charges) and store (its name, city
+   and delivery region). Money is whatever the buyer typed, never a price of ours. */
+const STORE_SKU_RE = /^[A-Za-z0-9-]{1,24}$/, STORE_ID = "demo";
+// The wholesaler's own shop price for one wine (docs/store.md "The LCBO's shelf price"): its public product page, one
+// wine a tap, never in bulk. A reading is kept a week for everyone, and a store may ask for STORE_SHELF_DAILY new
+// ones in any 24 hours. The page's name comes from the site's own sitemap (scripts/retail-pages.mjs) and must end in
+// the SKU, so nothing else on the site can be asked for.
+const STORE_SHELF_BASE = "https://www.lcbo.com/en/";
+const STORE_SHELF_DAILY = 10;
+const STORE_MAP_KM = 60; // how far out the map on Your area shows the wholesaler's shops
+const STORE_SHELF_KEEP_MS = 7 * 24 * 3600 * 1000;
+const STORE_SHELF_TIMEOUT_MS = 12000;
+// A training key: a basics course, or one wine by its SKU.
+const STORE_LEARN_IDS = 600; // the most lesson or question ids kept in one part of a person's progress on one course
+const STORE_LEARN_KEY_RE = /^(course:[a-z]{1,20}|wine:[0-9A-Za-z-]{1,20})$/;
+function shelfPriceIn(html) {
+  const m = /<meta[^>]+property="product:price:amount"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /itemprop="price"[^>]+content="([0-9]+(?:\.[0-9]+)?)"/i.exec(html) || /data-price-amount="([0-9]+(?:\.[0-9]+)?)"[^>]*data-price-type="finalPrice"/i.exec(html);
+  const n = m ? Math.round(Number(m[1]) * 100) / 100 : NaN; return Number.isFinite(n) && n > 0 && n < 100000 ? n : null;
+}
+async function shelfPriceFetch(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), STORE_SHELF_TIMEOUT_MS);
+  try { const r = await fetch(url, { headers: { accept: "text/html", "accept-language": "en-CA,en;q=0.8", "user-agent": "Mozilla/5.0 (compatible; VinterestStore/1.0; +https://vinterest.store)" }, redirect: "follow", signal: ctl.signal });
+    if (!r.ok) return { status: r.status }; return { status: 200, price: shelfPriceIn((await r.text()).slice(0, 1500000)) }; }
+  catch (e) { return { status: 0 }; } finally { clearTimeout(t); }
+}
+// Where a store is (docs/store.md "Your area"): its address placed on the map by OpenStreetMap's geocoder, the whole
+// address first and the postal code alone if that finds nothing. One request when an address is saved, never in bulk.
+const STORE_GEOCODER = "https://nominatim.openstreetmap.org/search";
+async function storePlace(q, postal, country) {
+  const ask = async (params) => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try { const r = await fetch(`${STORE_GEOCODER}?format=jsonv2&limit=1&countrycodes=${country}&${params}`, { headers: { accept: "application/json", "user-agent": "VinterestStore/1.0 (+https://vinterest.store)" }, signal: ctl.signal });
+      if (!r.ok) return null; const j = await r.json(), lat = Number(j && j[0] && j[0].lat), lng = Number(j && j[0] && j[0].lon); return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null; }
+    catch (e) { return null; } finally { clearTimeout(t); } };
+  return (q && await ask("q=" + encodeURIComponent(q))) || (postal && await ask("postalcode=" + encodeURIComponent(postal))) || null;
+}
+/* Ginterest (docs/ginterest.md): POST /gin-api. Every Claude call Ginterest makes goes through here, so the prompts are
+   the deployed ones (prompts/gin-*.txt) and never come from a browser, and so a gin that one scan identifies with high
+   confidence can be added to everyone's catalogue (gin_shared, migration 0031). Ops:
+     catalogue            the shared gins (live) and the barcodes tied to gins, for every device to merge in
+     label {image}        a bottle or label photo -> {gin, known, confidence, barcode, shared}
+     menu {image}         a drinks menu photo -> {items: [{raw, price, gin, known}]}
+     shelf {image}        a photo of several bottles -> {items: [{gin, known, confidence, shared}], unread}
+     search {query}       a gin typed by name -> {gin, known, confidence} (never shared: typing isn't a scan)
+     barcode {code}       a barcode -> the gin tied to it, else Open Food Facts' product name identified by Claude,
+                          shared with its barcode when confident
+     config               the stores' RevenueCat keys and links, for selling the unlock
+     forget               the drinker's reading counts stop being theirs (the app's "Delete everything")
+     Readings (label, shelf, menu, search, a new barcode) are counted and capped by plan: ginMeter. The app sends
+     `device`, `token` when signed in, and `unlocked` (with `rc`, its RevenueCat id) with each.
+     confirm {gin, ticket}  a drinker kept a new gin a scan read: it joins everyone's catalogue, with what added it
+     bottle {name}        how that gin's bottle looks, for the app to draw; kept on a shared gin that has none
+     review_edit, review_redraw   for the same people: correct a shared gin's details; sketch its bottle again
+     review, review_set   for Carey and Martin (AGENCY_USERS): every shared gin, and hiding one or putting it back
+   A gin is shared when Claude is at least GIN_SHARE_CONFIDENCE sure from that one scan, it isn't already in the
+   catalogue (shipped or shared) by id or folded name, and its reading is complete (a name, a distillery, two or more
+   botanicals, a profile with a clear lead). Seen again, its count of scans goes up. Without Supabase the reading still
+   works and nothing is shared. */
+const GIN_SHARE_CONFIDENCE = 85;
+const GIN_STYLES = ["London Dry", "Contemporary", "Plymouth", "Old Tom", "Navy Strength", "Genever", "Flavoured", "Sloe"];
+const GIN_TONICS = ["Indian", "Light", "Mediterranean", "Elderflower", "Aromatic", "Half & half", "Soda", "Ginger ale", "None"];
+// Ten flavour directions (docs/ginterest.md "The ten flavours"): berry was split out of fruit and green out of herbal on
+// 26 Dec 2026, so a sloe gin and a cucumber gin stop looking alike. The order is the order round the chart.
+const GIN_AXES = ["juniper", "citrus", "fruit", "berry", "floral", "green", "herbal", "savoury", "earthy", "spice"];
+const GIN_AXIS_NOTE = "profile: juniper is piney and resinous (juniper, fir, spruce); citrus is peel and lemony leaves; fruit is crisp or juicy tree fruit (apple, pear, peach, mango) and NOT berries; berry is tangy or jammy (sloe, raspberry, blackberry, cherry, rhubarb, grape); floral is flowers; green is cool and leafy (cucumber, mint, green tea, fennel); herbal is warm woody herbs (rosemary, thyme, basil, sage, bay); savoury is briny (olive, seaweed); earthy is roots, nuts and malt; spice is warm or peppery. Score each 0-10 for how strongly it shows in the glass. ";
+/* A profile read on the eight directions of before (no berry, no green), moved to the ten from what the gin is made of:
+   fruit that is berries becomes berry, cool leafy botanicals bring green out of herbal and savoury, conifers add to
+   juniper. A stopgap until the gin is read again; the app has the same rule (GinScan.ten). */
+function ginTen(profile, g) {
+  const p = { ...(profile || {}) };
+  if (p.berry != null && p.green != null) return p;
+  const text = [g && g.name, g && g.style, ...((g && g.botanicals) || [])].join(" ").toLowerCase(), has = (re) => re.test(text), n = (k) => Number(p[k]) || 0;
+  const berryish = has(/berr|sloe|rhubarb|cherry|grape|shiraz|pinot|currant|bramble|pink|ros[eé] gin/), tree = has(/apple|pear|quince|peach|apricot|mango|pineapple|melon|plum|passion/);
+  const fruit = n("fruit");
+  p.berry = berryish ? (tree ? Math.max(0, fruit - 1) : fruit) : 0;
+  p.fruit = berryish ? (tree ? Math.max(1, fruit - 1) : Math.min(2, fruit)) : fruit;
+  const cool = has(/cucumber|mint|\btea\b|sencha|gyokuro|fennel|shiso|bamboo|lemon balm|meadowsweet|\bdill\b|celery/), woody = has(/rosemary|thyme|\bsage\b|\bbay\b|basil|oregano|heather|myrtle/);
+  p.green = cool ? Math.max(4, Math.min(8, n("herbal"))) : 1;
+  if (cool && !woody) p.herbal = Math.max(2, n("herbal") - 3);
+  if (has(/cucumber/)) p.savoury = Math.max(1, n("savoury") - 3);
+  if (has(/\bfir\b|spruce|\bpine\b|hinoki/)) p.juniper = Math.min(10, n("juniper") + 1);
+  return p;
+}
+const ginFold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+/* The same gin under two spellings ("… Ginger" and "… Ginger Gin") folds to one key: the name without "gin" and "the" (the app's GinMatch.sameKey). */
+const GIN_SAME_DROP = new Set(["gin", "the", "co", "company", "distillery", "distilling", "distillers", "spirits"]);
+const ginSame = (s) => { const f = ginFold(s); return f.split(" ").filter((w) => !GIN_SAME_DROP.has(w)).join(" ") || f; };
+const GIN_BOTTLE_SHAPES = ["classic", "tall", "apothecary", "squat", "shaker", "flask", "hex", "ripple", "jug"];
+const GIN_BOTTLE_SCHEMA = `{"shape":${GIN_BOTTLE_SHAPES.map((x) => `"${x}"`).join("|")},"finish":"clear"|"tinted"|"opaque","glass":"#rrggbb","liquid":"#rrggbb"|null,"tall":1-5,"wide":1-5,"neck":1-5,"shoulders":"sloped"|"round"|"square","label":"#rrggbb","labelShape":"rect"|"wide"|"tall"|"oval"|"round"|"diamond"|"band"|"shield"|"none","ink":"#rrggbb","accent":"#rrggbb"|null,"cap":"#rrggbb","stopper":"screw"|"cork"|"wax"}|null`;
+const GIN_SCHEMA = `{"name":string,"distillery":string,"country":string,"style":${GIN_STYLES.map((s) => `"${s}"`).join("|")},"abv":number,"botanicals":string[],"profile":{${GIN_AXES.map((a) => `"${a}":0-10`).join(",")}},"sweet":0-10,"note":string,"serve":{"garnish":string,"tonic":${GIN_TONICS.map((s) => `"${s}"`).join("|")},"glass":string,"ratio":string},"place":{"name":string,"lat":number,"lng":number}|null,"bottle":${GIN_BOTTLE_SCHEMA}}`;
+const GIN_BOTTLE_NOTE = GIN_AXIS_NOTE + "place: the town or district where this gin is distilled (name, as locals write it, with its region: \"Drumshanbo, County Leitrim\") and that town's latitude and longitude to two decimals; null if you don't know where it is made. Never guess a position. bottle: how this gin's own bottle looks, for a drawing people should recognise it by. Be specific to this bottle; don't fall back on an average one. shape is the closest of: classic (round shoulders, medium neck), tall (slim and tall), apothecary (short, wide, stubby neck, like a medicine bottle), squat (short and wide), shaker (like a cocktail shaker, with rings on the shoulder), flask (flat and rectangular), hex (faceted sides), ripple (textured or rippled glass), jug (a stoneware crock). Then its own proportions, each 1-5: tall (1 very short, 5 very tall), wide (1 slim, 5 broad), neck (1 almost none, 5 long). shoulders: sloped, round or square. finish: clear (see-through glass), tinted (coloured see-through glass) or opaque (painted, coated, frosted solid or ceramic: the colour you see is the bottle). glass is the bottle's colour as #rrggbb (for clear glass a very pale tint). liquid only when the gin itself is coloured (pink, amber, purple, blue) and shows through, else null. label is the label's main colour and labelShape its outline: rect, wide (wraps the whole body), tall, oval, round, diamond, band (a narrow strip), shield, or none when the name is printed straight on the glass (then ink is the print colour). ink is the lettering colour; accent a second colour on the label or neck (a stripe, border or foil), else null. cap is the closure's colour and stopper its kind: screw, cork (a stopper with a wide top) or wax.";
+/* A bottle from Claude made safe to draw: a shape the app has and six-digit colours, or null. */
+function ginBottle(b) {
+  if (!b || typeof b !== "object" || !GIN_BOTTLE_SHAPES.includes(b.shape)) return null;
+  const hex = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v).toLowerCase() : null), one = (v, list) => (list.includes(v) ? v : null), n15 = (v) => (Number.isInteger(v) && v >= 1 && v <= 5 ? v : null);
+  const glass = hex(b.glass), label = hex(b.label), cap = hex(b.cap), ink = hex(b.ink);
+  if (!glass || !label || !cap || !ink) return null;
+  const out = { v: 2, shape: b.shape, glass, label, cap, ink };
+  // What makes it this bottle and not any bottle: all optional, each kept only if it is one of the values drawn.
+  const extra = { liquid: hex(b.liquid), accent: hex(b.accent), finish: one(b.finish, ["clear", "tinted", "opaque"]), shoulders: one(b.shoulders, ["sloped", "round", "square"]),
+    labelShape: one(b.labelShape, ["rect", "wide", "tall", "oval", "round", "diamond", "band", "shield", "none"]), stopper: one(b.stopper, ["screw", "cork", "wax"]), tall: n15(b.tall), wide: n15(b.wide), neck: n15(b.neck) };
+  Object.keys(extra).forEach((k) => { if (extra[k] != null) out[k] = extra[k]; });
+  return out;
+}
+
+/* A gin from Claude made safe to keep and show: every field typed and bounded. */
+/* True when a label's edition says something the gin's name doesn't: a telling word of it (not "gin", "dry", "edition"…) is missing from the name. */
+const GIN_EDITION_PLAIN = new Set(["gin", "the", "and", "with", "edition", "editions", "flavour", "flavoured", "flavor", "flavored", "infused", "distilled", "dry", "london", "original", "classic", "premium", "small", "batch", "craft", "handcrafted", "release", "limited", "signature", "botanical", "botanicals", "natural", "finest", "spirit", "spirits"]);
+function ginEditionOff(edition, name) {
+  const words = (v) => ginFold(String(v || "")).split(" ").filter((w) => w.length >= 3 || /^\d+$/.test(w));
+  const have = new Set(words(name));
+  return words(String(edition || "").slice(0, 80)).some((w) => !GIN_EDITION_PLAIN.has(w) && !have.has(w));
+}
+/* Where a gin is distilled, from Claude, made safe: a named town or district and a real position, or null. */
+function ginPlace(p) {
+  if (!p || typeof p !== "object") return null;
+  const name = String(p.name == null ? "" : p.name).replace(/\s+/g, " ").trim().slice(0, 60), lat = Number(p.lat), lng = Number(p.lng);
+  if (name.length < 2 || p.lat == null || p.lng == null || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) return null;
+  return { name, lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 };
+}
+/* A gin cocktail read from a bar's menu (prompts/gin-menu.txt): its name and price as printed, what is in it, the gin
+   the menu names for it (matched to the catalogue when it is one), and how the drink in the glass tastes on the ten
+   flavours, so the app can rank it for a drinker as it ranks a gin. Null when it has no name. */
+function ginCocktail(o, k) {
+  o = o && typeof o === "object" ? o : {};
+  const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+  const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
+  const name = clip(o.name || o.raw, 80); if (!name) return null;
+  const p = o.profile && typeof o.profile === "object" ? o.profile : {};
+  // Not a gin drink after all (the reader sometimes lists one to say so), or one with no flavour to rank it by: left out.
+  if (/\b(no gin|not gin|without gin|vodka|rum|tequila|mezcal|whisk(e)?y|bourbon)[- ]based\b|\bno gin\b|contains no gin/i.test(clip(o.note, 200)) || !GIN_AXES.some((a) => Number(p[a]) > 0)) return null;
+  let gin = o.matchId ? k.byId(String(o.matchId)) : null; if (!gin && o.gin) gin = k.byName(clip(o.gin, 80));
+  return { name, price: o.price ? clip(o.price, 20) : null,
+    ingredients: (Array.isArray(o.ingredients) ? o.ingredients : []).slice(0, 8).map((x) => clip(x, 40)).filter(Boolean),
+    gin: gin ? gin.name : (/^(a |the )?(house |dry |london dry )?gin$/i.test(clip(o.gin, 80)) ? null : clip(o.gin, 80) || null), ginId: gin ? gin.id : null, // "gin" alone names no gin
+    profile: Object.fromEntries(GIN_AXES.map((a) => [a, Math.round(num(p[a], 0, 10, 0) * 10) / 10])), sweet: Math.round(num(o.sweet, 0, 10, 3) * 10) / 10,
+    strength: ["light", "medium", "strong"].includes(o.strength) ? o.strength : "medium", note: clip(o.note, 160) };
+}
+function ginClean(o, fallback) {
+  o = o && typeof o === "object" ? o : {};
+  const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+  const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
+  const name = clip(o.name || fallback || "Unknown gin", 80), sv = o.serve && typeof o.serve === "object" ? o.serve : {};
+  return {
+    id: "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin"), name, distillery: clip(o.distillery, 80), country: clip(String(o.country == null ? "" : o.country).replace(/\s*\(.*$/, "").split(",")[0], 40), // "Australia (Tasmania)" and "England, Great Britain" are the country alone
+    style: GIN_STYLES.includes(o.style) ? o.style : "Contemporary", abv: num(o.abv, 0, 79, 0) || null,
+    // Botanicals start with a capital, as the shipped catalogue writes them ("Gunpowder tea"), however the reading wrote them.
+    botanicals: Array.isArray(o.botanicals) ? o.botanicals.slice(0, 16).map((b) => clip(b, 40)).filter(Boolean).map((b) => b.charAt(0).toUpperCase() + b.slice(1)) : [],
+    profile: ((pp) => Object.fromEntries(GIN_AXES.map((a) => [a, Math.round(num(pp[a], 0, 10, 0) * 10) / 10])))(ginTen(o.profile, { name, style: o.style, botanicals: o.botanicals })),
+    sweet: Math.round(num(o.sweet, 0, 10, 1) * 10) / 10, note: clip(o.note, 200),
+    serve: { garnish: clip(sv.garnish || "Lemon peel", 80), tonic: GIN_TONICS.includes(sv.tonic) ? sv.tonic : "Indian", glass: clip(sv.glass || "Copa", 30), ratio: clip(sv.ratio || "1 : 3", 40) },
+    bottle: ginBottle(o.bottle), place: ginPlace(o.place),
+  };
+}
+
+async function ginAsset(env, request, rel) {
+  const r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(new URL("/" + rel, request.url))) : null;
+  if (!r || !r.ok) throw new Error(`${rel} is missing from the deploy`);
+  return r.text();
+}
+
+/* One Claude call for Ginterest, on the model and settings its purpose gets everywhere else (modelFor, modelOptions). */
+/* One reading by Claude, as an object. An answer that can't be parsed, or Anthropic failing, is asked once more before
+   it is an error: the quick model now and then returns JSON that doesn't parse. Errors are 503, not 502: on Ginterest's
+   own domains Cloudflare replaces a 502's body with its own page, and the app would lose the message. */
+async function ginAsk(env, purpose, content, as) {
+  const model = as || modelFor(purpose, env, false), opts = modelOptions(model, purpose, env, false);
+  const once = async () => {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", ...(opts.betas.length ? { "anthropic-beta": opts.betas.join(",") } : {}) },
+      body: JSON.stringify({ model, max_tokens: thinkingCap(model, purpose, CLAUDE_PURPOSE_LIMITS[purpose]), messages: [{ role: "user", content }], ...opts.body }),
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data) throw Object.assign(new Error((data && data.error && data.error.message) || "Claude couldn't be reached."), { status: 503, why: "api_" + r.status });
+    if (data.stop_reason === "refusal") throw Object.assign(new Error("Claude couldn't read that one. Try another photo."), { status: 422 });
+    const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+    const m = text.match(/\{[\s\S]*\}/);
+    try { return JSON.parse(m ? m[0] : text); } catch (e) { throw Object.assign(new Error("Couldn't read the answer. Try again, or search by name."), { status: 503, why: "unparsed_" + (data.stop_reason || "") }); }
+  };
+  try { return await once(); } catch (e) {
+    if (e.status !== 503) throw e;
+    console.log(JSON.stringify({ gin: "read_failed", purpose, model, why: e.why }));
+    try { return await once(); } catch (e2) { if (e2.status === 503) console.log(JSON.stringify({ gin: "read_failed_twice", purpose, model, why: e2.why })); throw e2; }
+  }
+}
+
+/* Counting and caps (docs/ginterest-store.md "Counting and caps"). Every reading Claude does for a drinker is a row in
+   gin_reads (migration 0036), and a month's readings are capped by plan: "light" ones (a label, a typed search, a new
+   barcode) and "heavy" ones (a shelf, a bar menu) apart, since a heavy one costs four to five times a light one.
+   A barcode or gin already catalogued costs nothing and is never counted.
+   Who: the signed-in account (its token), else the device's own id, else the address. Someone on the free plan is also
+   held to three times the cap per address, so a fresh device id doesn't start a fresh month.
+   Plan: the app says it is unlocked. With GIN_REVENUECAT_SECRET_KEY set that is checked with RevenueCat (the account
+   id, or the app's RevenueCat id); without it the app's word is taken, and the unlocked caps still bound the cost.
+   If the count can't be read, the reading goes ahead: our outage is never the drinker's. GIN_CAPS=off counts only. */
+const GIN_READ_GROUP = { label: "light", search: "light", barcode: "light", shelf: "heavy", menu: "heavy" };
+const GIN_CAP_DEFAULTS = { free: { light: 10, heavy: 3 }, unlocked: { light: 150, heavy: 20 } };
+const GIN_CAP_VARS = { free: { light: "GIN_CAP_FREE_LIGHT", heavy: "GIN_CAP_FREE_HEAVY" }, unlocked: { light: "GIN_CAP_LIGHT", heavy: "GIN_CAP_HEAVY" } };
+const _ginPlanCache = new Map();
+function ginCap(env, plan, grp) { const n = Number(env[GIN_CAP_VARS[plan][grp]]); return Number.isInteger(n) && n >= 0 ? n : GIN_CAP_DEFAULTS[plan][grp]; }
+async function ginUnlocked(env, id) {
+  const hit = _ginPlanCache.get(id); if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.on;
+  const r = await fetch(`${RC_API}/subscribers/${encodeURIComponent(id)}`, { headers: { authorization: `Bearer ${env.GIN_REVENUECAT_SECRET_KEY}`, "content-type": "application/json" } });
+  if (!r.ok) throw new Error("revenuecat_" + r.status);
+  const e = ((await r.json()).subscriber || {}).entitlements || {}, mine = e[env.GIN_REVENUECAT_ENTITLEMENT || "unlock"];
+  const on = !!(mine && (!mine.expires_date || Date.parse(mine.expires_date) > Date.now()));
+  if (_ginPlanCache.size > 2000) _ginPlanCache.clear();
+  _ginPlanCache.set(id, { on, at: Date.now() });
+  return on;
+}
+async function ginMeter(env, request, b, dbOn) {
+  const hex = async (text) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const ip = (await hex("gin-ip:" + (env.SUPABASE_SECRET_KEY || "") + ":" + clientIp(request))).slice(0, 32);
+  let user = null;
+  if (typeof b.token === "string" && b.token.length < 4000 && accountsOn(env)) {
+    try { const u = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: `Bearer ${b.token}` } }); if (u.ok) { const id = String((await u.json()).id || ""); if (/^[0-9a-f-]{36}$/i.test(id)) user = id; } } catch (e) {}
+  }
+  const device = /^[A-Za-z0-9-]{16,64}$/.test(String(b.device || "")) ? String(b.device) : null;
+  const who = user ? "u:" + user : device ? "d:" + device : "i:" + ip;
+  let plan = "free";
+  if (b.unlocked === true) {
+    plan = "unlocked";
+    if (env.GIN_REVENUECAT_SECRET_KEY) {
+      const rc = user || (/^[\w$:.-]{8,100}$/.test(String(b.rc || "")) ? String(b.rc) : null);
+      try { plan = rc && await ginUnlocked(env, rc) ? "unlocked" : "free"; } catch (e) { plan = "unlocked"; }
+    }
+  }
+  const now = new Date(), start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)), next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  const resets = next.toISOString().slice(0, 10), day = `${next.getUTCDate()} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][next.getUTCMonth()]}`;
+  const count = async (col, value, grp) => {
+    const r = await db(env, `gin_reads?${col}=eq.${encodeURIComponent(value)}&grp=eq.${grp}&at=gte.${encodeURIComponent(start.toISOString())}&select=id&limit=1`, { headers: { prefer: "count=exact" } });
+    if (!r.ok) return null; const n = Number(String(r.headers.get("content-range") || "").split("/")[1]); return Number.isFinite(n) ? n : null;
+  };
+  const capsOn = dbOn && env.GIN_CAPS !== "off", used = {};
+  return {
+    who, plan,
+    /* Before a reading: refuses (429, cap_reached) when this month's are used up. */
+    async check(kind) {
+      const grp = GIN_READ_GROUP[kind], cap = ginCap(env, plan, grp);
+      if (!capsOn) return;
+      let n = null, shared = null;
+      try { [n, shared] = await Promise.all([count("who", who, grp), plan === "free" && !who.startsWith("i:") ? count("ip", ip, grp) : null]); } catch (e) {}
+      used[grp] = n;
+      if ((n != null && n >= cap) || (shared != null && shared >= cap * 3)) {
+        const what = grp === "heavy" ? "shelf and menu scans" : "scans", more = ginCap(env, "unlocked", grp);
+        const error = plan === "free" ? `You've used this month's ${cap} free ${what}. Lifetime access gives you ${more} a month, or they come back on ${day}.` : `That's this month's ${cap} ${what}, a fair-use limit. They come back on ${day}.`;
+        throw Object.assign(new Error(error), { status: 429, code: "cap_reached", extra: { plan, group: grp, cap, resets } });
+      }
+    },
+    /* After one: the row, and where the drinker stands ({plan, group, used, cap, resets}) for the app. */
+    async record(kind, more = {}) {
+      const grp = GIN_READ_GROUP[kind];
+      if (dbOn) { try { await db(env, "gin_reads", { method: "POST", headers: { prefer: "return=minimal" }, body: JSON.stringify({ who, ip, plan, kind, grp, model: more.model || null, by: more.by || null, confidence: Number.isFinite(more.confidence) ? Math.round(more.confidence) : null, known: typeof more.known === "boolean" ? more.known : null }) }); } catch (e) {} }
+      return capsOn ? { plan, group: grp, used: used[grp] == null ? null : used[grp] + 1, cap: ginCap(env, plan, grp), resets } : null;
+    },
+    /* Everything of theirs deleted (the app's "Delete everything"): the rows stop being theirs. The hashed address stays for the month's count. */
+    async forget() { if (dbOn && !who.startsWith("i:")) { try { await db(env, `gin_reads?who=eq.${encodeURIComponent(who)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ who: "gone" }) }); } catch (e) {} } },
+  };
+}
+
+async function handleGin(request, env) {
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) return json(413, { error: "That photo is too large.", code: "body_too_large" });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
+  const dbOn = !!(env.SUPABASE_URL && env.SUPABASE_SECRET_KEY);
+  let _meter = null; const meter = () => (_meter = _meter || ginMeter(env, request, b, dbOn));
+
+  // The catalogue as deployed plus what's been shared: ids and folded names, to match against and to tell Claude.
+  const known = async () => {
+    const shipped = JSON.parse(await ginAsset(env, request, "data/gin-catalogue.json")).gins;
+    let shared = [];
+    if (dbOn) {
+      // `bottle` is migration 0033: until it is applied the column isn't there, and the shared gins are read without it.
+      const cols = "id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,scans", q = (c) => db(env, `gin_shared?status=eq.live&select=${c}&order=updated_at.desc&limit=2000`);
+      let r = await q(cols + ",bottle,confirms,place"); if (!r.ok) r = await q(cols + ",bottle,confirms"); if (!r.ok) r = await q(cols + ",bottle"); if (!r.ok) r = await q(cols); // place is migration 0037
+      if (r.ok) shared = await r.json();
+      // A shared gin read before the ten flavours is moved to them by rule (ginTen) until a reading gives it its own.
+      shared = shared.map((g) => (g.profile && g.profile.berry != null && g.profile.green != null ? g : { ...g, profile: ginTen(g.profile, g), _eight: true }));
+    }
+    const all = [...shipped, ...shared], byFold = new Map([...all].reverse().map((g) => [ginSame(g.name), g]));
+    return { all, shared, byId: (id) => all.find((g) => g.id === id) || null, byName: (n) => byFold.get(ginSame(n)) || null, list: all.map((g) => `${g.id}=${g.name}`).join("; ") };
+  };
+  const image = () => {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.image || ""));
+    if (!m) throw Object.assign(new Error("Send a JPEG, PNG or WebP photo."), { status: 400 });
+    return { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } };
+  };
+  const confidence = (c) => { const n = Number(c); return Math.round(Math.max(0, Math.min(100, n <= 1 ? n * 100 : n))) || 0; };
+  // A reading matched to a catalogued gin stands only if it is that same expression. The reading names the label's
+  // edition (the flavour, cask, strength or colour that sets it apart: "Sardinian Citrus", "Navy Strength"); when
+  // the matched gin's name doesn't carry it, the bottle is a different gin of the same brand and is kept as a new one.
+  const resolve = (k, o) => {
+    let gin = o.matchId ? k.byId(String(o.matchId)) : null;
+    if (!gin && o.gin && o.gin.name) gin = k.byName(o.gin.name);
+    if (gin && ginEditionOff(o.edition, gin.name)) {
+      const base = o.gin && o.gin.name ? String(o.gin.name) : gin.name, name = ginEditionOff(o.edition, base) ? `${base} ${String(o.edition).replace(/\s+/g, " ").trim()}`.slice(0, 80) : base;
+      const other = k.byName(name); if (other) return { gin: other, known: true };
+      return { gin: ginClean({ ...(o.gin || {}), name }), known: false, variant: true };
+    }
+    return gin ? { gin, known: true } : { gin: ginClean(o.gin), known: false };
+  };
+  // A shared gin read before places were asked for takes the place a later reading of it gives (never over one it has).
+  const placed = async (r, read) => {
+    if (!(r.known && /^x-/.test(r.gin.id) && dbOn && read)) return r;
+    const p = !r.gin.place ? ginPlace(read.place) : null;
+    // Its flavours too, when it was shared on the eight directions of before and this reading gives all ten.
+    const fresh = r.gin._eight && read.profile && read.profile.berry != null && read.profile.green != null ? ginClean({ ...read, name: r.gin.name }) : null;
+    const patch = { ...(p ? { place: p } : {}), ...(fresh ? { profile: fresh.profile, sweet: fresh.sweet } : {}) };
+    if (!Object.keys(patch).length) return r;
+    try { await db(env, `gin_shared?id=eq.${encodeURIComponent(r.gin.id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(patch) }); } catch (e) {}
+    const { _eight, ...gin } = { ...r.gin, ...patch };
+    return { ...r, gin };
+  };
+  const strong = (g, c) => c >= GIN_SHARE_CONFIDENCE && g.name && !/unknown/i.test(g.name) && g.distillery && g.botanicals.length >= 2 && Math.max(...GIN_AXES.map((a) => g.profile[a])) >= 5;
+  // Shares a new gin (or counts another scan of one already shared). True when it is in everyone's catalogue now.
+  const share = async (k, g, c, source, by) => {
+    // `by` is set when a drinker confirmed the reading ({email|null}): then confidence doesn't gate it, only that
+    // there is a real gin to keep (docs/ginterest.md "The shared catalogue").
+    const real = g.name && !/unknown/i.test(g.name) && Math.max(...GIN_AXES.map((a) => g.profile[a])) >= 3;
+    if (!dbOn || !(by ? real : strong(g, c))) return false;
+    const had = k.shared.find((s) => s.id === g.id), now = new Date().toISOString();
+    if (had) {
+      const patch = (body) => db(env, `gin_shared?id=eq.${encodeURIComponent(g.id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(body) });
+      const r = await patch({ scans: (had.scans || 1) + 1, updated_at: now, ...(by ? { confirms: (had.confirms || 0) + 1 } : {}) });
+      if (!r.ok && by) await patch({ scans: (had.scans || 1) + 1, updated_at: now }); // before migration 0034
+      return true;
+    }
+    const post = (row) => db(env, "gin_shared?on_conflict=id", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ ...row, confidence: c }) });
+    let r = await post({ ...g, source: source || null, how: by ? "confirmed" : "auto", confirms: by ? 1 : 0, added_by: (by && by.email) || null });
+    if (!r.ok) r = await post(g);                                                                 // before migration 0034
+    if (!r.ok && g.bottle !== undefined) { const { bottle, ...rest } = g; r = await post(rest); } // before migration 0033
+    return r.ok;
+  };
+  // A reading a drinker can confirm later: the gin as read, signed, so `confirm` only ever shares what a scan here
+  // really read (nobody can post a made-up gin into everyone's catalogue).
+  const sign = async (source, c, g, code) => {
+    if (!dbOn) return null;
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode("gin-confirm:" + env.SUPABASE_SECRET_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(JSON.stringify([source, c, code || "", ginClean(g)]))));
+    return btoa(String.fromCharCode.apply(null, mac)).replace(/=+$/, "");
+  };
+  const tieBarcode = async (code, id, c, sure) => {
+    if (!dbOn || !/^[0-9]{8,14}$/.test(code || "") || (c < GIN_SHARE_CONFIDENCE && !sure)) return false;
+    const r = await db(env, "gin_barcodes?on_conflict=code", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ code, gin_id: id }) });
+    return r.ok;
+  };
+  const prompt = async (file, vars) => (await ginAsset(env, request, file)).replace(/\{\{(\w+)\}\}/g, (m, key) => (key in vars ? String(vars[key]) : m));
+  // A bottle's sketch by name (docs/ginterest.md "Bottle pictures"). A quick picture search first: Open Food Facts by
+  // name, for a product photo Claude can look at; then Claude describes the bottle from that photo if it shows this
+  // gin, else from what it knows of the bottle. Null when it isn't confident either way. The photo is only looked at.
+  const photo = async (name, by) => {
+    try {
+      const want = ginFold(name).split(" ").filter((t) => t.length > 2 && !["gin", "the", "dry", "london", "and", "distilled"].includes(t));
+      if (!want.length) return null;
+      const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(name)}&search_simple=1&action=process&json=1&page_size=10&fields=product_name,brands,image_front_url`, { headers: { "user-agent": "Ginterest/1.0 (+https://gintrest.com)" }, signal: AbortSignal.timeout(4000) });
+      if (!r.ok) return null;
+      const hit = ((await r.json()).products || []).find((x) => { const hay = " " + ginFold([x.brands, x.product_name].join(" ")) + " "; return /^https:\/\/[a-z0-9.-]*openfoodfacts\.org\//.test(x.image_front_url || "") && want.every((t) => hay.includes(" " + t + " ")); });
+      if (!hit) return null;
+      const im = await fetch(hit.image_front_url, { signal: AbortSignal.timeout(4000) }), type = (im.headers.get("content-type") || "").split(";")[0];
+      if (!im.ok || !["image/jpeg", "image/png", "image/webp"].includes(type)) return null;
+      const bytes = new Uint8Array(await im.arrayBuffer()); if (bytes.length > 1500000 || bytes.length < 500) return null;
+      let bin = ""; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      return { type, data: btoa(bin) };
+    } catch (e) { return null; }
+  };
+  const sketch = async (name, by) => {
+    const pic = await photo(name, by);
+    const text = await prompt("prompts/gin-bottle.txt", { name, by: by ? `, by ${by}` : "", bottle: GIN_BOTTLE_SCHEMA + ". " + GIN_BOTTLE_NOTE, photo: pic ? "A product photo found by searching for that name is attached. If it clearly shows this gin's bottle, describe the bottle from the photo. If it shows something else, ignore it." : "" });
+    const o = await ginAsk(env, "gin_bottle", pic ? [{ type: "image", source: { type: "base64", media_type: pic.type, data: pic.data } }, { type: "text", text }] : text);
+    return o && o.known === true ? ginBottle(o.bottle) : null;
+  };
+  const line = (v, n) => String(v || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, n);
+
+  // Reviewing what scans have shared (docs/ginterest.md "Reviewing shared gins"): behind AGENCY_USERS, the same
+  // sign-ins as Agency and Store. `review` lists every shared gin, hidden ones too, with its scans, confidence and
+  // barcodes; `review_set` hides one from everyone's catalogue or puts it back. Nothing is ever deleted here.
+  if (b.op === "review" || b.op === "review_set" || b.op === "review_edit" || b.op === "review_redraw") {
+    const users = agencyUsers(env);
+    if (!users || !dbOn) return json(404, { error: "Not found" });
+    const who = agencyUser(request, users);
+    if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
+    try {
+      if (b.op === "review_set") {
+        const id = String(b.id || ""), status = b.status === "hidden" ? "hidden" : b.status === "live" ? "live" : null;
+        if (!/^x-[a-z0-9-]{1,80}$/.test(id) || !status) return json(400, { error: "Bad request." });
+        const r = await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ status, updated_at: new Date().toISOString() }) });
+        if (!r.ok) return json(502, { error: "That couldn't be saved just now.", code: "db" });
+        return json(200, { ok: true, id, status, by: who });
+      }
+      // `review_edit` corrects a shared gin's details for everyone: the same cleaning a reading gets, its id kept so
+      // no one's shelf or rating moves. `review_redraw` sketches its bottle again and keeps the answer.
+      if (b.op === "review_edit" || b.op === "review_redraw") {
+        const id = String(b.id || "");
+        if (!/^x-[a-z0-9-]{1,80}$/.test(id)) return json(400, { error: "Bad request." });
+        let patch;
+        if (b.op === "review_edit") {
+          if (!b.gin || typeof b.gin !== "object" || line(b.gin.name, 80).length < 2) return json(400, { error: "A gin needs a name." });
+          const g = ginClean(b.gin);
+          patch = { name: g.name, distillery: g.distillery, country: g.country, style: g.style, abv: g.abv, botanicals: g.botanicals, profile: g.profile, sweet: g.sweet, note: g.note, serve: g.serve };
+        } else {
+          const cur = await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}&select=name,distillery`), row = cur.ok ? (await cur.json())[0] : null;
+          if (!row) return json(404, { error: "That gin isn't there." });
+          const bottle = await sketch(line(row.name, 80), line(row.distillery, 80));
+          if (!bottle) return json(200, { ok: true, id, bottle: null });
+          patch = { bottle };
+        }
+        const r = await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ ...patch, updated_at: new Date().toISOString() }) });
+        if (!r.ok) return json(502, { error: "That couldn't be saved just now.", code: "db" });
+        return json(200, { ok: true, id, by: who, ...patch });
+      }
+      const rc = "id,name,distillery,country,style,abv,botanicals,profile,sweet,note,serve,confidence,scans,status,first_seen,updated_at", rq = (c) => db(env, `gin_shared?select=${c}&order=first_seen.desc&limit=2000`);
+      let g = await rq(rc + ",bottle,source,how,confirms,added_by"); if (!g.ok) g = await rq(rc + ",bottle"); if (!g.ok) g = await rq(rc); // migrations 0034, 0033
+      const c = await db(env, "gin_barcodes?select=code,gin_id&limit=20000");
+      if (!g.ok) return json(502, { error: "The shared gins couldn't be read just now.", code: "db" });
+      const codes = c.ok ? await c.json() : [], rows = await g.json();
+      return json(200, { user: who, gins: rows.map((row) => ({ ...row, barcodes: codes.filter((x) => x.gin_id === row.id).map((x) => x.code) })) });
+    } catch (e) { return json(502, { error: "Something went wrong.", code: "gin_error" }); }
+  }
+
+  try {
+    // Selling the unlock (docs/ginterest-store.md): the stores' public RevenueCat SDK keys for the phone apps, and the
+    // store links the web app sends people to once it is on sale. Variables, so they change without an app update.
+    if (b.op === "config") {
+      const ios = env.GIN_REVENUECAT_IOS_KEY || null, android = env.GIN_REVENUECAT_ANDROID_KEY || null, ok = (u) => (/^https:\/\/(apps\.apple\.com|play\.google\.com)\//.test(u || "") ? u : null);
+      const caps = dbOn && env.GIN_CAPS !== "off" ? { free: { light: ginCap(env, "free", "light"), heavy: ginCap(env, "free", "heavy") }, unlocked: { light: ginCap(env, "unlocked", "light"), heavy: ginCap(env, "unlocked", "heavy") } } : null;
+      // The public sign-in settings too, for an app build that wasn't given them (GinAccount.load).
+      const supabase = env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY ? { url: env.SUPABASE_URL, key: env.SUPABASE_PUBLISHABLE_KEY } : null;
+      return json(200, { billing: ios || android ? { ios, android } : null, selling: !!(ios || android), stores: { ios: ok(env.GIN_APP_STORE_URL), android: ok(env.GIN_PLAY_URL) }, caps, supabase });
+    }
+    if (b.op === "catalogue") {
+      const k = await known();
+      let barcodes = [];
+      if (dbOn) { const r = await db(env, "gin_barcodes?select=code,gin_id&limit=20000"); if (r.ok) barcodes = await r.json(); }
+      return json(200, { gins: k.shared.map(({ scans, confirms, added_by, source, how, confidence, status, first_seen, updated_at, _eight, ...g }) => g), barcodes: Object.fromEntries(barcodes.map((x) => [x.code, x.gin_id])) });
+    }
+    if (b.op === "label") {
+      const k = await known(), img = image();
+      const content = [img, { type: "text", text: await prompt("prompts/gin-label.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }];
+      const first = modelFor("gin_label", env, false), backup = env.GIN_LABEL_BACKUP_MODEL === "off" ? null : env.GIN_LABEL_BACKUP_MODEL || (env.GIN_MODEL ? null : GIN_LABEL_BACKUP_DEFAULT), below = Math.min(100, Math.max(1, Number(env.GIN_LABEL_BACKUP_BELOW) || 85));
+      // If the first model can't give a reading at all, the backup gives it (when there is one).
+      const m = await meter(); await m.check("label");
+      let o, by = "first";
+      try { o = await ginAsk(env, "gin_label", content); } catch (e) { if (!backup || backup === first || e.status !== 503) throw e; o = await ginAsk(env, "gin_label", content, backup); by = "backup_first_failed"; }
+      let c = confidence(o.confidence), r = resolve(k, o);
+      // A second look (docs/ginterest-store.md "Which model reads what"): when GIN_LABEL_BACKUP_MODEL names a stronger
+      // model, a reading the first one is unsure of (under GIN_LABEL_BACKUP_BELOW, default 85) or of a gin nobody has
+      // catalogued yet (its flavour profile is about to be everyone's) is read again by it. If that fails, the first stands.
+      if (by === "first" && backup && backup !== first && (c < below || !r.known)) {
+        const was = c;
+        try { const o2 = await ginAsk(env, "gin_label", content, backup); o = o2; c = confidence(o.confidence); r = resolve(k, o); by = "backup"; } catch (e) { by = "first_backup_failed"; }
+        console.log(JSON.stringify({ gin: "label_backup", first, backup, firstConfidence: was, confidence: c, known: r.known, by }));
+      }
+      const code = o.barcode ? String(o.barcode).replace(/\D/g, "") : null;
+      const shared = !r.known && await share(k, r.gin, c, "label");
+      if (code && (r.known || shared)) await tieBarcode(code, r.gin.id, c);
+      r = await placed(r, o.gin);
+      const usage = await m.record("label", { model: by === "first" || by === "first_backup_failed" ? first : backup, by, confidence: c, known: r.known });
+      return json(200, { ...r, confidence: c, barcode: code || null, shared, by, ...(usage ? { usage } : {}), ...(!r.known && !shared ? { ticket: await sign("label", c, r.gin, code) } : {}) });
+    }
+    if (b.op === "menu") {
+      const k = await known(), img = image(), m = await meter(); await m.check("menu");
+      const o = await ginAsk(env, "gin_menu", [img, { type: "text", text: await prompt("prompts/gin-menu.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }]);
+      const items = (Array.isArray(o.items) ? o.items : []).slice(0, 40).map((it) => {
+        const raw = String(it.raw || (it.gin && it.gin.name) || "").slice(0, 120), r = resolve(k, { matchId: it.matchId, gin: it.gin || { name: raw } });
+        return { raw, price: it.price ? String(it.price).slice(0, 20) : null, ...r };
+      });
+      const cocktails = (Array.isArray(o.cocktails) ? o.cocktails : []).slice(0, 20).map((c) => ginCocktail(c, k)).filter(Boolean);
+      const usage = await m.record("menu", { model: modelFor("gin_menu", env, false) });
+      return json(200, { items, cocktails, ...(usage ? { usage } : {}) });
+    }
+    // Several bottles in one photo (a home shelf, a back bar): each gin whose label can be read, with its own confidence.
+    // One read confidently and completely is shared like a single label's; nothing is tied to a barcode from here.
+    if (b.op === "shelf") {
+      const k = await known(), img = image(), m = await meter(); await m.check("shelf");
+      const o = await ginAsk(env, "gin_shelf", [img, { type: "text", text: await prompt("prompts/gin-shelf.txt", { catalogue: k.list, schema: GIN_SCHEMA, bottle: GIN_BOTTLE_NOTE }) }]);
+      const items = [], seen = new Set();
+      for (const it of (Array.isArray(o.items) ? o.items : []).slice(0, 30)) {
+        const c = confidence(it.confidence); let r = resolve(k, it);
+        if (c < 30 || seen.has(r.gin.id)) continue; seen.add(r.gin.id);
+        if (c >= 60) r = await placed(r, it.gin);
+        const shared = !r.known && await share(k, r.gin, c, "shelf");
+        items.push({ ...r, confidence: c, shared, ...(!r.known && !shared ? { ticket: await sign("shelf", c, r.gin) } : {}) });
+      }
+      const usage = await m.record("shelf", { model: modelFor("gin_shelf", env, false) });
+      return json(200, { items, unread: Math.max(0, Math.min(99, Math.round(Number(o.unread) || 0))), ...(usage ? { usage } : {}) });
+    }
+    // The app's "Delete everything": the drinker's reading counts stop being theirs.
+    if (b.op === "forget") { await (await meter()).forget(); return json(200, { ok: true }); }
+    // "Yes, that's the right gin": a drinker kept or rated a new gin a scan read, so it joins everyone's catalogue
+    // whatever the reading's confidence (Carey, 23 Dec 2026). Only a reading this server signed is taken, exactly as
+    // read. Who confirmed it is recorded when they're signed in, for the review screen.
+    if (b.op === "confirm") {
+      const source = ["label", "shelf", "barcode", "search"].includes(b.source) ? b.source : null, c = confidence(b.confidence), code = /^[0-9]{8,14}$/.test(b.barcode || "") ? b.barcode : "";
+      if (!source || !b.gin || typeof b.gin !== "object" || typeof b.ticket !== "string") return json(400, { error: "Bad request." });
+      const g = ginClean(b.gin);
+      if (!dbOn || b.ticket !== await sign(source, c, g, code)) return json(403, { error: "That reading can't be confirmed.", code: "bad_ticket" });
+      let email = null;
+      if (typeof b.token === "string" && accountsOn(env)) { try { const u = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: `Bearer ${b.token}` } }); if (u.ok) email = String((await u.json()).email || "").slice(0, 200) || null; } catch (e) {} }
+      const k = await known();
+      if (k.byId(g.id) && !k.shared.find((x) => x.id === g.id)) return json(200, { shared: false }); // a shipped gin
+      const shared = await share(k, g, c, source, { email });
+      if (shared && code) await tieBarcode(code, g.id, c, true);
+      return json(200, { shared });
+    }
+    // How a gin's bottle looks, for the app to draw (docs/ginterest.md "Bottle pictures"): for a gin kept or shared
+    // before bottles were read, or read without one. From what Claude knows of the bottle by name; null when it doesn't.
+    // A shared gin with no bottle yet keeps the answer, so every device draws it.
+    if (b.op === "bottle") {
+      const name = line(b.name, 80), by = line(b.distillery, 80);
+      if (name.length < 2) return json(400, { error: "Bad request." });
+      const bottle = await sketch(name, by);
+      if (bottle && dbOn) {
+        // Kept on the shared gin when it has no sketch, or one from before sketches carried the bottle's own details.
+        const id = /^x-[a-z0-9-]{1,80}$/.test(b.id || "") ? b.id : "x-" + (ginFold(name).replace(/ /g, "-").slice(0, 80) || "gin");
+        await db(env, `gin_shared?id=eq.${encodeURIComponent(id)}&or=(bottle.is.null,bottle->>v.is.null)`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ bottle }) }).catch(() => {});
+      }
+      return json(200, { bottle });
+    }
+    if (b.op === "search") {
+      const query = String(b.query || "").replace(/["\u0000-\u001f]+/g, " ").trim().slice(0, 120);
+      if (query.length < 2) return json(400, { error: "Type a gin's name." });
+      const m = await meter(); await m.check("search");
+      const k = await known(), o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query, bottle: GIN_BOTTLE_NOTE }));
+      // A typed search is never shared by itself, however sure: only once the drinker keeps what it found.
+      const r = await placed(resolve(k, o), o.gin), c = confidence(o.confidence);
+      const usage = await m.record("search", { model: modelFor("gin_search", env, false), confidence: c, known: r.known });
+      return json(200, { ...r, confidence: c, ...(usage ? { usage } : {}), ...(!r.known && c >= 30 ? { ticket: await sign("search", c, r.gin) } : {}) });
+    }
+    if (b.op === "barcode") {
+      const code = String(b.code || "").replace(/\D/g, "");
+      if (!/^[0-9]{8,14}$/.test(code)) return json(400, { error: "A barcode is 8 to 14 digits." });
+      const k = await known();
+      if (dbOn) {
+        const r = await db(env, `gin_barcodes?code=eq.${code}&select=gin_id`);
+        const hit = r.ok ? (await r.json())[0] : null, gin = hit && k.byId(hit.gin_id);
+        if (gin) { db(env, `gin_barcodes?code=eq.${code}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: "{}" }).catch(() => {}); return json(200, { gin, known: true, confidence: 95, source: "Ginterest" }); }
+      }
+      let off = null;
+      try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,image_front_url`, { headers: { "user-agent": "Ginterest/1.0 (+https://vinterest.pages.dev/gin/)" } }); if (r.ok) { const j = await r.json(); if (j.status === 1) off = j.product; } } catch (e) {}
+      if (!off) return json(200, { gin: null });
+      const name = [off.brands, off.product_name].filter(Boolean).join(" ").slice(0, 120);
+      const image = /^https:\/\//.test(off.image_front_url || "") ? off.image_front_url : null;
+      // Only now does it cost anything: a barcode Ginterest knows, or one nobody lists, was answered above for free.
+      const m = await meter(); await m.check("barcode");
+      const o = await ginAsk(env, "gin_search", await prompt("prompts/gin-search.txt", { catalogue: k.list, schema: GIN_SCHEMA, query: name.replace(/["\u0000-\u001f]+/g, " "), bottle: GIN_BOTTLE_NOTE }));
+      const c = confidence(o.confidence), r = await placed(resolve(k, o), o.gin);
+      const usage = await m.record("barcode", { model: modelFor("gin_search", env, false), confidence: c, known: r.known });
+      if (c < 30) return json(200, { gin: null, ...(usage ? { usage } : {}) });
+      const shared = !r.known && await share(k, r.gin, c, "barcode");
+      if (r.known || shared) await tieBarcode(code, r.gin.id, c);
+      return json(200, { ...r, confidence: c, source: "Open Food Facts", image, shared, ...(usage ? { usage } : {}), ...(!r.known && !shared ? { ticket: await sign("barcode", c, r.gin, code) } : {}) });
+    }
+    return json(400, { error: "Bad request." });
+  } catch (e) {
+    return json(e.status || 500, { error: e.message || "Something went wrong.", code: e.code || "gin_error", ...(e.extra || {}) });
+  }
+}
+
+async function handleStore(request, env) {
+  const users = agencyUsers(env);
+  if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  const who = agencyUser(request, users);
+  if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
+  const raw = await request.text();
+  if (raw.length > 60000) return json(413, { error: "That is too large to save.", code: "body_too_large" });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
+  const fail = async (r) => json(502, { error: "The store couldn't be reached just now.", code: "db", detail: (await r.text().catch(() => "")).slice(0, 200) });
+  const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
+  // A typed amount: a number from 0 to 99,999.99, or nothing.
+  const money = (x) => { if (x === null || x === undefined || x === "") return null; const n = Math.round(Number(x) * 100) / 100; return Number.isFinite(n) && n >= 0 && n < 100000 ? n : undefined; };
+  const store = async () => { const r = await db(env, `retail_stores?id=eq.${STORE_ID}&select=id,name,address,city,postal,zone,lat,lng,updated_at`); if (!r.ok) return { fail: r }; return { row: (await r.json())[0] || null }; };
+  try {
+    if (b.op === "login") { const st = await store(); if (st.fail) return fail(st.fail); return json(200, { user: who, store: st.row }); }
+    if (b.op === "range") {
+      const st = await store(); if (st.fail) return fail(st.fail);
+      const r = await db(env, `retail_range?store_id=eq.${STORE_ID}&select=sku,count,cost,shelf,updated_by,updated_at&order=updated_at.desc&limit=5000`);
+      if (!r.ok) return fail(r);
+      // The shop prices already read, and how many new readings this store has asked for in the last day.
+      const sp = await db(env, "retail_shelf_prices?select=sku,price,url,fetched_at&order=fetched_at.desc&limit=5000"), shelf = sp.ok ? await sp.json() : [];
+      const u = await db(env, `retail_shelf_prices?store_id=eq.${STORE_ID}&fetched_at=gte.${encodeURIComponent(new Date(Date.now() - 24 * 3600 * 1000).toISOString())}&select=sku`), used = u.ok ? (await u.json()).length : 0;
+      return json(200, { user: who, store: st.row, range: await r.json(), shelf, lookups: { used, cap: STORE_SHELF_DAILY } });
+    }
+    // One person's training (docs/store.md "Training"): progress is theirs, never the store's, a key a row.
+    if (b.op === "learn") {
+      const r = await db(env, `retail_training?store_id=eq.${STORE_ID}&username=eq.${encodeURIComponent(who)}&select=key,state,updated_at&limit=5000`);
+      if (!r.ok) return fail(r);
+      // How many questions the shared bank holds for each course at each depth, which is what a level is read against.
+      const q = await db(env, "retail_questions?active=is.true&select=course,depth&limit=20000"), bank = {};
+      if (q.ok) for (const x of await q.json()) { const c = bank[x.course] = bank[x.course] || {}; c[x.depth] = (c[x.depth] || 0) + 1; }
+      return json(200, { user: who, rows: await r.json(), bank });
+    }
+    // One course's questions from the shared bank (migration 0030): the same for every store and every person.
+    if (b.op === "questions") {
+      const course = String(b.course || ""); if (!/^[a-z]{1,20}$/.test(course)) return json(400, { error: "Bad request." });
+      const r = await db(env, `retail_questions?course=eq.${course}&active=is.true&select=id,depth,q,options,why&order=depth.asc,id.asc&limit=2000`);
+      return r.ok ? json(200, { course, questions: await r.json() }) : fail(r);
+    }
+    if (b.op === "learn_save") {
+      const key = String(b.key || ""), st = b.state;
+      if (!STORE_LEARN_KEY_RE.test(key) || !st || typeof st !== "object") return json(400, { error: "Bad request." });
+      const ids = (o) => { const out = {}; if (o && typeof o === "object") Object.keys(o).slice(0, STORE_LEARN_IDS).forEach((k) => { if (/^[a-z0-9-]{1,24}$/.test(k) && o[k]) out[k] = 1; }); return out; };
+      const row = { store_id: STORE_ID, username: who, key, state: { read: ids(st.read), right: ids(st.right), first: ids(st.first), miss: ids(st.miss) }, updated_at: new Date().toISOString() };
+      const r = await db(env, "retail_training?on_conflict=store_id,username,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+    if (b.op === "shelf") {
+      const sku = String(b.sku || ""), page = String(b.page || "");
+      if (!STORE_SKU_RE.test(sku) || !/^[a-z0-9-]{1,160}$/.test(page) || !page.endsWith("-" + sku)) return json(400, { error: "Bad request." });
+      const dayAgo = encodeURIComponent(new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+      const count = async () => { const u = await db(env, `retail_shelf_prices?store_id=eq.${STORE_ID}&fetched_at=gte.${dayAgo}&select=sku`); return u.ok ? (await u.json()).length : 0; };
+      const had = await db(env, `retail_shelf_prices?sku=eq.${encodeURIComponent(sku)}&select=sku,price,url,fetched_at`); if (!had.ok) return fail(had);
+      const row0 = (await had.json())[0];
+      if (row0 && Date.now() - Date.parse(row0.fetched_at) < STORE_SHELF_KEEP_MS) return json(200, { ok: true, row: row0, kept: true, lookups: { used: await count(), cap: STORE_SHELF_DAILY } });
+      const used = await count();
+      if (used >= STORE_SHELF_DAILY) return json(429, { error: `That's today's ${STORE_SHELF_DAILY} price lookups used. More open up tomorrow.`, code: "lookup_limit", lookups: { used, cap: STORE_SHELF_DAILY } });
+      const url = STORE_SHELF_BASE + page, got = await shelfPriceFetch(url);
+      if (got.status === 404) return json(404, { error: "That wine's page wasn't found.", code: "no_page" });
+      if (got.status !== 200) return json(502, { error: "The price couldn't be read just now.", code: "shelf_unreachable" });
+      if (got.price === null) return json(404, { error: "That wine's page shows no price.", code: "no_price" });
+      const row = { sku, price: got.price, url, store_id: STORE_ID, fetched_by: who, fetched_at: new Date().toISOString() };
+      const r = await db(env, "retail_shelf_prices?on_conflict=sku", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) });
+      return r.ok ? json(200, { ok: true, row: { sku, price: row.price, url, fetched_at: row.fetched_at }, lookups: { used: used + 1, cap: STORE_SHELF_DAILY } }) : fail(r);
+    }
+    if (b.op === "set") {
+      const sku = String(b.sku || ""); if (!STORE_SKU_RE.test(sku)) return json(400, { error: "Bad request." });
+      if (b.carried === false) { const r = await db(env, `retail_range?store_id=eq.${STORE_ID}&sku=eq.${encodeURIComponent(sku)}`, { method: "DELETE" }); return r.ok ? json(200, { ok: true, sku, carried: false }) : fail(r); }
+      const cost = money(b.cost), shelf = money(b.shelf), count = b.count === null || b.count === undefined || b.count === "" ? null : Math.round(Number(b.count));
+      if (cost === undefined || shelf === undefined || (count !== null && !(Number.isFinite(count) && count >= 0 && count < 100000))) return json(400, { error: "That count or price can't be saved." });
+      const row = { store_id: STORE_ID, sku, count, cost, shelf, updated_by: who, updated_at: new Date().toISOString() };
+      const r = await db(env, "retail_range?on_conflict=store_id,sku", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(row) });
+      return r.ok ? json(200, { ok: true, row: (await r.json())[0] || row }) : fail(r);
+    }
+    if (b.op === "store") {
+      const name = s(b.name, 120); if (!name) return json(400, { error: "A store needs a name." });
+      const zone = /^Z[0-9]$/.test(String(b.zone || "")) ? b.zone : null;
+      // A postal or zip code as typed, spaces and case tidied; which codes a market takes is the app's to say.
+      const postal = b.postal === undefined ? undefined : s(b.postal, 12).toUpperCase(); if (postal && !/^[A-Z0-9][A-Z0-9 -]{2,10}$/.test(postal)) return json(400, { error: "That postal code can't be saved." });
+      // An address or postal code is placed on the map as it is saved; one that can't be found leaves the store unplaced.
+      let at = {};
+      if (b.address !== undefined || postal !== undefined) { const country = /^[a-z]{2}$/.test(String(b.country || "")) ? b.country : "ca", addr = s(b.address, 200), city = s(b.city, 120), region = s(b.region, 40);
+        const q = addr || city ? [addr, city, region, postal].filter(Boolean).join(", ") : "", spot = addr || postal ? await storePlace(addr ? q : "", postal || "", country) : null; at = { lat: spot ? spot.lat : null, lng: spot ? spot.lng : null }; }
+      const r = await db(env, `retail_stores?id=eq.${STORE_ID}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ name, city: s(b.city, 120), ...(zone ? { zone } : {}), ...(b.address !== undefined ? { address: s(b.address, 200) } : {}), ...(postal !== undefined ? { postal } : {}), ...at, updated_at: new Date().toISOString() }) });
+      return r.ok ? json(200, { ok: true, store: (await r.json())[0] || null }) : fail(r);
+    }
+    if (b.op === "around") {
+      const st = await store(); if (st.fail) return fail(st.fail);
+      if (!st.row || st.row.lat == null || st.row.lng == null) return json(200, { placed: false, store: st.row });
+      const r = await db(env, "rpc/retail_around", { method: "POST", body: JSON.stringify({ p_lat: st.row.lat, p_lng: st.row.lng }) });
+      if (!r.ok) return fail(r);
+      const around = await r.json();
+      // Every shop near enough to be on the map, not only the nearest three; the page still works without them.
+      try { const m = await db(env, "rpc/retail_outlets_near", { method: "POST", body: JSON.stringify({ p_lat: st.row.lat, p_lng: st.row.lng, p_km: STORE_MAP_KM }) }); if (m.ok && around && typeof around === "object") around.outlets_map = await m.json(); } catch (e) {}
+      return json(200, { placed: true, store: st.row, around });
+    }
+    return json(400, { error: "Bad request." });
+  } catch (err) { return json(502, { error: "The store couldn't be reached just now.", code: "db" }); }
+}
+async function handleAgency(request, env) {
+  const users = agencyUsers(env);
+  // Set but unreadable is said plainly (smart quotes or a missing brace are easy to paste in): it would otherwise look switched off.
+  if (!users && String(env.AGENCY_USERS || "").trim()) return json(503, { error: "The shared space's sign-ins couldn't be read: AGENCY_USERS must be JSON like {\"name\": \"password\"}.", code: "agency_users_invalid" });
+  if (!users || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(404, { error: "Not found" });
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  const who = agencyUser(request, users);
+  if (!who) return json(401, { error: "That username and password were not recognised.", code: "unauthorised" });
+  const raw = await request.text();
+  if (raw.length > AGENCY_MAX_BYTES) return json(413, { error: "That prospect is too large to save.", code: "body_too_large" });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  if (!b || typeof b !== "object") return json(400, { error: "Bad request." });
+  const fail = async (r) => json(502, { error: "The prospects couldn't be reached just now.", code: "db", detail: (await r.text().catch(() => "")).slice(0, 200) });
+  try {
+    if (b.op === "login") return json(200, { user: who });
+    // The Prospects menu's index: names and counts, never the lists, so dozens of prospects cost a few kilobytes.
+    if (b.op === "index") {
+      const r = await db(env, "agency_prospects?select=id,name,city,wines,dishes,briefs,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=1000");
+      return r.ok ? json(200, { user: who, prospects: await r.json() }) : fail(r);
+    }
+    // One prospect in full, when it is opened.
+    if (b.op === "get") {
+      if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}&select=id,name,city,prospect,brief,briefs,added_by,updated_by,created_at,updated_at`);
+      if (!r.ok) return fail(r);
+      const row = (await r.json())[0];
+      return row ? json(200, { prospect: row }) : json(404, { error: "That prospect has been removed.", code: "gone" });
+    }
+    // Every prospect in full: what devices from before the index asked for. Kept until they've all updated.
+    if (b.op === "list") {
+      const r = await db(env, "agency_prospects?select=id,name,city,prospect,brief,added_by,updated_by,created_at,updated_at&order=updated_at.desc&limit=200");
+      return r.ok ? json(200, { user: who, prospects: await r.json() }) : fail(r);
+    }
+    if (b.op === "save") {
+      const p = b.prospect, s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n);
+      if (!AGENCY_ID_RE.test(String(b.id || "")) || !p || typeof p !== "object" || !p.venue || !Array.isArray(p.wines)) return json(400, { error: "That isn't a prospect." });
+      const name = s(p.venue.name, 160); if (!name) return json(400, { error: "A prospect needs a name." });
+      const had = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}&select=id`);
+      if (!had.ok) return fail(had);
+      const exists = (await had.json()).length > 0, row = { name, city: s(p.venue.city, 120), prospect: p, wines: p.wines.length, dishes: Array.isArray(p.dishes) ? p.dishes.length : 0, updated_by: who, updated_at: new Date().toISOString() };
+      if ("brief" in b) { row.brief = b.brief && typeof b.brief === "object" ? b.brief : null; row.briefs = agencyBriefKeys(row.brief); }
+      const r = exists ? await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify(row) })
+        : await db(env, "agency_prospects", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ ...row, id: b.id, added_by: who }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, id: b.id, updated_at: out.updated_at || row.updated_at, added_by: out.added_by || who });
+    }
+    // The agency's catalogues, one per market (agency_catalogues, agency_catalogue_items; filled by
+    // scripts/agency-catalogue-load.mjs): which markets there are, and one market's catalogue as the app reads it.
+    if (b.op === "markets") {
+      const r = await db(env, "agency_catalogues?select=agency,market,name,items,wines,spirits,updated_at&order=items.desc&limit=400");
+      return r.ok ? json(200, { markets: await r.json() }) : fail(r);
+    }
+    if (b.op === "catalogue") {
+      const agency = String(b.agency || ""), market = String(b.market || "");
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !/^[A-Z0-9-]{1,12}$/.test(market)) return json(400, { error: "Bad request." });
+      const head = await db(env, `agency_catalogues?agency=eq.${agency}&market=eq.${market}&select=meta,updated_at`);
+      if (!head.ok) return fail(head);
+      const row = (await head.json())[0];
+      if (!row) return json(404, { error: "That catalogue isn't loaded.", code: "no_catalogue" });
+      const items = [];
+      for (let from = 0; from < AGENCY_CATALOGUE_MAX; from += 1000) {
+        const r = await db(env, `agency_catalogue_items?agency=eq.${agency}&market=eq.${market}&select=item&order=id&limit=1000&offset=${from}`);
+        if (!r.ok) return fail(r);
+        const page = await r.json(); page.forEach((x) => items.push(x.item));
+        if (page.length < 1000) break;
+      }
+      return json(200, { agency: row.meta, items, updated_at: row.updated_at });
+    }
+    // The team's own feedback on the interface (seller-feedback.js, agency_feedback): a note and where it was left.
+    if (b.op === "feedback_add") {
+      const s = (x, n) => String(x || "").replace(/\s+/g, " ").trim().slice(0, n), note = String(b.note || "").trim().slice(0, 40000);
+      if (!note) return json(400, { error: "Write a note first." });
+      const ctx = b.context && typeof b.context === "object" && !Array.isArray(b.context) ? Object.fromEntries(Object.entries(b.context).slice(0, 12).map(([k, v]) => [s(k, 30), s(v, 200)]).filter(([k, v]) => k && v)) : {};
+      const r = await db(env, "agency_feedback", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ note, tab: s(b.tab, 40), target: s(b.target, 400), snippet: s(b.snippet, 400), context: ctx, added_by: who }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      await sendFeedbackEmail(env, { who, note, product: "Vinterest Agency", link: new URL("/agency/", request.url).href,
+        where: [["Tab", ctx.tabName || s(b.tab, 40)], ["Prospect", ctx.prospect], ["Agency", ctx.agency], ["Market", ctx.market], ["Bottle", ctx.bottle || ctx.wine], ["The words there", s(b.snippet, 400)]] });
+      return json(200, { ok: true, id: out.id, created_at: out.created_at });
+    }
+    if (b.op === "feedback_list") {
+      const r = await db(env, "agency_feedback?select=id,note,status,tab,target,snippet,context,added_by,done_by,created_at,done_at&order=created_at.desc&limit=500");
+      return r.ok ? json(200, { feedback: await r.json() }) : fail(r);
+    }
+    if (b.op === "feedback_set") {
+      const done = b.status === "done";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(b.id || "")) || (!done && b.status !== "open")) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_feedback?id=eq.${b.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ status: done ? "done" : "open", done_by: done ? who : "", done_at: done ? new Date().toISOString() : null }) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+    // What the team adds about an agency's own wines and houses (agency_notes; SellerShared in seller-cloud.js):
+    // a wine's story and a producer's positioning, one row per agency, kind and key, the later save winning.
+    if (b.op === "notes_list") {
+      const r = await db(env, "agency_notes?select=agency,kind,key,value,updated_by,updated_at&order=updated_at.desc&limit=5000");
+      if (!r.ok) return fail(r);
+      // What a search cost is Vinterest's own business: it never leaves the Worker.
+      // Nor does what a prospect cost to run (kind cost; seller-costs.js), once AGENCY_COSTS is "0": until then everyone who can sign in is Vinterest's own team.
+      const costs = env.AGENCY_COSTS !== "0";
+      return json(200, { costs, notes: (await r.json()).filter((n) => costs || n.kind !== "cost").map((n) => (n.kind === "acclaim" && n.value ? { ...n, value: { items: n.value.items || [], at: n.value.at || null } } : n)) });
+    }
+    // A wine's critics' scores and awards (seller-acclaim.js): the shared record when there is one, else one web
+    // search, cleaned and stored, found or not, so the next rep's brief has it with no search.
+    if (b.op === "acclaim_find") {
+      const agency = String(b.agency || ""), key = String(b.key || ""), w = b.wine && typeof b.wine === "object" ? b.wine : {};
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !key || key.length > 200 || !_clean(w.name) && !_clean(w.producer)) return json(400, { error: "Bad request." });
+      const had = await db(env, `agency_notes?agency=eq.${agency}&kind=eq.acclaim&key=eq.${encodeURIComponent(key)}&select=value,updated_at`);
+      if (!had.ok) return fail(had);
+      const row = (await had.json())[0], pub = (v) => ({ items: (v && v.items) || [], at: (v && v.at) || null });
+      if (row && row.value && Date.now() - (Number(row.value.at) || 0) < ACCLAIM_FRESH_MS) return json(200, { value: pub(row.value), cached: true });
+      // The web search is off unless ACCLAIM_SEARCH is "1" (Carey, 6 Dec 2026: held while testing). What was found before is still served.
+      if (env.ACCLAIM_SEARCH !== "1") return json(200, row && row.value ? { value: pub(row.value), cached: true } : { off: true });
+      if (!env.ANTHROPIC_API_KEY) return json(503, { error: "The search isn't set up.", code: "no_key" });
+      const found = await acclaimSearch(w, env);
+      if (found.error) return json(502, { error: "The search couldn't be run just now.", code: "search_failed" });
+      const value = { items: found.items, at: Date.now(), usage: found.usage };
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ agency, kind: "acclaim", key, value, updated_by: who, updated_at: new Date().toISOString() }) });
+      if (!r.ok) return fail(r);
+      return json(200, { value: pub(value), cached: false, ...(env.AGENCY_COSTS !== "0" ? { usage: found.usage } : {}) });
+    }
+    // What each person has seen of Vinny's walkthroughs (seller-tour.js): one row per username, theirs alone.
+    if (b.op === "seen_get") {
+      const r = await db(env, `agency_notes?agency=eq.all&kind=eq.seen&key=eq.${encodeURIComponent(who)}&select=value`);
+      if (!r.ok) return fail(r);
+      return json(200, { seen: ((await r.json())[0] || {}).value || null });
+    }
+    if (b.op === "seen_set") {
+      const v = b.value && typeof b.value === "object" && !Array.isArray(b.value) ? b.value : null, ok = (x) => x === undefined || (typeof x === "string" && x.length <= 40);
+      if (!v || !ok(v.updates) || !ok(v.feedback) || Object.keys(v).some((k) => !["updates", "feedback"].includes(k))) return json(400, { error: "Bad request." });
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ agency: "all", kind: "seen", key: who, value: v, updated_by: who, updated_at: new Date().toISOString() }) });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+    if (b.op === "notes_save") {
+      const agency = String(b.agency || ""), kind = String(b.kind || ""), key = String(b.key || ""), v = b.value === undefined ? null : b.value;
+      const fits = kind === "story" ? v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 12000
+        : kind === "position" ? v === null || AGENCY_TIERS.includes(v)
+        // Agency Priority (seller-priority.js): a brand priority is b:<producer> and true; a wine's flags are w:<id> and {incentive, margin}. Null takes it back.
+        // What a prospect cost to run, one row per prospect and device (seller-costs.js): Vinterest's own ledger.
+        : kind === "cost" ? agency === "all" && /^[^@]{1,150}@[a-z0-9]{6,40}$/.test(key) && v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v).length <= 20000
+        : kind === "priority" ? v === null || (key.startsWith("b:") ? v === true : key.startsWith("w:") && typeof v === "object" && !Array.isArray(v) && Object.keys(v).every((k) => ["incentive", "margin"].includes(k) && v[k] === 1)) : false;
+      if (!/^[a-z0-9-]{1,40}$/.test(agency) || !key || key.length > 200 || !fits) return json(400, { error: "Bad request." });
+      const r = await db(env, "agency_notes?on_conflict=agency,kind,key", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify({ agency, kind, key, value: v, updated_by: who, updated_at: new Date().toISOString() }) });
+      if (!r.ok) return fail(r);
+      const out = (await r.json())[0] || {};
+      return json(200, { ok: true, updated_at: out.updated_at || null });
+    }
+    if (b.op === "remove") {
+      if (!AGENCY_ID_RE.test(String(b.id || ""))) return json(400, { error: "Bad request." });
+      const r = await db(env, `agency_prospects?id=eq.${encodeURIComponent(b.id)}`, { method: "DELETE" });
+      return r.ok ? json(200, { ok: true }) : fail(r);
+    }
+  } catch (e) { return json(502, { error: "The prospects couldn't be reached just now.", code: "db" }); }
+  return json(400, { error: "Bad request." });
+}
+
 async function handleStt(request, env) {
   if (!env.ELEVENLABS_API_KEY) return json(404, { enabled: false, error: "Speech to text isn't set up on the server.", code: "stt_off" });
   if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
@@ -480,7 +1644,10 @@ async function handleTts(request, env, ctx) {
   const speed = Math.min(1.2, Math.max(0.7, Number(slow ? env.TTS_SLOW || 0.8 : env.TTS_SPEED || 0.9) || 0.9));
   const list = provider === "elevenlabs" && env.ELEVENLABS_VOICES ? String(env.ELEVENLABS_VOICES).split(",").map(x => x.trim()).filter(Boolean) : TTS_VOICES[provider];
   const voice = list[Math.abs(parseInt(body.voice, 10) || 0) % list.length];
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(provider + "|" + voice + "|" + (provider === "elevenlabs" ? (env.ELEVENLABS_MODEL || "eleven_v4") : "") + "|" + speed + "|" + spoken));
+  // Agency's Podglass asks as `for: "agency"` and takes AGENCY_TTS_MODEL when it's set, so its narration can run on a
+  // cheaper model without changing the guest's voice in Teams. The request only picks between the server's own two.
+  const elModel = (body && body.for === "agency" && env.AGENCY_TTS_MODEL) || env.ELEVENLABS_MODEL || "eleven_v4";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(provider + "|" + voice + "|" + (provider === "elevenlabs" ? elModel : "") + "|" + speed + "|" + spoken));
   // The model is in the key, so changing ELEVENLABS_MODEL is heard at once rather than after a month of old clips.
   const id = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
   const cacheKey = new Request("https://tts.cache.vinterest/" + id);
@@ -490,7 +1657,7 @@ async function handleTts(request, env, ctx) {
   try {
     up = provider === "elevenlabs"
       ? await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-          body: JSON.stringify({ text: spoken, model_id: env.ELEVENLABS_MODEL || "eleven_v4", voice_settings: { stability: 0.6, similarity_boost: 0.75, speed } }) })
+          body: JSON.stringify({ text: spoken, model_id: elModel, voice_settings: { stability: 0.6, similarity_boost: 0.75, speed } }) })
       : await fetch("https://api.openai.com/v1/audio/speech", { method: "POST", headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
           body: JSON.stringify({ model: env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts", voice, input: spoken, response_format: "mp3", speed, instructions: slow ? "Say this name slowly and clearly, the way a teacher models a pronunciation, then stop." : "You are a relaxed diner at a restaurant table, talking to your server. Natural, warm, conversational and unhurried, with natural pauses; not a narrator." }) });
   } catch (e) { return json(502, { error: "The voice service couldn't be reached.", code: "tts_unreachable" }); }
@@ -499,7 +1666,154 @@ async function handleTts(request, env, ctx) {
     return json(502, { error: "The voice service didn't answer.", code: "tts_failed", status: up.status, detail }); }
   const audio = await up.arrayBuffer();
   if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(cacheKey, new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=2592000" } })));
-  return cors(new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "x-tts": provider, "x-tts-model": provider === "elevenlabs" ? (env.ELEVENLABS_MODEL || "eleven_v4") : (env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts") } }));
+  return cors(new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "x-tts": provider, "x-tts-model": provider === "elevenlabs" ? elModel : (env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts") } }));
+}
+
+/* ── PodGlass: a short episode to listen to ──
+   POST /podglass. Two kinds of episode (Carey, 27 Dec 2026):
+   The sample is one episode, the same for everyone and the only one the free plan has: its words are
+   data/podglass-sample.json as deployed, recorded once and kept in the bucket at sample/<hash of the
+   words>.mp3, so it costs nothing however many people listen and is recorded again only when its
+   words change. `sample` needs no sign-in to listen; the one recording is made only on a signed-in
+   request, so nobody without an account can ever start one.
+   A personal episode is Pro's, one a week about their own bottles. The app writes the script (purpose
+   podglass_script, Pro only) and sends it here with its week, 'w-<Monday>':
+     list    their episodes, newest first (no script text); any plan, since saved ones stay theirs
+     get     {period}: the episode with its script and a signed link to the audio, good for an hour
+     record  {period, title, summary, script}: Pro only, this week only (podPeriodOk), so a week not
+             recorded by the next Monday is gone. ElevenLabs reads it, the mp3 goes into the private
+             "podglass" bucket and the row into podglass_episodes; the same week again returns it.
+   The voice changes every week (podVoices, podTurn), on
+   PODGLASS_TTS_MODEL (else eleven_multilingual_v2: a long read, where it is steadier than the
+   model a guest's single line uses). Nothing here says what an episode costs. */
+const PODGLASS_MAX_CHARS = 4600, PODGLASS_MIN_CHARS = 600, PODGLASS_WPM = 150;
+const PODGLASS_SAID = {
+  off: "PodGlass isn't switched on yet.",
+  pro: "A weekly PodGlass about your own wines is part of Vinterest Pro.",
+  fail: "The recording couldn't be made just now. Try again in a minute.",
+};
+// The week Pro may record now. The phone's Monday can be a day either side of UTC's, so a week is
+// accepted from a day and a half before its Monday (UTC) until a day and a half after the next.
+function podPeriodOk(period, now = new Date()) {
+  const m = /^w-(\d{4}-\d{2}-\d{2})$/.exec(period); if (!m) return false;
+  const at = Date.parse(m[1] + "T00:00:00Z"); if (!Number.isFinite(at) || new Date(at).getUTCDay() !== 1) return false;
+  const age = now.getTime() - at; return age > -36 * 3600 * 1000 && age < 8.5 * 24 * 3600 * 1000;
+}
+function podStore(env, path, init = {}) {
+  return fetch(`${env.SUPABASE_URL}/storage/v1/${path}`, { ...init, headers: { apikey: env.SUPABASE_SECRET_KEY, authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, ...(init.headers || {}) } });
+}
+async function podSigned(env, folder, name) {
+  try {
+    const r = await podStore(env, `object/sign/podglass/${folder}/${name}.mp3`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expiresIn: 3600 }) });
+    if (!r.ok) return null; const j = await r.json(); const u = j && (j.signedURL || j.signedUrl);
+    return u ? `${env.SUPABASE_URL}/storage/v1${u.startsWith("/") ? "" : "/"}${u}` : null;
+  } catch (e) { return null; }
+}
+// The voices PodGlass turns through, a week each: PODGLASS_VOICE (ids separated by commas; one id keeps one voice), else
+// ELEVENLABS_VOICES, else the four built in (two women and two men, in turn).
+function podVoices(env) {
+  const ids = (v) => String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const own = ids(env.PODGLASS_VOICE), guests = ids(env.ELEVENLABS_VOICES);
+  return own.length ? own : guests.length ? guests : TTS_VOICES.elevenlabs;
+}
+// Which one reads a week, counted from its Monday, so everyone hears the same voice that week. The sample keeps the first.
+function podTurn(name) { const m = /^w-(\d{4}-\d{2}-\d{2})$/.exec(name); return m ? Math.round((Date.parse(m[1] + "T00:00:00Z") - Date.UTC(1970, 0, 5)) / (7 * 24 * 3600 * 1000)) : 0; }
+// ElevenLabs reads a script and the mp3 is put in the bucket. Returns null, or the Response to send when it failed.
+async function podVoice(env, request, script, folder, name) {
+  const voices = podVoices(env), turn = podTurn(name) % voices.length;
+  const spoken = ttsApply(script, await ttsSay(env, request));
+  let up;
+  // A voice ElevenLabs no longer has (400 or 404: nothing was read) hands the week to the next one.
+  for (let i = 0; i < voices.length; i++) {
+    try {
+      up = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voices[(turn + i) % voices.length])}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
+        body: JSON.stringify({ text: spoken, model_id: env.PODGLASS_TTS_MODEL || "eleven_multilingual_v2", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.min(1.2, Math.max(0.7, Number(env.PODGLASS_SPEED || 1) || 1)) } }) });
+    } catch (x) { return json(502, { error: PODGLASS_SAID.fail, code: "tts_unreachable" }); }
+    if (up.status !== 400 && up.status !== 404) break;
+  }
+  if (!up.ok) { let detail = ""; try { detail = (await up.text()).slice(0, 300); } catch (x) {}
+    return json(502, { error: PODGLASS_SAID.fail, code: "tts_failed", status: up.status, detail }); }
+  const put = await podStore(env, `object/podglass/${folder}/${name}.mp3`, { method: "POST", headers: { "content-type": "audio/mpeg", "x-upsert": "true" }, body: await up.arrayBuffer() }).catch(() => null);
+  if (!put || !put.ok) return json(502, { error: "The episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
+  return null;
+}
+const podSeconds = (script) => Math.round(String(script).split(/\s+/).length / PODGLASS_WPM * 60);
+const podRow = (e) => ({ period: e.period, title: e.title, summary: Array.isArray(e.summary) ? e.summary : [], seconds: e.seconds, at: e.created_at });
+// The sample's words as deployed, with the name its recording is kept under (a hash of the words).
+let _podSample = null;
+async function podSample(env, request) {
+  if (_podSample && Date.now() - _podSample.at < 5 * 60 * 1000) return _podSample.v;
+  let v = null;
+  try {
+    const r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(new URL("/data/podglass-sample.json", request.url))) : null;
+    const j = r && r.ok ? await r.json() : null;
+    const script = j && String(j.script || "").trim();
+    if (script && script.length >= PODGLASS_MIN_CHARS && script.length <= PODGLASS_MAX_CHARS) {
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script));
+      v = { title: String(j.title || "PodGlass"), summary: Array.isArray(j.summary) ? j.summary.map(String) : [], script, seconds: podSeconds(script), name: [...new Uint8Array(d)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("") };
+    }
+  } catch (e) {}
+  _podSample = { at: Date.now(), v };
+  return v;
+}
+async function handlePodglass(request, env) {
+  if (!originAllowed(request.headers.get("origin"))) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
+  if (!accountsOn(env)) return json(503, { error: "Accounts aren't set up on this server.", code: "accounts_off" });
+  let body = {}; try { body = await request.json(); } catch (e) {}
+  const op = String(body.op || "list");
+  let user = null, authDown = false;
+  try { user = await authUser(request, env); } catch (e) { authDown = true; }
+  if (user && user.invalid) user = null;
+  if (op === "sample") {
+    const s = await podSample(env, request);
+    if (!s) return json(404, { error: PODGLASS_SAID.off, code: "pod_off" });
+    const ep = { period: "sample", title: s.title, summary: s.summary, seconds: s.seconds, script: s.script };
+    let audio = await podSigned(env, "sample", s.name);
+    if (!audio) {
+      // Not recorded yet (or its words changed): once, and only for someone signed in.
+      if (!user) return json(200, { episode: { ...ep, audio: null }, pending: true });
+      if (ttsProvider(env) !== "elevenlabs") return json(503, { error: PODGLASS_SAID.off, code: "pod_off" });
+      if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+      const failed = await podVoice(env, request, s.script, "sample", s.name);
+      if (failed) return failed;
+      audio = await podSigned(env, "sample", s.name);
+    }
+    return json(200, { episode: { ...ep, audio } });
+  }
+  if (authDown) return json(503, { error: "We couldn't reach your account. Check your connection and try again.", code: "auth_unavailable" });
+  if (!user) return json(401, { error: "Sign in to hear your PodGlass.", code: "auth_expired" });
+  const uid = encodeURIComponent(user.id);
+  if (op === "list") {
+    const r = await db(env, `podglass_episodes?user_id=eq.${uid}&select=period,title,summary,seconds,created_at&order=created_at.desc&limit=120`).catch(() => null);
+    if (!r || !r.ok) return json(502, { error: "We couldn't load your episodes just now.", code: "pod_unavailable" });
+    return json(200, { episodes: (await r.json()).map(podRow) });
+  }
+  const period = String(body.period || "");
+  if (!/^w-\d{4}-\d{2}-\d{2}$/.test(period)) return json(400, { error: "That isn't an episode.", code: "bad_period" });
+  const have = async () => { const r = await db(env, `podglass_episodes?user_id=eq.${uid}&period=eq.${period}&select=period,title,summary,script,seconds,created_at`); if (!r.ok) throw new Error("db"); return (await r.json())[0] || null; };
+  if (op === "get") {
+    let e; try { e = await have(); } catch (x) { return json(502, { error: "We couldn't load that episode just now.", code: "pod_unavailable" }); }
+    if (!e) return json(404, { error: "That episode isn't here.", code: "not_found" });
+    return json(200, { episode: { ...podRow(e), script: e.script, audio: await podSigned(env, user.id, period) } });
+  }
+  if (op !== "record") return json(400, { error: "Unknown request.", code: "bad_op" });
+  if (ttsProvider(env) !== "elevenlabs") return json(503, { error: PODGLASS_SAID.off, code: "pod_off" });
+  if (rateLimited(clientIp(request))) return json(429, { error: "Too many requests. Please slow down and try again shortly.", code: "rate_limited" });
+  let e; try { e = await have(); } catch (x) { return json(502, { error: "We couldn't reach your episodes just now. Try again in a minute.", code: "pod_unavailable" }); }
+  if (e) return json(200, { episode: { ...podRow(e), script: e.script, audio: await podSigned(env, user.id, period) }, again: true });
+  if ((await tierOf(env, user.id)) !== "pro") return json(402, { error: PODGLASS_SAID.pro, code: "pro_required" });
+  if (!podPeriodOk(period)) return json(400, { error: "That week's episode has gone. This week's is ready to record.", code: "gone" });
+  const script = String(body.script || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  if (script.length < PODGLASS_MIN_CHARS || script.length > PODGLASS_MAX_CHARS) return json(400, { error: "That script can't be recorded.", code: "bad_script" });
+  const title = String(body.title || "Your PodGlass").slice(0, 120);
+  const summary = (Array.isArray(body.summary) ? body.summary : []).slice(0, 8).map((x) => String(x).slice(0, 160));
+  const failed = await podVoice(env, request, script, user.id, period);
+  if (failed) return failed;
+  const row = { user_id: user.id, period, title, summary, script, chars: script.length, seconds: podSeconds(script) };
+  const w = await db(env, "podglass_episodes?on_conflict=user_id,period", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(row) }).catch(() => null);
+  if (!w || !w.ok) return json(502, { error: "Your episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
+  const saved = (await w.json())[0] || { ...row, created_at: new Date().toISOString() };
+  return json(200, { episode: { ...podRow(saved), script, audio: await podSigned(env, user.id, period) } });
 }
 
 function originAllowed(origin) {
@@ -564,6 +1878,8 @@ async function handleClaude(request, env, ctx) {
   if (purpose !== "price_search" && !CLAUDE_PURPOSE_LIMITS[purpose]) {
     return json(400, { error: "Request must include a valid purpose.", code: "invalid_purpose" });
   }
+  // Ginterest's purposes run only inside /gin-api, on the deployed prompts (handleGin).
+  if (/^gin_/.test(purpose)) return json(400, { error: "Ginterest reads through /gin-api.", code: "invalid_purpose" });
   // Signed in: verified, metered for the week, and checked for Pro. Signed out: as before.
   const gate = await gateAccount(request, env, purpose);
   if (gate.response) return gate.response;
@@ -583,7 +1899,7 @@ async function handleClaude(request, env, ctx) {
   const cap = thinkingCap(model, purpose, purposeCap);
   const max_tokens = Math.min(Number(payload.max_tokens) || cap, cap);
 
-  const opts = modelOptions(model, purpose, env);
+  const opts = modelOptions(model, purpose, env, payload.lean === true);
   try {
     const started = Date.now();
     const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -628,7 +1944,7 @@ const FAIR_USE = {
    pilot is two people on one laptop: no sign-in, metered only by the per-IP limit. Add them here
    with TEAM_PRO once restaurants have accounts. */
 const TEAM_PRO = "Vinterest Teams needs a Pro account while it's in pilot.";
-const PRO_ONLY = { list_scan: "Wine list scanning is part of Vinterest Pro.", lcbo: "LCBO stock near you is part of Vinterest Pro." };
+const PRO_ONLY = { list_scan: "Wine list scanning is part of Vinterest Pro.", lcbo: "LCBO stock near you is part of Vinterest Pro.", podglass_script: "A weekly PodGlass about your own wines is part of Vinterest Pro." };
 /* Pro-only purposes any signed-in account may use anyway (metered by FAIR_USE.free). None: list
    scanning and LCBO stock need Pro, from a subscription or a promo code. */
 const OPEN_TO_SIGNED_IN = {};
@@ -939,7 +2255,21 @@ function localHour(tz, now) {
 }
 const _day = 24 * 3600 * 1000;
 /* What this user should hear today, or null. Reads what the server already holds. */
-async function pushPlan(env, userId, now) {
+function localDay(tz, now) { // 0 Sunday … 6 Saturday, where they are
+  try { return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: tz || "Europe/London" }).format(new Date(now))); }
+  catch (e) { return new Date(now).getUTCDay(); }
+}
+/* Re-engagement (Carey, 26 Dec 2026), each from what the server already holds and each said once for
+   its key, inside the one-a-day, three-a-week limit:
+   - catchup: Sunday, the unrated bottles scanned since Thursday ("3 bottles from this weekend to rate");
+   - rate: a bottle they were drinking, a day on (as before);
+   - article: an unread Written for you piece on their shelf (New content);
+   - weekend: Thursday, Friday or Saturday with no scan that day, once a weekend: just snap the label,
+     catch up on Sunday;
+   - then the gap since their last scan, the longest first: taste at 30 days (their WineDNA in a
+     line), lapse at 14, quiz at 7 (five questions on the region they have most of; New content). */
+const PUSH_QUIZ_DAYS = 7, PUSH_TASTE_DAYS = 30, PUSH_WEEKEND_MIN_WINES = 3, PUSH_CATCHUP_DAYS = 4;
+async function pushPlan(env, userId, now, tz) {
   const uid = encodeURIComponent(userId);
   const get = async (path) => { const r = await db(env, path); return r.ok ? r.json() : []; };
   const sent = await get(`push_sent?user_id=eq.${uid}&sent_at=gte.${new Date(now - 30 * _day).toISOString()}&select=kind,key,sent_at`);
@@ -957,12 +2287,24 @@ async function pushPlan(env, userId, now) {
   }
   const docs = await get(`user_docs?user_id=eq.${uid}&doc_key=eq.settings&select=data`);
   let prefs = {}; try { const raw = docs[0] && docs[0].data && docs[0].data.values && docs[0].data.values.vinterest_notify; prefs = typeof raw === "string" ? JSON.parse(raw) : (raw || {}); } catch (e2) {}
-  if (prefs && prefs.reminder === false) return null;
+  const remind = !(prefs && prefs.reminder === false), content = !(prefs && prefs.content === false);
+  if (!remind && !content) return null;
   const wines = await get(`wines?user_id=eq.${uid}&deleted_at=is.null&select=wine_key,data,rating,last_scanned&limit=1000`);
   const at = (w) => Date.parse(w.last_scanned || (w.data && w.data.scanned_at) || 0) || 0;
+  const rated = (w) => w.rating > 0 || (w.data && w.data.rating > 0);
+  // Bought to keep and not opened yet (Cellar.unopened in the app): never asked for its rating.
+  const corked = (w) => { const c = w.data && w.data.cellar; return !!(c && c.n > 0 && !c.opened && !rated(w)); };
+  const day = localDay(tz, now), week = new Date(now - ((day + 6) % 7) * _day).toISOString().slice(0, 10); // the week's Monday
+  const once = (kind, key) => !sent.some((x) => x.kind === kind && (key == null || x.key === key));
+  if (remind && day === 0 && once("catchup", week)) {
+    const recent = wines.filter((w) => !rated(w) && !corked(w) && now - at(w) <= PUSH_CATCHUP_DAYS * _day);
+    if (recent.length) return { kind: "catchup", keys: [week], title: recent.length === 1 ? "One bottle from this weekend to rate" : `${recent.length} bottles from this weekend to rate`,
+      body: "A minute now and your next match is sharper.", link: { screen: "mywines" } };
+  }
+  if (!remind) return content ? pushContent(env, uid, wines, sent, now, at, rated, get) : null;
   const waiting = wines.filter((w) => {
     const d = w.data || {};
-    return !(w.rating > 0 || d.rating > 0) && (d.scan_intent === "tasting" || d.scan_intent === "tasted" || d.bought === true)
+    return !(w.rating > 0 || d.rating > 0) && !corked(w) && (d.scan_intent === "tasting" || d.scan_intent === "tasted" || d.bought === true)
       && now - at(w) >= PUSH_RATE_AFTER_MS && !sent.some((s) => s.kind === "rate" && s.key === w.wine_key);
   }).sort((a, b) => at(b) - at(a));
   if (waiting.length) {
@@ -972,11 +2314,44 @@ async function pushPlan(env, userId, now) {
       ? { kind: "rate", keys: [waiting[0].wine_key], title: `Rate the ${name}`, body: "Every rating sharpens your matches.", link: { wine: { name: d.name, vintage: d.vintage } } }
       : { kind: "rate", keys: waiting.map((w) => w.wine_key), title: `${waiting.length} bottles waiting for your rating`, body: "Every rating sharpens your matches.", link: { screen: "mywines" } };
   }
-  const last = Math.max(0, ...wines.map(at));
-  if (last && now - last >= PUSH_LAPSE_DAYS * _day && !sent.some((s) => s.kind === "lapse")) {
-    const days = Math.floor((now - last) / _day);
-    return { kind: "lapse", keys: [new Date(now).toISOString().slice(0, 10)], title: `${days} days since your last scan`, body: "The next bottle you open is a match waiting to be checked.", link: { screen: "camera" } };
+  if (content) { const a = await pushArticle(uid, sent, get); if (a) return a; }
+  const last = Math.max(0, ...wines.map(at)), gap = last ? now - last : 0;
+  if ([4, 5, 6].includes(day) && wines.length >= PUSH_WEEKEND_MIN_WINES && gap >= 18 * 3600 * 1000 && gap < PUSH_QUIZ_DAYS * _day && once("weekend", week)) {
+    return { kind: "weekend", keys: [week], title: "Opening something tonight?", body: "Just snap the label. No need to rate it now: catch up on Sunday.", link: { screen: "camera" } };
   }
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (gap >= PUSH_TASTE_DAYS * _day && once("taste")) {
+    const r = wines.filter(rated), avg = r.length ? Math.round(r.reduce((n, w) => n + (w.rating || w.data.rating), 0) / r.length) : 0;
+    if (r.length >= 3) return { kind: "taste", keys: [today], title: "Your taste, in one screen", body: `${r.length} wines rated, averaging ${avg}. See what they say about what to buy next.`, link: { screen: "profile" } };
+  }
+  if (gap >= PUSH_LAPSE_DAYS * _day && once("lapse")) {
+    const days = Math.floor(gap / _day);
+    return { kind: "lapse", keys: [today], title: `${days} days since your last scan`, body: "The next bottle you open is a match waiting to be checked.", link: { screen: "camera" } };
+  }
+  if (content && gap >= PUSH_QUIZ_DAYS * _day && gap < PUSH_LAPSE_DAYS * _day && once("quiz")) { const q = pushQuiz(wines, today); if (q) return q; }
+  return null;
+}
+/* An unread Written for you piece, from the progress they sync (the shelf's stubs and the read marks). */
+async function pushArticle(uid, sent, get) {
+  const docs = await get(`user_docs?user_id=eq.${uid}&doc_key=eq.progress&select=data`);
+  const vals = (docs[0] && docs[0].data && docs[0].data.values) || {};
+  let stubs = []; try { stubs = JSON.parse(vals.vinterest_gen_stubs || "[]") || []; } catch (e) {}
+  const s = stubs.find((x) => x && x.id && x.title && !vals[`vinterest_gen_article_${x.id}_done`] && !sent.some((p) => p.kind === "article" && p.key === String(x.id)));
+  if (!s || sent.some((p) => p.kind === "article")) return null; // one piece a month at most
+  return { kind: "article", keys: [String(s.id)], title: "Written for you", body: `${String(s.title).slice(0, 90).replace(/[.]$/, "")}${/[?!]$/.test(String(s.title)) ? " A" : ": a"} three-minute read from your own bottles.`, link: { screen: "learn" } };
+}
+/* Five questions on the region most of their bottles come from. */
+function pushQuiz(wines, today) {
+  const n = {}; for (const w of wines) { const r = w.data && w.data.region; if (r) n[r] = (n[r] || 0) + 1; }
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  if (!top || top[1] < 2) return null;
+  return { kind: "quiz", keys: [today], title: `How well do you know ${top[0]}?`, body: `${top[1]} of your bottles come from there. Five questions, two minutes.`, link: { screen: "learn" } };
+}
+/* Reminders off, New content on: only the pieces and the quiz. */
+async function pushContent(env, uid, wines, sent, now, at, rated, get) {
+  const a = await pushArticle(uid, sent, get); if (a) return a;
+  const last = Math.max(0, ...wines.map(at)), gap = last ? now - last : 0;
+  if (gap >= PUSH_QUIZ_DAYS * _day && !sent.some((p) => p.kind === "quiz")) return pushQuiz(wines, new Date(now).toISOString().slice(0, 10));
   return null;
 }
 /* Everyone whose local time is in the evening window gets at most one. dry: say what would go, send nothing. */
@@ -991,7 +2366,7 @@ async function runPushJob(env, { now = Date.now(), dry = false, hour = PUSH_HOUR
   const users = all.slice(offset, offset + batch);
   const out = { users: all.length, sent: [], skipped: 0, errors: [], more: all.length > offset + batch, next: offset + batch };
   for (const u of users) {
-    const plan = await pushPlan(env, u, now);
+    const plan = await pushPlan(env, u, now, tzOf.get(u));
     if (!plan) { out.skipped++; continue; }
     if (dry) { out.sent.push({ user: u, kind: plan.kind, title: plan.title }); continue; }
     const o = await pushToUser(env, u, plan);
@@ -1156,7 +2531,7 @@ async function handleRevenueCat(request, env) {
    The auth user goes first: every table references auth.users on delete cascade, so if that fails
    nothing has changed and the app keeps its data. The row deletes after it are a second guarantee,
    so no table is ever left holding their rows if a cascade is missing. */
-const USER_TABLES = ["wines", "user_docs", "usage_counters", "entitlements", "push_devices", "push_sent"];
+const USER_TABLES = ["wines", "user_docs", "usage_counters", "entitlements", "push_devices", "push_sent", "podglass_episodes", "gin_items"];
 async function handleAccountDelete(request, env) {
   const origin = request.headers.get("origin");
   if (!originAllowed(origin)) return json(403, { error: "Origin not allowed.", code: "origin_denied" });
@@ -1181,6 +2556,20 @@ async function handleAccountDelete(request, env) {
   catch (e) { r = null; }
   if (!r || (!r.ok && r.status !== 404)) return json(502, { error: "Your account couldn't be deleted just now. Nothing was removed. Try again in a minute.", code: "delete_failed" });
   await Promise.all(USER_TABLES.map((t) => db(env, `${t}?user_id=eq.${id}`, { method: "DELETE" }).catch(() => null)));
+  // Their PodGlass recordings (the rows went with the tables above; the audio is in storage).
+  try {
+    const l = await podStore(env, "object/list/podglass", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prefix: `${user.id}/`, limit: 1000 }) });
+    const files = l.ok ? (await l.json()).map((f) => `${user.id}/${f.name}`) : [];
+    if (files.length) await podStore(env, "object/podglass", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ prefixes: files }) });
+  } catch (e) {}
+  // Ginterest shares these accounts (docs/ginterest.md "Accounts and sync"): their email comes off any gin they
+  // confirmed for everyone, their scan counts stop being theirs, and its RevenueCat project forgets them too.
+  const patch = (path, body) => db(env, path, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(body) }).catch(() => null);
+  await Promise.all([
+    user.email ? patch(`gin_shared?added_by=eq.${encodeURIComponent(user.email)}`, { added_by: null }) : null,
+    patch(`gin_reads?who=eq.${encodeURIComponent("u:" + user.id)}`, { who: "gone" }),
+    env.GIN_REVENUECAT_SECRET_KEY ? fetch(`${RC_API}/subscribers/${id}`, { method: "DELETE", headers: { authorization: `Bearer ${env.GIN_REVENUECAT_SECRET_KEY}` } }).catch(() => null) : null,
+  ]);
   for (const [k, v] of _authCache) if (v.user && v.user.id === user.id) _authCache.delete(k);
   return json(200, { deleted: true });
 }
@@ -1374,22 +2763,32 @@ async function handleShopMatch(request, env) {
   const w = body && body.wine, gl = String((body && body.country) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2);
   if (!w || !w.name) return json(400, { error: "shop-match needs wine.name.", code: "invalid_shop_match" });
   const cfg = await retailersConfig(env, request);
-  const shop = cfg.retailers.find((r) => r.enabled && r.feed && r.country === gl);
-  if (!shop || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(200, { items: [] });
+  // Every switched-on partner with a feed for this country is asked (Winebuyers, 8wines…).
+  const shops = cfg.retailers.filter((r) => r.enabled && r.feed && r.country === gl);
+  if (!shops.length || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(200, { items: [] });
   const wine = { name: _clean(w.name, 120), producer: _clean(w.producer, 80), region: _clean(w.region, 60), country: _clean(w.country, 40), type: _clean(w.type, 20), grapes: (Array.isArray(w.grapes) ? w.grapes : []).slice(0, 6).map((g) => _clean(g, 30)) };
   const vintage = /^(18|19|20)\d{2}$/.test(String(w.vintage || "")) ? +w.vintage : null;
+  const found = (await Promise.all(shops.map((shop) => _shopMatchOne(env, shop, wine, vintage)))).filter((o) => o && o.items.length);
+  // More than one partner has it: the one with the scanned vintage, then the lower price a bottle. Never
+  // who pays more: what a partner pays changes nothing anyone is shown.
+  const per = (o) => (o.items[0] ? o.items[0].perBottle : Infinity);
+  found.sort((a, b) => !!b.exact - !!a.exact || per(a) - per(b));
+  return json(200, found[0] || { items: [] });
+}
+// One partner's listings for a wine: its exact vintage (best single 75cl bottle) and up to three others.
+async function _shopMatchOne(env, shop, wine, vintage) {
   const k = `shopmatch:v1:${shop.id}:${_slug(wine.producer)}:${_slug(wine.name)}:${vintage || "nv"}`;
   const hit = await priceCacheGet(env, k);
-  if (hit) return json(200, JSON.parse(hit));
+  if (hit) return JSON.parse(hit);
   const ww = _shopWineWords(wine);
   const query = [...ww.nameT, ...ww.prodT];
-  if (!query.length) return json(200, { items: [] });
+  if (!query.length) return null;
   let rows;
   try {
     const r = await db(env, "rpc/shop_candidates", { method: "POST", body: JSON.stringify({ p_shop: shop.id, p_words: query, p_limit: 60 }) });
-    if (!r.ok) return json(200, { items: [] });
+    if (!r.ok) return null;
     rows = await r.json();
-  } catch (e) { return json(200, { items: [] }); }
+  } catch (e) { return null; }
   const scored = rows.map((p) => ({ p, s: shopScore(ww, p) })).filter((x) => x.s >= 0.75);
   const top = scored.length ? Math.max(...scored.map((x) => x.s)) : 0;
   // Only the listings as good as the best (within a whisker): one wine, its vintages and packs.
@@ -1402,7 +2801,7 @@ async function handleShopMatch(request, env) {
     .sort((a, b) => (vintage ? Math.abs(a.y - vintage) - Math.abs(b.y - vintage) : b.y - a.y)).slice(0, 3).map((x) => _shopItem(x.p));
   const out = { shop: { id: shop.id, name: shop.name }, vintage, exact, others, items: [exact, ...others].filter(Boolean) };
   await priceCachePut(env, k, JSON.stringify(out), SHOP_MATCH_TTL_S);
-  return json(200, out);
+  return out;
 }
 
 /* ── LCBO stock near an Ontario user (beta) ──

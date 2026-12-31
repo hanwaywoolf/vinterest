@@ -146,7 +146,7 @@ const BLIND_AT = 0.75, BLIND_END = 0.777;
    into the demo user's wines, so the other demos never change. */
 /* The bottle the front page's camera is pointed at (its photo is site/video/ardanza.png): another vintage of the wine the
    sample user rated highest, so its match leads with "you gave the 2016 a 94". The same reading the films' scan returns. */
-const _HERO_WINE = { name: 'Viña Ardanza Reserva', alternative: '', producer: 'La Rioja Alta', vintage: 2020, region: 'Rioja', sub_region: 'Rioja Alta',
+const _HERO_WINE = { name: 'Viña Ardanza Reserva', peak: { from: 2026, to: 2036, basis: 'style' }, alternative: '', producer: 'La Rioja Alta', vintage: 2020, region: 'Rioja', sub_region: 'Rioja Alta',
   country: 'Spain', type: 'red', grapes: ['Tempranillo', 'Garnacha'], blend: true, grapes_basis: 'known', grape_shares: null, body: 0.62, tannins: 0.5, acidity: 0.62, sweetness: 0.03,
   texture: null, effervescence: null, abv: 13.5, tasting_notes: ['Dried cherry', 'Vanilla', 'Tobacco'], food_pairings: ['Roast lamb', 'Manchego', 'Chorizo'], price_usd: 38,
   description: 'A classic Reserva from La Rioja Alta.' };
@@ -173,6 +173,54 @@ function _seedBlind() {
   const off = [[0.04, -0.06, 0.15], [-0.05, 0.05, 0.2], [0.08, 0.03, 0.12], [-0.03, -0.04, 0.17], [0.06, 0.07, 0.1], [0.02, -0.02, 0.18], [-0.06, 0.04, 0.14]];
   WineHistory.getAll().filter((w) => typeof w.body === 'number' && typeof w.tannins === 'number').slice(0, 7).forEach((w, i) => _blindCall(w, ['body', 'acidity', 'tannins'], off[i]));
 }
+/* ── What Pro adds (the `pro` demo) ──
+   The sample user's rack: most of it bottles they've rated, and two bought since and still corked, one of them young. */
+const _RACK = { 'Viña Ardanza Reserva': 2, 'Imperial Reserva': 3, 'Viña Tondonia Reserva': 1, 'Châteauneuf-du-Pape La Crau': 2, 'Catena Malbec': 4 };
+const _RACK_NEW = [
+  { name: 'Barolo Bussia', producer: 'Poderi Aldo Conterno', vintage: 2021, region: 'Barolo', country: 'Italy', type: 'red', grapes: ['Nebbiolo'], body: 0.78, tannins: 0.88, acidity: 0.74, n: 2 },
+  { name: 'Chablis', producer: 'William Fèvre', vintage: 2022, region: 'Chablis', country: 'France', type: 'white', grapes: ['Chardonnay'], body: 0.4, acidity: 0.8, texture: 0.3, n: 2 },
+];
+function _seedRack() {
+  WineHistory.getAll().forEach((w) => { if (_RACK[w.name]) Cellar.set(w, _RACK[w.name]); });
+  _RACK_NEW.forEach(({ n, ...w }) => { WineHistory.track({ ...w, sweetness: 0.03, tasting_notes: [], confidence: 'high' }); const x = WineHistory.find(w); if (x) Cellar.set(x, n); });
+}
+/* PodGlass needs an account and the server. Here the real screen opens on this week's episode, already recorded: its summary
+   is the app's own outline of the sample user's week, and the recording is silence, played muted, so the player runs. Only this
+   phone sees it: anywhere else on the page the card stays away, as it does where sign-in isn't set up. */
+let _podOn = false, _podWeeks = null;
+const _realPodCard = PodGlass.card;
+function _podEpisodes() {
+  if (_podWeeks) return _podWeeks;
+  const at = (n) => new Date(Date.now() - n * 7 * 864e5);
+  return (_podWeeks = [0, 1, 2, 3].map((n) => { const o = PodGlass.outline(DemoPersona.pod, at(n)); return { period: o.period, title: o.title, summary: o.lines, seconds: [214, 198, 221, 206][n], script: PodGlass.sampleInfo().script, outline: o }; }));
+}
+PodGlass.card = function (wines, now) { if (!_podOn) return _realPodCard.call(this, wines, now); const e = _podEpisodes(); return { outline: e[0].outline, need: null, recorded: true, count: e.length }; };
+PodGlass.open = (id) => Promise.resolve({ ...(_podEpisodes().find((e) => e.period === id) || _podEpisodes()[0]), audio: _silence(214) });
+PodGlass.cached = () => (_podOn ? _podEpisodes() : []);
+let _hush = null;
+function _silence(secs) {
+  if (_hush) return _hush;
+  const rate = 3000, n = rate * secs, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), str = (o, t) => [...t].forEach((c, i) => { b[o + i] = c.charCodeAt(0); });
+  str(0, 'RIFF'); d.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, rate, true); d.setUint32(28, rate, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); str(36, 'data'); d.setUint32(40, n, true);
+  return (_hush = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+}
+function _PodScreen(props) { _podOn = true; try { return PodGlassScreen(props); } finally { _podOn = false; } }
+/* Spain, half way: its first two chapters done and the third begun. */
+function _seedCourse() {
+  if ((Courses.get().r || {})[Courses.key('Spain', 'Rioja')]) return;
+  Courses.chapters('Spain').slice(0, 3).forEach((c, i) => { const qs = Courses.pool('Spain', c.ch); Courses.markRead('Spain', c.ch); qs.slice(0, i < 2 ? qs.length : 2).forEach((q) => QuizMastery.recordAnswer(Courses.setId('Spain', c.ch), q.q, true)); });
+}
+function _seedExam() { const d = Exams.get(); if (((d.e || {})['topic:red_grapes'] || {}).passed) return; d.e = { ...(d.e || {}), 'topic:red_grapes': { best: 18, tries: 1, at: Date.now() - 9 * 864e5, passed: Date.now() - 9 * 864e5 } }; Exams.save(d); Exams.setName('Alex Morgan'); }
+/* The report is on the month just gone, whatever today is, so the sample user's bottles are dated around it while the screen
+   opens (it reads them once), then put back as they were. */
+function _monthWines() {
+  const was = WineHistory.getAll(), a = TasteMonth._start(TasteMonth.latest()).getTime(), day = 864e5;
+  const mine = was.filter((w) => w.rating > 0 && !_RACK_NEW.some((x) => x.name === w.name)), inMonth = ['Viña Ardanza Reserva', 'Viña Tondonia Reserva', 'Châteauneuf-du-Pape La Crau', 'Catena Malbec'];
+  let k = 0, j = 0;
+  WineHistory.save(mine.map((w) => { const t = inMonth.includes(w.name) ? a + (3 + 5 * k++) * day : a - (12 + 9 * j++) * day, iso = new Date(t).toISOString(); return { ...w, scanned_at: iso, last_scanned: iso }; }));
+  setTimeout(() => { try { WineHistory.save(was); } catch (e) { /* the next demo resets the store anyway */ } }, 700);
+}
+
 /* The comparison's palate phone opens each trait's page, texture among them, and texture is a white wine's trait: there this
    drinker has also had five whites and made a Blind Call on each (body, acidity and texture, as the app asks of a white).
    Safe to run again: the phones beside it loop, and each run leaves the same wines and calls. */
@@ -340,7 +388,7 @@ const _DEMO_SCREENS = {
     { id: 'script', nav: 'profile', Screen: WineDNAScreen },
   ], steps: [
     { at: 0, layer: 'list', to: 'top' },
-    { at: 0.17, layer: 'list', to: 'top', drift: 0.25, ms: 3000, do: [{ layer: 'list', tap: /Sort: Match Rate/ }] },
+    { at: 0.17, layer: 'list', to: 'top', drift: 0.25, ms: 3000, do: [{ layer: 'list', tap: /^Best match$/ }] },
     { at: 0.34, layer: 'result', to: 'top', drift: 0.5, ms: 3800 },
     { at: 0.67, layer: 'script', to: '[data-section="scripts"]' },
   ] },
@@ -353,6 +401,25 @@ const _DEMO_SCREENS = {
     { at: 0.25, layer: 'map', to: '[data-section="grapes"]', drift: 0.05, ms: 4000 },
     { at: 0.5, layer: 'map', to: '[data-section="map"]', drift: 0.05, ms: 4000 },
     { at: 0.75, layer: 'map', to: '[data-section="palate"]', drift: 0.05, ms: 4000 },
+  ] },
+  // What Pro adds: the cellar and dinner, this week's PodGlass, a country course, an exam and its certificate, the month's report.
+  pro: { nav: 'mywines', layers: [
+    { id: 'cellar', nav: 'mywines', Screen: CellarScreen, setup() { _seedRack(); } },
+    { id: 'pod', nav: 'learn', Screen: _PodScreen },
+    { id: 'course', nav: 'learn', Screen: CourseScreen, keep: () => _seedCourse(), setup() { _seedCourse(); Handoff.course.set({ country: 'Spain', ch: null }); } },
+    { id: 'chapter', nav: 'learn', Screen: CourseScreen, keep: () => _seedCourse(), setup() { Handoff.course.set({ country: 'Spain', ch: 'Rioja' }); } },
+    { id: 'exam', nav: 'learn', Screen: ExamScreen, setup() { const d = Exams.get(); if (d.e) delete d.e['topic:white_grapes']; Exams.save(d); Handoff.exam.set('topic:white_grapes'); } },
+    { id: 'cert', nav: 'learn', Screen: ExamScreen, keep: () => _seedExam(), setup() { _seedExam(); Handoff.exam.set('topic:red_grapes'); } },
+    { id: 'month', nav: 'profile', Screen: MonthScreen, setup() { _monthWines(); } },
+  ], steps: [
+    { at: 0, layer: 'cellar', to: '[data-testid="cellar-glance"]', do: [{ wait: '[data-testid="dinner-result"]', tap: /^×$/ }] },
+    { at: 0.17, layer: 'cellar', to: '[data-testid="cellar-dinner"]', do: [{ tap: /^Roast lamb$/ }] },
+    { at: 0.34, layer: 'pod', to: 'top', do: [{ play: 47 }] },
+    { at: 0.5, layer: 'course', to: 'top', drift: 0.5, ms: 5500 },
+    { at: 0.58, layer: 'chapter', to: 'top', drift: 0.9, ms: 7000 },
+    { at: 0.67, layer: 'exam', to: 'top', fresh: true, do: [{ exam: 4 }] },
+    { at: 0.76, layer: 'cert', to: '[data-testid="exam-certificate"]' },
+    { at: 0.85, layer: 'month', to: 'top', drift: 1.1, ms: 9000 },
   ] },
   // A region quiz's first question, for the comparison block's picture of it (scripts/site-shots.mjs): no section plays it.
   quiz: { nav: 'learn', layers: [
@@ -429,10 +496,21 @@ const _DEMO_SCREENS = {
   ] },
 };
 
+/* The look the app opens on (Signature: thin type, square edges, hairline controls, and the drinker's own colours over
+   the top of the screen), as pwa-app.jsx sets it. This bundle is only the website's demos, so it is on for all of it. */
+Signature.active = true; Signature.light = false;
+/* Their colours, over every screen but the scan, which glows in the wine's own (pwa-app.jsx). */
+function _DemoStage({ on }) { return on ? <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: -50, bottom: 0, pointerEvents: 'none' }}><SignatureStage /></div> : null; } // from the top of the status bar (50px, site.css)
+
+/* The bar at the foot, with the space a real phone leaves under it: without it the last tab's name ran into the
+   phone's rounded corner. */
+function _DemoNav({ active }) { return <div style={{ flexShrink: 0, background: Signature.BG, paddingBottom: 14 }}><BottomNav active={active} nav={_DEMO_NOOP} showPro={_DEMO_NOOP} dark /></div>; }
+
 /* One layer of a demo: its screen, set up (what it reads from the handoff) just before it renders, and
    faded in when it's the one being shown. */
 function _Layer({ l, active }) {  // remounted (key) to play its screen again
   React.useMemo(() => { if (l.setup) l.setup(); }, []);
+  if (l.keep) l.keep();   // what its screen reads again each time it draws, put back if another phone's reset has taken it
   const S = l.Screen;
   return <div data-layer={l.id} style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: _DECK_DARK.bg,
     opacity: active ? 1 : 0, visibility: active ? 'visible' : 'hidden', transition: `opacity .4s ease, visibility 0s linear ${active ? 0 : 0.4}s` }}>
@@ -455,7 +533,8 @@ function _DemoFrame({ kind, ctl }) {
     {d.layers
       ? <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>{d.layers.map((l) => <_Layer key={l.id + ':' + (bumps[l.id] || 0)} l={l} active={layer === l.id} />)}</div>
       : <Screen nav={_DEMO_NOOP} back={_DEMO_NOOP} showPro={_DEMO_NOOP} isTablet={false} />}
-    <BottomNav active={(cur && cur.nav) || d.nav} nav={_DEMO_NOOP} showPro={_DEMO_NOOP} dark />
+    <_DemoNav active={(cur && cur.nav) || d.nav} />
+    <_DemoStage on={(cur ? cur.Screen : Screen) !== ScanCardsScreen} />
   </div></DeckTheme.Provider>;
 }
 
@@ -494,7 +573,7 @@ function _VinnyDemo({ ctl, bare }) {
   const a = !sent ? full
     : thinking ? <span style={{ position: 'relative', display: 'block' }}>{full}<span style={{ position: 'absolute', left: 0, top: 0, fontSize: 15, fontStyle: 'italic', color: 'rgba(255,255,255,0.7)' }}>Thinking…</span></span>
     : <>{v.a.slice(0, nA)}<span style={{ opacity: 0 }}>{v.a.slice(nA)}</span></>;
-  return <DeckTheme.Provider value={_DECK_DARK}><div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: _DECK_DARK.bg, fontFamily: C.P }}>
+  return <DeckTheme.Provider value={_DECK_DARK}><div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: _DECK_DARK.bg, fontFamily: C.P, position: 'relative' }}>
     <div style={{ flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', opacity: 0.32, filter: 'blur(1px)' }}>
         <HomeScreen nav={_DEMO_NOOP} back={_DEMO_NOOP} showPro={_DEMO_NOOP} isTablet={false} />
@@ -502,11 +581,12 @@ function _VinnyDemo({ ctl, bare }) {
       <div style={{ position: 'relative', padding: '62px 16px 0' }}>
         <VinnyBar field={field} hasText={!!typedQ} canSend={false} lit={!!typedQ && !sent} />
         <div style={{ opacity: sent ? 1 : 0, transform: sent ? 'none' : 'translateY(6px)', transition: 'opacity .35s, transform .35s' }}>
-          <VinnyAnswers turns={[{ q: v.q, a }]} />
+          <VinnyAnswers ground="#141013" turns={[{ q: v.q, a }]} />
         </div>
       </div>
     </div>
-    {!bare && <BottomNav active="home" nav={_DEMO_NOOP} showPro={_DEMO_NOOP} dark />}
+    {!bare && <_DemoNav active="home" />}
+    <_DemoStage on={!bare} />
   </div></DeckTheme.Provider>;
 }
 /* Vinny as one layer of the front page's carousel (its bottom bar is the frame's). */
@@ -661,7 +741,7 @@ const VinterestDemo = {
           let n = 0;
           const read = () => {
             if (!R().querySelector('[data-testid="quiz-feedback"]')) return later(read, 200);
-            later(() => { if (_tapText(R(), /^(Next Question|See Results) →$/) && n < 5) later(ask, 700); }, 3200);
+            later(() => { if (_tapText(R(), /^(Next Question|See Results)( →)?$/) && n < 5) later(ask, 700); }, 3200);
           };
           const ask = () => {
             const root = R(), opts = Array.from(root.querySelectorAll('.qz-opt')), qEl = root.querySelector('.qz-in');
@@ -673,6 +753,26 @@ const VinterestDemo = {
             later(() => { const o = R().querySelectorAll('.qz-opt')[pick]; if (o) o.click(); read(); }, 2400);
           };
           later(ask, 900);
+        } else if (a.play) {
+          // The player runs, muted (its recording is silence): from a.play seconds in, and stopped when the part is left.
+          live.push(_until(() => {
+            const au = R().querySelector('audio');
+            if (!au) return false;
+            au.muted = true;
+            later(() => { try { au.currentTime = a.play; } catch (e) { /* from the start then */ } const p = au.play(); if (p && p.catch) p.catch(() => {}); }, 500);
+            live.push(() => { try { au.pause(); } catch (e) { /* gone */ } });
+            return true;
+          }, 60));
+        } else if (a.exam) {
+          // An exam begun and a few questions answered; nothing is marked, as in the app.
+          let n = 0;
+          const ask = () => {
+            const o = R().querySelectorAll('[data-testid="exam-option"]');
+            if (!o.length) return later(ask, 200);
+            later(() => { const x = R().querySelectorAll('[data-testid="exam-option"]')[(n * 2 + 1) % 4]; if (x) x.click(); n++; if (n < a.exam) later(() => { _tapText(R(), /^Next$/); later(ask, 500); }, 700); }, 1300);
+          };
+          later(() => live.push(_until(() => { const b = R().querySelector('[data-testid="exam-start"]'); if (!b) return false; b.click(); later(ask, 500); return true; }, 40)), 2200);
+        } else if (a.wait && !root.querySelector(a.wait)) { /* nothing to undo */
         } else if (a.press) later(() => live.push(_until(() => {
           // A finger on a control: it gives for a moment, and the part after this one opens what it opens.
           const t = root.querySelector(a.press);
@@ -818,7 +918,7 @@ const VinterestDemo = {
         // The three quick answers it asks for: buy again, what you paid, where you had it.
         if (p >= 0.74 && !boughtAgain) { boughtAgain = true; _until(() => _tapText(el, /^I'd buy this again/), 20); }
         if (p >= 0.82 && !paid) { paid = true; _until(() => { const i = el.querySelector('input[aria-label="What you paid"]'); if (!i) return false; _setInput(i, '30'); return true; }, 20); }
-        if (p >= 0.9 && !where) { where = true; _until(() => { const i = el.querySelector('input[aria-label="Where did you have it"]'); if (!i) return false; _setInput(i, "At a friend's dinner"); return true; }, 20); }
+        if (p >= 0.9 && !where) { where = true; _until(() => { const i = el.querySelector('input[aria-label="Where did you have it"]'); if (!i) { const f = el.querySelector('[data-kind="friend"]'); if (f) f.click(); return false; } _setInput(i, "At a friend's dinner"); return true; }, 20); }
         // The sheet scrolls itself: down through the extras to the ways out (Go deeper, Wine details, the result).
         const sc = el.querySelector('[data-testid="reveal-end"]');
         if (sc) { scroller = sc; glide.to(_ease((p - 0.55) / 0.42) * (sc.scrollHeight - sc.clientHeight)); }

@@ -1,4 +1,10 @@
-# Runs the test suite on every pull request and on main:
+# Runs only the tests of the app(s) a change touches, on a pull request and again on main after a merge (Carey,
+# 21 Dec 2026: "just run each session deployment for its related apps", across the board). The `scope` job decides:
+#   - A pull request whose title starts "Agency", "Store" or "Ginterest" runs that app's job alone.
+#   - Otherwise the files changed decide (scripts/test-scope.sh): each app whose own files changed runs its job
+#     (agency: seller-*, seller/, site/agency/; store: retail-*, retail/; gin: gin-*, gin/; their data, prompts, tests
+#     and docs). Files every app shares (_worker.js, scripts/build.mjs, the workflow, CLAUDE.md) go with the app(s)
+#     changed beside them. A change to the consumer app or Teams, or to shared files alone, runs the consumer suite:
 #   - chrome: the whole suite (npm test), as on a developer's machine.
 #   - iphone-ipad: the layout checks on WebKit, Safari's engine, at iPhone SE, iPhone 15 Pro Max
 #     and iPad Pro 11 sizes, with a screenshot of every main screen kept as the "screens" artifact.
@@ -13,7 +19,78 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      agency: ${{ steps.s.outputs.agency }}
+      store: ${{ steps.s.outputs.store }}
+      gin: ${{ steps.s.outputs.gin }}
+      full: ${{ steps.s.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: s
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/test-scope.sh >> "$GITHUB_OUTPUT"
+  agency:
+    needs: scope
+    if: needs.scope.outputs.agency == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/seller.spec.js tests/agency-site.spec.js --project=chromium
+        env:
+          CI: '1'
+          AGENCY_ONLY: '1'
+  store:
+    needs: scope
+    if: needs.scope.outputs.store == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/retail.spec.js --project=chromium
+        env:
+          CI: '1'
+          STORE_ONLY: '1'
+  gin:
+    needs: scope
+    if: needs.scope.outputs.gin == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/gin.spec.js tests/gin-api.spec.js tests/build.spec.js --project=chromium
+        env:
+          CI: '1'
+          GIN_ONLY: '1'
   chrome:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-24.04 # Playwright 1.56 has no build for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     steps:
@@ -28,6 +105,8 @@ jobs:
         env:
           CI: '1'
   iphone-ipad:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-24.04 # Playwright 1.56 has no build for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     steps:

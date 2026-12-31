@@ -5,7 +5,7 @@
    people stay while their match and WineDNA build). Then one action: scan your first bottle.
    Skip jumps to that last slide. The age and location step comes next.
    The previews are the app's own components (MatchRing, MatchReasons, WineIdentity, DnaTitle,
-   DnaFacts, DnaTasteCard, VinnyAnswers, ShelfCard, MasteryAreaCard) fed one imaginary user from
+   DnaFacts, DnaTasteCard, VinnyAnswers, ReadRow, MasteryAreaCard) fed one imaginary user from
    data/onboarding-sample.json: what the app's engines really produced for that user, captured by
    scripts/onboarding-sample.mjs. They're pictures, not controls: nothing in them can be tapped or
    focused, and they never read the reader's own wines or call anything.
@@ -144,7 +144,7 @@ function _PreviewVinny(){
     <div style={{position:'relative',padding:`62px 16px ${_WELCOME_SPARE.vinny}px`}}>
       <VinnyBar field={field} hasText={!!typedQ} canSend={false} lit={!!typedQ&&!sent}/>
       <div style={{opacity:sent?1:0,transform:sent?'none':'translateY(6px)',transition:'opacity .35s, transform .35s'}}>
-        <VinnyAnswers turns={[{q:v.q,a}]}/>
+        <VinnyAnswers ground="#141013" turns={[{q:v.q,a}]}/>
       </div>
     </div>
   </div>;
@@ -153,7 +153,7 @@ function _PreviewVinny(){
 function _PreviewLearn(){
   const st=_WELCOME_SAMPLE.slides.article, a=_WELCOME_SAMPLE.slides.mastery;
   return <div style={{display:'flex',flexDirection:'column',gap:10}}>
-    <div className="wp-in"><ShelfCard stub={st} because={st.because}/></div>
+    <div className="wp-in"><ReadRow first stub={st} wine={{rating:94,country:"Spain"}} because={st.because}/></div>
     <div className="wp-in" style={{animationDelay:'.35s'}}><MasteryAreaCard a={a} open/></div>
   </div>;
 }
@@ -168,7 +168,7 @@ function _welcomeAlt(kind){
   if(kind==='vinny'){ const v=S.vinny[0];
     return `Example of asking Vinny from the Home screen. Question: "${v.q}" Vinny's answer, from this user's WineDNA: "${v.a}"`; }
   const st=S.article, a=S.mastery;
-  return `Example article written for you: "${st.title}", ${st.because.toLowerCase()}. Below it, the Grapes part of the mastery map: ${a.items.map(i=>`${i.name} ${i.score}%`).join(', ')}.`;
+  return `Example article written for you, on the ${st.slots.region}: "${st.title}", ${st.because.toLowerCase()}. Below it, the Grapes part of the mastery map: ${a.items.map(i=>`${i.name} ${i.score}%`).join(', ')}.`;
 }
 const _WELCOME_PREVIEWS={match:_PreviewMatch,dna:_PreviewDna,vinny:_PreviewVinny,learn:_PreviewLearn};
 // A preview drawn at a fixed width, in its own frame (the Vinny one lines up with its Home screenshot).

@@ -37,7 +37,29 @@ const TextSize = {
 
 TextSize._follow();
 
+/* The app's own arrow (Carey, 28 Dec 2026: the typed "→" looked like a keystroke): a fine shaft with
+   an open head, drawn in the text's colour and sized from it. Any "→" written in a consumer screen's
+   text is drawn as this, by _h, so a screen or a logic module goes on writing the character. */
+function _arrowEl(key){ return React.createElement('svg',{key,'aria-hidden':'true','data-arrow':'1',viewBox:'0 0 24 10',width:'1.35em',height:'0.56em',fill:'none',
+  style:{display:'inline-block',verticalAlign:'0.02em',marginLeft:'0.4em',flexShrink:0,overflow:'visible'}},
+  React.createElement('path',{d:'M0 5H22.5M18 0.8L22.6 5L18 9.2',stroke:'currentColor',strokeWidth:1.3,strokeLinecap:'round',strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'})); }
+function _arrowed(str){ const parts=str.split('→'), out=[];
+  parts.forEach((t,i)=>{ const txt=i<parts.length-1?t.replace(/\s+$/,''):t; if(txt) out.push(txt); if(i<parts.length-1) out.push(_arrowEl('a'+i)); });
+  return out; }
+const _NO_ARROW={input:1,textarea:1,option:1,title:1,style:1,script:1,text:1,tspan:1};
 function _h(type,props){
+  if(typeof type==='string'&&arguments.length>2&&!_NO_ARROW[type]&&typeof Signature!=='undefined'&&Signature.active){
+    for(let i=2;i<arguments.length;i++){ const c=arguments[i]; if(typeof c==='string'&&c.indexOf('→')>=0) arguments[i]=_arrowed(c); }
+  }
+  // The Signature look (pwa-signature.js), where the consumer app has it on: thin type, square boxes, white controls.
+  if(typeof type==='string'&&props&&props.style&&typeof Signature!=='undefined'&&Signature.active){
+    const st=Signature.restyle(props.style);
+    if(st!==props.style){ props={...props,style:st}; arguments[1]=props; }
+  }
+  // Motion (pwa-motion.js): anything with an onClick gives under the finger, in the consumer app.
+  if(typeof type==='string'&&props&&props.onClick&&typeof Signature!=='undefined'&&Signature.active&&typeof Motion!=='undefined'&&Motion.taps(props)){
+    props={...props,'data-tap':'1'}; arguments[1]=props;
+  }
   if(typeof type==='string'&&props&&props.style&&typeof props.style.fontSize==='number'){
     arguments[1]={...props,style:{...props.style,fontSize:TextSize.px(props.style.fontSize)}};
   }

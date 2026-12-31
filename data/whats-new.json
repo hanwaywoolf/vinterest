@@ -1,6 +1,242 @@
 {
-  "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new.",
+  "_about": "What's new, shown once on the first open of a new version (WhatsNew in pwa-whatsnew.js). Each version keeps two to four items: a title, one sentence and where Show me goes. Newest version first. The same text can go in the stores' What's new. A version may also carry `tour`: full-screen slides (art, title, text, open) shown in place of the sheet for a big release.",
   "versions": [
+    {
+      "v": "2.0.0",
+      "items": [
+        {
+          "icon": "star",
+          "title": "A whole new look",
+          "text": "Every screen has been redrawn, in colours taken from the wines you choose. Prefer plain black or white? Pick your look on Profile.",
+          "open": {
+            "screen": "account",
+            "label": "Choose my look"
+          }
+        },
+        {
+          "icon": "wine",
+          "title": "Your cellar",
+          "text": "Keep count of the bottles at home, see which to open first, and find one to go with dinner. Free for three wines, and all of them with Pro.",
+          "open": {
+            "screen": "cellar",
+            "label": "Start my cellar"
+          }
+        },
+        {
+          "icon": "message",
+          "title": "PodGlass, a podcast about your wines",
+          "text": "Hear a short sample episode about wine. With Pro there's a new one every week, made from the bottles you've scanned and rated.",
+          "open": {
+            "screen": "podglass",
+            "label": "Have a listen"
+          }
+        },
+        {
+          "icon": "trophy",
+          "title": "Courses, exams and your month in wine",
+          "text": "Study a wine country one region at a time, with the first chapter free. Pro adds exams with a certificate to share, and what changed in your taste each month.",
+          "open": {
+            "screen": "learn",
+            "label": "See the courses"
+          }
+        }
+      ],
+      "tour": [
+        {
+          "art": "intro",
+          "kicker": "Introducing…",
+          "title": "Vinterest 2.0",
+          "text": "A new look, and four new things to try.",
+          "chips": [
+            "New look",
+            "PodGlass",
+            "Your cellar",
+            "Country courses",
+            "Better matching"
+          ]
+        },
+        {
+          "kicker": "Redesigned",
+          "title": "A whole new look.",
+          "shots": [
+            "home-before",
+            "home-after"
+          ],
+          "labels": [
+            "Before",
+            "Now"
+          ],
+          "alt": "The Home screen, before and now",
+          "points": [
+            "Colours taken from the wines you choose.",
+            "Home is one path, with what to do next first."
+          ],
+          "open": {
+            "screen": "account",
+            "label": "Choose my look"
+          }
+        },
+        {
+          "kicker": "New",
+          "title": "PodGlass.",
+          "shots": [
+            "pod-1"
+          ],
+          "alt": "PodGlass, playing this week's episode",
+          "points": [
+            "A short episode about wine, to listen to.",
+            "Free: the sample episode.",
+            "Pro: a new one every week, about your own bottles."
+          ],
+          "open": {
+            "screen": "podglass",
+            "label": "Have a listen"
+          }
+        },
+        {
+          "kicker": "New",
+          "title": "Your cellar.",
+          "shots": [
+            "cellar-1",
+            "cellar-2"
+          ],
+          "alt": "Your cellar: the bottle to open tonight, and one to go with roast lamb",
+          "points": [
+            "Count the bottles you have at home.",
+            "See which to open first, and one for dinner.",
+            "Free for three wines. Pro for all of them."
+          ],
+          "open": {
+            "screen": "cellar",
+            "label": "Start my cellar"
+          }
+        },
+        {
+          "kicker": "New",
+          "title": "Country courses.",
+          "shots": [
+            "course-1",
+            "course-2"
+          ],
+          "alt": "The course on Spain, and its chapter on Rioja",
+          "points": [
+            "Twelve wine countries, a chapter a region.",
+            "The first chapter of each is free.",
+            "Pro: exams, with a certificate to share."
+          ],
+          "open": {
+            "screen": "learn",
+            "label": "See the courses"
+          }
+        },
+        {
+          "kicker": "Improved",
+          "title": "Better matching.",
+          "shots": [
+            "match-1"
+          ],
+          "alt": "A scan's match, with the rating we expect",
+          "points": [
+            "The same match from a label, a shelf or a wine list.",
+            "One bad bottle no longer sinks a whole grape.",
+            "A tighter range for the rating we expect from you."
+          ]
+        }
+      ]
+    },
+    {
+      "v": "1.11.8",
+      "items": [
+        {
+          "icon": "star",
+          "title": "Your year in wine",
+          "text": "Your top grape, your bottle of the year and your taste in three words, as a picture to share. Ready once you've rated five wines this year.",
+          "open": {
+            "screen": "wrapped",
+            "label": "See my year"
+          }
+        },
+        {
+          "icon": "camera",
+          "title": "A clearer camera",
+          "text": "Label, Shelf, List and Search now sit in one row under the frame, so it's plain what the camera can read.",
+          "open": {
+            "camera": "bottle",
+            "label": "Open the camera"
+          }
+        },
+        {
+          "icon": "wine",
+          "title": "Buying is simpler",
+          "text": "When a partner shop has your bottle, the Shop tab shows that bottle and its price first.",
+          "open": null
+        },
+        {
+          "icon": "globe",
+          "title": "More places in the guide",
+          "text": "Heathcote and the Peloponnese join the region guide, so a Patras or Nemea now counts under its region.",
+          "open": null
+        }
+      ]
+    },
+    {
+      "v": "1.11.7",
+      "items": [
+        {
+          "icon": "search",
+          "title": "Search a wine by name",
+          "text": "No label to hand? Tap Search by name on the camera, pick the wine and its year, and see your match before you buy.",
+          "open": {
+            "screen": "search",
+            "label": "Search a wine"
+          }
+        },
+        {
+          "icon": "wine",
+          "title": "More shops to buy from",
+          "text": "8wines joins Winebuyers on the Shop tab and after a scan story, with the bottle, its price and a link to buy it.",
+          "open": null
+        },
+        {
+          "icon": "globe",
+          "title": "See where a wine sits",
+          "text": "The map in each scan story now shows the wine regions around it, so Chablis sits between Champagne and Burgundy.",
+          "open": null
+        },
+        {
+          "icon": "camera",
+          "title": "Better at reading labels",
+          "text": "St. Julien, Rasteau, Côtes de Bourg and more now count under their region, and local grape names like Rolle or Kékfrankos group with the grape you know.",
+          "open": null
+        }
+      ]
+    },
+    {
+      "v": "1.11.6",
+      "items": [
+        {
+          "icon": "wine",
+          "title": "A budget for the wine list",
+          "text": "Your sommelier script now gives a restaurant price, worked out from what you spend in shops, with a tap to switch to the shop price.",
+          "open": {
+            "screen": "profile",
+            "label": "See my script"
+          }
+        },
+        {
+          "icon": "star",
+          "title": "Had it at a restaurant?",
+          "text": "After a rating, tap where you had it: Home, Restaurant, Bar or a friend's. Prices paid out set your wine-list budget.",
+          "open": null
+        },
+        {
+          "icon": "globe",
+          "title": "Umbria joins the region guide",
+          "text": "Orvieto, Montefalco and Cervaro now have their own region, with a page, a quiz and a pin on your wine map.",
+          "open": null
+        }
+      ]
+    },
     {
       "v": "1.11.5",
       "items": [
@@ -8,13 +244,19 @@
           "icon": "wine",
           "title": "Scan a whole shelf",
           "text": "Point the camera at a shop shelf and every bottle it can read comes back matched to your taste, best first. Two free shelf scans a month.",
-          "open": { "camera": "shelf", "label": "Try a shelf" }
+          "open": {
+            "camera": "shelf",
+            "label": "Try a shelf"
+          }
         },
         {
           "icon": "star",
           "title": "Your rating comes first",
           "text": "A bottle you've already rated now shows your rating, on a wine list, a shelf or its own page, with what we'd have predicted beside it.",
-          "open": { "screen": "mywines", "label": "See My Wines" }
+          "open": {
+            "screen": "mywines",
+            "label": "See My Wines"
+          }
         },
         {
           "icon": "bell",

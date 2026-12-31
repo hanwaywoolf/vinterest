@@ -1,0 +1,57 @@
+{
+  "slug": "dingac",
+  "rating": 94,
+  "intro": [
+    {
+      "html": "A red from a <b>cliff</b> above the sea.",
+      "sub": "Dingač, on Croatia's Pelješac peninsula: steep slopes facing south over the Adriatic.",
+      "hold": 5
+    },
+    {
+      "html": "The growers dug a <b>tunnel</b> to reach it.",
+      "sub": "Until 1973 the way to the vineyards was over the mountain, by donkey. Then they dug through it.",
+      "hold": 5.5
+    }
+  ],
+  "wine": {
+    "name": "Dingač Royal",
+    "confidence": "high",
+    "alternative": "",
+    "producer": "Matuško",
+    "vintage": 2015,
+    "region": "Dingač",
+    "sub_region": null,
+    "country": "Croatia",
+    "type": "red",
+    "grapes": [
+      "Plavac Mali"
+    ],
+    "blend": false,
+    "grapes_basis": "label",
+    "body": 0.84,
+    "tannins": 0.7,
+    "acidity": 0.55,
+    "sweetness": 0.05,
+    "texture": null,
+    "effervescence": null,
+    "abv": 15,
+    "tasting_notes": [
+      "Dried cherry",
+      "Fig",
+      "Carob"
+    ],
+    "food_pairings": [
+      "Lamb peka",
+      "Grilled steak",
+      "Aged cheese"
+    ],
+    "price_usd": 45,
+    "description": "Matuško's Dingač Royal, Plavac Mali from the steep Dingač slopes of Pelješac."
+  },
+  "gen": {
+    "fact": "Dingač was the first wine region in Croatia to be given protected status, in 1961.",
+    "talk": [
+      "Plavac Mali is a child of Tribidrag, the old Croatian grape that Zinfandel and Primitivo come from."
+    ]
+  }
+}

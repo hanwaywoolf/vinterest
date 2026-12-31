@@ -39,7 +39,7 @@ export function analyse(list, train) {
   const std = (w) => !magnum(w) && !/37\.5|50\s?cl|half/i.test(`${w.bottle || ''} ${w.other || ''}`) ? bottleOf(w) : 0;
   const medGlassList = median(byGlass.map(std)), medBottleOnly = median(bottleOnly.map(std)), medAll = median(wines.map(std));
   const top = wines.filter((w) => !magnum(w)).sort((a, b) => bottleOf(b) - bottleOf(a))[0];
-  // The round figure a "dearest" filter uses: 100 unless fewer than a tenth of the list reaches it, then 80, then 60.
+  // The round figure a "most expensive" filter uses: 100 unless fewer than a tenth of the list reaches it, then 80, then 60.
   const over = (n) => wines.filter((w) => !magnum(w) && bottleOf(w) >= n).length;
   const topAt = [100, 80, 60].find((n) => over(n) >= Math.max(3, wines.length / 10)) || 100;
   const label = (w) => (w.name.includes(w.producer) ? w.name : `${w.producer} ${w.name}`) + (w.vintage ? ` ${w.vintage}` : '');
@@ -155,7 +155,7 @@ export function analyse(list, train) {
   facts.sort((x, y) => y.w - x.w);
 
   // Four dishes: mains cut for the table with the bottle to say (where the list has them), then two whose best wine is
-  // bottle only (the dearest dishes first), one poured by the glass, one dessert.
+  // bottle only (the most expensive dishes first), one poured by the glass, one dessert.
   const row = (d, w) => { const p = pairings[d.id]; w = w || byId[p.best[0].id]; const c = cards[w.id] || {}, why = (p.best.find((x) => x.id === w.id) || p.best[0]).why; return { dish: d.name, section: d.section, price: d.price, wine: label(w), where: [w.region].filter(Boolean).join(''), glass: w.glass || '', bottle: w.bottle || '', bottleOnly: !glassOf(w), line: c.pitch || why, id: w.id }; };
   const dear = (a, b) => priceOf(b) - priceOf(a), dessert = (d) => /dessert|pudding|sweet|dolci/i.test(d.section || '');
   const picks = [], used = new Set(), take = (xs, n, wineOf) => { for (const d of xs) { if (n <= 0) break; const r = row(d, wineOf && wineOf(d)); if (used.has(r.id) || picks.some((x) => x.dish === r.dish)) continue; used.add(r.id); picks.push(r); n--; } };

@@ -13,7 +13,7 @@ const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 export function titleOf(commit) {
   const lines = String(commit || '').split('\n').map((l) => l.trim()).filter(Boolean), first = lines[0] || '';
   const t = /^Merge (pull request|branch)/i.test(first) && lines[1] ? lines[1] : first;
-  return t.replace(/\[notify\]/gi, '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  return t.replace(/\[notify\]/gi, '').replace(/\[notes\s+[^\]]*\]/gi, '').replace(/\s+/g, ' ').trim().slice(0, 140);
 }
 export function compose(e) {
   const link = (e.NOTIFY_LINK || 'https://internal.vinterest.team/').trim(), safe = /^https:\/\//.test(link) ? link : 'https://internal.vinterest.team/';

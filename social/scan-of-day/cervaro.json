@@ -1,0 +1,191 @@
+{
+  "slug": "cervaro",
+  "rating": 98,
+  "intro": [
+    {
+      "html": "A white wine from a <b>castle</b>.",
+      "sub": "Castello della Sala, a 14th-century castle in Umbria, owned by the Antinori family since 1940.",
+      "hold": 5
+    },
+    {
+      "html": "Mostly Chardonnay, with a <b>local</b> twist.",
+      "sub": "A little Grechetto, Umbria's own white grape, goes in alongside it.",
+      "hold": 5
+    }
+  ],
+  "wine": {
+    "name": "Cervaro della Sala",
+    "confidence": "high",
+    "alternative": "",
+    "producer": "Antinori",
+    "vintage": 2024,
+    "region": "Umbria",
+    "sub_region": null,
+    "country": "Italy",
+    "type": "white",
+    "grapes": [
+      "Chardonnay",
+      "Grechetto"
+    ],
+    "blend": true,
+    "grapes_basis": "known",
+    "body": 0.72,
+    "tannins": null,
+    "acidity": 0.64,
+    "sweetness": 0.04,
+    "texture": 0.66,
+    "effervescence": null,
+    "abv": 13,
+    "tasting_notes": [
+      "Lemon",
+      "Peach",
+      "Toasted oak",
+      "Brioche"
+    ],
+    "food_pairings": [
+      "Roast chicken",
+      "Lobster",
+      "Truffle pasta"
+    ],
+    "price_usd": 70,
+    "description": "Antinori's Cervaro della Sala, Chardonnay with a little Grechetto from Castello della Sala in Umbria."
+  },
+  "gen": {
+    "fact": "Cervaro takes its name from the Monaldeschi della Cervara family, who owned Castello della Sala in the 1300s.",
+    "talk": [
+      "It's fermented and aged in French oak barrels, which is where the toasty, creamy side comes from."
+    ]
+  },
+  "extraWines": [
+    {
+      "name": "Puligny-Montrachet",
+      "producer": "Domaine Leflaive",
+      "vintage": 2020,
+      "region": "Burgundy",
+      "country": "France",
+      "type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "grapes_basis": "label",
+      "body": 0.68,
+      "acidity": 0.66,
+      "sweetness": 0.03,
+      "texture": 0.62,
+      "tannins": null,
+      "tasting_notes": [
+        "Lemon",
+        "Hazelnut",
+        "Toasted oak"
+      ],
+      "rating": 94,
+      "price_usd": 110,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Russian River Chardonnay",
+      "producer": "Ramey",
+      "vintage": 2021,
+      "region": "Sonoma",
+      "country": "USA",
+      "type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "grapes_basis": "label",
+      "body": 0.74,
+      "acidity": 0.56,
+      "sweetness": 0.03,
+      "texture": 0.7,
+      "tannins": null,
+      "tasting_notes": [
+        "Peach",
+        "Butter",
+        "Vanilla"
+      ],
+      "rating": 91,
+      "price_usd": 50,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Chablis Premier Cru Montée de Tonnerre",
+      "producer": "William Fèvre",
+      "vintage": 2021,
+      "region": "Burgundy",
+      "country": "France",
+      "type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "grapes_basis": "label",
+      "body": 0.5,
+      "acidity": 0.8,
+      "sweetness": 0.03,
+      "texture": 0.4,
+      "tannins": null,
+      "tasting_notes": [
+        "Lemon",
+        "Green apple",
+        "Flint"
+      ],
+      "rating": 88,
+      "price_usd": 45,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Sancerre",
+      "producer": "Henri Bourgeois",
+      "vintage": 2023,
+      "region": "Loire Valley",
+      "country": "France",
+      "type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "grapes_basis": "label",
+      "body": 0.42,
+      "acidity": 0.82,
+      "sweetness": 0.03,
+      "texture": 0.3,
+      "tannins": null,
+      "tasting_notes": [
+        "Grapefruit",
+        "Gooseberry",
+        "Cut grass"
+      ],
+      "rating": 85,
+      "price_usd": 28,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    },
+    {
+      "name": "Albariño",
+      "producer": "Pazo de Señoráns",
+      "vintage": 2023,
+      "region": "Rías Baixas",
+      "country": "Spain",
+      "type": "white",
+      "grapes": [
+        "Albariño"
+      ],
+      "grapes_basis": "label",
+      "body": 0.45,
+      "acidity": 0.76,
+      "sweetness": 0.03,
+      "texture": 0.35,
+      "tannins": null,
+      "tasting_notes": [
+        "Lemon",
+        "Peach",
+        "Saline"
+      ],
+      "rating": 86,
+      "price_usd": 25,
+      "scan_intent": "tasted",
+      "times_consumed": 1
+    }
+  ]
+}

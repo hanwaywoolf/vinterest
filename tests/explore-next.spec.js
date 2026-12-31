@@ -66,12 +66,16 @@ test('opening a suggestion teaches the style, prices bottles around the usual sp
   const root = page.locator('#root');
   await expect(root).toContainText('Explore Next');
   const first = await page.evaluate(() => ExploreNext.suggest('red', WineHistory.getAll(), 'Reds').picks[0].style);
-  await root.getByText(/Learn about it & find a bottle/).first().click();
+  await page.getByTestId('explore-pick').first().click(); // a row a style: the top pick first
 
   for (const heading of ["Why it's next for you", 'What it tastes like', 'Why it tastes that way', 'How to spot it', 'What to ask for']) {
     await expect(root).toContainText(heading);
   }
   await expect(root).toContainText(first.learn.taste);
+  // The case for it is drawn out: their bottle, the style it leads to, what carries over and what's new, and the two side by side.
+  await expect(page.getByTestId('explore-bridge')).toContainText(first.name);
+  await expect(page.getByTestId('explore-same-new')).toContainText('What carries over');
+  expect(await page.getByTestId('explore-trait').count()).toBeGreaterThan(0);
   await expect(root).toContainText('Bottle Two');
   await expect(root).toContainText('Your usual');
   const prompt = requests.find((r) => r.purpose === 'explore').messages[0].content;
@@ -81,7 +85,7 @@ test('opening a suggestion teaches the style, prices bottles around the usual sp
   await root.getByText('Add to Learn', { exact: true }).click();
   await expect(root).toContainText('On your Learn shelf');
   const stub = await page.evaluate(() => JSON.parse(localStorage.getItem('vinterest_gen_stubs')).find((s) => s.archetypeId === 'explore_style_intro'));
-  expect(stub.title).toBe(`Explore Next: ${first.name}`);
+  expect(stub.title).not.toMatch(/^Explore Next/);
   expect(stub.facts).toContain(first.learn.why);
   expect(errors).toEqual([]);
 });
