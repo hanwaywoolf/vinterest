@@ -7,7 +7,6 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Composition,
   Easing,
   Img,
   interpolate,
@@ -16,20 +15,20 @@ import {
 } from "remotion";
 import { loadFont } from "@remotion/fonts";
 
-const W = 1080;
-const H = 1920;
-const FPS = 30;
+export const W = 1080;
+export const H = 1920;
+export const FPS = 30;
 // What the platforms cover: their top bar, the button column on the right, the caption at the foot.
-const SAFE = { top: 220, bottom: 420, left: 72, right: 150 };
-const FONT = "Poppins";
+export const SAFE = { top: 220, bottom: 420, left: 72, right: 150 };
+export const FONT = "Poppins";
 [200, 300, 400, 500].forEach((weight) => {
   loadFont({ family: FONT, url: staticFile(`fonts/poppins-latin-${weight}-normal.woff2`), weight: String(weight) });
 });
 
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const out = Easing.bezier(0.16, 1, 0.3, 1);
-const inOut = Easing.bezier(0.65, 0, 0.35, 1);
-const spring = Easing.spring({ damping: 16, mass: 0.9 });
+export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+export const out = Easing.bezier(0.16, 1, 0.3, 1);
+export const inOut = Easing.bezier(0.65, 0, 0.35, 1);
+export const spring = Easing.spring({ damping: 16, mass: 0.9 });
 
 // The film's beats, in frames.
 const LOOK = 72; // the phone arrives
@@ -59,9 +58,10 @@ const FIELDS: [string, number, number, number, number][] = [
   ["255,124,154", 0.4, 1000, 0.02, 0.68],
   ["106,35,130", 0.55, 1300, 0.4, 1.02],
 ];
-const Background: React.FC = () => {
+export const Background: React.FC<{ lit?: boolean }> = ({ lit }) => {
   const frame = useCurrentFrame();
-  const bloom = interpolate(frame, [WIPE, WIPE + 34], [0, 1], { ...clamp, easing: out });
+  // `lit`: the colours are there from the first frame (the feature films), not brought in by the wipe.
+  const bloom = lit ? 1 : interpolate(frame, [WIPE, WIPE + 34], [0, 1], { ...clamp, easing: out });
   return (
     <AbsoluteFill style={{ background: "#0B0708" }}>
       <AbsoluteFill
@@ -167,9 +167,9 @@ const Title: React.FC = () => {
 };
 
 // A drawn phone: bezel, screen, island, the time and the home indicator.
-const PW = 500;
+export const PW = 500;
 const PH = Math.round((PW - 28) * (932 / 430)) + 28;
-const Phone: React.FC<{ children: React.ReactNode; glow?: number; sheen?: number }> = ({ children, glow = 0.4, sheen = -1 }) => (
+export const Phone: React.FC<{ children: React.ReactNode; glow?: number; sheen?: number }> = ({ children, glow = 0.4, sheen = -1 }) => (
   <div
     style={{
       width: PW,
@@ -201,7 +201,7 @@ const Phone: React.FC<{ children: React.ReactNode; glow?: number; sheen?: number
     </div>
   </div>
 );
-const Shot: React.FC<{ name: string; style?: React.CSSProperties }> = ({ name, style }) => (
+export const Shot: React.FC<{ name: string; style?: React.CSSProperties }> = ({ name, style }) => (
   <Img src={staticFile(`shots/${name}.jpg`)} style={{ position: "absolute", left: 0, top: 0, width: "102%", height: "auto", ...style }} />
 );
 
@@ -415,4 +415,4 @@ export const Film: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const MyComposition = () => <Composition id="Vinterest20" component={Film} durationInFrames={TOTAL} fps={FPS} width={W} height={H} />;
+export const FILM_FRAMES = TOTAL;
