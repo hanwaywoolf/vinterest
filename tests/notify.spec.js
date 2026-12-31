@@ -64,6 +64,7 @@ test('a post whose wording alone changed is not sent again, and a merge can name
 test('a merge of the consumer app alone sends nothing; with Agency or Teams in it, or release notes, it does', () => {
   const c = 'Merge pull request #218 from a/b\n\nThe 2.0 announcement';
   expect(release({ RELEASE_COMMIT: c, RELEASE_FILES: 'pwa-moments.jsx\ndata/whats-new.json\ntests/home.spec.js\nCLAUDE.md\nsite/index.html' }, page(old), page(old)).send).toBe(false);
+  expect(release({ RELEASE_COMMIT: c, RELEASE_FILES: 'scripts/store-shots.mjs\nsocial/v2-live.mjs\ndocs/store-listing.md' }, page(old), page(old)).send).toBe(false);
   expect(release({ RELEASE_COMMIT: c, RELEASE_FILES: 'pwa-moments.jsx\nseller-match.js' }, page(old), page(old)).send).toBe(true);
   expect(release({ RELEASE_COMMIT: c, RELEASE_FILES: 'pwa-moments.jsx\nteam-learn.js' }, page(old), page(old)).send).toBe(true);
   const run = (env) => execFileSync('node', ['scripts/release-email.mjs'], { cwd: ROOT, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });

@@ -74,7 +74,8 @@ const CONSUMER = ['The consumer app', 'The website'];
 export function consumerOnly(files) {
   const fs_ = String(files || '').split('\n').map((f) => f.trim()).filter(Boolean);
   const hit = APPS.filter((a) => fs_.some((f) => a.re.test(f)));
-  return hit.length > 0 && hit.every((a) => CONSUMER.includes(a.name));
+  // Nothing of Agency's or Teams' in it: the consumer app, its website, or only scripts, docs and social films.
+  return hit.every((a) => CONSUMER.includes(a.name));
 }
 
 export function compose(e, notesBefore, notesAfter) {
