@@ -129,6 +129,10 @@ async function build() {
   fs.writeFileSync(path.join(OUT, 'demo.js'), demo);
   fs.writeFileSync(path.join(OUT, 'site.css'), css);
   fs.writeFileSync(path.join(OUT, 'site.js'), js);
+  // The redesign for 2.0, built beside the live page and served at /v2/ until it replaces it (site/v2.html, v2.css, v2.js, and its screens in site/v2/).
+  const css2 = await minify('site/v2.css', 'css'), js2 = await minify('site/v2.js', 'js');
+  fs.writeFileSync(path.join(OUT, 'v2.css'), css2);
+  fs.writeFileSync(path.join(OUT, 'v2.js'), js2);
 
   const token = process.env.CF_ANALYTICS_TOKEN;
   const vars = {
@@ -138,11 +142,12 @@ async function build() {
     IOS_URL: storeUrl(process.env.APP_STORE_URL ?? APP_STORE), ANDROID_URL: storeUrl(process.env.PLAY_STORE_URL ?? PLAY_STORE),
     ...storeBadges(),
     CSS_V: hash(css), JS_V: hash(js), DEMO_V: hash(demo),
+    V2_CSS_V: hash(css2), V2_JS_V: hash(js2),
     ANALYTICS: token
       ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>`
       : '',
   };
-  for (const page of ['index.html', 'privacy.html', 'terms.html', 'app-link.html']) { // app-link: the ads' download-link form, linked from nowhere on the site
+  for (const page of ['index.html', 'privacy.html', 'terms.html', 'app-link.html', 'v2.html']) { // app-link: the ads' download-link form, linked from nowhere on the site
     const dest = page === 'index.html' ? 'index.html' : page.replace('.html', '/index.html');
     fs.mkdirSync(path.dirname(path.join(OUT, dest)), { recursive: true });
     fs.writeFileSync(path.join(OUT, dest), fill(read(`site/${page}`), vars));
@@ -154,6 +159,7 @@ async function build() {
   }
   // The app's own screens for the comparison with Vivino (npm run site:shots).
   if (fs.existsSync(path.join(SITE, 'shots'))) fs.cpSync(path.join(SITE, 'shots'), path.join(OUT, 'shots'), { recursive: true });
+  fs.cpSync(path.join(SITE, 'v2'), path.join(OUT, 'v2'), { recursive: true }); // the 2.0 page's screens, beside its index.html
   // vinterest.app/santa: the Christmas Eve Santa tracker, whole and self-contained. Only its page has tokens to fill.
   fs.cpSync(path.join(SITE, 'santa'), path.join(OUT, 'santa'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'santa/index.html'), fill(read('site/santa/index.html'), vars));

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<!-- The redesign for Vinterest 2.0, built beside the live page (site/index.html) and served at /v2/ until Carey says to swap them. Kept out of search. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>Vinterest: the wine scanner app built just for you</title>
+<meta name="description" content="Scan a wine label for a match worked out from your own ratings, not the crowd's. Quizzes, articles and a wine expert that know your taste. On iPhone and Android."/>
+<meta name="theme-color" content="#050506"/>
+<meta name="robots" content="noindex"/>
+<link rel="canonical" href="%%ORIGIN%%/"/>
+<link rel="icon" href="/icons/icon-192.png" type="image/png"/>
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Vinterest"/>
+<meta property="og:title" content="Vinterest: the wine app built just for you"/>
+<meta property="og:description" content="Scan a label. Get a match from your own taste, not the crowd's, and learn why you like what you like."/>
+<meta property="og:url" content="%%ORIGIN%%/"/>
+<meta property="og:image" content="%%ORIGIN%%/og.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="Vinterest on a phone: a wine's match and its story."/>
+<meta property="og:locale" content="en_GB"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href="/fonts/poppins-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="stylesheet" href="/fonts/fonts.css"/>
+<link rel="stylesheet" href="/site.css?v=%%CSS_V%%"/>
+<link rel="stylesheet" href="/v2.css?v=%%V2_CSS_V%%"/>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="v2" data-demo-src="/demo.js?v=%%DEMO_V%%" data-ios-url="%%IOS_URL%%" data-android-url="%%ANDROID_URL%%">
+<a class="skip" href="#beta" data-live-text="Skip to the download">Skip to the beta sign-up</a>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a href="/" aria-label="Vinterest home"><img class="logo" src="/logo.png" alt="Vinterest" width="115" height="24"/></a>
+    <nav aria-label="Main">
+      <a class="link teams" href="https://vinterest.team" aria-label="Vinterest Teams, for restaurants">For restaurants</a><a class="link agency" href="https://vinterest.agency" aria-label="Vinterest Agency, for wine agencies">For agencies</a><details class="biz"><summary>For business</summary><div class="biz-menu"><a href="https://vinterest.team">For restaurants<small>Vinterest Teams</small></a><a href="https://vinterest.agency">For agencies<small>Vinterest Agency</small></a></div></details>
+      <a class="btn primary small cta-main" href="#beta" data-live-text="Download now">Join the beta</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- Hero: the argument, and the 2.0 app itself: real screens, in phones, in the Signature look -->
+<section class="v2-hero" aria-labelledby="hero-h">
+  <div class="wrap">
+    <p class="eyebrow">Vinterest 2.0 is here</p>
+    <h1 id="hero-h">The wine app built just for <strong>you</strong>.</h1>
+    <p class="lead">Vinterest learns what you like from the bottles you scan and rate. Now the whole app is redrawn in shades taken from the wines you choose, with a cellar, PodGlass and country courses to go with it.</p>
+    <div class="cta">
+      <a class="btn primary cta-main" href="#beta" data-live-text="Download the app">Join the beta</a>
+      <a class="btn ghost" href="#new">See what's new</a>
+    </div>
+    <p class="note">Free to start. <sup class="pro" title="Included in Vinterest Pro" aria-label="Pro feature">$</sup> marks a Pro feature. <span data-live-text="On iPhone and Android.">iPhone and Android apps are on their way.</span></p>
+  </div>
+  <div class="v2-row" id="v2-row" role="img" aria-label="Five screens of Vinterest 2.0: a shelf of bottles matched to one drinker, their cellar with a bottle to open tonight, Home, a PodGlass episode and a course on Spain.">
+    <figure class="v2-ph "><div class="v2-body"><img src="/v2/match-2.jpg" alt="" width="645" height="1398" decoding="async"/></div></figure><figure class="v2-ph "><div class="v2-body"><img src="/v2/cellar-1.jpg" alt="" width="645" height="1398" decoding="async"/></div></figure><figure class="v2-ph "><div class="v2-body"><img src="/v2/home-after.jpg" alt="" width="645" height="1398" decoding="async"/></div></figure><figure class="v2-ph "><div class="v2-body"><img src="/v2/pod-1.jpg" alt="" width="645" height="1398" decoding="async"/></div></figure><figure class="v2-ph "><div class="v2-body"><img src="/v2/course-1.jpg" alt="" width="645" height="1398" decoding="async"/></div></figure>
+  </div>
+</section>
+
+<!-- The new look: Home before 2.0 and now, in one phone -->
+<section class="v2-look" id="look" aria-labelledby="look-h">
+  <div class="wrap">
+    <div class="v2-copy">
+      <p class="eyebrow">A whole new look</p>
+      <h2 id="look-h">Redrawn around the wines <strong>you</strong> choose.</h2>
+      <p class="lead">Every screen is new: light type, square edges and no boxes. The shades come from your own bottles. Mostly reds and it runs deep red. More whites and it turns gold.</p>
+      <p class="lead">No two people's Vinterest look the same.</p>
+    </div>
+    <div class="v2-wipe" id="v2-wipe" style="--x:50%">
+      <figure class="v2-ph"><div class="v2-body">
+        <img src="/v2/home-before.jpg" alt="Home before 2.0: cards in boxes on a plain dark screen." width="645" height="1398" loading="lazy" decoding="async"/>
+        <img class="now" src="/v2/home-after.jpg" alt="Home in 2.0: light type and hairlines over crimson, violet and gold taken from one drinker's wines." width="645" height="1398" loading="lazy" decoding="async"/>
+        <i class="v2-bar" aria-hidden="true"></i>
+      </div></figure>
+      <div class="v2-ba" aria-hidden="true"><span>Before</span><span>Now</span></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare Home before 2.0 and now"/>
+    </div>
+  </div>
+</section>
+
+<!-- New in 2.0: six things, each on the app's real screens -->
+<section class="v2-new" id="new" aria-labelledby="new-h">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">New in 2.0</p><h2 id="new-h">Six things that are <strong>new</strong>.</h2></div>
+    <div class="v2-feat" id="v2-feat">
+      <div class="v2-list">
+      <div class="v2-item on">
+        <h3><button type="button" id="v2-t0" aria-expanded="true" aria-controls="v2-p0"><span class="n">01</span>Your cellar</button></h3>
+        <div class="v2-panel" id="v2-p0" role="region" aria-labelledby="v2-t0"><p>Count the bottles you have at home and see which are ready to open and which to keep. Tell it what's for dinner and it picks the bottle that goes best.</p><p class="v2-plan">Free for 3 wines. Every bottle at home with Pro.</p></div>
+      </div>
+      <div class="v2-item">
+        <h3><button type="button" id="v2-t1" aria-expanded="false" aria-controls="v2-p1"><span class="n">02</span>PodGlass</button></h3>
+        <div class="v2-panel" id="v2-p1" role="region" aria-labelledby="v2-t1"><p>A short episode to listen to. Everyone gets a sample about wine itself. Pro gets a new one every week, made from the bottles you've scanned and rated.</p><p class="v2-plan">A sample episode for everyone. Yours every week with Pro.</p></div>
+      </div>
+      <div class="v2-item">
+        <h3><button type="button" id="v2-t2" aria-expanded="false" aria-controls="v2-p2"><span class="n">03</span>Country courses</button></h3>
+        <div class="v2-panel" id="v2-p2" role="region" aria-labelledby="v2-t2"><p>Study a wine country one region at a time, from France and Italy to Chile and Australia. Twelve countries, a chapter a region.</p><p class="v2-plan">The first chapter of all 12 is free. Every chapter, and exams with a certificate, with Pro.</p></div>
+      </div>
+      <div class="v2-item">
+        <h3><button type="button" id="v2-t3" aria-expanded="false" aria-controls="v2-p3"><span class="n">04</span>Better matching</button></h3>
+        <div class="v2-panel" id="v2-p3" role="region" aria-labelledby="v2-t3"><p>A wine gets the same match whether you scan its label, a shelf or a wine list. And one bad bottle no longer sinks a grape.</p><p class="v2-plan">In both plans. Wine list scans are Pro.</p></div>
+      </div>
+      <div class="v2-item">
+        <h3><button type="button" id="v2-t4" aria-expanded="false" aria-controls="v2-p4"><span class="n">05</span>860 new questions</button></h3>
+        <div class="v2-panel" id="v2-p4" role="region" aria-labelledby="v2-t4"><p>Five levels in each of nine Wine Basics topics, from red grapes to sparkling. Each answer comes with the reason behind it.</p><p class="v2-plan">All free.</p></div>
+      </div>
+      <div class="v2-item">
+        <h3><button type="button" id="v2-t5" aria-expanded="false" aria-controls="v2-p5"><span class="n">06</span>Your month in wine</button></h3>
+        <div class="v2-panel" id="v2-p5" role="region" aria-labelledby="v2-t5"><p>On the 1st: what you drank last month and your bottle of the month. With Pro, what it changed in your taste.</p><p class="v2-plan">Your month in figures is free. What it did to your taste, with Pro.</p></div>
+      </div>
+      </div>
+      <figure class="v2-ph"><div class="v2-body"><img data-f="0" data-i="0" class="on" src="/v2/cellar-1.jpg" alt="Your cellar: 16 bottles, one to open tonight, and a pick for roast lamb." width="645" height="1398" loading="lazy" decoding="async"/><img data-f="0" data-i="1" src="/v2/cellar-2.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="0" data-i="2" src="/v2/cellar-3.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="1" data-i="0" src="/v2/pod-1.jpg" alt="PodGlass: this week's episode, and its words to read instead." width="645" height="1398" loading="lazy" decoding="async"/><img data-f="1" data-i="1" src="/v2/pod-3.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="2" data-i="0" src="/v2/course-1.jpg" alt="A course on Spain: its chapters, the Rioja chapter, a question and an exam." width="645" height="1398" loading="lazy" decoding="async"/><img data-f="2" data-i="1" src="/v2/course-2.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="2" data-i="2" src="/v2/course-4.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="2" data-i="3" src="/v2/course-5.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="3" data-i="0" src="/v2/match-2.jpg" alt="A shop shelf and a wine list, every bottle matched to one drinker, best first." width="645" height="1398" loading="lazy" decoding="async"/><img data-f="3" data-i="1" src="/v2/match-1.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="4" data-i="0" src="/v2/quiz-0.jpg" alt="Wine Basics: the topics, a question on tannins and its answer explained." width="645" height="1398" loading="lazy" decoding="async"/><img data-f="4" data-i="1" src="/v2/quiz-1.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="4" data-i="2" src="/v2/quiz-2.jpg" alt="" width="645" height="1398" loading="lazy" decoding="async"/><img data-f="5" data-i="0" src="/v2/month-1.jpg" alt="November in wine: four bottles, a bottle of the month, and what changed." width="645" height="1398" loading="lazy" decoding="async"/></div></figure>
+    </div>
+  </div>
+</section>
+
+<!-- The app itself: the live demos, kept from the page before -->
+<section class="v2-live" aria-labelledby="live-h">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">The app itself</p><h2 id="live-h">Scan, rate, and it learns <strong>you</strong>.</h2><p class="lead">The phones below run the real app for a sample drinker. Pick any step to see it.</p></div>
+  </div>
+</section>
+
+<section class="feature dark" id="scan" data-feature data-duration="40" aria-labelledby="scan-h">
+  <div class="pin">
+    <div class="copy">
+      <p class="eyebrow">Your match</p>
+      <h2 id="scan-h"><span class="ln">Every bottle,</span> <span class="ln">matched to <strong>you</strong>.</span></h2>
+      <p class="lead">Point your camera at a label, a whole shop shelf or a wine list<sup class="pro" title="Included in Vinterest Pro" aria-label="Pro feature">$</sup>. Every match comes from your own ratings, not a crowd score. Then the bottle's story plays: about thirty seconds on who made it, how it will taste and why it suits you, ending on your rating.</p>
+      <ol class="steps">
+        <li data-at="0"><h3>Who made it, and when to drink it</h3><p>The producer and vintage, and where this bottle is in its life: young, at its best, or past it.</p></li>
+        <li data-at="0.1"><h3>Whether it's for you</h3><p>A match built from your WineDNA and your rating history, with one reason for and one against.</p></li>
+        <li data-at="0.2"><h3>How it will taste</h3><p>Body, tannins and acidity in everyday words, with what each one means, then the flavours to look for.</p></li>
+        <li data-at="0.3" data-anim-to="0.42" data-anim-ms="9000" data-anim-linear data-dwell="12"><h3>The grape and the region</h3><p>The main grape, sketched, then where it's from on the map and what the climate does to the wine.</p></li>
+        <li data-at="0.5"><h3>Something to say about it</h3><p>One line you can say at the table to sound clued-in.</p></li>
+        <li data-at="0.6" data-anim-to="0.79" data-anim-ms="4500" data-dwell="9"><h3>Then rate it</h3><p>The story ends on the dial. Turn it, or skip when you're only checking the match.</p></li>
+        <li data-at="0.8" data-anim-to="0.99" data-anim-ms="10000" data-anim-linear data-dwell="13"><h3>Save it, and go deeper</h3><p>It goes into My Wines and shapes your WineDNA. Add a few details, then see the full result or finish.</p></li>
+      </ol>
+    </div>
+    <div class="stage">
+      <div class="phone-slot"><div class="phone" role="img" aria-label="The scan story: the label and when to drink it, the match, how it will taste, the grape, the region, something to say, then the rating: the dial turning up to 92, Outstanding, the optional questions, and See the result and learn more, or Finish.">
+        <div class="phone-screen" aria-hidden="true" inert><div class="statusbar"><span>9:41</span><span class="sig"><i style="width:18px"></i><i style="width:24px"></i></span></div><div class="phone-app" data-demo="reveal"></div></div>
+        <span class="island"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature dark" id="winedna" data-feature data-duration="30" aria-labelledby="dna-h">
+  <div class="pin">
+    <div class="copy">
+      <p class="eyebrow">WineDNA</p>
+      <h2 id="dna-h">Your <strong>WineDNA</strong>, developed just for you.</h2>
+      <p class="lead">Your ratings add up to a profile nobody else has: the grapes, regions, styles and prices you love, and what to try next.</p>
+      <ol class="steps">
+        <li data-at="0"><h3>A profile for each kind of wine</h3><p>Reds, whites, rosé and sparkling each get their own read. This drinker's reds come out Classic &amp; Balanced, and the full profile in words is one tap away.</p></li>
+        <li data-at="0.125"><h3>What to buy next time</h3><p>Three rules written from your own ratings: reach for the grape or region that lifts them most, skip what holds them back, and try one new style.</p></li>
+        <li data-at="0.25"><h3>Your taste, visualized</h3><p>Where the wines you choose sit on each scale, from light to full, soft to grippy, with what each word means and how to notice it in the glass.</p></li>
+        <li data-at="0.375" data-dwell="9"><h3>Your sommelier script, in short</h3><p>A few lines for a sommelier or a shopkeeper, written from your history, so you can say what you want with confidence.</p></li>
+        <li data-at="0.5" data-dwell="10"><h3>And the long version</h3><p>One tap gives the fuller script for when there's time to talk: the styles, the regions, what to steer clear of and what you'd like to try.</p></li>
+        <li data-at="0.625" data-anim-to="0.79" data-anim-ms="13000" data-anim-linear data-dwell="15"><h3>What you'd buy again, and where to look next</h3><p>Your “house” wines, your sweet spot on price, then new styles picked from your WineDNA, so trying something new isn't a gamble.</p></li>
+        <li data-at="0.875"><h3>How well it knows you</h3><p>It re-predicts every rating you've given from your other bottles alone, and shows how close it got.</p></li>
+      </ol>
+    </div>
+    <div class="stage">
+      <div class="phone-slot"><div class="phone" role="img" aria-label="A tour of the WineDNA screen for reds: the profile, three rules for next time you're buying, your taste as pictures, the sommelier script short and long, your house wines, value, where to look next, and how well it knows you.">
+        <div class="phone-screen" aria-hidden="true" inert><div class="statusbar"><span>9:41</span><span class="sig"><i style="width:18px"></i><i style="width:24px"></i></span></div><div class="phone-app" data-demo="dna"></div></div>
+        <span class="island"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature dark flip" id="vinny" data-feature data-duration="14" aria-labelledby="vinny-h">
+  <div class="pin">
+    <div class="copy">
+      <p class="eyebrow">Ask Vinny</p>
+      <h2 id="vinny-h">A wine expert who <strong>knows you</strong>.</h2>
+      <p class="lead">In the shop, at the restaurant or browsing online, ask Vinny. He knows what you like and what you don't, so his answers come from your WineDNA, not from a list of bestsellers.</p>
+      <ol class="steps">
+        <li data-at="0" data-anim-to="0.35" data-anim-ms="4500"><h3>Ask Vinny anything</h3><p>"Steak tonight. What should I look for?" No wine vocabulary needed.</p></li>
+        <li data-at="0.36" data-anim-to="0.95" data-anim-ms="9000" data-anim-linear data-dwell="11"><h3>Answers from your WineDNA</h3><p>Vinny uses your best-rated bottles and your spend, answers in a few sentences you can use straight away, and links to a related quiz or Wine Skills guide.</p></li>
+      </ol>
+    </div>
+    <div class="stage">
+      <div class="phone-slot"><div class="phone" role="img" aria-label="Asking Vinny on the Home screen: the question 'Steak tonight. What should I look for?' and an answer that names the user's own Rioja bottles.">
+        <div class="phone-screen" aria-hidden="true" inert><div class="statusbar"><span>9:41</span><span class="sig"><i style="width:18px"></i><i style="width:24px"></i></span></div><div class="phone-app" data-demo="vinny"></div></div>
+        <span class="island"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature dark" id="learn" data-feature data-duration="26" aria-labelledby="learn-h">
+  <div class="pin">
+    <div class="copy">
+      <p class="eyebrow">Learn</p>
+      <h2 id="learn-h">Learn about <strong>why</strong> you like what you like.</h2>
+      <p class="lead">Quizzes on the wines you drink and articles written just for you, from your WineDNA and ratings: the grapes and regions behind your favourites and the ones worth trying next.</p>
+      <ol class="steps">
+        <li data-at="0" data-anim-to="0.25" data-anim-ms="8000" data-anim-linear data-dwell="10"><h3>Your next step, and Wine Basics</h3><p>One clear next step from what you've read, what you've scanned and where your gaps are, then Wine Basics for every wine type.</p></li>
+        <li data-at="0.5"><h3>Regions, grapes and skills</h3><p>Each region and grape you scan opens its own quiz. Skills cover tasting, ordering out, buying, pairing and hosting.</p></li>
+        <li data-at="0.75" data-dwell="15"><h3>Written for you</h3><p>Personalized articles, written from your WineDNA about the grapes and regions behind your favourites and the ones worth trying next.</p></li>
+      </ol>
+    </div>
+    <div class="stage">
+      <div class="phone-slot"><div class="phone" role="img" aria-label="A tour of the Learn tab: the next best thing to read, Wine Basics, quizzes, and a personalised article written from the user's WineDNA.">
+        <div class="phone-screen" aria-hidden="true" inert><div class="statusbar"><span>9:41</span><span class="sig"><i style="width:18px"></i><i style="width:24px"></i></span></div><div class="phone-app" data-demo="learn"></div></div>
+        <span class="island"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature dark flip" id="mastery" data-feature data-duration="32" aria-labelledby="mastery-h">
+  <div class="pin">
+    <div class="copy">
+      <p class="eyebrow">Mastery<sup class="pro" title="Included in Vinterest Pro" aria-label="Pro feature">$</sup></p>
+      <h2 id="mastery-h">How well-rounded is your <strong>wine knowledge</strong>?</h2>
+      <p class="lead">Mastery tracks what you actually know, across wine types, grapes, regions and your own palate. Reading and quizzes move your knowledge score, Blind Calls build your palate, and what you buy never counts.</p>
+      <ol class="steps">
+        <li data-at="0" data-dwell="11"><h3>Your whole picture</h3><p>One score and a hand-drawn shape that shows where you're strong and where you're thin. A dotted outline shows where you were a month ago, so you can watch it grow.</p></li>
+        <li data-at="0.25" data-anim-to="0.5" data-anim-ms="9000" data-anim-linear data-dwell="12"><h3>Grapes and regions</h3><p>Every grape is a berry on a sketched bunch that fills in as you study it. The map pins up as you learn a region and fades when your answers go stale. Tap either for its own page.</p></li>
+        <li data-at="0.75" data-dwell="11"><h3>Your palate, developing</h3><p>Play Blind Call on a bottle you're tasting and your guesses are checked against the label's profile. A tile for each trait shows how close you come, and any habit you have, like calling tannins grippier.</p></li>
+      </ol>
+    </div>
+    <div class="stage">
+      <div class="phone-slot"><div class="phone" role="img" aria-label="The Mastery screen: an overall knowledge score and a radar shape, progress for each grape, a map of wine regions, and a palate score from Blind Calls.">
+        <div class="phone-screen" aria-hidden="true" inert><div class="statusbar"><span>9:41</span><span class="sig"><i style="width:18px"></i><i style="width:24px"></i></span></div><div class="phone-app" data-demo="mastery"></div></div>
+        <span class="island"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="plain dark why" id="why" aria-labelledby="better-h">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Why it's different</p><h2 id="better-h">Built around <strong>your</strong> taste, not the crowd's.</h2></div>
+    <div class="why-grid">
+      <div class="why-card"><h3>Your taste, not everyone's</h3><p>No star averages and no critic scores. Every match is the chance that you would enjoy this bottle, worked out from the wines you've rated.</p></div>
+      <div class="why-card"><h3>Here to teach, not to sell</h3><p>Vinterest doesn't sell wine. It helps you understand why you like what you like and pick the right bottle wherever you buy. Shop links never change a match.</p></div>
+      <div class="why-card"><h3>Sharper with every bottle</h3><p>Each rating teaches it more about you. It checks itself too: it re-predicts your past ratings and shows you how close it got.</p></div>
+    </div>
+    <!-- Vinterest beside Vivino, by name, in tabs. Every line about Vivino is a fact that can be checked (docs/site-setup.md, "Comparing by name"),
+         and what it lacks is never claimed: the last two tabs say what more Vinterest does. Its side is drawn, never a screenshot of its app;
+         ours is the app's own screens, whole (npm run site:shots). Without JavaScript every tab's panel shows, one after another. -->
+    <div class="vs" id="vs" aria-labelledby="vs-h">
+      <h3 id="vs-h">Vinterest and Vivino, side by side</h3>
+      <div class="vs-tabs" role="tablist" aria-label="What to compare">
+        <button type="button" role="tab" id="vs-t-match" aria-controls="vs-p-match" aria-selected="true">Your match</button>
+        <button type="button" role="tab" id="vs-t-taste" aria-controls="vs-p-taste" aria-selected="false" tabindex="-1">Your taste</button>
+        <button type="button" role="tab" id="vs-t-teach" aria-controls="vs-p-teach" aria-selected="false" tabindex="-1">Teach, not sell</button>
+        <button type="button" role="tab" id="vs-t-learn" aria-controls="vs-p-learn" aria-selected="false" tabindex="-1">Quizzes and Mastery</button>
+        <button type="button" role="tab" id="vs-t-palate" aria-controls="vs-p-palate" aria-selected="false" tabindex="-1">Blind Call</button>
+      </div>
+      <div class="vs-panel" role="tabpanel" id="vs-p-match" aria-labelledby="vs-t-match">
+        <h4 class="vs-ptitle">Your match</h4>
+        <div class="vs-side them"><p class="vs-brand">Vivino</p><div class="vs-art" aria-hidden="true"><b class="big">4.2</b><span class="stars">★★★★<i>★</i></span><small>12,481 ratings</small></div><p class="vs-line">A star rating, averaged from everyone who has rated the bottle.</p></div>
+        <div class="vs-side us"><p class="vs-brand"><img src="/logo.png" alt="Vinterest" width="115" height="24"/></p><p class="vs-line">A match: how likely <em>you</em> are to enjoy it, worked out from your ratings alone. There's no crowd rating anywhere in the app, and it shows its working.</p><div class="vs-phones"><figure class="vs-ph" data-vs="vsmatch" data-loop="11"><div class="vs-frame"><img src="/shots/match.jpg" alt="Vinterest's match for a bottle: 72%, a good bet, with one reason for and one against." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Your match, with a reason for and against</figcaption></figure><figure class="vs-ph" data-vs="vsdeck" data-loop="34"><div class="vs-frame"><img src="/shots/why.jpg" alt="The nine cards behind a scan, turning one at a time: the match in full, the house, the year, how it's made, the region, at the table, while you taste, what's next and the rating." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>How it got there, card by card</figcaption></figure><figure class="vs-ph"><div class="vs-frame"><img src="/shots/knows.jpg" alt="WineDNA showing how often the match landed within three points of the rating given, and the bottles that surprised it." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>How close its past matches were</figcaption></figure></div></div>
+      </div>
+      <div class="vs-panel" role="tabpanel" id="vs-p-taste" aria-labelledby="vs-t-taste">
+        <h4 class="vs-ptitle">Your taste</h4>
+        <div class="vs-side them"><p class="vs-brand">Vivino</p><div class="vs-art talk" aria-hidden="true"><span>“Great with steak” ★★★★</span><span>“Too oaky for me” ★★</span><span>“Smooth, easy” ★★★★★</span></div><p class="vs-line">Reviews and tasting notes from its community of drinkers.</p></div>
+        <div class="vs-side us"><p class="vs-brand"><img src="/logo.png" alt="Vinterest" width="115" height="24"/></p><p class="vs-line">Yours. WineDNA is built from your ratings and nobody else's: what to reach for, your style in everyday words, and a script to read to a sommelier.</p><div class="vs-phones"><figure class="vs-ph" data-vs="vsrules" data-loop="10"><div class="vs-frame"><img src="/shots/rules.jpg" alt="WineDNA from its top: the drinker's reds, then the rules for the next purchase: reach for Tempranillo, try Mencía, each with the ratings behind it." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>What to buy next time</figcaption></figure><figure class="vs-ph" data-vs="vsportrait" data-loop="48"><div class="vs-frame"><img src="/shots/portrait.jpg" alt="WineDNA's portrait: the body, tannins and acidity of the wines one drinker chooses, each in everyday words." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Your style, explained</figcaption></figure><figure class="vs-ph" data-vs="vsscript" data-loop="14"><div class="vs-frame"><img src="/shots/script.jpg" alt="A sommelier script written from one drinker's history, ready to copy, above the reasons behind their ratings." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Your sommelier script, short or long</figcaption></figure></div></div>
+      </div>
+      <div class="vs-panel" role="tabpanel" id="vs-p-teach" aria-labelledby="vs-t-teach">
+        <h4 class="vs-ptitle">Teach, not sell</h4>
+        <div class="vs-side them"><p class="vs-brand">Vivino</p><div class="vs-art shop" aria-hidden="true"><i class="bottle"></i><b>£18.99</b><span class="buy">Add to basket</span></div><p class="vs-line">A marketplace. It sells wine through its app and website.</p></div>
+        <div class="vs-side us"><p class="vs-brand"><img src="/logo.png" alt="Vinterest" width="115" height="24"/></p><p class="vs-line">Sells no wine. It teaches you the wines you drink, and answers your questions from your own bottles. Shop links never change a match.</p><div class="vs-phones"><figure class="vs-ph" data-vs="vshub" data-loop="38"><div class="vs-frame"><img src="/shots/hub.jpg" alt="The Learn tab: the next thing to read, a Rioja quiz, and articles written from the drinker's own bottles." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Lessons on what you drink</figcaption></figure><figure class="vs-ph" data-vs="vsarticle" data-loop="31"><div class="vs-frame"><img src="/shots/article.jpg" alt="An article written for one drinker, From Rioja to Rhône Valley, because of a bottle they rated 91." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Articles written for you</figcaption></figure><figure class="vs-ph" data-vs="vinny" data-loop="13"><div class="vs-frame"><img src="/shots/vinny.jpg" alt="Vinny answering what to look for with steak tonight, from the drinker's own track record with Rioja." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Vinny, who knows your taste</figcaption></figure></div></div>
+      </div>
+      <div class="vs-panel" role="tabpanel" id="vs-p-learn" aria-labelledby="vs-t-learn">
+        <h4 class="vs-ptitle">Quizzes and Mastery</h4>
+        <div class="vs-side more"><p class="vs-brand">More in Vinterest</p><h4>Know why you like what you like.</h4><ul><li>Every bottle you scan opens a quiz on its grape and its region.</li><li>Mastery maps what you know across wine types, regions, grapes and skills, and shows it growing.</li><li>Answers fade if you leave them, so it brings back what you're about to forget.</li></ul></div>
+        <div class="vs-side us"><p class="vs-brand"><img src="/logo.png" alt="Vinterest" width="115" height="24"/></p><p class="vs-line">Short quizzes on the wines you drink, and a map of everything you've learned.</p><div class="vs-phones"><figure class="vs-ph" data-vs="vsquiz" data-loop="46"><div class="vs-frame"><img src="/shots/quiz.jpg" alt="A Rhône Valley quiz question with four answers to choose from." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>A quiz for every region you scan</figcaption></figure><figure class="vs-ph" data-vs="vsshape" data-loop="17"><div class="vs-frame"><img src="/shots/mastery.jpg" alt="Mastery: a chart of what the drinker knows across wine types, regions and skills, then their grapes drawn as bunches that colour in as each is studied." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>What you know, as a shape and by grape</figcaption></figure><figure class="vs-ph" data-vs="vsmap" data-loop="17"><div class="vs-frame"><img src="/shots/map.jpg" alt="Mastery's wine map, a pin for every region the drinker has opened, then their palate: a ring each for body, acidity, tannins and texture." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Your wine map and your palate</figcaption></figure></div></div>
+      </div>
+      <div class="vs-panel" role="tabpanel" id="vs-p-palate" aria-labelledby="vs-t-palate">
+        <h4 class="vs-ptitle">Blind Call</h4>
+        <div class="vs-side more"><p class="vs-brand">More in Vinterest</p><h4>Train your palate, not only your memory.</h4><ul><li>Blind Call: guess a wine's body, acidity and tannins before you look, then see how close you were.</li><li>Your palate is scored trait by trait, with the habits your guesses lean to.</li><li>Every trait comes with what it means and how to notice it. No wine vocabulary assumed.</li></ul></div>
+        <div class="vs-side us"><p class="vs-brand"><img src="/logo.png" alt="Vinterest" width="115" height="24"/></p><p class="vs-line">Taste first, then check yourself against the label.</p><div class="vs-phones"><figure class="vs-ph" data-vs="vsblind" data-loop="17"><div class="vs-frame"><img src="/shots/blind.jpg" alt="A Blind Call: body, acidity and tannins slid to a guess, locked in, and the result against the label's profile." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Call it blind, then see your result</figcaption></figure><figure class="vs-ph" data-vs="vspalate" data-loop="34"><div class="vs-frame"><img src="/shots/palate.jpg" alt="Mastery's palate, a ring each for body, acidity, tannins and texture, and the page behind each: what the trait is, how to notice it, and every Blind Call on it." width="342" height="738" loading="lazy" decoding="async"/></div><figcaption>Your palate, trait by trait</figcaption></figure></div></div>
+      </div>
+      <p class="vs-note">Vivino is a trademark of Vivino ApS, which has no connection with Vinterest. The pictures on its side are our own illustrations, not screenshots of its app. Compared in November 2026.</p>
+    </div>
+  </div>
+</section>
+
+<section class="plain dark plans" id="plans" aria-labelledby="plans-h">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Free and Pro</p><h2 id="plans-h">Start free. Go <strong>Pro</strong> when you want more.</h2></div>
+    <table>
+      <thead><tr><td></td><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Your match, WineDNA, Vinny and articles written for you</th><td data-l="Free">Yes</td><td data-l="Pro">Yes</td></tr>
+        <tr><th scope="row">Label scans</th><td data-l="Free">10 a month</td><td data-l="Pro">Every bottle you open</td></tr>
+        <tr><th scope="row">Shop shelf scans</th><td data-l="Free">2 a month</td><td data-l="Pro">Any shelf, all month</td></tr>
+        <tr><th scope="row">Restaurant wine list scans</th><td data-l="Free" class="no">Not included</td><td data-l="Pro">Yes</td></tr>
+        <tr><th scope="row">Your cellar, and what to open with dinner</th><td data-l="Free">3 wines, as many bottles of each as you like</td><td data-l="Pro">Every bottle at home</td></tr>
+        <tr><th scope="row">PodGlass</th><td data-l="Free">A sample episode</td><td data-l="Pro">Yours, every week</td></tr>
+        <tr><th scope="row">Grapes and regions to study</th><td data-l="Free">5 of each</td><td data-l="Pro">Every one you meet</td></tr>
+        <tr><th scope="row">Country courses</th><td data-l="Free">The first chapter of all 12</td><td data-l="Pro">Every chapter</td></tr>
+        <tr><th scope="row">Exams and certificates</th><td data-l="Free" class="no">Not included</td><td data-l="Pro">Yes</td></tr>
+        <tr><th scope="row">Your Mastery map</th><td data-l="Free">Your overall figure</td><td data-l="Pro">All of it</td></tr>
+        <tr><th scope="row">Monthly taste report</th><td data-l="Free">Your month in figures</td><td data-l="Pro">And what it did to your taste</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Pro is a subscription bought in the app, where you'll see the price in your own currency. Cancel any time. Fair use limits apply to scanning.</p>
+  </div>
+</section>
+
+<section class="plain dark" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Questions</p><h2 id="faq-h" data-live-text="Before you download">Before you sign up</h2></div>
+    <div class="faq">
+      <details><summary>What's new in Vinterest 2.0?</summary><p>A whole new look, in shades taken from the wines you choose. Plus your cellar, PodGlass, country courses for 12 wine countries, 860 new Wine Basics questions, your month in wine, and matching that gives a wine the same match whether you scan its label, a shelf or a wine list.</p></details>
+      <details><summary>How is it different from other wine apps?</summary><p>Ratings apps show what the crowd thinks of a bottle, and shopping apps want to sell you one. Vinterest learns your taste from the bottles you scan and rate, tells you how likely you are to enjoy the next one, and teaches you why. It doesn't sell wine, and links to partner shops never change a match or the order of a list.</p></details>
+      <details><summary>Is it free?</summary><p>You can start for free, with 10 label scans and 2 shelf scans a month. Your match, WineDNA, Vinny, articles written for you and a cellar for three wines are all in the free plan. Vinterest Pro holds every bottle in your cellar and adds whole wine lists, a weekly PodGlass, country courses, exams, the Mastery map and a monthly taste report.</p></details>
+      <details><summary>Can it scan a whole shelf?</summary><p>Yes. In a shop, take one photo of the shelf, or pick one from your gallery, and every bottle it can read comes back matched to your taste, best first, with your best match on the shelf marked. Bottles it couldn't read are counted, so you know to move closer.</p></details>
+      <details><summary>Do I need an account?</summary><p>No. Your wines and ratings live on your phone. An account is optional: it backs up your wines, moves them to a new phone, and is where Vinterest Pro lives if you subscribe. You can also save a backup file and restore it on a new phone.</p></details>
+      <details><summary>Do you store my label photos?</summary><p>No. The photo is only used to read the label, then it's discarded. Vinterest doesn't keep the image, and no photo is saved with your wines.</p></details>
+      <details><summary>Where can I use it?</summary><p>On iPhone, iPad and Android: get it from the App Store or Google Play. <a href="/get">vinterest.app/get</a> takes you to the right one for your phone.</p></details>
+      <details><summary>How does the match work?</summary><p>It predicts the rating you'd give a wine from the wines you've already rated, weighting the ones most like it: same grape, region, producer and style. The percentage is how sure it is that you'd enjoy it, so 90% means it's 90% sure. Under three rated wines of a type it says it's too early to call, rather than guess.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="dark beta" id="beta" aria-labelledby="beta-h">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow" data-live-text="Download">Beta</p>
+      <h2 id="beta-h" data-live-html="Scan your first <strong>bottle</strong> tonight.">Get in early, and help <strong>shape</strong> it.</h2>
+      <p class="lead" data-live-text="Free to start on iPhone and Android. It starts learning your taste with your first bottle.">Tell us who you are and we'll invite you when your spot opens. We'll only email you about the beta.</p>
+    </div>
+    <div>
+      <div class="form stores" id="stores" hidden>
+        <h3>Get Vinterest</h3>
+        <p>Free to start. Your wines stay on your phone.</p>
+        <div class="store-row">
+          <a class="%%IOS_BADGE_CLASS%%" id="store-ios" href="#" rel="noopener">%%IOS_BADGE%%</a>
+          <a class="%%ANDROID_BADGE_CLASS%%" id="store-android" href="#" rel="noopener">%%ANDROID_BADGE%%</a>
+        </div>
+      </div>
+      <form class="form" id="beta-form" novalidate>
+        <div class="fail" id="beta-fail" role="alert" hidden></div>
+        <div class="row">
+          <div class="field"><label for="b-first">First name</label><input id="b-first" name="first_name" autocomplete="given-name" required maxlength="80"/><span class="err" data-for="first_name"></span></div>
+          <div class="field"><label for="b-last">Last name</label><input id="b-last" name="last_name" autocomplete="family-name" required maxlength="80"/><span class="err" data-for="last_name"></span></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="b-country">Country</label><select id="b-country" name="country" autocomplete="country" required><option value="">Select your country</option></select><span class="err" data-for="country"></span></div>
+          <div class="field"><label for="b-platform">Your phone</label><select id="b-platform" name="platform" required><option value="">iPhone or Android?</option><option value="ios">iPhone (iOS)</option><option value="android">Android</option></select><span class="err" data-for="platform"></span></div>
+        </div>
+        <div class="field"><label for="b-email">Email address</label><input id="b-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" aria-describedby="b-email-hint"/><span class="hint" id="b-email-hint">Use the email of your Apple ID (iPhone) or your Google Play account (Android). That's where your invite to test the app is sent.</span><span class="err" data-for="email"></span></div>
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"/></label></div>
+        <button class="btn primary" type="submit" id="beta-go">Join the beta</button>
+        <p class="fine">We use your name, country, phone type and email to invite you to the beta and to contact you about it. Nothing else, and never sold. See the <a href="/privacy/">privacy notice</a>.</p>
+      </form>
+      <div class="form thanks" id="beta-thanks" tabindex="-1" hidden>
+        <div class="tick"><svg width="30" height="30" viewBox="0 0 20 20"><polyline class="tick-line" pathLength="1" points="3.5,10 7.5,14.5 16.5,5" stroke="#1E7B4B" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>You're on the list.</h3>
+        <p>Thanks, <span id="thanks-name"></span>. We'll email you when your spot opens.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="/" aria-label="Vinterest home"><img src="/logo.png" alt="Vinterest" width="105" height="22"/></a>
+    <nav aria-label="Footer"><a href="https://vinterest.team">Vinterest Teams</a><a href="https://vinterest.agency">Vinterest Agency</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:hello@vinterest.app">hello@vinterest.app</a></nav>
+    <span>&copy; Vinterest</span>
+  </div>
+</footer>
+
+<noscript><style>.phone-app:empty::after{animation:none}</style></noscript>
+<script src="/site.js?v=%%JS_V%%" defer></script>
+<script src="/v2.js?v=%%V2_JS_V%%" defer></script>
+%%ANALYTICS%%
+</body>
+</html>

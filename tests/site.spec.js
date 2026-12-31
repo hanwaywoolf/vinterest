@@ -1131,3 +1131,76 @@ test.describe('The Santa tracker (/santa/)', () => {
     await expect(page.locator('#top a')).toHaveAttribute('href', '/get');
   });
 });
+
+// The redesign for Vinterest 2.0, built beside the live page (site/v2.html, served at /v2/) until Carey says to swap them.
+test.describe('the 2.0 page (/v2/)', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });
+
+  test('renders with no errors, keeps the page\'s argument, and is kept out of search', async ({ page }) => {
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+    await page.goto(BASE + '/v2/?speed=8');
+    await expect(page.locator('h1')).toHaveText('The wine app built just for you.');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    // Every screen in a phone is a real picture that loaded, in the hero's row and the two sections under it.
+    for (const sel of ['#v2-row img', '#v2-wipe img', '#v2-feat img']) {
+      const imgs = page.locator(sel);
+      for (let i = 0; i < await imgs.count(); i++) {
+        await imgs.nth(i).scrollIntoViewIfNeeded();
+        await expect.poll(() => imgs.nth(i).evaluate((im) => im.complete && im.naturalWidth)).toBeGreaterThan(300);
+      }
+    }
+    // The live demos still run here: the scan story is the app's own.
+    await show(page, 'scan');
+    await expect(page.locator('#scan .phone-app')).toContainText('Crozes-Hermitage', { timeout: 25000 });
+    const sitemap = await (await page.request.get(BASE + '/sitemap.xml')).text();
+    expect(sitemap).not.toContain('/v2');
+    expect(errors).toEqual([]);
+  });
+
+  test('Home wipes between before and now, by the slider or the keyboard', async ({ page }) => {
+    await page.goto(BASE + '/v2/?speed=8');
+    const range = page.locator('#v2-wipe input');
+    await range.scrollIntoViewIfNeeded();
+    await range.focus();
+    await page.keyboard.press('Home');
+    await expect.poll(() => page.locator('#v2-wipe').evaluate((el) => el.style.getPropertyValue('--x'))).toBe('0%');
+    await page.keyboard.press('End');
+    await expect.poll(() => page.locator('#v2-wipe').evaluate((el) => el.style.getPropertyValue('--x'))).toBe('100%');
+    await expect(range).toHaveAttribute('aria-valuetext', '0% now');
+  });
+
+  test('New in 2.0 opens one thing at a time, on its own screens, with the app\'s own limits', async ({ page }) => {
+    await page.goto(BASE + '/v2/?speed=8');
+    const items = page.locator('#v2-feat .v2-item');
+    await expect(items).toHaveCount(6);
+    await items.nth(2).locator('button').click();
+    await expect(items.nth(2).locator('button')).toHaveAttribute('aria-expanded', 'true');
+    await expect(items.nth(0).locator('button')).toHaveAttribute('aria-expanded', 'false');
+    await expect(items.nth(0).locator('.v2-panel')).toBeHidden();
+    await expect(page.locator('#v2-feat img.on')).toHaveAttribute('data-f', '2');
+    // A picked item stays: nothing moves on by itself once someone has chosen.
+    await page.waitForTimeout(1500);
+    await expect(items.nth(2)).toHaveClass(/on/);
+    const text = await page.locator('#v2-feat').textContent(); // closed items too
+    for (const said of ['Free for 3 wines', 'A sample episode for everyone', 'The first chapter of all 12 is free', 'Wine list scans are Pro', 'All free']) expect(text).toContain(said);
+    // The page never prices Pro, and never claims to be the first or the best.
+    const all = text + await page.locator('.v2-hero').textContent() + await page.locator('#look').textContent() + await page.locator('#plans').textContent();
+    expect(all).not.toMatch(/[£$€]\s?\d+\.\d\d|\bthe (first|best) wine app\b/i);
+  });
+
+  test('on a phone nothing spills sideways', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
+    await page.goto(BASE + '/v2/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    for (const sel of ['#v2-row .v2-ph:nth-child(3)', '#v2-wipe', '#v2-feat .v2-ph']) {
+      const box = await page.locator(sel).boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(375);
+    }
+    await ctx.close();
+  });
+});
