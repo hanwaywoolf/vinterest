@@ -1,6 +1,7 @@
 /* The 2.0 page's own behaviour (site/v2.html), beside site.js, which still runs the live demos, the comparison tabs
    and the download buttons. Three things: the hero's phones turn as the page scrolls, Home wipes between before and
-   now, and New in 2.0 steps through its six things until someone picks one. Reduced motion: nothing moves by itself. */
+   now, and New in 2.0 opens one of its six things at a time, the open one's screens crossfading. The strips of screens move
+   by their arrows, a swipe or the keyboard. Reduced motion: nothing moves by itself. */
 (function () {
   'use strict';
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,7 +61,7 @@
   var feat = document.getElementById('v2-feat');
   if (feat) {
     var items = [].slice.call(feat.querySelectorAll('.v2-item')), imgs = [].slice.call(feat.querySelectorAll('.v2-body img'));
-    var cur = 0, shot = 0, auto = !reduced, seen = false, timer = null;
+    var cur = 0, shot = 0, auto = false, seen = false, timer = null; // nothing moves on to another item by itself: only the open item's screens turn
     var shotsOf = function (f) { return imgs.filter(function (im) { return im.getAttribute('data-f') === String(f); }); };
     var show = function () {
       var mine = shotsOf(cur);
@@ -92,4 +93,19 @@
       else seen = true;
     }
   }
+
+  // The strips of screens: the arrows move one phone along, and go dim at either end.
+  [].forEach.call(document.querySelectorAll('.v2-strip'), function (sec) {
+    var film = sec.querySelector('.v2-film'), btns = [].slice.call(sec.querySelectorAll('.v2-arrows button'));
+    if (!film || !btns.length) return;
+    var stepBy = function () { var f = film.querySelector('.v2-ph'); return f ? f.getBoundingClientRect().width + parseFloat(getComputedStyle(film).columnGap || 0) : 300; };
+    var ends = function () {
+      btns[0].disabled = film.scrollLeft < 4;
+      btns[1].disabled = film.scrollLeft > film.scrollWidth - film.clientWidth - 4;
+    };
+    btns.forEach(function (b) { b.addEventListener('click', function () { film.scrollBy({ left: stepBy() * +b.getAttribute('data-dir'), behavior: reduced ? 'auto' : 'smooth' }); }); });
+    film.addEventListener('scroll', ends, { passive: true });
+    window.addEventListener('resize', ends);
+    ends();
+  });
 })();

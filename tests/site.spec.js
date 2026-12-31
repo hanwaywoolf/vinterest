@@ -1143,17 +1143,23 @@ test.describe('the 2.0 page (/v2/)', () => {
     await page.goto(BASE + '/v2/?speed=8');
     await expect(page.locator('h1')).toHaveText('The wine app built just for you.');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-    // Every screen in a phone is a real picture that loaded, in the hero's row and the two sections under it.
-    for (const sel of ['#v2-row img', '#v2-wipe img', '#v2-feat img']) {
+    // Every screen in a phone is a real picture that loaded: the hero's row, the steps, the wipe, New in 2.0 and both strips.
+    for (const sel of ['#v2-row img', '#how img', '#v2-wipe img', '#v2-feat img', '#taste img', '#learn img']) {
       const imgs = page.locator(sel);
       for (let i = 0; i < await imgs.count(); i++) {
         await imgs.nth(i).scrollIntoViewIfNeeded();
         await expect.poll(() => imgs.nth(i).evaluate((im) => im.complete && im.naturalWidth)).toBeGreaterThan(300);
       }
     }
-    // The live demos still run here: the scan story is the app's own.
-    await show(page, 'scan');
-    await expect(page.locator('#scan .phone-app')).toContainText('Crozes-Hermitage', { timeout: 25000 });
+    // The page is pictures of the app, so it never fetches the demo bundle the live page plays.
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /demo\.js/.test(r.name)))).toBe(false);
+    // Every picture says what it shows, and headings never skip a level.
+    expect(await page.locator('main img:not([alt])').count()).toBe(0);
+    expect(await page.locator('#how img[alt=""], #taste img[alt=""], #learn img[alt=""]').count()).toBe(0);
+    const levels = await page.locator('h1, h2, h3').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => +e.tagName[1]));
+    levels.forEach((l, i) => { if (i) expect(l - levels[i - 1]).toBeLessThanOrEqual(1); });
     const sitemap = await (await page.request.get(BASE + '/sitemap.xml')).text();
     expect(sitemap).not.toContain('/v2');
     expect(errors).toEqual([]);
@@ -1171,6 +1177,27 @@ test.describe('the 2.0 page (/v2/)', () => {
     await expect(range).toHaveAttribute('aria-valuetext', '0% now');
   });
 
+  test('a strip of screens moves by its arrows, which go dim at either end', async ({ page }) => {
+    await page.goto(BASE + '/v2/?speed=8');
+    const film = page.locator('#taste .v2-film'), prev = page.locator('#taste .v2-arrows button').first(), next = page.locator('#taste .v2-arrows button').last();
+    await film.scrollIntoViewIfNeeded();
+    await expect(prev).toBeDisabled();
+    await next.click();
+    await expect.poll(() => film.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
+    await expect(prev).toBeEnabled();
+    // Each phone's caption sits under it, never over the screen.
+    const fig = page.locator('#taste .v2-ph').first();
+    const body = await fig.locator('.v2-body').boundingBox(), cap = await fig.locator('figcaption').boundingBox();
+    expect(cap.y).toBeGreaterThanOrEqual(body.y + body.height);
+  });
+
+  test('says nothing about Vivino that can\'t be checked, and claims nothing it lacks', async ({ page }) => {
+    await page.goto(BASE + '/v2/');
+    const text = await page.locator('#why').textContent();
+    expect(text).toContain('Vivino is a trademark of Vivino ApS');
+    expect(text).not.toMatch(/only in Vinterest|Vivino (doesn't|does not|can't|cannot|lacks|has no)|unlike Vivino/i);
+  });
+
   test('New in 2.0 opens one thing at a time, on its own screens, with the app\'s own limits', async ({ page }) => {
     await page.goto(BASE + '/v2/?speed=8');
     const items = page.locator('#v2-feat .v2-item');
@@ -1186,7 +1213,7 @@ test.describe('the 2.0 page (/v2/)', () => {
     const text = await page.locator('#v2-feat').textContent(); // closed items too
     for (const said of ['Free for 3 wines', 'A sample episode for everyone', 'The first chapter of all 12 is free', 'Wine list scans are Pro', 'All free']) expect(text).toContain(said);
     // The page never prices Pro, and never claims to be the first or the best.
-    const all = text + await page.locator('.v2-hero').textContent() + await page.locator('#look').textContent() + await page.locator('#plans').textContent();
+    const all = text + await page.locator('.v2-hero').textContent() + await page.locator('#how').textContent() + await page.locator('#look').textContent() + await page.locator('#taste').textContent() + await page.locator('#learn').textContent() + await page.locator('#plans').textContent();
     expect(all).not.toMatch(/[£$€]\s?\d+\.\d\d|\bthe (first|best) wine app\b/i);
   });
 
@@ -1196,8 +1223,8 @@ test.describe('the 2.0 page (/v2/)', () => {
     await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
     await page.goto(BASE + '/v2/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    for (const sel of ['#v2-row .v2-ph:nth-child(3)', '#v2-wipe', '#v2-feat .v2-ph']) {
-      const box = await page.locator(sel).boundingBox();
+    for (const sel of ['#v2-row .v2-ph:nth-child(3)', '#how .v2-ph', '#v2-wipe', '#v2-feat .v2-ph', '#compare']) {
+      const box = await page.locator(sel).first().boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(375);
     }
