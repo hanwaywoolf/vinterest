@@ -41,6 +41,7 @@
       var io = new IntersectionObserver(function (es) {
         if (!es[0].isIntersecting) return;
         io.disconnect();
+        if (touched) return; // already moved by hand: leave it where they put it
         var t0 = null, ms = 2200 / speed;
         var step = function (now) {
           if (touched) return;
