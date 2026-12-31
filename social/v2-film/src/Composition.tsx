@@ -1,4 +1,4 @@
-// The Vinterest 2.0 announcement film: 20 seconds, 1080 x 1920, silent.
+// The Vinterest 2.0 announcement film: about 27 seconds, 1080 x 1920, silent.
 // The old look (black with one dull crimson glow) under "Vinterest 2.0", then the phone arrives showing Home as it
 // was and a bright edge wipes it to Home as it is, the colours of the drinker's own wines flooding the frame with it.
 // Five highlights then pass through the phone as a row turning in space, and it ends on where to get it.
@@ -34,16 +34,16 @@ const spring = Easing.spring({ damping: 16, mass: 0.9 });
 // The film's beats, in frames.
 const LOOK = 72; // the phone arrives
 const WIPE = 138; // the old Home is wiped away
-const STEP = 48; // a highlight
+const STEP = 90; // a highlight: three seconds, long enough to read its screen
 const FIRST = 222; // the first highlight
 const END = FIRST + STEP * 5; // the end card
-const TOTAL = 600;
+const TOTAL = END + 126;
 
-const PARTS = [
+const PARTS: { kick: string; h: string[]; sub: string; shot: string; then?: string }[] = [
   { kick: "Redesigned", h: ["A whole", "new look."], sub: "In colours taken from the wines you choose.", shot: "home-after" },
-  { kick: "New", h: ["Your", "cellar."], sub: "Know which bottle to open tonight.", shot: "cellar-1" },
+  { kick: "New", h: ["Your", "cellar."], sub: "Know which bottle to open tonight.", shot: "cellar-1", then: "cellar-2" },
   { kick: "New", h: ["PodGlass."], sub: "A weekly episode about your own wines.", shot: "pod-1" },
-  { kick: "New", h: ["Country", "courses."], sub: "Twelve wine countries, a region at a time.", shot: "course-1" },
+  { kick: "New", h: ["Country", "courses."], sub: "Twelve wine countries, a region at a time.", shot: "course-1", then: "course-2" },
   { kick: "Improved", h: ["Better", "matching."], sub: "One wine, one match. Label, shelf or list.", shot: "match-1" },
   { kick: "New", h: ["860 new", "questions."], sub: "Five levels in every Wine Basics topic.", shot: "quiz-1" },
 ];
@@ -269,7 +269,10 @@ const Phones: React.FC = () => {
                   />
                 </>
               ) : (
-                <Shot name={part.shot} style={{ translate: `0px ${interpolate(local, [0, STEP + 20], [0, -46], clamp)}px` }} />
+                <>
+                  <Shot name={part.shot} style={{ translate: `0px ${interpolate(local, [0, STEP + 20], [0, -18], clamp)}px` }} />
+                  {part.then ? <Shot name={part.then} style={{ opacity: interpolate(local, [STEP * 0.5, STEP * 0.5 + 12], [0, 1], clamp) }} /> : null}
+                </>
               )}
             </Phone>
           </div>
@@ -322,7 +325,7 @@ const Words: React.FC = () => {
           >
             <div style={{ fontSize: 118, lineHeight: 0.98, fontWeight: 200, letterSpacing: "-0.04em" }}>
               {part.h.map((line, li) => (
-                <div key={li} style={{ overflow: "hidden", paddingBottom: 10, marginBottom: -10 }}>
+                <div key={li} style={{ overflow: "hidden", paddingBottom: 40, marginBottom: -40 }}>
                   {line.split(" ").map((word) => {
                     const j = n++;
                     return (
