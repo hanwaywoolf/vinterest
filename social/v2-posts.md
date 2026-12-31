@@ -24,7 +24,7 @@ differently in the US and UK, never says "score" for a rating, and never suggest
 
     Your wine app just changed, and it changed to match you.
 
-    Vinterest 2.0 is out today. Every screen is redrawn in shades taken from the wines you choose, so no two people's app looks the same.
+    Vinterest 2.0 is out. Every screen is redrawn in shades taken from the wines you choose, so no two people's app looks the same.
 
     What else is new:
 
