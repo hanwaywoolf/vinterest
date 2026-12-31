@@ -26,6 +26,8 @@ try {
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 50, topMax: 50 } });
   await page.addInitScript((wines) => {
     window.VINTEREST_WHATSNEW = 'off'; window.VINTEREST_HELLO = 'off'; window.VINTEREST_MOTION = 'off'; window.VINTEREST_REVEAL = 'off';
+    // No scroll bar down the picture's edge.
+    document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*::-webkit-scrollbar{display:none}*{scrollbar-width:none}'; document.head.appendChild(st); });
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.clear();
     const stamp = Date.now();
