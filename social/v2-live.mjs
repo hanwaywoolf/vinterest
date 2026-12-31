@@ -22,6 +22,8 @@ const W = 393, H = 852, INSET = { top: 59, bottom: 34 }, BEZEL = 13, RADIUS = 55
 const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
 const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PX = Math.floor((FW - BW) / 2), PTOP = Math.floor((FH - BH) / 2);
 // V2_ONLY=questions makes the post about the new questions alone (video/vinterest-2.0-questions.mp4).
+// V2_ONLY=hook is the announcement cut to the short-video rules: the hook in the first second, no title card,
+// quick cards, about 30 seconds (video/vinterest-2.0-hook.mp4).
 const ONLY = process.env.V2_ONLY || '';
 const OUT = path.join(ROOT, `video/vinterest-2.0-${ONLY || 'live'}.mp4`);
 // How many questions 2.0 adds to Wine Basics, counted from the bank itself so the words can't drift from it.
@@ -77,13 +79,16 @@ try {
     #old.gone{clip-path:inset(0 100% 0 0)}
     #old:after{content:"";position:absolute;inset:0;background:rgba(5,4,5,.58);transition:opacity .35s}
     #old.clear:after{opacity:0}
-    #oldw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:200;letter-spacing:-1.5px;transition:opacity .3s}
+    #old.hk:after{background:rgba(5,4,5,.86)}
+    #oldw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 30px;font-size:54px;font-weight:200;letter-spacing:-1.5px;transition:opacity .3s}
+    #oldw.hook{font-size:42px;line-height:1.05;letter-spacing:-1.4px;font-weight:300;z-index:2}#oldw small{display:block;font-size:13px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
     #oldw.off{opacity:0}
     #edge{pointer-events:none;position:absolute;top:0;bottom:0;right:-3px;width:3px;background:#fff;box-shadow:0 0 22px 5px rgba(255,255,255,.8);opacity:0;transition:right 1.1s cubic-bezier(.65,0,.2,1)}
     #edge.go{right:100%;opacity:1}#edge.done{opacity:0;transition:opacity .2s}
     #dot{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.34);box-shadow:0 0 0 1.5px rgba(255,255,255,.75);opacity:0;pointer-events:none;z-index:99999}
     #dot.on{animation:dot .5s ease-out}@keyframes dot{0%{opacity:0;transform:scale(1.5)}25%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(.86)}100%{opacity:0;transform:scale(1.1)}}
     /* The cards: the whole frame, a label, a few light words and a line, inside what the platforms leave clear. */
+    #sl.quick{transition:opacity .18s ease}
     #sl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;padding:${SAFE.top}px ${SAFE.right + 6}px ${SAFE.bottom}px ${SAFE.left + 12}px;background:${SIG};transition:opacity .32s ease}
     #sl.off{opacity:0;pointer-events:none}
     #sl .k{font-size:13px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px;opacity:0;animation:w .5s ease forwards}
@@ -115,11 +120,11 @@ try {
     const d = document.getElementById('sl');
     window.__slide = (o) => {
       if (!o) { d.className = 'off'; return; }
-      const words = (s) => s.split(' ').map((w, i) => '<span style="animation-delay:' + (0.08 + i * 0.1).toFixed(2) + 's">' + w + '</span>').join(' ');
+      const step = o.fast ? 0.045 : 0.1, words = (s) => s.split(' ').map((w, i) => '<span style="animation-delay:' + (0.04 + i * step).toFixed(2) + 's' + (o.fast ? ';animation-duration:.4s' : '') + '">' + w + '</span>').join(' ');
       d.innerHTML = (o.logo ? '<img src="' + logo + '">' : '') + (o.kick ? '<div class="k' + (o.big ? ' big' : '') + '">' + o.kick + '</div>' : '') +
         '<h1 class="' + (o.big ? 'big' : '') + '">' + o.h.split('|').map(words).join('<br>') + (o.num ? '<b><span style="animation-delay:.5s">' + o.num + '</span></b>' : '') + '</h1>' +
         (o.sub ? '<p>' + o.sub + '</p>' : '') + (o.get ? '<div class="get">' + o.get + '</div>' : '') + '<div class="r"></div>';
-      d.className = '';
+      d.className = o.fast ? 'quick' : '';
     };
     window.__dot = (x, y) => { const e = document.getElementById('dot'); e.style.left = x + 'px'; e.style.top = y + 'px'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); };
   }, logo);
@@ -162,11 +167,19 @@ try {
 
   // The right answer to the question showing, tapped.
   const answer = async () => { const right = await app.evaluate(() => window.__right()); if (!right) { console.warn('no question found'); return; } await tap(app.getByTestId('quiz-options').getByText(right, { exact: true }).first()); };
+  const LIST = `Handoff.wineList.set({ demo: false, currency: 'GBP', wines: [
+      { name: 'Viña Ardanza Reserva', pr: 'La Rioja Alta', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2017, price: '68', grape: 'Tempranillo', style: '66601' },
+      { name: 'Ribera del Duero Crianza', pr: 'Emilio Moro', type: 'red', region: 'Ribera del Duero', country: 'Spain', vintage: 2021, price: '54', grape: 'Tempranillo', style: '77601' },
+      { name: 'Crozes-Hermitage', pr: 'Alain Graillot', type: 'red', region: 'Crozes-Hermitage', country: 'France', vintage: 2021, price: '62', grape: 'Syrah', style: '67601' },
+      { name: 'Chianti Classico', pr: 'Fontodi', type: 'red', region: 'Tuscany', country: 'Italy', vintage: 2020, price: '58', grape: 'Sangiovese', style: '57701' },
+      { name: 'Malbec', pr: 'Catena', type: 'red', region: 'Mendoza', country: 'Argentina', vintage: 2021, price: '44', grape: 'Malbec', style: '86501' },
+      { name: 'Beaujolais-Villages', pr: 'Louis Jadot', type: 'red', region: 'Beaujolais', country: 'France', vintage: 2022, price: '36', grape: 'Gamay', style: '32701' } ] })`;
   const cdp = await context.newCDPSession(page);
   const frames = []; let rec = false;
   cdp.on('Page.screencastFrame', (f) => { if (rec) frames.push({ t: f.metadata && f.metadata.timestamp ? f.metadata.timestamp * 1000 : Date.now(), data: Buffer.from(f.data, 'base64') }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
 
-  await slide(ONLY === 'questions' ? { kick: 'New in Vinterest 2.0', h: `${NEW_QS} new|questions.`, sub: `Five levels in every Wine Basics topic.` } : { kick: 'Introducing…', h: 'Vinterest', num: '2.0', big: true });
+  if (ONLY === 'hook') await page.evaluate(() => { document.getElementById('old').classList.add('hk'); const w = document.getElementById('oldw'); w.className = 'hook'; w.innerHTML = '<small>Vinterest 2.0</small>Your wine app is now the colour of the wines you drink.'; });
+  else await slide(ONLY === 'questions' ? { kick: 'New in Vinterest 2.0', h: `${NEW_QS} new|questions.`, sub: `Five levels in every Wine Basics topic.` } : { kick: 'Introducing…', h: 'Vinterest', num: '2.0', big: true });
   await wait(300);
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 });
   rec = true;
@@ -184,6 +197,40 @@ try {
     t += 5.0;
     for (let i = 0; i < 3; i++) { await at(t); await answer(); await at(t + 3.9); if (i < 2) await tap(app.getByTestId('quiz-feedback')); t += 4.6; }
     await card({ kick: `${TOPICS} topics · 5 levels`, h: 'From the basics|to Expert.', sub: 'Red, white, rosé, sparkling, orange and sweet wines, regions, tasting and food.' }, 3.0);
+  } else if (ONLY === 'hook') {
+    // The cut written to the short-video rules: the hook in the first second (the claim over the old Home, then the
+    // wipe that proves it), no title card to sit through, a one-second card a feature and the app straight after,
+    // the most relatable feature second, and an end line that sends them back to the start.
+    t = 0;
+    const flash = async (kick, h) => { await at(t); await slide({ kick, h, fast: true }); t += 1.25; };
+    await at(1.5); await page.evaluate(() => { document.getElementById('oldw').className = 'hook off'; document.getElementById('old').classList.add('clear'); });
+    await at(1.75); await page.evaluate(() => { document.getElementById('old').classList.add('gone'); document.getElementById('edge').className = 'go'; });
+    await at(2.9); await page.evaluate(() => { document.getElementById('edge').className = 'go done'; });
+    await at(3.1); scroll(600, 2000);
+    t = 5.3;
+    await flash('02 · Your cellar', 'It knows which|bottle to open|tonight.');
+    await go('#cellar'); await open();
+    await at(t + 0.75); await tap(app.getByTestId('cellar-dinner').getByText('Roast lamb', { exact: true }).first());
+    await at(t + 2.0); scroll(200, 1100);
+    t += 3.5;
+    await flash('03 · PodGlass', 'A weekly episode|about your|own wines.');
+    await go('#podglass'); await open();
+    await at(t + 0.7); await tap(app.getByTestId('podglass-play').first());
+    await at(t + 1.9); scroll(230, 1000);
+    t += 3.2;
+    await flash('04 · Better matching', 'One wine,|one match.');
+    await go('#winelist', LIST); await open();
+    await at(t + 0.7); scroll(430, 2200);
+    t += 3.2;
+    await flash('05 · Wine Basics', `${NEW_QS} new|questions.`);
+    await go('#quiz', `Handoff.quiz.set({ mode: 'practice', topicId: 'red_grapes' })`); await open();
+    await at(t + 1.1); await answer();
+    t += 3.9;
+    await flash('06 · Country courses', 'Learn a country,|a region|at a time.');
+    await go('#course', `Handoff.course.set({ country: 'Spain', ch: null })`); await open();
+    await at(t + 0.9); await tap(app.getByText('Rioja', { exact: true }).first());
+    await at(t + 1.9); scroll(340, 1300);
+    t += 3.5;
   } else {
     // 1. The look: Home as it was, wiped away to Home as it is, then down the page.
     await card({ kick: '01 · Redesigned', h: 'A whole|new look.', sub: 'In colours taken from the wines you choose.' }, 2.0);
@@ -217,13 +264,7 @@ try {
     t += 5.6;
     // 5. Better matching: a wine list, every bottle with their match.
     await card({ kick: '05 · Improved', h: 'Better|matching.', sub: 'The same match from a label, a shelf or a list.' });
-    await go('#winelist', `Handoff.wineList.set({ demo: false, currency: 'GBP', wines: [
-      { name: 'Viña Ardanza Reserva', pr: 'La Rioja Alta', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2017, price: '68', grape: 'Tempranillo', style: '66601' },
-      { name: 'Ribera del Duero Crianza', pr: 'Emilio Moro', type: 'red', region: 'Ribera del Duero', country: 'Spain', vintage: 2021, price: '54', grape: 'Tempranillo', style: '77601' },
-      { name: 'Crozes-Hermitage', pr: 'Alain Graillot', type: 'red', region: 'Crozes-Hermitage', country: 'France', vintage: 2021, price: '62', grape: 'Syrah', style: '67601' },
-      { name: 'Chianti Classico', pr: 'Fontodi', type: 'red', region: 'Tuscany', country: 'Italy', vintage: 2020, price: '58', grape: 'Sangiovese', style: '57701' },
-      { name: 'Malbec', pr: 'Catena', type: 'red', region: 'Mendoza', country: 'Argentina', vintage: 2021, price: '44', grape: 'Malbec', style: '86501' },
-      { name: 'Beaujolais-Villages', pr: 'Louis Jadot', type: 'red', region: 'Beaujolais', country: 'France', vintage: 2022, price: '36', grape: 'Gamay', style: '32701' } ] })`);
+    await go('#winelist', LIST);
     await open();
     await at(t + 1.3); scroll(430, 2800);
     t += 4.8;
@@ -235,8 +276,8 @@ try {
     t += 5.2;
   }
   // Where to get it.
-  await at(t); await slide({ logo: true, h: '2.0 is here.', sub: 'Free on iPhone and Android.', get: 'vinterest.app/get' });
-  const SECONDS = Math.ceil(t + 3.7);
+  await at(t); await slide(ONLY === 'hook' ? { logo: true, h: 'Vinterest 2.0|is out.', sub: 'Yours won\'t look like this one.', get: 'vinterest.app/get' } : { logo: true, h: '2.0 is here.', sub: 'Free on iPhone and Android.', get: 'vinterest.app/get' });
+  const SECONDS = Math.ceil(t + (ONLY === 'hook' ? 3.0 : 3.7));
   await at(SECONDS + 0.2);
   rec = false;
   await cdp.send('Page.stopScreencast').catch(() => {});
@@ -251,7 +292,7 @@ try {
   const full = fullFfmpeg(); if (!full) throw new Error('needs an ffmpeg with H.264');
   await run(full, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0',
     '-vf', 'scale=1080:1920', '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-preset', 'slow', '-crf', '15', '-movflags', '+faststart', OUT], feed);
-  const ct = t0 + 2400, cover = frames.reduce((best, f) => (Math.abs(f.t - ct) < Math.abs(best.t - ct) ? f : best));
+  const ct = t0 + (ONLY === 'hook' ? 900 : 2400), cover = frames.reduce((best, f) => (Math.abs(f.t - ct) < Math.abs(best.t - ct) ? f : best));
   await run(full, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-i', 'pipe:0', '-vf', 'scale=1080:1920', '-q:v', '2', OUT.replace(/\.mp4$/, '-cover.jpg')], (s) => { s.end(cover.data); });
   console.log(`Saved ${path.relative(ROOT, OUT)} (${SECONDS}s, ${frames.length} painted frames) and its cover`);
 } finally { await browser.close(); server.kill(); }
