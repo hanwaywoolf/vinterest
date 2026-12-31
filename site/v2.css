@@ -147,3 +147,23 @@ body.v2 .top nav a.link, body.v2 .top .biz summary { display: inline-flex; align
 body.v2 .top .wrap > a { display: inline-flex; align-items: center; min-height: 44px; }
 .v2-wipe input { height: 44px; margin-top: 0; }
 @media (max-width: 900px) { body.v2 .top nav a.link { display: none; } }
+
+/* ── The scan story, and the phone inside the open item on a small screen ── */
+.v2-story .lead { margin-top: 20px; }
+.v2-panel .v2-ph { width: min(64vw, 260px); margin: 22px auto 6px; }
+@media (max-width: 900px) {
+  .v2-feat .v2-panel .v2-ph { order: 0; position: static; width: min(64vw, 260px); }
+  /* How it works becomes a row to swipe: three tall phones stacked ran to three screens */
+  .v2-steps ol { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; margin: 36px calc(var(--gutter) * -1) 0 0; padding: 0 var(--gutter) 16px 0; scrollbar-width: none; }
+  .v2-steps ol::-webkit-scrollbar { display: none; }
+  .v2-steps li { flex: 0 0 min(66vw, 260px); scroll-snap-align: start; }
+  .v2-steps .v2-ph { width: 100%; }
+}
+
+/* Headings kept from the live page lose their pink word here too */
+body.v2 section h2 strong, body.v2 section h1 strong { color: inherit; font-weight: inherit; }
+@media (max-width: 900px) {
+  .v2-row { gap: 2vw; }
+  .v2-row .v2-ph { width: 31vw; }
+  .v2-strip .lead::after { content: ' Swipe to see more.'; color: rgba(255, 255, 255, .6); }
+}

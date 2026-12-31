@@ -57,42 +57,48 @@
     }
   }
 
-  // New in 2.0: one item open at a time, its screens crossfading in the phone.
-  var feat = document.getElementById('v2-feat');
-  if (feat) {
-    var items = [].slice.call(feat.querySelectorAll('.v2-item')), imgs = [].slice.call(feat.querySelectorAll('.v2-body img'));
-    var cur = 0, shot = 0, auto = false, seen = false, timer = null; // nothing moves on to another item by itself: only the open item's screens turn
+  // New in 2.0 and the scan story: one item open at a time, its screens crossfading in the phone. The story plays
+  // through its scenes once as it comes on screen (data-auto="once") and stops on the last; nothing else moves on
+  // by itself. On a phone the phone sits inside the open item, under its words, so a tap never loses it.
+  var narrow = window.matchMedia ? matchMedia('(max-width: 900px)') : { matches: false };
+  [].forEach.call(document.querySelectorAll('.v2-feat'), function (feat) {
+    var items = [].slice.call(feat.querySelectorAll('.v2-item')), fig = feat.querySelector('.v2-ph'), imgs = [].slice.call(fig.querySelectorAll('img'));
+    var cur = 0, shot = 0, auto = !reduced && !narrow.matches && feat.getAttribute('data-auto') === 'once', seen = false; // on a phone the open item holds the phone, so playing through would move the page under a reader
     var shotsOf = function (f) { return imgs.filter(function (im) { return im.getAttribute('data-f') === String(f); }); };
     var show = function () {
       var mine = shotsOf(cur);
       imgs.forEach(function (im) { im.classList.toggle('on', im === mine[shot % mine.length]); });
     };
+    var place = function () {
+      if (narrow.matches) items[cur].querySelector('.v2-panel').appendChild(fig);
+      else if (fig.parentNode !== feat) feat.appendChild(fig);
+    };
     var pick = function (f) {
       cur = f; shot = 0;
       items.forEach(function (it, i) { it.classList.toggle('on', i === f); it.querySelector('button').setAttribute('aria-expanded', i === f ? 'true' : 'false'); });
-      show();
+      place(); show();
     };
     var tick = function () {
       if (!seen) return;
       var n = shotsOf(cur).length;
       if (shot + 1 < n) { shot++; show(); }
-      else if (auto) pick((cur + 1) % items.length);
+      else if (auto) { if (cur + 1 < items.length) pick(cur + 1); else auto = false; }
       else if (n > 1) { shot = 0; show(); }
     };
     items.forEach(function (it, i) {
       it.querySelector('button').addEventListener('click', function () {
         auto = false; pick(i);
-        var ph = feat.querySelector('.v2-ph'), r = ph.getBoundingClientRect();
-        if (r.top < 60 || r.bottom > innerHeight) ph.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+        if (narrow.matches) { var r = it.getBoundingClientRect(); if (r.top < 70) window.scrollBy({ top: r.top - 78, behavior: reduced ? 'auto' : 'smooth' }); }
       });
     });
     pick(0);
+    if (narrow.addEventListener) narrow.addEventListener('change', place);
     if (!reduced) {
-      timer = setInterval(tick, 2800 / speed);
+      setInterval(tick, (auto ? 3600 : 2800) / speed);
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .3 }).observe(feat);
       else seen = true;
     }
-  }
+  });
 
   // The strips of screens: the arrows move one phone along, and go dim at either end.
   [].forEach.call(document.querySelectorAll('.v2-strip'), function (sec) {

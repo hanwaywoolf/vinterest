@@ -1144,7 +1144,7 @@ test.describe('the 2.0 page (/v2/)', () => {
     await expect(page.locator('h1')).toHaveText('The wine app built just for you.');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     // Every screen in a phone is a real picture that loaded: the hero's row, the steps, the wipe, New in 2.0 and both strips.
-    for (const sel of ['#v2-row img', '#how img', '#v2-wipe img', '#v2-feat img', '#taste img', '#learn img']) {
+    for (const sel of ['#v2-row img', '#how img', '#v2-story img', '#v2-wipe img', '#v2-feat img', '#taste img', '#learn img']) {
       const imgs = page.locator(sel);
       for (let i = 0; i < await imgs.count(); i++) {
         await imgs.nth(i).scrollIntoViewIfNeeded();
@@ -1189,6 +1189,39 @@ test.describe('the 2.0 page (/v2/)', () => {
     const fig = page.locator('#taste .v2-ph').first();
     const body = await fig.locator('.v2-body').boundingBox(), cap = await fig.locator('figcaption').boundingBox();
     expect(cap.y).toBeGreaterThanOrEqual(body.y + body.height);
+  });
+
+  test('the scan story plays through its scenes once, in order, and a pick stops it', async ({ page }) => {
+    await page.goto(BASE + '/v2/?speed=12');
+    const items = page.locator('#v2-story .v2-item');
+    await expect(items).toHaveCount(7);
+    await page.locator('#v2-story').scrollIntoViewIfNeeded();
+    // It reaches the last scene, the rating, by itself, and stays there.
+    await expect(items.nth(6)).toHaveClass(/on/, { timeout: 15000 });
+    await expect(page.locator('#v2-story img.on')).toHaveAttribute('src', /story-rate/);
+    await page.waitForTimeout(900);
+    await expect(items.nth(6)).toHaveClass(/on/);
+    await items.nth(1).locator('button').click();
+    await expect(page.locator('#v2-story img.on')).toHaveAttribute('src', /story-match/);
+  });
+
+  test('on a phone the open item holds its phone, and nothing plays through by itself', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
+    await page.goto(BASE + '/v2/?speed=12');
+    const items = page.locator('#v2-story .v2-item');
+    await page.locator('#v2-story').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+    await expect(items.nth(0)).toHaveClass(/on/);
+    await expect(items.nth(0).locator('.v2-ph')).toBeVisible();
+    await items.nth(3).locator('button').tap();
+    await expect(items.nth(3).locator('.v2-ph img.on')).toHaveAttribute('src', /story-grape/);
+    await expect(items.nth(0).locator('.v2-ph')).toHaveCount(0);
+    // How it works is a row to swipe, starting on the page's own margin.
+    const first = await page.locator('#how li').first().boundingBox();
+    expect(first.x).toBeGreaterThanOrEqual(15);
+    await ctx.close();
   });
 
   test('says nothing about Vivino that can\'t be checked, and claims nothing it lacks', async ({ page }) => {
