@@ -22,17 +22,19 @@ wine, and shop links never change a match or the order of a list.
 
     scanner,label,sommelier,tasting,rating,journal,red,white,rose,grape,region,learn,pairing,cellar,quiz
 
-**Description** (4,000 max, 3,371 used)
+**Description** (4,000 max, 3,909 used)
 
     The wine app built just for you.
 
     Most wine apps tell you what everyone else thinks of a bottle. Vinterest learns what you like from the wines you scan and rate, and tells you, before you open one, whether you'll enjoy it.
 
+    NEW IN 2.0: A whole new look, in colours taken from the wines you choose. Plus your cellar, PodGlass, country courses and sharper matching.
+
     SCAN ANY LABEL: Point your camera at a bottle. Vinterest reads the wine, the vintage and where it is in its life, then tells its story: the grape, the place, how it'll taste and something worth saying about it at the table.
 
     SCAN A WHOLE SHELF: Standing in the shop? Take one photo of the shelf, or pick one from your gallery, and every bottle Vinterest can read comes back matched to your taste, best first, with your best match on the shelf marked.
 
-    A MATCH FROM YOUR OWN RATINGS: Rate what you drink and every scan comes with a match: how likely you are to enjoy this wine, worked out from the wines you've rated. No star averages and no critic scores. It says why, in plain words: the grapes, regions and producers that lift your ratings, and the ones that hold them back.
+    A MATCH FROM YOUR OWN RATINGS: Rate what you drink and every scan comes with a match: how likely you are to enjoy this wine, worked out from the wines you've rated. No star averages and no critic scores. It says why, in plain words: the grapes, regions and producers that lift your ratings, and the ones that hold them back. A wine gets the same match whether you scan its label, a shelf or a wine list.
 
     YOUR WINEDNA: A profile nobody else has. The body, tannins and acidity you reach for, what you love, what to buy again, what to try next, and three simple rules for the next time you're buying.
 
@@ -47,6 +49,10 @@ wine, and shop links never change a match or the order of a list.
     YOUR CELLAR: Count the bottles you have at home and see which are ready to open and which to keep. Tell it what's for dinner and it picks the bottle that goes best.
 
     LISTEN TO PODGLASS: A short episode to listen to. Everyone gets a sample about wine itself; Pro gets a new one every week, made from the bottles you've scanned and rated.
+
+    COUNTRY COURSES: Study a wine country one region at a time, from France and Italy to Chile and Australia. The first chapter of each is free. Pro adds the rest, and exams with a certificate to share.
+
+    YOUR MONTH IN WINE: What you drank last month and your bottle of the month. With Pro, what it changed in your taste.
 
     HERE TO TEACH, NOT TO SELL: Vinterest doesn't sell wine. Shop links are there when you want them, and they never change a match or the order of a list.
 
@@ -69,15 +75,16 @@ sentences saying "charged to your Google Play account" and "Manage or cancel in 
 
 ## What's new in 2.0.0
 
-Both stores (Google Play allows 500 characters):
+Both stores (Google Play allows 500 characters; this is 498), in the order the app's own announcement shows them:
 
-    Vinterest has a whole new look, in colours taken from the wines you choose.
+    Vinterest 2.0 has a whole new look, in colours taken from the wines you choose.
 
-    Also new:
-    - Your cellar: count the bottles at home, see which to open first, and find one to go with dinner.
-    - PodGlass: a short episode to listen to, and with Pro a new one every week about your own wines.
-    - Country courses, exams with a certificate, and your month in wine.
-    - 19 more grapes and 8 more regions in the guide, from Bierzo to the Bekaa Valley.
+    New in 2.0:
+    - PodGlass: a short episode about wine to listen to. With Pro, a new one every week about your own bottles.
+    - Your cellar: count the bottles at home, see which to open first, and find one for dinner.
+    - Country courses: twelve wine countries, a chapter a region. Pro adds exams with a certificate.
+    - Better matching: the same match from a label, a shelf or a wine list.
+    - 19 more grapes and 8 more regions.
 
 ## Before pasting
 
