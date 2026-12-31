@@ -94,5 +94,11 @@ try {
     await page.waitForTimeout(1200);
     await shot('match-1');
   }
+  if (only === 'quiz') {
+    // One of the new Wine Basics questions (for the films in social/; not one of the tour's pictures).
+    await go('#quiz', `(() => { QuizMastery.topicPool('red_grapes').forEach((q) => QuizMastery.recordAnswer('topic:red_grapes', q.q, true)); Handoff.quiz.set({ mode: 'practice', topicId: 'red_grapes' }); })()`);
+    await page.waitForTimeout(1500);
+    await shot('quiz-1');
+  }
   await ctx.close();
 } finally { await browser.close(); if (server) server.kill(); }
