@@ -1,8 +1,8 @@
 // The Vinterest 2.0 announcement, live: the real app running in a drawn iPhone that fills the frame, for TikTok and
 // Instagram Reels (1080 x 1920). A title card, then a part a feature: a short card naming it, then the app itself
 // doing it (Home wiping from the old look to the new and scrolling, PodGlass playing, the cellar picking a bottle
-// for roast lamb, the course on Spain opening its Rioja chapter, a wine list with its matches), then where to get
-// it. Nothing is laid over the app while it plays (Carey, 31 Dec 2026: labels over the phone looked odd).
+// for roast lamb, the course on Spain opening its Rioja chapter, a wine list with its matches, one of the new Wine
+// Basics questions answered), then where to get it. V2_ONLY=questions is the post about the new questions alone. Nothing is laid over the app while it plays (Carey, 31 Dec 2026: labels over the phone looked odd).
 // Silent: add a sound in the app you post from. Built as social/scan-of-day.mjs is: the app in an iframe at an
 // iPhone 15's size, at its own size on whole pixels, recorded from Chrome's screencast. Run after `npm run build`:
 // `node social/v2-live.mjs`. Writes video/vinterest-2.0-live.mp4 (H.264, needs a full ffmpeg) and its cover.
@@ -21,7 +21,11 @@ const W = 393, H = 852, INSET = { top: 59, bottom: 34 }, BEZEL = 13, RADIUS = 55
 // words sit inside what's left, and the phone is centred with only its bezel reaching the button column.
 const FW = 540, FH = 960, SAFE = { top: 110, bottom: 210, left: 30, right: 75 };
 const BW = W + 2 * BEZEL, BH = H + 2 * BEZEL, PX = Math.floor((FW - BW) / 2), PTOP = Math.floor((FH - BH) / 2);
-const OUT = path.join(ROOT, 'video/vinterest-2.0-live.mp4');
+// V2_ONLY=questions makes the post about the new questions alone (video/vinterest-2.0-questions.mp4).
+const ONLY = process.env.V2_ONLY || '';
+const OUT = path.join(ROOT, `video/vinterest-2.0-${ONLY || 'live'}.mp4`);
+// How many questions 2.0 adds to Wine Basics, counted from the bank itself so the words can't drift from it.
+const DEEP = require(path.join(ROOT, 'data/quiz-deep.json')), NEW_QS = Object.values(DEEP).reduce((n, a) => n + a.length, 0), TOPICS = Object.keys(DEEP).length;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const fullFfmpeg = () => { try { const r = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' }); return r.status === 0 && /libx264/.test(r.stdout) ? 'ffmpeg' : null; } catch (e) { return null; } };
 const run = (bin, args, feed) => new Promise((res, rej) => { const ff = spawn(bin, args, { stdio: [feed ? 'pipe' : 'ignore', 'ignore', 'inherit'] });
@@ -129,7 +133,7 @@ try {
     window.__scroller = () => [...document.querySelectorAll('#root *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 300).sort((a, b) => b.clientHeight - a.clientHeight)[0];
     window.__scroll = (by, ms) => new Promise((res) => { const el = window.__scroller(); if (!el) return res(); const from = el.scrollTop, t0 = performance.now();
       const step = (now) => { const x = Math.min(1, (now - t0) / ms), e = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; el.scrollTop = from + by * e; if (x < 1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
-    window.__go = (hash) => { location.hash = '#home'; setTimeout(() => { location.hash = hash; }, 60); };
+    window.__go = (hash) => { if (hash === '#learn') { location.hash = hash; return; } location.hash = '#home'; setTimeout(() => { location.hash = hash; }, 60); };
     // A cellar part built: five of their bottles and two not yet opened.
     const RACK = { 'Viña Ardanza Reserva': 2, 'Imperial Reserva': 3, 'Viña Tondonia Reserva': 1, 'Châteauneuf-du-Pape La Crau': 2, 'Catena Malbec': 4 };
     WineHistory.getAll().forEach((w) => { if (RACK[w.name]) Cellar.set(w, RACK[w.name]); });
@@ -142,6 +146,10 @@ try {
     const hush = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })), at = (k) => new Date(Date.now() - k * 7 * 864e5), all = WineHistory.getAll();
     const eps = [0, 1, 2, 3].map((k) => { const o = PodGlass.outline(all, at(k)) || PodGlass.outline(all, new Date()); return o && { period: o.period, title: o.title, summary: o.lines, seconds: [214, 198, 221, 206][k], script: PodGlass.sampleInfo().script, outline: o }; }).filter(Boolean);
     if (eps.length) { PodGlass.card = () => ({ outline: eps[0].outline, need: null, recorded: true, count: eps.length }); PodGlass.open = (id) => Promise.resolve({ ...(eps.find((e) => e.period === id) || eps[0]), audio: hush }); PodGlass.cached = () => eps; PodGlass.plan = () => 'pro'; }
+    // Red wine basics finished, so its row shows the levels beyond it and a round asks the new questions.
+    QuizMastery.topicPool('red_grapes').forEach((q) => QuizMastery.recordAnswer('topic:red_grapes', q.q, true));
+    window.__right = () => { const shown = [...document.querySelectorAll('#root *')].map((e) => e.textContent.trim());
+      const all = [...Object.values(_loadJSON('data/quiz-deep.json')).flat(), ...QuizMastery.topicPool('red_grapes')]; const q = all.find((x) => shown.includes(x.q)); return q ? q.opts[q.a] : null; };
     // A course part done: Spain's first chapters read and answered.
     Courses.chapters('Spain').slice(0, 3).forEach((c, i) => { const qs = Courses.pool('Spain', c.ch); Courses.markRead('Spain', c.ch); qs.slice(0, i < 2 ? qs.length : 2).forEach((q) => QuizMastery.recordAnswer(Courses.setId('Spain', c.ch), q.q, true)); });
   });
@@ -152,11 +160,13 @@ try {
   const tap = async (loc) => { await loc.scrollIntoViewIfNeeded().catch(() => {}); const bx = await loc.boundingBox(); if (!bx) { console.warn('nothing to tap'); return; }
     await page.evaluate(([x, y]) => window.__dot(x, y), [bx.x + bx.width / 2, bx.y + bx.height / 2]); await wait(230); await loc.click({ force: true }).catch((e) => console.warn('tap failed:', e.message)); };
 
+  // The right answer to the question showing, tapped.
+  const answer = async () => { const right = await app.evaluate(() => window.__right()); if (!right) { console.warn('no question found'); return; } await tap(app.getByTestId('quiz-options').getByText(right, { exact: true }).first()); };
   const cdp = await context.newCDPSession(page);
   const frames = []; let rec = false;
   cdp.on('Page.screencastFrame', (f) => { if (rec) frames.push({ t: f.metadata && f.metadata.timestamp ? f.metadata.timestamp * 1000 : Date.now(), data: Buffer.from(f.data, 'base64') }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
 
-  await slide({ kick: 'Introducing…', h: 'Vinterest', num: '2.0', big: true });
+  await slide(ONLY === 'questions' ? { kick: 'New in Vinterest 2.0', h: `${NEW_QS} new|questions.`, sub: `Five levels in every Wine Basics topic.` } : { kick: 'Introducing…', h: 'Vinterest', num: '2.0', big: true });
   await wait(300);
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 });
   rec = true;
@@ -165,48 +175,65 @@ try {
   const card = async (o, hold = 1.7) => { await at(t); await slide(o); t += hold; };
   const open = async () => { await at(t); await slide(null); };
 
-  // 1. The look: Home as it was, wiped away to Home as it is, then down the page.
-  await card({ kick: '01 · Redesigned', h: 'A whole|new look.', sub: 'In colours taken from the wines you choose.' }, 2.0);
-  await open();
-  await at(t + 1.2); await page.evaluate(() => { document.getElementById('oldw').className = 'off'; document.getElementById('old').classList.add('clear'); });
-  await at(t + 1.6); await page.evaluate(() => { document.getElementById('old').classList.add('gone'); document.getElementById('edge').className = 'go'; });
-  await at(t + 2.75); await page.evaluate(() => { document.getElementById('edge').className = 'go done'; });
-  await at(t + 3.1); scroll(620, 2300);
-  t += 5.7;
-  // 2. PodGlass: this week's episode, played.
-  await card({ kick: '02 · New', h: 'PodGlass.', sub: 'A short episode about your own wines, every week.' });
-  await go('#podglass');
-  await open();
-  await at(t + 0.9); await tap(app.getByTestId('podglass-play').first());
-  await at(t + 3.2); scroll(240, 1300);
-  t += 4.9;
-  // 3. The cellar: what's at home, then a bottle for roast lamb.
-  await card({ kick: '03 · New', h: 'Your cellar.', sub: 'Know which bottle to open tonight.' });
-  await go('#cellar');
-  await open();
-  await at(t + 1.5); await tap(app.getByTestId('cellar-dinner').getByText('Roast lamb', { exact: true }).first());
-  await at(t + 3.3); scroll(200, 1400);
-  t += 5.2;
-  // 4. Country courses: Spain, then its chapter on Rioja.
-  await card({ kick: '04 · New', h: 'Country|courses.', sub: 'Twelve wine countries, a chapter a region.' });
-  await go('#course', `Handoff.course.set({ country: 'Spain', ch: null })`);
-  await open();
-  await at(t + 1.3); scroll(160, 1100);
-  await at(t + 2.5); await tap(app.getByText('Rioja', { exact: true }).first()); // (a tap, so no card covers it: the app's own change of screen shows)
-  await at(t + 3.6); scroll(380, 1700);
-  t += 5.6;
-  // 5. Better matching: a wine list, every bottle with their match.
-  await card({ kick: '05 · Improved', h: 'Better|matching.', sub: 'The same match from a label, a shelf or a list.' });
-  await go('#winelist', `Handoff.wineList.set({ demo: false, currency: 'GBP', wines: [
-    { name: 'Viña Ardanza Reserva', pr: 'La Rioja Alta', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2017, price: '68', grape: 'Tempranillo', style: '66601' },
-    { name: 'Ribera del Duero Crianza', pr: 'Emilio Moro', type: 'red', region: 'Ribera del Duero', country: 'Spain', vintage: 2021, price: '54', grape: 'Tempranillo', style: '77601' },
-    { name: 'Crozes-Hermitage', pr: 'Alain Graillot', type: 'red', region: 'Crozes-Hermitage', country: 'France', vintage: 2021, price: '62', grape: 'Syrah', style: '67601' },
-    { name: 'Chianti Classico', pr: 'Fontodi', type: 'red', region: 'Tuscany', country: 'Italy', vintage: 2020, price: '58', grape: 'Sangiovese', style: '57701' },
-    { name: 'Malbec', pr: 'Catena', type: 'red', region: 'Mendoza', country: 'Argentina', vintage: 2021, price: '44', grape: 'Malbec', style: '86501' },
-    { name: 'Beaujolais-Villages', pr: 'Louis Jadot', type: 'red', region: 'Beaujolais', country: 'France', vintage: 2022, price: '36', grape: 'Gamay', style: '32701' } ] })`);
-  await open();
-  await at(t + 1.3); scroll(430, 2800);
-  t += 4.8;
+  if (ONLY === 'questions') {
+    await page.evaluate(() => { document.getElementById('old').remove(); document.getElementById('edge').remove(); }); // the old Home is the announcement's alone
+    // The post about the questions alone: Learn's Wine Basics with its levels, then a round of the new questions.
+    await at(t); await go('#learn'); await at(t + 0.6); await slide(null);
+    await at(t + 1.2); await app.getByTestId('basics-level-red_grapes').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    await at(t + 3.6); await tap(app.getByTestId('basics-level-red_grapes'));
+    t += 5.0;
+    for (let i = 0; i < 3; i++) { await at(t); await answer(); await at(t + 3.9); if (i < 2) await tap(app.getByTestId('quiz-feedback')); t += 4.6; }
+    await card({ kick: `${TOPICS} topics · 5 levels`, h: 'From the basics|to Expert.', sub: 'Red, white, rosé, sparkling, orange and sweet wines, regions, tasting and food.' }, 3.0);
+  } else {
+    // 1. The look: Home as it was, wiped away to Home as it is, then down the page.
+    await card({ kick: '01 · Redesigned', h: 'A whole|new look.', sub: 'In colours taken from the wines you choose.' }, 2.0);
+    await open();
+    await at(t + 1.2); await page.evaluate(() => { document.getElementById('oldw').className = 'off'; document.getElementById('old').classList.add('clear'); });
+    await at(t + 1.6); await page.evaluate(() => { document.getElementById('old').classList.add('gone'); document.getElementById('edge').className = 'go'; });
+    await at(t + 2.75); await page.evaluate(() => { document.getElementById('edge').className = 'go done'; });
+    await at(t + 3.1); scroll(620, 2300);
+    t += 5.7;
+    // 2. PodGlass: this week's episode, played.
+    await card({ kick: '02 · New', h: 'PodGlass.', sub: 'A short episode about your own wines, every week.' });
+    await go('#podglass');
+    await open();
+    await at(t + 0.9); await tap(app.getByTestId('podglass-play').first());
+    await at(t + 3.2); scroll(240, 1300);
+    t += 4.9;
+    // 3. The cellar: what's at home, then a bottle for roast lamb.
+    await card({ kick: '03 · New', h: 'Your cellar.', sub: 'Know which bottle to open tonight.' });
+    await go('#cellar');
+    await open();
+    await at(t + 1.5); await tap(app.getByTestId('cellar-dinner').getByText('Roast lamb', { exact: true }).first());
+    await at(t + 3.3); scroll(200, 1400);
+    t += 5.2;
+    // 4. Country courses: Spain, then its chapter on Rioja.
+    await card({ kick: '04 · New', h: 'Country|courses.', sub: 'Twelve wine countries, a chapter a region.' });
+    await go('#course', `Handoff.course.set({ country: 'Spain', ch: null })`);
+    await open();
+    await at(t + 1.3); scroll(160, 1100);
+    await at(t + 2.5); await tap(app.getByText('Rioja', { exact: true }).first()); // (a tap, so no card covers it: the app's own change of screen shows)
+    await at(t + 3.6); scroll(380, 1700);
+    t += 5.6;
+    // 5. Better matching: a wine list, every bottle with their match.
+    await card({ kick: '05 · Improved', h: 'Better|matching.', sub: 'The same match from a label, a shelf or a list.' });
+    await go('#winelist', `Handoff.wineList.set({ demo: false, currency: 'GBP', wines: [
+      { name: 'Viña Ardanza Reserva', pr: 'La Rioja Alta', type: 'red', region: 'Rioja', country: 'Spain', vintage: 2017, price: '68', grape: 'Tempranillo', style: '66601' },
+      { name: 'Ribera del Duero Crianza', pr: 'Emilio Moro', type: 'red', region: 'Ribera del Duero', country: 'Spain', vintage: 2021, price: '54', grape: 'Tempranillo', style: '77601' },
+      { name: 'Crozes-Hermitage', pr: 'Alain Graillot', type: 'red', region: 'Crozes-Hermitage', country: 'France', vintage: 2021, price: '62', grape: 'Syrah', style: '67601' },
+      { name: 'Chianti Classico', pr: 'Fontodi', type: 'red', region: 'Tuscany', country: 'Italy', vintage: 2020, price: '58', grape: 'Sangiovese', style: '57701' },
+      { name: 'Malbec', pr: 'Catena', type: 'red', region: 'Mendoza', country: 'Argentina', vintage: 2021, price: '44', grape: 'Malbec', style: '86501' },
+      { name: 'Beaujolais-Villages', pr: 'Louis Jadot', type: 'red', region: 'Beaujolais', country: 'France', vintage: 2022, price: '36', grape: 'Gamay', style: '32701' } ] })`);
+    await open();
+    await at(t + 1.3); scroll(430, 2800);
+    t += 4.8;
+    // 6. The new questions: one of them, answered.
+    await card({ kick: '06 · New', h: `${NEW_QS} new|questions.`, sub: 'Five levels in every Wine Basics topic.' });
+    await go('#quiz', `Handoff.quiz.set({ mode: 'practice', topicId: 'red_grapes' })`);
+    await open();
+    await at(t + 1.5); await answer();
+    t += 5.2;
+  }
   // Where to get it.
   await at(t); await slide({ logo: true, h: '2.0 is here.', sub: 'Free on iPhone and Android.', get: 'vinterest.app/get' });
   const SECONDS = Math.ceil(t + 3.7);
