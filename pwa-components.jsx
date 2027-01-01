@@ -164,7 +164,21 @@ function Icon({n,sz=20,col=C.ink,style:s}){
 
 /* Tab labels are a fixed 13px (a string size, so Text size doesn't scale them) on one line:
    five tabs share the width of a small phone, and a wrapped label pushes the whole bar up. */
+/* The Scan button wears the Appearance (Carey, 1 Jan 2027): on Signature their own four WineDNA colours turning
+   round it, on Dark & neon crimson with a neon glow, on Paper white a hollow paper circle in a crimson ring.
+   Anywhere the consumer look isn't on, it is the crimson circle it always was. */
+function scanButtonLook(){
+  const plain={look:'plain',fill:C.cr,ink:'#fff',glow:`0 4px 22px ${C.cr}60`};
+  if(typeof Signature==='undefined'||!Signature.active||typeof Settings==='undefined') return plain;
+  const look=Settings.look();
+  if(look==='light') return {look,fill:'#FFFFFF',ink:C.cr,glow:`0 0 0 1.5px ${C.cr}, 0 3px 12px rgba(40,20,10,0.12)`};
+  if(look==='dark') return {look:'neon',fill:'#C2183A',ink:'#fff',glow:'0 0 0 1px #FF5C7E, 0 0 22px rgba(255,46,92,0.8), 0 0 48px rgba(255,46,92,0.35)'};
+  let c=null; try{ c=Signature.mine(); }catch(e){}
+  if(!c) return plain;
+  return {look,fill:`conic-gradient(from 210deg, ${c.a}, ${c.b}, ${c.d}, ${c.c}, ${c.a})`,ink:inkOn(c.a),glow:`0 4px 24px ${c.a}88`};
+}
 function BottomNav({active, nav, showPro, dark}){
+  const fab=scanButtonLook();
   // Under a dark screen (Home, the scan story) the bar is dark too, so the screen runs to the edge.
   // Signature (pwa-signature.js): the bar is the stage's black, the tab they're on white, labels small spaced capitals, Scan the raised crimson circle, larger than the other tabs.
   const sig=dark&&typeof Signature!=='undefined'&&Signature.active, look=typeof Signature!=='undefined'&&Signature.active; // look: every Appearance takes the capitals
@@ -189,8 +203,8 @@ function BottomNav({active, nav, showPro, dark}){
         </div>
         {/* Scan FAB: raised and larger than the other tabs, on every stage */}
         <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',paddingBottom:'max(env(safe-area-inset-bottom,9px),9px)'}} onClick={()=>{ Motion.tick('light'); nav('camera'); }}>
-          <div style={{width:54,height:54,borderRadius:27,background:C.cr,display:'flex',alignItems:'center',justifyContent:'center',marginTop:-20,boxShadow:`0 4px 22px ${C.cr}60`,border:`3px solid ${bg}`}}>
-            <Icon n="camera" sz={22} col="#fff"/>
+          <div data-testid="nav-scan" data-look={fab.look} style={{width:54,height:54,borderRadius:27,background:fab.fill,display:'flex',alignItems:'center',justifyContent:'center',marginTop:-20,boxShadow:fab.glow,border:`3px solid ${bg}`}}>
+            <Icon n="camera" sz={22} col={fab.ink}/>
           </div>
           <span style={{...lab,whiteSpace:'nowrap',fontWeight:600,color:on,fontFamily:C.P,marginTop:3}}>Scan</span>
         </div>
