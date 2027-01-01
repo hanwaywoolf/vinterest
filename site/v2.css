@@ -167,3 +167,8 @@ body.v2 section h2 strong, body.v2 section h1 strong { color: inherit; font-weig
   .v2-row .v2-ph { width: 31vw; }
   .v2-strip .lead::after { content: ' Swipe to see more.'; color: rgba(255, 255, 255, .6); }
 }
+@media (max-width: 900px) {
+  /* The match is the hero's subject: larger than the two beside it */
+  .v2-row .v2-ph { width: 27vw; }
+  .v2-row .v2-ph:nth-child(3) { width: 37vw; --sc: 1; }
+}

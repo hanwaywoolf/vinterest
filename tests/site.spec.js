@@ -1191,6 +1191,17 @@ test.describe('the 2.0 page (/v2/)', () => {
     expect(cap.y).toBeGreaterThanOrEqual(body.y + body.height);
   });
 
+  test('the hero leads with the scan story\'s match, in the middle on a computer and on a phone', async ({ page }) => {
+    await page.goto(BASE + '/v2/');
+    const mid = page.locator('#v2-row .v2-ph').nth(2);
+    await expect(mid.locator('img')).toHaveAttribute('src', /story-match/);
+    for (const w of [1280, 375]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      const b = await mid.boundingBox();
+      expect(Math.abs(b.x + b.width / 2 - w / 2)).toBeLessThan(6);
+    }
+  });
+
   test('the scan story plays through its scenes once, in order, and a pick stops it', async ({ page }) => {
     await page.goto(BASE + '/v2/?speed=12');
     const items = page.locator('#v2-story .v2-item');
