@@ -85,6 +85,7 @@ export const APP_SOURCES = [
   'pwa-signature.jsx',
   'pwa-screens-wineiq.jsx',
   'pwa-moments.jsx',
+  'pwa-track.js',
   'pwa-app.jsx',
 ];
 

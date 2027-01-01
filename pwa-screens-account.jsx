@@ -151,6 +151,7 @@ function AccountProfileScreen({nav,back,showPro}){ const T=useTheme(), cr=T.lift
           <AccChips opts={UserPrefs.EXPERIENCE} sel={prefs.experience} editing={editSection==='experience'} onToggle={id=>savePrefField('experience',id)}/>
           <div style={{fontSize:13,color:T.mid,fontFamily:C.P,marginTop:8}}>Sets where Learn starts, how deep articles go and how much detail WineDNA and your scans show. The detail grows as you learn.</div>
           <DetailSwitch/>
+          <UsageSwitch/>
         </AccSection>
 
         {/* Starting over on XP and quiz progress lives here, off the Learn tab, behind a confirm. */}
@@ -170,6 +171,17 @@ Object.assign(window,{AccountProfileScreen});
 
 /* "Show all details" (DetailLevel): every screen at full detail, whatever their level. Says which
    level they're at otherwise, so turning it off isn't a mystery. */
+/* "Share anonymous usage": what Track sends (pwa-track.js), said in words, with the switch that stops it. */
+function UsageSwitch(){ const T=useTheme(); const [on,setOn]=React.useState(Track.allowed());
+  function flip(){ Track.setAllowed(!on); setOn(!on); }
+  return <div data-testid="usage-switch" style={{display:'flex',alignItems:'center',gap:12,marginTop:12,paddingTop:12,borderTop:`1px solid ${T.line}`}}>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Share anonymous usage</div>
+      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{on?'Which screens are opened and for how long, and that a wine was scanned or rated. Never your wines, your ratings or who you are.':'Nothing about how you use the app is sent.'}</div>
+    </div>
+    <OnOff on={on} label="Share anonymous usage" onFlip={flip}/>
+  </div>;
+}
 function DetailSwitch(){ const T=useTheme(), cr=T.lift(C.cr);
   const [on,setOn]=React.useState(()=>DetailLevel.showAll());
   const lvl=DetailLevel.LEVELS[DetailLevel.reached()];

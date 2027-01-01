@@ -347,6 +347,11 @@ export default {
         live: env.LIVE_UPDATES === "1",
       });
     }
+    if (url.pathname === "/e") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleEvents(request, env);
+    }
     if (url.pathname === "/push/register" || url.pathname === "/push/unregister" || url.pathname === "/push/run") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -1817,6 +1822,27 @@ async function handlePodglass(request, env) {
   if (!w || !w.ok) return json(502, { error: "Your episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
   const saved = (await w.json())[0] || { ...row, created_at: new Date().toISOString() };
   return json(200, { episode: { ...podRow(saved), script, audio: await podSigned(env, user.id, period) } });
+}
+
+/* How the app is used (Track in pwa-track.js): batches of events from a random id made on the phone, kept in
+   the server-only table app_events (migration 0039). Nothing here names a person: no account, email or IP is
+   stored, only the country Cloudflare gives for the request. Events are cut to what Track may send (a name,
+   a few short plain values); anything else in the body is dropped. USAGE_EVENTS=0 stops the collecting. */
+const EVENTS_MAX = 40;
+async function handleEvents(request, env) {
+  if (!originAllowed(request.headers.get("Origin"))) return json(403, { error: "Origin not allowed" });
+  if (env.USAGE_EVENTS === "0" || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return cors(new Response(null, { status: 204 }));
+  if (rateLimited("e:" + clientIp(request))) return cors(new Response(null, { status: 204 }));
+  let b = null; try { const t = await request.text(); if (t.length > 20000) return json(413, { error: "Too large" }); b = JSON.parse(t); } catch (e) { return json(400, { error: "Bad request" }); }
+  const word = (s, re) => (typeof s === "string" && re.test(s) ? s : null);
+  const install = word(b && b.id, /^[a-z0-9]{12,40}$/i); if (!install || !Array.isArray(b.events)) return json(400, { error: "Bad request" });
+  const visit = word(b.visit, /^[a-z0-9]{6,24}$/i), version = word(b.v, /^[a-z0-9.\-]{1,40}$/i), os = word(b.os, /^(ios|android|web)$/), country = word((request.cf && request.cf.country) || "", /^[A-Z]{2}$/);
+  const rows = b.events.slice(0, EVENTS_MAX).map((e) => { const name = word(e && e.n, /^[a-z_]{2,30}$/); if (!name) return null;
+    const props = {}; Object.entries((e && e.p) || {}).slice(0, 8).forEach(([k, v]) => { if (!/^[a-z_]{1,20}$/.test(k)) return;
+      if (typeof v === "number" && isFinite(v)) props[k] = Math.round(v); else if (typeof v === "boolean") props[k] = v; else if (typeof v === "string" && /^[a-z0-9_:. -]{1,40}$/i.test(v)) props[k] = v; });
+    const at = Number(e.t); return { install, visit, name, props, os, version, country, at: at > 1.6e12 && at < Date.now() + 86400000 ? new Date(at).toISOString() : new Date().toISOString() }; }).filter(Boolean);
+  if (rows.length) { try { await db(env, "app_events", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(rows) }); } catch (e) {} }
+  return cors(new Response(null, { status: 204 }));
 }
 
 function originAllowed(origin) {
