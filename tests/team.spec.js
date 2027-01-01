@@ -722,17 +722,19 @@ test('the demo restaurant: 30 wines, photos, and a wine added from its label upd
   await expect(page.getByTestId('team-review')).toContainText('1 new, 0 gone, 0 changed, 30 the same');
   await page.getByText('Publish', { exact: true }).click();
   await expect(page.getByTestId('team-job')).toHaveAttribute('data-state', 'done', { timeout: 20000 });
-  const out = await page.evaluate(() => { const w = TeamData.wine('w-prunotto-barolo-bussia'); return { n: TeamData.wines().length, section: w.section, glass: w.glass, peak: w.peak && w.peak.to, card: !!TeamData.card(w.id), window: TeamData.window(w).word,
+  const out = await page.evaluate(() => { const w = TeamData.wine('w-prunotto-barolo-bussia'); return { n: TeamData.wines().length, section: w.section, glass: w.glass, peak: w.peak && w.peak.to, card: !!TeamData.card(w.id), window: TeamData.window(w).word, from: w.peak && w.peak.from,
     assigned: TeamLearn.people().filter((p) => TeamLearn.assignments(p.id).some((a) => a.id === w.id)).length }; });
-  expect(out).toMatchObject({ n: 31, section: 'Red', glass: '£16', peak: 2036, card: true, window: 'Still young', assigned: 7 });
+  // The word follows the calendar: young until the first of its best years, which came in 2027.
+  expect(out).toMatchObject({ n: 31, section: 'Red', glass: '£16', peak: 2036, card: true, window: new Date().getFullYear() < out.from ? 'Still young' : 'At its peak', assigned: 7 });
   // Only the new wine needs a card; the 60 the demo came with keep theirs.
   expect(reqs.filter((r) => r.purpose === 'team_cards')).toHaveLength(1);
   await page.getByTestId('team-tab-wines').click();
   await page.getByText('Prunotto Barolo Bussia').click();
   await page.getByTestId('wine-tab-know').click(); // the taste, grape, life and serving are the card's third tab
-  await expect(page.getByTestId('team-window')).toContainText('Still young'); // folded to its one line
+  const young = new Date().getFullYear() < out.from;
+  await expect(page.getByTestId('team-window')).toContainText(young ? 'Still young' : 'At its peak'); // folded to its one line
   await page.getByTestId('fold-wine-life').getByRole('button').first().click();
-  await expect(page.getByTestId('team-window')).toContainText('Best from 2027 to 2036');
+  await expect(page.getByTestId('team-window')).toContainText(young ? 'Best from 2027 to 2036' : 'At its best until about 2036');
 });
 
 // With its cards in the demo file, loading the demo seeds each person at a different stage: ready,
@@ -1005,9 +1007,9 @@ test('prepared arrivals publish offline: a new Chablis with its card, and a new 
   await expect(page.getByTestId('team-review')).toContainText('1 new, 0 gone, 0 changed, 30 the same');
   await page.getByText('Publish', { exact: true }).click();
   await expect(page.getByTestId('team-job')).toHaveAttribute('data-state', 'done');
-  const chablis = await page.evaluate(() => { const id = 'w-patrick-piuze-chablis-terroir-de-fleys', w = TeamData.wine(id), d = TeamData.get(); return { n: TeamData.wines().length, card: !!TeamData.card(id), qs: TeamData.card(id).qs.length, window: TeamData.window(w).word,
+  const chablis = await page.evaluate(() => { const id = 'w-patrick-piuze-chablis-terroir-de-fleys', w = TeamData.wine(id), d = TeamData.get(); return { n: TeamData.wines().length, card: !!TeamData.card(id), qs: TeamData.card(id).qs.length, window: TeamData.window(w).word, from: w.peak && w.peak.from,
     mentions: Object.values(d.pairings).filter((pp) => [...(pp.best || []), pp.glass, pp.avoid].some((x) => x && x.id === id)).length, assigned: TeamLearn.people().filter((p) => TeamLearn.assignments(p.id).some((a) => a.id === id)).length, pending: TeamData.pending() }; });
-  expect(chablis).toMatchObject({ n: 31, card: true, qs: 6, window: 'Still young', assigned: 7, pending: { cards: 0, pairings: 0, windows: 0 } });
+  expect(chablis).toMatchObject({ n: 31, card: true, qs: 6, window: new Date().getFullYear() < chablis.from ? 'Still young' : 'At its peak', assigned: 7, pending: { cards: 0, pairings: 0, windows: 0 } });
   expect(chablis.mentions).toBeGreaterThan(0);
   await page.getByTestId('team-job').getByLabel('Dismiss').click();
   await page.getByTestId('team-arrival').nth(0).click();
