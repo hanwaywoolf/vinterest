@@ -8,10 +8,10 @@ goes out Tuesday 5 January; everything shifts with it.
 Nobody can promise a post takes off. What this plan does is make about 20 well-aimed attempts in four weeks,
 across four formats, and read the numbers every Monday so week 3 looks like what worked in weeks 1 and 2.
 
-Two things I don't know and the plan depends on: what the accounts look like today (handles, followers, past
-posts), and whether you'll film with a real bottle. The polished films suit an announcement. On TikTok, a hand,
-a bottle and a phone usually travel further than motion design, so the plan has a version with you filming and
-a version without.
+Decided with Carey, 1 Jan: five posts a week, each video to both platforms, posted by hand. Both accounts exist
+and are small (handles still to note in `brand-profile.md`). January's filmed posts are real bottles on a counter
+or in hand, no face; Carey appears on camera as the founder from February. The polished films carry the
+announcement; the bottle clips are where the reach is most likely to come from.
 
 ## The four series
 
@@ -66,8 +66,7 @@ from it. Not in January unless the release lands.
 | Fri 29 | Which one tonight? #4 | Optional |
 | Sat 30 | Your month in wine (the report lands around now) | No |
 
-Without you filming, Saturdays become a scan story of a well-known bottle recorded from the app
-(`social/v2-live.mjs`), which is weaker but costs you nothing.
+February adds founder-to-camera posts: why the app exists, and answering the comments the quiz posts collect.
 
 ## First batch: hooks
 
@@ -100,7 +99,7 @@ Cellar and the rest
 
 1. The quiz template in `social/v2-film` and the first three quiz videos. No cost, a few hours of work.
 2. Render the six existing films and check every frame against the clear area before you see them.
-3. Shot lists for "It said, I said", if you're filming.
+3. Shot lists for "It said, I said": bottle on a counter or in hand, no face.
 4. Captions for week 1 for both platforms, reusing the store listing's wording.
 
 ## Measuring
