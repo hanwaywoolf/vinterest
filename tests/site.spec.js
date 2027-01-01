@@ -1202,6 +1202,17 @@ test.describe('the 2.0 page (/v2/)', () => {
     }
   });
 
+  test('no screen is cut by its phone: the picture shows whole, above the corners\' curve', async ({ page }) => {
+    await page.goto(BASE + '/v2/');
+    const fit = await page.evaluate(() => [...document.querySelectorAll('.v2-body img')].map((im) => {
+      const r = im.getBoundingClientRect(), cs = getComputedStyle(im);
+      // The box is at least as tall as the picture drawn at the box's width, so nothing is cropped.
+      return { src: im.getAttribute('src'), contain: cs.objectFit === 'contain', spare: r.height - r.width * im.naturalHeight / im.naturalWidth, w: r.width };
+    }).filter((x) => x.w > 0));
+    expect(fit.length).toBeGreaterThan(10);
+    for (const f of fit) { expect(f.contain, f.src).toBe(true); expect(f.spare, f.src).toBeGreaterThan(f.w * 0.06); }
+  });
+
   test('the scan story plays through its scenes once, in order, and a pick stops it', async ({ page }) => {
     await page.goto(BASE + '/v2/?speed=12');
     const items = page.locator('#v2-story .v2-item');
