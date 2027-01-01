@@ -9,7 +9,7 @@ Nobody can promise a post takes off. What this plan does is make about 20 well-a
 across four formats, and read the numbers every Monday so week 3 looks like what worked in weeks 1 and 2.
 
 Decided with Carey, 1 Jan: five posts a week, each video to both platforms, posted by hand. Both accounts exist
-and are small (handles still to note in `brand-profile.md`). January's filmed posts are real bottles on a counter
+and are small, both @vinterest.app. January's filmed posts are real bottles on a counter
 or in hand, no face; Carey appears on camera as the founder from February. The polished films carry the
 announcement; the bottle clips are where the reach is most likely to come from.
 

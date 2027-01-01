@@ -54,7 +54,8 @@ Lines marked **(confirm)** are inferred and waiting on Carey.
 - **Hard-sell rules:** No Pro price in posts. Pro is mentioned only as "with Pro" where a feature needs it.
 
 ## Channels
-- **Active platforms:** TikTok and Instagram first. Both accounts exist and are small. Five posts a week, the same video to both, posted by hand. Handles: **(confirm)**
+- **Active platforms:** TikTok and Instagram first. Both accounts exist and are small. Five posts a week, the same video to both, posted by hand. Handle on both: @vinterest.app
+- **Handles:** @vinterest.app on TikTok and Instagram
 - **Link:** vinterest.app/get (UTM tags supported: `?utm_source=tiktok&utm_medium=social&utm_campaign=v2`)
 - **Languages / markets:** English; UK, Canada, US. One text for all three.
 
