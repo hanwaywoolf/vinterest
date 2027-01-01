@@ -69,10 +69,25 @@
       var mine = shotsOf(cur);
       imgs.forEach(function (im) { im.classList.toggle('on', im === mine[shot % mine.length]); });
     };
-    var place = function () {
-      if (narrow.matches) items[cur].querySelector('.v2-panel').appendChild(fig);
-      else if (fig.parentNode !== feat) feat.appendChild(fig);
+    var place = function () {};
+    // On a phone the list is a row of cards to swipe instead: each scene's screen with its title and line under it,
+    // read together, where a list that opened one item at a time hid the others and moved the page (Carey, 2 Jan 2027).
+    var cards = document.createElement('div'), row = document.createElement('ol'), dots = document.createElement('p');
+    cards.className = 'v2-cards'; dots.className = 'v2-dots'; dots.setAttribute('aria-hidden', 'true');
+    items.forEach(function (it, i) {
+      var li = document.createElement('li'), f = document.createElement('figure'), b = document.createElement('div'), im = shotsOf(i)[0].cloneNode(false), h = document.createElement('h3');
+      f.className = 'v2-ph'; b.className = 'v2-body'; im.className = 'on'; im.removeAttribute('data-f'); im.loading = 'lazy';
+      b.appendChild(im); f.appendChild(b); li.appendChild(f);
+      h.textContent = it.querySelector('button').textContent; li.appendChild(h);
+      [].forEach.call(it.querySelectorAll('.v2-panel > p'), function (p) { li.appendChild(p.cloneNode(true)); });
+      row.appendChild(li); dots.appendChild(document.createElement('i'));
+    });
+    cards.appendChild(row); cards.appendChild(dots); feat.appendChild(cards);
+    var mark = function () {
+      var w = row.firstChild.getBoundingClientRect().width + 16, n = row.scrollLeft >= row.scrollWidth - row.clientWidth - 4 && row.scrollLeft > 0 ? items.length - 1 : Math.max(0, Math.min(items.length - 1, Math.round(row.scrollLeft / w)));
+      [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === n); });
     };
+    row.addEventListener('scroll', mark, { passive: true }); mark();
     var pick = function (f) {
       cur = f; shot = 0;
       items.forEach(function (it, i) { it.classList.toggle('on', i === f); it.querySelector('button').setAttribute('aria-expanded', i === f ? 'true' : 'false'); });
@@ -88,7 +103,6 @@
     items.forEach(function (it, i) {
       it.querySelector('button').addEventListener('click', function () {
         auto = false; pick(i);
-        if (narrow.matches) { var r = it.getBoundingClientRect(); if (r.top < 70) window.scrollBy({ top: r.top - 78, behavior: reduced ? 'auto' : 'smooth' }); }
       });
     });
     pick(0);

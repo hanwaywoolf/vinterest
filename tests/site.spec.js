@@ -1144,7 +1144,7 @@ test.describe('the front page, the 2.0 redesign', () => {
     await expect(page.locator('h1')).toHaveText('The wine app built just for you.');
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);   // the front page is indexed
     // Every screen in a phone is a real picture that loaded: the hero's row, the steps, the wipe, New in 2.0 and both strips.
-    for (const sel of ['#v2-row img', '#how img', '#v2-story img', '#v2-wipe img', '#v2-feat img', '#taste img', '#learn img']) {
+    for (const sel of ['#v2-row img', '#how img', '#v2-story > .v2-ph img', '#v2-wipe img', '#v2-feat > .v2-ph img', '#taste img', '#learn img']) {
       const imgs = page.locator(sel);
       for (let i = 0; i < await imgs.count(); i++) {
         await imgs.nth(i).scrollIntoViewIfNeeded();
@@ -1232,11 +1232,9 @@ test.describe('the front page, the 2.0 redesign', () => {
       const tall = await page.locator('.v2-body').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height).filter((h) => h > 0));
       expect(tall.length).toBeGreaterThan(8);
       for (const h of tall) expect(h).toBeLessThanOrEqual(size.height * 0.58);
-      // A step's words sit beside its phone, and the open story scene's words beside its phone.
+      // A step's words sit beside its phone.
       const step = await page.locator('#how li').first().evaluate((li) => { const a = li.querySelector('.v2-ph').getBoundingClientRect(), b = li.querySelector('p').getBoundingClientRect(); return b.left >= a.right && b.top < a.bottom; });
       expect(step).toBe(true);
-      const open = await page.locator('#v2-story .v2-item.on').evaluate((it) => { const a = it.querySelector('.v2-ph').getBoundingClientRect(), b = it.querySelector('.v2-panel p').getBoundingClientRect(); return b.right <= a.left + 1 && b.top < a.bottom; });
-      expect(open).toBe(true);
       await ctx.close();
     }
   });
@@ -1257,26 +1255,32 @@ test.describe('the front page, the 2.0 redesign', () => {
     await page.locator('#v2-story').scrollIntoViewIfNeeded();
     // It reaches the last scene, the rating, by itself, and stays there.
     await expect(items.nth(6)).toHaveClass(/on/, { timeout: 15000 });
-    await expect(page.locator('#v2-story img.on')).toHaveAttribute('src', /story-rate/);
+    await expect(page.locator('#v2-story > .v2-ph img.on')).toHaveAttribute('src', /story-rate/);
     await page.waitForTimeout(900);
     await expect(items.nth(6)).toHaveClass(/on/);
     await items.nth(1).locator('button').click();
-    await expect(page.locator('#v2-story img.on')).toHaveAttribute('src', /story-match/);
+    await expect(page.locator('#v2-story > .v2-ph img.on')).toHaveAttribute('src', /story-match/);
   });
 
-  test('on a phone the open item holds its phone, and nothing plays through by itself', async ({ browser }) => {
+  test('on a phone the story and New in 2.0 are cards to swipe, each screen with its words, and the list is put away', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
     await page.goto(BASE + '/?speed=12');
-    const items = page.locator('#v2-story .v2-item');
-    await page.locator('#v2-story').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1200);
-    await expect(items.nth(0)).toHaveClass(/on/);
-    await expect(items.nth(0).locator('.v2-ph')).toBeVisible();
-    await items.nth(3).locator('button').tap();
-    await expect(items.nth(3).locator('.v2-ph img.on')).toHaveAttribute('src', /story-grape/);
-    await expect(items.nth(0).locator('.v2-ph')).toHaveCount(0);
+    for (const [id, n, last] of [['#v2-story', 7, /story-rate/], ['#v2-feat', 6, /./]]) {
+      const cards = page.locator(id + ' .v2-cards li');
+      await expect(cards).toHaveCount(n);
+      await expect(page.locator(id + ' > .v2-list')).toBeHidden();
+      await cards.first().scrollIntoViewIfNeeded();
+      // The first card's screen and words are on screen together, and the next card shows at the edge.
+      const fits = await cards.first().evaluate((li) => { const r = li.getBoundingClientRect(), nx = li.nextElementSibling.getBoundingClientRect(); return { h: r.height, next: nx.left < innerWidth, words: !!li.querySelector('h3').textContent && !!li.querySelector('p').textContent }; });
+      expect(fits.h).toBeLessThan(667 * 0.95); expect(fits.next).toBe(true); expect(fits.words).toBe(true);
+      await page.locator(id + ' .v2-cards ol').evaluate((ol) => { ol.scrollLeft = ol.scrollWidth; });
+      await expect(page.locator(id + ' .v2-dots i').nth(n - 1)).toHaveClass(/on/);
+      await expect(cards.nth(n - 1).locator('img')).toHaveAttribute('src', last);
+    }
+    // No blue box under a finger on Android.
+    expect(await page.locator('#v2-story .v2-item button').first().evaluate((b) => getComputedStyle(b).webkitTapHighlightColor)).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
     // How it works starts on the page's own margin.
     const first = await page.locator('#how li').first().boundingBox();
     expect(first.x).toBeGreaterThanOrEqual(15);
@@ -1298,7 +1302,7 @@ test.describe('the front page, the 2.0 redesign', () => {
     await expect(items.nth(2).locator('button')).toHaveAttribute('aria-expanded', 'true');
     await expect(items.nth(0).locator('button')).toHaveAttribute('aria-expanded', 'false');
     await expect(items.nth(0).locator('.v2-panel')).toBeHidden();
-    await expect(page.locator('#v2-feat img.on')).toHaveAttribute('data-f', '2');
+    await expect(page.locator('#v2-feat > .v2-ph img.on')).toHaveAttribute('data-f', '2');
     // A picked item stays: nothing moves on by itself once someone has chosen.
     await page.waitForTimeout(1500);
     await expect(items.nth(2)).toHaveClass(/on/);
@@ -1315,7 +1319,7 @@ test.describe('the front page, the 2.0 redesign', () => {
     await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
     await page.goto(BASE + '/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    for (const sel of ['#v2-row .v2-ph:nth-child(3)', '#how .v2-ph', '#v2-wipe', '#v2-feat .v2-ph', '#compare']) {
+    for (const sel of ['#v2-row .v2-ph:nth-child(3)', '#how .v2-ph', '#v2-wipe', '#v2-feat .v2-cards .v2-ph', '#v2-story .v2-cards .v2-ph', '#compare']) {
       const box = await page.locator(sel).first().boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(375);
