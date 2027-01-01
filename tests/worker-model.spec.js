@@ -282,6 +282,7 @@ test('/insights and its figures: a 404 without the secret, a sign-in of their ow
     const get = (p, headers = {}, e = env) => worker.fetch(new Request('https://vinterest.pages.dev' + p, { headers }), e, { waitUntil() {} });
     for (const p of ['/insights', '/insights.html', '/insights-api']) expect((await get(p, {}, { ...env, INSIGHTS_USERS: undefined })).status).toBe(404);
     for (const p of ['/insights', '/insights.html', '/insights-api']) { const r = await get(p); expect(r.status).toBe(401); expect(r.headers.get('www-authenticate')).toContain('Basic'); }
+    expect((await get('/insights', {}, { ...env, INSIGHTS_USERS: '{“carey”:“curly”}' })).status).toBe(503);
     // Agency's sign-in is not this page's.
     expect((await get('/insights', basic('martin', 'another'))).status).toBe(401);
     const page = await get('/insights', basic('carey', 'a-long-secret')); expect(page.status).toBe(200); expect(await page.text()).toContain('insights'); expect(page.headers.get('cache-control')).toBe('no-store');

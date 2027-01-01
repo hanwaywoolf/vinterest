@@ -1836,7 +1836,10 @@ async function handlePodglass(request, env) {
    figures are totals from the insights_summary function (migration 0040): no row about one person leaves it. */
 function insightsUsers(env) { try { const j = JSON.parse(env.INSIGHTS_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
 async function handleInsights(request, env, url) {
-  const users = insightsUsers(env); if (!users) return new Response("Not found", { status: 404 });
+  const users = insightsUsers(env);
+  // Set but unreadable is said plainly (curly quotes from a phone are the usual cause); unset stays a 404.
+  if (!users && String(env.INSIGHTS_USERS || "").trim()) return new Response('INSIGHTS_USERS is set but can\'t be read. It must be JSON with straight quotes, like {"name":"password"}.', { status: 503, headers: { "cache-control": "no-store" } });
+  if (!users) return new Response("Not found", { status: 404 });
   const head = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" };
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: head });
   if (!agencyUser(request, users)) return new Response("Sign in to see this page.", { status: 401, headers: { ...head, "www-authenticate": 'Basic realm="Vinterest insights", charset="UTF-8"' } });
