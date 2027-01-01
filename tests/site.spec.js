@@ -45,7 +45,7 @@ test.describe('desktop', () => {
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await expect(page.locator('h1')).toContainText('The wine app built just for you');
     // The first tile is the start of the scan story: the wine, then its match a few seconds in.
     const hero = page.locator('.hero .phone-app');
@@ -57,7 +57,7 @@ test.describe('desktop', () => {
   });
 
   test('a section plays through its captions by itself, once, and a click on the words stops it', async ({ page }) => {
-    await page.goto(BASE + '/?speed=8');
+    await page.goto(BASE + '/classic/?speed=8');
     await show(page, 'scan');
     await expect(page.locator('#scan .phone-app')).toContainText('Crozes-Hermitage 2021');
     await expect(page.locator('#scan .steps li.on h3')).toHaveText('Who made it, and when to drink it');
@@ -76,7 +76,7 @@ test.describe('desktop', () => {
   });
 
   test('the header links to Vinterest Teams and Vinterest Agency on every page; on a phone they fold into For business', async ({ page }) => {
-    for (const path of ['/', '/privacy/', '/terms/']) {
+    for (const path of ['/', '/classic/', '/privacy/', '/terms/']) {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(BASE + path);
       await expect(page.locator('.top a.teams')).toHaveAttribute('href', 'https://vinterest.team');
@@ -104,7 +104,7 @@ test.describe('desktop', () => {
       expect(menu.x).toBeGreaterThanOrEqual(0);
       expect(menu.x + menu.width).toBeLessThanOrEqual(375);
     }
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     // A tap elsewhere puts the menu away.
     await page.locator('.top .biz summary').click();
     await page.locator('h1').click({ position: { x: 5, y: 5 } });
@@ -123,7 +123,7 @@ test.describe('desktop', () => {
   });
 
   test('the comparison with Vivino is tabbed, shows our own screens whole, draws theirs, and never claims what Vivino lacks', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     const vs = page.locator('#vs');
     const tabs = vs.getByRole('tab');
     await expect(tabs).toHaveCount(5);
@@ -151,7 +151,7 @@ test.describe('desktop', () => {
 
   test("the comparison's phones play the app itself: the showing tab's are live, another tab's are taken away", async ({ page }) => {
     test.setTimeout(90000);
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     const vs = page.locator('#vs');
     await vs.scrollIntoViewIfNeeded();
     await vs.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
@@ -179,7 +179,7 @@ test.describe('desktop', () => {
 
   test("a comparison phone plays once and stays there, and plays again when its tab is clicked", async ({ page }) => {
     test.setTimeout(90000);
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     const vs = page.locator('#vs');
     await vs.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await vs.getByRole('tab').nth(1).click();
@@ -195,7 +195,7 @@ test.describe('desktop', () => {
   });
 
   test("choosing the sommelier script's caption again never leaves it on Writing…", async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'winedna');
     await page.waitForSelector('#winedna .phone-app > *');
     const card = page.locator('#winedna .phone-app');
@@ -212,7 +212,7 @@ test.describe('desktop', () => {
   test('with reduced motion the comparison keeps its pictures', async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await page.locator('#vs').evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(1500);
     await expect(page.locator('#vs .vs-live')).toHaveCount(0);
@@ -220,7 +220,7 @@ test.describe('desktop', () => {
   });
 
   test('the progress bar is centred over the phone', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     for (const id of ['scan', 'winedna', 'vinny']) {
       await show(page, id);
       const bar = await page.locator(`#${id} .prog`).evaluate((el) => { const bs = Array.from(el.children).map((c) => c.getBoundingClientRect()); return (bs[0].left + bs[bs.length - 1].right) / 2; });
@@ -230,7 +230,7 @@ test.describe('desktop', () => {
   });
 
   test('the front page is a carousel of the app that turns by itself until someone touches it', async ({ page }) => {
-    await page.goto(BASE + '/?speed=8');
+    await page.goto(BASE + '/classic/?speed=8');
     // Six parts: the scan and its match, then WineDNA, Learn, Vinny and My Wines.
     await expect(page.locator('.hero .prog button')).toHaveCount(6);
     await expect(page.locator('.hero .stage .cap')).toHaveText("Scan any bottle's label.");
@@ -255,7 +255,7 @@ test.describe('desktop', () => {
   });
 
   test('a caption stops the autoplay and holds the scan story on that scene', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'scan');
     const phone = page.locator('#scan .phone-app');
     await jump(page, 'scan', 2);
@@ -270,7 +270,7 @@ test.describe('desktop', () => {
   });
 
   test('the wheel over the text scrolls the page and never moves the demo', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'learn-wine');
     await jump(page, 'learn-wine', 0);
     const first = await page.locator('#learn-wine .steps li.on h3').textContent();
@@ -283,7 +283,7 @@ test.describe('desktop', () => {
   });
 
   test('the page scrolls straight past a demo: no pinned section to scroll through', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'scan');
     const h = await page.evaluate(() => document.getElementById('scan').offsetHeight);
     expect(h).toBeLessThanOrEqual(820);
@@ -295,7 +295,7 @@ test.describe('desktop', () => {
   });
 
   test('the scan story plays its scenes: label, match, taste, grape, region, something to say, then what next', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'scan');
     const phone = page.locator('#scan .phone-app');
     const scene = phone.locator('[data-testid="reveal-scene"]');
@@ -321,7 +321,7 @@ test.describe('desktop', () => {
   });
 
   test('the deck turns through its cards: the house, the year, how it is made, the region, the table, the tasting cues', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'learn-wine');
     const phone = page.locator('#learn-wine .phone-app');
     await expect(phone).toContainText('Your match');
@@ -344,7 +344,7 @@ test.describe('desktop', () => {
   });
 
   test('rating a bottle at the end of its story turns the dial up and saves it, then offers the ways out, without changing the other demos', async ({ page }) => {
-    await page.goto(BASE + '/?speed=8');
+    await page.goto(BASE + '/classic/?speed=8');
     await show(page, 'scan');
     const phone = page.locator('#scan .phone-app');
     await jump(page, 'scan', 5);
@@ -377,7 +377,7 @@ test.describe('desktop', () => {
   });
 
   test('Blind Call plays on the taste card: three sliders, the call locked in, then the rating and its XP', async ({ page }) => {
-    await page.goto(BASE + '/?speed=2');
+    await page.goto(BASE + '/classic/?speed=2');
     await show(page, 'learn-wine');
     const phone = page.locator('#learn-wine .phone-app');
     await jump(page, 'learn-wine', 4);
@@ -394,7 +394,7 @@ test.describe('desktop', () => {
   });
 
   test('Vinny types the question again each time it is chosen, and the box follows the cursor', async ({ page }) => {
-    await page.goto(BASE + '/?speed=4');
+    await page.goto(BASE + '/classic/?speed=4');
     await show(page, 'vinny');
     const phone = page.locator('#vinny .phone-app');
     await expect(phone).toContainText('Thinking', { timeout: 8000 });
@@ -412,7 +412,7 @@ test.describe('desktop', () => {
   });
 
   test('Mastery shows the whole picture, the grapes, the region map and the palate, from the current build', async ({ page }) => {
-    await page.goto(BASE + '/?speed=8');
+    await page.goto(BASE + '/classic/?speed=8');
     await show(page, 'mastery');
     const phone = page.locator('#mastery .phone-app');
     await expect(phone).toContainText('Your Mastery');
@@ -429,7 +429,7 @@ test.describe('desktop', () => {
   });
 
   test('My Wines types the search, then opens a bottle and shows its story and its price', async ({ page }) => {
-    await page.goto(BASE + '/?speed=8');
+    await page.goto(BASE + '/classic/?speed=8');
     await show(page, 'my-wines');
     const phone = page.locator('#my-wines .phone-app');
     await jump(page, 'my-wines', 1);
@@ -442,7 +442,7 @@ test.describe('desktop', () => {
   });
 
   test('Vinny types the question and answers it', async ({ page }) => {
-    await page.goto(BASE + '/?speed=8');
+    await page.goto(BASE + '/classic/?speed=8');
     await show(page, 'vinny');
     const phone = page.locator('#vinny .phone-app');
     await jump(page, 'vinny', 1);
@@ -451,7 +451,7 @@ test.describe('desktop', () => {
   });
 
   test('each demo screen mounts, with the sample user\'s wines', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     const want = { winedna: 'WineDNA', learn: 'Wine Basics', mastery: 'Your Mastery', 'my-wines': 'Viña Ardanza Reserva' };
     for (const [id, text] of Object.entries(want)) {
       await show(page, id);
@@ -461,7 +461,7 @@ test.describe('desktop', () => {
 
   test('Pro plays its six parts on the app\'s real screens', async ({ page }) => {
     const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'pro');
     const phone = page.locator('#pro .phone-app');
     await expect(phone.getByTestId('cellar-tonight')).toContainText('Open tonight');
@@ -481,7 +481,7 @@ test.describe('desktop', () => {
   });
 
   test('Free and Pro says what the app itself allows', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'pro');
     await expect(page.locator('#pro .phone-app > *')).toHaveCount(1);
     const app = await page.evaluate(() => ({ scans: Entitlement.FREE_SCANS, shelf: Entitlement.FREE_SHELF, cellar: Cellar.FREE_WINES, grapes: FREE_GRAPE_CAP, regions: FREE_REGION_CAP, courses: Courses.countries().length }));
@@ -498,7 +498,7 @@ test.describe('desktop', () => {
     const calls = [];
     page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE || /claude|supabase/.test(u.pathname)) calls.push(r.url()); });
     await page.addInitScript(() => { if (!localStorage.getItem('vinterest_wines')) localStorage.setItem('vinterest_wines', '[{"name":"Mine"}]'); });
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     for (const id of FITS) { await show(page, id); await page.waitForTimeout(400); }
     await jump(page, 'scan', 6);
     await page.waitForTimeout(1500);
@@ -533,7 +533,7 @@ test.describe('short desktop window', () => {
   test.use({ viewport: { width: 1280, height: 613 }, hasTouch: false, isMobile: false });
 
   test('every section fits, with nothing cut off at the top or the bottom', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     for (const id of FITS) {
       const b = await fits(page, id);
       // The section is no taller than the window (or 600px, if the window is shorter): it is one screen, not a scroll.
@@ -561,7 +561,7 @@ test.describe('phone', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
 
   test('nothing spills sideways, the phone and its caption fit on the screen together, and the caption floats once the phone is on screen', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     for (const id of FITS) {
       const b = await page.evaluate((id) => {
         const r = (q) => document.querySelector(q).getBoundingClientRect();
@@ -602,7 +602,7 @@ test.describe('reduced motion', () => {
 
   test('nothing plays, and every caption shows', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await show(page, 'scan');
     for (const li of await page.locator('#scan .steps li').all()) { await expect(li).toBeVisible(); await expect(li.locator('p')).toBeVisible(); }
     await expect(page.locator('#scan .phone-app')).toContainText('Crozes-Hermitage 2021');
@@ -614,7 +614,7 @@ test.describe('the hero\'s opening', () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });
 
   test('the hero opens on the camera with a bottle in the frame, then lifts away to the story the scan found', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     const cam = page.locator('#hero-cam');
     await expect(cam).toBeVisible();
     // A photo of the bottle, not a drawing, and it has loaded.
@@ -635,7 +635,7 @@ test.describe('the hero\'s opening', () => {
   });
 
   test('choosing the hero\'s first part plays the scan again, and the camera lifts onto the label scene', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     const cam = page.locator('#hero-cam');
     const scene = page.locator('.hero [data-testid="reveal-scene"]');
     await expect(cam).toBeHidden({ timeout: 14000 });
@@ -668,7 +668,7 @@ test.describe('the hero\'s opening', () => {
   });
 
   test('the hero\'s entrance leaves everything in place', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await expect(page.locator('h1')).toContainText('The wine app built just for you');
     await page.waitForTimeout(2600);
     const seen = await page.evaluate(() => [...document.querySelectorAll('.hero h1 .w, .hero .lead, .hero .cta, .hero .phone-slot')].every((el) => getComputedStyle(el).opacity === '1'));
@@ -677,10 +677,10 @@ test.describe('the hero\'s opening', () => {
 });
 
 /* The page as built before the apps were listed (APP_STORE_URL and PLAY_STORE_URL set empty): the beta form, not the stores. */
-const unlisted = (page) => page.route((u) => u.origin === BASE && u.pathname === '/', async (route) => {
-  const res = await route.fetch();
-  const html = (await res.text()).replace(/data-ios-url="[^"]*"/, 'data-ios-url=""').replace(/data-android-url="[^"]*"/, 'data-android-url=""');
-  await route.fulfill({ response: res, body: html });
+const unlisted = (page) => page.route((u) => u.origin === BASE && u.pathname === '/classic/', async (route) => {
+  // The build writes that page for the tests (SITE_TEST_PAGES): the live wording is in the page itself now, so it can't be undone here.
+  const res = await route.fetch({ url: BASE + '/__unlisted.html' });
+  await route.fulfill({ response: res, body: await res.text() });
 });
 
 test.describe('once the apps are listed', () => {
@@ -689,7 +689,7 @@ test.describe('once the apps are listed', () => {
   const live = async () => {};
   test('on a computer the form gives way to both stores and the buttons say to download', async ({ page }) => {
     await live(page);
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await expect(page.locator('.hero .cta-main')).toHaveText('Download the app');
     await expect(page.locator('.top .cta-main')).toHaveText('Download now');
     // A computer has no store of its own: the buttons go to the download section, which shows both.
@@ -705,7 +705,7 @@ test.describe('once the apps are listed', () => {
     const page = await ctx.newPage();
     await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
     await live(page);
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await expect(page.locator('.hero .cta-main')).toHaveAttribute('href', 'https://apps.apple.com/app/id6819741453');
     await expect(page.locator('.top .cta-main')).toHaveText('Download now');
     await expect(page.locator('.top .cta-main')).toHaveAttribute('href', 'https://apps.apple.com/app/id6819741453');
@@ -714,7 +714,7 @@ test.describe('once the apps are listed', () => {
 
   test('built without the store links, the page asks for beta sign-ups', async ({ page }) => {
     await unlisted(page);
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await expect(page.locator('.hero .cta-main')).toHaveText('Join the beta');
     await expect(page.locator('#stores')).toBeHidden();
     await expect(page.locator('#beta-form')).toBeVisible();
@@ -727,7 +727,7 @@ test.describe('beta form', () => {
   test.beforeEach(async ({ page }) => { await unlisted(page); });
 
   test('asks for what is missing, and pre-selects the country', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await expect(page.locator('#b-country')).toHaveValue('GB');
     await page.locator('#b-country').selectOption('');
     await page.locator('#beta-go').click();
@@ -740,7 +740,7 @@ test.describe('beta form', () => {
   test('sends the five fields and says thanks', async ({ page }) => {
     const sent = [];
     await page.route('**/api/beta', (r) => { sent.push(JSON.parse(r.request().postData())); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await page.fill('#b-first', 'Ada');
     await page.fill('#b-last', 'Lovelace');
     await page.selectOption('#b-country', 'GB');
@@ -753,7 +753,7 @@ test.describe('beta form', () => {
   });
 
   test('tells them which email to use for their phone: the Apple ID or the Google Play account', async ({ page }) => {
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     const hint = page.locator('#b-email-hint');
     await expect(hint).toContainText('Apple ID');
     await expect(hint).toContainText('Google Play');
@@ -769,7 +769,7 @@ test.describe('beta form', () => {
   test('sends where the visit came from: the link\'s UTM tags and the referring site', async ({ page }) => {
     const sent = [];
     await page.route('**/api/beta', (r) => { sent.push(JSON.parse(r.request().postData())); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
-    await page.goto(BASE + '/?utm_source=instagram&utm_medium=social&utm_campaign=beta#beta', { referer: 'https://l.instagram.com/some/path?x=1' });
+    await page.goto(BASE + '/classic/?utm_source=instagram&utm_medium=social&utm_campaign=beta#beta', { referer: 'https://l.instagram.com/some/path?x=1' });
     await page.fill('#b-first', 'Ada'); await page.fill('#b-last', 'Lovelace'); await page.selectOption('#b-platform', 'android'); await page.fill('#b-email', 'ada@example.com');
     await page.locator('#beta-go').click();
     await expect(page.locator('#beta-thanks')).toBeVisible();
@@ -778,7 +778,7 @@ test.describe('beta form', () => {
 
   test('shows the server\'s words when it can\'t save', async ({ page }) => {
     await page.route('**/api/beta', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Beta sign-ups aren\'t open just yet. Please check back soon."}' }));
-    await page.goto(BASE + '/');
+    await page.goto(BASE + '/classic/');
     await page.fill('#b-first', 'Ada'); await page.fill('#b-last', 'Lovelace'); await page.selectOption('#b-platform', 'android'); await page.fill('#b-email', 'ada@example.com');
     await page.locator('#beta-go').click();
     await expect(page.locator('#beta-fail')).toContainText('aren\'t open just yet');
@@ -1133,16 +1133,16 @@ test.describe('The Santa tracker (/santa/)', () => {
 });
 
 // The redesign for Vinterest 2.0, built beside the live page (site/v2.html, served at /v2/) until Carey says to swap them.
-test.describe('the 2.0 page (/v2/)', () => {
+test.describe('the front page, the 2.0 redesign', () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });
 
   test('renders with no errors, keeps the page\'s argument, and is kept out of search', async ({ page }) => {
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-    await page.goto(BASE + '/v2/?speed=8');
+    await page.goto(BASE + '/?speed=8');
     await expect(page.locator('h1')).toHaveText('The wine app built just for you.');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);   // the front page is indexed
     // Every screen in a phone is a real picture that loaded: the hero's row, the steps, the wipe, New in 2.0 and both strips.
     for (const sel of ['#v2-row img', '#how img', '#v2-story img', '#v2-wipe img', '#v2-feat img', '#taste img', '#learn img']) {
       const imgs = page.locator(sel);
@@ -1166,7 +1166,7 @@ test.describe('the 2.0 page (/v2/)', () => {
   });
 
   test('Home wipes between before and now, by the slider or the keyboard', async ({ page }) => {
-    await page.goto(BASE + '/v2/?speed=8');
+    await page.goto(BASE + '/?speed=8');
     const range = page.locator('#v2-wipe input');
     await range.scrollIntoViewIfNeeded();
     await range.focus();
@@ -1178,7 +1178,7 @@ test.describe('the 2.0 page (/v2/)', () => {
   });
 
   test('a strip of screens moves by its arrows, which go dim at either end', async ({ page }) => {
-    await page.goto(BASE + '/v2/?speed=8');
+    await page.goto(BASE + '/?speed=8');
     const film = page.locator('#taste .v2-film'), prev = page.locator('#taste .v2-arrows button').first(), next = page.locator('#taste .v2-arrows button').last();
     await film.scrollIntoViewIfNeeded();
     await expect(prev).toBeDisabled();
@@ -1192,7 +1192,7 @@ test.describe('the 2.0 page (/v2/)', () => {
   });
 
   test('the hero leads with the scan story\'s match, in the middle on a computer and on a phone', async ({ page }) => {
-    await page.goto(BASE + '/v2/');
+    await page.goto(BASE + '/');
     const mid = page.locator('#v2-row .v2-ph').nth(2);
     await expect(mid.locator('img')).toHaveAttribute('src', /story-match/);
     for (const w of [1280, 375]) {
@@ -1203,7 +1203,7 @@ test.describe('the 2.0 page (/v2/)', () => {
   });
 
   test('no screen is cut by its phone: the picture shows whole, above the corners\' curve', async ({ page }) => {
-    await page.goto(BASE + '/v2/');
+    await page.goto(BASE + '/');
     const fit = await page.evaluate(() => [...document.querySelectorAll('.v2-body img')].map((im) => {
       const r = im.getBoundingClientRect(), cs = getComputedStyle(im);
       // The box is at least as tall as the picture drawn at the box's width, so nothing is cropped.
@@ -1213,8 +1213,36 @@ test.describe('the 2.0 page (/v2/)', () => {
     for (const f of fit) { expect(f.contain, f.src).toBe(true); expect(f.spare, f.src).toBeGreaterThan(f.w * 0.06); }
   });
 
+  test('the page arrives saying download, with nothing of the beta to swap out', async ({ request }) => {
+    // The HTML itself, before any script runs: a visitor once saw "Join the beta" and watched it change.
+    for (const p of ['/', '/classic/']) {
+      const html = await (await request.get(BASE + p)).text();
+      const seen = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/\sdata-live-[a-z]+="[^"]*"/g, '').replace(/<form class="form" id="beta-form" hidden[\s\S]*?<\/form>/, '');
+      for (const old of ['Join the beta', 'apps are on their way', 'Before you sign up', 'Skip to the beta sign-up', 'invite you when your spot opens']) expect(seen, p + ': ' + old).not.toContain(old);
+      expect(html).toMatch(/<div class="form stores" id="stores">/);
+    }
+  });
+
+  test('on a phone no picture crowds out its own words: every drawn phone is at most about half the screen tall', async ({ browser }) => {
+    for (const size of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
+      const ctx = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
+      await page.goto(BASE + '/');
+      const tall = await page.locator('.v2-body').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height).filter((h) => h > 0));
+      expect(tall.length).toBeGreaterThan(8);
+      for (const h of tall) expect(h).toBeLessThanOrEqual(size.height * 0.58);
+      // A step's words sit beside its phone, and the open story scene's words beside its phone.
+      const step = await page.locator('#how li').first().evaluate((li) => { const a = li.querySelector('.v2-ph').getBoundingClientRect(), b = li.querySelector('p').getBoundingClientRect(); return b.left >= a.right && b.top < a.bottom; });
+      expect(step).toBe(true);
+      const open = await page.locator('#v2-story .v2-item.on').evaluate((it) => { const a = it.querySelector('.v2-ph').getBoundingClientRect(), b = it.querySelector('.v2-panel p').getBoundingClientRect(); return b.right <= a.left + 1 && b.top < a.bottom; });
+      expect(open).toBe(true);
+      await ctx.close();
+    }
+  });
+
   test('the app is Vinterest or we, never "it"', async ({ page }) => {
-    await page.goto(BASE + '/v2/');
+    await page.goto(BASE + '/');
     const heads = await page.locator('body.v2 h1, body.v2 h2, body.v2 h3, body.v2 summary').allTextContents();
     // A heading or question that opens on "It", or asks about "it", is talking about the app.
     for (const h of heads) expect(h.trim(), h).not.toMatch(/^(It|Is it|Can it|Does it|How is it|Where can I use it)\b/);
@@ -1223,7 +1251,7 @@ test.describe('the 2.0 page (/v2/)', () => {
   });
 
   test('the scan story plays through its scenes once, in order, and a pick stops it', async ({ page }) => {
-    await page.goto(BASE + '/v2/?speed=12');
+    await page.goto(BASE + '/?speed=12');
     const items = page.locator('#v2-story .v2-item');
     await expect(items).toHaveCount(7);
     await page.locator('#v2-story').scrollIntoViewIfNeeded();
@@ -1240,7 +1268,7 @@ test.describe('the 2.0 page (/v2/)', () => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
-    await page.goto(BASE + '/v2/?speed=12');
+    await page.goto(BASE + '/?speed=12');
     const items = page.locator('#v2-story .v2-item');
     await page.locator('#v2-story').scrollIntoViewIfNeeded();
     await page.waitForTimeout(1200);
@@ -1249,21 +1277,21 @@ test.describe('the 2.0 page (/v2/)', () => {
     await items.nth(3).locator('button').tap();
     await expect(items.nth(3).locator('.v2-ph img.on')).toHaveAttribute('src', /story-grape/);
     await expect(items.nth(0).locator('.v2-ph')).toHaveCount(0);
-    // How it works is a row to swipe, starting on the page's own margin.
+    // How it works starts on the page's own margin.
     const first = await page.locator('#how li').first().boundingBox();
     expect(first.x).toBeGreaterThanOrEqual(15);
     await ctx.close();
   });
 
   test('says nothing about Vivino that can\'t be checked, and claims nothing it lacks', async ({ page }) => {
-    await page.goto(BASE + '/v2/');
+    await page.goto(BASE + '/');
     const text = await page.locator('#why').textContent();
     expect(text).toContain('Vivino is a trademark of Vivino ApS');
     expect(text).not.toMatch(/only in Vinterest|Vivino (doesn't|does not|can't|cannot|lacks|has no)|unlike Vivino/i);
   });
 
   test('New in 2.0 opens one thing at a time, on its own screens, with the app\'s own limits', async ({ page }) => {
-    await page.goto(BASE + '/v2/?speed=8');
+    await page.goto(BASE + '/?speed=8');
     const items = page.locator('#v2-feat .v2-item');
     await expect(items).toHaveCount(6);
     await items.nth(2).locator('button').click();
@@ -1285,7 +1313,7 @@ test.describe('the 2.0 page (/v2/)', () => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.route('**/api/country', (r) => r.fulfill({ contentType: 'application/json', body: '{"country":"GB"}' }));
-    await page.goto(BASE + '/v2/');
+    await page.goto(BASE + '/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     for (const sel of ['#v2-row .v2-ph:nth-child(3)', '#how .v2-ph', '#v2-wipe', '#v2-feat .v2-ph', '#compare']) {
       const box = await page.locator(sel).first().boundingBox();

@@ -34,7 +34,7 @@ module.exports = defineConfig({
   webServer: process.env.STORE_ONLY || process.env.GIN_ONLY ? [
     { command: 'npm run build && node scripts/serve.mjs dist 4173', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
   ] : process.env.SITE_ONLY ? [
-    { command: 'npm run site:build && node scripts/serve.mjs site-dist 4175', url: 'http://localhost:4175/', reuseExistingServer: !process.env.CI },
+    { command: 'SITE_TEST_PAGES=1 npm run site:build && node scripts/serve.mjs site-dist 4175', url: 'http://localhost:4175/', reuseExistingServer: !process.env.CI },
   ] : process.env.AGENCY_ONLY ? [
     { command: 'npm run build && node scripts/serve.mjs dist 4173', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
     { command: 'npm run site:agency:build && node scripts/serve.mjs site-agency-dist 4177', url: 'http://localhost:4177/', reuseExistingServer: !process.env.CI },
@@ -42,7 +42,7 @@ module.exports = defineConfig({
     // The built site. Builds first, so `npm test` always tests current sources.
     { command: 'npm run build && node scripts/serve.mjs dist 4173', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
     // The marketing site (site/), built separately from the app: tests/site.spec.js.
-    { command: 'npm run site:build && node scripts/serve.mjs site-dist 4175', url: 'http://localhost:4175/', reuseExistingServer: !process.env.CI },
+    { command: 'SITE_TEST_PAGES=1 npm run site:build && node scripts/serve.mjs site-dist 4175', url: 'http://localhost:4175/', reuseExistingServer: !process.env.CI },
     // The Vinterest Teams website (site/teams/, vinterest.team): tests/teams-site.spec.js.
     { command: 'npm run site:teams:build && node scripts/serve.mjs site-teams-dist 4176', url: 'http://localhost:4176/', reuseExistingServer: !process.env.CI },
     // The Vinterest Agency website (site/agency/, vinterest.agency): tests/agency-site.spec.js.
