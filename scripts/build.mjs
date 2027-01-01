@@ -40,6 +40,14 @@ export function appVersion() {
   return parts.length ? `${version} (${parts.join(' · ')})` : version;
 }
 
+// What a build is, for live updates (LiveUpdate in pwa-liveupdate.js): the store version it belongs to, its
+// commit, and when that commit was made, which is how a phone knows a bundle on the site is newer than its own.
+export function liveStamp() {
+  const { version } = JSON.parse(read('package.json'));
+  const sha = (process.env.CF_PAGES_COMMIT_SHA || git('rev-parse', 'HEAD')).slice(0, 10);
+  return { id: `${version}-${sha}`, native: version, at: Number(git('log', '-1', '--format=%ct')) || 0 };
+}
+
 const LOADER_CALL = /\b_load(?:JSON|TextSync|Text)\(\s*([^)]*?)\s*\)/g;
 
 // Every loader call must pass a string literal so the file can be inlined here. The loaders'
@@ -91,7 +99,8 @@ async function buildVendor() {
         "import { PushNotifications } from '@capacitor/push-notifications';",
         "import { AppReview } from '@capawesome/capacitor-app-review';",
         "import { Haptics } from '@capacitor/haptics';",
-        'window.VinterestNative = { Capacitor, Share, Filesystem, TextZoom, StatusBar, Purchases, PushNotifications, AppReview, Haptics };',
+        "import { CapacitorUpdater } from '@capgo/capacitor-updater';",
+        'window.VinterestNative = { Capacitor, Share, Filesystem, TextZoom, StatusBar, Purchases, PushNotifications, AppReview, Haptics, CapacitorUpdater };',
       ].join('\n'),
       resolveDir: ROOT,
       sourcefile: 'vendor-react.js',
@@ -121,7 +130,7 @@ export async function transformSource(file, version) {
     loader: file.endsWith('.jsx') ? 'jsx' : 'js',
     jsx: 'transform', // classic JSX, against the global React
     jsxFactory: '_h', // React.createElement with the reader's text size (pwa-textsize.js)
-    define: { __APP_VERSION__: JSON.stringify(version), __SUPABASE__: SUPABASE_CONFIG, __API_ORIGIN__: API_ORIGIN, __PUSH__: PUSH_BUILT },
+    define: { __APP_VERSION__: JSON.stringify(version), __LIVE__: JSON.stringify(liveStamp()), __SUPABASE__: SUPABASE_CONFIG, __API_ORIGIN__: API_ORIGIN, __PUSH__: PUSH_BUILT },
     sourcefile: file,
     charset: 'utf8',
   });
@@ -281,6 +290,37 @@ async function buildGin(version, vendor) {
   return js;
 }
 
+// Content the apps fetch from the live site instead of carrying in app.js, so it changes with a web deploy and
+// never a store build (RemoteContent in pwa-remote.js): each region's question bank as its own file, and an
+// index saying what there is and each file's hash, which is how a phone knows its copy is out of date.
+export function buildContent(outDir = OUT) {
+  const slug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const dir = path.join(outDir, 'content', 'regions'); fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(ROOT, 'data/region-deep.json'), bank = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}, regions = {};
+  Object.entries(bank).forEach(([name, qs]) => { if (!qs.length) return; const text = JSON.stringify(qs), id = slug(name);
+    fs.writeFileSync(path.join(dir, id + '.json'), text);
+    regions[name] = { file: `regions/${id}.json`, hash: createHash('sha256').update(text).digest('hex').slice(0, 12), count: qs.length, depths: [1, 2, 3, 4, 5].map((d) => qs.filter((q) => q.id[0] === String(d)).length) }; });
+  fs.writeFileSync(path.join(outDir, 'content', 'index.json'), JSON.stringify({ regions }));
+  return regions;
+}
+
+// The consumer app's web files as one zip, for phones to take without a store build (LiveUpdate): what the
+// phone apps carry, so none of the other apps, the Worker or the site's own files. live/manifest.json says which
+// build it is, the store version it is for, and the zip's sha256, which the phone checks before using it.
+const LIVE_SKIP = new Set(['team', 'agency', 'agency-site', 'store', 'gin', 'content', 'live', '_worker.js', '_headers', '_redirects', 'sw.js', 'insights.html']);
+export async function buildLive(outDir = OUT) {
+  const { zipSync } = await import('fflate');
+  const files = {}; const walk = (dir, rel) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { if (!rel && LIVE_SKIP.has(e.name)) return;
+    const full = path.join(dir, e.name), r = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) walk(full, r); else files[r] = [new Uint8Array(fs.readFileSync(full)), { mtime: new Date('2027-01-01T00:00:00Z') }]; });
+  walk(outDir, '');
+  const zip = Buffer.from(zipSync(files, { level: 9 })), stamp = liveStamp(), dir = path.join(outDir, 'live');
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, stamp.id + '.zip'), zip);
+  const manifest = { ...stamp, file: `live/${stamp.id}.zip`, checksum: createHash('sha256').update(zip).digest('hex'), size: zip.length };
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest));
+  return manifest;
+}
+
 async function build() {
   const version = appVersion();
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -302,6 +342,7 @@ async function build() {
   fs.writeFileSync(path.join(OUT, 'index.html'), buildIndexHtml(appHash));
   STATIC_FILES.forEach(copyStatic);
   buildFonts();
+  buildContent();
 
   const team = await buildTeam(version, vendor);
   const seller = await buildSeller(version, vendor);
@@ -323,6 +364,8 @@ async function build() {
   console.log(`  agency/seller.js ${(seller.length / 1024).toFixed(0)} KB, ${SELLER_ALL.length} sources`);
   console.log(`  store/retail.js ${(retail.length / 1024).toFixed(0)} KB, ${RETAIL_ALL.length} sources`);
   console.log(`  gin/gin.js ${(gin.length / 1024).toFixed(0)} KB, ${GIN_ALL.length} sources`);
+  const live = await buildLive();
+  console.log(`  live/${live.id}.zip ${(live.size / 1024).toFixed(0)} KB`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

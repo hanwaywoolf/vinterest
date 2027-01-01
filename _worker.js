@@ -342,7 +342,17 @@ export default {
         // release is a Cloudflare variable, not an app build (docs/app-store.md "Telling people about
         // an update").
         update: appUpdate(env),
+        // LIVE_UPDATES=1 lets the phone apps take the site's newer web files without a store build (LiveUpdate in
+        // pwa-liveupdate.js). Unset it and no phone takes anything more: the switch for a bad bundle.
+        live: env.LIVE_UPDATES === "1",
       });
+    }
+    // Vinterest's own dashboard (docs/insights.md): the page and its figures, behind INSIGHTS_USERS.
+    if (url.pathname === "/insights" || url.pathname === "/insights/" || url.pathname === "/insights.html" || url.pathname === "/insights-api") return handleInsights(request, env, url);
+    if (url.pathname === "/e") {
+      if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return handleEvents(request, env);
     }
     if (url.pathname === "/push/register" || url.pathname === "/push/unregister" || url.pathname === "/push/run") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -1814,6 +1824,62 @@ async function handlePodglass(request, env) {
   if (!w || !w.ok) return json(502, { error: "Your episode was recorded but couldn't be saved. Try again in a minute.", code: "pod_store" });
   const saved = (await w.json())[0] || { ...row, created_at: new Date().toISOString() };
   return json(200, { episode: { ...podRow(saved), script, audio: await podSigned(env, user.id, period) } });
+}
+
+/* How the app is used (Track in pwa-track.js): batches of events from a random id made on the phone, kept in
+   the server-only table app_events (migration 0039). Nothing here names a person: no account, email or IP is
+   stored, only the country Cloudflare gives for the request. Events are cut to what Track may send (a name,
+   a few short plain values); anything else in the body is dropped. USAGE_EVENTS=0 stops the collecting. */
+/* The dashboard of how the app is used (insights.html, docs/insights.md): for Carey alone. The page and
+   GET /insights-api sit behind a username and password of their own, the INSIGHTS_USERS Cloudflare secret (JSON
+   like {"name": "password"}, never AGENCY_USERS or INTERNAL_USERS, which others hold); a 404 until it is set. The
+   figures are totals from the insights_summary function (migration 0040): no row about one person leaves it. */
+function insightsUsers(env) { try { const j = JSON.parse(env.INSIGHTS_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
+async function handleInsights(request, env, url) {
+  const users = insightsUsers(env);
+  // Set but unreadable is said plainly (curly quotes from a phone are the usual cause); unset stays a 404.
+  if (!users && String(env.INSIGHTS_USERS || "").trim()) return new Response('INSIGHTS_USERS is set but can\'t be read. It must be JSON with straight quotes, like {"name":"password"}.', { status: 503, headers: { "cache-control": "no-store" } });
+  if (!users) return new Response("Not found", { status: 404 });
+  const head = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" };
+  if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: head });
+  if (!agencyUser(request, users)) return new Response("Sign in to see this page.", { status: 401, headers: { ...head, "www-authenticate": 'Basic realm="Vinterest insights", charset="UTF-8"' } });
+  if (url.pathname === "/insights-api") {
+    if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return new Response(JSON.stringify({ error: "The database isn't set up here." }), { status: 503, headers: { ...head, "content-type": "application/json" } });
+    const days = Math.max(1, Math.min(365, Number(url.searchParams.get("days")) || 30));
+    const r = await db(env, "rpc/insights_summary", { method: "POST", body: JSON.stringify({ days }) });
+    if (!r.ok) return new Response(JSON.stringify({ error: "The figures couldn't be read.", status: r.status }), { status: 502, headers: { ...head, "content-type": "application/json" } });
+    const out = await r.json();
+    // Wine trends (migration 0041): the unlinked tally, and signed-in people's wines counted as people from a floor of five.
+    try { const w = await db(env, "rpc/insights_wines", { method: "POST", body: JSON.stringify({ days, floor_n: 5 }) }); if (w.ok && out && typeof out === "object") out.wines = await w.json(); } catch (e) {}
+    return new Response(JSON.stringify(out), { status: 200, headers: { ...head, "content-type": "application/json" } });
+  }
+  const page = await env.ASSETS.fetch(new Request(new URL("/insights.html", url.origin), { headers: request.headers }));
+  return new Response(page.body, { status: page.status, headers: { ...head, "content-type": "text/html; charset=utf-8" } });
+}
+const EVENTS_MAX = 40;
+async function handleEvents(request, env) {
+  if (!originAllowed(request.headers.get("Origin"))) return json(403, { error: "Origin not allowed" });
+  if (env.USAGE_EVENTS === "0" || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return cors(new Response(null, { status: 204 }));
+  if (rateLimited("e:" + clientIp(request))) return cors(new Response(null, { status: 204 }));
+  let b = null; try { const t = await request.text(); if (t.length > 20000) return json(413, { error: "Too large" }); b = JSON.parse(t); } catch (e) { return json(400, { error: "Bad request" }); }
+  const word = (s, re) => (typeof s === "string" && re.test(s) ? s : null);
+  // Wines, counted with nothing that says whose (Track.tally): no id is read or kept, and the day is the server's.
+  if (b && Array.isArray(b.tally)) {
+    const txt = (s, n) => (typeof s === "string" && s.trim() && !/[<>{}\\]|https?:/i.test(s) ? s.replace(/\s+/g, " ").trim().slice(0, n) : null);
+    const rows = b.tally.slice(0, 5).map((w) => { const name = txt(w && w.name, 80), kind = word(w && w.kind, /^(scan|rated)$/); if (!name || !kind) return null;
+      const y = Number(w.vintage); return { kind, name, producer: txt(w.producer, 80), region: txt(w.region, 60), country: txt(w.country, 40), type: txt(w.type, 20), grape: txt(w.grape, 40),
+        vintage: Number.isInteger(y) && y > 1850 && y < 2100 ? y : null, price: word(w.price, /^(under 15|15 to 30|30 to 60|60 and over)$/), source: word(w.source, /^[a-z]{2,20}$/), band: kind === "rated" ? word(w.band, /^(96\+|90-95|80-89|under 80)$/) : null }; }).filter(Boolean);
+    if (rows.length) { try { await db(env, "wine_tally", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(rows) }); } catch (e) {} }
+    return cors(new Response(null, { status: 204 }));
+  }
+  const install = word(b && b.id, /^[a-z0-9]{12,40}$/i); if (!install || !Array.isArray(b.events)) return json(400, { error: "Bad request" });
+  const visit = word(b.visit, /^[a-z0-9]{6,24}$/i), version = word(b.v, /^[a-z0-9.\-]{1,40}$/i), os = word(b.os, /^(ios|android|web)$/), country = word((request.cf && request.cf.country) || "", /^[A-Z]{2}$/);
+  const rows = b.events.slice(0, EVENTS_MAX).map((e) => { const name = word(e && e.n, /^[a-z_]{2,30}$/); if (!name) return null;
+    const props = {}; Object.entries((e && e.p) || {}).slice(0, 8).forEach(([k, v]) => { if (!/^[a-z_]{1,20}$/.test(k)) return;
+      if (typeof v === "number" && isFinite(v)) props[k] = Math.round(v); else if (typeof v === "boolean") props[k] = v; else if (typeof v === "string" && /^[a-z0-9_:. -]{1,40}$/i.test(v)) props[k] = v; });
+    const at = Number(e.t); return { install, visit, name, props, os, version, country, at: at > 1.6e12 && at < Date.now() + 86400000 ? new Date(at).toISOString() : new Date().toISOString() }; }).filter(Boolean);
+  if (rows.length) { try { await db(env, "app_events", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(rows) }); } catch (e) {} }
+  return cors(new Response(null, { status: 204 }));
 }
 
 function originAllowed(origin) {
