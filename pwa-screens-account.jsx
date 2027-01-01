@@ -177,7 +177,7 @@ function UsageSwitch(){ const T=useTheme(); const [on,setOn]=React.useState(Trac
   return <div data-testid="usage-switch" style={{display:'flex',alignItems:'center',gap:12,marginTop:12,paddingTop:12,borderTop:`1px solid ${T.line}`}}>
     <div style={{flex:1,minWidth:0}}>
       <div style={{fontSize:15,fontWeight:700,color:T.ink,fontFamily:C.P}}>Share anonymous usage</div>
-      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{on?'Which screens are opened and for how long, and that a wine was scanned or rated. Never your wines, your ratings or who you are.':'Nothing about how you use the app is sent.'}</div>
+      <div style={{fontSize:13,color:T.mid,fontFamily:C.P,lineHeight:1.4}}>{on?'Which screens are opened and for how long. Which wines get scanned and rated is counted too, with nothing that says who scanned them.':'Nothing about how you use the app is sent.'}</div>
     </div>
     <OnOff on={on} label="Share anonymous usage" onFlip={flip}/>
   </div>;

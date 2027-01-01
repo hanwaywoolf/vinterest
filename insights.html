@@ -48,6 +48,26 @@ function lineChart(daily) {
   const hits = daily.map((d, i) => `<rect class="hit" data-i="${i}" x="${x(i) - (W - L - R) / daily.length / 2}" y="${T}" width="${(W - L - R) / daily.length}" height="${H - T - B}" fill="transparent"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="People using the app each day, and new installs">${grid}${ticks}<path d="${path('active')}" fill="none" stroke="#338ced" stroke-width="2"/><path d="${path('new')}" fill="none" stroke="#e76624" stroke-width="2"/><line id="cross" y1="${T}" y2="${H - B}" stroke="#9c9c9c" stroke-width="1" style="display:none"/>${hits}</svg><div class="legend"><span><i style="background:#338ced"></i>Installs active that day</span><span><i style="background:#e76624"></i>New installs</span></div>`;
 }
+const cap = (s) => String(s).replace(/(^|[\s-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
+function wineCards(w) {
+  if (!w) return [];
+  const rows = (list, small) => (list || []).map((r) => ({ label: cap(r.k), n: r.n, small: small ? small(r) : '' })), top = (rs) => rs.reduce((m, r) => Math.max(m, r.n), 0);
+  const a = w.accounts || {}, people = (r) => `of ${num(a.people)} people`, out = [];
+  out.push(card('Wine trends', `What gets scanned, counted with nothing that says who scanned it: ${num(w.scans)} scans and ${num(w.ratings)} ratings in this period. A named wine or producer shows once it has been scanned ${w.floor} times.`, w.scans ? '' : '<div class="empty">The count starts with the release that carries it. Until then, see what signed-in people have saved, below.</div>', true));
+  if (w.scans) {
+    const reg = rows(w.regions), gr = rows(w.grapes), co = rows(w.countries), ty = rows(w.types), pr = rows(w.producers), wi = rows(w.wines);
+    const loved = (w.loved || []).map((r) => ({ label: cap(r.k), n: r.hi / r.n, value: Math.round((r.hi / r.n) * 100) + '%', small: `${num(r.n)} ratings` }));
+    const price = ['under 15', '15 to 30', '30 to 60', '60 and over'].map((k) => ({ label: '$' + k, n: (w.prices || {})[k] || 0 }));
+    out.push(card('Regions scanned', 'Scans in this period, by region.', bars(reg, top(reg))), card('Grapes scanned', 'By the lead grape.', bars(gr, top(gr))),
+      card('Countries and types', '', bars([...co, ...ty.map((r) => ({ ...r, label: 'Type: ' + r.label }))], Math.max(top(co), top(ty)))), card('Price of what is scanned', 'The label’s rough price, in US dollars.', bars(price, top(price))),
+      card('Most-scanned wines', `Only wines scanned ${w.floor} times or more.`, bars(wi, top(wi))), card('Most-scanned producers', `Only producers scanned ${w.floor} times or more.`, bars(pr, top(pr))),
+      card('Where the high ratings are', `The share of ratings of 90 or more, for regions rated ${w.floor} times or more.`, bars(loved, 1)));
+  }
+  const ar = rows(a.regions, people), ag = rows(a.grapes, people), ac = rows(a.countries, people), at = rows(a.types, people);
+  out.push(card('Regions, among signed-in people', `How many people have a wine from each, of all their wines ever saved. Shown from ${w.floor} people; the label’s own words, so Chablis and Burgundy are counted apart.`, bars(ar, a.people)),
+    card('Grapes, among signed-in people', 'By a wine’s lead grape.', bars(ag, a.people)), card('Countries, among signed-in people', '', bars(ac, a.people)), card('Wine types, among signed-in people', '', bars(at, a.people)));
+  return out;
+}
 function draw(j) {
   const u = j.usage || {}, a = j.accounts || {}, f = j.funnel || [], days = j.days;
   $('#sub').textContent = `The last ${days} days · updated ${new Date(j.at).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })} · totals only, nobody named`;
@@ -80,6 +100,7 @@ function draw(j) {
     card('Pro, by how it was got', 'Current Pro accounts. Promo is a code; revenuecat is a paid subscription.', bars(obj(a.pro_by_source, { promo: 'Promo code', revenuecat: 'Paid subscription' }), tot(obj(a.pro_by_source)))),
     card('Phones and looks', 'Installs by platform, and by the Appearance they use.', bars([...obj(j.os, { ios: 'iPhone and iPad', android: 'Android', web: 'Web (testing)' }), ...obj(j.looks, { signature: 'Look: Signature', dark: 'Look: Dark & neon', light: 'Look: Paper white' })], Math.max(tot(obj(j.os)), tot(obj(j.looks))))),
     card('Countries and versions', 'Installs by country, then by the build they run.', bars([...obj(j.countries), ...obj(j.versions).map((r) => ({ ...r, label: 'Build ' + r.label }))], Math.max(tot(obj(j.countries)), tot(obj(j.versions))))),
+    ...wineCards(j.wines),
     card('The figures as a table', '', `<details><summary>Show every day</summary><table><tr><th>Day</th><th class="n">Active</th><th class="n">New</th><th class="n">Scans</th><th class="n">Ratings</th></tr>${(j.daily || []).slice().reverse().map((d) => `<tr><td>${esc(d.day)}</td><td class="n">${num(d.active)}</td><td class="n">${num(d.new)}</td><td class="n">${num(d.scans)}</td><td class="n">${num(d.rated)}</td></tr>`).join('')}</table></details>`, true),
   ].join('');
   document.querySelectorAll('.row[data-tip]').forEach((r) => { if (!r.dataset.tip) return; r.addEventListener('mousemove', (e) => showTip(e, esc(r.dataset.tip))); r.addEventListener('mouseleave', hideTip); });

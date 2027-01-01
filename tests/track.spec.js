@@ -7,7 +7,7 @@ const BASE = 'http://localhost:4173';
 test('screens and a rating are sent as plain events from a random id, with nothing that names a wine; the switch stops it', async ({ context, page }) => {
   await makeDeterministic(page); await seedLocalStorage(page, {}); await stubNetwork(context);
   await context.addInitScript(() => { window.VINTEREST_TRACK_OFF = false; });
-  const sent = []; await context.route('**/e', async (r) => { sent.push(JSON.parse(r.request().postData())); await r.fulfill({ status: 204, body: '' }); });
+  const sent = [], tally = []; await context.route('**/e', async (r) => { const b = JSON.parse(r.request().postData()); (b.tally ? tally : sent).push(b); await r.fulfill({ status: 204, body: '' }); });
   await page.goto(`${BASE}/?demo=1#home`);
   await expect(page.locator('#root')).toContainText('Home', { ignoreCase: true });
   await page.waitForTimeout(700); await page.evaluate(() => { location.hash = '#learn'; }); await page.waitForTimeout(700);
@@ -23,11 +23,16 @@ test('screens and a rating are sent as plain events from a random id, with nothi
   const all = JSON.stringify(sent), first = await page.evaluate(() => WineHistory.getAll()[0].name);
   expect(all).not.toContain(first); expect(all).not.toContain('sentence');
   expect(JSON.stringify(sent.flatMap((b) => b.events.map((e) => e.p)))).not.toContain('91'); // the rating's value (the ids are random, so they aren't searched)
+  // The wine itself is counted apart, with no id of any kind beside it, and its rating only as a band.
+  await expect.poll(() => tally.length).toBeGreaterThan(0);
+  const t = tally[0]; expect(Object.keys(t)).toEqual(['tally']); expect(t.tally[0]).toMatchObject({ kind: 'rated', band: '90-95' }); expect(t.tally[0].name).toBeTruthy();
+  expect(JSON.stringify(tally)).not.toContain(body.id); expect(JSON.stringify(tally)).not.toContain(body.visit); expect(JSON.stringify(tally)).not.toContain('"91"');
   // Off from Profile: nothing more goes.
   const before = sent.length;
   await page.evaluate(() => { location.hash = '#settings'; });
   await page.getByTestId('usage-switch').getByRole('switch').click();
   await page.evaluate(() => { location.hash = '#home'; Track.event('rated', {}); Track.flush(); }); await page.waitForTimeout(500);
-  expect(sent.length).toBe(before);
+  const tallied = tally.length; await page.evaluate(() => { const w = WineHistory.getAll()[1]; WineHistory.rate(w.name, w.vintage, 88); }); await page.waitForTimeout(400);
+  expect(sent.length).toBe(before); expect(tally.length).toBe(tallied);
   expect(await page.evaluate(() => Track.allowed())).toBe(false);
 });

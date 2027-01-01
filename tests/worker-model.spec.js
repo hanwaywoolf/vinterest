@@ -293,6 +293,10 @@ test('/insights and its figures: a 404 without the secret, a sign-in of their ow
     expect((await send({ id: 'abcdef0123456789abcdef01', visit: 'abcdef012345', v: '2.0.0-abc', os: 'ios', events: [{ n: 'screen', p: { name: 'home', ms: 1200.4, text: 'a sentence that someone typed and must not be kept at all, ever' }, t: Date.now() }, { n: 'Bad Name', p: {} }] })).status).toBe(204);
     const rows = JSON.parse(calls.find((c) => c.u.includes('app_events')).body);
     expect(rows).toHaveLength(1); expect(rows[0]).toMatchObject({ install: 'abcdef0123456789abcdef01', name: 'screen', os: 'ios', props: { name: 'home', ms: 1200 } });
+    // A wine is kept with no id beside it, even when one is sent, and never a link or markup as a name.
+    calls.length = 0; expect((await send({ id: 'abcdef0123456789abcdef01', tally: [{ kind: 'rated', name: 'Viña Ardanza Reserva', producer: 'La Rioja Alta', region: 'Rioja', vintage: 2016, band: '90-95', price: '30 to 60', source: 'label', install: 'x' }, { kind: 'scan', name: '<b>see https://x.example</b>' }] })).status).toBe(204);
+    const kept = JSON.parse(calls.find((c) => c.u.includes('wine_tally')).body); expect(kept).toHaveLength(1);
+    expect(Object.keys(kept[0]).sort()).toEqual(['band', 'country', 'grape', 'kind', 'name', 'price', 'producer', 'region', 'source', 'type', 'vintage']); expect(kept[0]).toMatchObject({ name: 'Viña Ardanza Reserva', vintage: 2016, band: '90-95' });
     calls.length = 0; expect((await send({ id: 'abcdef0123456789abcdef01', events: [{ n: 'open', p: {} }] }, { ...env, USAGE_EVENTS: '0' })).status).toBe(204); expect(calls).toHaveLength(0);
     expect((await send({ id: 'x', events: [] })).status).toBe(400);
   } finally { global.fetch = real; }

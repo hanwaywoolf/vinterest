@@ -30,6 +30,22 @@ Pick 7, 30, 90 days or a year.
 
 Every figure is a total. An install is a random id made on the phone; nothing ties it to an account.
 
+## Wine trends
+
+Which wines get scanned and rated is counted with nothing that says whose. The app sends each wine by itself,
+with no install id, visit or account (`Track.tally`); the server keeps the day, not the time (`wine_tally`,
+migration `0041`). So a row can't be tied to a person, a phone, or another wine from the same phone. That is also
+its limit: it can't say what else people who scan Rioja scan.
+
+- Regions, grapes, countries, types and price bands scanned in the period.
+- The most-scanned wines and producers, each shown only once scanned five times.
+- Where the high ratings are: the share of ratings of 90 or more a region.
+- Among signed-in people (the wines already saved to accounts): how many people have a wine from each region,
+  grape, country and type. Counted as people, not bottles, and shown only from five people, so one person's
+  collection never makes a line. These use the label's own words, so Chablis and Burgundy are separate.
+
+The unlinked count starts with the release that carries it; the signed-in figures are live now.
+
 ## What it can't show yet
 
 - Usage starts with the first release that carries `Track` (the one after 2.0.0). Before that only the account

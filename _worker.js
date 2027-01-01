@@ -1844,8 +1844,11 @@ async function handleInsights(request, env, url) {
     if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return new Response(JSON.stringify({ error: "The database isn't set up here." }), { status: 503, headers: { ...head, "content-type": "application/json" } });
     const days = Math.max(1, Math.min(365, Number(url.searchParams.get("days")) || 30));
     const r = await db(env, "rpc/insights_summary", { method: "POST", body: JSON.stringify({ days }) });
-    const text = await r.text();
-    return new Response(r.ok ? text : JSON.stringify({ error: "The figures couldn't be read.", status: r.status }), { status: r.ok ? 200 : 502, headers: { ...head, "content-type": "application/json" } });
+    if (!r.ok) return new Response(JSON.stringify({ error: "The figures couldn't be read.", status: r.status }), { status: 502, headers: { ...head, "content-type": "application/json" } });
+    const out = await r.json();
+    // Wine trends (migration 0041): the unlinked tally, and signed-in people's wines counted as people from a floor of five.
+    try { const w = await db(env, "rpc/insights_wines", { method: "POST", body: JSON.stringify({ days, floor_n: 5 }) }); if (w.ok && out && typeof out === "object") out.wines = await w.json(); } catch (e) {}
+    return new Response(JSON.stringify(out), { status: 200, headers: { ...head, "content-type": "application/json" } });
   }
   const page = await env.ASSETS.fetch(new Request(new URL("/insights.html", url.origin), { headers: request.headers }));
   return new Response(page.body, { status: page.status, headers: { ...head, "content-type": "text/html; charset=utf-8" } });
@@ -1857,6 +1860,15 @@ async function handleEvents(request, env) {
   if (rateLimited("e:" + clientIp(request))) return cors(new Response(null, { status: 204 }));
   let b = null; try { const t = await request.text(); if (t.length > 20000) return json(413, { error: "Too large" }); b = JSON.parse(t); } catch (e) { return json(400, { error: "Bad request" }); }
   const word = (s, re) => (typeof s === "string" && re.test(s) ? s : null);
+  // Wines, counted with nothing that says whose (Track.tally): no id is read or kept, and the day is the server's.
+  if (b && Array.isArray(b.tally)) {
+    const txt = (s, n) => (typeof s === "string" && s.trim() && !/[<>{}\\]|https?:/i.test(s) ? s.replace(/\s+/g, " ").trim().slice(0, n) : null);
+    const rows = b.tally.slice(0, 5).map((w) => { const name = txt(w && w.name, 80), kind = word(w && w.kind, /^(scan|rated)$/); if (!name || !kind) return null;
+      const y = Number(w.vintage); return { kind, name, producer: txt(w.producer, 80), region: txt(w.region, 60), country: txt(w.country, 40), type: txt(w.type, 20), grape: txt(w.grape, 40),
+        vintage: Number.isInteger(y) && y > 1850 && y < 2100 ? y : null, price: word(w.price, /^(under 15|15 to 30|30 to 60|60 and over)$/), source: word(w.source, /^[a-z]{2,20}$/), band: kind === "rated" ? word(w.band, /^(96\+|90-95|80-89|under 80)$/) : null }; }).filter(Boolean);
+    if (rows.length) { try { await db(env, "wine_tally", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(rows) }); } catch (e) {} }
+    return cors(new Response(null, { status: 204 }));
+  }
   const install = word(b && b.id, /^[a-z0-9]{12,40}$/i); if (!install || !Array.isArray(b.events)) return json(400, { error: "Bad request" });
   const visit = word(b.visit, /^[a-z0-9]{6,24}$/i), version = word(b.v, /^[a-z0-9.\-]{1,40}$/i), os = word(b.os, /^(ios|android|web)$/), country = word((request.cf && request.cf.country) || "", /^[A-Z]{2}$/);
   const rows = b.events.slice(0, EVENTS_MAX).map((e) => { const name = word(e && e.n, /^[a-z_]{2,30}$/); if (!name) return null;
