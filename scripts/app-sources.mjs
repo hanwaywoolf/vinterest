@@ -18,6 +18,7 @@ export const APP_SOURCES = [
   'pwa-quiz-questions.js',
   'pwa-basics.js',
   'pwa-remote.js',
+  'pwa-liveupdate.js',
   'pwa-winedna.js',
   'pwa-match.js',
   'pwa-rated.js',

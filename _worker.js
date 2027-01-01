@@ -342,6 +342,9 @@ export default {
         // release is a Cloudflare variable, not an app build (docs/app-store.md "Telling people about
         // an update").
         update: appUpdate(env),
+        // LIVE_UPDATES=1 lets the phone apps take the site's newer web files without a store build (LiveUpdate in
+        // pwa-liveupdate.js). Unset it and no phone takes anything more: the switch for a bad bundle.
+        live: env.LIVE_UPDATES === "1",
       });
     }
     if (url.pathname === "/push/register" || url.pathname === "/push/unregister" || url.pathname === "/push/run") {

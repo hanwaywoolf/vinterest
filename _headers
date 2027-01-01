@@ -34,3 +34,7 @@
 /content/*
   Cache-Control: no-cache, must-revalidate
   Access-Control-Allow-Origin: *
+
+/live/*
+  Cache-Control: no-cache, must-revalidate
+  Access-Control-Allow-Origin: *
