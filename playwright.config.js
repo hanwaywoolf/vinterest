@@ -30,9 +30,11 @@ module.exports = defineConfig({
   // AGENCY_ONLY=1 (the agency job in .github/workflows/tests.yml) starts only what Agency's tests use: the app and
   // the Agency website.
   // STORE_ONLY=1 (the store job) starts the app alone, which is all tests/retail.spec.js uses; GIN_ONLY=1 (the gin job)
-  // the same, for tests/gin.spec.js.
+  // the same, for tests/gin.spec.js. SITE_ONLY=1 (the site job) starts the consumer website alone, for tests/site.spec.js.
   webServer: process.env.STORE_ONLY || process.env.GIN_ONLY ? [
     { command: 'npm run build && node scripts/serve.mjs dist 4173', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
+  ] : process.env.SITE_ONLY ? [
+    { command: 'npm run site:build && node scripts/serve.mjs site-dist 4175', url: 'http://localhost:4175/', reuseExistingServer: !process.env.CI },
   ] : process.env.AGENCY_ONLY ? [
     { command: 'npm run build && node scripts/serve.mjs dist 4173', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
     { command: 'npm run site:agency:build && node scripts/serve.mjs site-agency-dist 4177', url: 'http://localhost:4177/', reuseExistingServer: !process.env.CI },

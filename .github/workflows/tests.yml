@@ -3,7 +3,8 @@
 #   - A pull request whose title starts "Agency", "Store" or "Ginterest" runs that app's job alone.
 #   - Otherwise the files changed decide (scripts/test-scope.sh): each app whose own files changed runs its job
 #     (agency: seller-*, seller/, site/agency/; store: retail-*, retail/; gin: gin-*, gin/; their data, prompts, tests
-#     and docs). Files every app shares (_worker.js, scripts/build.mjs, the workflow, CLAUDE.md) go with the app(s)
+#     and docs; site: the consumer website, site/ but for site/agency/ and site/teams/, with its build and test,
+#     which runs tests/site.spec.js alone). Files every app shares (_worker.js, scripts/build.mjs, the workflow, CLAUDE.md) go with the app(s)
 #     changed beside them. A change to the consumer app or Teams, or to shared files alone, runs the consumer suite:
 #   - chrome: the whole suite (npm test), as on a developer's machine.
 #   - iphone-ipad: the layout checks on WebKit, Safari's engine, at iPhone SE, iPhone 15 Pro Max
@@ -27,6 +28,7 @@ jobs:
       store: ${{ steps.s.outputs.store }}
       gin: ${{ steps.s.outputs.gin }}
       full: ${{ steps.s.outputs.full }}
+      site: ${{ steps.s.outputs.site }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,6 +90,23 @@ jobs:
         env:
           CI: '1'
           GIN_ONLY: '1'
+  site:
+    needs: scope
+    if: needs.scope.outputs.site == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/site.spec.js --project=chromium
+        env:
+          CI: '1'
+          SITE_ONLY: '1'
   chrome:
     needs: scope
     if: needs.scope.outputs.full == 'true'
