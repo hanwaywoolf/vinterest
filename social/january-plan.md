@@ -13,6 +13,12 @@ and are small, both @vinterest.app. January's filmed posts are real bottles on a
 or in hand, no face; Carey appears on camera as the founder from February. The polished films carry the
 announcement; the bottle clips are where the reach is most likely to come from.
 
+## January's two themes
+
+"Think, don't drink" for people doing Dry January (the quiz posts), and "Scanuary: scan it before you open it"
+for people who aren't (the Saturday bottle clips). Lines, cautions and week 1 captions are in
+`social/january-batch-1.md`.
+
 ## The four series
 
 **1. Can you answer this?** (3 a week; no filming; I build it)
@@ -23,7 +29,7 @@ look so a new post is a line of data. The questions come from `data/region-deep.
 action is the 860 Wine Basics questions, which are live and free. The same question goes to Instagram Stories
 as a quiz sticker (you add the sticker by hand).
 
-**2. It said, I said.** (1 to 2 a week; needs your hands, a bottle and your phone; face optional)
+**2. Scanuary: it said, I said.** (1 to 2 a week; needs your hands, a bottle and your phone; face optional)
 Scan a real bottle. The app says what you'd likely give it. Cut. Show what you rated it. The gap between the
 two is the hook, and it's the one thing no ratings app can show. No drinking on camera is needed: pour, cut,
 rating dial. Uses a bottle you're happy to show, never your history unless you say so.
