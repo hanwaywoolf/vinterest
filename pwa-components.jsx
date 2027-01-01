@@ -164,18 +164,14 @@ function Icon({n,sz=20,col=C.ink,style:s}){
 
 /* Tab labels are a fixed 13px (a string size, so Text size doesn't scale them) on one line:
    five tabs share the width of a small phone, and a wrapped label pushes the whole bar up. */
-/* The Scan button wears the Appearance (Carey, 1 Jan 2027): on Signature their own four WineDNA colours turning
-   round it, on Dark & neon crimson with a neon glow, on Paper white a hollow paper circle in a crimson ring.
-   Anywhere the consumer look isn't on, it is the crimson circle it always was. */
+/* The Scan button on Signature is their own (Carey, 1 Jan 2027): their four WineDNA colours turning round it.
+   On Dark & neon and Paper white it stays the crimson circle it always was, which is what stands out there. */
 function scanButtonLook(){
   const plain={look:'plain',fill:C.cr,ink:'#fff',glow:`0 4px 22px ${C.cr}60`};
-  if(typeof Signature==='undefined'||!Signature.active||typeof Settings==='undefined') return plain;
-  const look=Settings.look();
-  if(look==='light') return {look,fill:'#FFFFFF',ink:C.cr,glow:`0 0 0 1.5px ${C.cr}, 0 3px 12px rgba(40,20,10,0.12)`};
-  if(look==='dark') return {look:'neon',fill:'#C2183A',ink:'#fff',glow:'0 0 0 1px #FF5C7E, 0 0 22px rgba(255,46,92,0.8), 0 0 48px rgba(255,46,92,0.35)'};
+  if(typeof Signature==='undefined'||!Signature.active||typeof Settings==='undefined'||Settings.look()!=='signature') return plain;
   let c=null; try{ c=Signature.mine(); }catch(e){}
   if(!c) return plain;
-  return {look,fill:`conic-gradient(from 210deg, ${c.a}, ${c.b}, ${c.d}, ${c.c}, ${c.a})`,ink:inkOn(c.a),glow:`0 4px 24px ${c.a}88`};
+  return {look:'signature',fill:`conic-gradient(from 210deg, ${c.a}, ${c.b}, ${c.d}, ${c.c}, ${c.a})`,ink:inkOn(c.a),glow:`0 4px 24px ${c.a}88`};
 }
 function BottomNav({active, nav, showPro, dark}){
   const fab=scanButtonLook();
