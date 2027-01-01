@@ -271,3 +271,29 @@ test('/team-super: a 404 without the secret, the right key only, other origins r
   for (const bad of ['', 'larkspur-7-key', 'larkspur-7-keys-and-more', 'LARKSPUR-7-KEYS']) expect((await ask(env, bad)).status).toBe(403);
   expect((await ask(env, 'larkspur-7-keys', 'https://evil.example')).status).toBe(403);
 });
+
+test('/insights and its figures: a 404 without the secret, a sign-in of their own, and the usage route keeps only plain values', async () => {
+  const worker = await loadWorker();
+  const basic = (u, p) => ({ authorization: 'Basic ' + Buffer.from(`${u}:${p}`).toString('base64') });
+  const calls = []; const real = global.fetch;
+  global.fetch = async (u, init) => { calls.push({ u: String(u), body: init && init.body }); return new Response(JSON.stringify(String(u).includes('rpc/insights_summary') ? { days: 30, usage: {} } : []), { status: 200 }); };
+  try {
+    const env = { INSIGHTS_USERS: '{"carey":"a-long-secret"}', AGENCY_USERS: '{"martin":"another"}', SUPABASE_URL: 'https://db.example', SUPABASE_SECRET_KEY: 'k', ASSETS: { fetch: async () => new Response('<html>insights</html>') } };
+    const get = (p, headers = {}, e = env) => worker.fetch(new Request('https://vinterest.pages.dev' + p, { headers }), e, { waitUntil() {} });
+    for (const p of ['/insights', '/insights.html', '/insights-api']) expect((await get(p, {}, { ...env, INSIGHTS_USERS: undefined })).status).toBe(404);
+    for (const p of ['/insights', '/insights.html', '/insights-api']) { const r = await get(p); expect(r.status).toBe(401); expect(r.headers.get('www-authenticate')).toContain('Basic'); }
+    // Agency's sign-in is not this page's.
+    expect((await get('/insights', basic('martin', 'another'))).status).toBe(401);
+    const page = await get('/insights', basic('carey', 'a-long-secret')); expect(page.status).toBe(200); expect(await page.text()).toContain('insights'); expect(page.headers.get('cache-control')).toBe('no-store');
+    const api = await get('/insights-api?days=90', basic('carey', 'a-long-secret')); expect(api.status).toBe(200); expect((await api.json()).days).toBe(30);
+    expect(JSON.parse(calls.find((c) => c.u.includes('rpc/insights_summary')).body)).toEqual({ days: 90 });
+    // Usage events: only a plain name and short plain values are kept.
+    calls.length = 0;
+    const send = (body, e = env) => worker.fetch(new Request('https://vinterest.pages.dev/e', { method: 'POST', headers: { origin: 'https://vinterest.pages.dev' }, body: JSON.stringify(body) }), e, { waitUntil() {} });
+    expect((await send({ id: 'abcdef0123456789abcdef01', visit: 'abcdef012345', v: '2.0.0-abc', os: 'ios', events: [{ n: 'screen', p: { name: 'home', ms: 1200.4, text: 'a sentence that someone typed and must not be kept at all, ever' }, t: Date.now() }, { n: 'Bad Name', p: {} }] })).status).toBe(204);
+    const rows = JSON.parse(calls.find((c) => c.u.includes('app_events')).body);
+    expect(rows).toHaveLength(1); expect(rows[0]).toMatchObject({ install: 'abcdef0123456789abcdef01', name: 'screen', os: 'ios', props: { name: 'home', ms: 1200 } });
+    calls.length = 0; expect((await send({ id: 'abcdef0123456789abcdef01', events: [{ n: 'open', p: {} }] }, { ...env, USAGE_EVENTS: '0' })).status).toBe(204); expect(calls).toHaveLength(0);
+    expect((await send({ id: 'x', events: [] })).status).toBe(400);
+  } finally { global.fetch = real; }
+});

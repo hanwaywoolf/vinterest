@@ -347,6 +347,8 @@ export default {
         live: env.LIVE_UPDATES === "1",
       });
     }
+    // Vinterest's own dashboard (docs/insights.md): the page and its figures, behind INSIGHTS_USERS.
+    if (url.pathname === "/insights" || url.pathname === "/insights/" || url.pathname === "/insights.html" || url.pathname === "/insights-api") return handleInsights(request, env, url);
     if (url.pathname === "/e") {
       if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -1828,6 +1830,26 @@ async function handlePodglass(request, env) {
    the server-only table app_events (migration 0039). Nothing here names a person: no account, email or IP is
    stored, only the country Cloudflare gives for the request. Events are cut to what Track may send (a name,
    a few short plain values); anything else in the body is dropped. USAGE_EVENTS=0 stops the collecting. */
+/* The dashboard of how the app is used (insights.html, docs/insights.md): for Carey alone. The page and
+   GET /insights-api sit behind a username and password of their own, the INSIGHTS_USERS Cloudflare secret (JSON
+   like {"name": "password"}, never AGENCY_USERS or INTERNAL_USERS, which others hold); a 404 until it is set. The
+   figures are totals from the insights_summary function (migration 0040): no row about one person leaves it. */
+function insightsUsers(env) { try { const j = JSON.parse(env.INSIGHTS_USERS || ""); return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
+async function handleInsights(request, env, url) {
+  const users = insightsUsers(env); if (!users) return new Response("Not found", { status: 404 });
+  const head = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" };
+  if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: head });
+  if (!agencyUser(request, users)) return new Response("Sign in to see this page.", { status: 401, headers: { ...head, "www-authenticate": 'Basic realm="Vinterest insights", charset="UTF-8"' } });
+  if (url.pathname === "/insights-api") {
+    if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return new Response(JSON.stringify({ error: "The database isn't set up here." }), { status: 503, headers: { ...head, "content-type": "application/json" } });
+    const days = Math.max(1, Math.min(365, Number(url.searchParams.get("days")) || 30));
+    const r = await db(env, "rpc/insights_summary", { method: "POST", body: JSON.stringify({ days }) });
+    const text = await r.text();
+    return new Response(r.ok ? text : JSON.stringify({ error: "The figures couldn't be read.", status: r.status }), { status: r.ok ? 200 : 502, headers: { ...head, "content-type": "application/json" } });
+  }
+  const page = await env.ASSETS.fetch(new Request(new URL("/insights.html", url.origin), { headers: request.headers }));
+  return new Response(page.body, { status: page.status, headers: { ...head, "content-type": "text/html; charset=utf-8" } });
+}
 const EVENTS_MAX = 40;
 async function handleEvents(request, env) {
   if (!originAllowed(request.headers.get("Origin"))) return json(403, { error: "Origin not allowed" });

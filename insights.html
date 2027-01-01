@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Vinterest insights</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{--plane:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);--s1:#338ced;--s2:#e76624;--s3:#00a888;--good:#53c556}
+*{box-sizing:border-box}html,body{margin:0;background:var(--plane);color:var(--ink);font-family:Poppins,system-ui,sans-serif;font-weight:300}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+h1{font-size:30px;font-weight:300;margin:0;letter-spacing:-.02em}.sub{color:var(--ink2);font-size:14px;margin-top:4px}
+.range{display:flex;gap:0;border:1px solid var(--axis)}.range button{background:none;border:0;border-right:1px solid var(--axis);color:var(--ink2);font:500 12px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;cursor:pointer}
+.range button:last-child{border-right:0}.range button[aria-pressed=true]{background:var(--ink);color:#0b0b0b}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--grid);border:1px solid var(--grid);margin-bottom:22px}
+.tile{background:var(--surface);padding:16px 16px 14px}.tile b{display:block;font-size:34px;font-weight:200;letter-spacing:-.02em;line-height:1.1}.tile span{font:500 11px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}.tile i{display:block;font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--ring);padding:18px}.card.wide{grid-column:1/-1}
+.card h2{font:500 12px Poppins,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}.card p.note{color:var(--ink2);font-size:13px;margin:0 0 14px;line-height:1.45}
+.row{display:grid;grid-template-columns:minmax(110px,34%) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.row .bar{height:14px;background:transparent;position:relative}.row .bar u{position:absolute;left:0;top:0;bottom:0;background:var(--s1);border-radius:0 4px 4px 0;min-width:2px}
+.row .v{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}.row .v small{color:var(--ink2);margin-left:6px}
+.row:hover{background:rgba(255,255,255,.04)}
+svg{display:block;width:100%;height:auto}.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin-top:8px}.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+#tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--axis);padding:8px 10px;font-size:12.5px;line-height:1.5;display:none;z-index:5;white-space:nowrap}
+.empty{color:var(--ink2);font-size:14px;padding:18px 0}.err{border:1px solid #eb6263;padding:14px;margin-bottom:18px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}th{font:500 11px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:12px}summary{cursor:pointer;color:var(--ink2);font-size:13px}
+</style></head><body><main>
+<header><div><h1>How Vinterest is used</h1><div class="sub" id="sub">Loading…</div></div>
+<div class="range" role="group" aria-label="Period"><button data-d="7">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90">90 days</button><button data-d="365">A year</button></div></header>
+<div id="err"></div><div class="tiles" id="tiles"></div><div class="grid" id="grid"></div><div id="tip"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = (n) => Number(n || 0).toLocaleString('en'), pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '–');
+const mins = (ms) => { const m = ms / 60000; return m >= 90 ? (m / 60).toFixed(1) + ' h' : m >= 1 ? Math.round(m) + ' min' : Math.round(ms / 1000) + ' s'; };
+const SCREEN = { home: 'Home', mywines: 'My Wines', learn: 'Learn', profile: 'WineDNA', settings: 'Profile', camera: 'Camera', scancards: 'Scan story and result', quiz: 'A quiz', 'mastery-map': 'Mastery', 'wine-detail': "A wine's screen", cellar: 'Cellar', podglass: 'PodGlass', course: 'A course', exam: 'An exam', month: 'Month in wine', notices: 'Notifications', search: 'Search by name', 'wine-list': 'List or shelf results', 'gen-article': 'An article', article: 'A beginner article', guide: 'A guide', grape: "A grape's page", 'region-page': "A region's page", wrapped: 'Year in wine', onboarding: 'Onboarding' };
+const ACTION = { scan_saved: 'Scans saved', rated: 'Ratings given', quiz_answer: 'Quiz answers', pro_sheet: 'Pro sheet shown', onboarded: 'Onboarding finished', account: 'Sign-in changes' };
+const tip = $('#tip'); const showTip = (e, html) => { tip.innerHTML = html; tip.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }; const hideTip = () => { tip.style.display = 'none'; };
+const bars = (rows, total, unit) => rows.length ? rows.map((r) => `<div class="row" data-tip="${esc(r.tip || '')}"><span>${esc(r.label)}</span><span class="bar"><u style="width:${Math.max(0.5, (r.n / (total || 1)) * 100)}%"></u></span><span class="v">${esc(r.value || num(r.n))}${r.small ? `<small>${esc(r.small)}</small>` : ''}</span></div>`).join('') : '<div class="empty">Nothing yet.</div>';
+const card = (title, note, body, wide) => `<section class="card${wide ? ' wide' : ''}"><h2>${esc(title)}</h2>${note ? `<p class="note">${esc(note)}</p>` : ''}${body}</section>`;
+function lineChart(daily) {
+  if (!daily.length) return '<div class="empty">Nothing yet.</div>';
+  const W = 1100, H = 240, L = 40, R = 12, T = 12, B = 28, max = Math.max(1, ...daily.map((d) => Math.max(d.active, d.new)));
+  const top = Math.ceil(max / 4) * 4 || 4, x = (i) => L + (daily.length < 2 ? 0 : (i / (daily.length - 1)) * (W - L - R)), y = (v) => T + (1 - v / top) * (H - T - B);
+  const path = (k) => daily.map((d, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(d[k]).toFixed(1)).join(' ');
+  const grid = [0, 1, 2, 3, 4].map((g) => { const v = (top / 4) * g; return `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${g ? '#303030' : '#474747'}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" fill="#9c9c9c" font-size="11">${v}</text>`; }).join('');
+  const step = Math.max(1, Math.round(daily.length / 8)), ticks = daily.map((d, i) => (i % step === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" fill="#9c9c9c" font-size="11">${new Date(d.day).toLocaleDateString('en', { day: 'numeric', month: 'short' })}</text>` : '')).join('');
+  const hits = daily.map((d, i) => `<rect class="hit" data-i="${i}" x="${x(i) - (W - L - R) / daily.length / 2}" y="${T}" width="${(W - L - R) / daily.length}" height="${H - T - B}" fill="transparent"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="People using the app each day, and new installs">${grid}${ticks}<path d="${path('active')}" fill="none" stroke="#338ced" stroke-width="2"/><path d="${path('new')}" fill="none" stroke="#e76624" stroke-width="2"/><line id="cross" y1="${T}" y2="${H - B}" stroke="#9c9c9c" stroke-width="1" style="display:none"/>${hits}</svg><div class="legend"><span><i style="background:#338ced"></i>Installs active that day</span><span><i style="background:#e76624"></i>New installs</span></div>`;
+}
+function draw(j) {
+  const u = j.usage || {}, a = j.accounts || {}, f = j.funnel || [], days = j.days;
+  $('#sub').textContent = `The last ${days} days · updated ${new Date(j.at).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })} · totals only, nobody named`;
+  const paying = (a.pro_by_source || {}).revenuecat || 0;
+  $('#tiles').innerHTML = [
+    ['Installs active', num(u.installs), `${num(u.new_installs)} new · ${num(u.installs_ever)} ever seen`],
+    ['Active this week', num(u.active_7d), `${num(u.active_1d)} in the last day`],
+    ['Came back', pct(u.back_2_days, u.installs), 'used it on two days or more'],
+    ['Accounts', num(a.total), `${num(a.new)} new · ${pct(a.total, u.installs_ever)} of installs seen`],
+    ['Paying', num(paying), `${num(a.pro)} Pro in all, codes included`],
+    ['Push on', num(a.push), 'accounts with notifications'],
+    ['Wines saved', num(a.wines), `${pct(a.rated, a.wines)} rated · signed-in accounts`],
+  ].map(([k, v, s]) => `<div class="tile"><span>${k}</span><b>${v}</b><i>${s}</i></div>`).join('');
+  const none = !u.events;
+  const top = f[0] ? f[0].n : 0;
+  const screens = (j.screens || []).slice(0, 14), sTot = screens.reduce((m, s) => Math.max(m, s.ms), 0);
+  const obj = (o, names) => Object.entries(o || {}).sort((x, y) => y[1] - x[1]).map(([k, n]) => ({ label: (names && names[k]) || k, n }));
+  const tot = (rows) => rows.reduce((m, r) => Math.max(m, r.n), 0);
+  const acts = (j.actions || []).map((x) => ({ label: ACTION[x.name] || x.name, n: x.n, small: `${num(x.installs)} installs`, tip: `${num(x.n)} times, by ${num(x.installs)} installs` }));
+  const quiz = (j.quiz || []).map((q) => ({ label: ({ topic: 'Wine Basics', region: 'Regions', grape: 'Grapes', guide: 'Guides', course: 'Courses' }[q.set] || q.set), n: q.n, small: `${pct(q.right, q.n)} right · ${num(q.installs)} installs`, tip: `${num(q.n)} answers, ${num(q.right)} right` }));
+  $('#grid').innerHTML = [
+    none ? card('Usage has not started arriving', 'Screens, time spent and the funnel fill in once the release with usage tracking is on people’s phones. The account figures above are live today.', '', true) : '',
+    card('Each day', 'How many installs used the app, and how many were new.', lineChart(j.daily || []), true),
+    card('Where people drop off', 'Of the installs active in this period, how many got to each step.', bars(f.map((s) => ({ label: s.step, n: s.n, small: pct(s.n, top), tip: `${num(s.n)} of ${num(top)} installs` })), top)),
+    card('Where time goes', 'Total time on each screen, with how many installs opened it.', bars(screens.map((s) => ({ label: SCREEN[s.name] || s.name, n: s.ms, value: mins(s.ms), small: `${num(s.installs)} installs`, tip: `${num(s.visits)} visits · ${mins(s.ms / Math.max(1, s.visits))} a visit` })), sTot)),
+    card('What people do', 'How often each thing happened.', bars(acts, tot(acts))),
+    card('How wines come in', 'Scans saved, by how the wine was read.', bars(obj(j.scan_sources, { label: 'Label', list: 'Wine list', shelf: 'Shelf', search: 'Search by name', suggestion: 'A suggestion' }), tot(obj(j.scan_sources)))),
+    card('Quizzes', 'Answers given, by kind of quiz.', bars(quiz, tot(quiz))),
+    card('What opens the Pro sheet', 'The feature someone was reaching for when Pro was offered.', bars(obj(j.pro_sheet), tot(obj(j.pro_sheet)))),
+    card('Pro, by how it was got', 'Current Pro accounts. Promo is a code; revenuecat is a paid subscription.', bars(obj(a.pro_by_source, { promo: 'Promo code', revenuecat: 'Paid subscription' }), tot(obj(a.pro_by_source)))),
+    card('Phones and looks', 'Installs by platform, and by the Appearance they use.', bars([...obj(j.os, { ios: 'iPhone and iPad', android: 'Android', web: 'Web (testing)' }), ...obj(j.looks, { signature: 'Look: Signature', dark: 'Look: Dark & neon', light: 'Look: Paper white' })], Math.max(tot(obj(j.os)), tot(obj(j.looks))))),
+    card('Countries and versions', 'Installs by country, then by the build they run.', bars([...obj(j.countries), ...obj(j.versions).map((r) => ({ ...r, label: 'Build ' + r.label }))], Math.max(tot(obj(j.countries)), tot(obj(j.versions))))),
+    card('The figures as a table', '', `<details><summary>Show every day</summary><table><tr><th>Day</th><th class="n">Active</th><th class="n">New</th><th class="n">Scans</th><th class="n">Ratings</th></tr>${(j.daily || []).slice().reverse().map((d) => `<tr><td>${esc(d.day)}</td><td class="n">${num(d.active)}</td><td class="n">${num(d.new)}</td><td class="n">${num(d.scans)}</td><td class="n">${num(d.rated)}</td></tr>`).join('')}</table></details>`, true),
+  ].join('');
+  document.querySelectorAll('.row[data-tip]').forEach((r) => { if (!r.dataset.tip) return; r.addEventListener('mousemove', (e) => showTip(e, esc(r.dataset.tip))); r.addEventListener('mouseleave', hideTip); });
+  const daily = j.daily || [], cross = $('#cross');
+  document.querySelectorAll('rect.hit').forEach((h) => { const d = daily[h.dataset.i]; const on = (e) => { cross.style.display = ''; const cx = Number(h.getAttribute('x')) + Number(h.getAttribute('width')) / 2; cross.setAttribute('x1', cx); cross.setAttribute('x2', cx);
+      showTip(e, `<b>${new Date(d.day).toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' })}</b><br>Active ${num(d.active)} · New ${num(d.new)}<br>Scans ${num(d.scans)} · Ratings ${num(d.rated)}`); };
+    h.addEventListener('mousemove', on); h.addEventListener('touchstart', (e) => on(e.touches[0]), { passive: true }); h.addEventListener('mouseleave', () => { cross.style.display = 'none'; hideTip(); }); });
+}
+async function load(days) {
+  document.querySelectorAll('.range button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.d === String(days))));
+  $('#err').innerHTML = '';
+  try { const r = await fetch('/insights-api?days=' + days, { credentials: 'same-origin' }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || 'The figures could not be read.'); draw(j); }
+  catch (e) { $('#err').innerHTML = `<div class="err">${esc(e.message)}</div>`; $('#sub').textContent = ''; }
+}
+document.querySelectorAll('.range button').forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.d))));
+if (window.INSIGHTS_SAMPLE) draw(window.INSIGHTS_SAMPLE); else load(30);
+</script></body></html>

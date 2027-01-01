@@ -307,7 +307,7 @@ export function buildContent(outDir = OUT) {
 // The consumer app's web files as one zip, for phones to take without a store build (LiveUpdate): what the
 // phone apps carry, so none of the other apps, the Worker or the site's own files. live/manifest.json says which
 // build it is, the store version it is for, and the zip's sha256, which the phone checks before using it.
-const LIVE_SKIP = new Set(['team', 'agency', 'agency-site', 'store', 'gin', 'content', 'live', '_worker.js', '_headers', '_redirects', 'sw.js']);
+const LIVE_SKIP = new Set(['team', 'agency', 'agency-site', 'store', 'gin', 'content', 'live', '_worker.js', '_headers', '_redirects', 'sw.js', 'insights.html']);
 export async function buildLive(outDir = OUT) {
   const { zipSync } = await import('fflate');
   const files = {}; const walk = (dir, rel) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { if (!rel && LIVE_SKIP.has(e.name)) return;

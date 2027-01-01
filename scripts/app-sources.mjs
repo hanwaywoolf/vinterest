@@ -133,6 +133,7 @@ export const GIN_ALL = [...GIN_SOURCES];
 
 // Copied into dist/ unchanged. Directories are copied recursively.
 export const STATIC_FILES = [
+  'insights.html',
   'manifest.json',
   'sw.js',
   '_worker.js',
