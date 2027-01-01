@@ -10,7 +10,9 @@ Draft for Carey. Nothing is posted. Videos are rendered from `social/v2-film` in
 Learning about wine needs no bottle opened: quizzes, country courses and PodGlass all work dry. The line plays
 on the two words.
 
-Lines to choose from, strongest first:
+Carey's choice, 1 Jan: line 1 leads every quiz post. The rest are spares.
+
+Lines, strongest first:
 
 1. "Dry January? Think, don't drink."
 2. "This month, less drinking. More thinking."
@@ -57,7 +59,7 @@ Each video goes to both platforms. TikTok captions are short; Instagram's carry 
 
 As written in `social/v2-posts.md`. Pin its first comment.
 
-### Wed 6: the new look (needs a short cut of the Home before/after; not made yet)
+### Wed 6: the new look (Look.mp4, 10s)
 
 TikTok:
 
