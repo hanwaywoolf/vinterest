@@ -265,6 +265,8 @@ export default {
     // pages.dev previews) is served but kept out of search, so it never competes with vinterest.app.
     if (url.hostname === "www.vinterest.app") return Response.redirect(`https://vinterest.app${url.pathname}${url.search}`, 301);
     if (url.pathname === "/get" || url.pathname === "/get/") return handleGet(request, env);
+    // The redesign was previewed at /v2/ before it became the front page; its pictures still live under /v2/.
+    if (url.pathname === "/v2" || url.pathname === "/v2/") return Response.redirect(`${url.origin}/${url.search}`, 301);
     const res = await env.ASSETS.fetch(request);
     const type = res.headers.get("content-type") || "";
     const out = new Response(res.body, res);

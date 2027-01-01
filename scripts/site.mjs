@@ -103,6 +103,19 @@ function fill(html, vars) {
 /* Structured data for search engines (schema.org JSON-LD): who makes it, the site, the app, and the
    page's own questions and answers. The FAQ is read from the page's <details> at build time, so the
    markup can never say something the page doesn't. */
+/* With the apps listed, the page is written as it should read: the download wording in place of the beta's, the store
+   buttons showing and the sign-up form hidden. site.js used to do all of it once it had loaded, so a visitor saw
+   "Join the beta" first and then watched it change (Carey, 2 Jan 2027). site.js still does the same, to the same
+   result, and sends a phone's buttons to its own store. */
+function live(html, vars) {
+  if (!vars.IOS_URL && !vars.ANDROID_URL) return html;
+  return html
+    .replace(/(<[^>]*\sdata-live-text="([^"]*)"[^>]*>)[^<]*/g, '$1$2')
+    .replace(/(<(\w+)[^>]*\sdata-live-html="([^"]*)"[^>]*>)[\s\S]*?(<\/\2>)/g, '$1$3$4')
+    .replace(/(<div class="form stores" id="stores") hidden>/, '$1>')
+    .replace(/(<form class="form" id="beta-form")/, '$1 hidden');
+}
+
 export function structuredData(html, origin) {
   const text = (h) => h.replace(/<[^>]+>/g, '').replace(/&rsquo;|&#39;/g, "'").replace(/&ldquo;|&rdquo;|&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   const faq = [...html.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)]
@@ -129,14 +142,14 @@ async function build() {
   fs.writeFileSync(path.join(OUT, 'demo.js'), demo);
   fs.writeFileSync(path.join(OUT, 'site.css'), css);
   fs.writeFileSync(path.join(OUT, 'site.js'), js);
-  // The redesign for 2.0, built beside the live page and served at /v2/ until it replaces it (site/v2.html, v2.css, v2.js, and its screens in site/v2/).
+  // The front page's own styles and script (site/v2.html, v2.css, v2.js, and its screens in site/v2/).
   const css2 = await minify('site/v2.css', 'css'), js2 = await minify('site/v2.js', 'js');
   fs.writeFileSync(path.join(OUT, 'v2.css'), css2);
   fs.writeFileSync(path.join(OUT, 'v2.js'), js2);
 
   const token = process.env.CF_ANALYTICS_TOKEN;
   const vars = {
-    JSONLD: structuredData(read('site/index.html'), origin),
+    JSONLD: structuredData(read('site/v2.html'), origin), // the front page's own questions
     ORIGIN: origin,
     // The apps' store pages. Empty until they're listed: the page then asks for beta sign-ups instead.
     IOS_URL: storeUrl(process.env.APP_STORE_URL ?? APP_STORE), ANDROID_URL: storeUrl(process.env.PLAY_STORE_URL ?? PLAY_STORE),
@@ -147,11 +160,20 @@ async function build() {
       ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>`
       : '',
   };
+  // The front page is the 2.0 redesign, site/v2.html (Carey, 2 Jan 2027). The page before it, site/index.html, is kept
+  // at /classic/ for its live demos (the picture and film scripts drive them), out of search and linked from nowhere.
+  const DEST = { 'v2.html': 'index.html', 'index.html': 'classic/index.html' };
   for (const page of ['index.html', 'privacy.html', 'terms.html', 'app-link.html', 'v2.html']) { // app-link: the ads' download-link form, linked from nowhere on the site
-    const dest = page === 'index.html' ? 'index.html' : page.replace('.html', '/index.html');
+    const dest = DEST[page] || page.replace('.html', '/index.html');
     fs.mkdirSync(path.dirname(path.join(OUT, dest)), { recursive: true });
-    fs.writeFileSync(path.join(OUT, dest), fill(read(`site/${page}`), vars));
+    let html = live(fill(read(`site/${page}`), vars), vars);
+    if (page === 'index.html') html = html.replace('<meta charset="UTF-8"/>', '<meta charset="UTF-8"/>\n<meta name="robots" content="noindex"/>');
+    fs.writeFileSync(path.join(OUT, dest), html);
   }
+  fs.copyFileSync(path.join(ROOT, 'logo.png'), path.join(OUT, 'classic/logo.png')); // the app's screens in its demos ask for the logo beside the page
+  // For the tests alone (SITE_TEST_PAGES=1, set by playwright.config.js, never on Cloudflare): the earlier page as it was
+  // built before the apps were listed, with the beta sign-up form, which tests/site.spec.js serves in its place.
+  if (process.env.SITE_TEST_PAGES) fs.writeFileSync(path.join(OUT, '__unlisted.html'), fill(read('site/index.html'), { ...vars, IOS_URL: '', ANDROID_URL: '' }));
 
   for (const rel of ['logo.png', 'icons', 'site/_headers', 'site/_worker.js', 'site/video/ardanza.png']) { // the bottle in the hero's camera
     const dest = rel.startsWith('site/') ? rel.slice(5) : rel;

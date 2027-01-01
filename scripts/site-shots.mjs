@@ -49,7 +49,7 @@ try {
       const at = html.indexOf(`id="${id}"`), from = html.indexOf('data-demo="', at);
       await route.fulfill({ response: res, body: html.slice(0, from) + `data-demo="${kind}"` + html.slice(html.indexOf('"', from + 11) + 1) });
     });
-    await page.goto(`http://localhost:${PORT}/`);
+    await page.goto(`http://localhost:${PORT}/classic/`);
     const show = () => page.evaluate((i) => document.getElementById(i).scrollIntoView({ block: 'start', behavior: 'instant' }), id);
     await show();
     await page.waitForSelector(`#${id} .phone-app > *`, { timeout: 30000 });
@@ -63,7 +63,7 @@ try {
   }
   for (const [name, tab, n, wait] of VS.filter((s) => !only.length || only.includes(s[0]))) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 3 });
-    await page.goto(`http://localhost:${PORT}/`);
+    await page.goto(`http://localhost:${PORT}/classic/`);
     const show = () => page.evaluate(() => document.getElementById('vs').scrollIntoView({ block: 'start', behavior: 'instant' }));
     await show();
     await page.locator('#vs [role=tab]').nth(tab).click();
