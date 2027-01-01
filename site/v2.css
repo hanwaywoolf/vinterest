@@ -175,3 +175,37 @@ body.v2 section h2 strong, body.v2 section h1 strong { color: inherit; font-weig
   .v2-row .v2-ph { width: 27vw; }
   .v2-row .v2-ph:nth-child(3) { width: 37vw; --sc: 1; }
 }
+
+/* ── A phone screen (900px and under): every picture is read with its words ──
+   A drawn phone is about 2.2 times as tall as it is wide, so at 60% of the screen's width it filled the screen and
+   pushed its own words off it (Carey, 2 Jan 2027: "basically unusable"). Here no phone is taller than about half
+   the screen (24svh wide at most), and wherever there is room its words sit beside it, never under it. */
+@media (max-width: 900px) {
+  body.v2 .v2-sec { padding-top: 56px; padding-bottom: 56px; }
+  .v2-hero { padding-top: 96px; }
+  .v2-row { margin-top: 28px; padding: 16px 0 36px; }
+  .v2-row .v2-ph { width: min(24vw, 15svh); }
+  .v2-row .v2-ph:nth-child(3) { width: min(34vw, 21svh); }
+
+  /* How it works: three rows, the phone on the left and the step beside it */
+  .v2-steps ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; overflow: visible; margin: 32px 0 0; padding: 0; }
+  .v2-steps li { display: grid; grid-template-columns: min(36vw, 20svh) minmax(0, 1fr); column-gap: 18px; align-items: center; flex: none; }
+  .v2-steps li .v2-ph { width: 100%; grid-row: 1 / span 2; }
+  .v2-steps li h3 { align-self: end; margin-top: 0; }
+  .v2-steps li p { align-self: start; }
+
+  /* The story and New in 2.0: the open item's words on the left, its phone on the right */
+  .v2-item button { padding: 15px 0; font-size: 21px; }
+  .v2-item.on .v2-panel { display: grid; grid-template-columns: minmax(0, 1fr) min(38vw, 21svh); column-gap: 16px; align-items: start; max-width: none; padding-bottom: 20px; }
+  .v2-item.on .v2-panel > p { grid-column: 1; font-size: 16px; }
+  .v2-feat .v2-panel .v2-ph, .v2-panel .v2-ph { grid-column: 2; grid-row: 1 / span 3; width: 100%; margin: 0; }
+
+  /* Before and now: the phone beside nothing, but no taller than half the screen */
+  .v2-wipe { width: min(56vw, 25svh); }
+
+  /* The strips: two phones and the edge of a third, each caption in view under its phone */
+  .v2-film { gap: 14px; margin-top: 24px; padding-bottom: 12px; }
+  .v2-film .v2-ph { width: min(40vw, 22svh); }
+  .v2-ph figcaption { margin-top: 10px; font-size: 13px; }
+  .v2-ph figcaption b { font-size: 15px; }
+}
