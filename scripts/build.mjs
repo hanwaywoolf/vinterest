@@ -281,6 +281,20 @@ async function buildGin(version, vendor) {
   return js;
 }
 
+// Content the apps fetch from the live site instead of carrying in app.js, so it changes with a web deploy and
+// never a store build (RemoteContent in pwa-remote.js): each region's question bank as its own file, and an
+// index saying what there is and each file's hash, which is how a phone knows its copy is out of date.
+export function buildContent(outDir = OUT) {
+  const slug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const dir = path.join(outDir, 'content', 'regions'); fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(ROOT, 'data/region-deep.json'), bank = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}, regions = {};
+  Object.entries(bank).forEach(([name, qs]) => { if (!qs.length) return; const text = JSON.stringify(qs), id = slug(name);
+    fs.writeFileSync(path.join(dir, id + '.json'), text);
+    regions[name] = { file: `regions/${id}.json`, hash: createHash('sha256').update(text).digest('hex').slice(0, 12), count: qs.length, depths: [1, 2, 3, 4, 5].map((d) => qs.filter((q) => q.id[0] === String(d)).length) }; });
+  fs.writeFileSync(path.join(outDir, 'content', 'index.json'), JSON.stringify({ regions }));
+  return regions;
+}
+
 async function build() {
   const version = appVersion();
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -302,6 +316,7 @@ async function build() {
   fs.writeFileSync(path.join(OUT, 'index.html'), buildIndexHtml(appHash));
   STATIC_FILES.forEach(copyStatic);
   buildFonts();
+  buildContent();
 
   const team = await buildTeam(version, vendor);
   const seller = await buildSeller(version, vendor);

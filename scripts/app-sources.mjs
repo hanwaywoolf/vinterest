@@ -17,6 +17,7 @@ export const APP_SOURCES = [
   'pwa-grape-learning.js',
   'pwa-quiz-questions.js',
   'pwa-basics.js',
+  'pwa-remote.js',
   'pwa-winedna.js',
   'pwa-match.js',
   'pwa-rated.js',
