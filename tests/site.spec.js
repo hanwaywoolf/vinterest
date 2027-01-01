@@ -1213,6 +1213,15 @@ test.describe('the 2.0 page (/v2/)', () => {
     for (const f of fit) { expect(f.contain, f.src).toBe(true); expect(f.spare, f.src).toBeGreaterThan(f.w * 0.06); }
   });
 
+  test('the app is Vinterest or we, never "it"', async ({ page }) => {
+    await page.goto(BASE + '/v2/');
+    const heads = await page.locator('body.v2 h1, body.v2 h2, body.v2 h3, body.v2 summary').allTextContents();
+    // A heading or question that opens on "It", or asks about "it", is talking about the app.
+    for (const h of heads) expect(h.trim(), h).not.toMatch(/^(It|Is it|Can it|Does it|How is it|Where can I use it)\b/);
+    const body = await page.locator('main').textContent();
+    for (const bad of [/\bIt learns\b/, /\bIt predicts\b/, /\bIt helps you\b/, /\bIt teaches you\b/, /\bteaches it more\b/, /\bTell it\b/, /\bit can read\b/, /\bit couldn.t read\b/, /\bhow sure it is\b/]) expect(body).not.toMatch(bad);
+  });
+
   test('the scan story plays through its scenes once, in order, and a pick stops it', async ({ page }) => {
     await page.goto(BASE + '/v2/?speed=12');
     const items = page.locator('#v2-story .v2-item');
