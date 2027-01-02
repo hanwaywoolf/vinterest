@@ -73,3 +73,17 @@ second group: the sommelier, natural wine and Costco wine subreddits.
 An ad is the only safe way in. r/wine's moderators remove self-promotion posts, and a founder posting about their
 own app there risks a ban that would also sour the ad. If you want to be there as yourself, answer questions
 helpfully for a few weeks without mentioning the app, or message the moderators and ask what they allow.
+
+## The links to paste into Reddit (provider ID 129566370)
+
+Start with one tag per ad group: Apple shows a campaign only after 5 installs, so a tag per picture can stay
+invisible on a small budget.
+
+| Ad group | iPhone campaign link | Android campaign link |
+|---|---|---|
+| r/wine | `https://apps.apple.com/app/apple-store/id6819741453?pt=129566370&ct=reddit-rwine&mt=8` | `https://play.google.com/store/apps/details?id=app.vinterest&referrer=utm_source%3Dreddit%26utm_medium%3Dpaid%26utm_campaign%3Drwine` |
+| Wine interests | `https://apps.apple.com/app/apple-store/id6819741453?pt=129566370&ct=reddit-interests&mt=8` | `https://play.google.com/store/apps/details?id=app.vinterest&referrer=utm_source%3Dreddit%26utm_medium%3Dpaid%26utm_campaign%3Dinterests` |
+
+Later, per picture: replace the tag with `reddit-rwine-shelf`, `reddit-rwine-list`, `reddit-rwine-quiz`,
+`reddit-rwine-cellar`, `reddit-rwine-dry` (Apple's limit is 30 characters), and the Android campaign with
+`rwine-shelf` and so on.
