@@ -38,6 +38,7 @@ test('dist/app.js has no synchronous XHR and inlines every loader path', async (
   expect(Object.keys(ginInlined).every((p) => /^(data|prompts)\/gin-/.test(p))).toBe(true);
   for (const file of fs.readdirSync(path.join(ROOT, 'data'))) {
     if (file === 'tts-say.json') continue; // read by the Worker as deployed (ttsApply), never by the app
+    if (file === 'region-deep.json') continue; // published under /content/ and fetched (RemoteContent), never in app.js
     const own = file.startsWith('seller-') || file === 'wine-places.json' ? sellerInlined : file.startsWith('team-') ? teamInlined : file.startsWith('retail-') ? retailInlined : file.startsWith('gin-') ? ginInlined : inlined;
     expect(own[`data/${file}`], `data/${file}`).toBe(fs.readFileSync(path.join(ROOT, 'data', file), 'utf8'));
   }

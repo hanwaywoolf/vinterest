@@ -9,7 +9,8 @@ import { Background, clamp, FONT, inOut, out, Phone, PW, SAFE, Shot, spring, W }
 export type FeatureProps = {
   kick: string;
   title: string[];
-  steps: { h: string[]; sub: string; shot: string }[];
+  steps: { h: string[]; sub?: string; shot: string; then?: string; extra?: "levels" | "topics" }[];
+  count?: number; // a figure in the title that counts up
   end: string[];
   endSub: string;
   step?: number; // frames a step holds
@@ -73,6 +74,22 @@ export const FEATURES: Record<string, FeatureProps> = {
     endSub: "Worked out from your own ratings. Nobody else's.",
     step: 110,
   },
+  // The fuller film about the new questions, for a post of its own.
+  QuestionsPromo: {
+    kick: "How well do you know wine?",
+    title: ["860 new", "questions."],
+    count: 860,
+    steps: [
+      { h: ["Test what", "you know."], sub: "Grapes, places and how wine is made. Four answers, one right.", shot: "quiz-1" },
+      { h: ["A fact with", "every answer."], sub: "So you learn something even when you're right.", shot: "quiz-1", then: "quiz-2" },
+      { h: ["Five levels", "a topic."], extra: "levels", shot: "quiz-0" },
+      { h: ["Nine topics."], extra: "topics", shot: "quiz-3" },
+      { h: ["Never the same", "round twice."], sub: "Each round is new questions, and the ones you missed.", shot: "quiz-4" },
+    ],
+    end: ["860 new questions", "are in 2.0."],
+    endSub: "Every level is free.",
+    step: 108,
+  },
   Questions: {
     kick: "New in Vinterest 2.0",
     title: ["860 new", "questions."],
@@ -126,6 +143,50 @@ const Lines: React.FC<{ lines: string[]; a: number; size: number }> = ({ lines, 
     </div>
   );
 };
+
+const LEVELS = ["Basics", "Beyond", "Confident", "Advanced", "Expert"];
+const TOPICS = ["Red grapes", "White grapes", "Rosé", "Sparkling", "Orange", "Sweet & fortified", "Regions", "Tasting", "Food pairing"];
+
+// The five levels lighting up one after another, and the nine topics arriving as outlined cells.
+const Extra: React.FC<{ kind: "levels" | "topics"; a: number }> = ({ kind, a }) =>
+  kind === "levels" ? (
+    <div style={{ display: "flex", gap: 10, marginTop: 44, maxWidth: 800 }}>
+      {LEVELS.map((l, i) => {
+        const on = interpolate(a, [14 + i * 11, 26 + i * 11], [0, 1], { ...clamp, easing: out });
+        return (
+          <div key={l} style={{ flex: 1 }}>
+            <div style={{ height: 12, background: "rgba(255,255,255,.22)", position: "relative", overflow: "hidden" }}>
+              <div style={{ position: "absolute", inset: 0, background: "#fff", transformOrigin: "0 50%", scale: `${on} 1` }} />
+            </div>
+            <div style={{ fontSize: 19, fontWeight: 500, letterSpacing: "0.04em", whiteSpace: "nowrap", textTransform: "uppercase", marginTop: 16, opacity: 0.45 + 0.55 * on }}>
+              {i + 1} {l}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 11, marginTop: 28, maxWidth: 820 }}>
+      {TOPICS.map((t, i) => (
+        <div
+          key={t}
+          style={{
+            fontSize: 23,
+            fontWeight: 500,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            padding: "12px 18px",
+            boxShadow: "inset 0 0 0 2px rgba(255,255,255,.85)",
+            background: "rgba(11,7,8,.3)",
+            opacity: interpolate(a, [10 + i * 4, 20 + i * 4], [0, 1], clamp),
+            translate: `0px ${interpolate(a, [10 + i * 4, 24 + i * 4], [30, 0], { ...clamp, easing: out })}px`,
+          }}
+        >
+          {t}
+        </div>
+      ))}
+    </div>
+  );
 
 export const Feature: React.FC<FeatureProps> = (f) => {
   const frame = useCurrentFrame();
@@ -191,6 +252,7 @@ export const Feature: React.FC<FeatureProps> = (f) => {
             >
               <Phone sheen={i === k ? (local - 4) / 26 : -1}>
                 <Shot name={s.shot} style={{ translate: `0px ${interpolate(local, [0, STEP + 20], [0, -18], clamp)}px` }} />
+                {s.then ? <Shot name={s.then} style={{ opacity: interpolate(local, [STEP * 0.34, STEP * 0.34 + 10], [0, 1], clamp) }} /> : null}
               </Phone>
             </div>
           );
@@ -221,9 +283,12 @@ export const Feature: React.FC<FeatureProps> = (f) => {
         return (
           <div key={i} style={{ position: "absolute", left: SAFE.left, right: SAFE.right - 30, top: SAFE.top + 104, opacity: 1 - gone, translate: `0px ${-40 * gone}px` }}>
             <Lines lines={s.h} a={a} size={s.h.length > 2 ? 92 : 112} />
-            <Rise a={a} from={10} style={{ marginTop: 20, fontSize: 37, lineHeight: 1.28, fontWeight: 300, maxWidth: 800, color: "rgba(255,255,255,.92)" }}>
-              {s.sub}
-            </Rise>
+            {s.sub ? (
+              <Rise a={a} from={10} style={{ marginTop: 20, fontSize: 37, lineHeight: 1.28, fontWeight: 300, maxWidth: 800, color: "rgba(255,255,255,.92)" }}>
+                {s.sub}
+              </Rise>
+            ) : null}
+            {s.extra ? <Extra kind={s.extra} a={a} /> : null}
           </div>
         );
       })}
@@ -235,7 +300,11 @@ export const Feature: React.FC<FeatureProps> = (f) => {
           <Rise a={frame} from={3} style={{ fontSize: 27, fontWeight: 500, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 26 }}>
             {f.kick}
           </Rise>
-          <Lines lines={f.title} a={frame - 8} size={176} />
+          <Lines
+            lines={f.count ? f.title.map((l) => l.replace(String(f.count), String(Math.round(interpolate(frame, [10, 40], [0, f.count as number], { ...clamp, easing: out }))))) : f.title}
+            a={frame - 8}
+            size={176}
+          />
           <div style={{ width: 220, height: 3, background: "#fff", marginTop: 50, transformOrigin: "0 50%", scale: `${interpolate(frame, [24, 46], [0, 1], { ...clamp, easing: out })} 1` }} />
         </AbsoluteFill>
       ) : null}

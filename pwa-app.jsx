@@ -26,6 +26,10 @@ function App(){
   // On opening: types whose Explore Next is already open count as celebrated, so only a type
   // that opens from now on gets WineDNA's "Explore Next is ready" moment.
   React.useEffect(()=>{ try{ ExploreNext.noteReady(WineHistory.getAll()); }catch(e){} },[]);
+  // How the app is used (Track, pwa-track.js): the visit starts here, then each screen and the Pro sheet as they open.
+  React.useEffect(()=>{ try{ Track.start(); }catch(e){} },[]);
+  React.useEffect(()=>{ try{ Track.screen(screen); }catch(e){} },[screen]);
+  React.useEffect(()=>{ try{ if(proGate) Track.event('pro_sheet',{feature:String(proGate)}); }catch(e){} },[proGate]);
   // Files the milestones a phone has already reached as "earlier" the first time it looks (once).
   React.useEffect(()=>{ try{ if(Settings.onboarded()&&!Milestones.seen()) Milestones.check(KnowledgeMap.compute(),Palate.compute()); }catch(e){} },[]);
   // A new text size (TextSize, pwa-textsize.js) re-renders every screen at once.

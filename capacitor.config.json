@@ -30,5 +30,16 @@
         }
       ]
     }
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "_about": "Live updates are run by LiveUpdate (pwa-liveupdate.js) from our own site: the plugin checks nothing by itself and reports nothing.",
+      "autoUpdate": false,
+      "statsUrl": "",
+      "appReadyTimeout": 20000,
+      "resetWhenUpdate": true,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true
+    }
   }
 }

@@ -17,6 +17,8 @@ export const APP_SOURCES = [
   'pwa-grape-learning.js',
   'pwa-quiz-questions.js',
   'pwa-basics.js',
+  'pwa-remote.js',
+  'pwa-liveupdate.js',
   'pwa-winedna.js',
   'pwa-match.js',
   'pwa-rated.js',
@@ -83,6 +85,7 @@ export const APP_SOURCES = [
   'pwa-signature.jsx',
   'pwa-screens-wineiq.jsx',
   'pwa-moments.jsx',
+  'pwa-track.js',
   'pwa-app.jsx',
 ];
 
@@ -130,6 +133,7 @@ export const GIN_ALL = [...GIN_SOURCES];
 
 // Copied into dist/ unchanged. Directories are copied recursively.
 export const STATIC_FILES = [
+  'insights.html',
   'manifest.json',
   'sw.js',
   '_worker.js',

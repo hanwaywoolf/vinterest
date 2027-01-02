@@ -24,6 +24,7 @@ const Platform = {
      (Account.loadRemoteConfig). */
   async start(){
     if(!this.native()) return;
+    if(typeof LiveUpdate!=='undefined') LiveUpdate.start(); // first: it tells the shell these files started
     const TZ=(window.VinterestNative||{}).TextZoom;
     if(TZ){ try{ await TZ.set({value:1}); }catch(e){} }
     if(typeof Account!=='undefined') Account.loadRemoteConfig();

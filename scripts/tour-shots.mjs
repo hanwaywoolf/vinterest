@@ -122,11 +122,15 @@ try {
     await go('#quiz', `(() => { QuizMastery.topicPool('red_grapes').forEach((q) => QuizMastery.recordAnswer('topic:red_grapes', q.q, true)); Handoff.quiz.set({ mode: 'practice', topicId: 'red_grapes' }); })()`);
     await page.waitForTimeout(1500);
     await shot('quiz-1');
-    if (films) {
+    if (films || only === 'quiz') {
       const right = await page.evaluate(() => { const shown = [...document.querySelectorAll('#root *')].map((e) => e.textContent.trim()); const all = [...Object.values(_loadJSON('data/quiz-deep.json')).flat(), ...QuizMastery.topicPool('red_grapes')]; const q = all.find((x) => shown.includes(x.q)); return q ? q.opts[q.a] : null; });
       if (right) { await page.getByTestId('quiz-options').getByText(right, { exact: true }).first().click(); await page.waitForTimeout(4200); await shot('quiz-2'); }
       await page.evaluate(() => { location.hash = '#learn'; }); await page.waitForTimeout(1500);
       await page.getByTestId('basics-level-red_grapes').evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {}); await page.waitForTimeout(500); await shot('quiz-0');
+      // The topics down the screen, and a question from another of them (the questions film).
+      await page.getByTestId('basics-level-red_grapes').evaluate((e) => { let p = e.parentElement; while (p && p.scrollHeight <= p.clientHeight + 4) p = p.parentElement; if (p) p.scrollTop += e.getBoundingClientRect().top - 330; }).catch(() => {}); await page.waitForTimeout(500); await shot('quiz-3');
+      await go('#quiz', `(() => { QuizMastery.topicPool('sparkling').forEach((q) => QuizMastery.recordAnswer('topic:sparkling', q.q, true)); Handoff.quiz.set({ mode: 'practice', topicId: 'sparkling' }); })()`);
+      await page.waitForTimeout(1500); await shot('quiz-4');
     }
   }
   await ctx.close();

@@ -30,3 +30,11 @@
 
 /fonts/*
   Cache-Control: public, max-age=2592000
+
+/content/*
+  Cache-Control: no-cache, must-revalidate
+  Access-Control-Allow-Origin: *
+
+/live/*
+  Cache-Control: no-cache, must-revalidate
+  Access-Control-Allow-Origin: *
