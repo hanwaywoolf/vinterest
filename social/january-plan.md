@@ -46,6 +46,11 @@ from it. Not in January unless the release lands.
 
 ## Calendar
 
+Rebalanced 2 Jan (Carey): 2.0 features lead the first week, for people who already follow. From the 11th the
+Monday slot and most of the last fortnight are the app's core, since most people who see a post have never heard
+of Vinterest: the match, WineDNA, the sommelier script, Vinny. The 860 questions film went out on Sat 2 Jan. The
+Saturday Scanuary clips are core too: they show the match on a real bottle.
+
 | Date | TikTok + Reels | Needs you filming? |
 |---|---|---|
 | Tue 5 | Vinterest 2.0 announcement film (27s) + pinned comment | No |
@@ -53,23 +58,23 @@ from it. Not in January unless the release lands.
 | Thu 7 | Quiz #1 (Bordeaux, easy) | No |
 | Fri 8 | Feature: your cellar, "which one tonight?" | No |
 | Sat 9 | It said, I said #1 | Yes |
-| Mon 11 | Feature: 860 questions (QuestionsPromo, 24s) | No |
+| Mon 11 | Core: will you like this wine? The match from a label | No |
 | Tue 12 | Quiz #2 (Champagne myth) | No |
 | Wed 13 | Feature: PodGlass, with the voice clip | No |
 | Thu 14 | Quiz #3 (Burgundy) | No |
 | Fri 15 | Which one tonight? #2 | Optional |
 | Sat 16 | It said, I said #2 | Yes |
-| Mon 18 | Feature: country courses | No |
+| Mon 18 | Core: your WineDNA, your taste worked out from your ratings | No |
 | Tue 19 | Quiz #4 (harder) | No |
 | Wed 20 | "One bad bottle used to sink a grape": better matching | No |
 | Thu 21 | Quiz #5 | No |
-| Fri 22 | Which one tonight? #3 | Optional |
+| Fri 22 | Feature: country courses | No |
 | Sat 23 | It said, I said #3 (shelf scan in a shop, if the shop allows filming) | Yes |
-| Mon 25 | Carousel: how the match is worked out (2.0 screens) | No |
+| Mon 25 | Core: the sommelier script, what to say at the table | No |
 | Tue 26 | Quiz #6 | No |
-| Wed 27 | What shade is your app? (two phones side by side) | Optional |
+| Wed 27 | Core carousel: how your match is worked out | No |
 | Thu 28 | Quiz #7 | No |
-| Fri 29 | Which one tonight? #4 | Optional |
+| Fri 29 | Core: ask Vinny, answers from your own wines | No |
 | Sat 30 | Your month in wine (the report lands around now) | No |
 
 February adds founder-to-camera posts: why the app exists, and answering the comments the quiz posts collect.

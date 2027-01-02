@@ -1,6 +1,6 @@
 # Reddit ads, 2.0 (draft for Carey)
 
-Pictures: `node social/reddit-ads-v2.mjs` writes five ideas in three sizes to `video/reddit-v2/` (not in the repo).
+Pictures: `node social/reddit-ads-v2.mjs` writes six ideas in three sizes to `video/reddit-v2/` (not in the repo).
 The earlier set (`social/reddit-ads.mjs`, `reddit-thumbs.mjs`, 23 Dec 2026) had four ideas: match, "for me",
 the sommelier script and learn. Its screens are from before 2.0, so it shouldn't run any more. No results from
 those ads are in the repo; if Reddit's dashboard has them, the best click rate among the four decides which of
@@ -12,11 +12,17 @@ vinterest.app/get with `?utm_source=reddit&utm_medium=paid&utm_campaign=<idea>`)
 
 | Idea | Picture says | Headline to type into the ad | Alternate |
 |---|---|---|---|
-| shelf | Which bottle on this shelf is yours? | I built a wine app that reads a whole shop shelf in one photo and tells you which bottle you'd like, from your own ratings. | Standing in the wine aisle guessing? Take one photo of the shelf. |
-| list | The wine list, ranked for you. | Scan a restaurant wine list and see it ranked by what you've liked before, not by what strangers rated. | Never sure what to order off a wine list? This ranks it for your taste. |
-| quiz | Which grape makes Bierzo? | Which grape makes Bierzo? 860 wine questions like this, five levels, free. (It's Mencía.) | How much do you really know about wine? 860 questions, all free. |
-| cellar | Three bottles. Which one tonight? | A few bottles at home and no idea which is ready? This tells you which to open tonight and which to keep. | Tell it what's for dinner and it picks the bottle from the ones you have. |
-| dry | Not drinking? Keep thinking. | Doing Dry January? Learn wine this month instead: quizzes, country courses, a short episode to listen to. No bottle needed. | Dry January is a good month to finally learn what's on a wine label. |
+| match (core) | Will you like this wine? | Scan a wine label and it tells you how likely you are to like the bottle, worked out from the wines you've rated. Not a crowd's star average. | Will you like this bottle? A wine app that answers from your own ratings. |
+| script (core) | Know what to say to the sommelier. | Never know what to tell the sommelier? This writes one sentence about your taste, from the bottles you've liked, to read out at the table. | What to say when the sommelier asks what you like. |
+| shelf (core) | Which bottle on this shelf is yours? | I built a wine app that reads a whole shop shelf in one photo and tells you which bottle you'd like, from your own ratings. | Standing in the wine aisle guessing? Take one photo of the shelf. |
+| list (core) | The wine list, ranked for you. | Scan a restaurant wine list and see it ranked by what you've liked before, not by what strangers rated. | Never sure what to order off a wine list? This ranks it for your taste. |
+| quiz (test) | Which grape makes Bierzo? | Which grape makes Bierzo? 860 wine questions like this, five levels, free. (It's Mencía.) | How much do you really know about wine? 860 questions, all free. |
+| dry (test) | Not drinking? Keep thinking. | Doing Dry January? Learn wine this month instead: quizzes, country courses, a short episode to listen to. No bottle needed. | Dry January is a good month to finally learn what's on a wine label. |
+
+Core first (Carey, 2 Jan): Reddit is people who have never heard of Vinterest, so the ads lead with what the app
+is for (a match from your own ratings, from a label, a shelf or a list, and the sommelier script), not with what
+2.0 added. The cellar ad was dropped for that reason; quiz and the January line run beside them as small tests.
+Budget: most of it on match and shelf in the r/wine group, then script and list.
 
 Notes
 - "I built" in the shelf headline is true (one founder) and is the tone Reddit rewards. Drop it if you'd rather not.

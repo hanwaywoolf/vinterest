@@ -47,7 +47,7 @@ try {
     console.log(name);
   };
   const go = async (hash, before) => { await page.evaluate(([h, b]) => { Entitlement.isPro = () => true; if (b) (0, eval)(b); location.hash = '#home'; setTimeout(() => { location.hash = h; }, 60); }, [hash, before || '']); await page.waitForTimeout(1600); };
-  const want = (k) => !only || only === k || (only === 'films' && k !== 'home');
+  const want = (k) => (!only && k) || only === k || (only === 'films' && k !== 'home');
   // The page's own scrolling area, moved by a set amount.
   const scrollBy = (by) => page.evaluate((by) => { const el = [...document.querySelectorAll('#root *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 300).sort((a, b) => b.clientHeight - a.clientHeight)[0]; if (el) el.scrollTop += by; }, by).then(() => page.waitForTimeout(350));
   const films = only === 'films';
@@ -133,6 +133,25 @@ try {
       await go('#quiz', `(() => { QuizMastery.topicPool('sparkling').forEach((q) => QuizMastery.recordAnswer('topic:sparkling', q.q, true)); Handoff.quiz.set({ mode: 'practice', topicId: 'sparkling' }); })()`);
       await page.waitForTimeout(1500); await shot('quiz-4');
     }
+  }
+  if (only === 'core') {
+    // The app's core, for ads to people who don't know it (social/reddit-ads-v2.mjs): a bottle's match from its label,
+    // WineDNA, and the sommelier script (Claude's own words for this drinker, captured once in site/demo/captured.json).
+    const cap = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/demo/captured.json'), 'utf8')).answers || {};
+    await page.route(/\/claude$/, async (r) => { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) {}
+      const long = /long|longer|detailed/i.test(JSON.stringify(b.messages || '').slice(0, 4000));
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: b.purpose === 'sommelier_script' ? (long ? cap.sommelier_long : cap.sommelier_short) || '' : '' }) }); });
+    await go('#identified', `Handoff.openWine({ demo: false, source: 'history', view: 'result', wine: { name: 'Contino Reserva', producer: 'Viñedos del Contino', vintage: 2019, region: 'Rioja', country: 'Spain', type: 'red', grapes: ['Tempranillo', 'Garnacha'], grapes_basis: 'known',
+      body: 0.66, tannins: 0.62, acidity: 0.6, sweetness: 0.03, tasting_notes: ['Black cherry', 'Vanilla', 'Leather'], confidence: 'high', price_usd: 30 } })`);
+    await page.waitForTimeout(1500); await shot('scan-1');
+    await go('#profile'); await page.waitForTimeout(2500); await shot('dna-1');
+    // The script's section is folded until it's opened.
+    if (!(await page.getByTestId('script-card').count())) { const h = page.getByText('What to say to a sommelier').first(); await h.evaluate((e) => e.scrollIntoView({ block: 'center' })); await h.click(); await page.waitForTimeout(600); }
+    // The short script, with Short picked, so the switch and the words agree; then the card brought under the header.
+    await page.getByTestId('script-length').getByText('Short', { exact: true }).click().catch(() => {});
+    await page.waitForTimeout(2500);
+    await page.getByTestId('script-card').evaluate((e) => { let p = e.parentElement; while (p && p.scrollHeight <= p.clientHeight + 4) p = p.parentElement; if (p) p.scrollTop += e.getBoundingClientRect().top - 400; }).catch((e) => console.log('no script card', e.message));
+    await page.waitForTimeout(800); await shot('script-1');
   }
   await ctx.close();
 } finally { await browser.close(); if (server) server.kill(); }

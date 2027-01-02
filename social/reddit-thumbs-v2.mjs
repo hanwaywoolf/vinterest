@@ -18,10 +18,12 @@ const ring = (pct) => { const r = 250, c = 2 * Math.PI * r;
   <circle cx="300" cy="300" r="${r}" fill="none" stroke="${GREEN}" stroke-width="44" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 300 300)"/>
   <text x="300" y="318" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-family="Poppins" font-weight="500" font-size="200" letter-spacing="-8">${pct}<tspan font-size="90" dx="4">%</tspan></text></svg>`; };
 const THUMBS = {
+  match: `${ring(92)}<div class="words">Your<br>match</div>`,
+  script: `<svg width="430" height="400" viewBox="0 0 430 400"><path d="M40 10h350a30 30 0 0 1 30 30v210a30 30 0 0 1-30 30H180l-100 100 14-100H40a30 30 0 0 1-30-30V40a30 30 0 0 1 30-30z" fill="rgba(11,7,8,.3)" stroke="#fff" stroke-width="14"/>
+    <text x="215" y="262" text-anchor="middle" fill="${GREEN}" font-family="Poppins" font-weight="500" font-size="250">“”</text></svg><div class="words">Say<br>this</div>`,
   shelf: `<svg width="560" height="660" viewBox="0 0 560 660">${bottle(20, 520)}${bottle(210, 600, true)}${bottle(400, 520)}</svg><div class="words">Which<br>one?</div>`,
-  list: `${ring(96)}<div class="words">Your<br>match</div>`,
+  list: `<div class="quiz">${['ok', '', '', ''].map((k) => `<div class="opt ${k}" style="height:112px">${k ? '96%' : ''}</div>`).join('')}</div><div class="words">Best<br>pick</div>`,
   quiz: `<div class="quiz">${['', 'ok', '', ''].map((k) => `<div class="opt ${k}">${k ? '✓' : ''}</div>`).join('')}</div><div class="words">Wine<br>quiz</div>`,
-  cellar: `<svg width="240" height="660" viewBox="0 0 240 660">${bottle(50, 620, true)}</svg><div class="words">Open<br>tonight?</div>`,
   dry: `<div class="words big">Keep<br>thinking.</div>`,
 };
 const html = (body) => `<!doctype html><html><head><meta charset="utf-8"><style>${fontCss}
@@ -30,7 +32,7 @@ body{font-family:Poppins,sans-serif;color:#fff;display:flex;align-items:center;j
   background:linear-gradient(to bottom,rgba(11,7,8,0) 55%,rgba(11,7,8,.55)),radial-gradient(circle 800px at 14% 12%,rgba(209,28,64,.95),rgba(209,28,64,0)),radial-gradient(circle 800px at 92% 60%,rgba(106,35,130,.9),rgba(106,35,130,0)),radial-gradient(circle 560px at 94% 2%,rgba(247,174,63,.72),rgba(247,174,63,0)),#0B0708}
 .words{font-size:168px;line-height:1;font-weight:500;letter-spacing:-.04em}.words.big{font-size:230px;line-height:.98}
 .quiz{display:flex;flex-direction:column;gap:30px}.opt{width:400px;height:128px;border:9px solid rgba(255,255,255,.55);background:rgba(11,7,8,.25)}
-.opt.ok{border-color:${GREEN};background:rgba(95,208,138,.28);display:flex;align-items:center;justify-content:flex-end;padding-right:36px;font-size:110px;font-weight:500;color:${GREEN}}
+.opt.ok{border-color:${GREEN};background:rgba(95,208,138,.28);display:flex;align-items:center;justify-content:flex-end;padding-right:36px;font-size:84px;font-weight:500;color:${GREEN}}
 </style></head><body>${body}</body></html>`;
 const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
