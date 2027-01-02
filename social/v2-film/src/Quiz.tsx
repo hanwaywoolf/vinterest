@@ -38,6 +38,42 @@ export const QUIZZES: Record<string, QuizProps> = {
     a: 3,
     fact: "The firm tannins and dark fruit of Cabernet-led Bordeaux suit the richness of roast lamb, a traditional pairing in the region.",
   },
+  Quiz04: {
+    n: 4,
+    topic: "Bordeaux",
+    id: "5-06l8yu",
+    q: ["In which year was", "Mouton Rothschild", "promoted to", "First Growth?"],
+    opts: ["1855", "1922", "1973", "1986"],
+    a: 2,
+    fact: "Mouton Rothschild was elevated from Second to First Growth in 1973, the only significant change to the 1855 ranking.",
+  },
+  Quiz05: {
+    n: 5,
+    topic: "Champagne",
+    id: "1-1xe71e",
+    q: ["Which Champagne", "is made only from", "black-skinned", "grapes?"],
+    opts: ["Blanc de Noirs", "Blanc de Blancs", "Demi-Sec", "Extra Brut"],
+    a: 0,
+    fact: "Blanc de Noirs uses Pinot Noir, Pinot Meunier or both. The juice is pressed gently so it stays white, and the wine is often fuller and richer.",
+  },
+  Quiz06: {
+    n: 6,
+    topic: "Burgundy",
+    id: "4-whdrxq",
+    q: ["Which Burgundy", "appellation makes", "Sauvignon Blanc?"],
+    opts: ["Irancy", "Vézelay", "Épineuil", "Saint-Bris"],
+    a: 3,
+    fact: "Saint-Bris, in the north near Chablis, is the only Burgundy appellation for Sauvignon Blanc.",
+  },
+  Quiz07: {
+    n: 7,
+    topic: "Champagne",
+    id: "2-ceve2o",
+    q: ["Which pink", "Champagne gets its", "shade from the", "grape skins?"],
+    opts: ["Crémant rosé", "Rosé de saignée", "Demi-sec", "Blanc de Noirs"],
+    a: 1,
+    fact: "In the saignée method, skin contact tints the juice pink before it is drawn off. Most Champagne rosé is made by adding a little still red wine to the white blend.",
+  },
 };
 
 const OPTS = 46; // the first answer arrives

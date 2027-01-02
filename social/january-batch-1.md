@@ -171,3 +171,58 @@ the files where this session can reach them.
 ## Rendered and checked
 
 See the table in the chat reply for what rendered and what each file is for.
+
+## Quiz captions, questions 2 to 7
+
+Same shape each time. TikTok takes the first two lines and the tags; Instagram takes all of it.
+Tags for all: #winequiz #winetok #learnaboutwine #dryjanuary, plus the region's own.
+
+**Tue 12, question 2 (Quiz02.mp4, #burgundy)**
+
+    Think, don't drink. Question 2.
+
+    Which part of Burgundy is closer to Champagne than to the rest of Burgundy? Five seconds. Comment your answer first.
+
+    The answer explains why its whites taste the way they do.
+
+**Thu 14, question 3 (Quiz03.mp4, #bordeaux)**
+
+    Think, don't drink. Question 3.
+
+    What goes with a Left Bank red Bordeaux? An easy one, so no excuses. Comment your answer.
+
+    The fact after it says why the pairing works, in one line.
+
+**Tue 19, question 4 (Quiz04.mp4, #bordeaux)**
+
+    Think, don't drink. Question 4. A hard one.
+
+    Only one château has ever been promoted to First Growth. In which year? Comment before the clock runs out.
+
+    If you got it, send this to the person who thinks they know Bordeaux.
+
+**Thu 21, question 5 (Quiz05.mp4, #champagne)**
+
+    Think, don't drink. Question 5.
+
+    Which Champagne is made only from black-skinned grapes, and still comes out white? Comment your answer.
+
+    The names on a Champagne label stop being a mystery after this one.
+
+**Tue 26, question 6 (Quiz06.mp4, #burgundy)**
+
+    Think, don't drink. Question 6. Most people miss this.
+
+    Burgundy means Chardonnay and Pinot Noir. One appellation makes Sauvignon Blanc. Which?
+
+    Comment your answer. No looking it up.
+
+**Thu 28, question 7 (Quiz07.mp4, #champagne)**
+
+    Think, don't drink. Question 7, the last of January.
+
+    Which pink Champagne gets its shade from the grape skins? Comment your answer.
+
+    The fact after it is the surprise: it's how most pink Champagne is not made.
+
+After each: reply to the first few comments with "Close. It's X, because Y." or "Got it.", in the voice guide's words.
