@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// SHOT_SCALE and SHOT_QUALITY take sharper pictures (3 and 92 for the ads in social/reddit-ads-v2.mjs).
 // SHOT_DIR=<folder> writes elsewhere (the films in social/ take theirs with `films` as the second argument).
 const OUT = process.env.SHOT_DIR ? path.resolve(process.env.SHOT_DIR) : path.join(ROOT, 'whatsnew');
 const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/onboarding-sample.json'), 'utf8'));
@@ -16,9 +17,9 @@ let PORT = Number(process.argv[2]) || 0, server = null;
 const only = process.argv[3] || '';
 if (!PORT) { PORT = 4189; server = spawn('node', [path.join(ROOT, 'scripts/serve.mjs'), 'dist', String(PORT)], { cwd: ROOT, stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 1200)); }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 try {
-  const ctx = await browser.newContext({ viewport: { width: 520, height: 932 }, deviceScaleFactor: 1.5, serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: { width: 520, height: 932 }, deviceScaleFactor: Number(process.env.SHOT_SCALE) || 1.5, serviceWorkers: 'block' });
   await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await ctx.route(/\/(claude|podglass|shop-match|config|me)$/, (r) => r.fulfill({ contentType: 'application/json', body: '{"text":""}' }));
   const page = await ctx.newPage();
@@ -42,7 +43,7 @@ try {
     await page.evaluate(() => { const e = document.querySelector('[data-testid="status-strip"]'); if (e) e.style.background = '#0B0708'; });
     await page.waitForTimeout(120);
     const r = await page.evaluate(() => { let e = document.querySelector('#root'); while (e.firstElementChild && e.getBoundingClientRect().width > 450) e = e.firstElementChild; const b = e.getBoundingClientRect(); return { x: Math.round(b.left), w: Math.round(b.width) }; });
-    await page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 70, clip: { x: r.x, y: 0, width: r.w, height: 932 } });
+    await page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: Number(process.env.SHOT_QUALITY) || 70, clip: { x: r.x, y: 0, width: r.w, height: 932 } });
     console.log(name);
   };
   const go = async (hash, before) => { await page.evaluate(([h, b]) => { Entitlement.isPro = () => true; if (b) (0, eval)(b); location.hash = '#home'; setTimeout(() => { location.hash = h; }, 60); }, [hash, before || '']); await page.waitForTimeout(1600); };

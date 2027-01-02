@@ -14,7 +14,7 @@ vinterest.app/get with `?utm_source=reddit&utm_medium=paid&utm_campaign=<idea>`)
 |---|---|---|---|
 | shelf | Which bottle on this shelf is yours? | I built a wine app that reads a whole shop shelf in one photo and tells you which bottle you'd like, from your own ratings. | Standing in the wine aisle guessing? Take one photo of the shelf. |
 | list | The wine list, ranked for you. | Scan a restaurant wine list and see it ranked by what you've liked before, not by what strangers rated. | Never sure what to order off a wine list? This ranks it for your taste. |
-| quiz | Which grape is behind Cahors? | Which grape is behind Cahors? 860 wine questions like this, five levels, free. (It's Malbec.) | How much do you really know about wine? 860 questions, all free. |
+| quiz | Which grape makes Bierzo? | Which grape makes Bierzo? 860 wine questions like this, five levels, free. (It's Mencía.) | How much do you really know about wine? 860 questions, all free. |
 | cellar | Three bottles. Which one tonight? | A few bottles at home and no idea which is ready? This tells you which to open tonight and which to keep. | Tell it what's for dinner and it picks the bottle from the ones you have. |
 | dry | Think, don't drink. | Doing Dry January? Learn wine this month instead: quizzes, country courses, a short episode to listen to. No bottle needed. | Dry January is a good month to finally learn what's on a wine label. |
 
@@ -26,7 +26,8 @@ Notes
   interested in wine, food and drink, and cooking. Set the audience to 21+ if the US is included.
 - Age and alcohol: Reddit treats alcohol as a restricted category. An app about wine that sells none has
   generally been accepted, but the account may be asked to confirm; no picture shows anyone drinking.
-- Thumbnails (4:3, for the compact feed) aren't remade yet.
+- Thumbnails (4:3, 1200 x 900, shown about 80 x 60 in the compact feed): `node social/reddit-thumbs-v2.mjs`, one an idea.
+- The pictures are drawn at twice Reddit's sizes from screens taken at three times the detail (`video/shots-hd`), and the phone is upright: a turned phone and small compressed screens made the first set soft. Upload the `.jpg` copies; they're under Reddit's 3 MB.
 
 ## December's results (3 Dec 2026 to 1 Jan 2027, from Reddit's export)
 
