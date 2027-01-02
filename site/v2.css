@@ -209,3 +209,23 @@ body.v2 section h2 strong, body.v2 section h1 strong { color: inherit; font-weig
   .v2-ph figcaption { margin-top: 10px; font-size: 13px; }
   .v2-ph figcaption b { font-size: 15px; }
 }
+
+/* ── The scan story and New in 2.0 on a phone: cards to swipe, one screen with its words ── */
+body.v2 a, body.v2 button, body.v2 summary, body.v2 input { -webkit-tap-highlight-color: transparent; }
+.v2-cards { display: none; }
+@media (max-width: 900px) {
+  .v2-feat > .v2-list, .v2-feat > .v2-ph { display: none; }
+  .v2-cards { display: block; min-width: 0; margin: 28px calc(var(--gutter) * -1) 0; }
+  .v2-cards ol { display: flex; gap: 16px; margin: 0; padding: 0 var(--gutter) 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--gutter); scrollbar-width: none; }
+  .v2-cards ol::-webkit-scrollbar { display: none; }
+  .v2-cards ol { align-items: flex-start; }
+  .v2-cards li { flex: 0 0 min(72vw, 300px); scroll-snap-align: start; }
+  .v2-cards li .v2-ph { width: min(100%, 23svh); margin: 0; }
+  .v2-cards h3 { margin-top: 16px; font-size: 19px; font-weight: 400; letter-spacing: -.01em; color: #fff; }
+  .v2-cards p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, .8); }
+  .v2-cards p.v2-plan { color: #EBCB8B; }
+  .v2-dots { display: flex; justify-content: center; gap: 7px; margin-top: 18px; }
+  .v2-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .28); }
+  .v2-dots i.on { background: #fff; }
+  .v2-story .lead::after, .v2-new h2 + .lead::after { content: ' Swipe through.'; color: rgba(255, 255, 255, .6); }
+}
