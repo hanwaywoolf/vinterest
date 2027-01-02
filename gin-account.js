@@ -87,7 +87,7 @@ const GinAccount = (() => {
       const synced = await GinSync.run();
       if (!synced && !force && GinSync.pending()) return { ok: false, error: "Some changes haven't reached your account yet. Connect and try again, or sign out anyway and lose them." };
       if (s.access_token) await auth('logout', {}, s.access_token);
-      GinDevice.remove(SESSION); GinSync.forget(); GinShelf.clearDevice();
+      GinDevice.remove(SESSION); GinSync.forget(); GinShelf.clearDevice(); GinStory.forget();
       emit();
       return { ok: true };
     },
@@ -100,7 +100,7 @@ const GinAccount = (() => {
       catch (e) { return { ok: false, error: "We couldn't reach your account. Nothing was deleted. Check your connection and try again." }; }
       let j = null; try { j = await r.json(); } catch (e) {}
       if (!r.ok || !j || !j.deleted) return { ok: false, error: (j && j.error) || "Your account couldn't be deleted just now. Nothing was removed. Try again in a minute." };
-      GinDevice.remove(SESSION); GinSync.forget(); GinShelf.clearDevice(); await GinCloud.forget();
+      GinDevice.remove(SESSION); GinSync.forget(); GinShelf.clearDevice(); GinStory.forget(); await GinCloud.forget();
       emit();
       return { ok: true };
     },

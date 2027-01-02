@@ -329,9 +329,9 @@ test('signing in saves the shelf to the account, and a second device signed in g
   await c.signIn('someone@example.com');
   expect(await c.shelf()).toEqual([]);
   // Signing out clears the device; signing back in brings it back.
-  await a.page.getByTestId('gin-signout').click();
+  await a.page.evaluate(() => GinStory.markSeen('hendricks')); await a.page.getByTestId('gin-signout').click();
   await expect(a.page.getByTestId('gin-account-out')).toBeVisible();
-  expect(await a.shelf()).toEqual([]);
+  expect(await a.shelf()).toEqual([]); expect(await a.page.evaluate(() => GinStory.seen('hendricks'))).toBe(false); // the next person here gets the stories
   await a.signIn('carey@example.com');
   expect(await a.shelf()).toEqual(['gin-mare', 'roku']);
   await a.close(); await b.close(); await c.close();
@@ -1256,4 +1256,21 @@ test("the app reviewer's fixed code signs in when the emailed one isn't known, a
   await a.page.getByTestId('gin-code').fill('111111'); await a.page.getByTestId('gin-verify').click(); await expect(a.page.getByTestId('gin-account-error')).toContainText("didn't work");
   await a.page.getByTestId('gin-code').fill('654321'); await a.page.getByTestId('gin-verify').click(); await expect(a.page.getByTestId('gin-account-in')).toContainText('review@example.com');
   await a.close();
+});
+
+test('scanning a gin already rated shows the rating, the match and the note, not the photo beside a drawing', async ({ page }) => {
+  const label = { matchId: 'hendricks', gin: GIN('hendricks'), known: true, confidence: 96 };
+  const { errors } = await open(page, { at: 'scan/label', api: { label }, state: stateOf(['hendricks'], { hendricks: 4.6, roku: 4.8, 'the-botanist': 4.5, tanqueray: 1.5 }) });
+  await page.evaluate(() => GinShelf.note('hendricks', 'Rose first, then cucumber.'));
+  await page.getByTestId('gin-file').setInputFiles(PHOTO);
+  await expect(page.getByTestId('gin-found-name')).toHaveText("Hendrick's");
+  await expect(page.getByTestId('gin-found-mine')).toContainText('You rated it 4.6'); await expect(page.getByTestId('gin-found-mine')).toContainText('On your shelf');
+  await expect(page.getByTestId('gin-fit')).toContainText('match for your taste'); await expect(page.getByTestId('gin-found-note')).toContainText('Rose first');
+  await expect(page.getByAltText('Your photo')).toHaveCount(0);
+  // Nothing to save until the rating is changed; then it is offered as a change, and kept.
+  await expect(page.getByTestId('gin-save-rating')).toHaveCount(0); await expect(page.getByTestId('gin-open-mine')).toBeVisible();
+  await page.getByTestId('gin-found').getByRole('radio', { name: '3 stars' }).click();
+  await expect(page.getByTestId('gin-save-rating')).toContainText('Change my rating'); await page.getByTestId('gin-save-rating').click();
+  await expect(page.getByTestId('gin-name')).toHaveText("Hendrick's"); expect(await page.evaluate(() => GinShelf.rating('hendricks').stars)).toBe(3);
+  expect(real(errors)).toEqual([]);
 });

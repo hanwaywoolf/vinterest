@@ -23,6 +23,8 @@ const GinStory = (() => {
     off: () => typeof window !== 'undefined' && window.GIN_STORY === 'off',
     seen: (id) => seen().includes(id),
     markSeen(id) { const s = seen(); if (!s.includes(id)) { s.push(id); GinDevice.set(SEEN, JSON.stringify(s.slice(-400))); } },
+    /* Signed out or deleted: the next person here hasn't seen any. */
+    forget() { GinDevice.remove(SEEN); },
     /* True when this gin's story should play by itself now: not off, and not yet seen. */
     due: (id) => !S.off() && !S.seen(id),
     /* A point on the map's drawing from [lat, lng] (the same sum scripts/gin-map.mjs draws the land with). */

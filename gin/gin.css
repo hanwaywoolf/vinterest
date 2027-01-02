@@ -920,3 +920,8 @@ p, .lede, .sec-lede, .muted { text-wrap: pretty; }
 /* Deleting the account (GinAccountScreen): what goes, said plainly, then the button. */
 .delete-account { border-color: rgba(255,138,138,.45); display: grid; gap: 12px; }
 .btn.danger { background: #ff8a8a; color: #1a0b0b; border-color: transparent; font-weight: 400; }
+
+/* What a scan found, for a gin they already have or have rated. */
+.found-tags { justify-content: center; margin: 12px 0 16px; }
+.found-tags span { font-size: 13px; padding: 5px 12px; }
+.found .match { text-align: left; }
