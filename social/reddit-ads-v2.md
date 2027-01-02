@@ -27,3 +27,49 @@ Notes
 - Age and alcohol: Reddit treats alcohol as a restricted category. An app about wine that sells none has
   generally been accepted, but the account may be asked to confirm; no picture shows anyone drinking.
 - Thumbnails (4:3, for the compact feed) aren't remade yet.
+
+## December's results (3 Dec 2026 to 1 Jan 2027, from Reddit's export)
+
+| Campaign | Spent | Impressions | Clicks | Click rate | Cost a click | Installs tracked |
+|---|---|---|---|---|---|---|
+| iOS Install | $81.72 | 20,614 | 91 | 0.44% | $0.90 | none |
+| Android | $82.52 | 33,556 | 191 | 0.57% | $0.43 | none |
+
+$164 bought 282 clicks and no way to know how many installed. The export is by campaign, so it doesn't say
+which of the four pictures did best; Reddit's Ads tab broken down by ad would.
+
+## Counting installs without a new app build
+
+Keep the two campaigns (iPhone and Android) and point each straight at its store with a tagged link. Both stores
+then report installs by tag in their own consoles. No SDK, no app update, no privacy notice change.
+
+iPhone campaign (target iOS only). `ct` is the campaign tag, 40 characters at most; `pt` is the provider ID that
+App Store Connect gives (App Analytics has a campaign link generator that fills it in):
+
+    https://apps.apple.com/app/apple-store/id6819741453?pt=PROVIDER_ID&ct=reddit-rwine-shelf&mt=8
+
+Read it in App Store Connect, App Analytics, under acquisition sources by campaign. Apple shows a campaign only
+once it has a handful of installs, and counts only people who share analytics, so it reads low.
+
+Android campaign (target Android only). The referrer is URL-encoded UTM tags:
+
+    https://play.google.com/store/apps/details?id=app.vinterest&referrer=utm_source%3Dreddit%26utm_medium%3Dpaid%26utm_campaign%3Drwine-shelf
+
+Read it in Play Console's acquisition reports, by UTM source and campaign. It can lag a day or two.
+
+One tag per picture (`rwine-shelf`, `rwine-quiz`, and so on) shows which idea installs, which clicks can't.
+
+What this doesn't give: Reddit itself still won't know about installs, so it can't optimise for them, and there's
+no link from an install to what the person did in the app. Both need a measurement SDK in the app (AppsFlyer,
+Adjust, Branch and the like), which means a new build, Apple's tracking prompt and a privacy notice change.
+Worth it only once the store numbers show Reddit installs are cheap enough to scale.
+
+## Reaching r/wine
+
+In the ad group's targeting choose Communities and add r/wine. Run it as its own ad group, so its numbers aren't
+mixed with broader interest targeting, with the shelf and quiz pictures first. Other communities to test in a
+second group: the sommelier, natural wine and Costco wine subreddits.
+
+An ad is the only safe way in. r/wine's moderators remove self-promotion posts, and a founder posting about their
+own app there risks a ban that would also sour the ad. If you want to be there as yourself, answer questions
+helpfully for a few weeks without mentioning the app, or message the moderators and ask what they allow.
