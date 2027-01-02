@@ -226,3 +226,35 @@ Tags for all: #winequiz #winetok #learnaboutwine #dryjanuary, plus the region's 
     The fact after it is the surprise: it's how most pink Champagne is not made.
 
 After each: reply to the first few comments with "Close. It's X, because Y." or "Got it.", in the voice guide's words.
+
+## Sat 2: 860 new questions (QuestionsPromo.mp4, 24s), moved up from Mon 11
+
+Cover text: "31 dry days. 860 questions."
+
+TikTok:
+
+    31 dry days. 860 questions.
+
+    Vinterest 2.0 added 860 new wine questions: four answers, one right, and a fact with every one. Five levels in nine topics, all free.
+
+    Think, don't drink. How far can you get?
+
+    #winequiz #winetok #dryjanuary #learnaboutwine #wineapp
+
+Instagram:
+
+    31 dry days. 860 questions.
+
+    Vinterest 2.0 added 860 new wine questions. Four answers, one right, and a fact with every answer, so you learn something even when you're right.
+
+    Five levels in each of nine topics: red, white, rosé, sparkling, orange and sweet wines, regions, tasting and food. Each round is new questions plus the ones you missed. Every level is free.
+
+    Think, don't drink. No bottle needed.
+
+    Free on iPhone and Android. Link in bio.
+
+    #winequiz #winelovers #dryjanuary #learnaboutwine #wineapp
+
+First comment (pin it): "Which level did you reach? Get it at vinterest.app/get"
+
+Mon 11 becomes "Which one tonight?" from the cellar, or a second Scanuary bottle if there's one filmed.
