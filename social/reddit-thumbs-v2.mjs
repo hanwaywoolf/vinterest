@@ -22,7 +22,7 @@ const THUMBS = {
   list: `${ring(96)}<div class="words">Your<br>match</div>`,
   quiz: `<div class="quiz">${['', 'ok', '', ''].map((k) => `<div class="opt ${k}">${k ? '✓' : ''}</div>`).join('')}</div><div class="words">Wine<br>quiz</div>`,
   cellar: `<svg width="240" height="660" viewBox="0 0 240 660">${bottle(50, 620, true)}</svg><div class="words">Open<br>tonight?</div>`,
-  dry: `<div class="words big">Think,<br>don't<br>drink.</div>`,
+  dry: `<div class="words big">Keep<br>thinking.</div>`,
 };
 const html = (body) => `<!doctype html><html><head><meta charset="utf-8"><style>${fontCss}
 *{box-sizing:border-box}html,body{margin:0;width:1200px;height:900px;overflow:hidden}

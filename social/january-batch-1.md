@@ -5,22 +5,23 @@ Draft for Carey. Nothing is posted. Videos are rendered from `social/v2-film` in
 
 ## Two January themes
 
-### Think, don't drink (for people doing Dry January)
+### Not drinking? Keep thinking (for people doing Dry January)
 
 Learning about wine needs no bottle opened: quizzes, country courses and PodGlass all work dry. The line plays
 on the two words.
 
-Carey's choice, 1 Jan: line 1 leads every quiz post. The rest are spares.
+Carey's line, 2 Jan: "Not drinking? Keep thinking." leads every quiz post. It speaks to someone already not drinking
+and doesn't tell anyone what to do, which "Think, don't drink" did. The rest are spares.
 
 Lines, strongest first:
 
-1. "Dry January? Think, don't drink."
+1. "Not drinking? Keep thinking."
 2. "This month, less drinking. More thinking."
 3. "You gave up wine for January. You didn't give up knowing about it."
 4. "31 dry days. 860 questions."
 5. "Come back in February knowing what you like."
 
-How it's used: as the first line of every quiz post this month ("Think, don't drink. Question 3."), and as one
+How it's used: as the first line of every quiz post this month ("Not drinking? Keep thinking. Question 3."), and as one
 post of its own in week 2 (the Questions film with line 4 as the cover text).
 
 Two cautions. "Dry January" is a registered mark of Alcohol Change UK for its own programme. Mentioning it in a
@@ -87,7 +88,7 @@ Instagram:
 
 TikTok:
 
-    Think, don't drink. Question 1.
+    Not drinking? Keep thinking. Question 1.
 
     Which grape is planted most in Bordeaux? Most people pick the wrong one. Answer in the comments before the clock runs out.
 
@@ -95,7 +96,7 @@ TikTok:
 
 Instagram:
 
-    Think, don't drink. Question 1.
+    Not drinking? Keep thinking. Question 1.
 
     Which grape is planted most in Bordeaux? You get five seconds. Most people pick the wrong one.
 
@@ -179,7 +180,7 @@ Tags for all: #winequiz #winetok #learnaboutwine #dryjanuary, plus the region's 
 
 **Tue 12, question 2 (Quiz02.mp4, #burgundy)**
 
-    Think, don't drink. Question 2.
+    Not drinking? Keep thinking. Question 2.
 
     Which part of Burgundy is closer to Champagne than to the rest of Burgundy? Five seconds. Comment your answer first.
 
@@ -187,7 +188,7 @@ Tags for all: #winequiz #winetok #learnaboutwine #dryjanuary, plus the region's 
 
 **Thu 14, question 3 (Quiz03.mp4, #bordeaux)**
 
-    Think, don't drink. Question 3.
+    Not drinking? Keep thinking. Question 3.
 
     What goes with a Left Bank red Bordeaux? An easy one, so no excuses. Comment your answer.
 
@@ -195,7 +196,7 @@ Tags for all: #winequiz #winetok #learnaboutwine #dryjanuary, plus the region's 
 
 **Tue 19, question 4 (Quiz04.mp4, #bordeaux)**
 
-    Think, don't drink. Question 4. A hard one.
+    Not drinking? Keep thinking. Question 4. A hard one.
 
     Only one château has ever been promoted to First Growth. In which year? Comment before the clock runs out.
 
@@ -203,7 +204,7 @@ Tags for all: #winequiz #winetok #learnaboutwine #dryjanuary, plus the region's 
 
 **Thu 21, question 5 (Quiz05.mp4, #champagne)**
 
-    Think, don't drink. Question 5.
+    Not drinking? Keep thinking. Question 5.
 
     Which Champagne is made only from black-skinned grapes, and still comes out white? Comment your answer.
 
@@ -211,7 +212,7 @@ Tags for all: #winequiz #winetok #learnaboutwine #dryjanuary, plus the region's 
 
 **Tue 26, question 6 (Quiz06.mp4, #burgundy)**
 
-    Think, don't drink. Question 6. Most people miss this.
+    Not drinking? Keep thinking. Question 6. Most people miss this.
 
     Burgundy means Chardonnay and Pinot Noir. One appellation makes Sauvignon Blanc. Which?
 
@@ -219,7 +220,7 @@ Tags for all: #winequiz #winetok #learnaboutwine #dryjanuary, plus the region's 
 
 **Thu 28, question 7 (Quiz07.mp4, #champagne)**
 
-    Think, don't drink. Question 7, the last of January.
+    Not drinking? Keep thinking. Question 7, the last of January.
 
     Which pink Champagne gets its shade from the grape skins? Comment your answer.
 
@@ -237,7 +238,7 @@ TikTok:
 
     Vinterest 2.0 added 860 new wine questions: four answers, one right, and a fact with every one. Five levels in nine topics, all free.
 
-    Think, don't drink. How far can you get?
+    Not drinking? Keep thinking. How far can you get?
 
     #winequiz #winetok #dryjanuary #learnaboutwine #wineapp
 
@@ -249,7 +250,7 @@ Instagram:
 
     Five levels in each of nine topics: red, white, rosé, sparkling, orange and sweet wines, regions, tasting and food. Each round is new questions plus the ones you missed. Every level is free.
 
-    Think, don't drink. No bottle needed.
+    Not drinking? Keep thinking. No bottle needed.
 
     Free on iPhone and Android. Link in bio.
 

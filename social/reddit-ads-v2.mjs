@@ -22,7 +22,7 @@ export const IDEAS = [
   { id: 'list', shot: 'match-1', kick: 'At the table', head: ['The wine list,', 'ranked for you.'], sub: 'From your own ratings. Nobody else\'s.' },
   { id: 'quiz', shot: 'quiz-1', kick: 'Can you answer this?', head: ['Which grape', 'makes Bierzo?'], sub: '860 new wine questions. Five levels. All free.' },
   { id: 'cellar', shot: 'cellar-2', kick: 'At home', head: ['Three bottles.', 'Which one', 'tonight?'], sub: 'It picks the one that\'s ready, and says why.' },
-  { id: 'dry', shot: 'quiz-2', kick: 'Dry January', head: ['Think,', 'don\'t drink.'], sub: 'Learn wine this month. No bottle needed.' },
+  { id: 'dry', shot: 'quiz-2', kick: 'Dry January', head: ['Not drinking?', 'Keep thinking.'], sub: 'Learn wine this month. No bottle needed.' },
 ];
 const SIZES = { square: [1080, 1080], portrait: [1080, 1350], landscape: [1200, 628] };
 // The films' colours (FIELDS in Composition.tsx): colour, strength, size, x, y as shares of the frame.

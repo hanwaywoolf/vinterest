@@ -15,7 +15,7 @@ announcement; the bottle clips are where the reach is most likely to come from.
 
 ## January's two themes
 
-"Think, don't drink" for people doing Dry January (the quiz posts), and "Scanuary: scan it before you open it"
+"Not drinking? Keep thinking" for people doing Dry January (the quiz posts), and "Scanuary: scan it before you open it"
 for people who aren't (the Saturday bottle clips). Lines, cautions and week 1 captions are in
 `social/january-batch-1.md`.
 

@@ -7,7 +7,7 @@ import { Background, FONT, Phone, Shot } from "./Composition";
 export type PostCoverProps = { kick: string; lines: string[]; foot: string[]; shots: [string, string] };
 
 export const POST_COVERS: Record<string, PostCoverProps> = {
-  CoverQuestions: { kick: "Think, don't drink", lines: ["31 dry", "days.", "860", "questions."], foot: ["New in Vinterest 2.0", "Every level is free"], shots: ["quiz-1", "quiz-0"] },
+  CoverQuestions: { kick: "Not drinking? Keep thinking.", lines: ["31 dry", "days.", "860", "questions."], foot: ["New in Vinterest 2.0", "Every level is free"], shots: ["quiz-1", "quiz-0"] },
 };
 
 export const PostCover: React.FC<PostCoverProps> = ({ kick, lines, foot, shots }) => (
