@@ -14,27 +14,27 @@ export const PostCover: React.FC<PostCoverProps> = ({ kick, lines, foot, shots }
   <AbsoluteFill style={{ fontFamily: FONT, color: "#fff" }}>
     <Background lit />
     <AbsoluteFill style={{ perspective: 2400 }}>
-      <div style={{ position: "absolute", left: 600, top: 620, opacity: 0.5, filter: "blur(2px)", transform: "rotateY(-30deg) rotateX(6deg) scale(1.05)" }}>
+      <div style={{ position: "absolute", left: 700, top: 640, opacity: 0.34, filter: "blur(4px)", transform: "rotateY(-30deg) rotateX(6deg) scale(1.05)" }}>
         <Phone>
           <Shot name={shots[0]} />
         </Phone>
       </div>
-      <div style={{ position: "absolute", left: 830, top: 760, opacity: 0.3, filter: "blur(5px)", transform: "rotateY(-38deg) rotateX(6deg) scale(.95)" }}>
+      <div style={{ position: "absolute", left: 900, top: 780, opacity: 0.2, filter: "blur(7px)", transform: "rotateY(-38deg) rotateX(6deg) scale(.95)" }}>
         <Phone>
           <Shot name={shots[1]} />
         </Phone>
       </div>
     </AbsoluteFill>
-    <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(11,7,8,.66) 0%, rgba(11,7,8,.36) 56%, rgba(11,7,8,0) 84%)" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(11,7,8,.7) 0%, rgba(11,7,8,.5) 62%, rgba(11,7,8,0) 92%)" }} />
     <div style={{ position: "absolute", left: 90, right: 90, top: 420, height: 1080, display: "flex", flexDirection: "column", justifyContent: "center" }}>
       <Img src={staticFile("logo.png")} style={{ height: 60, width: "auto", alignSelf: "flex-start", filter: "brightness(0) invert(1)" }} />
-      <div style={{ fontSize: 30, fontWeight: 500, letterSpacing: "0.2em", textTransform: "uppercase", marginTop: 44 }}>{kick}</div>
-      <div style={{ fontSize: 168, lineHeight: 0.95, fontWeight: 200, letterSpacing: "-0.045em", marginTop: 26, marginLeft: -8 }}>
+      <div style={{ fontSize: 30, fontWeight: 500, letterSpacing: "0.2em", textTransform: "uppercase", marginTop: 48 }}>{kick}</div>
+      <div style={{ fontSize: 150, lineHeight: 1.1, fontWeight: 200, letterSpacing: "-0.035em", marginTop: 22, marginLeft: -6 }}>
         {lines.map((l) => (
           <div key={l}>{l}</div>
         ))}
       </div>
-      <div style={{ width: 220, height: 3, background: "#fff", marginTop: 44 }} />
+      <div style={{ width: 220, height: 3, background: "#fff", marginTop: 48 }} />
       <div style={{ fontSize: 30, fontWeight: 500, letterSpacing: "0.2em", textTransform: "uppercase", marginTop: 36, lineHeight: 1.6 }}>
         {foot.map((l) => (
           <div key={l}>{l}</div>
